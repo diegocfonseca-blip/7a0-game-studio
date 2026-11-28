@@ -11,7 +11,7 @@
 //   · terminou o tempo do sorteio, o dono carimba o clube de cada um (`room_players.copa`, o mesmo campo da escolha) e a sala
 //     segue igual de antes: banner → convocação → torneio.
 // Nada de banco novo: `fase` é texto livre e `times` só vira ficha na fase 'torneio'.
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { tr, getLang } from './lang'
 import { agoraSala } from './relogio'
 import { SeloClube } from './selo-clube'
@@ -63,6 +63,11 @@ const CSS = `
 @media(min-width:900px){.sorteio-grade{grid-template-columns:1fr 340px;align-items:start}}
 `
 
+const escudoClube = (c: string, size: number) => <SeloClube clube={c} size={size} />
+const palavras = (selecao: boolean) => selecao
+  ? { pt: 'seleções', en: 'nations', os: 'as seleções', urna: tr('🏳️ Seleções', '🏳️ Nations') }
+  : { pt: 'clubes', en: 'clubs', os: 'os clubes', urna: tr('🛡️ Clubes', '🛡️ Clubs') }
+
 function Urna({ n, ouro, rotulo }: { n: number; ouro?: boolean; rotulo: string }) {
   const pos = [[18, 58], [46, 66], [74, 56], [30, 36], [60, 38], [44, 16], [10, 30], [80, 30]]
   return (
@@ -78,24 +83,27 @@ function Urna({ n, ouro, rotulo }: { n: number; ouro?: boolean; rotulo: string }
 }
 
 /** 🏟️ antes de começar: as duas urnas, os escudos que estão na urna, e o botão (só o dono) */
-export function PalcoAntesDoSorteio({ nTecnicos, urna, souDono, comecando, aoIniciar, nomeClube }: {
+export function PalcoAntesDoSorteio({ nTecnicos, urna, souDono, comecando, aoIniciar, nomeClube, selecao = false, escudo }: {
   nTecnicos: number; urna: string[]; souDono: boolean; comecando: boolean; aoIniciar: () => void; nomeClube: (c: string) => string
+  /** 🌍 Copa do Mundo/Euro/Copa América: na urna vão SELEÇÕES (muda só o texto e o escudo) */
+  selecao?: boolean; escudo?: (c: string, size: number) => ReactNode
 }) {
+  const W = palavras(selecao), esc = escudo ?? escudoClube
   return (
     <div>
       <style>{CSS}</style>
       <div className="sorteio-palco">
         <div style={{ ...OSWALD, fontWeight: 900, fontSize: 24, color: GOLD, textTransform: 'uppercase' }}>{tr('🎲 Noite do sorteio', '🎲 Draw night')}</div>
-        <div style={{ fontSize: 12.5, fontWeight: 700, opacity: .8 }}>{getLang() === 'en' ? `${nTecnicos} managers · ${urna.length} clubs in the pot` : `${nTecnicos} técnicos · ${urna.length} clubes na urna`}</div>
+        <div style={{ fontSize: 12.5, fontWeight: 700, opacity: .8 }}>{getLang() === 'en' ? `${nTecnicos} managers · ${urna.length} ${W.en} in the pot` : `${nTecnicos} técnicos · ${urna.length} ${W.pt} na urna`}</div>
         <div style={{ display: 'flex', justifyContent: 'space-around', marginTop: 10 }}>
           <Urna n={nTecnicos} rotulo={tr('🧑‍💼 Técnicos', '🧑‍💼 Managers')} />
-          <Urna n={urna.length} ouro rotulo={tr('🛡️ Clubes', '🛡️ Clubs')} />
+          <Urna n={urna.length} ouro rotulo={W.urna} />
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, justifyContent: 'center', marginTop: 12 }}>
-          {urna.map(c => <span key={c} title={nomeClube(c)} style={{ filter: 'drop-shadow(1px 1px 0 #000)' }}><SeloClube clube={c} size={30} /></span>)}
+          {urna.map(c => <span key={c} title={nomeClube(c)} style={{ filter: 'drop-shadow(1px 1px 0 #000)' }}>{esc(c, 30)}</span>)}
         </div>
         <p style={{ fontSize: 11.5, fontWeight: 700, opacity: .75, margin: '10px 0 0', lineHeight: 1.4 }}>
-          {tr('Só os técnicos de gente entram no sorteio. Os bots ficam com os clubes que sobrarem.', 'Only human managers are in the draw. Bots get the clubs left over.')}
+          {getLang() === 'en' ? `Only human managers are in the draw. Bots get the ${W.en} left over.` : `Só os técnicos de gente entram no sorteio. Os bots ficam com ${W.os} que sobrarem.`}
         </p>
       </div>
       {souDono
@@ -106,7 +114,9 @@ export function PalcoAntesDoSorteio({ nTecnicos, urna, souDono, comecando, aoIni
 }
 
 /** 🎬 o sorteio rolando: um a um, com pistas, e o escudo virando. Todo aparelho calcula pelo MESMO carimbo `desde`. */
-export function SorteioAoVivo({ dados, nomeDe, nomeClube, pistas, meuUid }: {
+export function SorteioAoVivo({ dados, nomeDe, nomeClube, pistas, meuUid, selecao = false, escudo }: {
+  selecao?: boolean
+  escudo?: (c: string, size: number) => ReactNode
   dados: DadosSorteio
   nomeDe: (uid: string) => string
   nomeClube: (c: string) => string
@@ -125,15 +135,16 @@ export function SorteioAoVivo({ dados, nomeDe, nomeClube, pistas, meuUid }: {
   const prontos = s.filter((_, i) => viu(i))
   const fim = idx >= n
   const en = getLang() === 'en'
+  const W = palavras(selecao), esc = escudo ?? escudoClube
 
   const palco = !atual ? (
     <div className="sorteio-palco">
       <div style={{ ...OSWALD, fontWeight: 900, fontSize: 24, color: GOLD, textTransform: 'uppercase' }}>{fim ? tr('🎲 Sorteio encerrado!', '🎲 Draw complete!') : tr('🎲 Vai começar o sorteio!', '🎲 The draw is about to start!')}</div>
       <div style={{ display: 'flex', justifyContent: 'space-around', marginTop: 10 }}>
         <Urna n={n - prontos.length} rotulo={tr('🧑‍💼 Técnicos', '🧑‍💼 Managers')} />
-        <Urna n={n - prontos.length} ouro rotulo={tr('🛡️ Clubes', '🛡️ Clubs')} />
+        <Urna n={n - prontos.length} ouro rotulo={W.urna} />
       </div>
-      <p style={{ fontSize: 12, fontWeight: 700, opacity: .8, margin: '10px 0 0' }}>{fim ? tr('A convocação abre já já.', 'The call-up opens in a moment.') : tr('Técnico por técnico, clube por clube.', 'Manager by manager, club by club.')}</p>
+      <p style={{ fontSize: 12, fontWeight: 700, opacity: .8, margin: '10px 0 0' }}>{fim ? tr('A convocação abre já já.', 'The call-up opens in a moment.') : (selecao ? tr('Técnico por técnico, seleção por seleção.', 'Manager by manager, nation by nation.') : tr('Técnico por técnico, clube por clube.', 'Manager by manager, club by club.'))}</p>
     </div>
   ) : (() => {
     const ps = pistas(atual.clube)
@@ -145,21 +156,21 @@ export function SorteioAoVivo({ dados, nomeDe, nomeClube, pistas, meuUid }: {
         <div style={{ ...OSWALD, fontWeight: 900, fontSize: 28, color: GOLD, lineHeight: 1.1, textTransform: 'uppercase', animation: 'sorteio-sobe .35s ease-out' }}>
           {nomeDe(atual.uid)}{eu ? tr(' (você)', ' (you)') : ''}
         </div>
-        {t < T_CLUBE && <div style={{ fontSize: 12, fontWeight: 700, opacity: .75, marginTop: 10 }}>{tr('…e agora a bolinha do clube', '…and now the club ball')}</div>}
+        {t < T_CLUBE && <div style={{ fontSize: 12, fontWeight: 700, opacity: .75, marginTop: 10 }}>{selecao ? tr('…e agora a bolinha da seleção', '…and now the nation ball') : tr('…e agora a bolinha do clube', '…and now the club ball')}</div>}
         {t >= T_CLUBE && !virou && (
           <>
-            <div style={{ fontSize: 12, fontWeight: 700, opacity: .75, marginTop: 6 }}>{tr('a bolinha do clube está abrindo…', 'the club ball is opening…')}</div>
+            <div style={{ fontSize: 12, fontWeight: 700, opacity: .75, marginTop: 6 }}>{selecao ? tr('a bolinha da seleção está abrindo…', 'the nation ball is opening…') : tr('a bolinha do clube está abrindo…', 'the club ball is opening…')}</div>
             <div className="sorteio-bola"><div style={{ ...OSWALD, fontWeight: 900, fontSize: 18, padding: 10, lineHeight: 1.15, textTransform: 'uppercase' }}>{ps[0] ?? '?'}</div></div>
             <div style={{ display: 'flex', gap: 6, justifyContent: 'center', flexWrap: 'wrap' }}>
               {ps.slice(0, t >= T_PISTA2 ? 2 : 1).map((p, i) => <span key={i} className="sorteio-pista" style={{ background: i === 0 ? GOLD : '#fff', color: INK }}>{p}</span>)}
-              <span className="sorteio-pista" style={{ background: '#ffffff33', borderStyle: 'dashed', color: '#fff' }}>{tr('? escudo', '? crest')}</span>
+              <span className="sorteio-pista" style={{ background: '#ffffff33', borderStyle: 'dashed', color: '#fff' }}>{selecao ? tr('? bandeira', '? flag') : tr('? escudo', '? crest')}</span>
             </div>
           </>
         )}
         {virou && (
           <>
             <div style={{ fontSize: 13, fontWeight: 700, opacity: .85, marginTop: 4 }}>{tr('vai de', 'gets')}</div>
-            <div style={{ display: 'inline-block', margin: '8px 0', animation: 'sorteio-vira .7s ease-out both', filter: 'drop-shadow(4px 4px 0 #000)' }}><SeloClube clube={atual.clube} size={124} /></div>
+            <div style={{ display: 'inline-block', margin: '8px 0', animation: 'sorteio-vira .7s ease-out both', filter: 'drop-shadow(4px 4px 0 #000)' }}>{esc(atual.clube, 124)}</div>
             <div style={{ ...OSWALD, fontWeight: 900, fontSize: 28, textTransform: 'uppercase', lineHeight: 1.1, animation: 'sorteio-sobe .35s ease-out' }}>{nomeClube(atual.clube)}</div>
           </>
         )}
@@ -178,7 +189,7 @@ export function SorteioAoVivo({ dados, nomeDe, nomeClube, pistas, meuUid }: {
             <div key={p.uid} className="sorteio-li" style={p.uid === meuUid && i <= idx ? { background: '#FFF3C4' } : undefined}>
               {i === idx && !viu(i) && <span style={{ background: GOLD, border: `2px solid ${INK}`, borderRadius: 7, padding: '1px 6px', fontSize: 10.5, ...OSWALD, fontWeight: 900 }}>{tr('AGORA', 'NOW')}</span>}
               <b style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{i <= idx ? nomeDe(p.uid) : tr('na urna', 'in the pot')}</b>
-              {viu(i) ? <><span style={{ fontSize: 12 }}>{nomeClube(p.clube)}</span><SeloClube clube={p.clube} size={28} /></> : <span className="sorteio-q">?</span>}
+              {viu(i) ? <><span style={{ fontSize: 12 }}>{nomeClube(p.clube)}</span>{esc(p.clube, 28)}</> : <span className="sorteio-q">?</span>}
             </div>
           ))}
         </div>

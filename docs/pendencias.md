@@ -5,7 +5,7 @@
 - 🤖 Bot nunca aparece: fica com o melhor clube que sobrou na ficha, como sempre. Quem chegou depois do sorteio leva o melhor livre.
 - Fim do sorteio → o dono carimba `room_players.copa` de cada um → banner → convocação → torneio (igual antes). Sem SQL novo (fase é texto livre).
 - Trava: `npm run sorteio-clubes`. Desligar: não marcar a opção (padrão continua "pela tabela").
-- ⏳ Copa do Mundo/Euro/Copa América (seleções) ainda NÃO têm o sorteio — só se o Diego pedir.
+- 🌍 28/11 (*"Todos convocando sim"*): Copa do Mundo, Eurocopa e Copa América também têm o sorteio (`CopaDaLigaGate`). Pistas em `sorteio-selecoes.ts`, só fato: continente (Copa América separa América do Sul × Concacaf) ou, na Euro, títulos de Euro (Rep. Tcheca/Rússia/Eslováquia caem pro continente, herança discutível) + ⭐ craque. A bandeira vira no lugar do escudo.
 - 🟢 Publicado pra todos em 28/11 (*"Pode sim já"*). Padrão continua 🏆 Pelo ranking da liga (*"deixa padrão… pelo ranking"*). No Super Mundial só aparece pra Diego + Futpoint (a competição segue trancada).
 ## 28/11 (noite) — 🔒 SUPER MUNDIAL VOLTA A SER SÓ DIEGO + FUTPOINT + ERRO NA SALA A5ZF8B
 - Diego: *"N é pra liberar supermundial nas competições online pra NG.. Só eu e futpoint"*. Desfeito o 8bbf5980: `SUPER_MUNDIAL_GERAL = false`, selos voltam a 'teste', linha da novidade saiu.

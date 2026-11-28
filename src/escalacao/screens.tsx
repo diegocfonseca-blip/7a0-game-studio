@@ -14474,7 +14474,7 @@ export function EscEnd() {
           a ser uma liga comum, e nada mais muda. */}
       {online && state.roomId && mundoNaLiga && !copaPending && !libPending && (
         <CercaDaCopa><Suspense fallback={null}>
-          <CopaDaLigaLazy euro={euroNaLiga} roomId={state.roomId} assentos={state.seatUids} duplas={state.duplas} souDono={!!state.isHost} meuUid={state.youUid}
+          <CopaDaLigaLazy sorteio={sorteioClubes} euro={euroNaLiga} roomId={state.roomId} assentos={state.seatUids} duplas={state.duplas} souDono={!!state.isHost} meuUid={state.youUid}
             matchSeed={state.seed}
             seasonNo={state.seasonNo ?? 1}
             aoStatus={st => { setMundoPendente(st.pendente); setCampeaoDoMundo(st.campeao ? { ...st.campeao, chave: st.chave } : null) }}
