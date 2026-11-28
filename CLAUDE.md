@@ -5,6 +5,10 @@ Jogo de leilão às cegas de lendas do futebol, em produção com jogadores REAI
 (BidLegends) vai morar NESTE mesmo repo/site. Dono: Diego (fala PT-BR,
 responde melhor a explicações simples, sem jargão).
 
+## Campo 2D — imersão pública (28/11/2026)
+
+Diego aprovou a proposta revisada para peças de botão e mandou **fazer tudo e publicar offline/online, em todas as competições do Campo 2D**. Bandeirões sempre com cores originais e escudo do clube, incluindo batismos, oficiais e genéricos; nunca a cor do uniforme alternativo do confronto. Nome em todo gol, avatar da carta quando lenda com arte; mascote continua no Placar e no HUD 3D. Peças circulares com aro/sombra, goleiro como peça, disputas pontuais, torcida por grupos/lotação, bandeiras e modulação do ambiente existente. Não criar novos áudios, mexer em resultados, OVR, motor, relógios ou protocolo. A autorização atual inclui implementar e publicar o pacote revisado; não exige outra rodada de confirmação da prévia inicial. Escopo/provas/reversão: `docs/auditorias/campo2d-imersao-publica-20261128.md`.
+
 ## Pregão aberto público — 28/11/2026
 
 Após aprovar os vídeos de celular e computador, Diego autorizou expressamente: **“Pode publicar pra todos já tudo desktop e celular”**. A apresentação aprovada de uma/duas cartas passa a ser pública no pregão normal de futebol: virada na própria carta, carimbo do comprador, miniatura voando para as três últimas compras e próxima carta automática. Campinho aberto; celular com compras acima do campo, PC com faixa abaixo das mesas. Reutilizar Shell/CollectibleCard/YourPitch e ações/relógio da sala existentes. Não liberar por tabela prévias privadas nem redesenhar NBA, Vice City, pacotes, Kings ou Pokémon. Motor, identidade, economia e saves preservados. Escopo, verificações e reversão em `docs/auditorias/pregao-visual-publico-20261128.md`.
