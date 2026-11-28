@@ -5,6 +5,10 @@ Jogo de leilão às cegas de lendas do futebol, em produção com jogadores REAI
 (BidLegends) vai morar NESTE mesmo repo/site. Dono: Diego (fala PT-BR,
 responde melhor a explicações simples, sem jargão).
 
+## Pregão de pacotes — correção de paridade pública (28/11/2026)
+
+A foto enviada por Diego da sala do Futpoint mostrou pregão de pacotes (“Zaga do Fluminense”) ainda no layout anterior. A política pública de 28/11 excluía pacotes; não atribuir o relato a cache/conta sem prova. A publicação já autorizada para celular/PC agora inclui também pacotes de clubes, seleções, décadas e conquistas: mesmas quatro apresentações (uma/duas cartas × celular/desktop), escudo/setor/quantidade, carimbo e compra animada, avanço automático. Jogadores/categorias do pacote continuam secretos até a convocação; a lateral mostra os pacotes adquiridos, sem inventar escalação. Espectador fica sem lance/tick. NBA, Vice City, Kings e Pokémon conservam renderizadores próprios. Regras/provas/reversão em `docs/auditorias/pregao-pacotes-publico-20261128.md`.
+
 ## Campo 2D — imersão pública (28/11/2026)
 
 Diego aprovou a proposta revisada para peças de botão e mandou **fazer tudo e publicar offline/online, em todas as competições do Campo 2D**. Bandeirões sempre com cores originais e escudo do clube, incluindo batismos, oficiais e genéricos; nunca a cor do uniforme alternativo do confronto. Nome em todo gol, avatar da carta quando lenda com arte; mascote continua no Placar e no HUD 3D. Peças circulares com aro/sombra, goleiro como peça, disputas pontuais, torcida por grupos/lotação, bandeiras e modulação do ambiente existente. Não criar novos áudios, mexer em resultados, OVR, motor, relógios ou protocolo. A autorização atual inclui implementar e publicar o pacote revisado; não exige outra rodada de confirmação da prévia inicial. Escopo/provas/reversão: `docs/auditorias/campo2d-imersao-publica-20261128.md`.
