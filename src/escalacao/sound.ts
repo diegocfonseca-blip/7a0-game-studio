@@ -389,7 +389,25 @@ const AMBIENTE_VOL = 0.5    // fica ao FUNDO; o master geral já corta tudo pra 
 const GOL_VOL = 0.95
 const DUCK = 0.35           // o ambiente cai pra 35% enquanto o gol toca
 
-let crowd: { gain: GainNode; spatial:GainNode;stop: () => void } | null = null
+let crowd: { gain: GainNode; spatial:GainNode;activity:GainNode;stop: () => void } | null = null
+const climaCampo2D = new Map<symbol, number>()
+const nivelClimaCampo2D = () => climaCampo2D.size ? Math.max(...climaCampo2D.values()) : 1
+/** Modula só o ambiente existente. Não abre outro áudio nem muda canto, mudo, master ou duck do gol. */
+export function criarClimaSonoroCampo2D() {
+  const id = Symbol('campo2d-clima')
+  let anterior: number | null = null
+  const aplicar = () => { try { if (crowd && ctx) crowd.activity.gain.setTargetAtTime(nivelClimaCampo2D(), ctx.currentTime, .35) } catch { /* som nunca interrompe partida */ } }
+  return {
+    update(valor: number | null) {
+      const nivel = valor == null || !Number.isFinite(valor) ? null : Math.round(Math.min(1.16, Math.max(0, valor)) * 25) / 25
+      if (nivel === anterior) return
+      anterior = nivel
+      if (nivel == null) climaCampo2D.delete(id); else climaCampo2D.set(id, nivel)
+      aplicar()
+    },
+    dispose() { climaCampo2D.delete(id); anterior = null; aplicar() },
+  }
+}
 const mapListeners=new Map<symbol,number>()
 const listenerLevel=()=>mapListeners.size&&crowdWanted<=mapListeners.size?Math.max(...mapListeners.values()):1
 /** Optional map listener uses the SAME cached crowd source. A downstream gain
@@ -422,11 +440,12 @@ function acendeCrowd() {
   // marca o lugar JÁ (síncrono), senão dois renders seguidos abrem duas torcidas
   const g = c.createGain()
   g.gain.value = 0.0001
-  const spatial=c.createGain();spatial.gain.value=Math.max(.0001,listenerLevel());g.connect(spatial);spatial.connect(master)
+  const spatial=c.createGain();spatial.gain.value=Math.max(.0001,listenerLevel())
+  const activity=c.createGain();activity.gain.value=nivelClimaCampo2D();g.connect(activity);activity.connect(spatial);spatial.connect(master)
   let src: AudioBufferSourceNode | null = null
   let morto = false
   crowd = {
-    gain: g,spatial,
+    gain: g,spatial,activity,
     stop: () => {
       morto = true
       try {
