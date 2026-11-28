@@ -7,7 +7,6 @@ export function usaPregaoVisualPublico(state: EscState, basquete = false): boole
   const pa = state.pa
   const formation = state.managers[state.youIdx]?.formation
   return PREGAO_VISUAL_PUBLICO && !!pa && !basquete && state.sport !== 'basquete'
-    && !pa.vice && !state.leilaoClubes
+    && !pa.vice
     && formation !== 'kings' && formation !== 'pokemon'
-    && !state.currentCards[0]?.pacote && !pa.m2?.card?.pacote
 }

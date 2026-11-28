@@ -5,11 +5,27 @@ import{EscCtxBancada,reducer,INITIAL}from'../../src/escalacao/store'
 import{PregaoAberto}from'../../src/escalacao/pregao-aberto'
 import{CATALOG}from'../../src/escalacao/data'
 import{OwnerOnlineProvider}from'../../src/escalacao/owner-online-visual'
+import {setModoEspectador} from '../../src/escalacao/espectador'
 import'../../src/index.css'
 const w=window as any,noop=()=>{},params=new URLSearchParams(location.search),duo=params.has('duas')
 const pick=(pos:string,name:string)=>({...CATALOG[pos].find(c=>c.name===name),pos,id:'qa-'+name,overall:90})
+if(params.has('observador'))setModoEspectador(true)
 const first=pick('ATA','Neymar'),second=pick('MEI','Zico'),third=pick('ATA','Alexandre Pato')
 function initial(){
+ if(params.has('pacotes')){
+  let pack:any=reducer(structuredClone(INITIAL),{type:'START',teamName:'Futpoint FC',formation:'4-3-3',rivals:duo?11:7,career:false,league:'todos',copaMode:'liga_copa',intro:false,pregaoAberto:true,clubes:true,pacSelecao:params.has('selecoes'),pacDecada:params.has('decadas')}as any)
+  pack.managers=pack.managers.map((m:any)=>({...m,isHuman:true,auctionRival:false}))
+  pack.pa.tetos={};if(pack.pa.m2)pack.pa.m2.tetos={}
+  const idx=pack.pa.fila.findIndex((c:any)=>c.pos==='ZAG'&&c.pacote.clube==='Fluminense')
+  const carta=idx>=0?pack.pa.fila[idx]:pack.currentCards[0]
+  const outra=duo?pack.pa.fila.find((c:any)=>c.pos!==carta.pos&&c.id!==carta.id):null
+  pack.pa.fila=[carta,...(outra?[outra]:[]),...pack.pa.fila.filter((c:any)=>c.id!==carta.id&&c.id!==outra?.id)]
+  pack.currentCards=[carta];pack.pa.idx=duo?1:0;pack.pa.deadline=Date.now()+60000
+  if(pack.pa.m2){pack.pa.m2.card=outra;pack.pa.m2.deadline=Date.now()+60000}
+  if(params.has('online')){pack.onlineMode='online';pack.isHost=params.has('host');pack.youUid='qa-user';pack.roomId='QA-LOCAL'}
+  if(params.has('observador')){pack.espectador=true;pack.isHost=false}
+  return pack
+ }
  let s:any=reducer(structuredClone(INITIAL),{type:'START',teamName:'Futpoint FC',formation:'4-3-3',rivals:duo?11:3,career:false,league:'br',copaMode:'liga_copa',intro:true,pregaoAberto:true}as any)
  s=reducer(s,{type:'START_STREAM_AUCTION'}as any)
  const rivaldo={...pick('MEI','Rivaldo'),paid:10},roberto={...pick('LAT','Roberto Carlos'),paid:9}
