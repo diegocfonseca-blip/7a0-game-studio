@@ -9,7 +9,7 @@ import { pistasDaSelecao } from '../../src/escalacao/sorteio-selecoes'
 import { rankingSelecoes } from '../../src/escalacao/paises'
 import { NationalCrest } from '../../src/escalacao/national-crest'
 const q = new URLSearchParams(location.search)
-const nomes: Record<string, string> = { a: 'Diego FC', b: 'Futpoint FC', c: 'Mengão do K9', d: 'Leão da Estradinha', e: 'Cr7 Leilão', f: 'Fabulous EC' }
+const nomes: Record<string, string> = { a: 'Tubarões FC', b: 'Furacão da Vila', c: 'Pé de Ouro EC', d: 'Galáticos da Zona', e: 'Real Várzea', f: 'Bonde do Martelo' }
 const sel = q.get('sel') // '' = Copa do Mundo · '24' Euro · '16' Copa América
 const euro = sel === '24' ? 24 : sel === '16' ? 16 : undefined
 const AME = ['Brasil', 'Argentina', 'Uruguai', 'Colômbia', 'Equador', 'Paraguai', 'Chile', 'Peru', 'México', 'EUA']
