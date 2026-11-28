@@ -8,7 +8,11 @@ assert(usaPregaoVisualPublico({...state,pa:{...state.pa!,duplo:true}}), 'duas ca
 assert(!usaPregaoVisualPublico({...state,sport:'basquete'}))
 assert(!usaPregaoVisualPublico(state,true))
 assert(!usaPregaoVisualPublico({...state,pa:undefined}))
-assert(!usaPregaoVisualPublico({...state,leilaoClubes:true}))
+assert(usaPregaoVisualPublico({...state,leilaoClubes:true}), 'pacotes também usam a apresentação pública')
+const pack=reducer(structuredClone(INITIAL),{type:'START',teamName:'Visitante FC',formation:'4-3-3',rivals:7,career:false,league:'todos',copaMode:'liga_copa',intro:false,pregaoAberto:true,clubes:true} as never)
+assert(pack.currentCards[0]?.pacote)
+assert(usaPregaoVisualPublico(pack))
+assert(usaPregaoVisualPublico({...pack,pa:{...pack.pa!,duplo:true}}))
 for (const formation of ['kings','pokemon'] as const) {
  const managers = state.managers.map((m,i)=>i===state.youIdx?{...m,formation}:m)
  assert(!usaPregaoVisualPublico({...state,managers}), `${formation} mantém apresentação própria`)

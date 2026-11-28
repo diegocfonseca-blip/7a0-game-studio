@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { CollectibleCard } from './screens'
+import { CollectibleCard, nomePacote } from './screens'
+import { SeloPacote } from './selo-clube'
 import { Escudo } from './escudos'
 import { useT } from './lang'
 import type { EscState } from './types'
@@ -13,8 +14,8 @@ export function PregaoCompras({ state }: { state: EscState }) {
       const card = state.pa?.fila.find(c => c.id === sale.cardId) ?? buyer?.squad.find(c => c.id === sale.cardId)
       const club = sale.time ?? buyer?.teamName ?? t('Clube', 'Club')
       return <article className="pa28-purchase" data-sale-card={sale.cardId} key={sale.cardId} aria-label={t(`${club}: ${sale.nome}, ${sale.preco} moedas`, `${club}: ${sale.nome}, ${sale.preco} coins`)}>
-        <div className="pa28-purchase-thumb">{card ? <div className="pa28-thumbnail-card"><CollectibleCard name={card.name} club={card.club} year={card.year} pos={card.pos} fame={card.fame} folk={!!card.folk} promessa={card.promessa}/></div> : <span className="pa28-purchase-fallback">{sale.pos}</span>}<span className="pa28-purchase-crest"><Escudo nome={club} size={17}/></span></div>
-        <div className="pa28-purchase-copy"><strong>{club}</strong><span>{sale.nome}</span><b>{sale.preco} 🪙</b></div>
+        <div className="pa28-purchase-thumb">{card?.pacote ? <div className="pa28-purchase-pack"><SeloPacote c={card} size={30}/><small>{card.pos}</small></div> : card ? <div className="pa28-thumbnail-card"><CollectibleCard name={card.name} club={card.club} year={card.year} pos={card.pos} fame={card.fame} folk={!!card.folk} promessa={card.promessa}/></div> : <span className="pa28-purchase-fallback">{sale.pos}</span>}<span className="pa28-purchase-crest"><Escudo nome={club} size={17}/></span></div>
+        <div className="pa28-purchase-copy"><strong>{club}</strong><span title={card?.pacote ? nomePacote(card) : sale.nome}>{card?.pacote ? `${card.pos} · ${card.pacote.clube}` : sale.nome}</span><b>{sale.preco} 🪙</b></div>
       </article>
     })}</div>}
   </div>
