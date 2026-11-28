@@ -592,7 +592,7 @@ export function usePregaoNovo(): boolean {
 // competições novas da sala — Liga + Super Mundial (convoca clube do Mundial de 2025), Só Super Mundial (time do leilão) e
 // Liga + Champions (convoca clube da última Champions). Só eles VEEM e CRIAM; quem entrar na sala joga normal.
 // Liberar geral = SUPER_MUNDIAL_GERAL = true.
-const SUPER_MUNDIAL_GERAL = false // 🔒 28/11 (noite, Diego): *"N é pra liberar supermundial nas competições online pra NG.. Só eu e futpoint"* — a liberação geral das 14h48 foi desfeita
+const SUPER_MUNDIAL_GERAL = false // 🔒 28/11: voltou a ser só Diego + Futpoint (Diego: "ainda é só p mim e Futpoint")
 // ⭐ 26/11 (Diego: *"pode publicar já a Champions com a Liga… convocando… selo de novo"*): a LIGA + CHAMPIONS convocando sai da
 // trava e vale pra TODOS. O Super Mundial (os dois modos) segue só Diego + Futpoint. Desligar = false.
 export const CHAMPIONS_SALA_GERAL = true
