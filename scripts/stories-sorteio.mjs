@@ -29,7 +29,8 @@ h1{font-size:112px;font-weight:700;text-transform:uppercase;line-height:.9;margi
 <div class="lead">Nas salas <b>convocando</b>, quem cria escolhe: pegar o clube ou a seleção <b>pelo ranking da liga</b>… ou num <b>sorteio com suspense</b>, um a um, pra sala inteira ver.</div>
 <div class="telas"><div class="tela"><img src="${img('scripts/mockups/sorteio-convocacao/story-pista.png')}"></div><div class="tela"><img src="${img('scripts/mockups/sorteio-convocacao/story-escudo.png')}"></div></div>
 <div class="esc">${CL.map(c => `<img src="${esc(c)}">`).join('')}</div>
-<div class="fmt"><div>🧑‍💼<span>sai o técnico</span></div><div>🔎 pistas<span>país · craque</span></div><div>🛡️ vira<span>escudo ou bandeira</span></div><div>🤖 fora<span>bots não entram</span></div></div>
+<div class="fmt"><div>🧑‍💼<span>sai o técnico</span></div><div>🔎 pistas<span>país · craque</span></div><div>🛡️ vira<span>escudo ou bandeira</span></div><div>🤖 bots<span>ficam com o que sobrar</span></div></div>
+<div style="text-align:center;font-size:28px;font-weight:500;color:#333;margin-bottom:14px">🤖 Tem bot na liga? Ele <b>não entra no sorteio</b>: fica com os clubes ou seleções que sobrarem.</div>
 <div style="text-align:center;font-size:26px;font-weight:500;color:#333;margin-bottom:22px">Copa do Mundo · Euro · Copa América · Libertadores · Champions · copas regionais</div>
 <div class="pe"><div class="l">⚽ Leilão <span>Legends</span></div><div class="s">leilaolegends.com</div></div>
 </body>`
