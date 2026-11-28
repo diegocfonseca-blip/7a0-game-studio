@@ -4978,7 +4978,7 @@ export function EscLobby() {
                   {(rapidoCopaMode === 'liga_libsala' || rapidoCopaMode === 'liga_mundialsala' || rapidoCopaMode === 'liga_champsala' || regionalId(rapidoCopaMode) !== null) && getSport() !== 'basquete' && (
                     <div className="mt-2">
                       <p className="font-black mb-1" style={{ fontSize: 10.5, letterSpacing: 1, color: 'rgba(255,255,255,.55)', ...OSWALD }}>{tr('🎲 COMO CADA UM PEGA O CLUBE', '🎲 HOW EACH ONE GETS A CLUB')}</p>
-                      <Seg options={[[false, tr('🏆 Pela tabela', '🏆 By the table')], [true, tr('🎲 Sorteio ao vivo', '🎲 Live draw')]] as [boolean, string][]}
+                      <Seg options={[[false, tr('🏆 Pelo ranking da liga', '🏆 By league ranking')], [true, tr('🎲 Sorteio ao vivo', '🎲 Live draw')]] as [boolean, string][]}
                         value={sorteioClubesSel} onSet={v => setSorteioClubesSel(v)} />
                       <p className="text-white/45 text-[10.5px] font-bold mt-1 leading-snug">{sorteioClubesSel
                         ? tr('Acabou a liga, você aperta INICIAR e a sala inteira vê o sorteio: técnico por técnico, clube por clube, com suspense. Só os técnicos de gente entram; os bots ficam com os clubes que sobrarem.', 'When the league ends you tap START and the whole room watches the draw: manager by manager, club by club, with suspense. Only human managers are in it; bots get the clubs left over.')
