@@ -1,3 +1,13 @@
+## 28/11 — 🎲 SORTEIO AO VIVO DOS CLUBES NAS SALAS CONVOCADAS (Diego: *"um sorteio com suspense… de um a um… o host inicia"* → *"pode fazer… os bots não aparecem no sorteio, só os usuários"*)
+- Mockup aprovado: `scripts/mockups/sorteio-convocacao/sorteio-ao-vivo.png`. Bancada: `scripts/teste-sorteio/` (`node scripts/teste-sorteio/fotos.mjs`, 390 e 1280).
+- Criar sala (Liga + Libertadores · Champions · Super Mundial · copas regionais): bloco "🎲 Como cada um pega o clube" → 🏆 Pela tabela (padrão, igual antes) ou 🎲 Sorteio ao vivo. Marca `sorteioClubes` no game_state; selo "🎲 Clubes por sorteio ao vivo" nas regras da sala de espera.
+- Fim da liga: palco com 2 urnas; só o DONO vê "🎲 Iniciar o sorteio". Ele sorteia UMA vez (técnicos de gente × os N clubes mais fortes) e grava em `esc_copa_salas.times` com fase `'sorteio'` e carimbo `desde` — todo aparelho mostra igual. Por técnico (6,5 s): nome → bolinha do clube com pista 1 (país/confederação/lado) → pista 2 (⭐ craque do clube) → escudo vira. Lista "quem já saiu" ao lado.
+- 🤖 Bot nunca aparece: fica com o melhor clube que sobrou na ficha, como sempre. Quem chegou depois do sorteio leva o melhor livre.
+- Fim do sorteio → o dono carimba `room_players.copa` de cada um → banner → convocação → torneio (igual antes). Sem SQL novo (fase é texto livre).
+- Trava: `npm run sorteio-clubes`. Desligar: não marcar a opção (padrão continua "pela tabela").
+- ⏳ Copa do Mundo/Euro/Copa América (seleções) ainda NÃO têm o sorteio — só se o Diego pedir.
+- ⏳ Ainda no branch: publicar só quando ele mandar.
+
 ## 28/11 — 🗺️ CARREIRA ONLINE: O MAPA DO CLUBE LIGADO, SEM O JOGO 3D
 Diego: *"Deixa sem o jogo 3d mas o mapa deve funcionar obviamente… cada um cuidando das suas estruturas… igual tem na carreira individual"*.
 - Saiu o `!state.co2` de `presidentAvailable`, `mapaComoClube` (pyramidseason.tsx) e `presidentWritesEnabled` (presidente-acesso.ts): mapa, estrutura, negócios, museu, presidência e garagem iguais à solo.

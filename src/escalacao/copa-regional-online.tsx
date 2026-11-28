@@ -47,6 +47,8 @@ import { corDoClubeReal } from './cores-clubes-reais' // 🎽 26/11: camisa do c
 import { SeloClube } from './selo-clube' // 🛡️ 13/10: escudo OFICIAL do clube quando o jogo tem (os mesmos do Leilão de Clubes)
 import { CMModal, ConvocacaoScreen, type Entrant, type Formation } from './copa-mundo'
 import { RelogioConvocacao, SEG_CONVOCA_SALA } from './relogio-convocacao'
+import { clubesDaCopa as _clubesDaCopaS, forcaDoClube as _forcaS, melhorClubeLivre as _melhorLivreS, ladoDoClube as _ladoS, COPAS_REGIONAIS as _COPAS_S } from './copa-regional'
+import { SorteioAoVivo, PalcoAntesDoSorteio, montaSorteio, urnaDeClubes, ehDadosSorteio, duracaoSorteioMs, pistaDoCraque, type DadosSorteio } from './sorteio-clubes'
 import { NaoSai, useChamaNaVez, CartaoSuaVez, AvisoDupla } from './proxima-competicao'
 import { quemAgePorAssento, minhaDuplaNaCopa, duplaDoAssento, quemAgePeloEstado, soQuemEstaNaSala, minhaDuplaPeloEstado, duplaDoAssentoPeloEstado, type DuplaDoEstado } from './dupla-copa'
 import {
@@ -82,7 +84,7 @@ const chaveCarta = (c: { name: string; club: string; year: number }) => `${c.nam
 export interface TimeRegional { pais: string; nome: string; uid?: string; xiKeys?: string[] }
 export interface FichaRegional { seed: number; edicao: number; times: TimeRegional[]; /** ⚔️ nasceu com tática (23/10)? */ tatica?: boolean }
 export interface LugarNaLiga { id: number; nome: string; humano: boolean }
-type Fase = 'aviso' | 'bandeira' | 'banner' | 'convocacao' | 'torneio'
+type Fase = 'aviso' | 'sorteio' | 'bandeira' | 'banner' | 'convocacao' | 'torneio'
 interface LinhaFase { edicao: number; seed: number; fase: Fase; vez_uid: string | null; ate: string | null; times: TimeRegional[] | null; campeao: string | null; criada_em?: string | null }
 interface LinhaSala { user_id: string; player_index: number; manager_name: string; copa: Pick | null; dupla_partner_of?: string | null; dupla_categories?: Record<string, string> | null }
 
@@ -244,7 +246,9 @@ export function EscolheClube({ copa, pegos, seg, aoConfirmar }: { copa: CopaRegi
 }
 
 // ─── 🚪 O PORTÃO: o que a sala vê quando a liga acaba ─────────────────────────
-export function CopaRegionalGate({ copa, roomId, souDono, meuUid, classificacao, matchSeed, aoStatus, seasonNo = 1, aoRemover, assentos, duplas }: {
+export function CopaRegionalGate({ copa, roomId, souDono, meuUid, classificacao, matchSeed, aoStatus, seasonNo = 1, aoRemover, assentos, duplas, sorteio = false }: {
+  /** 🎲 28/11: o dono escolheu SORTEIO AO VIVO na criação (marca `sorteioClubes` da sala) */
+  sorteio?: boolean
   /** 🪑 quem senta em cada assento e as duplas — do ESTADO da partida (20/10): manda mais que o número do banco */
   assentos?: string[]
   duplas?: Record<number, DuplaDoEstado>
@@ -324,6 +328,11 @@ export function CopaRegionalGate({ copa, roomId, souDono, meuUid, classificacao,
   // a FILA: só gente, só quem ficou entre os classificados da liga, na ordem da tabela
   const classificados = useMemo(() => classificacao.slice(0, vagas), [classificacao, vagas])
   const fila = useMemo(() => classificados.filter(c => c.humano && uidDe.has(c.id)).map((c, i) => ({ ...c, uid: uidDe.get(c.id)!, vez: i + 1 })), [classificados, uidDe])
+  // 🎲 sorteio ao vivo (28/11): a urna = os N clubes mais fortes (N = técnicos de gente); bot nunca aparece
+  const clubesForteS = useMemo(() => [..._clubesDaCopaS(copa).todos].sort((x, y) => _forcaS(y) - _forcaS(x) || x.localeCompare(y)), []) // eslint-disable-line react-hooks/exhaustive-deps
+  const nomeClubeS = (c: string) => c
+  const pistasS = (c: string) => [(() => { const l = _COPAS_S[copa].lados[_ladoS(copa, c)]; return `${l.emoji} ${getLang() === 'en' ? l.nomeEn : l.nome}` })(), pistaDoCraque(c)].filter((x): x is string => !!x)
+  const dadosSorteio: DadosSorteio | null = fase?.fase === 'sorteio' && ehDadosSorteio(fase.times as unknown) ? fase.times as unknown as DadosSorteio : null
   const pegos = useMemo(() => { const m = new Map<string, string>(); for (const f of fila) { const p = picks.get(f.uid); if (p) m.set(p.pais, f.nome) } return m }, [fila, picks])
   const seg = segundosAte(fase?.ate)
   const minha = euUid ? picks.get(euUid) ?? null : null
@@ -332,7 +341,7 @@ export function CopaRegionalGate({ copa, roomId, souDono, meuUid, classificacao,
   // 🔜 NÃO SAI + CHAMA NA VEZ (Diego 13/10) — só aviso, não mexe na fila nem no relógio
   const minhaFila = fila.find(f => f.uid === euUid)
   const antesDeMim = minhaFila ? fila.filter(f => f.vez < minhaFila.vez && !picks.get(f.uid)).length : 0
-  const mostraNaoSai = !!minhaFila && !minha && !souAVez && (!fase || fase.fase === 'aviso' || fase.fase === 'bandeira')
+  const mostraNaoSai = !!minhaFila && !minha && !souAVez && (!fase || fase.fase === 'aviso' || fase.fase === 'bandeira') && !sorteio
   const chama = useChamaNaVez(soAssisto ? null : souAVez ? `vez-${fase?.edicao}` : fase?.fase === 'convocacao' && minha && !temTime(minha) ? `convoca-${fase?.edicao}` : null)
 
   // ─── 👑 só o DONO empurra a fase (a vez, o prazo, o castigo de quem dormiu) ───
@@ -346,6 +355,26 @@ export function CopaRegionalGate({ copa, roomId, souDono, meuUid, classificacao,
     const filaAgora = classificados.filter(c => c.humano).map(c => ({ id: c.id, uid: uid.get(c.id) })).filter((x): x is { id: number; uid: string } => !!x.uid)
     const venceu = f.ate ? agoraSala() >= new Date(f.ate).getTime() : true
     const grava = (o: Record<string, unknown>) => supabase.from('esc_copa_salas').update(o).eq('room_id', roomId).eq('edicao', f.edicao)
+    if (f.fase === 'sorteio') {
+      // 🎲 acabou o tempo do sorteio: carimba o clube de cada um (o mesmo campo da escolha) e segue pro banner
+      if (!venceu) return
+      const d = ehDadosSorteio(f.times as unknown) ? f.times as unknown as DadosSorteio : null
+      for (const par of d?.sorteio ?? []) {
+        if (pk.has(par.uid)) continue
+        await supabase.from('room_players').update({ copa: { pais: par.clube, form: '4-3-3', xiKeys: [] } }).eq('room_id', roomId).eq('user_id', par.uid)
+        pk.set(par.uid, { pais: par.clube, form: '4-3-3', xiKeys: [] } as Pick)
+      }
+      // quem chegou depois do sorteio (ou ficou de fora dele) leva o melhor clube que sobrou — nunca fica sem clube
+      for (const x of filaAgora) {
+        if (pk.has(x.uid)) continue
+        const pegosS = new Set([...pk.values()].map(p => p.pais))
+        const cl = _melhorLivreS(copa, pegosS)
+        await supabase.from('room_players').update({ copa: { pais: cl, form: '4-3-3', xiKeys: [] } }).eq('room_id', roomId).eq('user_id', x.uid)
+        pk.set(x.uid, { pais: cl, form: '4-3-3', xiKeys: [] } as Pick)
+      }
+      await grava({ fase: 'banner', vez_uid: null, times: null, ate: new Date(Date.now() + SEG_BANNER * 1000).toISOString() })
+      return
+    }
     if (f.fase === 'aviso') {
       // 📣 acabou o aviso de 15s: abre a escolha pro 1º da fila
       if (!venceu) return
@@ -386,6 +415,16 @@ export function CopaRegionalGate({ copa, roomId, souDono, meuUid, classificacao,
       if ((fs ?? []).length > 0) { await ler(); return } // 🛡️ uma copa por temporada
       if (edicao > 1) await supabase.from('room_players').update({ copa: null }).eq('room_id', roomId) // temporada nova, clubes novos
       const primeiro = fila[0]?.uid ?? null
+      if (sorteio && fila.length) {
+        // 🎲 o DONO sorteia uma vez só e grava tudo: todo aparelho mostra o mesmo sorteio no mesmo tempo
+        const dados = montaSorteio(fila.map(x => x.uid), clubesForteS, Date.now() + 1000)
+        const { error: eS } = await supabase.from('esc_copa_salas').insert({
+          room_id: roomId, edicao, seed: Math.floor(Math.random() * 1e9), times: dados, fase: 'sorteio', vez_uid: null,
+          ate: new Date(Date.parse(dados.desde) + duracaoSorteioMs(dados.sorteio.length)).toISOString(),
+        })
+        if (eS) { setErro(tr('Não consegui começar o sorteio agora. Tenta de novo em instantes.', "Couldn't start the draw right now. Try again in a moment.")); return }
+        await ler(); return
+      }
       const { error: e2 } = await supabase.from('esc_copa_salas').insert({
         room_id: roomId, edicao, seed: Math.floor(Math.random() * 1e9), times: null,
         // 📣 com gente na fila, começa pelo AVISO de 15s; a vez do 1º só abre depois dele
@@ -423,7 +462,7 @@ export function CopaRegionalGate({ copa, roomId, souDono, meuUid, classificacao,
   }
 
   const daVezNome = fase?.vez_uid ? nomeDe.get(fase.vez_uid) ?? tr('alguém', 'someone') : ''
-  const status = fase?.fase === 'aviso' ? `${tr('A escolha dos clubes começa em', 'Club picks start in')} ${seg}s`
+  const status = fase?.fase === 'sorteio' ? tr('🎲 Sorteio ao vivo dos clubes', '🎲 Live club draw') : !fase && sorteio ? tr('🎲 Esperando o dono iniciar o sorteio', '🎲 Waiting for the host to start the draw') : fase?.fase === 'aviso' ? `${tr('A escolha dos clubes começa em', 'Club picks start in')} ${seg}s`
     : fase?.fase === 'bandeira' ? (souAVez ? tr('É a sua vez de escolher o clube', 'Your turn to pick a club') : `${daVezNome} ${tr('está escolhendo o clube', 'is picking a club')} · ${seg}s`)
     : fase?.fase === 'banner' ? `${tr('A convocação abre em', 'Call-up opens in')} ${seg}s`
     : fase?.fase === 'convocacao' ? (temTime(minha) ? tr('Seu time está convocado · esperando a turma', 'Your team is called up · waiting for the crew') : soAssisto ? `${dupla!.nomeAge} ${tr('está convocando pela dupla', 'is calling up for your duo')} · ${seg}s` : `${tr('Convoque os seus 11', 'Call up your 11')} · ${seg}s`)
@@ -445,7 +484,7 @@ export function CopaRegionalGate({ copa, roomId, souDono, meuUid, classificacao,
           {soAssisto && dupla && <AvisoDupla quem={dupla.nomeAge} />}
           {mostraNaoSai && <NaoSai minhaVez={minhaFila!.vez} antes={antesDeMim} fase={fase?.fase} seg={seg} segPorVez={SEG_ESCOLHA} />}
           {fiqueiDeFora && <p className="ll27-portao-aviso">{tr(`😬 Você terminou a liga fora dos ${vagas} primeiros — fica de fora desta copa. Dá pra assistir daqui.`, `😬 You finished outside the top ${vagas} — you sit out this cup. You can watch from here.`)}</p>}
-          {!!fila.length && fase?.fase !== 'torneio' && fase?.fase !== 'convocacao' && (
+          {!!fila.length && fase?.fase !== 'torneio' && fase?.fase !== 'convocacao' && !(sorteio && (!fase || fase.fase === 'sorteio')) && (
             <div className="ll27-fila">
               <h3>{tr('🥇 QUEM TERMINOU NA FRENTE ESCOLHE PRIMEIRO', '🥇 WHOEVER FINISHED HIGHER PICKS FIRST')}</h3>
               {fila.map(f => {
@@ -463,7 +502,9 @@ export function CopaRegionalGate({ copa, roomId, souDono, meuUid, classificacao,
               })}
             </div>
           )}
-          {!fase && lido && (souDono
+          {!fase && lido && sorteio && <PalcoAntesDoSorteio nTecnicos={fila.length} urna={urnaDeClubes(clubesForteS, fila.length)} souDono={souDono} comecando={comecando} aoIniciar={() => { void comecar() }} nomeClube={nomeClubeS} />}
+          {dadosSorteio && <SorteioAoVivo dados={dadosSorteio} meuUid={euUid} nomeClube={nomeClubeS} pistas={pistasS} nomeDe={u => nomeDe.get(u) ?? tr('Técnico', 'Manager')} />}
+          {!fase && lido && !sorteio && (souDono
             ? <>
                 <button className="ll27-portao-botao" disabled={comecando} onClick={() => { void comecar() }}>{comecando ? tr('⏳ Começando…', '⏳ Starting…') : `${tr('COMEÇAR A', 'START THE')} ${nomeCopa(copa).toUpperCase()}`}</button>
                 <p style={{ fontSize: 11, fontWeight: 700, color: 'rgba(0,0,0,.6)', margin: '8px 2px 0', lineHeight: 1.45 }}>

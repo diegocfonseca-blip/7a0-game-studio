@@ -834,6 +834,7 @@ export function EscLobby() {
 
   const [draftCopa, setDraftCopa] = useState<'liga' | 'liga_copa'>('liga') // 📋🏆 14/11 (Diego): Liga Draft pode ter a Copa dos 8 depois da liga — SÓ a Copa dos 8
   const [rapidoCopaMode, setRapidoCopaMode] = useState<'liga' | 'liga_copa' | 'liga_liberta' | 'liga_champions' | 'champions' | 'relampago' | 'liga_mundo' | 'liga_euro' | 'liga_america' | 'liga_libsala' | 'liga_mundialsala' | 'liga_champsala' | 'supermundial' | 'liga_riosp' | 'liga_sulminas' | 'liga_nordeste'>('liga_copa') // 🏆 o que acontece DEPOIS da liga: só a tabela · Copa dos 8 (padrão) · Libertadores · 🌍 Copa do Mundo
+  const [sorteioClubesSel, setSorteioClubesSel] = useState(false) // 🎲 28/11: clubes por SORTEIO AO VIVO nas convocadas de clube (o dono escolhe)
   const [relampagoChave, setRelampagoChave] = useState<16 | 32>(16) // ⚡ Relâmpago (28/10): chave de 16 ou 32, o dono escolhe
   const relampagoOn = useRelampagoLiberado() // ⚡ só a conta do Diego cria, por enquanto
   const americaOn = useAmericaLiberada() // 🌎 19/11: Liga + Copa América (só a conta do Diego por enquanto)
@@ -2200,6 +2201,8 @@ export function EscLobby() {
     // mas o valor deles fica guardado se a pessoa mexeu numa sala de futebol antes, sem sair da tela.
     // (🧱 Clubes vale no basquete desde 19/10 — o deck 'todos' que ele grava é ignorado: o basquete usa sempre a NBA.)
     if (getSport() === 'basquete') for (const k of ['mundoNaLiga', 'euroNaLiga', 'regionalNaLiga', 'varzea'] as const) delete (gs as Record<string, unknown>)[k]
+    // 🎲 28/11 (Diego): Libertadores/Champions/Super Mundial/regional convocadas — o dono escolhe tabela ou SORTEIO AO VIVO dos clubes
+    if (sorteioClubesSel && getSport() !== 'basquete' && (gs as { regionalNaLiga?: string }).regionalNaLiga) Object.assign(gs as Record<string, unknown>, { sorteioClubes: true })
     // 🧯 TETO DE 2 LIGAS POR PESSOA (Diego, 20/08: *"ele só pode criar duas ligas
     // por usuário; pra criar mais tem que excluir outra"*). Liga é sala que fica
     // de pé pra sempre — sem teto, uma pessoa sozinha encheria o banco de ligas
@@ -4971,6 +4974,17 @@ export function EscLobby() {
                       {prateleira(tr('📋 CONVOCANDO', '📋 CALL-UP'), todas.filter(([v]) => convoca(v)))}
                     </>
                   })()}
+                  {/* 🎲 28/11 (Diego: *"tem streamer ou gente que prefere sorteio"*): nas convocadas de CLUBE, o dono escolhe como cada um pega o clube */}
+                  {(rapidoCopaMode === 'liga_libsala' || rapidoCopaMode === 'liga_mundialsala' || rapidoCopaMode === 'liga_champsala' || regionalId(rapidoCopaMode) !== null) && getSport() !== 'basquete' && (
+                    <div className="mt-2">
+                      <p className="font-black mb-1" style={{ fontSize: 10.5, letterSpacing: 1, color: 'rgba(255,255,255,.55)', ...OSWALD }}>{tr('🎲 COMO CADA UM PEGA O CLUBE', '🎲 HOW EACH ONE GETS A CLUB')}</p>
+                      <Seg options={[[false, tr('🏆 Pela tabela', '🏆 By the table')], [true, tr('🎲 Sorteio ao vivo', '🎲 Live draw')]] as [boolean, string][]}
+                        value={sorteioClubesSel} onSet={v => setSorteioClubesSel(v)} />
+                      <p className="text-white/45 text-[10.5px] font-bold mt-1 leading-snug">{sorteioClubesSel
+                        ? tr('Acabou a liga, você aperta INICIAR e a sala inteira vê o sorteio: técnico por técnico, clube por clube, com suspense. Só os técnicos de gente entram; os bots ficam com os clubes que sobrarem.', 'When the league ends you tap START and the whole room watches the draw: manager by manager, club by club, with suspense. Only human managers are in it; bots get the clubs left over.')
+                        : tr('O campeão da liga escolhe primeiro, e assim por diante (40 s cada).', 'The league champion picks first, and so on (40 s each).')}</p>
+                    </div>
+                  )}
                   {/* ⚡ Relâmpago: o dono escolhe o tamanho da chave (Diego 28/10: *"faz c 16 então msm e 32 a pessoa escolhe ao criar"*) */}
                   {rapidoCopaMode === 'relampago' && (
                     <div className="mt-2">
@@ -5713,6 +5727,7 @@ export function EscLobby() {
       gsSala?.manual ? tr('🎮 Manual', '🎮 Manual') : tr('⚡ Auto', '⚡ Auto'),
       gsSala?.clubes ? tipoPacote(gsSala as GS & { pacSelecao?: boolean; pacDecada?: boolean }) : String(gsSala?.deck) === 'eu' ? 'EU' : String(gsSala?.deck) === 'world' ? tr('🌎 Mundo', '🌎 World') : String(gsSala?.deck) === 'both' || String(gsSala?.deck) === 'todos' ? 'B/E/M' : '🇧🇷 BR',
       ...(gsSala?.duplasMode ? [tr('🤝 Duplas', '🤝 Duos')] : []),
+      ...((gsSala as GS & { sorteioClubes?: boolean })?.sorteioClubes ? [tr('🎲 Clubes por sorteio ao vivo', '🎲 Clubs by live draw')] : []), // 🎲 28/11
       ...((gsSala as GS & { tamanhoLiga?: number })?.tamanhoLiga === 10 ? [tr('🏟️ 10 times', '🏟️ 10 teams')] : []), // 🏟️ 04/11
       ...((gsSala as GS & { turnoUnico?: boolean; tamanhoLiga?: number })?.turnoUnico && (gsSala as GS & { tamanhoLiga?: number })?.tamanhoLiga !== 10 ? [tr('⚡ 19 rodadas · só ida', '⚡ 19 rounds · one leg')] : []), // ⚡ 06/11
     ] : []
