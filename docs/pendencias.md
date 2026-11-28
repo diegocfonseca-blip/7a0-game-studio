@@ -15893,3 +15893,5 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
   regerados. Mockup `scripts/mockups/super-mundial/trofeu-novo-mockup.png`. ✅ Publicado 28/11 (+ "CLUB WORLD CUP" no alto do aro).
 - 🟢 28/11: **Super Mundial LIBERADO PRA TODOS** (*"Sim"*): `SUPER_MUNDIAL_GERAL = true`, selo NOVO nas duas opções e linha em novidades.
   Publicado junto com o troféu novo. Desligar = voltar `SUPER_MUNDIAL_GERAL = false` (só some a opção de criar; sala em andamento termina).
+
+- 🔒 28/11 (mesmo dia, ~19h): **Super Mundial VOLTOU a ser só Diego + Futpoint** (*"não é pra aparecer p todo mundo… ainda é só p mim e Futpoint"*). `SUPER_MUNDIAL_GERAL = false` e a linha de novidade saiu. O troféu novo fica. Story/vídeo: não postar até ele liberar.
