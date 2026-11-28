@@ -6,7 +6,7 @@
 - Fim do sorteio → o dono carimba `room_players.copa` de cada um → banner → convocação → torneio (igual antes). Sem SQL novo (fase é texto livre).
 - Trava: `npm run sorteio-clubes`. Desligar: não marcar a opção (padrão continua "pela tabela").
 - ⏳ Copa do Mundo/Euro/Copa América (seleções) ainda NÃO têm o sorteio — só se o Diego pedir.
-- ⏳ Ainda no branch: publicar só quando ele mandar.
+- 🟢 Publicado pra todos em 28/11 (*"Pode sim já"*). Padrão continua 🏆 Pelo ranking da liga (*"deixa padrão… pelo ranking"*). No Super Mundial só aparece pra Diego + Futpoint (a competição segue trancada).
 ## 28/11 (noite) — 🔒 SUPER MUNDIAL VOLTA A SER SÓ DIEGO + FUTPOINT + ERRO NA SALA A5ZF8B
 - Diego: *"N é pra liberar supermundial nas competições online pra NG.. Só eu e futpoint"*. Desfeito o 8bbf5980: `SUPER_MUNDIAL_GERAL = false`, selos voltam a 'teste', linha da novidade saiu.
 - 🐞 PENDENTE: sala A5ZF8B (História dos Gigantes, Leilão de Clubes + Liga + Super Mundial) mostrou "A Copa do Mundo não abriu" (CercaDaCopa) na CONVOCAÇÃO (~19:40 UTC). Motor (`simulaMundialSala`) e a tela do torneio com os 32 times reais rodam sem erro na bancada; falta reproduzir a convocação (`MundialSalaGate`/`ConvocacaoScreen` com `poolDoClube`). Efeito: 5 de 8 não fecharam os 11 e ganharam o XI de castigo (Dedele: Zico/Arrascaeta → Alex Muralha/Negueba). Conferir também quem foi removido da sala.
