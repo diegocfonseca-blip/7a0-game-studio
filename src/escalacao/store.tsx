@@ -3186,6 +3186,21 @@ export function contratacaoOficialPermitida(s: EscState, m: Manager, c: Card): b
   const div = s.careerPlacements?.[m.marketTeam ?? `m${m.id}`] ?? divOficialDe(s) ?? 'D'
   return elegivelGestao(s,div,c)
 }
+/** 🔨 29/11 (Tricolor do Arruda, repescagem do Oficial): pode dar lance NESTA carta do leilão? Régua ÚNICA do motor, do bot e da tela.
+ *  No Brasil Oficial, carta que um clube da série SOLTOU (tem vendedor) entra em qualquer categoria e qualquer um pode comprar — regra do
+ *  Diego de 18/11 (*"se o jogador já tava na série, ele pode sim aparecer"*). Carta NOVA (sem vendedor) segue a categoria da série. */
+export function lancePermitido(s: EscState, m: Manager, c: Card): boolean {
+  if (s.oficial && c.seller != null && s.onlineMode !== 'online') return true
+  return contratacaoOficialPermitida(s, m, c)
+}
+/** o que a tela escreve quando a carta não serve pra este clube (lenda só na A, etc.) */
+export function motivoCategoriaOficial(s: EscState, m: Manager, c: Card): { pt: string; en: string } | null {
+  if (lancePermitido(s, m, c)) return null
+  const div = s.careerPlacements?.[m.marketTeam ?? `m${m.id}`] ?? divOficialDe(s) ?? 'D'
+  const r: Record<string, [string, string]> = { A: ['craque e lenda', 'stars and legends'], B: ['promessa e craque', 'prospects and stars'], C: ['bom jogador e promessa', 'good players and prospects'], D: ['profissional e bom jogador', 'pros and good players'] }
+  const [pt, en] = r[div] ?? r.D
+  return { pt: `Na Série ${div} você compra só ${pt}`, en: `In Série ${div} you can only sign ${en}` }
+}
 function elegivelGestao(s:EscState,div:string,c:Pick<Card,'fame'|'promessa'|'club'>):boolean{
  return s.oficial?cartaDeClubeBrasileiro(c)&&categoriaOficialOk(div,c):!s.escadaOn||!!s.escadaLivre||escadaAllows((['A','B','C','D','V'].includes(div)?div:'V') as EscadaDiv,c)
 }
@@ -6134,7 +6149,7 @@ export function monteLocked(state: EscState, m: Manager, c: Card): boolean {
 // e o caminho, que é a regra da casa pra toda trava.
 export type MonteBloqueio = null | 'vaga' | 'reservado' | 'semcontrato' | 'caixa' | 'categoria'
 export function monteBloqueio(state: EscState, m: Manager, c: Card): MonteBloqueio {
-  if (!contratacaoOficialPermitida(state, m, c)) return 'categoria'
+  if (!lancePermitido(state, m, c)) return 'categoria'
   const open = state.careerOnline ? careerOpenSlots(m, c.pos) : openSlots(m, c.pos)
   if (open <= 0) return 'vaga'                       // some da lista (não é novidade nenhuma)
   if (monteLocked(state, m, c)) return 'reservado'   // some: é a preferência do dono
@@ -8321,7 +8336,7 @@ function leilaoResolveLeva(state: EscState, rescue: boolean): { queue: ResolvedC
   for (const m of state.managers) {
     if (holandesJaDecidiu) break
     if (m.isHuman || !m.auctionRival) continue
-    for (const b of cpuEnvelope(m, state.currentCards, state.sectorIdx, rng, rescue, econ, ...perfilNoLeilao(state, m))) {
+    for (const b of cpuEnvelope(m, state.currentCards.filter(c => lancePermitido(state, m, c)), state.sectorIdx, rng, rescue, econ, ...perfilNoLeilao(state, m))) {
       pushBid(bidMap, b.cardId, { mgr: b.mgr, amount: b.amount, ...(b.reforco ? { reforco: true } : {}) })
     }
   }
@@ -8346,7 +8361,7 @@ function leilaoResolveLeva(state: EscState, rescue: boolean): { queue: ResolvedC
         // teto ~16 num jogador que quer). Com poucas vagas, pode pagar mais.
         const perSlot = Math.max(1, Math.floor(m.money / Math.max(1, totalHoles(m))))
         const capPerCard = Math.max(1, Math.round(perSlot * 1.6))
-        for (const b of cpuEnvelope(m, state.currentCards, state.sectorIdx, rng, rescue, econ, ...perfilNoLeilao(state, m))) {
+        for (const b of cpuEnvelope(m, state.currentCards.filter(c => lancePermitido(state, m, c)), state.sectorIdx, rng, rescue, econ, ...perfilNoLeilao(state, m))) {
           // 🇧🇷 Oficial: o teto é um PEDAÇO DO CAIXA do clube pela categoria (+ loucura rara) — ver `tetoBotOficial`
           const cap = state.oficial ? tetoBotOficial(m, state.currentCards.find(c => c.id === b.cardId), rng) : capPerCard
           pushBid(bidMap, b.cardId, { mgr: b.mgr, amount: Math.min(b.amount, cap), ...(b.reforco ? { reforco: true } : {}) })
@@ -8369,7 +8384,7 @@ function leilaoResolveLeva(state: EscState, rescue: boolean): { queue: ResolvedC
       ;(state.marketLog = state.marketLog ?? []).push(`🕵️ ${sondador.teamName} igualou ${maior} 🪙 e ficou com ${card.name} (preferência de quem sondou)`)
     } else bidMap.set(card.id, lista)
   }
-  const { queue, unsold: unsoldTodos, ties } = resolve(state.currentCards, bidMap, state.managers, rescue ? 'repescagem' : 'leilao', !!state.reserveAuction, (b, sl) => mesmoDono(state, b, sl), (m, c) => contratacaoOficialPermitida(state, m, c))
+  const { queue, unsold: unsoldTodos, ties } = resolve(state.currentCards, bidMap, state.managers, rescue ? 'repescagem' : 'leilao', !!state.reserveAuction, (b, sl) => mesmoDono(state, b, sl), (m, c) => lancePermitido(state, m, c))
   // 🏆😂 PREMIAÇÃO DA RESENHA (Diego 25/08) — o caderninho do vexame.
   // O `revealQueue` é POR SETOR e é zerado no setor seguinte, então o 2º lance
   // de cada carta se perde. Aqui a gente anota o que interessa enquanto ele
@@ -14811,7 +14826,7 @@ function reducerBase(state: EscState, action: Action): EscState {
           } else {
             const brOk = (c: { club: string }) => !s.oficial || cartaDeClubeBrasileiro(c) // 🇧🇷 Oficial: só clube brasileiro
             const fam = shuffle(ACTIVE_CATALOG[pos].filter(c => !used.has(ident(c)) && famosoOk(c as Card) && brOk(c)), rng)[0]
-              ?? shuffle(ACTIVE_CATALOG[pos].filter(c => !used.has(ident(c)) && (!escM || escadaAllows(escM, c)) && brOk(c)), rng)[0]
+              ?? shuffle(ACTIVE_CATALOG[pos].filter(c => !used.has(ident(c)) && (!escM || escadaAllows(escM, c)) && brOk(c) && (!s.oficial || categoriaOficialOk(divOficialDe(s) ?? 'D', c as Card))), rng)[0] // 🇧🇷 29/11: a reserva da reserva também respeita a série (vazava lenda na B)
             if (fam) { used.add(ident(fam)); const fl = s.marketValues?.[ident(fam)] ?? 0; deck[pos].push({ ...fam, id: `mkt-${pos}-${bt}`, pos, ...(fl > 0 ? { paid: fl } : {}) } as Card) }
           }
         }

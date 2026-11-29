@@ -51,7 +51,7 @@ import { CATALOG_NBA, NBA_TOTAL } from './data-basquete'
 import { NBA_MUNDO_TOTAL, CATALOG_NBA_MUNDO } from './data-basquete-mundo'
 import { NBA_POS_ORDER } from './basquete-deck'
 import { listaNbaCarreiras, guardaAtivaNba, ativaNbaCarreira, apagaNbaCarreira, idDe as idNbaCarreira } from './nba-carreiras'
-import { copaMandoA, ordemSetores, assentoDoCracha, salaryOfCard, ehKings, ligaJogoNeutro, lanceEhGol, championsTabela, posicaoNaChave, useEsc, golsNoJogo, assistsNoJogo, openSlots, slotsCheio, totalHoles, xiHoles, sortedTable, topScorers, rivalryOf, monteMsDe, BATCH_SIZE, batchCount, DIVISION_LABEL, holPodeAgora, holPassoMs, holDono, HOL_ABERTURA, MODO_NOME, MODO_NOME_NASCEU, MODO_EMOJI, MODO_FISGOU, modoNomeDe, ENIGMA_EMOJI, ENIGMA_NOME, ENIGMA_LIGADO, dicaDoEnigma, buildCareerSave, nextDivision, monteBloqueio, mesmoDono, deletePyramidCloud, removeCareerFromCloud, listAllCareers, activateCareerSlot, deleteCareerSlot, stashActiveBeforeNew, careerSlotLimit, carregaFichasExtras, syncCareersWithCloud, carreiraAtivaPraAbrir, patchCareerCofre, fotoDaConexao, aplicaSaidasDeTroca } from './store'
+import { copaMandoA, ordemSetores, assentoDoCracha, salaryOfCard, ehKings, ligaJogoNeutro, lanceEhGol, championsTabela, posicaoNaChave, useEsc, golsNoJogo, assistsNoJogo, openSlots, slotsCheio, totalHoles, xiHoles, sortedTable, topScorers, rivalryOf, monteMsDe, BATCH_SIZE, batchCount, DIVISION_LABEL, holPodeAgora, holPassoMs, holDono, HOL_ABERTURA, MODO_NOME, MODO_NOME_NASCEU, MODO_EMOJI, MODO_FISGOU, modoNomeDe, ENIGMA_EMOJI, ENIGMA_NOME, ENIGMA_LIGADO, dicaDoEnigma, buildCareerSave, nextDivision, monteBloqueio, motivoCategoriaOficial, mesmoDono, deletePyramidCloud, removeCareerFromCloud, listAllCareers, activateCareerSlot, deleteCareerSlot, stashActiveBeforeNew, careerSlotLimit, carregaFichasExtras, syncCareersWithCloud, carreiraAtivaPraAbrir, patchCareerCofre, fotoDaConexao, aplicaSaidasDeTroca } from './store'
 import { AbaColecoes, AbaTrocas, type CartaDoAlbum } from './album-colecoes'
 import type { CareerSlot } from './store'
 import { useLimpezaCarreirasGratis, diasParaExcluir, useSalvarBloqueado, poolDraftEua, agenciaPendenteEua, trocaEua, useEscTalvez } from './store' // 🗑️ 18/11 · 🎓 Draft do EUA Oficial
@@ -5693,7 +5693,8 @@ function Envelope() {
           const chosen = bid > 0
           // "+" partindo do 0 pula direto pro piso (1º lance válido); daí em diante +1.
           const nextVal = bid === 0 && floor > 0 ? floor : bid + 1
-          const plusBlocked = total + (nextVal - bid) > you.money || (!chosen && chosenCount >= bidLimit)
+          const catBloq = motivoCategoriaOficial(state, you, c) // 🇧🇷 29/11: lenda na Série B etc. — trava com o porquê, ANTES do lance
+          const plusBlocked = !!catBloq || total + (nextVal - bid) > you.money || (!chosen && chosenCount >= bidLimit)
           const belowFloor = chosen && floor > 0 && bid < floor // lance abaixo do piso → será anulado
           const numColor = !chosen ? 'rgba(0,0,0,0.35)' : belowFloor ? RED : INK
           // 🎥 stream escondido: enquanto NÃO apertar "Ver meus lances", TUDO na
@@ -5729,7 +5730,13 @@ function Envelope() {
                   <p className="text-[8px] font-bold leading-tight text-black/60">{L('Você não quis renovar — ele se recusa a ir pra clube que você comanda. Só se outro clube levar.', "You refused to renew — he won't join any club you manage. Only if another club signs him.")}</p>
                 </div>
               )}
-              {canBid && !(c.semContrato && isMine) && (
+              {canBid && catBloq && !(c.semContrato && isMine) && (
+                <div className="border-2 border-black rounded-lg px-2 py-1.5 text-center max-w-[140px] ov3-surface" style={{ background: '#FDECEA' }}>
+                  <p className="text-[9px] font-black uppercase leading-tight" style={{ ...OSWALD, color: RED }}>🔒 {L('fora da sua série', 'not for your division')}</p>
+                  <p className="text-[8px] font-bold leading-tight text-black/60">{L(catBloq.pt, catBloq.en)}.</p>
+                </div>
+              )}
+              {canBid && !catBloq && !(c.semContrato && isMine) && (
                 <div className="flex flex-col items-center">
                   {/* rótulo: carta com piso mostra o mínimo (🔒); senão, na 1ª tela, "seu lance".
                       Escondido no stream até o peek (aí volta como jogo normal). */}
@@ -6499,7 +6506,7 @@ function Reveal() {
                   style={{ backgroundColor: isWinner ? GREEN : voided ? '#ddd' : '#fff' }}>
                   <p className="font-bold text-sm" style={{ color: isWinner ? '#fff' : INK }}>
                     {avatarPreview && <span style={{display:'inline-block',verticalAlign:'middle',marginRight:6}}><Escudo nome={m.teamName} size={24}/></span>}
-                    {m.id === you.id ? '🫵 Você' : m.teamName}{voided ? ' · anulado (setor cheio)' : ''}{privateReveal && isWinner ? ' · VENCEDOR' : ''}
+                    {m.id === you.id ? '🫵 Você' : m.teamName}{voided ? (motivoCategoriaOficial(state, m, item.card) ? ' · anulado (fora da série)' : ' · anulado (setor cheio)') : ''}{privateReveal && isWinner ? ' · VENCEDOR' : ''}
                   </p>
                   <p className="font-black" style={{ ...OSWALD, color: isWinner ? '#fff' : INK }}>{privateReveal && isWinner ? item.paid : b.amount}</p>
                 </motion.div>

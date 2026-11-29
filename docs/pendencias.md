@@ -15950,3 +15950,8 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
   Publicado junto com o troféu novo. Desligar = voltar `SUPER_MUNDIAL_GERAL = false` (só some a opção de criar; sala em andamento termina).
 
 - 🔒 28/11 (mesmo dia, ~19h): **Super Mundial VOLTOU a ser só Diego + Futpoint** (*"não é pra aparecer p todo mundo… ainda é só p mim e Futpoint"*). `SUPER_MUNDIAL_GERAL = false` e a linha de novidade saiu. O troféu novo fica. Story/vídeo: não postar até ele liberar.
+
+## 29/11 — Brasil Oficial: "anulado (setor cheio)" com vaga sobrando (Tricolor do Arruda)
+- Causa: carta NOVA de categoria proibida pra série (K9 lenda fora da Série A) vazava no mercado da T3+ (sorteio reserva ignorava `categoriaOficialOk`); todo mundo dava lance e o motor anulava, com a tela dizendo "setor cheio".
+- Feito (branch): fallback do mercado respeita a série · régua única `lancePermitido` (motor, bots, monte, tela) · carta que um clube da série soltou volta a poder ser comprada em qualquer categoria (regra 18/11) · tela trava o lance com "🔒 fora da sua série" + motivo · revelação diz "anulado (fora da série)". Aguardando ordem de publicar.
+- 🌵 Copa do Nordeste no Brasil Oficial: PEDIDA (29/11). Formato real 2026 (pt.wikipedia): 20 clubes (campeão+vice dos 9 estaduais + 1 extra pras 2 melhores federações, BA e CE), 4 grupos de 5, cruzado A×B e C×D em turno único, 2 primeiros → quartas jogo único (1A×2C, 1D×2B, 1B×2D, 1C×2A), semis e final ida/volta, 24/03–06/06; campeão → 3ª fase da Copa do Brasil seguinte; clube em Libertadores/Sul-Americana não joga. Falta: mockup + aprovação.
