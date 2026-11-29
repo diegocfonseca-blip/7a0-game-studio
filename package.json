@@ -8,7 +8,7 @@
     "fanzone": "npx tsx --import ./scripts/node-stub-reg.mjs scripts/testa-fanzone-colisao.mts",
     "efeitos-2d": "npx tsx --import ./scripts/node-stub-reg.mjs scripts/testa-efeitos-2d.mts",
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "node scripts/build-site-info.mjs && tsc -b && vite build",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",
