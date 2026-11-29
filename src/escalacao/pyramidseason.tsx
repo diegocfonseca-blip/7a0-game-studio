@@ -132,6 +132,7 @@ import { CLUBES_MESTRA } from './brasil-oficial-clubes'
 const clubesSemDivisao = () => CLUBES_BR_OUTROS.filter(c => c.div === 'E').map(c => c.nome)
 import { turnoUnico, turnoEReturno, type Joga, type Penaltis } from './campeonato-oficial'
 import { simulaEstadual, NOME_ESTADUAL, ESTADUAIS, type ResultadoEstadual } from './estaduais'
+import { vagasNordeste, simulaNordeste, premioNordesteDet, NOME_NORDESTE, type ResultadoNordeste } from './nordeste-oficial'
 import { ESTRANGEIROS_SULA_2026, simulaSulAmericana, NOME_SULA, DATAS_SULA, type VagasSula, type ResultadoSula } from './sul-americana-oficial'
 import { simulaIntercontinental, europaDaTemporada, INTERCONTINENTAL_2026, CLUBES_INTERCONTINENTAL, NOME_INTERCONTINENTAL, type ResultadoIntercontinental } from './intercontinental-oficial'
 import { simulaLibertadores, ESTRANGEIROS_LIBERTA_2026, DATAS_LIBERTA, NOME_LIBERTADORES, type VagasLiberta, type ResultadoLiberta } from './libertadores-oficial'
@@ -2107,6 +2108,8 @@ export function computePlayoffB(tabelaB: SimTeam[], seed: number, seasonNo: numb
 /** 🏟️ marca das páginas do ESTADUAL na esteira das copas (começam com isto) */
 export const ESTADUAL_PREFIXO = '🏟️ '
 export const ehPaginaEstadual = (nome?: string) => !!nome && nome.startsWith(ESTADUAL_PREFIXO)
+/** 🌵 29/11 a Copa do Nordeste anda nas MESMAS páginas do estadual (prefixo 🏟️); isto separa uma da outra onde o nome aparece */
+export const ehPaginaNordeste = (nome?: string) => !!nome && nome.startsWith(`${ESTADUAL_PREFIXO}Copa do Nordeste`)
 /**
  * 🏟️ BRASIL OFICIAL · O ESTADUAL DO SEU CLUBE na carreira: monta o time de cada clube (os da pirâmide como estão; os só-estaduais
  * pelo sorteio de sempre das cartas deles), joga o estadual no formato real (`estaduais.ts`) com a física das copas — e o motor
@@ -2155,6 +2158,8 @@ export type CtxCopaBrasilOficial = {
   prev?: { campeaoC?: string; campeaoD?: string } | null
   /** classificação final do estadual (do campeão ao último) — é dela que sai a cota do estado */
   classificacao?: (estadual: string) => string[] | null
+  /** 🌵 29/11 campeão da Copa do Nordeste do ano anterior (3ª fase) */
+  nordeste?: string | null
 }
 // 🇧🇷 17/11 (Diego: "faça como foi em 26… parecido"): a cota de vagas de cada federação = a de 2026 (Ranking Nacional de
 // Federações 2026: 6·6·5·5·5·4…3 = 102), contada na própria lista real de 2026 (critério 3 = quem entrou na 1ª ou 2ª fase).
@@ -2182,7 +2187,7 @@ function entradasCopaBrasil2027(world: Record<Div, SimTeam[]>, time: (nome: stri
   const rank: Record<Div, number> = { A: 0, B: 1, C: 2, D: 3, V: 4 }
   // ── critério 2 (3ª fase) ──
   const nome = (n: string) => clubeOficial(n)?.nome ?? n
-  const crit2 = [ctx.prev?.campeaoC, ctx.prev?.campeaoD, 'Confiança', 'Paysandu', 'Ponte Preta', 'Barra'].map(n => n && nome(n))
+  const crit2 = [ctx.prev?.campeaoC, ctx.prev?.campeaoD, ctx.nordeste ?? undefined, 'Confiança', 'Paysandu', 'Ponte Preta', 'Barra'].map(n => n && nome(n))
   for (const n of crit2) { if (out[2].length >= 4) break; const x = pega(n ?? undefined); if (x) out[2].push(x) }
   // (save velho sem os campeões da C/D e a lista acima esgotada: o melhor de fora pela divisão fecha as 4 — régua minha, pra a chave fechar)
   for (const n of DIVS.flatMap(d => (world[d] ?? []).map(t => t.name))) { if (out[2].length >= 4) break; const x = pega(n); if (x) out[2].push(x) }
@@ -2268,6 +2273,18 @@ export function computeSupercopaRei(casa: string, fora: string, world: Record<Di
 }
 export function computeEstadualCarreira(estadual: string, world: Record<Div, SimTeam[]>, seed: number, seasonNo: number, capElite = 1.2, realGoals = false, lineups: RoundLineups = {}, m2On = false, versao?: VersaoM2): { resultado: ResultadoEstadual; rounds: CopaRound[] } | null {
   return computeCompeticaoOficial({ nome: NOME_ESTADUAL[estadual] ?? estadual, prefixo: ESTADUAL_PREFIXO, tag: 'EST', sal: 0xE57AD0, slot: 0, sim: (joga, pen) => simulaEstadual(estadual, (seed ^ Math.imul(seasonNo, 0x85EBCA6B)) >>> 0, joga, pen) }, world, seed, seasonNo, capElite, realGoals, lineups, m2On, versao)
+}
+/** 🌵 29/11 a Copa do Nordeste na esteira da pré-temporada, logo depois do estadual (mesmas páginas/telas do estadual). `null` = falta
+ *  clube no modo. Só entra na TELA de quem disputa; a de quem não disputa corre por baixo (pro campeão ir à Copa do Brasil). */
+export function computeNordesteCarreira(seasonNo: number, classificacao: (estadual: string) => string[] | null, fora: ReadonlySet<string>, world: Record<Div, SimTeam[]>, seed: number, capElite = 1.2, realGoals = false, m2On = false, versao?: VersaoM2): { resultado: ResultadoNordeste; rounds: CopaRound[] } | null {
+  const fab = fabricaTimesOficiais(world, seed)
+  if (!fab) return null
+  const rank: Record<Div, number> = { A: 0, B: 1, C: 2, D: 3, V: 4 }
+  const doEstado = (uf: string) => CLUBES_BR_TODOS.filter(c => c.uf === uf).map(c => ({ n: c.nome, d: fab(c.nome)?.div })).filter(c => c.d).sort((a, b) => rank[a.d!] - rank[b.d!]).map(c => c.n)
+  const v = vagasNordeste(seasonNo, classificacao, fora, n => !!fab(n), doEstado)
+  let res: ResultadoNordeste | null = null
+  const out = computeCompeticaoOficial({ nome: NOME_NORDESTE, prefixo: ESTADUAL_PREFIXO, tag: 'NE', sal: 0x0E5D, slot: 0, sim: (joga, pen) => (res = simulaNordeste(v, (seed ^ Math.imul(seasonNo, 0x2C1B3C6D)) >>> 0, seasonNo, joga, pen)) }, world, seed, seasonNo, capElite, realGoals, {}, m2On, versao)
+  return out && res ? { resultado: res, rounds: out.rounds } : null
 }
 /** 🏆 a Libertadores do Brasil Oficial na esteira das copas (páginas depois da Série e do playoff da B). `null` = falta clube
  *  no baralho do modo (algum dos 47 não fecha um time) ou o usuário não está nela. */
@@ -10845,7 +10862,8 @@ export function PyramidSeasonScreen() {
     const prev = state.oficialCampeoes?.find(e => e.temporada === n - 1) ?? null
     const meu = state.oficialEstaduais?.find(e => e.temporada === n)
     const cache = new Map<string, string[] | null>()
-    return { seasonNo: n, prev, classificacao: (est: string) => {
+    const nordeste = state.oficialEstaduais?.find(e => e.temporada === n - 1)?.nordeste?.campeao ?? null
+    return { seasonNo: n, prev, nordeste, classificacao: (est: string) => {
       if (meu && meu.nome && (meu.nome === est || NOME_ESTADUAL[est] === meu.nome) && meu.classificacao.length) return meu.classificacao
       // Classificação de referência não recebe o desgaste das copas atuais.
       // Reaplicar esse desgaste à seleção das vagas trocava inscritos e criava um ciclo de gravações.
@@ -10947,6 +10965,25 @@ export function PyramidSeasonScreen() {
   useEffect(() => { setEstadualOn(false) }, [state.seasonNo])
   const estadualCalc = useMemo(() => estadualNome && round === 0 && !estadualFeito ? computeEstadualCarreira(estadualNome, world, state.seed, state.seasonNo, capElite, realGoals, {}, m2Desde != null && m2Desde <= 1, recepcaoCopa) : null,
     [estadualNome, round, estadualFeito, world, state.seed, state.seasonNo, capElite, realGoals, m2Desde, recepcaoCopa]) // eslint-disable-line react-hooks/exhaustive-deps
+  // 🌵 29/11 COPA DO NORDESTE (Diego: *"igual estadual… só pra quem disputa"*): formato real de 2026, logo depois do estadual. Vagas =
+  // campeão e vice dos estaduais do ANO ANTERIOR (o SEU como foi jogado; os outros simulados por baixo, como na Copa do Brasil); quem
+  // está na Libertadores/Sul-Americana do ano não joga. Calculada sempre na pré-temporada (o campeão vai pra 3ª fase da Copa do Brasil
+  // seguinte); só entra na tela de quem disputa.
+  const nordesteCalc = useMemo(() => {
+    if (!state.oficial || round !== 0 || estadualFeito) return null
+    const n = state.seasonNo ?? 1
+    const lib = inscricoesConmebol?.liberta, sul = inscricoesConmebol?.sula
+    const fora = new Set<string>([...(lib ? [...lib.grupos, ...lib.fase2, ...lib.fase1] : []), ...(sul ? [...sul.grupos, ...sul.fase1] : [])])
+    const meuAnt = state.oficialEstaduais?.find(e => e.temporada === n - 1)
+    const cache = new Map<string, string[] | null>()
+    const cls = (est: string) => {
+      if (meuAnt && meuAnt.nome && (meuAnt.nome === est || NOME_ESTADUAL[est] === meuAnt.nome) && meuAnt.classificacao.length) return meuAnt.classificacao
+      if (!cache.has(est)) { let c: string[] | null = null; try { c = computeEstadualCarreira(est, worldBase, state.seed, n - 1, capElite, realGoals)?.resultado.classificacao ?? null } catch { c = null } cache.set(est, c) }
+      return cache.get(est) ?? null
+    }
+    try { return computeNordesteCarreira(n, cls, fora, world, state.seed, capElite, realGoals, m2Desde != null && m2Desde <= 1, recepcaoCopa) } catch { return null }
+  }, [state.oficial, round, estadualFeito, state.seasonNo, inscricoesConmebol, state.oficialEstaduais, worldBase, world, state.seed, capElite, realGoals, m2Desde, recepcaoCopa]) // eslint-disable-line react-hooks/exhaustive-deps
+  const nordesteMinha = !!nordesteCalc && nordesteCalc.resultado.classificacao.includes(meuNomeLib)
   // 🏆 Supercopa Rei: os campeões da temporada ANTERIOR (gravados no fim dela) abrem a temporada, antes do estadual
   const supercopaRei = useMemo(() => {
     if (!state.oficial || round !== 0 || estadualFeito) return null
@@ -10955,13 +10992,15 @@ export function PyramidSeasonScreen() {
     const fora = prev.copa === prev.serieA ? prev.copaVice : prev.copa
     return fora ? computeSupercopaRei(prev.serieA, fora, world, state.seed, state.seasonNo ?? 1, capElite, realGoals, m2Desde != null && m2Desde <= 1, recepcaoCopa) : null
   }, [state.oficial, state.oficialCampeoes, state.seasonNo, round, estadualFeito, world, state.seed, capElite, realGoals, m2Desde, recepcaoCopa]) // eslint-disable-line react-hooks/exhaustive-deps
-  const preRounds = useMemo(() => [...(interDev && interCalc ? interCalc.rounds.filter(r => r.ties.some(t => t.a.name === meuNomeLib || t.b.name === meuNomeLib)) : []), ...(supercopaRei ? [supercopaRei] : []), ...(estadualCalc?.rounds ?? [])], [supercopaRei, estadualCalc, interDev, interCalc, meuNomeLib])
+  const preRounds = useMemo(() => [...(interDev && interCalc ? interCalc.rounds.filter(r => r.ties.some(t => t.a.name === meuNomeLib || t.b.name === meuNomeLib)) : []), ...(supercopaRei ? [supercopaRei] : []), ...(estadualCalc?.rounds ?? []), ...(nordesteMinha && nordesteCalc ? nordesteCalc.rounds : [])], [supercopaRei, estadualCalc, interDev, interCalc, meuNomeLib, nordesteMinha, nordesteCalc])
+  const nordesteIni = preRounds.length - (nordesteMinha && nordesteCalc ? nordesteCalc.rounds.length : 0)
   const estadualPendente = preRounds.length > 0 && !estadualFeito && !estadualOn
   // ⏭️ 22/11 (Diego, print: *"por que tá aparecendo pra ver supercopa? se meu time não vai jogar"*): o botão só fala da Supercopa Rei se o
   // SEU time joga ela; senão fala do que é seu (o estadual, ou a temporada). A Supercopa sem você passa direto, como toda fase sem o seu time.
   const supercopaMinha = !!supercopaRei?.ties.some(t => t.a?.teamId === youId || t.b?.teamId === youId)
   const temEstadualMeu = !!estadualCalc?.rounds.some(r => r.ties.some(t => t.a?.teamId === youId || t.b?.teamId === youId))
-  const rotuloAbre = (pt: string, en: string): string => supercopaMinha ? tr(`${pt} a Supercopa Rei`, `${en} the Supercopa Rei`) : temEstadualMeu || !supercopaRei ? tr(`${pt} o ${nomeEstadual}`, `${en} the ${nomeEstadual}`) : tr(`${pt} a temporada`, `${en} the season`)
+  const temNordesteSo = !temEstadualMeu && nordesteMinha
+  const rotuloAbre = (pt: string, en: string): string => supercopaMinha ? tr(`${pt} a Supercopa Rei`, `${en} the Supercopa Rei`) : temNordesteSo ? tr(`${pt} a Copa do Nordeste`, `${en} the Copa do Nordeste`) : temEstadualMeu || !supercopaRei ? tr(`${pt} o ${nomeEstadual}`, `${en} the ${nomeEstadual}`) : tr(`${pt} a temporada`, `${en} the season`)
   const nomeEstadual = estadualNome ? (NOME_ESTADUAL[estadualNome] ?? estadualNome) : ''
   // 📅 a esteira da temporada: as páginas do MEIO da temporada (Copa do Brasil + Libertadores) em ordem de semana, e depois as do
   // fim (a final da Libertadores, que é em novembro, e o playoff da B). `semanasMeio[k]` = a rodada da Série em cuja semana a página
@@ -11254,8 +11293,11 @@ export function PyramidSeasonScreen() {
       const [v, fase] = r.campeao === eu ? [E.campeao, en ? 'champions' : 'campeão'] : r.vice === eu ? [E.vice, en ? 'runners-up' : 'vice'] : caiuSemi ? [E.semi, en ? 'semi-finalist' : 'semifinal'] : [E.participou, en ? 'took part' : 'participou']
       premios.push({ coins: v as number, txt: `🏟️ ${nomeE} · ${fase}` })
     }
+    const ne = nordesteCalc?.resultado
+    const pn = ne && nordesteMinha ? premioNordesteDet(ne, eu) : null
+    if (pn) premios.push({ coins: pn.v, txt: `🌵 ${NOME_NORDESTE} · ${en ? pn.fase[1] : pn.fase[0]}` })
     // (sem estadual no modo, a marca vale pra pré-temporada: a Supercopa já foi jogada)
-    dispatch({ type: 'ESTADUAL_FEITO', premios, estadual: { temporada: state.seasonNo ?? 1, nome: r ? estadualNome! : '', campeao: r?.campeao ?? '', vice: r?.vice ?? '', caem: r?.caem ?? [], classificacao: r?.classificacao ?? [] } })
+    dispatch({ type: 'ESTADUAL_FEITO', premios, estadual: { temporada: state.seasonNo ?? 1, nome: r ? estadualNome! : '', campeao: r?.campeao ?? '', vice: r?.vice ?? '', caem: r?.caem ?? [], classificacao: r?.classificacao ?? [], ...(ne ? { nordeste: { campeao: ne.campeao, vice: ne.vice } } : {}) } })
     setEstadualOn(false); setCopaRound(0)
   }, [estadualOn, preRounds, copaRound]) // eslint-disable-line react-hooks/exhaustive-deps
   const copaFinished = done && copaCo2Pronta && (!copa || nCopaRounds === 0 || copaRound >= nCopaRounds) // 🌐 carreira online: sem a copa do dono, a temporada não fecha
@@ -11696,6 +11738,10 @@ export function PyramidSeasonScreen() {
   const libIni = copa && copaFase && ehPaginaConmebol(copaFase.name) ? copa.rounds.findIndex(r => contMesma(r.name)) : -1
   const libGruposOn = copaPlaying && libIni >= 0 && !!copaFase && ehPaginaConmebol(copaFase.name) && copaFase.name.includes('Fase de grupos')
   const libGrupos = useMemo(() => contInter ? undefined : (contSula ? sulaCalc : libertaCalc)?.resultado.fases.find(f => f.nome === 'Fase de grupos')?.tabelas.map(t => ({ nome: t.nome, times: t.tabela.map(l => l.time) })), [libertaCalc, sulaCalc, contSula, contInter])
+  // 🌵 a Copa do Nordeste usa as páginas do estadual: quando a esteira chega nela, nome, tabela (grupos) e títulos são DELA
+  const neNaTela = estadualOn && nordesteMinha && !!copaFase && ehPaginaNordeste(copaFase.name) && copaPlaying
+  const nomeEstAgora = copaFase && ehPaginaNordeste(copaFase.name) ? NOME_NORDESTE : nomeEstadual
+  const gruposNordesteTela = neNaTela ? nordesteCalc?.resultado.fases[0]?.tabelas.map(t => ({ nome: t.nome, times: t.tabela.map(l => l.time) })) : undefined
   const copaFaseName = copaFase ? (copaFase.name === 'Final' ? 'Final' : copaFase.name === PLAYOFF_B ? tr('Playoff de acesso', 'Promotion play-off') : ehPaginaEstadual(copaFase.name) ? copaFase.name.slice(ESTADUAL_PREFIXO.length).split(' · ').slice(1).join(' · ') : ehPaginaConmebol(copaFase.name) ? copaFase.name.slice(LIBERTA_PREFIXO.length).split(' · ').slice(1).join(' · ') : copaFase.name) : ''
   // 🐛 (16/08) antes assumia "só a Final é jogo único, resto é ida e volta" —
   // válido pra Copa Legends (4 fases) mas ERRADO pra Copa do Brasil (Peneira,
@@ -13805,12 +13851,12 @@ export function PyramidSeasonScreen() {
     // competição é, e a "queda" só se procura dentro da MESMA competição (antes o estadual aparecia como "Copa do Brasil · você caiu")
     const famDe = (n: string) => ehPaginaEstadual(n) ? 'est' : n === SUPERCOPA_REI ? 'srei' : ehPaginaLiberta(n) ? 'lib' : ehPaginaSula(n) ? 'sula' : ehPaginaInter(n) ? 'inter' : n === PLAYOFF_B ? 'pob' : n === 'Supercopa' ? 'super' : 'copa'
     const famAgora = copaFase ? famDe(copaFase.name) : 'copa'
-    const compNomeAgora: [string, string] = famAgora === 'est' ? [nomeEstadual, nomeEstadual] : famAgora === 'srei' ? ['Supercopa Rei', 'Supercopa Rei'] : famAgora === 'lib' ? ['Libertadores', 'Libertadores'] : famAgora === 'sula' ? ['Sul-Americana', 'Sudamericana'] : famAgora === 'inter' ? ['Intercontinental', 'Intercontinental'] : famAgora === 'pob' ? ['Série B', 'Série B'] : famAgora === 'super' ? ['Supercopa', 'Super Cup'] : state.oficial ? ['Copa do Brasil', 'Copa do Brasil'] : copaNome
+    const compNomeAgora: [string, string] = famAgora === 'est' ? [nomeEstAgora, nomeEstAgora] : famAgora === 'srei' ? ['Supercopa Rei', 'Supercopa Rei'] : famAgora === 'lib' ? ['Libertadores', 'Libertadores'] : famAgora === 'sula' ? ['Sul-Americana', 'Sudamericana'] : famAgora === 'inter' ? ['Intercontinental', 'Intercontinental'] : famAgora === 'pob' ? ['Série B', 'Série B'] : famAgora === 'super' ? ['Supercopa', 'Super Cup'] : state.oficial ? ['Copa do Brasil', 'Copa do Brasil'] : copaNome
     const limpaFase = (n: string) => famDe(n) === 'copa' || famDe(n) === 'pob' || famDe(n) === 'super' || famDe(n) === 'srei' ? n : n.slice(n.indexOf(' ') + 1).split(' · ').slice(1).join(' · ')
     const quedaCopa = (ate: number) => { for (let i = Math.min(ate, (copa?.rounds.length ?? 0) - 1); i >= 0; i--) { if (famDe(copa!.rounds[i].name) !== famAgora) continue; const t = copa!.rounds[i].ties.find(x => x.a?.teamId === youId || x.b?.teamId === youId); if (t) { const ganhou = (t.win === 'a') === (t.a?.teamId === youId); return ganhou ? null : { fase: copa!.rounds[i].name, por: t.a?.teamId === youId ? t.b.name : t.a.name } } } return null }
     if (copaPlaying && copaFase) {
       const supercopa = copaFase.name === 'Supercopa', playoff = copaFase.name === PLAYOFF_B
-      const nome: [string, string] = supercopa ? ['Supercopa', 'Super Cup'] : playoff ? ['Série B', 'Série B'] : famAgora === 'est' ? [nomeEstadual, nomeEstadual] : famAgora === 'srei' ? ['Supercopa Rei', 'Supercopa Rei'] : famAgora === 'lib' ? ['Libertadores', 'Libertadores'] : famAgora === 'sula' ? ['Sul-Americana', 'Sudamericana'] : famAgora === 'inter' ? ['Intercontinental', 'Intercontinental'] : state.oficial ? ['Copa do Brasil', 'Copa do Brasil'] : copaNome
+      const nome: [string, string] = supercopa ? ['Supercopa', 'Super Cup'] : playoff ? ['Série B', 'Série B'] : famAgora === 'est' ? [nomeEstAgora, nomeEstAgora] : famAgora === 'srei' ? ['Supercopa Rei', 'Supercopa Rei'] : famAgora === 'lib' ? ['Libertadores', 'Libertadores'] : famAgora === 'sula' ? ['Sul-Americana', 'Sudamericana'] : famAgora === 'inter' ? ['Intercontinental', 'Intercontinental'] : state.oficial ? ['Copa do Brasil', 'Copa do Brasil'] : copaNome
       const arte: CentralArte = supercopa || famAgora === 'srei' ? 'super' : playoff || famAgora === 'est' ? 'estadio' : famAgora === 'lib' || famAgora === 'sula' || famAgora === 'inter' ? 'liberta' : copaArte
       const jogoUnico = copaNLegs === 1
       if (myCopaTie) {
@@ -14011,7 +14057,7 @@ export function PyramidSeasonScreen() {
         alt: { label: tr('🏟️ Começar no Campo 3D', '🏟️ Kick off on the 3D pitch'), onClick: () => comecaEstreia(true) },
         alt2: { label: tr('⚡ Começar no placar rápido', '⚡ Kick off on the quick scoreboard'), onClick: () => comecaEstreia(false, true) } }
       if (round === 0) return decisoesOk
-        ? { label: estadualPendente ? (estadualRetoma > 0 ? tr(`▶ Continuar o ${nomeEstadual}`, `▶ Continue the ${nomeEstadual}`) : rotuloAbre('▶ Começar', '▶ Start')) : tr('▶ Começar a temporada', '▶ Start the season'), sub: estadualPendente ? tr('o estadual abre a temporada; a Série vem depois', 'the state league opens the season; the Série comes next') : tr('Elenco e decisões prontos: você já pode começar.','Squad and decisions ready: you can start.'), onClick: () => { if (estadualPendente) { setCopaRound(estadualRetoma); setEstadualOn(true); escolheAba(fluxoCentral ? 'central' : 'jogos'); return } if (!maybeEvento()) { dispatch({ type: 'PLAY_ROUND' }); escolheAba('jogos') } } }
+        ? { label: estadualPendente ? (estadualRetoma > 0 ? tr(`▶ Continuar o ${nomeEstadual}`, `▶ Continue the ${nomeEstadual}`) : rotuloAbre('▶ Começar', '▶ Start')) : tr('▶ Começar a temporada', '▶ Start the season'), sub: estadualPendente ? (temNordesteSo ? tr('a Copa do Nordeste abre a temporada; a Série vem depois', 'the Copa do Nordeste opens the season; the Série comes next') : tr('o estadual abre a temporada; a Série vem depois', 'the state league opens the season; the Série comes next')) : tr('Elenco e decisões prontos: você já pode começar.','Squad and decisions ready: you can start.'), onClick: () => { if (estadualPendente) { setCopaRound(estadualRetoma); setEstadualOn(true); escolheAba(fluxoCentral ? 'central' : 'jogos'); return } if (!maybeEvento()) { dispatch({ type: 'PLAY_ROUND' }); escolheAba('jogos') } } }
         : !novaCentral ? { label: tr('Preparar minha estreia →', 'Prepare my first match →'), sub: tr('patrocínio / Master antes da 1ª rodada', 'sponsor / Master before round 1'), onClick: vai('jogos') }
         : { label: preparo?tr(preparo[0],preparo[1]):tr('✍️ Resolver o próximo passo →','✍️ Sort out the next step →'),sub:preparo?tr(preparo[2],preparo[3]):tr('Resolva a decisão pendente em Jogos antes da estreia.','Resolve the pending decision in Matches before kickoff.'),
             onClick: () => { escolheAba('jogos'); setTimeout(() => document.querySelector('[data-passos-virada]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350) } }
@@ -14333,8 +14379,8 @@ export function PyramidSeasonScreen() {
           const libFase = copaPlaying && ehPaginaConmebol(copaFase?.name), sulaFase = copaPlaying && ehPaginaSula(copaFase?.name), interFase = copaPlaying && ehPaginaInter(copaFase?.name)
           const bg = !copaPlaying || playoffFase || libFase ? INK : supercopaFase ? SUPERCOPA_HOLO : copaBrOk ? COPA_BR_HOLO : `linear-gradient(100deg,${COPA_LEG_GREEN},#0a1f13)`
           const reiFase = copaFase?.name === SUPERCOPA_REI
-          const label = interFase ? '🌐 Copa Intercontinental' : sulaFase ? '🌎 Sul-Americana' : libFase ? '🏆 Libertadores' : reiFase ? '🏆 Supercopa Rei' : estadualFase ? `🏟️ ${nomeEstadual}` : playoffFase ? '⚽ Brasileirão · Série B' : supercopaFase ? '🏆🔵 Supercopa Legends' : copaBrOk ? (state.oficial ? '🏆🇧🇷 Copa do Brasil' : '🏆🇧🇷 Copa do Brasil Legends') : '🏆 Copa Legends'
-          const sub = interFase ? tr(`Copa Intercontinental da FIFA ${2025 + (state.seasonNo ?? 1)} · formato real: Dérbi das Américas, Copa Challenger e final contra o campeão da Europa, tudo em jogo único`, `FIFA Intercontinental Cup ${2025 + (state.seasonNo ?? 1)} · real format: Derby of the Americas, Challenger Cup and the final against the European champion, all one-off`) : sulaFase ? tr(`Sul-Americana ${2025 + (state.seasonNo ?? 1)} · formato real: 1ª fase por país, 8 grupos de 4, playoff com os 3ºs da Libertadores, mata-mata em ida e volta e final única`, `Sudamericana ${2025 + (state.seasonNo ?? 1)} · real format: 1st round by country, 8 groups of 4, play-off vs Libertadores 3rd places, two-legged knockouts and a one-off final`) : libFase ? tr(`Libertadores ${2025 + (state.seasonNo ?? 1)} · formato real: 3 fases prévias, 8 grupos de 4, mata-mata em ida e volta e final única`, `Libertadores ${2025 + (state.seasonNo ?? 1)} · real format: 3 qualifying rounds, 8 groups of 4, two-legged knockouts and a one-off final`) : reiFase ? tr('Campeão brasileiro × campeão da Copa do Brasil · jogo único', 'Brazilian champion × Copa do Brasil winner · one-off') : estadualFase ? tr(`Estadual ${2025 + (state.seasonNo ?? 1)} · abre a temporada; depois vem a Série`, `State league ${2025 + (state.seasonNo ?? 1)} · opens the season; the Série comes next`) : playoffFase ? tr('3º×6º e 4º×5º · empate no agregado: passa a melhor campanha · os 2 vencedores sobem', '3rd×6th and 4th×5th · level on aggregate: better league finish goes through · both winners go up') : supercopaFase ? tr('Campeão da Liga × Campeão da Copa do Brasil', 'League champion × Copa do Brasil champion') : copaBrOk ? (state.oficial ? tr('126 clubes · formato real: 1ª a 4ª fase em jogo único, depois ida e volta, final em jogo único', '126 clubs · real format: rounds 1–4 one-off, then two legs, one-off final') : tr('100 clubes · mata-mata puro, sem grupos', '100 clubs · pure knockout, no groups')) : tr('Os 4 melhores de cada série (A·B·C·D) no mata-mata', 'The top 4 of each division (A·B·C·D) in a knockout')
+          const label = interFase ? '🌐 Copa Intercontinental' : sulaFase ? '🌎 Sul-Americana' : libFase ? '🏆 Libertadores' : reiFase ? '🏆 Supercopa Rei' : estadualFase ? (ehPaginaNordeste(copaFase?.name) ? `🌵 ${NOME_NORDESTE}` : `🏟️ ${nomeEstadual}`) : playoffFase ? '⚽ Brasileirão · Série B' : supercopaFase ? '🏆🔵 Supercopa Legends' : copaBrOk ? (state.oficial ? '🏆🇧🇷 Copa do Brasil' : '🏆🇧🇷 Copa do Brasil Legends') : '🏆 Copa Legends'
+          const sub = interFase ? tr(`Copa Intercontinental da FIFA ${2025 + (state.seasonNo ?? 1)} · formato real: Dérbi das Américas, Copa Challenger e final contra o campeão da Europa, tudo em jogo único`, `FIFA Intercontinental Cup ${2025 + (state.seasonNo ?? 1)} · real format: Derby of the Americas, Challenger Cup and the final against the European champion, all one-off`) : sulaFase ? tr(`Sul-Americana ${2025 + (state.seasonNo ?? 1)} · formato real: 1ª fase por país, 8 grupos de 4, playoff com os 3ºs da Libertadores, mata-mata em ida e volta e final única`, `Sudamericana ${2025 + (state.seasonNo ?? 1)} · real format: 1st round by country, 8 groups of 4, play-off vs Libertadores 3rd places, two-legged knockouts and a one-off final`) : libFase ? tr(`Libertadores ${2025 + (state.seasonNo ?? 1)} · formato real: 3 fases prévias, 8 grupos de 4, mata-mata em ida e volta e final única`, `Libertadores ${2025 + (state.seasonNo ?? 1)} · real format: 3 qualifying rounds, 8 groups of 4, two-legged knockouts and a one-off final`) : reiFase ? tr('Campeão brasileiro × campeão da Copa do Brasil · jogo único', 'Brazilian champion × Copa do Brasil winner · one-off') : estadualFase ? (ehPaginaNordeste(copaFase?.name) ? tr(`Copa do Nordeste ${2025 + (state.seasonNo ?? 1)} · formato real: 4 grupos de 5 cruzados, quartas em jogo único, semi e final em ida e volta`, `Copa do Nordeste ${2025 + (state.seasonNo ?? 1)} · real format: 4 crossed groups of 5, one-leg quarter-finals, two-leg semis and final`) : tr(`Estadual ${2025 + (state.seasonNo ?? 1)} · abre a temporada; depois vem a Série`, `State league ${2025 + (state.seasonNo ?? 1)} · opens the season; the Série comes next`)) : playoffFase ? tr('3º×6º e 4º×5º · empate no agregado: passa a melhor campanha · os 2 vencedores sobem', '3rd×6th and 4th×5th · level on aggregate: better league finish goes through · both winners go up') : supercopaFase ? tr('Campeão da Liga × Campeão da Copa do Brasil', 'League champion × Copa do Brasil champion') : copaBrOk ? (state.oficial ? tr('126 clubes · formato real: 1ª a 4ª fase em jogo único, depois ida e volta, final em jogo único', '126 clubs · real format: rounds 1–4 one-off, then two legs, one-off final') : tr('100 clubes · mata-mata puro, sem grupos', '100 clubs · pure knockout, no groups')) : tr('Os 4 melhores de cada série (A·B·C·D) no mata-mata', 'The top 4 of each division (A·B·C·D) in a knockout')
           const artClass = !privateCareer ? '' : !copaPlaying || playoffFase ? ' ll25-career-league' : supercopaFase ? ' ll25-career-super' : copaBrOk ? ' ll25-career-copa-br' : ' ll25-career-copa'
           // 🌎 CAMPANHA INTERNACIONAL NA TELA (Diego 02/10: *"nada a ver ficar aparecendo a Série
           // A"*): o cabeçalho fixo vira o da Libertadores/Champions/Mundial, com a fase — igual
@@ -15970,7 +16016,8 @@ export function PyramidSeasonScreen() {
               {!(roteiroOn && tab === 'jogos') && !estadualOn && <nav className="ll29-phases" aria-label="Etapas da Copa">{copa.rounds.map((r,i)=>ehPaginaConmebol(r.name) ? null : <span key={i} aria-current={copaPlaying && i===copaRound ? 'step' : undefined}>{i<copaRound || copaFinished ? '✓ ' : ''}{r.name}</span>)}</nav>}
               {tab==='jogos' && !jogoTabela && copaPlaying && copaFase && <CopaMatchList ties={otherCopaTies} pos={copaPos} colors={colors} safName={safTeamName} title={`${copaFaseName} · ${tr('OUTROS JOGOS', 'OTHER MATCHES')}`}/>}
               {libGruposOn && copa && <TabelaEstadualAoVivo pages={contPags} ate={contFeitas.length + (copaPos >= copaFaseTotal ? 1 : 0)} nome={contNome} grupos={libGrupos} />}
-              {estadualOn && estadualCalc && copaPlaying && !(copaFase?.name === SUPERCOPA_REI) && <TabelaEstadualAoVivo pages={estadualCalc.rounds} ate={copaRound - (supercopaRei ? 1 : 0) + (copaPos >= copaFaseTotal ? 1 : 0)} nome={nomeEstadual} />}
+              {neNaTela && nordesteCalc && <TabelaEstadualAoVivo pages={nordesteCalc.rounds} ate={copaRound - nordesteIni + (copaPos >= copaFaseTotal ? 1 : 0)} nome={NOME_NORDESTE} grupos={gruposNordesteTela} rodapeGrupos={tr('Só os jogos já apitados. Cada um joga contra os 5 do grupo parceiro (A×B, C×D). Verde = vai às quartas.', 'Only matches already played. Each team plays the 5 of the partner group (A×B, C×D). Green = into the quarter-finals.')} />}
+              {estadualOn && estadualCalc && copaPlaying && !neNaTela && !(copaFase?.name === SUPERCOPA_REI) && <TabelaEstadualAoVivo pages={estadualCalc.rounds} ate={copaRound - (supercopaRei ? 1 : 0) + (copaPos >= copaFaseTotal ? 1 : 0)} nome={nomeEstadual} />}
               {(tab==='tabelas' || jogoTabela) && <>
                 {copaPlaying && copaFase && <CopaMatchList ties={copaFase.ties} pos={copaPos} colors={colors} safName={safTeamName} title={`${copaFaseName} · ${tr('CONFRONTOS DA FASE', 'TIES OF THE ROUND')}`}/>}
                 {copa.rounds.slice(0,copaFinished ? nCopaRounds : copaRound).map((r,i)=><details className="ll29-history" key={i}><summary>{r.name.toUpperCase()} · {tr('RESULTADOS', 'RESULTS')}</summary><CopaMatchList ties={r.ties} pos={9999} colors={colors} safName={safTeamName} title={r.name}/></details>)}
@@ -15992,6 +16039,10 @@ export function PyramidSeasonScreen() {
               if (copaPlaying && copa && copaFase && libIni >= 0 && ehPaginaConmebol(copaFase.name)) return <>
                 <CopaMatchList ties={otherCopaTies} pos={copaPos} colors={colors} safName={safTeamName} title={`${contNome} · ${copaFaseName} · ${tr('OUTROS JOGOS', 'OTHER MATCHES')}`}/>
                 {[...contFeitas].reverse().filter(r => !r.ties[0]?.liga).map(r => <details className="ll29-history" key={r.name}><summary>{r.name.slice(LIBERTA_PREFIXO.length).toUpperCase()} · {tr('RESULTADOS', 'RESULTS')}</summary><CopaMatchList ties={r.ties} pos={9999} colors={colors} safName={safTeamName} title={r.name.slice(LIBERTA_PREFIXO.length)}/></details>)}
+              </>
+              if (neNaTela && nordesteCalc && copaFase) return <>
+                <TabelaEstadualAoVivo pages={nordesteCalc.rounds} ate={copaRound - nordesteIni + (copaPos >= copaFaseTotal ? 1 : 0)} nome={NOME_NORDESTE} grupos={gruposNordesteTela} rodapeGrupos={tr('Só os jogos já apitados. Cada um joga contra os 5 do grupo parceiro (A×B, C×D). Verde = vai às quartas.', 'Only matches already played. Each team plays the 5 of the partner group (A×B, C×D). Green = into the quarter-finals.')} />
+                <CopaMatchList ties={otherCopaTies} pos={copaPos} colors={colors} safName={safTeamName} title={`${NOME_NORDESTE} · ${copaFaseName} · ${tr('OUTROS JOGOS', 'OTHER MATCHES')}`}/>
               </>
               if (estadualOn && estadualCalc && copaPlaying && copaFase && copaFase.name !== SUPERCOPA_REI) return <>
                 <TabelaEstadualAoVivo pages={estadualCalc.rounds} ate={copaRound - (supercopaRei ? 1 : 0) + (copaPos >= copaFaseTotal ? 1 : 0)} nome={nomeEstadual} />
