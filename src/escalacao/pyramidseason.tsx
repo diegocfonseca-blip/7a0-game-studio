@@ -4378,6 +4378,9 @@ export function useApitoDeLargada(competicao: string | null | undefined, partida
 // ⚔️ 25/10 (Diego, carreira organizada): o que vai LOGO EMBAIXO DOS GOLS no placar (a tática, na aba Jogos + Tabela). Quem
 // monta o placar não precisa saber de nada — quem quer pôr algo ali só embrulha o placar neste contexto.
 export const AbaixoDosGolsCtx = createContext<ReactNode>(null)
+/** 🏟️ 29/11 (Diego: *"qd eu apertar em ver jogo no placar ou 2d e dps apertar em clube deve mostrar o mapa C seus botões… e não mostrar dentro do campo"*):
+ *  o jogo só vai pro estádio do mapa quando a pessoa escolheu o 🏟️ Campo 3D. No Placar/2D o mapa fica livre (o jogo continua igual). */
+export const PublicaEstadioCtx = createContext<boolean>(true)
 export function LiveScoreCard(props: Parameters<typeof LiveScoreCardBody>[0]&{broadcastTransition?:ReactNode}) {
   const {state}=useEsc(),club=state.managers[state.youIdx]?.teamName
   const pilot=useFootballMatchPilotAccess(state).enabled
@@ -4938,6 +4941,7 @@ function LiveScoreCardBody({ neutro, pausado, homeName, awayName, homeColor, awa
   const replayOficialBloqueado=!!provaOficial&&!provaOficial.valid
   const avisoReplay=replayOficialBloqueado?<p role="status">{emIngles?'The saved result was preserved. This older match has no compatible field replay yet.':'O resultado salvo foi preservado. Este jogo antigo ainda não tem reprodução de campo compatível.'}</p>:null
   const estadoEstadio:EstadoPartidaEstadio|null=!replayOficialBloqueado&&stadiumMatch&&presidentFieldAccount&&enhancedCareer&&!basket?{officialNarration:estadoPenaltis?tr(estadoPenaltis.mensagem,estadoPenaltis.mensagemEn):relatoOficial?.narration,officialTeams:[homeName,awayName],officialInput:elencos?.m2,officialMinuteMs,context:stadiumMatch,minute:elencos?.m2?min:minAvisado,period:min>45||resumeHalf?2:1,homeScore:hg,awayScore:ag,homeColor,awayColor,paused:atHalf||!!pausado,finished:fechado&&(!estadoPenaltis||estadoPenaltis.encerrado),chance:!voo&&!fechado&&lance?.roundKey===roundKey?{id:stadiumMatch.id+':chance:'+lance.key,home:lance.side==='h',minute:lance.minute,startedAt:lance.startedAt,speed:lance.speed,plan:lance.plan,clock:lance.clock,outcome:lance.fim}:undefined,goal:voo?{id:stadiumMatch.id+':'+(voo.dentro?Math.max(0,confirmados-1):confirmados),home:voo.side==='h',startedAt:voo.startedAt,speed:voo.speed,plan:voo.plan,clock:voo.clock,minute:fila[voo.dentro?Math.max(0,confirmados-1):confirmados]?.min,name:fila[voo.dentro?Math.max(0,confirmados-1):confirmados]?.name??'',scorerId:fila[voo.dentro?Math.max(0,confirmados-1):confirmados]?.id,assistId:fila[voo.dentro?Math.max(0,confirmados-1):confirmados]?.assistId,assist:fila[voo.dentro?Math.max(0,confirmados-1):confirmados]?.assist,phase:voo.dentro?'confirmed':'shot'}:undefined}:null
+  const publicaNoEstadio=useContext(PublicaEstadioCtx)
   const reportarTempo2D=useCallback((minute:number|null)=>{if(stadiumMatch?.id)publicarTempoCampo2D(stadiumMatch.id,minute)},[stadiumMatch?.id])
   // O placar usa os eventos oficiais e não espera um movimento invisível.
   // A fonte mantém o motor/agenda montados para alternar a vista sem perder
@@ -4985,7 +4989,7 @@ function LiveScoreCardBody({ neutro, pausado, homeName, awayName, homeColor, awa
       {quadraMapa}{abaixoDosGols}<GiroDaRodada doCampo cinema={cinematic} />
     </>
   }
-  if (campo2dComTelao) return <>{avisoReplay}{estadoEstadio&&<PublicarPartidaEstadio state={estadoEstadio} simularCampo={simularCampoNoFundo}/>} {campo2dComTelao}{penaltyPanel}</>
+  if (campo2dComTelao) return <>{avisoReplay}{estadoEstadio&&publicaNoEstadio&&<PublicarPartidaEstadio state={estadoEstadio} simularCampo={simularCampoNoFundo}/>} {campo2dComTelao}{penaltyPanel}</>
   if (cinematic) return <>{fonteMapaEscondida}{quadraMapa}<OnlineScorePresentation enhanced={enhancedOnline || (privatePreview && enhancedCareer)}
     big={grande} result={grande ? resultado : null}
     homeName={homeName} awayName={awayName} homeColor={homeColor} awayColor={awayColor}
@@ -5071,7 +5075,7 @@ function LiveScoreCardBody({ neutro, pausado, homeName, awayName, homeColor, awa
       }} />
     )}
     {avisoReplay}
-    {estadoEstadio&&<PublicarPartidaEstadio state={estadoEstadio} simularCampo={simularCampoNoFundo}/>/* 26/10 (Diego): saiu o "⚽ ACOMPANHAR NO ESTÁDIO" de baixo do placar — o mapa continua recebendo o jogo */}
+    {estadoEstadio&&publicaNoEstadio&&<PublicarPartidaEstadio state={estadoEstadio} simularCampo={simularCampoNoFundo}/>/* 26/10 (Diego): saiu o "⚽ ACOMPANHAR NO ESTÁDIO" de baixo do placar — o mapa continua recebendo o jogo */}
     {abaixoDosGols}
    </>
   return (<>
@@ -14414,6 +14418,7 @@ export function PyramidSeasonScreen() {
   const areaVista = aguardaCentral ? 'tabela' : visualArea
   return (
     <CareerVisualProvider enabled={visualV2}>
+    <PublicaEstadioCtx.Provider value={!fluxoCentral||jogo3d||!!pend3d}>
     <RitmoCampoProvider enabled={presidentAvailable&&state.onlineMode!=='online'} speed={state.simSpeed??1} onSet={speed=>dispatch({type:'SET_SIM_SPEED',speed})}>
     <MapaGuardado mapa={mapaDoClube}>
     <div className={`palco tela-cheia${privateCareer ? ` ll25-career ll29-career ll25-tab-${tab} ll25-clube-${clubeSub}` : ''}${visualV2 ? ` cv2-root cv2-career cv2-view-${tab}${areaVista === 'tabela' ? ' cv2-focus-table' : ''}${subAberto&&subPossivel&&tab==='jogos'?' cv2-substitution-open':''}` : ''}`} style={{ background: '#F4ECD6', color: INK }}>
@@ -16153,6 +16158,7 @@ export function PyramidSeasonScreen() {
     </div>
     </MapaGuardado>
     </RitmoCampoProvider>
+    </PublicaEstadioCtx.Provider>
     </CareerVisualProvider>
   )
 }

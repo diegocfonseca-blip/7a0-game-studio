@@ -1,3 +1,8 @@
+## 29/11 — 🧭 CENTRAL PÓS-JOGO: AVANÇAR EM CIMA + MAPA LIVRE NO PLACAR/2D
+- Diego (print): o "Avançar para o próximo jogo" ficava embaixo da tabela e da agenda. Agora fica EM CIMA do resumo e, apertado, a tela sobe suave pro cartão do próximo jogo (`central.tsx`, `data-post-match-continue`). Foto: `scripts/mockups/central-pos-jogo-avancar-topo-390.png`.
+- Diego: *"qd eu apertar em ver jogo no placar ou 2d e dps apertar em clube deve mostrar o mapa C seus botões… e não mostrar dentro do campo"*. O jogo só vai pro estádio do mapa (`PublicarPartidaEstadio`) quando ele escolheu 🏟️ Campo 3D: `PublicaEstadioCtx` = `!fluxoCentral || jogo3d || pend3d` (pyramidseason.tsx). Placar/2D: resultado, relógio e motor iguais; só o mapa não entra no campo.
+- Bancada `scripts/teste-central-pos-jogo/verifica.mjs` (usa `/usr/bin/chromium`; aqui rodei com `/opt/pw-browsers/chromium`): 4/5 PASS; o caso do intervalo travou antes do botão (halfMode não armou na bancada) — conferir à parte.
+
 ## 29/11 — 🎁 BANNER DO SORTEIO DO FUNDADOR NA HOME
 - `banner-sorteio.tsx` (arte do Neymarzetti), na faixa de avisos da home, acima do banner do streamer. Leva pro reel do sorteio; "amanhã/hoje é o último dia" pelo horário de Brasília; some sozinho depois de 29/11, no ✕ (pra sempre, `fechaAviso`) e pra quem já é Fundador. Desligar: `BANNER_SORTEIO_LIGADO = false`. Foto: `scripts/foto-banner-sorteio.mjs`.
 - Pode apagar o arquivo/import depois do sorteio (não faz nada após 29/11).
