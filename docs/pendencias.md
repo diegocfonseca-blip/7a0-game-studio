@@ -1,3 +1,7 @@
+## 29/11 — 🎁 BANNER DO SORTEIO DO FUNDADOR NA HOME
+- `banner-sorteio.tsx` (arte do Neymarzetti), na faixa de avisos da home, acima do banner do streamer. Leva pro reel do sorteio; "amanhã/hoje é o último dia" pelo horário de Brasília; some sozinho depois de 29/11, no ✕ (pra sempre, `fechaAviso`) e pra quem já é Fundador. Desligar: `BANNER_SORTEIO_LIGADO = false`. Foto: `scripts/foto-banner-sorteio.mjs`.
+- Pode apagar o arquivo/import depois do sorteio (não faz nada após 29/11).
+
 ## 28/11 (noite) — 🔒 SUPER MUNDIAL VOLTA A SER SÓ DIEGO + FUTPOINT + ERRO NA SALA A5ZF8B
 - Diego: *"N é pra liberar supermundial nas competições online pra NG.. Só eu e futpoint"*. Desfeito o 8bbf5980: `SUPER_MUNDIAL_GERAL = false`, selos voltam a 'teste', linha da novidade saiu.
 - ⚠️ CORREÇÃO: a sala A5ZF8B NÃO era Super Mundial — era **Liga + Libertadores da sala** (`regionalNaLiga = 'liberta'`; Vasco/Racing/América de Cali não estão em `MUNDIAL_CLUBES`). O teste do motor do Mundial abaixo não serve pra ela; reproduzir em `LibertaSalaGate`/convocação. Nenhum arquivo da Libertadores/convocação mudou desde 27/11.
