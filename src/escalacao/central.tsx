@@ -422,6 +422,8 @@ export function CentralCarreira(p: CentralProps) {
           {/* 🏟️ O CAMAROTE: próximo jogo + o botão de sempre */}
           {p.avisos && <div style={{ flex: '0 0 100%', minWidth: 0 }}>{p.avisos}</div>}
           {p.posJogo ? <section className="ll-c-hero" data-career-post-match style={{flex:'0 0 100%',minWidth:0}}>
+            {/* ⬆️ 29/11 (Diego): o avançar fica EM CIMA e, apertado, a tela sobe sozinha pro cartão do próximo jogo */}
+            <button type="button" data-post-match-continue onClick={()=>{p.posJogo!.onContinue();try{window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}catch{/* sem rolagem suave */}}} style={{...OSW,width:'100%',marginBottom:12,padding:13,fontSize:16,fontWeight:900,background:GOLD,color:INK,border:`3px solid ${INK}`,borderRadius:12,boxShadow:`3px 3px 0 ${INK}`,cursor:'pointer'}}>{t('Avançar para o próximo jogo ›','Continue to the next match ›')}</button>
             <div className="ll-central-card" style={{background:CREME,color:INK}} data-post-match-table>
               <Cabecalho titulo={t('📊 Classificação','📊 Standings')} sub={p.posJogo.fase?.replace('1ª fase',t('1ª fase','First stage')).replace('2ª fase',t('2ª fase','Second stage')).replace('Grupo',t('Grupo','Group'))??t(`Resumo · rodada ${p.posJogo.round}`,`Summary · round ${p.posJogo.round}`)} link={t('tabela completa','full table')} onClick={()=>p.onTab('tabelas')}/>
               <div className="ll-central-row" style={{padding:'6px 12px',fontSize:10,fontWeight:800}}><span style={{width:22}}>#</span><span style={{flex:1}}>{p.divName}</span><span>{t('PTS','PTS')}</span></div>
@@ -433,7 +435,7 @@ export function CentralCarreira(p: CentralProps) {
               </div>)}
             </div>
             {agendaCard('ll-c-agenda-pos-jogo')}
-            <button type="button" data-post-match-continue onClick={p.posJogo.onContinue} style={{...OSW,width:'100%',marginTop:12,padding:13,fontSize:16,fontWeight:900,background:GOLD,color:INK,border:`3px solid ${INK}`,borderRadius:12,boxShadow:`3px 3px 0 ${INK}`,cursor:'pointer'}}>{t('Avançar para o próximo jogo ›','Continue to the next match ›')}</button>
+
           </section> : sedeAntes && p.sede ? <div className="ll-c-hero" style={{ flex: '0 0 100%', minWidth: 0 }}>
             <CartaoSede s={p.sede} quantidade={p.sedeQuantidade} aoAssistir={p.onSedeAssistiu} aoPular={p.onSedeSeguir} pularTodos={p.onSedePularTodos} janela={p.sedeJanela} cls="" seguir={() => setSedeVista(p.sede!.chave)} onElenco={() => p.onTab('elenco')} onMapa={() => p.onSedeMapa ? p.onSedeMapa(p.sede?.vista) : p.onTab('estadio')} />
             {p.proximo && <button type="button" onClick={() => setSedeVista(p.sede!.chave)} style={{ ...OSW, display: 'flex', alignItems: 'center', gap: 8, width: '100%', marginTop: 10, background: '#1d1812', color: '#fff', border: `2px solid ${INK}`, borderRadius: 14, padding: '8px 12px', fontSize: 14, cursor: 'pointer' }}>

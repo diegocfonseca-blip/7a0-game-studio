@@ -9,6 +9,7 @@
          pra nao ficar POR BAIXO da barrinha (ver a barra Inicio/Regras/Album). -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Leilão Legends</title>
+    <link rel="stylesheet" href="/site-info/site.css">
     <!-- 🛡️ SEM TRADUTOR AUTOMÁTICO (13/09, "Ops, algo deu errado" nas quartas da Copa,
          Chrome no iPhone: "The object can not be found here" em removeChild). O tradutor
          do navegador reescreve os textos da tela por fora do React; na próxima troca de
@@ -18,12 +19,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <!-- Google AdSense (verificação do site + futura base do vídeo recompensado).
-         async = carrega em paralelo, NÃO atrasa o jogo. Nenhum anúncio aparece
-         sem a gente criar um bloco — isto aqui é só a fundação/verificação. -->
+    <!-- Google AdSense: carregador existente para verificação. A configuração de
+         anúncios automáticos fica no painel; este código não confirma aprovação H5. -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7150600438130611" crossorigin="anonymous"></script>
 
-  <meta name="description" content="Leilão às cegas de lendas do futebol brasileiro. Monte o melhor time em 5 pregões cegos e dispute 38 rodadas pra provar quem entende de bola.">
+  <meta name="description" content="Jogo de futebol com leilões de jogadores, partidas contra a máquina, salas online e modo carreira. Monte seu time e dispute campeonatos.">
 
   <meta property="og:site_name" content="Leilão Legends">
   <meta property="og:title" content="Leilão Legends">
@@ -41,7 +41,7 @@
   <meta name="twitter:image" content="https://leilaolegends.com/og.png?v=4">
 </head>
   <body>
-    <div id="root" translate="no"></div>
+    <div id="root" translate="no"><!--PUBLIC_HOME--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -4,6 +4,15 @@
 - Conserto: dedo preso ao botão (pointer capture), soltar ouvido na janela toda, desligou/saiu da tela/perdeu foco = para; aceleração suave
   (de 380 ms até no máximo ~14 por segundo, antes chegava a 26/s e "pulava" número). Vale pro envelope, envelope único e Liga Draft.
 - Trava: `node scripts/teste-hold/testa.mjs` (o código velho reprova em "travado no teto, o + para de contar").
+## 29/11 — 🧭 CENTRAL PÓS-JOGO: AVANÇAR EM CIMA + MAPA LIVRE NO PLACAR/2D
+- Diego (print): o "Avançar para o próximo jogo" ficava embaixo da tabela e da agenda. Agora fica EM CIMA do resumo e, apertado, a tela sobe suave pro cartão do próximo jogo (`central.tsx`, `data-post-match-continue`). Foto: `scripts/mockups/central-pos-jogo-avancar-topo-390.png`.
+- Diego: *"qd eu apertar em ver jogo no placar ou 2d e dps apertar em clube deve mostrar o mapa C seus botões… e não mostrar dentro do campo"*. O jogo só vai pro estádio do mapa (`PublicarPartidaEstadio`) quando ele escolheu 🏟️ Campo 3D: `PublicaEstadioCtx` = `!fluxoCentral || jogo3d || pend3d` (pyramidseason.tsx). Placar/2D: resultado, relógio e motor iguais; só o mapa não entra no campo.
+- Bancada `scripts/teste-central-pos-jogo/verifica.mjs` (usa `/usr/bin/chromium`; aqui rodei com `/opt/pw-browsers/chromium`): 4/5 PASS; o caso do intervalo travou antes do botão (halfMode não armou na bancada) — conferir à parte.
+
+## 29/11 — 🎁 BANNER DO SORTEIO DO FUNDADOR NA HOME
+- `banner-sorteio.tsx` (arte do Neymarzetti), na faixa de avisos da home, acima do banner do streamer. Leva pro reel do sorteio; "amanhã/hoje é o último dia" pelo horário de Brasília; some sozinho depois de 29/11, no ✕ (pra sempre, `fechaAviso`) e pra quem já é Fundador. Desligar: `BANNER_SORTEIO_LIGADO = false`. Foto: `scripts/foto-banner-sorteio.mjs`.
+- Pode apagar o arquivo/import depois do sorteio (não faz nada após 29/11).
+- 🔕 Diego: *"C esse novo banner então remova o banner de streamer"* → `BANNER_INDICACAO_LIGADO = false` (banner-indicacao.tsx). Pra voltar depois do sorteio, é só pôr `true`.
 
 ## 28/11 — 🎲 SORTEIO AO VIVO DOS CLUBES NAS SALAS CONVOCADAS (Diego: *"um sorteio com suspense… de um a um… o host inicia"* → *"pode fazer… os bots não aparecem no sorteio, só os usuários"*)
 - Mockup aprovado: `scripts/mockups/sorteio-convocacao/sorteio-ao-vivo.png`. Bancada: `scripts/teste-sorteio/` (`node scripts/teste-sorteio/fotos.mjs`, 390 e 1280).
@@ -17,7 +26,8 @@
 - 🟢 Publicado pra todos em 28/11 (*"Pode sim já"*). Padrão continua 🏆 Pelo ranking da liga (*"deixa padrão… pelo ranking"*). No Super Mundial só aparece pra Diego + Futpoint (a competição segue trancada).
 ## 28/11 (noite) — 🔒 SUPER MUNDIAL VOLTA A SER SÓ DIEGO + FUTPOINT + ERRO NA SALA A5ZF8B
 - Diego: *"N é pra liberar supermundial nas competições online pra NG.. Só eu e futpoint"*. Desfeito o 8bbf5980: `SUPER_MUNDIAL_GERAL = false`, selos voltam a 'teste', linha da novidade saiu.
-- 🐞 PENDENTE: sala A5ZF8B (História dos Gigantes, Leilão de Clubes + Liga + Super Mundial) mostrou "A Copa do Mundo não abriu" (CercaDaCopa) na CONVOCAÇÃO (~19:40 UTC). Motor (`simulaMundialSala`) e a tela do torneio com os 32 times reais rodam sem erro na bancada; falta reproduzir a convocação (`MundialSalaGate`/`ConvocacaoScreen` com `poolDoClube`). Efeito: 5 de 8 não fecharam os 11 e ganharam o XI de castigo (Dedele: Zico/Arrascaeta → Alex Muralha/Negueba). Conferir também quem foi removido da sala.
+- ⚠️ CORREÇÃO: a sala A5ZF8B NÃO era Super Mundial — era **Liga + Libertadores da sala** (`regionalNaLiga = 'liberta'`; Vasco/Racing/América de Cali não estão em `MUNDIAL_CLUBES`). O teste do motor do Mundial abaixo não serve pra ela; reproduzir em `LibertaSalaGate`/convocação. Nenhum arquivo da Libertadores/convocação mudou desde 27/11.
+- 🐞 PENDENTE: sala A5ZF8B (História dos Gigantes, Leilão de Clubes + Liga + Libertadores) mostrou "A Copa do Mundo não abriu" (CercaDaCopa) na CONVOCAÇÃO (~19:40 UTC). Motor (`simulaMundialSala`) e a tela do torneio com os 32 times reais rodam sem erro na bancada; falta reproduzir a convocação (`MundialSalaGate`/`ConvocacaoScreen` com `poolDoClube`). Efeito: 5 de 8 não fecharam os 11 e ganharam o XI de castigo (Dedele: Zico/Arrascaeta → Alex Muralha/Negueba). Conferir também quem foi removido da sala.
 
 ## 28/11 — 🗺️ CARREIRA ONLINE: O MAPA DO CLUBE LIGADO, SEM O JOGO 3D
 Diego: *"Deixa sem o jogo 3d mas o mapa deve funcionar obviamente… cada um cuidando das suas estruturas… igual tem na carreira individual"*.
