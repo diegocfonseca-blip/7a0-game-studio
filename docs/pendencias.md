@@ -1,3 +1,8 @@
+## 29/11 — 🏆 RANKING POR MODO: REPASSE DAS FOTOS DO OFICIAL (agendado de 26/11)
+- Conferido 3 dias depois da publicação: fotos no ranking = 119.886 'tradicional' · 310 'oficial'. O `update` do topo de
+  `supabase/migrations/20261126120100_ranking_por_modo_filtro.sql` acharia **0** fotos do Brasil Oficial ainda marcadas como tradicional
+  → não precisou rodar (nada mudou no banco). Assunto encerrado.
+
 ## 29/11 — ⏪ LIGA DRAFT DO IMPÉRIO (63FAE7): ESCALANDO, A TELA VOLTAVA PRO DRAFT/CAMPEÃO DA TEMPORADA PASSADA
 - Caixa-preta confirmou a suspeita de 27/11: o DONO estava com DUAS abas/aparelhos abertos (`aba_nova_ignorada` às 00h15) e a aba velha
   seguia mandando a tela da temporada anterior. A trava de 27/11 só recusava a volta pra tela de FIM; a aba velha mandava a tela do DRAFT
