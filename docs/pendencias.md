@@ -2,8 +2,8 @@
 - Pedido do Diego. Paulo Nunes (Grêmio 96) bom → ⭐ craque 79–86 (logo abaixo do Jardel 83–89, a dupla do Grêmio).
   Ramires (Cruzeiro 08, 21 anos, foi pro Benfica e virou estrela no Chelsea) bom → 💎 promessa 75–83. El Hadji Diouf
   (Liverpool 03) profissional → bom jogador 66–76, continua folclórico. Saves atualizam sozinhos (`sincronizaNiveis`).
-- [ ] Varredura de categoria (29/11): os números batem com a régua em todas as cartas; o que pode estar errado é a CATEGORIA.
-  Sugestões levadas pro Diego, esperando o OK dele: Ganso (Santos 10), Edílson (Corinthians 98), Ricardinho (Corinthians 00),
+- [x] Varredura de categoria (29/11, Diego: *"Sim faz todos e publique todos"*): as 17 abaixo viraram ⭐ craque (78–87).
+  Ganso (Santos 10), Edílson (Corinthians 98), Ricardinho (Corinthians 00),
   Luizão (Corinthians 00), Marinho (Santos 20), Diego Tardelli (Atlético-MG 14), César Sampaio (Palmeiras 94), Zetti (SP 93),
   Nunes (Flamengo 81) → craque; Ramires (Chelsea 13) → craque; e no Europa Schillaci (Juventus 90), Aílton (Werder 04),
   Lehmann (Arsenal 06), Hakan Şükür (Galatasaray 00), Sonny Anderson (Lyon 00), Pauleta (PSG 06), Petit (Arsenal 98) → craque.

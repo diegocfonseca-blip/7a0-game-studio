@@ -6,6 +6,142 @@ export interface MudancaJogador { data: string; tipo: 'entrou' | 'saiu' | 'nivel
 export const MUDANCAS_JOGADORES: MudancaJogador[] = [
   {
     "tipo": "nivel",
+    "nome": "Zetti",
+    "baralho": "BR",
+    "de": "bom jogador",
+    "para": "craque",
+    "data": "2026-11-29"
+  },
+  {
+    "tipo": "nivel",
+    "nome": "César Sampaio",
+    "baralho": "BR",
+    "de": "bom jogador",
+    "para": "craque",
+    "data": "2026-11-29"
+  },
+  {
+    "tipo": "nivel",
+    "nome": "Paulo Henrique Ganso",
+    "baralho": "BR",
+    "de": "bom jogador",
+    "para": "craque",
+    "data": "2026-11-29"
+  },
+  {
+    "tipo": "nivel",
+    "nome": "Ricardinho",
+    "baralho": "BR",
+    "de": "bom jogador",
+    "para": "craque",
+    "data": "2026-11-29"
+  },
+  {
+    "tipo": "nivel",
+    "nome": "Luizão",
+    "baralho": "BR",
+    "de": "bom jogador",
+    "para": "craque",
+    "data": "2026-11-29"
+  },
+  {
+    "tipo": "nivel",
+    "nome": "Nunes",
+    "baralho": "BR",
+    "de": "bom jogador",
+    "para": "craque",
+    "data": "2026-11-29"
+  },
+  {
+    "tipo": "nivel",
+    "nome": "Diego Tardelli",
+    "baralho": "BR",
+    "de": "bom jogador",
+    "para": "craque",
+    "data": "2026-11-29"
+  },
+  {
+    "tipo": "nivel",
+    "nome": "Edílson",
+    "baralho": "BR",
+    "de": "bom jogador",
+    "para": "craque",
+    "data": "2026-11-29"
+  },
+  {
+    "tipo": "nivel",
+    "nome": "Marinho",
+    "baralho": "BR",
+    "de": "bom jogador",
+    "para": "craque",
+    "data": "2026-11-29"
+  },
+  {
+    "tipo": "nivel",
+    "nome": "Jens Lehmann",
+    "baralho": "EU",
+    "de": "bom jogador",
+    "para": "craque",
+    "data": "2026-11-29"
+  },
+  {
+    "tipo": "nivel",
+    "nome": "Petit",
+    "baralho": "EU",
+    "de": "bom jogador",
+    "para": "craque",
+    "data": "2026-11-29"
+  },
+  {
+    "tipo": "nivel",
+    "nome": "Ramires",
+    "baralho": "EU",
+    "de": "bom jogador",
+    "para": "craque",
+    "data": "2026-11-29"
+  },
+  {
+    "tipo": "nivel",
+    "nome": "Hakan Şükür",
+    "baralho": "EU",
+    "de": "bom jogador",
+    "para": "craque",
+    "data": "2026-11-29"
+  },
+  {
+    "tipo": "nivel",
+    "nome": "Sonny Anderson",
+    "baralho": "EU",
+    "de": "bom jogador",
+    "para": "craque",
+    "data": "2026-11-29"
+  },
+  {
+    "tipo": "nivel",
+    "nome": "Aílton",
+    "baralho": "EU",
+    "de": "bom jogador",
+    "para": "craque",
+    "data": "2026-11-29"
+  },
+  {
+    "tipo": "nivel",
+    "nome": "Totò Schillaci",
+    "baralho": "EU",
+    "de": "bom jogador",
+    "para": "craque",
+    "data": "2026-11-29"
+  },
+  {
+    "tipo": "nivel",
+    "nome": "Pauleta",
+    "baralho": "EU",
+    "de": "bom jogador",
+    "para": "craque",
+    "data": "2026-11-29"
+  },
+  {
+    "tipo": "nivel",
     "nome": "Ramires",
     "baralho": "BR",
     "de": "bom jogador",
@@ -308,125 +444,6 @@ export const MUDANCAS_JOGADORES: MudancaJogador[] = [
   {
     "tipo": "entrou",
     "nome": "Duván Zapata",
-    "baralho": "EU",
-    "nivel": "bom jogador",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Muriel",
-    "baralho": "EU",
-    "nivel": "bom jogador",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Rafael Borré",
-    "baralho": "EU",
-    "nivel": "bom jogador",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Enner Valencia",
-    "baralho": "EU",
-    "nivel": "bom jogador",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Karl-Heinz Riedle",
-    "baralho": "EU",
-    "nivel": "bom jogador",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Kevin Kurányi",
-    "baralho": "EU",
-    "nivel": "bom jogador",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Roy Makaay",
-    "baralho": "EU",
-    "nivel": "craque",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Diego Tristán",
-    "baralho": "EU",
-    "nivel": "craque",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Aritz Aduriz",
-    "baralho": "EU",
-    "nivel": "bom jogador",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Pauleta",
-    "baralho": "EU",
-    "nivel": "bom jogador",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Nuno Gomes",
-    "baralho": "EU",
-    "nivel": "bom jogador",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Jonas",
-    "baralho": "EU",
-    "nivel": "craque",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Antonio Di Natale",
-    "baralho": "EU",
-    "nivel": "craque",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Evanilson",
-    "baralho": "EU",
-    "nivel": "bom jogador",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Trevor Francis",
-    "baralho": "EU",
-    "nivel": "craque",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Raúl Jiménez",
-    "baralho": "EU",
-    "nivel": "bom jogador",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Adama Traoré",
-    "baralho": "EU",
-    "nivel": "bom jogador",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Ivan Toney",
     "baralho": "EU",
     "nivel": "bom jogador",
     "data": "2026-11-10"
