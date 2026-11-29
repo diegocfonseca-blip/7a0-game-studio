@@ -6,6 +6,30 @@ export interface MudancaJogador { data: string; tipo: 'entrou' | 'saiu' | 'nivel
 export const MUDANCAS_JOGADORES: MudancaJogador[] = [
   {
     "tipo": "nivel",
+    "nome": "Ramires",
+    "baralho": "BR",
+    "de": "bom jogador",
+    "para": "promessa",
+    "data": "2026-11-29"
+  },
+  {
+    "tipo": "nivel",
+    "nome": "Paulo Nunes",
+    "baralho": "BR",
+    "de": "bom jogador",
+    "para": "craque",
+    "data": "2026-11-29"
+  },
+  {
+    "tipo": "nivel",
+    "nome": "El Hadji Diouf",
+    "baralho": "EU",
+    "de": "foi profissional",
+    "para": "bom jogador",
+    "data": "2026-11-29"
+  },
+  {
+    "tipo": "nivel",
     "nome": "Jefferson",
     "baralho": "BR",
     "de": "bom jogador",
@@ -403,27 +427,6 @@ export const MUDANCAS_JOGADORES: MudancaJogador[] = [
   {
     "tipo": "entrou",
     "nome": "Ivan Toney",
-    "baralho": "EU",
-    "nivel": "bom jogador",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Bryan Mbeumo",
-    "baralho": "EU",
-    "nivel": "bom jogador",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Igor Thiago",
-    "baralho": "EU",
-    "nivel": "bom jogador",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Richarlison",
     "baralho": "EU",
     "nivel": "bom jogador",
     "data": "2026-11-10"
