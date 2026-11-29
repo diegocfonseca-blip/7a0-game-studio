@@ -5,6 +5,10 @@ Jogo de leilão às cegas de lendas do futebol, em produção com jogadores REAI
 (BidLegends) vai morar NESTE mesmo repo/site. Dono: Diego (fala PT-BR,
 responde melhor a explicações simples, sem jargão).
 
+## Páginas públicas discretas — 29/11/2026
+
+Diego aprovou as capturas de celular/PC ("Perfeito adorei") e pediu continuidade. Implementação isolada do rodapé aprovado: Como jogar, Sobre, Privacidade e Termos, junto do contato, somente na home de futebol. As quatro páginas são HTML estático sem conta, jogo, analytics ou publicidade. Fonte única `scripts/build-site-info.mjs`, gerada no build; textos antigos em `legal/` apontam para a versão pública. O HTML inicial do futebol tem apresentação legível sem JavaScript, substituída pelo React; os outros jogos não recebem a apresentação de futebol. Robôs/mapa de páginas públicos adicionados. Preservar modos privados, manual em janela, motor, saves e salas. Não afirmar aprovação AdSense/H5 nem ausência de anúncios automáticos: a configuração pertence ao painel. Implementar este pacote não autoriza habilitar anúncios ou vídeos. Publicação ainda não solicitada neste pedido; não confundir com as autorizações anteriores do pregão/2D.
+
 ## Pregão de pacotes — correção de paridade pública (28/11/2026)
 
 A foto enviada por Diego da sala do Futpoint mostrou pregão de pacotes (“Zaga do Fluminense”) ainda no layout anterior. A política pública de 28/11 excluía pacotes; não atribuir o relato a cache/conta sem prova. A publicação já autorizada para celular/PC agora inclui também pacotes de clubes, seleções, décadas e conquistas: mesmas quatro apresentações (uma/duas cartas × celular/desktop), escudo/setor/quantidade, carimbo e compra animada, avanço automático. Jogadores/categorias do pacote continuam secretos até a convocação; a lateral mostra os pacotes adquiridos, sem inventar escalação. Espectador fica sem lance/tick. NBA, Vice City, Kings e Pokémon conservam renderizadores próprios. Regras/provas/reversão em `docs/auditorias/pregao-pacotes-publico-20261128.md`.
