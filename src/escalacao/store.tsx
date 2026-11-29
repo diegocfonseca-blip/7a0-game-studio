@@ -3181,17 +3181,28 @@ export function travaPisoDoBot(state: EscState, w: Manager | undefined, card: Ca
 type BidMap = Map<string, Bid[]>
 
 /** A regra é por clube comprador, inclusive nas revendas. Reaver o próprio listado preserva a posse. */
-export function contratacaoOficialPermitida(s: EscState, m: Manager, c: Card): boolean {
+/** série em que o clube joga AGORA (manager da sala ou time de fundo). */
+function divDoClubeOficial(s: EscState, clube: string | Manager | undefined): string | undefined {
+  if (clube == null) return undefined
+  const m = typeof clube === 'string' ? s.managers.find(x => x.teamName === clube) : clube
+  if (m) return s.careerPlacements?.[m.marketTeam ?? `m${m.id}`] ?? (m.id === s.managers[s.youIdx]?.id ? divOficialDe(s) ?? undefined : undefined)
+  return typeof clube === 'string' ? s.careerPlacements?.[clube] : undefined
+}
+/** 🇧🇷 29/11 (Diego): *"um time da Série A caiu pra B, C e D com a lenda… alguém pode sondar esse jogador da Série D? Pode, porque esse
+ *  mesmo time está disputando a Série D"*. Jogador que JÁ é de um clube da MESMA série do comprador pode ser sondado/comprado em qualquer
+ *  categoria; a régua da série vale pro resto (carta nova e clube de outra série). `clubeDono` = clube que tem o jogador hoje. */
+export function contratacaoOficialPermitida(s: EscState, m: Manager, c: Card, clubeDono?: string | Manager): boolean {
   if (!(s.oficial || gestaoAtiva(s)) || s.onlineMode === 'online' || c.seller === m.id) return true
   const div = s.careerPlacements?.[m.marketTeam ?? `m${m.id}`] ?? divOficialDe(s) ?? 'D'
+  if (s.oficial && clubeDono != null && divDoClubeOficial(s, clubeDono) === div) return true
   return elegivelGestao(s,div,c)
 }
 /** 🔨 29/11 (Tricolor do Arruda, repescagem do Oficial): pode dar lance NESTA carta do leilão? Régua ÚNICA do motor, do bot e da tela.
  *  No Brasil Oficial, carta que um clube da série SOLTOU (tem vendedor) entra em qualquer categoria e qualquer um pode comprar — regra do
  *  Diego de 18/11 (*"se o jogador já tava na série, ele pode sim aparecer"*). Carta NOVA (sem vendedor) segue a categoria da série. */
 export function lancePermitido(s: EscState, m: Manager, c: Card): boolean {
-  if (s.oficial && c.seller != null && s.onlineMode !== 'online') return true
-  return contratacaoOficialPermitida(s, m, c)
+  const vendedor = c.seller != null ? s.managers.find(x => x.id === c.seller) : undefined
+  return contratacaoOficialPermitida(s, m, c, vendedor) // vendedor da MESMA série → pode em qualquer categoria
 }
 /** o que a tela escreve quando a carta não serve pra este clube (lenda só na A, etc.) */
 export function motivoCategoriaOficial(s: EscState, m: Manager, c: Card): { pt: string; en: string } | null {
@@ -13876,7 +13887,7 @@ function reducerBase(state: EscState, action: Action): EscState {
         if (!alvo || ehFake(alvo) || alvo.cria || (alvo as WonCard).emprestado) return s
         if (contratoAtletaFalta(s,alvo)>0&&!reservaTransferivelOficial(s,elencoDono,alvo,dono?.formation))return s
         const comprador = s.managers[s.youIdx]
-        if ((s.oficial || gestaoAtiva(s)) && (!contratacaoOficialPermitida(s, comprador, alvo) || !podeRetirarOficial(s, dono?.squad ?? s.cpuSquads?.[action.clube??''] ?? action.squad ?? [], alvo.pos, dono?.formation))) {
+        if ((s.oficial || gestaoAtiva(s)) && (!contratacaoOficialPermitida(s, comprador, alvo, dono ?? action.clube) || !podeRetirarOficial(s, dono?.squad ?? s.cpuSquads?.[action.clube??''] ?? action.squad ?? [], alvo.pos, dono?.formation))) {
           s.news = ['Sondagem indisponível: categoria fora da sua divisão ou clube sem reserva para repor a posição.', ...(s.news ?? [])].slice(0, 20); return s
         }
         if (!sondarLiberado(alvo, myApoioPerk()?.tier)) return s
