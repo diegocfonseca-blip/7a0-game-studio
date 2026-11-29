@@ -1,6 +1,7 @@
 ## 29/11 — 🎁 BANNER DO SORTEIO DO FUNDADOR NA HOME
 - `banner-sorteio.tsx` (arte do Neymarzetti), na faixa de avisos da home, acima do banner do streamer. Leva pro reel do sorteio; "amanhã/hoje é o último dia" pelo horário de Brasília; some sozinho depois de 29/11, no ✕ (pra sempre, `fechaAviso`) e pra quem já é Fundador. Desligar: `BANNER_SORTEIO_LIGADO = false`. Foto: `scripts/foto-banner-sorteio.mjs`.
 - Pode apagar o arquivo/import depois do sorteio (não faz nada após 29/11).
+- 🔕 Diego: *"C esse novo banner então remova o banner de streamer"* → `BANNER_INDICACAO_LIGADO = false` (banner-indicacao.tsx). Pra voltar depois do sorteio, é só pôr `true`.
 
 ## 28/11 — 🎲 SORTEIO AO VIVO DOS CLUBES NAS SALAS CONVOCADAS (Diego: *"um sorteio com suspense… de um a um… o host inicia"* → *"pode fazer… os bots não aparecem no sorteio, só os usuários"*)
 - Mockup aprovado: `scripts/mockups/sorteio-convocacao/sorteio-ao-vivo.png`. Bancada: `scripts/teste-sorteio/` (`node scripts/teste-sorteio/fotos.mjs`, 390 e 1280).
