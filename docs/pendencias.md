@@ -1,3 +1,12 @@
+## 29/11 — ⏪ LIGA DRAFT DO IMPÉRIO (63FAE7): ESCALANDO, A TELA VOLTAVA PRO DRAFT/CAMPEÃO DA TEMPORADA PASSADA
+- Caixa-preta confirmou a suspeita de 27/11: o DONO estava com DUAS abas/aparelhos abertos (`aba_nova_ignorada` às 00h15) e a aba velha
+  seguia mandando a tela da temporada anterior. A trava de 27/11 só recusava a volta pra tela de FIM; a aba velha mandava a tela do DRAFT
+  (prêmios/campeão) e passava — nenhum `estado_velho_recusado` foi anotado na sala.
+- Conserto (store.tsx, `recebeEstado`): o convidado também recusa tela de draft/temporada de uma temporada MENOR que a dele. Rede: se por 20 s
+  só chega o estado "velho" (a aba nova fechou ou fui eu que fiquei pra trás), aceita e anota `estado_velho_aceito_20s` — ninguém fica preso.
+- ⚠️ Teste antigo `scripts/testa-liga-draft.mts` JÁ falhava antes desta mudança (espera 'auction') — conferir à parte.
+- ⏳ Ideia (não feita): avisar a aba velha do dono "o jogo está aberto em outro lugar" sem tirar a coroa de ninguém.
+
 ## 29/11 — 🐛 SEGURAR O + DO LANCE "DAVA ERRO" (relato de jogadores pro Diego)
 - Causa: o `HoldButton` (screens.tsx) repetia num relógio; quando o + travava no meio do aperto (teto do caixa/vagas) o botão virava `disabled`
   e botão desligado não recebe o "soltou" — o relógio seguia pra sempre (moedinha tocando; o − não baixava porque o + subia de novo).

@@ -16677,6 +16677,7 @@ export function EscProvider({ children }: { children: ReactNode }) {
   // "host caiu?": convidado marca quando recebeu a última atualização do host.
   // Sem heartbeat por ~10s, mostra aviso (o host reemite estado a cada 3s).
   const lastHostMsgRef = useRef(Date.now())
+  const recusaVelhoDesdeRef = useRef(0) // ⏪ 29/11: desde quando só chega estado "velho" (sem nenhum novo no meio) — passou de 20 s, o velho é a verdade
   // 📥 já chegou ALGUM estado do host nesta sala? (o ping não conta: ele diz que o
   // dono está vivo, não que a partida chegou na minha tela)
   const jaRecebiEstadoRef = useRef(false)
@@ -17201,11 +17202,25 @@ export function EscProvider({ children }: { children: ReactNode }) {
           const tNext = next.seasonNo ?? 1, tCur = cur.seasonNo ?? 1
           const volta = !!cur.roomId && next.screen === 'end' && cur.screen !== 'end' && cur.screen !== 'intro' && cur.screen !== 'lobby'
             && (tNext < tCur || (tNext === tCur && cur.screen === 'draft'))
-          if (volta) {
+          // ⏪ 29/11 (Liga Draft do Império, 63FAE7 — caixa-preta: o DONO com DUAS abas abertas na noite do draft, 'aba_nova_ignorada'):
+          // escalando a temporada nova, a tela voltava pro draft/fim da temporada que já passou (prêmios, campeão, artilheiro). A trava
+          // de 27/11 só pegava a volta pra tela de FIM; a aba velha mandava a tela do DRAFT/temporada anterior e passava. Agora também
+          // recusa draft/temporada de uma temporada MENOR que a minha. Partida nova continua passando sempre (ela nasce no leilão/montagem).
+          const voltaTemporada = !!cur.roomId && tNext < tCur && (next.screen === 'draft' || next.screen === 'season')
+            && (cur.screen === 'season' || cur.screen === 'draft' || cur.screen === 'end' || cur.screen === 'auction' || cur.screen === 'monte' || cur.screen === 'convocacao')
+          // 🛟 rede contra ficar PRESO: com duas abas do dono, o estado novo continua chegando entre os velhos. Se por 20 s SÓ chega o
+          // "velho" (ninguém mais manda o novo — a aba nova fechou, ou eu é que fiquei pra trás), ele é a verdade: aceita e anota.
+          const agoraR = Date.now()
+          if ((volta || voltaTemporada) && recusaVelhoDesdeRef.current === 0) recusaVelhoDesdeRef.current = agoraR
+          const presoDemais = (volta || voltaTemporada) && agoraR - recusaVelhoDesdeRef.current > 20_000
+          if ((volta || voltaTemporada) && !presoDemais) {
             anotaTrava({ room_id: cur.roomId, sala: cur.roomCode || null, papel: 'convidado', momento: 'envelope', setor: null, segundos: 0, reenvios: 0,
               extra: { quando: 'estado_velho_recusado', tela: cur.screen, temporada: tCur, tela_recebida: next.screen, temporada_recebida: tNext } })
             return
           }
+          if (presoDemais) anotaTrava({ room_id: cur.roomId, sala: cur.roomCode || null, papel: 'convidado', momento: 'envelope', setor: null, segundos: 20, reenvios: 0,
+            extra: { quando: 'estado_velho_aceito_20s', tela: cur.screen, temporada: tCur, tela_recebida: next.screen, temporada_recebida: tNext } })
+          recusaVelhoDesdeRef.current = 0
         }
         // ⏱️ acerta o relógio pelo do DONO: todo prazo da sala (leilão, Monte,
         // cerimônia, Copa) nasce no aparelho dele. Sem isso, celular atrasado
