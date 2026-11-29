@@ -41,6 +41,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ONLINE_VISUAL_RELEASED } from './online-release'
 import { CompetitionStage } from './online-match-visual'
 import { NationalCrest } from './national-crest'
+import { SorteioAoVivo, PalcoAntesDoSorteio, montaSorteio, urnaDeClubes, ehDadosSorteio, duracaoSorteioMs, type DadosSorteio } from './sorteio-clubes' // 🎲 28/11
+import { pistasDaSelecao } from './sorteio-selecoes'
 import { useCopaClockPreview, type CopaClockRow } from './copa-clock-preview'
 import { useTaticasCopa, CartaoTaticaCopa } from './copa-taticas-online' // ⚔️ tática na Copa da sala (23/10)
 import { montaQualTatica, copaComTatica } from './copa-taticas'
@@ -463,7 +465,7 @@ export function useEscolhasDaCopa(roomId: string | null, versao: number): Record
 // parada esperando o 1º colocado montar time — e "nada pode atrasar o ritmo do
 // jogo" é regra de ouro dele.
 
-export type FaseCopa = 'bandeira' | 'banner' | 'convocacao' | 'torneio'
+export type FaseCopa = 'sorteio' | 'bandeira' | 'banner' | 'convocacao' | 'torneio'
 export interface LugarNaLiga { id: number; nome: string; humano: boolean }
 interface LinhaFase { edicao: number; seed: number; fase: FaseCopa; vez_uid: string | null; ate: string | null; times: CopaTime[] | null; campeao: string | null; criada_em?: string | null }
 interface LinhaSala { user_id: string; player_index: number; manager_name: string; copa: CopaPick | null; dupla_partner_of?: string | null; dupla_categories?: Record<string, string> | null }
@@ -840,7 +842,9 @@ export function PortaoDaCopa({ euro, euroPronto = true, nLiga, fase, lido, souDo
   )
 }
 
-export function CopaDaLigaGate({ roomId, souDono, meuUid, classificacao: classificacaoToda, matchSeed, aoStatus, seasonNo = 1, aoRemover, assentos, duplas, euro: euroProp }: {
+export function CopaDaLigaGate({ roomId, souDono, meuUid, classificacao: classificacaoToda, matchSeed, aoStatus, seasonNo = 1, aoRemover, assentos, duplas, euro: euroProp, sorteio = false }: {
+  /** 🎲 28/11: o dono escolheu SORTEIO AO VIVO das seleções na criação (marca `sorteioClubes` da sala) */
+  sorteio?: boolean
   /** 🇪🇺 31/10: a sala é Liga + EUROCOPA (24 seleções da Europa) */
   euro?: CopaVar
   /** 🪑 quem senta em cada assento e as duplas — do ESTADO da partida (20/10, sala ZESM9K): manda mais que o número do banco */
@@ -983,6 +987,9 @@ export function CopaDaLigaGate({ roomId, souDono, meuUid, classificacao: classif
     for (const f of fila) { const p = picks.get(f.uid); if (p) m.set(p.pais, f.nome) }
     return m
   }, [fila, picks])
+  // 🎲 28/11: sorteio ao vivo — na urna, as N seleções mais fortes da copa (N = técnicos de gente); bot nunca aparece
+  const selecoesFortes = useMemo(() => paisesDaCopa(euro), [euro])
+  const dadosSorteio: DadosSorteio | null = fase?.fase === 'sorteio' && ehDadosSorteio(fase.times as unknown) ? fase.times as unknown as DadosSorteio : null
 
   const seg = segundosAte(fase?.ate)
   const minha = euUid ? picks.get(euUid) ?? null : null
@@ -1004,6 +1011,28 @@ export function CopaDaLigaGate({ roomId, souDono, meuUid, classificacao: classif
     const filaAgora = classificacao.filter(c => c.humano).map(c => ({ id: c.id, uid: quem.get(c.id) }))
       .filter((x): x is { id: number; uid: string } => !!x.uid)
     const venceu = f.ate ? agoraSala() >= new Date(f.ate).getTime() : true
+
+    if (f.fase === 'sorteio') {
+      // 🎲 acabou o tempo do sorteio: carimba a seleção de cada um (o mesmo campo da escolha) e segue pro banner
+      if (!venceu) return
+      const d = ehDadosSorteio(f.times as unknown) ? f.times as unknown as DadosSorteio : null
+      for (const par of d?.sorteio ?? []) {
+        if (pk.has(par.uid)) continue
+        await supabase.from('room_players').update({ copa: { pais: par.clube, form: '4-3-3', xiKeys: [] } }).eq('room_id', roomId).eq('user_id', par.uid)
+        pk.set(par.uid, { pais: par.clube, form: '4-3-3', xiKeys: [] } as CopaPick)
+      }
+      // quem chegou depois do sorteio leva a melhor seleção que sobrou — nunca fica sem seleção
+      for (const x of filaAgora) {
+        if (pk.has(x.uid)) continue
+        const pegos = new Set([...pk.values()].map(p => p.pais))
+        const lista = paisesDaCopa(euro)
+        const pais = lista.find(p => !pegos.has(p)) ?? lista[0]
+        await supabase.from('room_players').update({ copa: { pais, form: '4-3-3', xiKeys: [] } }).eq('room_id', roomId).eq('user_id', x.uid)
+        pk.set(x.uid, { pais, form: '4-3-3', xiKeys: [] } as CopaPick)
+      }
+      await supabase.from('esc_copa_salas').update({ fase: 'banner', vez_uid: null, times: null, ate: new Date(Date.now() + SEG_BANNER * 1000).toISOString() }).eq('room_id', roomId).eq('edicao', f.edicao)
+      return
+    }
 
     if (f.fase === 'bandeira') {
       const semPais = filaAgora.filter(x => !pk.has(x.uid))
@@ -1043,7 +1072,7 @@ export function CopaDaLigaGate({ roomId, souDono, meuUid, classificacao: classif
       const ficha = montaFichaDaLiga(classificacao, porEstado ? soQuemEstaNaSala(porEstado, assentos, duplas, new Set(lido.linhas.map(x => x.user_id))) : quemAgePorAssento(lido.linhas), pk, f.seed, f.edicao, euro)
       await supabase.from('esc_copa_salas').update({ fase: 'torneio', vez_uid: null, ate: null, times: ficha.times }).eq('room_id', roomId).eq('edicao', f.edicao)
     }
-  }, [souDono, ler, classificacao, roomId, porEstado, assentos, duplas])
+  }, [souDono, ler, classificacao, roomId, porEstado, assentos, duplas, euro])
 
   useEffect(() => {
     if (!souDono) return
@@ -1071,6 +1100,17 @@ export function CopaDaLigaGate({ roomId, souDono, meuUid, classificacao: classif
       // edição nova — ninguém pode ter escolhido nada dela ainda.
       if (edicao > 1) await supabase.from('room_players').update({ copa: null }).eq('room_id', roomId)
       const primeiro = fila[0]?.uid ?? null
+      if (sorteio && fila.length) {
+        // 🎲 o DONO sorteia uma vez só e grava tudo: todo aparelho mostra o mesmo sorteio no mesmo tempo
+        if (!euroPronto) { setErro(tr('Carregando as seleções… tenta de novo em instantes.', 'Loading the national teams… try again in a moment.')); return }
+        const dados = montaSorteio(fila.map(x => x.uid), paisesDaCopa(euro), Date.now() + 1000)
+        const { error: eS } = await supabase.from('esc_copa_salas').insert({
+          room_id: roomId, edicao, seed: Math.floor(Math.random() * 1e9), times: dados, fase: 'sorteio', vez_uid: null,
+          ate: new Date(Date.parse(dados.desde) + duracaoSorteioMs(dados.sorteio.length)).toISOString(),
+        })
+        if (eS) { setErro(tr('Não consegui começar o sorteio agora. Tenta de novo em instantes.', "Couldn't start the draw right now. Try again in a moment.")); return }
+        await ler(); return
+      }
       const { error } = await supabase.from('esc_copa_salas').insert({
         room_id: roomId, edicao, seed: Math.floor(Math.random() * 1e9), times: null,
         fase: primeiro ? 'bandeira' : 'convocacao', vez_uid: primeiro,
@@ -1138,12 +1178,22 @@ export function CopaDaLigaGate({ roomId, souDono, meuUid, classificacao: classif
           por cima de tudo (Diego 01/09) e o resto era uma caixinha depois da tabela;
           ele pediu de volta o formato das outras copas, com a tabela indo pra baixo.
           A tela rola sozinha até a grade quando vira a sua vez. */}
-      <PortaoDaCopa euro={euro} euroPronto={euroPronto} nLiga={classificacao.length} fase={fase?.fase ?? null} lido={lido} souDono={souDono} comecando={comecando} erro={erro}
+      {sorteio && ((!fase && lido) || dadosSorteio) ? (
+        <CompetitionStage kind="world" title={tr('A LIGA TERMINOU · PRÓXIMA COMPETIÇÃO', 'THE LEAGUE IS OVER · NEXT COMPETITION')} phase={euro === 16 ? tr('Copa América · 16 seleções', 'Copa América · 16 nations') : euro ? tr('Eurocopa · 24 seleções', 'Euro · 24 nations') : tr('Copa do Mundo', 'World Cup')}
+          detail={tr('🎲 Seleções por sorteio ao vivo', '🎲 Nations by live draw')} status={dadosSorteio ? tr('🎲 Sorteio ao vivo das seleções', '🎲 Live nation draw') : tr('🎲 Esperando o dono iniciar o sorteio', '🎲 Waiting for the host to start the draw')}>
+          <div className="ll26-cup-entry">
+            {!euroPronto ? <p className="ll27-portao-aviso">{tr('⏳ Carregando as seleções…', '⏳ Loading the national teams…')}</p>
+              : dadosSorteio ? <SorteioAoVivo selecao dados={dadosSorteio} meuUid={euUid} nomeClube={c => c} pistas={c => pistasDaSelecao(c, euro)} escudo={(c, n) => <NationalCrest country={c} size={n} />} nomeDe={u => nomeDe.get(u) ?? tr('Técnico', 'Manager')} />
+              : <PalcoAntesDoSorteio selecao nTecnicos={fila.length} urna={urnaDeClubes(selecoesFortes, fila.length)} souDono={souDono} comecando={comecando} aoIniciar={() => { void comecar() }} nomeClube={c => c} escudo={(c, n) => <NationalCrest country={c} size={n} />} />}
+            {!!erro && <p style={{ fontSize: 11, fontWeight: 800, color: '#B23B2E', margin: '8px 2px 0', lineHeight: 1.4 }}>{erro}</p>}
+          </div>
+        </CompetitionStage>
+      ) : <PortaoDaCopa euro={euro} euroPronto={euroPronto} nLiga={classificacao.length} fase={fase?.fase ?? null} lido={lido} souDono={souDono} comecando={comecando} erro={erro}
         fila={fila} picks={picks} pegas={pegas} seg={seg} meuUid={euUid} minha={minha} souAVez={souAVez} daVezNome={daVezNome}
         dupla={dupla ? { soAssisto, nomeAge: dupla.nomeAge } : null} duplaDe={id => (porEstado ? duplaDoAssentoPeloEstado(assentos, duplas, id) : duplaDoAssento(linhas, id))}
         temFicha={!!ficha} aberta={aberta}
         aoComecar={() => { void comecar() }} aoConfirmarPais={p => { void gravaPais(p) }}
-        aoConvocar={() => { convocando.current = true; setAgora(Date.now()) }} aoVoltarCopa={() => setAberta(true)} aoRemover={aoRemover} />
+        aoConvocar={() => { convocando.current = true; setAgora(Date.now()) }} aoVoltarCopa={() => setAberta(true)} aoRemover={aoRemover} />}
 
       {/* a tela de convocação (a MESMA da carreira) — ela ABRE SOZINHA quando o
           banner acaba: o banner acabou de avisar que são 90s, então mandar a

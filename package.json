@@ -172,7 +172,8 @@
     "eua-so-carreira": "npx tsx --import ./scripts/node-stub-reg.mjs scripts/testa-eua-so-carreira.mts",
     "eua-oficial": "npx tsx --import ./scripts/node-stub-reg.mjs scripts/testa-eua-oficial.mts",
     "sub-ao-vivo": "npx tsx --import ./scripts/node-stub-reg.mjs scripts/testa-sub-ao-vivo.mts",
-    "conquistas": "npx tsx --import ./scripts/node-stub-reg.mjs scripts/testa-conquistas.mts"
+    "conquistas": "npx tsx --import ./scripts/node-stub-reg.mjs scripts/testa-conquistas.mts",
+    "sorteio-clubes": "npx tsx scripts/testa-sorteio-clubes.mts"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",

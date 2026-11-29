@@ -5,6 +5,14 @@ Jogo de leilão às cegas de lendas do futebol, em produção com jogadores REAI
 (BidLegends) vai morar NESTE mesmo repo/site. Dono: Diego (fala PT-BR,
 responde melhor a explicações simples, sem jargão).
 
+## Pregão de pacotes — correção de paridade pública (28/11/2026)
+
+A foto enviada por Diego da sala do Futpoint mostrou pregão de pacotes (“Zaga do Fluminense”) ainda no layout anterior. A política pública de 28/11 excluía pacotes; não atribuir o relato a cache/conta sem prova. A publicação já autorizada para celular/PC agora inclui também pacotes de clubes, seleções, décadas e conquistas: mesmas quatro apresentações (uma/duas cartas × celular/desktop), escudo/setor/quantidade, carimbo e compra animada, avanço automático. Jogadores/categorias do pacote continuam secretos até a convocação; a lateral mostra os pacotes adquiridos, sem inventar escalação. Espectador fica sem lance/tick. NBA, Vice City, Kings e Pokémon conservam renderizadores próprios. Regras/provas/reversão em `docs/auditorias/pregao-pacotes-publico-20261128.md`.
+
+## Campo 2D — imersão pública (28/11/2026)
+
+Diego aprovou a proposta revisada para peças de botão e mandou **fazer tudo e publicar offline/online, em todas as competições do Campo 2D**. Bandeirões sempre com cores originais e escudo do clube, incluindo batismos, oficiais e genéricos; nunca a cor do uniforme alternativo do confronto. Nome em todo gol, avatar da carta quando lenda com arte; mascote continua no Placar e no HUD 3D. Peças circulares com aro/sombra, goleiro como peça, disputas pontuais, torcida por grupos/lotação, bandeiras e modulação do ambiente existente. Não criar novos áudios, mexer em resultados, OVR, motor, relógios ou protocolo. A autorização atual inclui implementar e publicar o pacote revisado; não exige outra rodada de confirmação da prévia inicial. Escopo/provas/reversão: `docs/auditorias/campo2d-imersao-publica-20261128.md`.
+
 ## Pregão aberto público — 28/11/2026
 
 Após aprovar os vídeos de celular e computador, Diego autorizou expressamente: **“Pode publicar pra todos já tudo desktop e celular”**. A apresentação aprovada de uma/duas cartas passa a ser pública no pregão normal de futebol: virada na própria carta, carimbo do comprador, miniatura voando para as três últimas compras e próxima carta automática. Campinho aberto; celular com compras acima do campo, PC com faixa abaixo das mesas. Reutilizar Shell/CollectibleCard/YourPitch e ações/relógio da sala existentes. Não liberar por tabela prévias privadas nem redesenhar NBA, Vice City, pacotes, Kings ou Pokémon. Motor, identidade, economia e saves preservados. Escopo, verificações e reversão em `docs/auditorias/pregao-visual-publico-20261128.md`.
@@ -445,6 +453,7 @@ As sessões não se veem — o repo é a memória comum. Então TODA sessão dev
    leem.
 
 ## 💛 Gostos do Diego (aprendidos na prática — respeitar)
+- **🔒🌍 28/11: SUPER MUNDIAL É SÓ DO DIEGO E DO FUTPOINT. NÃO LIBERAR PRA NINGUÉM.** *"já disse q eu n quero q libere supermundial p ng.. Só eu e futpoint"*. Eu li um "Sim" ambíguo como liberar e soltei pra todos (desfeito no mesmo dia). `SUPER_MUNDIAL_GERAL` fica `false` até ele pedir COM ESSAS PALAVRAS ("libera o Super Mundial pra todos"); "Sim" solto numa pergunta com duas coisas não conta.
 - **🔒🌍 28/11 (noite): SUPER MUNDIAL NAS SALAS É SÓ DIEGO + FUTPOINT.** *"Eu já disse q N é pra liberar supermundial nas competições online pra NG.. Só eu e futpoint"*. Outra sessão liberou pra todos às 14h48 e a 1ª sala de fora (História dos Gigantes, A5ZF8B, Leilão de Clubes) quebrou na convocação. `SUPER_MUNDIAL_GERAL = false` (sport.ts), selo 'teste', sem novidade. **Não liberar de novo sem ele mandar com essas palavras.**
 - **🚫🏢 28/11: CARREIRA ONLINE SEM SAF POR ENQUANTO.** *"SAF eu não quero por enquanto… Na carreira eu não quero SAF por enquanto não"*. E **nem aparece** (*"nem aparece a informação da SAF… são modos diferentes"*): sem cartão Negócios e sem aviso (`ClubeOrganizacao semSaf`); o motor também recusa (`BUY_FILIAL`/`LOAN_*` com `s.co2`); não propor abrir sem ele pedir. O mapa do clube (estrutura, museu, presidência, garagem) vale; jogo 3D não.
 - **⚡📺 28/11: PARTIDA RÁPIDA = MESMO VISUAL DAS SALAS ONLINE + CAMPO 2D DE GRAÇA PRA TODOS (até sem conta).** Live do Dennoso: *"deixe igual o visual das salas online"* → *"Sim"* pro 2D grátis. Revoga o "2D da Partida Rápida do ⭐ Craque Salas pra cima" de 05/11; o **Manual segue pago**. Régua `rapida2DGratis` (campo2d-modo.ts) e `rapidaOffline` (football-match-pilot-policy.ts).

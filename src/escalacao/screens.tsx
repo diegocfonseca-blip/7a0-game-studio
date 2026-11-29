@@ -14009,6 +14009,8 @@ export function EscEnd() {
   // ⭐ LIGA + CHAMPIONS CONVOCANDO (26/11): a mesma porta, com a marca `regionalNaLiga: 'champions'`
   const [champSalaNaLiga, setChampSalaNaLiga] = useState(false)
   const [mundoChecado, setMundoChecado] = useState(false)
+  // 🎲 28/11: o dono escolheu SORTEIO AO VIVO dos clubes na criação (Libertadores/Champions/Super Mundial/regionais da sala)
+  const [sorteioClubes, setSorteioClubes] = useState(false)
   // 🌍 a noite só acaba DEPOIS da Copa (Diego 01/09: *"a votação é somente quando
   // acabar tudo, a liga e a Copa do Mundo — mesma coisa o jornal"*). Enquanto
   // `mundoPendente` for true, o jornal e o "e agora?" ficam escondidos, exatamente
@@ -14026,10 +14028,11 @@ export function EscEnd() {
   useEffect(() => {
     if (!online || !state.roomId || bbEnd) return // 🏀 basquete nunca abre Copa do Mundo/regional depois da liga
     let vivo = true
-    void supabase.from('game_rooms').select('flag:game_state->>mundoNaLiga, reg:game_state->>regionalNaLiga, euro:game_state->>euroNaLiga').eq('id', state.roomId).maybeSingle()
+    void supabase.from('game_rooms').select('flag:game_state->>mundoNaLiga, reg:game_state->>regionalNaLiga, euro:game_state->>euroNaLiga, sort:game_state->>sorteioClubes').eq('id', state.roomId).maybeSingle()
       .then(({ data }) => {
         if (!vivo) return
-        const d = data as { flag?: string; reg?: string; euro?: string } | null
+        const d = data as { flag?: string; reg?: string; euro?: string; sort?: string } | null
+        setSorteioClubes(String(d?.sort) === 'true')
         setEuroNaLiga(d?.euro === '24' || d?.euro === 'true' ? 24 : d?.euro === '16' ? 16 : undefined) // 🌎 19/11: 16 = Copa América
         // 🛡️ sala com as DUAS marcas (achado 15/10, sala "Rio-SP no YouTube" do Futpoint): abria a Copa do Mundo E o
         // Rio × SP juntos, lendo as MESMAS escolhas — "2 listas" e a convocação do São Paulo vazia (procurava o PAÍS São
@@ -14472,7 +14475,7 @@ export function EscEnd() {
           a ser uma liga comum, e nada mais muda. */}
       {online && state.roomId && mundoNaLiga && !copaPending && !libPending && (
         <CercaDaCopa><Suspense fallback={null}>
-          <CopaDaLigaLazy euro={euroNaLiga} roomId={state.roomId} assentos={state.seatUids} duplas={state.duplas} souDono={!!state.isHost} meuUid={state.youUid}
+          <CopaDaLigaLazy sorteio={sorteioClubes} euro={euroNaLiga} roomId={state.roomId} assentos={state.seatUids} duplas={state.duplas} souDono={!!state.isHost} meuUid={state.youUid}
             matchSeed={state.seed}
             seasonNo={state.seasonNo ?? 1}
             aoStatus={st => { setMundoPendente(st.pendente); setCampeaoDoMundo(st.campeao ? { ...st.campeao, chave: st.chave } : null) }}
@@ -14489,7 +14492,7 @@ export function EscEnd() {
       {/* 🏆 LIGA + LIBERTADORES (19/11): a mesma porta da regional — tela por cima da sala parada, fora do motor */}
       {online && state.roomId && libertaNaLiga && !copaPending && !libPending && (
         <CercaDaCopa><Suspense fallback={null}>
-          <LibertaSalaLazy roomId={state.roomId} assentos={state.seatUids} duplas={state.duplas} souDono={!!state.isHost} meuUid={state.youUid}
+          <LibertaSalaLazy sorteio={sorteioClubes} roomId={state.roomId} assentos={state.seatUids} duplas={state.duplas} souDono={!!state.isHost} meuUid={state.youUid}
             matchSeed={state.seed}
             seasonNo={state.seasonNo ?? 1}
             aoStatus={st => { setMundoPendente(st.pendente); setCampeaoDoMundo(st.campeao ? { ...st.campeao, chave: st.chave } : null) }}
@@ -14505,7 +14508,7 @@ export function EscEnd() {
       {/* 🌍 LIGA + SUPER MUNDIAL (26/11): a mesma porta da Libertadores da sala */}
       {online && state.roomId && mundialNaLiga && !copaPending && !libPending && (
         <CercaDaCopa><Suspense fallback={null}>
-          <MundialSalaLazy roomId={state.roomId} assentos={state.seatUids} duplas={state.duplas} souDono={!!state.isHost} meuUid={state.youUid}
+          <MundialSalaLazy sorteio={sorteioClubes} roomId={state.roomId} assentos={state.seatUids} duplas={state.duplas} souDono={!!state.isHost} meuUid={state.youUid}
             matchSeed={state.seed}
             seasonNo={state.seasonNo ?? 1}
             aoStatus={st => { setMundoPendente(st.pendente); setCampeaoDoMundo(st.campeao ? { ...st.campeao, chave: st.chave } : null) }}
@@ -14521,7 +14524,7 @@ export function EscEnd() {
       {/* ⭐ LIGA + CHAMPIONS CONVOCANDO (26/11): a mesma porta da Libertadores da sala */}
       {online && state.roomId && champSalaNaLiga && !copaPending && !libPending && (
         <CercaDaCopa><Suspense fallback={null}>
-          <ChampionsSalaLazy roomId={state.roomId} assentos={state.seatUids} duplas={state.duplas} souDono={!!state.isHost} meuUid={state.youUid}
+          <ChampionsSalaLazy sorteio={sorteioClubes} roomId={state.roomId} assentos={state.seatUids} duplas={state.duplas} souDono={!!state.isHost} meuUid={state.youUid}
             matchSeed={state.seed}
             seasonNo={state.seasonNo ?? 1}
             aoStatus={st => { setMundoPendente(st.pendente); setCampeaoDoMundo(st.campeao ? { ...st.campeao, chave: st.chave } : null) }}
@@ -14536,7 +14539,7 @@ export function EscEnd() {
       )}
       {online && state.roomId && regionalNaLiga && !copaPending && !libPending && (
         <CercaDaCopa><Suspense fallback={null}>
-          <CopaRegionalLazy copa={regionalNaLiga} roomId={state.roomId} assentos={state.seatUids} duplas={state.duplas} souDono={!!state.isHost} meuUid={state.youUid}
+          <CopaRegionalLazy sorteio={sorteioClubes} copa={regionalNaLiga} roomId={state.roomId} assentos={state.seatUids} duplas={state.duplas} souDono={!!state.isHost} meuUid={state.youUid}
             matchSeed={state.seed}
             seasonNo={state.seasonNo ?? 1}
             aoStatus={st => { setMundoPendente(st.pendente); setCampeaoDoMundo(st.campeao ? { ...st.campeao, chave: st.chave } : null) }} // 🏟️ o campeão vai pro jornal e pro histórico, igual à Copa do Mundo
