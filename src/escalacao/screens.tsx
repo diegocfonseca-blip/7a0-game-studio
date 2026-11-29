@@ -1047,28 +1047,48 @@ export function Btn({ children, onClick, bg = GOLD, disabled = false, className 
 // botão do stepper de lance: toque = 1; segurar = repete e ACELERA (pra subir/
 // baixar rápido). O primeiro disparo sai no toque (igual clique), então tocar
 // e soltar rápido conta 1 só — não atrapalha quem só dá toquinhos.
+// 🐛 29/11 (relato no leilão: "segurando o + às vezes dá erro"): o botão ficava CONTANDO SOZINHO depois de soltar.
+// Quando o + trava no meio do aperto (bateu no teto do caixa/vagas), ele vira `disabled` — e botão desligado não
+// recebe o "soltou" do dedo: o relógio seguia rodando pra sempre (moedinha tocando, e o − não conseguia baixar porque
+// o + subia de novo). Agora: o dedo fica PRESO ao botão (pointer capture), o "soltou" é ouvido na janela inteira,
+// desligar/sair da tela/perder o foco para na hora, e a aceleração é suave (nunca mais rápido que ~14 por segundo).
 export function HoldButton({ onStep, disabled = false, className = '', style, children }: { onStep: () => void; disabled?: boolean; className?: string; style?: React.CSSProperties; children: React.ReactNode }) {
   const stepRef = useRef(onStep); stepRef.current = onStep
   const t = useRef<number | undefined>(undefined)
-  const stop = () => { if (t.current) { clearTimeout(t.current); t.current = undefined } }
-  useEffect(() => stop, [])
-  const begin = (e: React.PointerEvent) => {
+  const solta = useRef<(() => void) | null>(null)
+  const stop = useCallback(() => {
+    if (t.current) { clearTimeout(t.current); t.current = undefined }
+    if (solta.current) { solta.current(); solta.current = null }
+  }, [])
+  useEffect(() => stop, [stop])
+  useEffect(() => { if (disabled) stop() }, [disabled, stop]) // travou no meio do aperto → para JÁ
+  const begin = (e: React.PointerEvent<HTMLButtonElement>) => {
     e.preventDefault()
-    if (disabled) return
+    if (disabled || (e.pointerType === 'mouse' && e.button !== 0)) return
+    stop() // um aperto por vez (dois dedos não somam dois relógios)
+    try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* navegador sem captura: a janela ouve o soltar */ }
+    const fim = () => stop()
+    window.addEventListener('pointerup', fim); window.addEventListener('pointercancel', fim)
+    window.addEventListener('blur', fim); document.addEventListener('visibilitychange', fim)
+    solta.current = () => {
+      window.removeEventListener('pointerup', fim); window.removeEventListener('pointercancel', fim)
+      window.removeEventListener('blur', fim); document.removeEventListener('visibilitychange', fim)
+    }
     stepRef.current() // toque imediato
-    let delay = 320 // espera antes de começar a repetir (senão um toque vira vários)
-    const run = () => { stepRef.current(); delay = Math.max(38, delay - 26); t.current = window.setTimeout(run, delay) }
+    let delay = 380 // espera antes de começar a repetir (senão um toque vira vários)
+    const run = () => { stepRef.current(); delay = Math.max(70, Math.round(delay * 0.82)); t.current = window.setTimeout(run, delay) }
     t.current = window.setTimeout(run, delay)
   }
   return (
     <button
       onPointerDown={begin}
       onPointerUp={stop}
-      onPointerLeave={stop}
       onPointerCancel={stop}
+      onLostPointerCapture={stop}
+      onContextMenu={e => e.preventDefault()}
       disabled={disabled}
       className={className}
-      style={{ touchAction: 'manipulation', userSelect: 'none', ...style }}>
+      style={{ touchAction: 'manipulation', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', ...style }}>
       {children}
     </button>
   )

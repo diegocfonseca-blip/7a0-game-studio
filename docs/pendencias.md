@@ -1,3 +1,10 @@
+## 29/11 — 🐛 SEGURAR O + DO LANCE "DAVA ERRO" (relato de jogadores pro Diego)
+- Causa: o `HoldButton` (screens.tsx) repetia num relógio; quando o + travava no meio do aperto (teto do caixa/vagas) o botão virava `disabled`
+  e botão desligado não recebe o "soltou" — o relógio seguia pra sempre (moedinha tocando; o − não baixava porque o + subia de novo).
+- Conserto: dedo preso ao botão (pointer capture), soltar ouvido na janela toda, desligou/saiu da tela/perdeu foco = para; aceleração suave
+  (de 380 ms até no máximo ~14 por segundo, antes chegava a 26/s e "pulava" número). Vale pro envelope, envelope único e Liga Draft.
+- Trava: `node scripts/teste-hold/testa.mjs` (o código velho reprova em "travado no teto, o + para de contar").
+
 ## 28/11 — 🎲 SORTEIO AO VIVO DOS CLUBES NAS SALAS CONVOCADAS (Diego: *"um sorteio com suspense… de um a um… o host inicia"* → *"pode fazer… os bots não aparecem no sorteio, só os usuários"*)
 - Mockup aprovado: `scripts/mockups/sorteio-convocacao/sorteio-ao-vivo.png`. Bancada: `scripts/teste-sorteio/` (`node scripts/teste-sorteio/fotos.mjs`, 390 e 1280).
 - Criar sala (Liga + Libertadores · Champions · Super Mundial · copas regionais): bloco "🎲 Como cada um pega o clube" → 🏆 Pela tabela (padrão, igual antes) ou 🎲 Sorteio ao vivo. Marca `sorteioClubes` no game_state; selo "🎲 Clubes por sorteio ao vivo" nas regras da sala de espera.
