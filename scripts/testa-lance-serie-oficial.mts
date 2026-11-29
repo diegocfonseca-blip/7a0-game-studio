@@ -8,7 +8,7 @@ const botA = { id: 2, teamName: 'Palmeiras', isHuman: false, squad: [] } as any
 const s = { oficial: {}, managers: [eu, botD, botA], youIdx: 0, careerPlacements: { m0: 'D', m1: 'D', m2: 'A', Santos: 'D', Bahia: 'B' }, careerDivision: 'D' } as any
 const lenda = (extra = {}) => ({ id: 'x', name: 'K9', club: 'Santos', year: 2025, pos: 'ATA', fame: 5, ...extra }) as any
 assert.equal(lancePermitido(s, eu, lenda()), false, 'lenda nova na D: não')
-assert.ok(motivoCategoriaOficial(s, eu, lenda())?.pt.includes('Série D'))
+assert.ok(motivoCategoriaOficial(s, eu, lenda())?.pt.includes('interesse'))
 assert.equal(lancePermitido(s, eu, lenda({ seller: 1 })), true, 'lenda que clube da D soltou: pode')
 assert.equal(lancePermitido(s, eu, lenda({ seller: 2 })), false, 'lenda que clube da A soltou: não')
 assert.equal(contratacaoOficialPermitida(s, eu, lenda(), 'Flamengo'), true, 'sondar lenda do Flamengo na D: pode')

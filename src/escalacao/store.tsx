@@ -3207,10 +3207,8 @@ export function lancePermitido(s: EscState, m: Manager, c: Card): boolean {
 /** o que a tela escreve quando a carta não serve pra este clube (lenda só na A, etc.) */
 export function motivoCategoriaOficial(s: EscState, m: Manager, c: Card): { pt: string; en: string } | null {
   if (lancePermitido(s, m, c)) return null
-  const div = s.careerPlacements?.[m.marketTeam ?? `m${m.id}`] ?? divOficialDe(s) ?? 'D'
-  const r: Record<string, [string, string]> = { A: ['craque e lenda', 'stars and legends'], B: ['promessa e craque', 'prospects and stars'], C: ['bom jogador e promessa', 'good players and prospects'], D: ['profissional e bom jogador', 'pros and good players'] }
-  const [pt, en] = r[div] ?? r.D
-  return { pt: `Na Série ${div} você compra só ${pt}`, en: `In Série ${div} you can only sign ${en}` }
+  // 🎭 29/11 (Diego): nada de contar a regra da série — o jogador "não tem interesse" por enquanto.
+  return { pt: 'Ele não tem interesse em jogar no seu clube por enquanto', en: "He isn't interested in joining your club for now" }
 }
 function elegivelGestao(s:EscState,div:string,c:Pick<Card,'fame'|'promessa'|'club'>):boolean{
  return s.oficial?cartaDeClubeBrasileiro(c)&&categoriaOficialOk(div,c):!s.escadaOn||!!s.escadaLivre||escadaAllows((['A','B','C','D','V'].includes(div)?div:'V') as EscadaDiv,c)

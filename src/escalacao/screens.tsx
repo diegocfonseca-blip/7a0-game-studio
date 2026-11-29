@@ -5732,7 +5732,7 @@ function Envelope() {
               )}
               {canBid && catBloq && !(c.semContrato && isMine) && (
                 <div className="border-2 border-black rounded-lg px-2 py-1.5 text-center max-w-[140px] ov3-surface" style={{ background: '#FDECEA' }}>
-                  <p className="text-[9px] font-black uppercase leading-tight" style={{ ...OSWALD, color: RED }}>🔒 {L('fora da sua série', 'not for your division')}</p>
+                  <p className="text-[9px] font-black uppercase leading-tight" style={{ ...OSWALD, color: RED }}>🙅 {L('não quer vir', 'not interested')}</p>
                   <p className="text-[8px] font-bold leading-tight text-black/60">{L(catBloq.pt, catBloq.en)}.</p>
                 </div>
               )}
@@ -6506,7 +6506,7 @@ function Reveal() {
                   style={{ backgroundColor: isWinner ? GREEN : voided ? '#ddd' : '#fff' }}>
                   <p className="font-bold text-sm" style={{ color: isWinner ? '#fff' : INK }}>
                     {avatarPreview && <span style={{display:'inline-block',verticalAlign:'middle',marginRight:6}}><Escudo nome={m.teamName} size={24}/></span>}
-                    {m.id === you.id ? '🫵 Você' : m.teamName}{voided ? (motivoCategoriaOficial(state, m, item.card) ? ' · anulado (fora da série)' : ' · anulado (setor cheio)') : ''}{privateReveal && isWinner ? ' · VENCEDOR' : ''}
+                    {m.id === you.id ? '🫵 Você' : m.teamName}{voided ? (motivoCategoriaOficial(state, m, item.card) ? ' · anulado (não quis vir)' : ' · anulado (setor cheio)') : ''}{privateReveal && isWinner ? ' · VENCEDOR' : ''}
                   </p>
                   <p className="font-black" style={{ ...OSWALD, color: isWinner ? '#fff' : INK }}>{privateReveal && isWinner ? item.paid : b.amount}</p>
                 </motion.div>
