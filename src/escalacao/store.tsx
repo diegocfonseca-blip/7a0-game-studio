@@ -3181,10 +3181,34 @@ export function travaPisoDoBot(state: EscState, w: Manager | undefined, card: Ca
 type BidMap = Map<string, Bid[]>
 
 /** A regra é por clube comprador, inclusive nas revendas. Reaver o próprio listado preserva a posse. */
-export function contratacaoOficialPermitida(s: EscState, m: Manager, c: Card): boolean {
+/** série em que o clube joga AGORA (manager da sala ou time de fundo). */
+function divDoClubeOficial(s: EscState, clube: string | Manager | undefined): string | undefined {
+  if (clube == null) return undefined
+  const m = typeof clube === 'string' ? s.managers.find(x => x.teamName === clube) : clube
+  if (m) return s.careerPlacements?.[m.marketTeam ?? `m${m.id}`] ?? (m.id === s.managers[s.youIdx]?.id ? divOficialDe(s) ?? undefined : undefined)
+  return typeof clube === 'string' ? s.careerPlacements?.[clube] : undefined
+}
+/** 🇧🇷 29/11 (Diego): *"um time da Série A caiu pra B, C e D com a lenda… alguém pode sondar esse jogador da Série D? Pode, porque esse
+ *  mesmo time está disputando a Série D"*. Jogador que JÁ é de um clube da MESMA série do comprador pode ser sondado/comprado em qualquer
+ *  categoria; a régua da série vale pro resto (carta nova e clube de outra série). `clubeDono` = clube que tem o jogador hoje. */
+export function contratacaoOficialPermitida(s: EscState, m: Manager, c: Card, clubeDono?: string | Manager): boolean {
   if (!(s.oficial || gestaoAtiva(s)) || s.onlineMode === 'online' || c.seller === m.id) return true
   const div = s.careerPlacements?.[m.marketTeam ?? `m${m.id}`] ?? divOficialDe(s) ?? 'D'
+  if (s.oficial && clubeDono != null && divDoClubeOficial(s, clubeDono) === div) return true
   return elegivelGestao(s,div,c)
+}
+/** 🔨 29/11 (Tricolor do Arruda, repescagem do Oficial): pode dar lance NESTA carta do leilão? Régua ÚNICA do motor, do bot e da tela.
+ *  No Brasil Oficial, carta que um clube da série SOLTOU (tem vendedor) entra em qualquer categoria e qualquer um pode comprar — regra do
+ *  Diego de 18/11 (*"se o jogador já tava na série, ele pode sim aparecer"*). Carta NOVA (sem vendedor) segue a categoria da série. */
+export function lancePermitido(s: EscState, m: Manager, c: Card): boolean {
+  const vendedor = c.seller != null ? s.managers.find(x => x.id === c.seller) : undefined
+  return contratacaoOficialPermitida(s, m, c, vendedor) // vendedor da MESMA série → pode em qualquer categoria
+}
+/** o que a tela escreve quando a carta não serve pra este clube (lenda só na A, etc.) */
+export function motivoCategoriaOficial(s: EscState, m: Manager, c: Card): { pt: string; en: string } | null {
+  if (lancePermitido(s, m, c)) return null
+  // 🎭 29/11 (Diego): nada de contar a regra da série — o jogador "não tem interesse" por enquanto.
+  return { pt: 'Ele não tem interesse em jogar no seu clube por enquanto', en: "He isn't interested in joining your club for now" }
 }
 function elegivelGestao(s:EscState,div:string,c:Pick<Card,'fame'|'promessa'|'club'>):boolean{
  return s.oficial?cartaDeClubeBrasileiro(c)&&categoriaOficialOk(div,c):!s.escadaOn||!!s.escadaLivre||escadaAllows((['A','B','C','D','V'].includes(div)?div:'V') as EscadaDiv,c)
@@ -6134,7 +6158,7 @@ export function monteLocked(state: EscState, m: Manager, c: Card): boolean {
 // e o caminho, que é a regra da casa pra toda trava.
 export type MonteBloqueio = null | 'vaga' | 'reservado' | 'semcontrato' | 'caixa' | 'categoria'
 export function monteBloqueio(state: EscState, m: Manager, c: Card): MonteBloqueio {
-  if (!contratacaoOficialPermitida(state, m, c)) return 'categoria'
+  if (!lancePermitido(state, m, c)) return 'categoria'
   const open = state.careerOnline ? careerOpenSlots(m, c.pos) : openSlots(m, c.pos)
   if (open <= 0) return 'vaga'                       // some da lista (não é novidade nenhuma)
   if (monteLocked(state, m, c)) return 'reservado'   // some: é a preferência do dono
@@ -8321,7 +8345,7 @@ function leilaoResolveLeva(state: EscState, rescue: boolean): { queue: ResolvedC
   for (const m of state.managers) {
     if (holandesJaDecidiu) break
     if (m.isHuman || !m.auctionRival) continue
-    for (const b of cpuEnvelope(m, state.currentCards, state.sectorIdx, rng, rescue, econ, ...perfilNoLeilao(state, m))) {
+    for (const b of cpuEnvelope(m, state.currentCards.filter(c => lancePermitido(state, m, c)), state.sectorIdx, rng, rescue, econ, ...perfilNoLeilao(state, m))) {
       pushBid(bidMap, b.cardId, { mgr: b.mgr, amount: b.amount, ...(b.reforco ? { reforco: true } : {}) })
     }
   }
@@ -8346,7 +8370,7 @@ function leilaoResolveLeva(state: EscState, rescue: boolean): { queue: ResolvedC
         // teto ~16 num jogador que quer). Com poucas vagas, pode pagar mais.
         const perSlot = Math.max(1, Math.floor(m.money / Math.max(1, totalHoles(m))))
         const capPerCard = Math.max(1, Math.round(perSlot * 1.6))
-        for (const b of cpuEnvelope(m, state.currentCards, state.sectorIdx, rng, rescue, econ, ...perfilNoLeilao(state, m))) {
+        for (const b of cpuEnvelope(m, state.currentCards.filter(c => lancePermitido(state, m, c)), state.sectorIdx, rng, rescue, econ, ...perfilNoLeilao(state, m))) {
           // 🇧🇷 Oficial: o teto é um PEDAÇO DO CAIXA do clube pela categoria (+ loucura rara) — ver `tetoBotOficial`
           const cap = state.oficial ? tetoBotOficial(m, state.currentCards.find(c => c.id === b.cardId), rng) : capPerCard
           pushBid(bidMap, b.cardId, { mgr: b.mgr, amount: Math.min(b.amount, cap), ...(b.reforco ? { reforco: true } : {}) })
@@ -8369,7 +8393,7 @@ function leilaoResolveLeva(state: EscState, rescue: boolean): { queue: ResolvedC
       ;(state.marketLog = state.marketLog ?? []).push(`🕵️ ${sondador.teamName} igualou ${maior} 🪙 e ficou com ${card.name} (preferência de quem sondou)`)
     } else bidMap.set(card.id, lista)
   }
-  const { queue, unsold: unsoldTodos, ties } = resolve(state.currentCards, bidMap, state.managers, rescue ? 'repescagem' : 'leilao', !!state.reserveAuction, (b, sl) => mesmoDono(state, b, sl), (m, c) => contratacaoOficialPermitida(state, m, c))
+  const { queue, unsold: unsoldTodos, ties } = resolve(state.currentCards, bidMap, state.managers, rescue ? 'repescagem' : 'leilao', !!state.reserveAuction, (b, sl) => mesmoDono(state, b, sl), (m, c) => lancePermitido(state, m, c))
   // 🏆😂 PREMIAÇÃO DA RESENHA (Diego 25/08) — o caderninho do vexame.
   // O `revealQueue` é POR SETOR e é zerado no setor seguinte, então o 2º lance
   // de cada carta se perde. Aqui a gente anota o que interessa enquanto ele
@@ -13861,7 +13885,7 @@ function reducerBase(state: EscState, action: Action): EscState {
         if (!alvo || ehFake(alvo) || alvo.cria || (alvo as WonCard).emprestado) return s
         if (contratoAtletaFalta(s,alvo)>0&&!reservaTransferivelOficial(s,elencoDono,alvo,dono?.formation))return s
         const comprador = s.managers[s.youIdx]
-        if ((s.oficial || gestaoAtiva(s)) && (!contratacaoOficialPermitida(s, comprador, alvo) || !podeRetirarOficial(s, dono?.squad ?? s.cpuSquads?.[action.clube??''] ?? action.squad ?? [], alvo.pos, dono?.formation))) {
+        if ((s.oficial || gestaoAtiva(s)) && (!contratacaoOficialPermitida(s, comprador, alvo, dono ?? action.clube) || !podeRetirarOficial(s, dono?.squad ?? s.cpuSquads?.[action.clube??''] ?? action.squad ?? [], alvo.pos, dono?.formation))) {
           s.news = ['Sondagem indisponível: categoria fora da sua divisão ou clube sem reserva para repor a posição.', ...(s.news ?? [])].slice(0, 20); return s
         }
         if (!sondarLiberado(alvo, myApoioPerk()?.tier)) return s
@@ -14811,7 +14835,7 @@ function reducerBase(state: EscState, action: Action): EscState {
           } else {
             const brOk = (c: { club: string }) => !s.oficial || cartaDeClubeBrasileiro(c) // 🇧🇷 Oficial: só clube brasileiro
             const fam = shuffle(ACTIVE_CATALOG[pos].filter(c => !used.has(ident(c)) && famosoOk(c as Card) && brOk(c)), rng)[0]
-              ?? shuffle(ACTIVE_CATALOG[pos].filter(c => !used.has(ident(c)) && (!escM || escadaAllows(escM, c)) && brOk(c)), rng)[0]
+              ?? shuffle(ACTIVE_CATALOG[pos].filter(c => !used.has(ident(c)) && (!escM || escadaAllows(escM, c)) && brOk(c) && (!s.oficial || categoriaOficialOk(divOficialDe(s) ?? 'D', c as Card))), rng)[0] // 🇧🇷 29/11: a reserva da reserva também respeita a série (vazava lenda na B)
             if (fam) { used.add(ident(fam)); const fl = s.marketValues?.[ident(fam)] ?? 0; deck[pos].push({ ...fam, id: `mkt-${pos}-${bt}`, pos, ...(fl > 0 ? { paid: fl } : {}) } as Card) }
           }
         }
@@ -16677,6 +16701,7 @@ export function EscProvider({ children }: { children: ReactNode }) {
   // "host caiu?": convidado marca quando recebeu a última atualização do host.
   // Sem heartbeat por ~10s, mostra aviso (o host reemite estado a cada 3s).
   const lastHostMsgRef = useRef(Date.now())
+  const recusaVelhoDesdeRef = useRef(0) // ⏪ 29/11: desde quando só chega estado "velho" (sem nenhum novo no meio) — passou de 20 s, o velho é a verdade
   // 📥 já chegou ALGUM estado do host nesta sala? (o ping não conta: ele diz que o
   // dono está vivo, não que a partida chegou na minha tela)
   const jaRecebiEstadoRef = useRef(false)
@@ -17201,11 +17226,25 @@ export function EscProvider({ children }: { children: ReactNode }) {
           const tNext = next.seasonNo ?? 1, tCur = cur.seasonNo ?? 1
           const volta = !!cur.roomId && next.screen === 'end' && cur.screen !== 'end' && cur.screen !== 'intro' && cur.screen !== 'lobby'
             && (tNext < tCur || (tNext === tCur && cur.screen === 'draft'))
-          if (volta) {
+          // ⏪ 29/11 (Liga Draft do Império, 63FAE7 — caixa-preta: o DONO com DUAS abas abertas na noite do draft, 'aba_nova_ignorada'):
+          // escalando a temporada nova, a tela voltava pro draft/fim da temporada que já passou (prêmios, campeão, artilheiro). A trava
+          // de 27/11 só pegava a volta pra tela de FIM; a aba velha mandava a tela do DRAFT/temporada anterior e passava. Agora também
+          // recusa draft/temporada de uma temporada MENOR que a minha. Partida nova continua passando sempre (ela nasce no leilão/montagem).
+          const voltaTemporada = !!cur.roomId && tNext < tCur && (next.screen === 'draft' || next.screen === 'season')
+            && (cur.screen === 'season' || cur.screen === 'draft' || cur.screen === 'end' || cur.screen === 'auction' || cur.screen === 'monte' || cur.screen === 'convocacao')
+          // 🛟 rede contra ficar PRESO: com duas abas do dono, o estado novo continua chegando entre os velhos. Se por 20 s SÓ chega o
+          // "velho" (ninguém mais manda o novo — a aba nova fechou, ou eu é que fiquei pra trás), ele é a verdade: aceita e anota.
+          const agoraR = Date.now()
+          if ((volta || voltaTemporada) && recusaVelhoDesdeRef.current === 0) recusaVelhoDesdeRef.current = agoraR
+          const presoDemais = (volta || voltaTemporada) && agoraR - recusaVelhoDesdeRef.current > 20_000
+          if ((volta || voltaTemporada) && !presoDemais) {
             anotaTrava({ room_id: cur.roomId, sala: cur.roomCode || null, papel: 'convidado', momento: 'envelope', setor: null, segundos: 0, reenvios: 0,
               extra: { quando: 'estado_velho_recusado', tela: cur.screen, temporada: tCur, tela_recebida: next.screen, temporada_recebida: tNext } })
             return
           }
+          if (presoDemais) anotaTrava({ room_id: cur.roomId, sala: cur.roomCode || null, papel: 'convidado', momento: 'envelope', setor: null, segundos: 20, reenvios: 0,
+            extra: { quando: 'estado_velho_aceito_20s', tela: cur.screen, temporada: tCur, tela_recebida: next.screen, temporada_recebida: tNext } })
+          recusaVelhoDesdeRef.current = 0
         }
         // ⏱️ acerta o relógio pelo do DONO: todo prazo da sala (leilão, Monte,
         // cerimônia, Copa) nasce no aparelho dele. Sem isso, celular atrasado

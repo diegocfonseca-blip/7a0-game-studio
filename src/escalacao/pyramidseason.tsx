@@ -7157,7 +7157,7 @@ export function MercadoAba({ mgr, ordem,dealFocus,onClearDeal }: { mgr: Manager;
       if (ehFake(x) || x.cria || x.emprestado) continue
       if (!sondarLiberado(x, olheiroTier)) { escondidos++; continue }
       const k = contratoJog(x)
-      jogs.push({ card: x, ...k, chave: `${x.name}|${x.club}|${x.year}`,negociavel:reservaTransferivelOficial(state,c.squad,x,state.managers.find(m=>m.teamName===c.teamName)?.formation),podeSair:podeRetirarOficial(state,c.squad,x.pos,state.managers.find(m=>m.teamName===c.teamName)?.formation),categoria:contratacaoOficialPermitida(state,mgr,x) })
+      jogs.push({ card: x, ...k, chave: `${x.name}|${x.club}|${x.year}`,negociavel:reservaTransferivelOficial(state,c.squad,x,state.managers.find(m=>m.teamName===c.teamName)?.formation),podeSair:podeRetirarOficial(state,c.squad,x.pos,state.managers.find(m=>m.teamName===c.teamName)?.formation),categoria:contratacaoOficialPermitida(state,mgr,x,c.teamName) })
     }
     jogs.sort((a, b) => Number(b.livre) - Number(a.livre) || SECTORS.indexOf(a.card.pos) - SECTORS.indexOf(b.card.pos))
     const tecNome = tecMap[c.teamName] ?? null
@@ -7579,7 +7579,7 @@ export function AliciarSection({ mgr, onPular }: { mgr: Manager; onPular?: () =>
                 const x = j.card, c = j.clube
                 const marcado = ehMarcado(j)
                 const dono = state.managers.find(m=>m.teamName===c.teamName)
-                const travaRegra = (state.oficial||gestaoAtiva(state)) && !contratacaoOficialPermitida(state,mgr,x) ? tr('Categoria da divisão','Division category') : (state.oficial||gestaoAtiva(state)) && !podeRetirarOficial(state,c.squad,x.pos,dono?.formation) ? tr('Sem reposição','No replacement') : undefined
+                const travaRegra = (state.oficial||gestaoAtiva(state)) && !contratacaoOficialPermitida(state,mgr,x,c.teamName) ? tr('Categoria da divisão','Division category') : (state.oficial||gestaoAtiva(state)) && !podeRetirarOficial(state,c.squad,x.pos,dono?.formation) ? tr('Sem reposição','No replacement') : undefined
                 const trava = travaRegra ?? (j.falta > 0 && !j.negociavel ? (getLang() === 'en' ? `${j.falta} left` : `falta${j.falta > 1 ? 'm' : ''} ${j.falta}`) : (!marcado && marcadosJ.length >= 1 ? '1/1' : undefined))
                 return linha(`j:${x.id}:${c.teamName}`, marcado, trava, () => dispatch({ type: 'ALICIAR_MARCAR', cardId: x.id, ...(c.fundo ? { card: x, clube: c.teamName, squad: c.squad } : {}) }),
                   <>{x.name}</>,

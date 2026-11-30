@@ -1,3 +1,23 @@
+## 29/11 — 🏆 RANKING POR MODO: REPASSE DAS FOTOS DO OFICIAL (agendado de 26/11)
+- Conferido 3 dias depois da publicação: fotos no ranking = 119.886 'tradicional' · 310 'oficial'. O `update` do topo de
+  `supabase/migrations/20261126120100_ranking_por_modo_filtro.sql` acharia **0** fotos do Brasil Oficial ainda marcadas como tradicional
+  → não precisou rodar (nada mudou no banco). Assunto encerrado.
+
+## 29/11 — ⏪ LIGA DRAFT DO IMPÉRIO (63FAE7): ESCALANDO, A TELA VOLTAVA PRO DRAFT/CAMPEÃO DA TEMPORADA PASSADA
+- Caixa-preta confirmou a suspeita de 27/11: o DONO estava com DUAS abas/aparelhos abertos (`aba_nova_ignorada` às 00h15) e a aba velha
+  seguia mandando a tela da temporada anterior. A trava de 27/11 só recusava a volta pra tela de FIM; a aba velha mandava a tela do DRAFT
+  (prêmios/campeão) e passava — nenhum `estado_velho_recusado` foi anotado na sala.
+- Conserto (store.tsx, `recebeEstado`): o convidado também recusa tela de draft/temporada de uma temporada MENOR que a dele. Rede: se por 20 s
+  só chega o estado "velho" (a aba nova fechou ou fui eu que fiquei pra trás), aceita e anota `estado_velho_aceito_20s` — ninguém fica preso.
+- ⚠️ Teste antigo `scripts/testa-liga-draft.mts` JÁ falhava antes desta mudança (espera 'auction') — conferir à parte.
+- ⏳ Ideia (não feita): avisar a aba velha do dono "o jogo está aberto em outro lugar" sem tirar a coroa de ninguém.
+
+## 29/11 — 🐛 SEGURAR O + DO LANCE "DAVA ERRO" (relato de jogadores pro Diego)
+- Causa: o `HoldButton` (screens.tsx) repetia num relógio; quando o + travava no meio do aperto (teto do caixa/vagas) o botão virava `disabled`
+  e botão desligado não recebe o "soltou" — o relógio seguia pra sempre (moedinha tocando; o − não baixava porque o + subia de novo).
+- Conserto: dedo preso ao botão (pointer capture), soltar ouvido na janela toda, desligou/saiu da tela/perdeu foco = para; aceleração suave
+  (de 380 ms até no máximo ~14 por segundo, antes chegava a 26/s e "pulava" número). Vale pro envelope, envelope único e Liga Draft.
+- Trava: `node scripts/teste-hold/testa.mjs` (o código velho reprova em "travado no teto, o + para de contar").
 ## 29/11 — 🃏 CARTAS: PAULO NUNES CRAQUE · RAMIRES (CRUZEIRO) PROMESSA · DIOUF BOM JOGADOR
 - Pedido do Diego. Paulo Nunes (Grêmio 96) bom → ⭐ craque 79–86 (logo abaixo do Jardel 83–89, a dupla do Grêmio).
   Ramires (Cruzeiro 08, 21 anos, foi pro Benfica e virou estrela no Chelsea) bom → 💎 promessa 75–83. El Hadji Diouf
@@ -15930,3 +15950,8 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
   Publicado junto com o troféu novo. Desligar = voltar `SUPER_MUNDIAL_GERAL = false` (só some a opção de criar; sala em andamento termina).
 
 - 🔒 28/11 (mesmo dia, ~19h): **Super Mundial VOLTOU a ser só Diego + Futpoint** (*"não é pra aparecer p todo mundo… ainda é só p mim e Futpoint"*). `SUPER_MUNDIAL_GERAL = false` e a linha de novidade saiu. O troféu novo fica. Story/vídeo: não postar até ele liberar.
+
+## 29/11 — Brasil Oficial: "anulado (setor cheio)" com vaga sobrando (Tricolor do Arruda)
+- Causa: carta NOVA de categoria proibida pra série (K9 lenda fora da Série A) vazava no mercado da T3+ (sorteio reserva ignorava `categoriaOficialOk`); todo mundo dava lance e o motor anulava, com a tela dizendo "setor cheio".
+- Feito (branch): Diego esclareceu 29/11: lenda de clube que joga a MESMA série do comprador pode ser sondada e comprada (time que caiu da A pra D com a lenda); carta nova e clube de outra série seguem a régua — `contratacaoOficialPermitida(..., clubeDono)`, trava `scripts/testa-lance-serie-oficial.mts`. Antes: fallback do mercado respeita a série · régua única `lancePermitido` (motor, bots, monte, tela) · carta que um clube da série soltou volta a poder ser comprada em qualquer categoria (regra 18/11) · tela trava o lance com "🔒 fora da sua série" + motivo · revelação diz "anulado (fora da série)". Aguardando ordem de publicar.
+- 🌵 Copa do Nordeste no Brasil Oficial: PEDIDA (29/11). Formato real 2026 (pt.wikipedia): 20 clubes (campeão+vice dos 9 estaduais + 1 extra pras 2 melhores federações, BA e CE), 4 grupos de 5, cruzado A×B e C×D em turno único, 2 primeiros → quartas jogo único (1A×2C, 1D×2B, 1B×2D, 1C×2A), semis e final ida/volta, 24/03–06/06; campeão → 3ª fase da Copa do Brasil seguinte; clube em Libertadores/Sul-Americana não joga. Falta: mockup + aprovação.

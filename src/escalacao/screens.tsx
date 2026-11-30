@@ -51,7 +51,7 @@ import { CATALOG_NBA, NBA_TOTAL } from './data-basquete'
 import { NBA_MUNDO_TOTAL, CATALOG_NBA_MUNDO } from './data-basquete-mundo'
 import { NBA_POS_ORDER } from './basquete-deck'
 import { listaNbaCarreiras, guardaAtivaNba, ativaNbaCarreira, apagaNbaCarreira, idDe as idNbaCarreira } from './nba-carreiras'
-import { copaMandoA, ordemSetores, assentoDoCracha, salaryOfCard, ehKings, ligaJogoNeutro, lanceEhGol, championsTabela, posicaoNaChave, useEsc, golsNoJogo, assistsNoJogo, openSlots, slotsCheio, totalHoles, xiHoles, sortedTable, topScorers, rivalryOf, monteMsDe, BATCH_SIZE, batchCount, DIVISION_LABEL, holPodeAgora, holPassoMs, holDono, HOL_ABERTURA, MODO_NOME, MODO_NOME_NASCEU, MODO_EMOJI, MODO_FISGOU, modoNomeDe, ENIGMA_EMOJI, ENIGMA_NOME, ENIGMA_LIGADO, dicaDoEnigma, buildCareerSave, nextDivision, monteBloqueio, mesmoDono, deletePyramidCloud, removeCareerFromCloud, listAllCareers, activateCareerSlot, deleteCareerSlot, stashActiveBeforeNew, careerSlotLimit, carregaFichasExtras, syncCareersWithCloud, carreiraAtivaPraAbrir, patchCareerCofre, fotoDaConexao, aplicaSaidasDeTroca } from './store'
+import { copaMandoA, ordemSetores, assentoDoCracha, salaryOfCard, ehKings, ligaJogoNeutro, lanceEhGol, championsTabela, posicaoNaChave, useEsc, golsNoJogo, assistsNoJogo, openSlots, slotsCheio, totalHoles, xiHoles, sortedTable, topScorers, rivalryOf, monteMsDe, BATCH_SIZE, batchCount, DIVISION_LABEL, holPodeAgora, holPassoMs, holDono, HOL_ABERTURA, MODO_NOME, MODO_NOME_NASCEU, MODO_EMOJI, MODO_FISGOU, modoNomeDe, ENIGMA_EMOJI, ENIGMA_NOME, ENIGMA_LIGADO, dicaDoEnigma, buildCareerSave, nextDivision, monteBloqueio, motivoCategoriaOficial, mesmoDono, deletePyramidCloud, removeCareerFromCloud, listAllCareers, activateCareerSlot, deleteCareerSlot, stashActiveBeforeNew, careerSlotLimit, carregaFichasExtras, syncCareersWithCloud, carreiraAtivaPraAbrir, patchCareerCofre, fotoDaConexao, aplicaSaidasDeTroca } from './store'
 import { AbaColecoes, AbaTrocas, type CartaDoAlbum } from './album-colecoes'
 import type { CareerSlot } from './store'
 import { useLimpezaCarreirasGratis, diasParaExcluir, useSalvarBloqueado, poolDraftEua, agenciaPendenteEua, trocaEua, useEscTalvez } from './store' // 🗑️ 18/11 · 🎓 Draft do EUA Oficial
@@ -1048,28 +1048,48 @@ export function Btn({ children, onClick, bg = GOLD, disabled = false, className 
 // botão do stepper de lance: toque = 1; segurar = repete e ACELERA (pra subir/
 // baixar rápido). O primeiro disparo sai no toque (igual clique), então tocar
 // e soltar rápido conta 1 só — não atrapalha quem só dá toquinhos.
+// 🐛 29/11 (relato no leilão: "segurando o + às vezes dá erro"): o botão ficava CONTANDO SOZINHO depois de soltar.
+// Quando o + trava no meio do aperto (bateu no teto do caixa/vagas), ele vira `disabled` — e botão desligado não
+// recebe o "soltou" do dedo: o relógio seguia rodando pra sempre (moedinha tocando, e o − não conseguia baixar porque
+// o + subia de novo). Agora: o dedo fica PRESO ao botão (pointer capture), o "soltou" é ouvido na janela inteira,
+// desligar/sair da tela/perder o foco para na hora, e a aceleração é suave (nunca mais rápido que ~14 por segundo).
 export function HoldButton({ onStep, disabled = false, className = '', style, children }: { onStep: () => void; disabled?: boolean; className?: string; style?: React.CSSProperties; children: React.ReactNode }) {
   const stepRef = useRef(onStep); stepRef.current = onStep
   const t = useRef<number | undefined>(undefined)
-  const stop = () => { if (t.current) { clearTimeout(t.current); t.current = undefined } }
-  useEffect(() => stop, [])
-  const begin = (e: React.PointerEvent) => {
+  const solta = useRef<(() => void) | null>(null)
+  const stop = useCallback(() => {
+    if (t.current) { clearTimeout(t.current); t.current = undefined }
+    if (solta.current) { solta.current(); solta.current = null }
+  }, [])
+  useEffect(() => stop, [stop])
+  useEffect(() => { if (disabled) stop() }, [disabled, stop]) // travou no meio do aperto → para JÁ
+  const begin = (e: React.PointerEvent<HTMLButtonElement>) => {
     e.preventDefault()
-    if (disabled) return
+    if (disabled || (e.pointerType === 'mouse' && e.button !== 0)) return
+    stop() // um aperto por vez (dois dedos não somam dois relógios)
+    try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* navegador sem captura: a janela ouve o soltar */ }
+    const fim = () => stop()
+    window.addEventListener('pointerup', fim); window.addEventListener('pointercancel', fim)
+    window.addEventListener('blur', fim); document.addEventListener('visibilitychange', fim)
+    solta.current = () => {
+      window.removeEventListener('pointerup', fim); window.removeEventListener('pointercancel', fim)
+      window.removeEventListener('blur', fim); document.removeEventListener('visibilitychange', fim)
+    }
     stepRef.current() // toque imediato
-    let delay = 320 // espera antes de começar a repetir (senão um toque vira vários)
-    const run = () => { stepRef.current(); delay = Math.max(38, delay - 26); t.current = window.setTimeout(run, delay) }
+    let delay = 380 // espera antes de começar a repetir (senão um toque vira vários)
+    const run = () => { stepRef.current(); delay = Math.max(70, Math.round(delay * 0.82)); t.current = window.setTimeout(run, delay) }
     t.current = window.setTimeout(run, delay)
   }
   return (
     <button
       onPointerDown={begin}
       onPointerUp={stop}
-      onPointerLeave={stop}
       onPointerCancel={stop}
+      onLostPointerCapture={stop}
+      onContextMenu={e => e.preventDefault()}
       disabled={disabled}
       className={className}
-      style={{ touchAction: 'manipulation', userSelect: 'none', ...style }}>
+      style={{ touchAction: 'manipulation', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', ...style }}>
       {children}
     </button>
   )
@@ -5673,7 +5693,8 @@ function Envelope() {
           const chosen = bid > 0
           // "+" partindo do 0 pula direto pro piso (1º lance válido); daí em diante +1.
           const nextVal = bid === 0 && floor > 0 ? floor : bid + 1
-          const plusBlocked = total + (nextVal - bid) > you.money || (!chosen && chosenCount >= bidLimit)
+          const catBloq = motivoCategoriaOficial(state, you, c) // 🇧🇷 29/11: lenda na Série B etc. — trava com o porquê, ANTES do lance
+          const plusBlocked = !!catBloq || total + (nextVal - bid) > you.money || (!chosen && chosenCount >= bidLimit)
           const belowFloor = chosen && floor > 0 && bid < floor // lance abaixo do piso → será anulado
           const numColor = !chosen ? 'rgba(0,0,0,0.35)' : belowFloor ? RED : INK
           // 🎥 stream escondido: enquanto NÃO apertar "Ver meus lances", TUDO na
@@ -5709,7 +5730,13 @@ function Envelope() {
                   <p className="text-[8px] font-bold leading-tight text-black/60">{L('Você não quis renovar — ele se recusa a ir pra clube que você comanda. Só se outro clube levar.', "You refused to renew — he won't join any club you manage. Only if another club signs him.")}</p>
                 </div>
               )}
-              {canBid && !(c.semContrato && isMine) && (
+              {canBid && catBloq && !(c.semContrato && isMine) && (
+                <div className="border-2 border-black rounded-lg px-2 py-1.5 text-center max-w-[140px] ov3-surface" style={{ background: '#FDECEA' }}>
+                  <p className="text-[9px] font-black uppercase leading-tight" style={{ ...OSWALD, color: RED }}>🙅 {L('não quer vir', 'not interested')}</p>
+                  <p className="text-[8px] font-bold leading-tight text-black/60">{L(catBloq.pt, catBloq.en)}.</p>
+                </div>
+              )}
+              {canBid && !catBloq && !(c.semContrato && isMine) && (
                 <div className="flex flex-col items-center">
                   {/* rótulo: carta com piso mostra o mínimo (🔒); senão, na 1ª tela, "seu lance".
                       Escondido no stream até o peek (aí volta como jogo normal). */}
@@ -6479,7 +6506,7 @@ function Reveal() {
                   style={{ backgroundColor: isWinner ? GREEN : voided ? '#ddd' : '#fff' }}>
                   <p className="font-bold text-sm" style={{ color: isWinner ? '#fff' : INK }}>
                     {avatarPreview && <span style={{display:'inline-block',verticalAlign:'middle',marginRight:6}}><Escudo nome={m.teamName} size={24}/></span>}
-                    {m.id === you.id ? '🫵 Você' : m.teamName}{voided ? ' · anulado (setor cheio)' : ''}{privateReveal && isWinner ? ' · VENCEDOR' : ''}
+                    {m.id === you.id ? '🫵 Você' : m.teamName}{voided ? (motivoCategoriaOficial(state, m, item.card) ? ' · anulado (não quis vir)' : ' · anulado (setor cheio)') : ''}{privateReveal && isWinner ? ' · VENCEDOR' : ''}
                   </p>
                   <p className="font-black" style={{ ...OSWALD, color: isWinner ? '#fff' : INK }}>{privateReveal && isWinner ? item.paid : b.amount}</p>
                 </motion.div>
