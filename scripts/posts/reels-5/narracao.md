@@ -22,46 +22,51 @@ jogo pra ganhar novos seguidores… mostre em alguns vídeos o campo 2d rolando 
 | 6 | E depois do leilão, o seu time entra em campo de verdade. |
 | 7 | Leilão Legends, o primeiro jogo de leilão do futebol. É grátis e é no celular. Monta o seu time e chama os amigos! |
 
-## 2 · "VOCÊ MONTOU… AGORA ASSISTE" — Campo 2D (~41 s)
-| Cena | Fala |
-|---|---|
-| 1 | Você montou o seu time no leilão… agora assiste ele jogar. |
-| 2 | Lance a lance, no campinho: o Romário tenta a cavadinha… e é gol! |
-| 3 | Tem narração de cada jogada, torcida e placar ao vivo. |
-| 4 | A formação que você escolhe é a que vai pro campo: cada jogador na vaga que você mandou. |
-| 5 | Chuva, sol, jogo à noite… e as lendas jogando do jeito delas. |
-| 6 | Liga, Copa do Brasil, Libertadores, Champions e Copa do Mundo: tudo no campo 2D. |
-| 7 | Leilão Legends. É grátis e é no celular. Vem ver o seu time jogar! |
+🔁 **30/11 (2ª rodada)**: o Diego gostou mais do **1** (*"é um vídeo explicativo… quero mais dessa forma, variando… que a pessoa entenda o jogo"*)
+e achou que o 2 antigo *"parece que já tá na metade"*. Os vídeos 2–5 viraram EXPLICATIVOS, passo a passo (número grande do passo,
+uma ideia por cena), e o campinho só entra DEPOIS que a pessoa entendeu o que é o jogo. Régua pra os próximos: abrir com a pergunta,
+explicar em passos, mostrar o jogo rolando no fim, fechar com o convite.
 
-## 3 · "DA SÉRIE D À LIBERTADORES" — Brasil Oficial (~41 s)
+## 2 · "TE EXPLICO EM 4 PASSOS" — como funciona (~38 s)
 | Cena | Fala |
 |---|---|
-| 1 | Pegar o seu time do coração na Série D… e levar até a Libertadores? |
-| 2 | No modo Brasil Oficial são os clubes reais, com as quatro divisões de verdade. |
-| 3 | Estadual, Copa do Nordeste, Copa do Brasil… cada campeonato no formato real. |
-| 4 | Você contrata no leilão, paga salário e cuida do caixa do clube. |
-| 5 | E joga cada rodada no campo 2D. |
-| 6 | Subiu? Série C, Série B, Série A… e a Libertadores te esperando. |
-| 7 | Leilão Legends, modo Brasil Oficial. Grátis, no celular. Qual time você vai pegar? Comenta aí! |
+| 1 | Nunca jogou Leilão Legends? Te explico em quatro passos. |
+| 2 | Passo um: você e os seus amigos começam com cem moedas cada um. O mesmo dinheiro pra todo mundo. |
+| 3 | Passo dois: as cartas das lendas vão a leilão. E o lance é às cegas: quem dá mais leva, e ninguém vê o lance do outro. |
+| 4 | Passo três: com o que você comprou, monta os seus onze titulares. |
+| 5 | Passo quatro: começa a liga, e o seu time joga contra o dos seus amigos no campo 2D. |
+| 6 | E quem for campeão ganha uma carta nova pro álbum. |
+| 7 | Leilão Legends, o primeiro jogo de leilão do futebol. É grátis e é no celular. Bora pro seu primeiro leilão! |
 
-## 4 · "ADIVINHA A LENDA" — quiz (~42 s)
+## 3 · "QUANTO VALE CADA CARTA?" — as cores e a estratégia (~41 s)
 | Cena | Fala |
 |---|---|
-| 1 | Adivinha quem é essa lenda. Você tem três pistas. |
-| 2 | Pista um: atacante. Pista dois: Brasil, anos noventa. Pista três: baixinho, camisa onze, campeão do mundo em noventa e quatro. Comenta antes de virar! |
-| 3 | Romário! |
-| 4 | Agora a difícil. Meia… Argentina, anos oitenta… e um gol com a mão. |
-| 5 | Maradona! |
-| 6 | No pregão do Leilão Legends a carta vem coberta. Quem entende de futebol leva vantagem. |
-| 7 | Leilão Legends. Grátis, no celular. Quantas você acertou? Comenta aí! |
+| 1 | Sabe o que significa a cor de cada carta no Leilão Legends? Cada cor é uma categoria. |
+| 2 | Dourada é Lenda: os maiores da história, as cartas mais disputadas do leilão. |
+| 3 | Prata é Craque. E roxa é Promessa: jogador que brilhou ainda jovem. |
+| 4 | Verde é Bom Jogador, e bege é Profissional, a mais barata. São elas que completam o time. |
+| 5 | Só que com cem moedas não dá pra ter onze lendas. Time cheio de estrela e com buraco na zaga perde. O segredo é equilibrar. |
+| 6 | E no campo 2D você vê se a sua estratégia deu certo. |
+| 7 | Leilão Legends. É grátis e é no celular. Monta o seu time! |
 
-## 5 · "PERDEU POR 1 MOEDA PRO AMIGO" — leilão com a turma (~40 s)
+## 4 · "E SE VOCÊ FOSSE PRESIDENTE?" — o modo carreira (~42 s)
 | Cena | Fala |
 |---|---|
-| 1 | Já perdeu um craque por uma moeda… pro seu melhor amigo? |
-| 2 | No Leilão Legends você joga com até trinta e seis amigos na mesma sala. |
-| 3 | Envelope cego, Tocaia, leilão de clubes, pregão aberto… dou-lhe uma, dou-lhe duas! |
-| 4 | E a zoeira rola solta no chat, com a mascote do seu time invadindo a tela. |
-| 5 | Depois, a liga: o seu time contra o time deles, no campo 2D. |
-| 6 | Quem for campeão leva a taça… e a resenha a semana inteira. |
-| 7 | Leilão Legends. Grátis, no celular. Cria a sala e chama a turma! |
+| 1 | E se você fosse presidente de um clube de futebol? |
+| 2 | Passo um: você cria o seu clube, com nome, escudo e cores… ou pega um time real no modo Brasil Oficial. |
+| 3 | Passo dois: começa lá embaixo, e todo ano monta o elenco no leilão. |
+| 4 | Passo três: cuida do clube. Caixa, salários, patrocinador, e aumenta o seu estádio. Cada decisão é sua. |
+| 5 | Passo quatro: joga a liga e as copas no campo 2D. |
+| 6 | Passo cinco: sobe de divisão até a Série A… e a Libertadores. |
+| 7 | Leilão Legends, modo carreira. É grátis e é no celular. Cria o seu clube! |
+
+## 5 · "QUER JOGAR COM OS AMIGOS?" — a sala online (~40 s)
+| Cena | Fala |
+|---|---|
+| 1 | Quer jogar Leilão Legends com os seus amigos? É assim. |
+| 2 | Passo um: cria uma sala. A primeira do dia é grátis. |
+| 3 | Passo dois: manda o código no grupo. Cabe até trinta e seis amigos na mesma sala. |
+| 4 | Passo três: escolhe o jeito do leilão. Envelope cego, Tocaia, leilão de clubes ou pregão aberto. |
+| 5 | Passo quatro: o leilão ao vivo, com blefe… e muita zoeira no chat. |
+| 6 | Passo cinco: começa a liga, todo mundo contra todo mundo no campo 2D. |
+| 7 | Leilão Legends. É grátis e é no celular. Cria a sala e chama a turma! |

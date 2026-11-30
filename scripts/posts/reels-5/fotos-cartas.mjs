@@ -9,5 +9,5 @@ const p = await (await b.newContext({ viewport: { width: 1200, height: 1400 }, d
 p.on('pageerror', e => console.log('💥', e.message))
 await p.goto('http://localhost:5231/7a0-game-studio/scripts/posts/reels-5/cartas.html', { timeout: 120000 })
 await p.waitForSelector('#c-pele', { timeout: 120000 }); await p.waitForTimeout(3000)
-for (const id of ['pele', 'zico', 'garrincha', 'romario', 'adriano', 'rivaldo']) await p.locator(`#c-${id}`).screenshot({ path: `${D}c-${id}.png`, omitBackground: true })
+for (const id of ['pele', 'zico', 'garrincha', 'romario', 'adriano', 'rivaldo', 'adrianofla', 'kakasp', 'mineiro', 'leolima']) await p.locator(`#c-${id}`).screenshot({ path: `${D}c-${id}.png`, omitBackground: true })
 console.log('ok'); await b.close(); await srv.close(); process.exit(0)

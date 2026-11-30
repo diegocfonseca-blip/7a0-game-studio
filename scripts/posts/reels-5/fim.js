@@ -16,3 +16,5 @@ window.TIME433 = (top, t0, passo, nomes) => {
    ${pos.map(([x, y], i) => `<div class="vaga" style="left:${x - 75 - 120 + 120}px;top:${y - 75}px"></div><div class="vaga cheia" data-in="pop" data-at="${t0 + i * passo}" style="left:${x - 75}px;top:${y - 75}px;font-size:${nomes[i].length > 7 ? 30 : 38}px;text-align:center;line-height:1">${nomes[i]}</div>`).join('')}
   </div>`
 }
+// 🔢 o número grande do passo (padrão explicativo)
+window.PASSO = (n, top = 110) => `<div data-in="pop" data-at="0" data-rot="-6" style="position:absolute;left:60px;top:${top}px;width:170px;height:170px;border-radius:50%;background:#FFC400;color:#0C0C0C;border:9px solid #0C0C0C;box-shadow:10px 10px 0 #0C0C0C;display:flex;align-items:center;justify-content:center;font-size:120px;text-shadow:none">${n}</div>`
