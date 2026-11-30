@@ -3408,7 +3408,7 @@ export function EscSetup() {
             {/* 👑 10/11 (Diego): o 4º tipo, KINGS LEAGUE — só pras contas que veem a Kings (`useKingsLiberada`). Com 4 opções vira grade 2×2. */}
             <div className={`grid ${bbSetup || (kingsOn && !bbSetup) || (conqOn && !bbSetup) ? 'grid-cols-2' : 'grid-cols-3'} gap-2`}>
               {/* 🏳️ 05/11: o 3º tipo, Seleções (o MESMO motor do Clubes, pacote = setor de uma seleção) — igual na sala; no basquete não existe */}
-              {([[false, t('🃏 Jogador (padrão)', '🃏 Player (standard)')], [true, t('🧱 Clubes', '🧱 Clubs')], ...(bbSetup ? [] : [['sel', t('🏳️ Seleções', '🏳️ Nations')]]), ...(kingsOn && !bbSetup ? [['kings', '👑 Kings League']] : []), ...(conqOn && !bbSetup ? [['conq', t('🏅 Conquistas', '🏅 Achievements')]] : [])] as [boolean | 'sel' | 'kings' | 'conq', string][]).map(([m, label]) => {
+              {([[false, t('🃏 Jogador (padrão)', '🃏 Player (standard)')], [true, t('🧱 Clubes', '🧱 Clubs')], ...(bbSetup ? [] : [['sel', t('🏳️ Seleções', '🏳️ Nations')]]), ...(kingsOn && !bbSetup ? [['kings', '👑 Kings League']] : []), ...(conqOn && !bbSetup ? [['conq', t('📜 Currículo', '📜 Track Record')]] : [])] as [boolean | 'sel' | 'kings' | 'conq', string][]).map(([m, label]) => {
                 const on = m === 'kings' ? kingsLigado : kingsLigado ? false : m === 'conq' ? clubes && pacConq : m === 'sel' ? clubes && pacSel && !pacConq : m === true ? clubes && !pacSel && !pacConq : !clubes
                 return (
                 <button key={String(m)} onClick={() => { if (m === 'kings') { setKings(true); setPoke(false); setClubes(false); setPacSel(false); setPacConq(false); return } setKings(false); setClubes(m !== false); setPacSel(m === 'sel'); setPacConq(m === 'conq') }}
@@ -3782,7 +3782,7 @@ export function EscSetup() {
   </>)
   if (!career) {
     const jeito = envUnicoOk && envUnico ? t('⚡ Envelope único', '⚡ Single envelope') : pregaoAbertoOk && pregaoAb ? t('🔨 Pregão aberto', '🔨 Open bidding') : holandes ? t('🐊 Tocaia', '🐊 Ambush') : t('✉️ Envelope cego', '✉️ Sealed bid')
-    const tipoTxt = kingsLigado ? '👑 Kings League' : pokeLigado ? '⚡ Pokémon' : clubesOn && clubes ? (pacConq && conqOn ? t('🏅 Conquistas', '🏅 Achievements') : pacSel ? t('🏳️ Seleções', '🏳️ Nations') : t('🧱 Clubes', '🧱 Clubs')) : t('🃏 Jogador', '🃏 Player')
+    const tipoTxt = kingsLigado ? '👑 Kings League' : pokeLigado ? '⚡ Pokémon' : clubesOn && clubes ? (pacConq && conqOn ? t('📜 Currículo', '📜 Track Record') : pacSel ? t('🏳️ Seleções', '🏳️ Nations') : t('🧱 Clubes', '🧱 Clubs')) : t('🃏 Jogador', '🃏 Player')
     const COPA_TXT: Record<string, [string, string]> = { liga: ['📊 Só a liga', '📊 League only'], liga_copa: ['🏆 Liga + Copa dos 8', '🏆 League + Cup of 8'], liga_liberta: ['🌎 Liga + Libertadores', '🌎 League + Libertadores'], liga_champions: ['⭐ Liga + Champions', '⭐ League + Champions'], champions: ['⭐ Só Champions', '⭐ Champions only'], relampago: ['⚡ Relâmpago', '⚡ Lightning'] }
     const campTxt = bbSetup ? `${nbaTamQ} ${t('times', 'teams')} · ${nbaFormQ === 'liga' ? t('só a liga', 'league only') : 'Play-In + Playoffs'}` : kingsLigado ? t('Kings League · 10 times', 'Kings League · 10 teams') : pokeLigado ? t('Liga de batalhas', 'Battle league') : t(...(COPA_TXT[copaMode] ?? [copaMode, copaMode]))
     const timeTxt = `${name.trim() || t('seu time', 'your team')} · ${bbSetup ? (nbaMundoQ ? t('NBA + Mundo', 'NBA + World') : t('baralho NBA', 'NBA deck')) : formation} · ${rivals} ${t('rivais', 'rivals')}`

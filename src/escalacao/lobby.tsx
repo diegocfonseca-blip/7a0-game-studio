@@ -137,7 +137,7 @@ type GS = EscState & { __game?: string; pregaoAberto?: boolean; formation?: Form
 
 /** 🧱🏳️📅 o nome do tipo de pacote da sala (31/10): Clubes · Seleções, e "por década" quando for */
 function tipoPacote(gs: { clubes?: boolean; pacSelecao?: boolean; pacDecada?: boolean; pacConquistas?: boolean } | undefined, curto = false): string {
-  if (gs?.pacConquistas) return tr('🏅 Conquistas', '🏅 Achievements') // 🏅 25/11
+  if (gs?.pacConquistas) return tr('📜 Currículo', '📜 Track Record') // 🏅 25/11
   const base = gs?.pacSelecao ? tr('🏳️ Seleções', '🏳️ Nations') : tr('🧱 Clubes', '🧱 Clubs')
   return gs?.pacDecada ? `${base}${curto ? ' 🕰️' : tr(' · por década', ' · by decade')}` : base
 }interface RoomInfo { id: string; code: string; host_id: string; max_players: number; status: string; game_state?: GS; updated_at?: string; liga_dono?: string | null; liga_vice?: string | null } // ⭐ liga_dono/liga_vice: vice das Minhas Ligas (19/10)
@@ -4496,7 +4496,7 @@ export function EscLobby() {
                   {/* 🏳️ 31/10: o 3º tipo, Seleções, é o MESMO motor do Clubes (pacote = setor de uma seleção). No basquete não existe. */}
                   <Seg options={(nbaSala
                       ? [['jogador', tr('🃏 Jogador (padrão)', '🃏 Player (standard)')], ['clubes', tr('🧱 Clubes', '🧱 Clubs')]]
-                      : [['jogador', tr('🃏 Jogador', '🃏 Player')], ['clubes', tr('🧱 Clubes', '🧱 Clubs')], ['selecoes', tr('🏳️ Seleções', '🏳️ Nations')], ...(conqVe ? [['conquistas', tr('🏅 Conquistas · NOVO', '🏅 Achievements · NEW')]] : [])]) as ['jogador' | 'clubes' | 'selecoes' | 'conquistas', string][]}
+                      : [['jogador', tr('🃏 Jogador', '🃏 Player')], ['clubes', tr('🧱 Clubes', '🧱 Clubs')], ['selecoes', tr('🏳️ Seleções', '🏳️ Nations')], ...(conqVe ? [['conquistas', tr('📜 Currículo · NOVO', '📜 Track Record · NEW')]] : [])]) as ['jogador' | 'clubes' | 'selecoes' | 'conquistas', string][]}
                     value={!rapidoClubes ? 'jogador' : pacConquistas && conqVe && !nbaSala ? 'conquistas' : pacSelecao && !nbaSala ? 'selecoes' : 'clubes'}
                     onSet={v => { if (v === 'jogador') { setRapidoClubes(false); setPacSelecao(false); setPacConquistas(false) } else if (clubesOn) { setRapidoClubes(true); setPacSelecao(v === 'selecoes'); setPacConquistas(v === 'conquistas') } }}
                     travados={clubesOn ? [] : ['clubes', 'selecoes', 'conquistas']} /> {/* 🏷️ 05/11: sai o selo "em teste" das Seleções (Diego) */} {/* 🏷️ 12/10: selo NOVO tirado do Clubes (ordem do Diego) */}
