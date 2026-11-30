@@ -457,6 +457,7 @@ As sessões não se veem — o repo é a memória comum. Então TODA sessão dev
    leem.
 
 ## 💛 Gostos do Diego (aprendidos na prática — respeitar)
+- **📜 30/11: O LEILÃO DE CONQUISTAS SE CHAMA "CURRÍCULO" E É DE TODOS.** *"Currículo… pode ser bom ou ruim tb as coisas"* → *"Libera p todos currículo já"*. Nome de tema/modo tem que servir pro sério (Bola de Ouro) E pra zoeira (cartão vermelho): Panelinha/Resenha ele recusou por isso.
 - **🌵 29/11: COPA DO NORDESTE NO BRASIL OFICIAL = IGUAL ESTADUAL, SÓ PRA QUEM DISPUTA.** *"Faça já… é só pra qm disputa… iguale estadual"*. Formato real 2026 (`nordeste-oficial.ts`), roda logo depois do estadual nas mesmas páginas/telas; quem não disputa não vê (corre por baixo pro campeão ir à 3ª fase da Copa do Brasil). Trava `scripts/testa-nordeste-oficial.mts`.
 - **🇧🇷🙅 29/11: NO BRASIL OFICIAL, QUALQUER JOGADOR (LENDA INCLUSA) DE CLUBE DA SUA SÉRIE PODE SER SONDADO E COMPRADO; CARTA NOVA E CLUBE DE OUTRA SÉRIE SEGUEM A RÉGUA.** E a tela NUNCA conta a regra: *"jogador não tem interesse em ir pro seu clube… eu não preciso contar a regra"* → "🙅 não quer vir · Ele não tem interesse em jogar no seu clube por enquanto" (`motivoCategoriaOficial`, régua `lancePermitido`/`contratacaoOficialPermitida(..., clubeDono)`). Trava `scripts/testa-lance-serie-oficial.mts`.
 - **🔒🌍 28/11: SUPER MUNDIAL É SÓ DO DIEGO E DO FUTPOINT. NÃO LIBERAR PRA NINGUÉM.** *"já disse q eu n quero q libere supermundial p ng.. Só eu e futpoint"*. Eu li um "Sim" ambíguo como liberar e soltei pra todos (desfeito no mesmo dia). `SUPER_MUNDIAL_GERAL` fica `false` até ele pedir COM ESSAS PALAVRAS ("libera o Super Mundial pra todos"); "Sim" solto numa pergunta com duas coisas não conta.
@@ -888,6 +889,7 @@ As sessões não se veem — o repo é a memória comum. Então TODA sessão dev
 - **🏷️ NOME DE CARTA NÃO LEVA CLUBE ENTRE PARÊNTESES (30/10).** *"Danilo do Botafogo não precisa chamar Danilo (Botafogo)… embaixo
   dele já vai aparecer o time. O time já é a diferenciação"*. Carta nova com nome igual a outra do mesmo baralho fica com o nome
   limpo; quem separa é o clube (a chave é `nome|clube|ano`). Os antigos com parênteses ficam como estão (é identidade de save).
+- **⚠️ 29/11: NÃO EXISTE "UMA LENDA POR JOGADOR" NA ANÁLISE.** Ao revisar quem deveria ser lenda, eu tirei quem já era lenda em outra carta e ele cortou: *"Eu N disse essa regra… Vc tá maluco?"*. Cada carta é avaliada pelo auge NAQUELE clube e ano; a regra abaixo vale só quando ele manda "fulano vira lenda" sem dizer qual carta.
 - **👑 LENDA É UMA CARTA SÓ — a do MELHOR CLUBE da carreira (26/09) — MAS SÓ QUANDO ELE MANDA PROMOVER.** ⚠️ Não vale pra carta NOVA: carta nova tem a categoria do jogador NAQUELE clube e NAQUELE ano, mesmo que ele já seja lenda em outra carta (o Messi é lenda no Barça e no Inter Miami; Maradona é lenda no Napoli E no Boca de 81). Eu errei isso no Lote 35 e ele corrigiu: *"você que tem que dizer se era lenda ou não no ano e time que jogou"*. Quando ele manda
   "fulano vira lenda" e o jogador tem mais de uma carta, sobe SÓ a do melhor clube (Seedorf =
   Milan, não Botafogo; Lúcio = Inter 2010, não Internacional 2000). Palavras dele: *"óbvio que

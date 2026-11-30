@@ -557,7 +557,7 @@ export function useEnvelopeUnicoLiberado(): boolean {
 // 🏅 LEILÃO DE CONQUISTAS (25/11, Diego: "faça esse novo modo tb mas por enquanto p mim e futpoint so"). 4ª variante do
 // Leilão de Clubes (pacote = tema: Bola de Ouro, Foi pra Arábia…). Só eles VEEM e CRIAM; quem entrar na sala joga normal.
 // Liberar geral = CONQUISTAS_GERAL = true.
-const CONQUISTAS_GERAL = false
+const CONQUISTAS_GERAL = true // 🟢 30/11: liberado pra todos com o nome 📜 Currículo (Diego: "Libera p todos currículo já e publique")
 const CONQUISTAS_TESTERS = new Set(['diego.c.fonseca@gmail.com', 'gfpicolo13@gmail.com']) // Diego + Futpoint FC
 let conquistasOk = CONQUISTAS_GERAL
 function applyConquistas(email?: string | null): void {
