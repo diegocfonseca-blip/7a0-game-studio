@@ -69,3 +69,10 @@ on conflict do nothing;
 -- ✅ 27/11 (Diego: "Sim pode fazer… 2") — vigia de conta dupla: felipefazzio × felipesatzingersantos (criada 20/11): 29 temporadas
 -- só os dois em 7 dias, 29 ligas a 0; a 2ª conta tem 50 salas, todas só com ele. Grupo 'felipefazzio', desde 27/11 22:05 UTC (não retroativo).
 -- insert into esc_contas_ligadas (conta, grupo, motivo) values ('01b01b57-2016-4e1c-8e66-a1af624243c7','felipefazzio',…), ('eff9a1dc-94b3-4034-8cc4-5e1a5d3674a6','felipefazzio',…);
+
+-- ✅ 30/11 (Diego: "B" = tirar de TUDO, ranking e Sala de Troféus) — vigia de conta dupla:
+-- caso 1 joaocarlospereiradacunha70 × josecarlosdacunha845 (grupo 'carloscunha') e caso 2 davi777708 × juliagabrielly7777hj
+-- (criada 30/11, grupo 'davi7777'). As temporadas em que SÓ os dois jogaram (48 + 10 linhas de game_champions) foram copiadas
+-- pra esc_backup_titulos_duplas e apagadas de game_champions. Salas com outras pessoas ficaram intactas. Contas ligadas desde 30/11.
+-- Devolver: insert into game_champions select <colunas de game_champions> from esc_backup_titulos_duplas where grupo = '<grupo>';
+--           delete from esc_contas_ligadas where grupo = '<grupo>';
