@@ -59,6 +59,7 @@ import { GalaCabritiiin, CABRITIIIN_MS } from './gala-cabritiiin'
 import { GalaDuarte, DUARTE_MS } from './gala-duarte'
 import { GalaPirituba, PIRITUBA_MS } from './gala-pirituba'
 import { GalaBetasso, BETASSO_MS } from './gala-betasso'
+import { GalaVilaYolanda, VILAYOLANDA_MS } from './gala-vilayolanda'
 import { GalaObelisko, OBELISKO_MS } from './gala-obelisko'
 import { GalaCabuloso, CABULOSO_MS } from './gala-cabuloso'
 
@@ -91,6 +92,7 @@ const GALA_UNICA: Record<string, { ms: number; Show: typeof GalaHelicoptero }> =
   'Double Duo FC': { ms: DOUBLEDUO_MS, Show: GalaDoubleDuo }, // 👑💜 O Save: o jogo de manager abre, a escalação se desenha, os dois D viram o escudo e o Streamer sobe (09/11, Fundador nº100)
   'Cabuloso JP': { ms: CABULOSO_MS, Show: GalaCabuloso }, // 🦊👑 A Raposa Coroada: as 5 estrelas do Cruzeiro do Sul acendem, a sombra na lua, a coroa cai, pé na bola, o escudo (21/11, Fundador nº104)
   'Obelisko FC': { ms: OBELISKO_MS, Show: GalaObelisko }, // 👁️⚡ A Invocação: 3 cartas viram tributo, o obelisco racha, O Atormentador se ergue, ATK/DEF 4000, o soco trinca a tela (18/11, Fundador nº103)
+  'Vila Yolanda FC': { ms: VILAYOLANDA_MS, Show: GalaVilaYolanda }, // 🐷💚 o porco tá solto: sinalizadores verdes, o Gobato saltando do gramado, OINC!, listras verde e branco, escudo, AVANTI PALESTRA (30/11, Fundador nº107)
   'Sport Clube Betasso': { ms: BETASSO_MS, Show: GalaBetasso }, // 🎸👑 o show do Beto: palco de luau, violão tocando, gole na lata, chute, listras grená e branco, escudo (23/11, Fundador nº106)
   'Pirituba SF': { ms: PIRITUBA_MS, Show: GalaPirituba }, // 🐸👑 o pulo do Pererecão: 3 pulos de vitória-régia, cai na bola, faixas diagonais azul e rosa, escudo com coroa (23/11, Fundador nº105)
   'Duarte FC': { ms: DUARTE_MS, Show: GalaDuarte }, // 🧤🐓 São Victor: noite de estádio, pênalti contra, O Paredão defende com o pé, listras preto e branco, escudo com estrela dourada (18/11, Fundador nº102)

@@ -4256,6 +4256,7 @@ export const OLD_NAME: Record<string, string> = {
   'Lavras FC': 'Canelada Real', // 🐆👑 26/11: batismo de lavrasfc.pro (exceção do Diego: mesma arte do Eight8 FC), no assento do bot Canelada Real
   'Eight8 FC': 'Galáticos do Bairro', // 🔁 25/11: era 'Lavras FC' (o dono renomeou; Lavras FC ficou livre e NÃO entra na corrente, senão quem criar um Lavras FC herdaria o escudo). 🐆👑 batismo do hugopereirabrito (16/11): assumiu o assento da Várzea que era do bot Galáticos do Bairro — save antigo com Galáticos do Bairro vira Lavras FC ao abrir.
   'Cabuloso JP': 'Descampado EC', // 🦊👑 batismo FUNDADOR do rafaelazevedo455 (21/11): assumiu o assento da Várzea que era do bot Descampado EC — save antigo com Descampado EC vira Cabuloso JP ao abrir.
+  'Vila Yolanda FC': 'Boleiros da Brisa', // 🐷💚 batismo FUNDADOR do vf291204 (30/11): assumiu o assento da Várzea que era do bot Boleiros da Brisa — save antigo com Boleiros da Brisa vira Vila Yolanda FC ao abrir.
   'Sport Clube Betasso': 'Falta Técnica FC', // 🎸👑 batismo FUNDADOR do caiomooca2013 (23/11): assumiu o assento da Várzea que era do bot Falta Técnica FC — save antigo com Falta Técnica FC vira Sport Clube Betasso ao abrir.
   'Pirituba SF': 'Doze Contra Onze', // 🐸👑 batismo FUNDADOR do pedrosilveira0810 (23/11): assumiu o assento da Várzea que era do bot Doze Contra Onze — save antigo com Doze Contra Onze vira Pirituba SF ao abrir.
   'Tunaldo FC': 'Espeto Corrido FC', // ⚫⚓ batismo do faertes9 (22/11): assumiu o assento da Várzea que era do bot Espeto Corrido FC — save antigo com Espeto Corrido FC vira Tunaldo FC ao abrir.
@@ -4361,7 +4362,7 @@ export const VARZEA_TEAMS: CareerTeam[] = [
   { name: 'Tunaldo', team: 'Tunaldo FC' }, // ⚫⚓ clube BATIZADO por apoiador (faertes9 — Tunaldo FC, ex-Espeto Corrido FC, Várzea; batismo; coração CORINTHIANS; escudo preto e prata com coroa, o Tunaldo de boné dos Gaviões e a âncora; mascote O Craque Tunaldo; preto #0F0F0F + cinza #706F6F MEDIDOS na camisa, 22/11)
   { name: 'Mudinho', team: 'Society do Zé' },
   { name: 'Alemão', team: 'Campo de Terra SC' },
-  { name: 'Peixe', team: 'Boleiros da Brisa' },
+  { name: 'Gobato', team: 'Vila Yolanda FC' }, // 🐷💚 clube BATIZADO por apoiador (vf291204 — Vila Yolanda FC, ex-Boleiros da Brisa, Várzea; plano FUNDADOR nº107 + sócio nº103; coração PALMEIRAS; escudo verde com a estrela vermelha e o P; mascote Gobato; verde #025221 + branco #F2F2F1 MEDIDOS na camisa, 30/11). ⚠️ No POST não se diz de quem era o assento (regra 05/09).
   { name: 'Lavras', team: 'Lavras FC' }, // 🐆👑 clube BATIZADO por apoiador (lavrasfc.pro — Lavras FC, ex-Canelada Real, Várzea; batismo, 26/11). Exceção do Diego: mesma arte (escudo/Pantera/manto) do Eight8 FC.
   { name: 'Beto', team: 'Sport Clube Betasso' }, // 🎸👑 clube BATIZADO por apoiador (caiomooca2013 — Sport Clube Betasso, ex-Falta Técnica FC, Várzea; plano FUNDADOR nº106 + sócio nº101; coração CORINTHIANS / Juventus-SP; escudo grená com o Beto, a lata e o violão; mascote Apenas um Beto; grená #890329 + branco #F7F4F4)
   { name: 'Pedro', team: 'Pirituba SF' }, // 🐸👑 clube BATIZADO por apoiador (pedrosilveira0810 — Pirituba SF, ex-Doze Contra Onze, Várzea; plano FUNDADOR nº105 + sócio nº100; coração CORINTHIANS; escudo azul e rosa com coroa e o Pererecão de boné; mascote Pererecão; azul #0199F6 + rosa #FC22BC)
