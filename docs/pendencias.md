@@ -2,6 +2,7 @@
 - Diego: *"Libera p todos currículo já e publique"*. Nome na tela 📜 Currículo (EN 📜 Track Record) no lobby, na Partida Rápida e no resumo
   da sala; no código continua `conquistas`/`pacConquistas`. `CONQUISTAS_GERAL = true` (sport.ts) — `false` volta a ser só Diego + Futpoint.
   Nomes recusados no caminho: Panelinha/Resenha (não combinam com Bola de Ouro), Biografia, Façanhas, Dossiê.
+- Selo 📜 CURRÍCULO na lista de salas abertas: `ls_clubes = 'conquistas'` (migration 20261130020000, aplicada) + leitura no lobby. Stories: `scripts/mockup-story-curriculo.mjs` (png + mp4). Nome confirmado pelo Diego: *"deixa currículo msm"*.
 
 ## 29/11 — 🏆 RANKING POR MODO: REPASSE DAS FOTOS DO OFICIAL (agendado de 26/11)
 - Conferido 3 dias depois da publicação: fotos no ranking = 119.886 'tradicional' · 310 'oficial'. O `update` do topo de
