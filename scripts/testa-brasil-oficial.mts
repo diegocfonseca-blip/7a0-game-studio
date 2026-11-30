@@ -175,6 +175,24 @@ console.log(`✅ brasil-oficial: 60 clubes com escudo, ${CLUBES_BR_OUTROS.length
       if ((fin.win === 'a' ? fin.a.name : fin.b.name) !== e1.resultado.campeao) falha('estadual: o vencedor da última página não é o campeão')
     }
   }
+  // 🌵 29/11 COPA DO NORDESTE: os 20 reais de 2026, 8 páginas (5 rodadas cruzadas + quartas + semi + final), 11 em campo, mesma
+  // semente = mesma copa; T2 sai dos estaduais (Libertadores/Sul-Americana fora)
+  {
+    const { computeNordesteCarreira, computeEstadualCarreira: cec, ehPaginaNordeste } = await vite.ssrLoadModule('/src/escalacao/pyramidseason.tsx')
+    const n1 = computeNordesteCarreira(1, () => null, new Set(), mundo, s.seed)
+    if (!n1) falha('Nordeste: não montou')
+    else {
+      if (n1.rounds.length !== 8) falha(`Nordeste: ${n1.rounds.length} páginas (devia 8)`)
+      if (!n1.rounds.every((r: { name: string }) => ehPaginaNordeste(r.name))) falha('Nordeste: página sem a marca')
+      const nomesN = new Set(n1.rounds.flatMap((r: { ties: { a: { name: string }; b: { name: string } }[] }) => r.ties.flatMap(t => [t.a.name, t.b.name])))
+      if (nomesN.size !== 20) falha(`Nordeste: ${nomesN.size} clubes`)
+      for (const r of n1.rounds) for (const t of r.ties) if (t.a.xi.length !== 11 || t.b.xi.length !== 11) falha(`Nordeste: ${t.a.name} × ${t.b.name} sem 11 em campo`)
+      if (JSON.stringify(computeNordesteCarreira(1, () => null, new Set(), mundo, s.seed)?.resultado) !== JSON.stringify(n1.resultado)) falha('Nordeste: mesma semente, copa diferente')
+      const n2 = computeNordesteCarreira(2, (est: string) => cec(est, mundo, s.seed, 1)?.resultado.classificacao ?? null, new Set(['Fortaleza']), mundo, s.seed)
+      const nomes2 = new Set(n2?.rounds.flatMap((r: { ties: { a: { name: string }; b: { name: string } }[] }) => r.ties.flatMap(t => [t.a.name, t.b.name])) ?? [])
+      if (nomes2.size !== 20 || nomes2.has('Fortaleza')) falha(`Nordeste T2: ${nomes2.size} clubes, Fortaleza ${nomes2.has('Fortaleza') ? 'jogou' : 'fora'}`)
+    }
+  }
   // 🇧🇷 COPA DO BRASIL REAL: 2026 = 28 na 1ª, 74 na 2ª, 4 na 3ª, 20 da Série A na 5ª; 126 clubes diferentes; 9 fases (1ª…Final);
   // 1ª a 4ª jogo único, 5ª a semis ida e volta, final jogo único; tem campeão
   {
