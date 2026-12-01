@@ -30,3 +30,16 @@ body.fp-match-holo .fp-cup-stages button[aria-pressed=true]::after{content:"";po
 .ov3 .fp-tactics-minimal .fp-send-order:disabled{background:#101811!important;color:#b6c0a8!important;box-shadow:none!important;opacity:.65}
 .ov3 .fp-tactics-minimal button:disabled{cursor:default}
 @media(max-width:760px){.ov3 .fp-tactics-minimal .fp-order-group{flex-direction:column;align-items:stretch;gap:4px}.ov3 .fp-tactics-minimal .fp-order-group>span{flex:auto;font-size:8px}.ov3 .fp-tactics-minimal .fp-order-group>div{width:100%}.ov3 .fp-tactics-minimal .fp-order-group button{padding:8px 5px}.ov3 .fp-tactics-minimal .fp-send-order{align-self:stretch}}
+/* 🖥️ 01/12 (Diego, live do História dos Gigantes): no visual ANTERIOR, no computador, abas espalhadas na largura e tática de dois em dois (2 linhas em vez de 4). Celular continua como estava. */
+@media(min-width:761px){
+body.fp-match-available:not(.fp-match-pilot) .ov3 .ov3-tabs-slot .ll25-tabs{display:flex;gap:10px;overflow:visible}
+body.fp-match-available:not(.fp-match-pilot) .ov3 .ov3-tabs-slot .ll25-tabs>.ov3-section-shortcut{border-bottom:3px solid transparent}
+body.fp-match-available:not(.fp-match-pilot) .ov3 .ov3-tabs-slot .ll25-tabs>button{flex:1 1 0;display:flex;align-items:center;justify-content:center;margin:0;text-align:center;min-height:48px;padding:10px 8px 12px!important;font:700 16px Oswald,sans-serif!important;letter-spacing:.3px}
+.ov3 .ov3-tactics.fp-tactics-minimal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px;row-gap:12px}
+.ov3 .fp-tactics-minimal>*{grid-column:1/-1;order:3}
+.ov3 .fp-tactics-minimal>header{order:0}
+.ov3 .fp-tactics-minimal .fp-order-group{grid-column:auto;order:1;flex-direction:column;align-items:stretch;gap:6px}
+.ov3 .fp-tactics-minimal .fp-order-group>span{flex:none}
+.ov3 .fp-tactics-minimal .fp-order-group>div{width:100%}
+.ov3 .fp-tactics-minimal .fp-plan-tradeoff,.ov3 .fp-tactics-minimal .fp-extra-orders>small{grid-column:1/-1;order:2}
+}
