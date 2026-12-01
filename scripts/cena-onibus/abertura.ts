@@ -134,11 +134,10 @@ const leg = document.createElement('div'); leg.style.cssText = 'position:fixed;l
 document.body.appendChild(leg)
 const urlsEsc = TIMES.map(t => urlEscudo(t.f) ?? '')
 const leg2 = leg.cloneNode() as HTMLDivElement; leg2.style.left = ''; leg2.style.right = '18px'; document.body.appendChild(leg2)
-const tecnico = (n: string) => (PRESIDENTES as Record<string, { name: string }>)[n]?.name
 function umaLegenda(el: HTMLDivElement, i: number, k: number) {
   if (i < 0 || i >= N) { el.style.opacity = '0'; return }
-  el.style.opacity = String(Math.min(1, k * 5, (1 - k) * 4 + .25)); const tec = tecnico(TIMES[i].n)
-  el.innerHTML = `<img src="${urlsEsc[i]}" style="height:46px;width:auto"><div><div style="font-size:11px;letter-spacing:.2em;color:#FFC400;font-weight:800">${i + 1}º A ENTRAR</div><div style="font-size:21px;font-weight:900;line-height:1">${TIMES[i].n}</div>${tec ? `<div style="font-size:12px;font-weight:700;color:#F4ECD6;text-transform:none;margin-top:2px">🎩 técnico: ${tec}</div>` : ''}</div>`
+  el.style.opacity = String(Math.min(1, k * 5, (1 - k) * 4 + .25))
+  el.innerHTML = `<img src="${urlsEsc[i]}" style="height:46px;width:auto"><div><div style="font-size:11px;letter-spacing:.2em;color:#FFC400;font-weight:800">${i + 1}º A ENTRAR</div><div style="font-size:21px;font-weight:900;line-height:1">${TIMES[i].n}</div></div>`
 }
 function legenda(t: number) {
   const par = Math.floor((t - .4) / SAIDA), k = (t - .4) / SAIDA - par
