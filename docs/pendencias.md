@@ -1,3 +1,10 @@
+## 01/12 — 📣🤖 Canto do clube continua com o dono fora da sala (Diego: *"ele estando ou não vai ter"*)
+- Sala online: o canto da casa (mascote → `CANTO_POR_MASCOTE`) agora fica guardado por sala em `mimos.ts` (`mascoteDoCantoDaSala`,
+  só cresce, zera ao trocar/sair da sala). Dono saiu e o time virou bot → quem joga contra ele em casa segue ouvindo o canto.
+- Limite: quem ENTRA/recarrega depois que o dono já saiu não tem o dado (o servidor só devolve quem está sentado) → torcida padrão.
+  Fechar isso pede mudar `esc_mimos_sala` no banco (trava a API 1–3 min) — só se o Diego pedir.
+- Neymarzetti/Futpoint seguem só com canto na gala (não estão na lista de canto de jogo). Reverter = reverter o commit.
+
 ## 01/12 — 🔐 Carreira online: sair e entrar na mesma aba não trava mais (Diego: *"Sim"*)
 - Diego ficou preso em "Conferindo conexão e acesso deste aparelho…" ao reabrir a carreira na MESMA aba (18h10). A trava da aba
   anterior ainda não tinha soltado, a aba ganhava token novo e o banco via "outro aparelho" por 3 min.

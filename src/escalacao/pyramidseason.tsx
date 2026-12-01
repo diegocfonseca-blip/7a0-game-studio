@@ -219,7 +219,7 @@ import presidentPolo from './img/career-president-polo.webp'
 import presidentSocial from './img/career-president-social.webp'
 import presidentTerno from './img/career-president-terno.webp'
 import { setJogoDaTela } from './sound'
-import { mascoteDaSala, estouEmSala } from './mimos'
+import { mascoteDoCantoDaSala, estouEmSala } from './mimos'
 import { playDia, playApitoCurto, playFlash } from './sound'
 import { startCrowd, stopCrowd, playWhistle, crowdRoar, TORCIDA_NOVA, playChute, playDefesa, playQuase, playSubiu, playCaiu, playCaixa } from './sound' // 📣 torcida e apito: a CARREIRA não tinha nenhum dos dois (18/09)
 import { lanceDoGol } from './lances'
@@ -4465,7 +4465,7 @@ function LiveScoreCardBody({ neutro, pausado, homeName, awayName, homeColor, awa
   // CASA deste jogo. Eu em casa = o meu canto; eu visitante numa sala = o do dono da casa (pela mascote que o servidor deu ao assento).
   // Jogo neutro/de terceiros e basquete = torcida padrão. Ao sair da tela, volta pro padrão.
   useEffect(() => {
-    setJogoDaTela(neutro || basket ? null : { souCasa: !!youIsHome, mascoteCasa: !youIsHome && estouEmSala() ? mascoteDaSala(homeName) : null })
+    setJogoDaTela(neutro || basket ? null : { souCasa: !!youIsHome, mascoteCasa: !youIsHome && estouEmSala() ? mascoteDoCantoDaSala(homeName) : null })
     return () => setJogoDaTela(null)
   }, [homeName, youIsHome, neutro, !!basket]) // eslint-disable-line react-hooks/exhaustive-deps
   // O chaveamento simula fases futuras. Só a partida apresentada passa a
