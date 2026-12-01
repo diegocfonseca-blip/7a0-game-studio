@@ -123,6 +123,7 @@ function cartaLenda(img:HTMLImageElement|null,nome:string){return tex(320,440,g=
 let mascote:THREE.Mesh|null=null,pres:THREE.Mesh|null=null
 const lendas:THREE.Mesh[]=[]
 const lendaJ:any[]=[]
+const imprensaPresos:{b:THREE.Object3D|undefined,obj:THREE.Object3D,off:THREE.Vector3,holder:THREE.Object3D}[]=[],flashes:{fl:THREE.Mesh,luz:THREE.PointLight,ph:number,vel:number}[]=[]
 // tom de pele tirado do rosto da carta (o mesmo jeito do jogo 3D da partida)
 function peleDaCarta(im:HTMLImageElement|null){if(!im)return null;const S=96,cv=document.createElement('canvas');cv.width=cv.height=S;const cx=cv.getContext('2d',{willReadFrequently:true})!;cx.drawImage(im,0,0,S,S);const d=cx.getImageData(0,0,S,S).data
  let top=S,bot=0,l=S,r=0;for(let y=0;y<S;y++)for(let x=0;x<S;x++){const k=(y*S+x)*4;if(d[k+3]>200&&!(d[k]>235&&d[k+1]>235&&d[k+2]>235)){top=Math.min(top,y);bot=Math.max(bot,y);l=Math.min(l,x);r=Math.max(r,x)}}
@@ -136,11 +137,15 @@ const cD=[...Array(CONF)].map((_,i)=>{conf.setColorAt(i,cc[i%cc.length]);return{
 // fogos
 type Fogo={pts:THREE.Points,vel:Float32Array,t0:number,c:THREE.Vector3,dur:number}
 const fogos:Fogo[]=[]
-for(let i=0;i<14;i++){const n=220,geo=new THREE.BufferGeometry(),vel=new Float32Array(n*3)
+// 🎆 fogos nas cores do CAMPEÃO (preto não aparece no céu da noite → vira prata), com um dourado de vez em quando
+const corFogo=(c:string)=>{const v=new THREE.Color(c);return v.r*.3+v.g*.59+v.b*.11<.18?'#d9dde3':c}
+const brasaTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d')!;const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.35,'rgba(255,255,255,.8)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})()
+const CORES_FOGO=[corFogo(TIME.c1),corFogo(TIME.c2),corFogo(TIME.c1),corFogo(TIME.c2),'#ffc400']
+for(let i=0;i<30;i++){const n=260,geo=new THREE.BufferGeometry(),vel=new Float32Array(n*3)
  for(let k=0;k<n;k++){const th=rnd()*6.28,ph=Math.acos(2*rnd()-1),v=10+rnd()*4;vel.set([Math.sin(ph)*Math.cos(th)*v,Math.cos(ph)*v,Math.sin(ph)*Math.sin(th)*v],k*3)}
  geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3))
- const pts=new THREE.Points(geo,new THREE.PointsMaterial({color:[...TEMA.conf,CTXT][i%(TEMA.conf.length+1)],size:.9,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));pts.visible=false;s.add(pts)
- const ang=rnd()*Math.PI*2;fogos.push({pts,vel,t0:1+i*.5+rnd()*.3,c:new THREE.Vector3(Math.cos(ang)*55,40+rnd()*15,Math.sin(ang)*60-10),dur:2})}
+ const pts=new THREE.Points(geo,new THREE.PointsMaterial({map:brasaTex,color:CORES_FOGO[i%CORES_FOGO.length],size:i%2===0?2.2:1.3,fog:false,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));pts.visible=false;s.add(pts)
+ const atras=i%2===0,ang=rnd()*Math.PI*2;fogos.push({pts,vel,t0:.5+i*.3+rnd()*.25,c:atras?new THREE.Vector3((rnd()-.5)*60,24+rnd()*16,-32-rnd()*20):new THREE.Vector3(Math.cos(ang)*55,40+rnd()*15,Math.sin(ang)*60-10),dur:2})}
 
 // ---------- efeitos do tema ----------
 const placas=tex(2048,64,g=>{g.fillStyle=TEMA.faixaBg;g.fillRect(0,0,2048,64);g.fillStyle=TEMA.faixaInk;g.font='900 44px Oswald, Impact, sans-serif';g.textBaseline='middle';for(let x=0;x<2048;x+=512)g.fillText('★ '+TEMA.nome[0].toUpperCase(),x+20,34)})
@@ -163,14 +168,15 @@ function renderAt(t:number){
  // câmera: começa aberta mostrando o estádio, gira e fecha no palco
  // 🎬 cortes de câmera, como transmissão de TV
  const lerp=(a:number,b:number,u:number)=>a+(b-a)*clamp(u)
- if(t<2.6){const u=t/2.6,ang=-1.1+u*.7,R=50-u*14,h=26-u*8;cam.position.set(Math.sin(ang)*R,h,Math.cos(ang)*R);cam.lookAt(0,4,0)}
- else if(t<5){const u=(t-2.6)/2.4;cam.position.set(lerp(1.4,.5,u),lerp(2.6,3.1,u),lerp(10.5,8.8,u));cam.lookAt(0,lerp(4,5.6,u),3.4)}
- else if(t<6.8){const u=(t-5)/1.8;cam.position.set(lerp(-9,-2,u),3.4,lerp(8,9,u));cam.lookAt(lerp(-6,0,u),3.2,0)}
- else if(t<8.2){const u=(t-6.8)/1.4;cam.position.set(lerp(11,8.5,u),3.2,lerp(7,8,u));cam.lookAt(5,3.4,0)}
- else {const u=(t-8.2)/(T-8.2);cam.position.set(Math.sin(u*.4)*3,lerp(5.5,8,u),lerp(15,21,u));cam.lookAt(0,lerp(5.5,7,u),-1)}
+ if(t<2.4){const u=t/2.4,ang=-1.1+u*.7,R=50-u*14,h=26-u*8;cam.position.set(Math.sin(ang)*R,h,Math.cos(ang)*R);cam.lookAt(0,4,0)}
+ else if(t<3.7){const u=(t-2.4)/1.3;cam.position.set(lerp(-3.4,-1.8,u),3.0,2.6);cam.lookAt(lerp(-1.5,.5,u),1.7,9)} // 📸 a imprensa: flashes e a câmera de TV
+ else if(t<5.6){const u=(t-3.7)/1.9;cam.position.set(lerp(2.4,1.2,u),lerp(1.8,2.1,u),lerp(12,10.6,u));cam.lookAt(0,lerp(4.2,5.8,u),3.4)}
+ else if(t<7){const u=(t-5.6)/1.4;cam.position.set(lerp(-9,-2,u),3.4,lerp(8,9,u));cam.lookAt(lerp(-6,0,u),3.2,0)}
+ else if(t<8.3){const u=(t-7)/1.3;cam.position.set(lerp(11,8.5,u),3.2,lerp(7,8,u));cam.lookAt(5,3.4,0)}
+ else {const u=(t-8.3)/(T-8.3);cam.position.set(Math.sin(u*.4)*3,lerp(5.5,8,u),lerp(15,21,u));cam.lookAt(0,lerp(5.5,7,u),-1)}
  key.target.position.set(0,0,0);fill.target.position.set(0,0,0)
  // levanta a taça aos 2,2 s
- const sobe=easeOut((t-3)/.8)
+ const sobe=easeOut((t-4)/.8)
  for(const j of jogs){continue;const pula=Math.max(0,Math.sin(t*7.5+j.ph));j.g.position.y=j.base.y+pula*(j.capitao?.25:.55);
   j.aL.rotation.z=Math.PI-.3+Math.sin(t*7.5+j.ph)*.35;j.aR.rotation.z=-Math.PI+.3-Math.sin(t*7.5+j.ph+.8)*.35
   if(j.capitao){j.aL.rotation.z=Math.PI*(.15+.85*sobe);j.aR.rotation.z=-Math.PI*(.15+.85*sobe)}}
@@ -180,12 +186,14 @@ function renderAt(t:number){
   p.acao.time=(t+p.off)%p.dur;p.j.mixer.update(0)}
  if(capJ){const mL=capJ.j.root.getObjectByName('mixamorigLeftHand'),mR=capJ.j.root.getObjectByName('mixamorigRightHand');if(mL&&mR){const a=mL.getWorldPosition(new THREE.Vector3()),b=mR.getWorldPosition(new THREE.Vector3());taca.position.copy(a.add(b).multiplyScalar(.5));taca.position.y-=.15}}
  // pirotecnia quando a taça sobe
- const py=clamp((t-3.2)/.2)*clamp((5.2-t)/.4)+clamp((t-8.2)/.2)*clamp((9.8-t)/.4)
+ const py=clamp((t-4.2)/.2)*clamp((5.8-t)/.4)+clamp((t-8.2)/.2)*clamp((9.8-t)/.4)
  fogo.forEach((f,i)=>{f.scale.set(1,py*(.85+Math.sin(t*30+i)*.15)+.001,1);f.visible=py>.02});fogoLuz.intensity=py*260
  // mascote pula do lado do palco
  if(mascote){const e=easeOut((t-.8)/.6),p=Math.abs(Math.sin(t*4.2));mascote.position.set(-6.4,1.3+p*1.0*e,1.6);mascote.scale.setScalar(Math.max(.001,e));dobra(mascote,t,4.2*2,.35);mascote.lookAt(cam.position.x,mascote.position.y,cam.position.z)}
  if(pres){const e=easeOut((t-1.2)/.6),p=Math.abs(Math.sin(t*3.6+1));pres.position.set(6.4,1.3+p*.5*e,1.6);pres.scale.setScalar(Math.max(.001,e));dobra(pres,t,3.6*2,.28);pres.lookAt(cam.position.x,pres.position.y,cam.position.z)}
  // lendas sobem atrás do palco, uma a uma
+ for(const p of imprensaPresos){if(!p.b)continue;const q=p.holder.getWorldQuaternion(new THREE.Quaternion());p.obj.position.copy(p.b.getWorldPosition(new THREE.Vector3())).add(p.off.clone().multiplyScalar(1.45).applyQuaternion(q));p.obj.quaternion.copy(q);p.obj.scale.setScalar(1.45)}
+ for(const f of flashes){const u=(t*f.vel+f.ph)%1.7,on=u<.09&&t>1.5;(f.fl.material as THREE.MeshBasicMaterial).opacity=on?1:0;f.luz.intensity=on?120:0}
  lendas.forEach((l,i)=>{const dono=lendaJ[i];if(!dono)return;const cab=dono.j.root.getObjectByName('mixamorigHead');const p=cab?cab.getWorldPosition(new THREE.Vector3()):dono.holder.position.clone();l.position.set(p.x,p.y+1.55+Math.sin(t*2.4+i)*.08,p.z);l.lookAt(cam.position)})
  // telão pisca
  if(telaoMat)telaoMat.emissiveIntensity=.85+Math.sin(t*6)*.12
@@ -225,7 +233,19 @@ function renderAt(t:number){
 // ⭐ as lendas do elenco campeão: corpo 3D com a camisa do campeão, pele da carta e a cartinha em cima da cabeça
  const LUG=[[-3.6,2.9],[3.6,2.9],[1.9,3.6],[-1.9,3.6]]
  LENDAS.forEach((l,i)=>{const [x,z]=LUG[i%LUG.length];const p=novo(['comemora1','comemora3','giro'][i%3],x,0,0,1.55);p.holder.position.set(x,1.3,z);p.holder.lookAt(x*.3,1.3,20);const pe=peleDaCarta(lImgs[i]);if(pe)p.j.setPele(pe);lendaJ.push(p)})
+// 📸 imprensa embaixo do palco: fotógrafos com flash, cinegrafista com a câmera no ombro e repórter com microfone
+ const kitImprensa={...uniformeDoTime('Imprensa','#ff7a1a','#2b2f36'),calcao:'#2b2f36',meiao:'#2b2f36',gola:'#2b2f36'}
+ const imp=(clip:string,x:number,z:number,olha:[number,number])=>{const j=criarJogadorNovo(asset,kitImprensa,PELES[Math.floor(rnd()*PELES.length)]);j.holder.position.set(x,0,z);j.holder.lookAt(olha[0],0,olha[1]);j.holder.scale.setScalar(1.45);s.add(j.holder);const a=j.acao(clip)??j.acao('idle');a.play();const it:J3={j,acao:a,dur:a.getClip().duration,off:rnd()*a.getClip().duration,holder:j.holder};j3.push(it);return j}
+ const preso=(j:any,osso:string,obj:THREE.Object3D,off:[number,number,number])=>{const b=j.root.getObjectByName(osso);imprensaPresos.push({b,obj,off:new THREE.Vector3(...off),holder:j.holder});s.add(obj)}
+ for(const [x,z] of [[-4.6,6.0],[-2.6,6.6],[-.8,6.9],[1.2,6.8],[3.0,6.5],[5.0,5.9]] as const){const j=imp('idle',x,z,[x*.4,0])
+  const cam3=new THREE.Group();box(.32,.22,.2,M('#111'),0,0,0,cam3);const lente=new THREE.Mesh(new THREE.CylinderGeometry(.08,.09,.32,12),M('#222'));lente.rotation.x=Math.PI/2;lente.position.z=.24;cam3.add(lente)
+  const fl=new THREE.Mesh(new THREE.SphereGeometry(.24,10,8),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));fl.position.set(0,.2,.12);cam3.add(fl)
+  const luz=new THREE.PointLight('#eef4ff',0,9);fl.add(luz);flashes.push({fl,luz,ph:rnd()*10,vel:1.8+rnd()*1.6})
+  preso(j,'mixamorigHead',cam3,[0,.06,.26])}
+ const cine=imp('idle',4.6,7.6,[0,3]);{const c=new THREE.Group();box(.34,.4,.85,M('#1a1a1a'),0,0,0,c);const l=new THREE.Mesh(new THREE.CylinderGeometry(.13,.15,.35,14),M('#0d0d0d'));l.rotation.x=Math.PI/2;l.position.z=.58;c.add(l);box(.06,.06,.06,new THREE.MeshBasicMaterial({color:'#ff2020'}),.12,.23,-.3,c);preso(cine,'mixamorigRightShoulder',c,[0,.2,.15])}
+ const rep=imp('idle',-4.4,8.2,[-4.4,20]);{const m=new THREE.Group();const cabo=new THREE.Mesh(new THREE.CylinderGeometry(.035,.03,.32,8),M('#222'));m.add(cabo);const bola=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),M('#666',{metalness:.6}));bola.position.y=.18;m.add(bola);box(.13,.1,.13,M(TEMA.vsBg),0,.06,0,m);preso(rep,'mixamorigRightHand',m,[0,.05,.05])}
  capJ=novo(q.get('capclip')||'comemora2',0,0,0,1.6);capJ.holder.position.set(0,1.3,3.4);capJ.holder.lookAt(0,1.3,20);capJ.cap=true
  // volta olímpica em volta do palco
  for(let i=0;i<6;i++){const p=novo('trote',0,0,0,1.45);p.rota={r:13+(i%2)*1.6,a0:i*1.05,v:.35}}
+ ;(window as any).__dbg=()=>imprensaPresos.slice(0,2).map(p=>{const h=p.b!.getWorldPosition(new THREE.Vector3());const hip=p.holder.position;const toe=p.holder.children[0];return {hold:[hip.x,hip.z].map(v=>+v.toFixed(2)),head:[h.x,h.y,h.z].map(v=>+v.toFixed(2)),obj:[p.obj.position.x,p.obj.position.y,p.obj.position.z].map(v=>+v.toFixed(2)),nose:(()=>{const n=(toe as any).getObjectByName('mixamorigLeftEye')||(toe as any).getObjectByName('mixamorigLeftToeBase');return n?n.getWorldPosition(new THREE.Vector3()).toArray().map((v:number)=>+v.toFixed(2)):null})()}})
  ;(window as any).renderAt=renderAt;renderAt(0);(window as any).pronto=true})()
