@@ -7,3 +7,14 @@
   .copa-ko-grid > .copa-outros-lado { grid-column: 2; grid-row: 1 / span 12; position: sticky; top: 12px }
   .copa-outros-lado > div { grid-template-columns: repeat(2, minmax(0, 1fr)) !important }
 }
+/* 01/12 (Diego, print com riscos vermelhos): o "Ida: … · agregado" do seu jogo saía em tinta escura no fundo escuro (quase invisível) */
+.ll26-world-modal .copa-ko-grid > .ll27-portao-aviso { color: #e7d9a9 }
+@media (min-width: 1024px) {
+  /* ...e ele vira a linha de cima das DUAS colunas, pra a lateral começar na mesma altura do SEU jogo */
+  .copa-ko-grid > .ll27-portao-aviso { grid-column: 1 / -1; grid-row: 1; text-align: left; margin: 0 0 8px }
+  .copa-ko-grid:has(> .ll27-portao-aviso) > .copa-outros-lado { grid-row: 2 / span 12 }
+  .copa-outros-lado { padding-top: 12px }
+  .copa-outros-lado > p:first-child { margin: 0 0 21px !important }
+  /* título da copa na mesma margem do resto da tela (estava 20px pra dentro) */
+  .ll26-world-modal .ll26-competition-copy { padding-left: 0 !important }
+}
