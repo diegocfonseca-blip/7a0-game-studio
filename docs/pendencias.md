@@ -16067,3 +16067,7 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
 - Régua do jogo: clube de estado SEM estadual no modo (28 da D) ou fora da lista do próprio estadual (7) nunca sai — senão ficaria preso pra sempre. Rivais com técnico também nunca saem.
 - Testado na bancada `scripts/teste-ano-sem-divisao/` (volta pra D com vaga; fica fora sem vaga; estadual roda com o elenco real) e `FORA=1 / CLUBE=Galvez npx tsx scripts/testa-serie-d-virada.mts`.
 - Pendente: Copa do Brasil do clube sem divisão no meio do ano não foi testada na tela (o estadual só dá a vaga pro ano seguinte, então só aparece no 2º ano fora).
+
+## 01/12 (tarde) — Carreira online presa em "Preparando o leilão inicial" (sala Diego + Futpoint)
+- Causa: `esc_carr_inicio_personagem('iniciar')` gravava o save do dono em `esc_carr_privado` sem avisar o aparelho à trava `carr_privado_aparelho` → `carreira_aberta_em_outro_aparelho` (HTTP 400) e o leilão nunca abria.
+- Conserto APLICADO no banco: `perform set_config('co2.aparelho',p_token::text,true)` antes dos inserts (mesmo padrão de `esc_carr_privado_guarda`). Arquivo: `docs/sql/carreira-online-inicio-personagem-20261201.sql`. Sem mudança de tela; carreira online segue só Diego + Futpoint.

@@ -57,6 +57,9 @@ begin
   select jsonb_agg(x->>'uid' order by (x->>'assento')::integer) into ord from jsonb_array_elements(ini->'clubes') x;
   ini:=ini||jsonb_build_object('etapa','leilao');
   -- Foto recuperável + abertura do mundo na mesma transação; resposta perdida não recria o leilão.
+  -- 01/12 (sala do Diego + Futpoint presa em "Preparando o leilão"): a trava "uma carreira por aparelho" de esc_carr_privado lê
+  -- o aparelho desta sessão; sem isto ela recusava o próprio dono ('carreira_aberta_em_outro_aparelho'). O aparelho já foi conferido acima.
+  perform set_config('co2.aparelho',p_token::text,true);
   insert into public.esc_carr_virada(sala,temporada,z,em) values(p_sala,1,p_foto,agora) on conflict(sala,temporada) do nothing;
   insert into public.esc_carr_privado(sala,user_id,dados,atualizado_em) values(p_sala,eu,jsonb_build_object('z',p_foto,'at',floor(extract(epoch from agora)*1000),'t',1,'r',0),agora) on conflict(sala,user_id) do nothing;
   update public.esc_carr_sala set mundo=jsonb_build_object('ordem',ord,'v',1,'inicio',ini,'modo',ini->>'modo','bots',ini->'bots','tempos',ini->'tempos'),
