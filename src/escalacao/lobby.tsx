@@ -78,7 +78,7 @@ const AVISO_TROCA_LIGA = false
 import { tr, getLang } from './lang' // 🌐 BR/EN do futebol (botão no header)
 import { ChatCracha, ChatCita, ChatRespondendo, citacao, reValido, type ChatRe } from './chat-sala'
 import { getSport, useSport, usePregaoAberto, useEnvelopeUnicoLiberado, useAmigos, useLigaVice, useLigaDraftLiberada, useMinhaLigaDraft, useRelampagoLiberado, useTurnoUnicoLiberado, useEuroLiberada, useAmericaLiberada, useLibertaSalaLiberada, useSuperMundialLiberado, CHAMPIONS_SALA_GERAL, useCarreiraOnline2, useCampo2DLiberado, useTroca2DSala, useSalasVisualNovo, useSalasListaNova, useSalasEsperaNova, useTelaPC, useCasaLucaLiberada } from './sport'
-import { Co2Painel, Co2Criar, Co2Espera, Co2Regras, type Co2LayoutProps, type Co2Criada, type Co2Cfg } from './co2-telas'
+import { Co2Painel, Co2Criar, Co2Espera, Co2Regras, Co2SuasCarreiras, type Co2LayoutProps, type Co2Criada, type Co2Cfg } from './co2-telas'
 import { co2Fechar, co2DaSala } from './co2'
 import { montaCarry, type EntradaLiga } from './liga-draft' // 📋 Liga Draft (19/10)
 import { PerfilPublico, contaValida, ComPerfil, MeusAmigos, marcaSalaEspera, useMeuRival, EVENTO_ENTRAR_SALA, EVENTO_PERFIL_ABERTO } from './amigos'
@@ -4055,6 +4055,8 @@ export function EscLobby() {
         </div>
       )}
 
+      {/* 🌐 01/12: as carreiras online logo depois de "Suas ligas" — ▶ Continuar igual à Liga Draft (só quem tem a carreira online) */}
+      {co2On && !(onlineHub && tab === 'create') && <Co2SuasCarreiras onAbre={id => setCo2Espera(id)} />}
       {/* 🗂️ visual novo: carreiras descem pro pé da página, pra as salas aparecerem primeiro */}
       {!salasNovo && blocoCarreiras}
       {/* Navegação visual: usa os destinos e a trava de visitantes existentes. */}

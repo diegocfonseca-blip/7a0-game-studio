@@ -16201,9 +16201,17 @@ export function PyramidSeasonScreen() {
             no FIM da página, junto do "Sair e salvar carreira" (no PC a grade põe ele na última linha, de ponta a ponta). */}
         {/* O painel 3D fica fora do conteúdo oculto de Jogos; abrir deve mostrar as trocas sobre o mapa. */}
         {subAberto && subPossivel && tab === 'estadio' && painelSub('janela')}
-        <AvisoContaCarreira />
-        {visualV2 && salvarNuvem && <div className="ll-cx-sair"><FaixaSalvar s={salvarNuvem} /></div>}
-        {state.onlineMode === 'online' ? (
+        {!state.co2 && <AvisoContaCarreira />}
+        {visualV2 && salvarNuvem && !state.co2 && <div className="ll-cx-sair"><FaixaSalvar s={salvarNuvem} /></div>}
+        {state.co2 ? (
+          /* 🌐 01/12 (Diego: "o host não precisa salvar… é só sair"): a carreira online se salva sozinha a cada mudança; o "Sair e salvar"
+             da carreira solo era recusado aqui e prendia o dono na tela. Sair = confere os envios pendentes e volta pro menu (GO_LOBBY). */
+          <button onClick={() => dispatch({ type: 'GO_LOBBY' })} className="ll-cx-sair" data-co2-sair
+            style={{ width: '100%', marginTop: 16, border: `3px solid ${INK}`, borderRadius: 14, padding: '11px 13px', fontWeight: 900, fontSize: 14, background: '#fff', color: INK, boxShadow: `4px 4px 0 0 ${INK}`, cursor: 'pointer', ...OSWALD, textTransform: 'uppercase' }}>
+            {tr('🚪 Sair da carreira', '🚪 Exit career')}
+            <span style={{ display: 'block', fontSize: 9.5, fontWeight: 700, color: '#5a5647', marginTop: 2, textTransform: 'none' }}>{tr('Fica tudo salvo sozinho. Pra voltar: 🌐 Suas carreiras › ▶ Continuar.', 'Everything saves by itself. To come back: 🌐 Your careers › ▶ Continue.')}</span>
+          </button>
+        ) : state.onlineMode === 'online' ? (
           <button onClick={() => dispatch({ type: 'GO_LOBBY_ONLINE' })} className="text-black/40 text-xs font-semibold underline" style={{ display: 'block', margin: '8px auto 0', background: 'none', border: 'none', cursor: 'pointer', ...OSWALD }}>sair do jogo</button>
         ) : (
           salvarTravado ? (<>

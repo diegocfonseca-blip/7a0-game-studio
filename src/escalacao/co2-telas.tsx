@@ -1172,3 +1172,27 @@ export function Co2CopaMundo({ top, seasonNo, seed, motor2, onPrize, onCard, onA
     </div>
   )
 }
+
+// 🌐 01/12 (Diego: *"quando ele voltar outro dia, vai aparecer lá igual aparece no Liga Draft… pra ele voltar pra carreira"*): o cartão
+// "Suas carreiras" mora logo depois de "🏆 Suas ligas", no mesmo visual. ▶ Continuar abre a carreira (a mesma porta do painel antigo).
+export function Co2SuasCarreiras({ onAbre }: { onAbre: (id: string) => void }) {
+  const [salas, setSalas] = useState<(Co2Sala & { assento: number; meuClube: string })[] | null>(null)
+  useEffect(() => { let vivo = true; void co2MinhasSalas().then(s => { if (vivo) setSalas(s) }); return () => { vivo = false } }, [])
+  if (!salas?.length) return null
+  return (
+    <div data-co2-suas-carreiras className="ll-hub-leagues rounded-2xl border-[3px] border-black p-3 space-y-2" style={{ background: '#E7F0FF', boxShadow: `4px 4px 0 ${INK}` }}>
+      <p className="font-black text-sm" style={{ ...OSWALD, color: '#1E3A8A' }}>{tr('🌐 Suas carreiras', '🌐 Your careers')}</p>
+      {salas.map(s => (
+        <div key={s.id} className="ll-hub-league border-2 border-black rounded-xl px-3 py-2 bg-white flex items-center gap-2">
+          <div className="flex-1 min-w-0">
+            <p className="font-black text-black text-sm truncate" style={OSWALD}>{s.nome}</p>
+            <p className="text-black/60 text-[11px] font-bold truncate">{s.meuClube} · {s.codigo} · {s.temporada > 0 ? tr(`temporada ${s.temporada}`, `season ${s.temporada}`) : tr('ainda não começou', 'not started yet')}</p>
+          </div>
+          <button type="button" onClick={() => onAbre(s.id)} className="border-2 border-black rounded-lg px-3 py-2 font-black text-xs uppercase shrink-0" style={{ background: GREEN, color: '#fff', ...OSWALD }}>
+            {s.temporada > 0 ? tr('▶️ Continuar', '▶️ Continue') : tr('▶️ Entrar', '▶️ Join')}
+          </button>
+        </div>
+      ))}
+    </div>
+  )
+}
