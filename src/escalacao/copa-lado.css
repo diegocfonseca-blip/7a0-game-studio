@@ -18,3 +18,31 @@
   /* título da copa na mesma margem do resto da tela (estava 20px pra dentro) */
   .ll26-world-modal .ll26-competition-copy { padding-left: 0 !important }
 }
+/* 🗂️ 01/12: abas das copas no visual anterior (copa-abas-antiga.tsx) — só no computador */
+.copa-abas-barra, .copa-abas [data-aba="stats"], .copa-abas [data-aba="elenco"], .copa-abas [data-aba="rivais"] { display: none }
+@media (min-width: 1024px) {
+  .copa-abas { display: flex; flex-direction: column }
+  .copa-abas > .ll26-competition { order: -1 }
+  .copa-abas > .copa-fim { order: 1 }
+  .copa-abas-barra { display: block; margin: 0 0 14px }
+  .copa-abas-barra .ll25-tabs { display: flex; gap: 10px; border-bottom: 1px solid #f4ecd626; margin: 0 }
+  .copa-abas-barra .ll25-tabs > button { flex: 1 1 0; display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 8px 12px !important; font: 700 16px Oswald, sans-serif !important; background: transparent !important; color: #b4bea8 !important; border: 0 !important; border-bottom: 3px solid transparent !important; border-radius: 6px 6px 0 0 !important; box-shadow: none !important; cursor: pointer }
+  .copa-abas-barra .ll25-tabs > button[aria-pressed=true] { background: #6941b5 !important; color: #fffaf0 !important; border-bottom-color: #c9a9ff !important }
+  .copa-abas:not([data-on="partida"]) .copa-partida { display: none !important }
+  .copa-abas:not([data-on="copa"]) [data-aba="copa"] { display: none !important }
+  .copa-abas[data-on="stats"] [data-aba="stats"] { display: grid; grid-template-columns: 1fr 1fr; gap: 14px }
+  .copa-abas[data-on="elenco"] [data-aba="elenco"], .copa-abas[data-on="rivais"] [data-aba="rivais"] { display: block }
+  .copa-aba-nota { grid-column: 1 / -1; color: #b6c0a8; font: 12px Arial, sans-serif; margin: 0 }
+  .copa-aba-card { background: #f4ecd6; color: #0c0c0c; border: 3px solid #0c0c0c; border-radius: 14px; box-shadow: 4px 4px 0 #000; padding: 12px 14px }
+  .copa-aba-card h3 { font: 700 17px Oswald, sans-serif; margin: 0 0 8px; display: flex; align-items: center; gap: 8px }
+  .copa-aba-card > div { display: grid; grid-template-columns: 22px 22px 1fr auto 30px; align-items: center; gap: 6px; padding: 5px 2px; border-top: 1px solid #0001; font: 700 13px Arial, sans-serif }
+  .copa-aba-card > div.mine { background: #FFF3C4 }
+  .copa-aba-card > div small { color: #666; font-size: 11px }
+  .copa-aba-card > div strong { font: 700 16px Oswald, sans-serif; text-align: right }
+  .copa-aba-card > p { font: 12px Arial, sans-serif; color: #555; margin: 6px 0 0 }
+  .copa-aba-sel { display: flex; flex-direction: column; gap: 6px; font: 700 11px Oswald, sans-serif; letter-spacing: 1px; color: #bac4ac; margin-bottom: 12px }
+  .copa-aba-sel select { max-width: 360px; min-height: 44px; border-radius: 9px; border: 2px solid #0c0c0c; background: #f4ecd6; font: 700 14px Arial, sans-serif; padding: 6px 10px }
+  .copa-aba-card > .copa-aba-xi { display: flex; flex-wrap: wrap; gap: 6px 14px; grid-template-columns: none }
+  .copa-aba-xi small { width: 34px; font: 700 11px Oswald, sans-serif; color: #6941b5 }
+  .copa-aba-xi span { font: 12px Arial, sans-serif; color: #444 } .copa-aba-xi b { color: #0c0c0c }
+}
