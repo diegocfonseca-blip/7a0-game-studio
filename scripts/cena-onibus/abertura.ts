@@ -6,11 +6,12 @@ import {carregaJogadorNovo,criarJogadorNovo} from '../../src/escalacao/futebol3d
 // @ts-ignore
 import {uniformeDoTime} from '../../src/escalacao/futebol3d/uniformes.mjs'
 import CLUBES from './clubes-abertura.json'
+import logoLL from '../../src/escalacao/img/logo-ll.webp'
 
 const ESCUDOS = import.meta.glob('../../src/escalacao/img/*-escudo.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
 const urlEscudo = (f: string) => Object.entries(ESCUDOS).find(([k]) => k.endsWith('/' + f))?.[1]
 const q = new URLSearchParams(location.search)
-const W = +(q.get('w') || 960), H = +(q.get('h') || 720), T = +(q.get('dur') || 14)
+const W = +(q.get('w') || 960), H = +(q.get('h') || 720), T = +(q.get('dur') || 17)
 const BASE = import.meta.env.BASE_URL
 type Clube = { n: string, f: string, c: [string, string] }
 const TIMES = (CLUBES as Clube[]).slice(0, +(q.get('n') || 20))
@@ -32,13 +33,21 @@ const loadImg = (src?: string) => new Promise<HTMLImageElement | null>(ok => { i
 const claro = (c: string) => { const v = new THREE.Color(c); return v.r * .3 + v.g * .59 + v.b * .11 > .5 }
 
 // ---------- gramado com o logo no círculo central ----------
-const grama = tex(1024, 1024, g => {
+const gramaCv = document.createElement('canvas'); gramaCv.width = gramaCv.height = 1024
+const grama = new THREE.CanvasTexture(gramaCv); grama.colorSpace = THREE.SRGBColorSpace; grama.anisotropy = 8
+function pintaGrama(logo: HTMLImageElement | null) {
+  const g = gramaCv.getContext('2d')!
   for (let i = 0; i < 14; i++) { g.fillStyle = i % 2 ? '#2f7a34' : '#378a3c'; g.fillRect(0, i * 1024 / 14, 1024, 1024 / 14) }
   g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 6; g.strokeRect(20, 20, 984, 984); g.beginPath(); g.moveTo(20, 512); g.lineTo(1004, 512); g.stroke()
-  g.beginPath(); g.arc(512, 512, 110, 0, 7); g.stroke()
-  g.fillStyle = 'rgba(255,196,0,.92)'; g.beginPath(); g.arc(512, 512, 104, 0, 7); g.fill(); g.fillStyle = '#0c0c0c'; g.textAlign = 'center'; g.textBaseline = 'middle'
-  g.font = '900 46px Oswald, Impact, sans-serif'; g.fillText('LIGA', 512, 480); g.fillText('LEGENDS', 512, 530); g.font = '800 20px Oswald, Impact, sans-serif'; g.fillText('TEMPORADA 1', 512, 574)
-})
+  g.beginPath(); g.arc(512, 512, 118, 0, 7); g.stroke()
+  // 🔨 a marca de verdade: o ícone LL + LEILÃO LEGENDS com a barrinha amarela, no creme com borda preta
+  g.fillStyle = '#F4ECD6'; g.beginPath(); g.arc(512, 512, 112, 0, 7); g.fill(); g.lineWidth = 8; g.strokeStyle = '#0C0C0C'; g.stroke()
+  if (logo) g.drawImage(logo, 512 - 38, 418, 76, 76)
+  g.fillStyle = '#0C0C0C'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 44px Oswald, Impact, sans-serif'; g.fillText('LEILÃO', 512, 524); g.fillText('LEGENDS', 512, 566)
+  g.fillStyle = '#FFC400'; g.fillRect(448, 592, 128, 10); g.strokeStyle = '#0C0C0C'; g.lineWidth = 3; g.strokeRect(448, 592, 128, 10)
+  grama.needsUpdate = true
+}
+pintaGrama(null)
 const campo = new THREE.Mesh(new THREE.PlaneGeometry(70, 70 * 1.5), M('#fff', { map: grama })); campo.rotation.x = -Math.PI / 2; campo.receiveShadow = true; s.add(campo)
 const pista = new THREE.Mesh(new THREE.RingGeometry(55, 66, 64), M('#2b2f36')); pista.rotation.x = -Math.PI / 2; pista.position.y = -.01; s.add(pista)
 
@@ -53,7 +62,7 @@ for (const [x, z] of [[-62, -82], [62, -82], [-62, 82], [62, 82]]) { box(1.4, 46
 // ---------- túnel de entrada com o arco ----------
 const ZT = -50
 box(14, 7, 6, M('#1c1f24'), 0, 3.5, ZT - 3); box(10, 5.6, 6.2, M('#06080a'), 0, 2.8, ZT - 3)
-const arcoT = tex(1024, 160, g => { g.fillStyle = '#ffc400'; g.fillRect(0, 0, 1024, 160); g.strokeStyle = '#0c0c0c'; g.lineWidth = 14; g.strokeRect(7, 7, 1010, 146); g.fillStyle = '#0c0c0c'; g.font = '900 84px Oswald, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('★ ABERTURA DA LIGA ★', 512, 86) })
+const arcoT = tex(1024, 160, g => { g.fillStyle = '#ffc400'; g.fillRect(0, 0, 1024, 160); g.strokeStyle = '#0c0c0c'; g.lineWidth = 14; g.strokeRect(7, 7, 1010, 146); g.fillStyle = '#0c0c0c'; g.font = '900 78px Oswald, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('LEILÃO LEGENDS · ABERTURA', 512, 86) })
 const arco = new THREE.Mesh(new THREE.PlaneGeometry(16, 2.5), new THREE.MeshStandardMaterial({ map: arcoT, emissive: '#ffffff', emissiveMap: arcoT, emissiveIntensity: .5 })); arco.position.set(0, 8.2, ZT + .05); s.add(arco)
 // fumaça colorida na saída do túnel
 const fumTex = tex(128, 128, g => { const gr = g.createRadialGradient(64, 64, 4, 64, 64, 62); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128) })
@@ -63,8 +72,8 @@ for (const x of [-7.5, 7.5]) for (let i = 0; i < 9; i++) { const sp = new THREE.
 const fogo: THREE.Mesh[] = []; for (const x of [-9, 9]) { const f = new THREE.Mesh(new THREE.ConeGeometry(.6, 5, 10, 1, true), new THREE.MeshBasicMaterial({ color: '#ffb12a', transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false })); f.position.set(x, 3.5, ZT + 1); s.add(f); fogo.push(f) }
 
 // ---------- o caminho do desfile: sai do túnel, vem pelo meio e abre a roda no círculo central ----------
-const RODA = 15
-const SAIDA = 0.3 // um clube a cada 0,3 s
+const RODA = 19
+const SAIDA = 0.5 // um clube a cada 0,5 s (bandeiras com espaço pra ler)
 const ANDA = 6.8   // m/s (trote de desfile)
 function posDe(i: number, t: number) {
   const t0 = .4 + i * SAIDA, u = t - t0
@@ -110,13 +119,23 @@ for (let i = 0; i < 26; i++) {
 }
 
 const clamp = (x: number) => Math.max(0, Math.min(1, x)), lerp = (a: number, b: number, u: number) => a + (b - a) * clamp(u), ease = (x: number) => { x = clamp(x); return x * x * (3 - 2 * x) }
+const leg = document.createElement('div'); leg.style.cssText = 'position:fixed;left:18px;bottom:22px;display:flex;align-items:center;gap:10px;background:#0C0C0Ce6;border:3px solid #FFC400;border-radius:14px;padding:6px 14px 6px 8px;font-family:Oswald,Impact,sans-serif;color:#fff;text-transform:uppercase;box-shadow:4px 4px 0 #000;transition:none'
+document.body.appendChild(leg)
+const urlsEsc = TIMES.map(t => urlEscudo(t.f) ?? '')
+function legenda(t: number) {
+  const i = Math.floor((t - .4) / SAIDA); const k = (t - .4) / SAIDA - i
+  if (t > 11 || i < 0 || i >= N || t < .6) { leg.style.opacity = '0'; return }
+  leg.style.opacity = String(Math.min(1, k * 5, (1 - k) * 5 + .2))
+  leg.innerHTML = `<img src="${urlsEsc[i]}" style="height:46px;width:auto"><div><div style="font-size:11px;letter-spacing:.2em;color:#FFC400;font-weight:800">${i + 1}º A ENTRAR</div><div style="font-size:22px;font-weight:900;line-height:1">${TIMES[i].n}</div></div>`
+}
 function renderAt(t: number) {
+ legenda(t)
   // 🎬 câmera: (1) baixa na boca do túnel vendo os primeiros saírem · (2) travelling do lado da fila · (3) sobe por cima mostrando a roda inteira
   if (t < 4) { const u = t / 4; cam.position.set(lerp(5, 3, u), lerp(2.2, 2.8, u), lerp(ZT + 14, ZT + 20, u)); cam.lookAt(0, 2.4, ZT + 1) }
-  else if (t < 8.5) { // travelling do lado, seguindo o meio da fila
+  else if (t < 11) { // travelling do lado, seguindo o meio da fila
     const vis = dels.map((_, i) => posDe(i, t)).filter(x => x.vis), m = vis.reduce((a, x) => a.add(x.p), new THREE.Vector3()).multiplyScalar(1 / Math.max(1, vis.length))
-    const u = (t - 4) / 4.5; cam.position.set(m.x - 15, lerp(4, 7, u), m.z + 6); cam.lookAt(m.x, 2, m.z) }
-  else { const u = ease((t - 8.5) / (T - 8.5)); const ang = -.3 + u * .5; cam.position.set(Math.sin(ang) * lerp(34, 28, u), lerp(16, 30, u), Math.cos(ang) * lerp(34, 26, u)); cam.lookAt(0, 0, 0) }
+    const u = (t - 4) / 7; cam.position.set(m.x - 13, lerp(4, 6, u), m.z + 5); cam.lookAt(m.x, 2.2, m.z) }
+  else { const u = ease((t - 11) / (T - 11)); const ang = -.35 + u * .55; cam.position.set(Math.sin(ang) * lerp(40, 36, u), lerp(9, 16, u), Math.cos(ang) * lerp(40, 34, u)); cam.lookAt(0, 1.5, -2) }
   key.target.position.set(0, 0, -10); fill.target.position.set(0, 0, -10)
   for (let i = 0; i < dels.length; i++) {
     const d = dels[i], st = posDe(i, t)
@@ -146,6 +165,7 @@ function renderAt(t: number) {
   try { await document.fonts.load('900 40px Oswald') } catch { /* */ }
   const asset = await carregaJogadorNovo(BASE)
   const imgs = await Promise.all(TIMES.map(t => loadImg(urlEscudo(t.f))))
+  pintaGrama(await loadImg(logoLL))
   const PELES = ['#f1c9a5', '#e0b08a', '#c68c64', '#a8714d', '#7a4a2c', '#5a3520']
   TIMES.forEach((t, i) => {
     const j = criarJogadorNovo(asset, uniformeDoTime(t.n, t.c[0], t.c[1]), PELES[Math.floor(rnd() * PELES.length)]); j.holder.scale.setScalar(1.45); s.add(j.holder)
@@ -153,7 +173,9 @@ function renderAt(t: number) {
     acao.play(); acaoP.play(); acao.weight = 1; acaoP.weight = 0
     const mastro = new THREE.Group(); s.add(mastro); box(.06, 4.2, .06, M('#dcdcdc', { metalness: .6, roughness: .3 }), 0, 1.6, 0, mastro)
     const geo = new THREE.PlaneGeometry(2.6, 1.72, 14, 6); geo.translate(1.3, 0, 0)
-    const flag = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: bandeiraTex(t, imgs[i]), side: THREE.DoubleSide, roughness: .85 })); flag.position.set(.03, 2.7, 0); flag.castShadow = true; mastro.add(flag)
+    const frente = bandeiraTex(t, imgs[i]), verso = frente.clone(); verso.wrapS = THREE.RepeatWrapping; verso.repeat.x = -1; verso.offset.x = 1; verso.needsUpdate = true // verso lido do lado certo (nada espelhado)
+    const flag = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: frente, side: THREE.FrontSide, roughness: .85 })); flag.position.set(.03, 2.7, 0); flag.castShadow = true; mastro.add(flag)
+    const tras = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: verso, side: THREE.BackSide, roughness: .85 })); flag.add(tras)
     dels.push({ t, j, acao, acaoP, dur: acao.getClip().duration, durP: acaoP.getClip().duration, off: rnd() * 3, mastro, flag, base: Float32Array.from(geo.attributes.position.array as Float32Array) })
   })
   ;(window as any).renderAt = renderAt; renderAt(0); (window as any).pronto = true
