@@ -16012,3 +16012,10 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
 - Copa do Nordeste: o jogo já estava certo em PE/PB/AL/MA. Pendente decidir com o Diego: SE real = só o campeão (jogo dá 2); BA/CE 3ª vaga real = ranking (jogo usa o 3º do estadual).
 - Pesquisa/fontes: `docs/brasil-oficial/vagas-estaduais.md`. Travas: `npm run serie-d-oficial`.
 - ⚠️ `npm run brasil-oficial` já falhava antes (bots "compraram preparador e não pagaram", número varia a cada rodada) — não é desta entrega, investigar.
+
+## 01/12 — Ano sem divisão no Brasil Oficial (feito no branch, aguardando OK das capturas + ordem de publicar)
+- Diego ("Sim" + mockup aprovado): o SEU clube pode sair da Série D como no real. Sem divisão = `careerPlacements.m0 = 'E'`; o time mora no canto 'V' (sem campeonato no Oficial) pra o estadual e as copas acharem o elenco de verdade.
+- Central própria (`central-sem-divisao.tsx`): aviso, 2D/3D/Placar dos jogos do estadual, "⏩ Avançar até a virada" (SIM_MANY), corrida pela Série D, "Vaga garantida"/"Vaga em aberto", Série D de fora. Virada/leilão de sempre.
+- Régua do jogo: clube de estado SEM estadual no modo (28 da D) ou fora da lista do próprio estadual (7) nunca sai — senão ficaria preso pra sempre. Rivais com técnico também nunca saem.
+- Testado na bancada `scripts/teste-ano-sem-divisao/` (volta pra D com vaga; fica fora sem vaga; estadual roda com o elenco real) e `FORA=1 / CLUBE=Galvez npx tsx scripts/testa-serie-d-virada.mts`.
+- Pendente: Copa do Brasil do clube sem divisão no meio do ano não foi testada na tela (o estadual só dá a vaga pro ano seguinte, então só aparece no 2º ano fora).

@@ -48,3 +48,6 @@
   .ll29-career.ll25-tab-central > .max-w-xl.mx-auto.ll-cx { display: block; max-width: 1320px !important; }
 }
 .ll-sede-fila{display:flex;justify-content:space-between;gap:8px;align-items:center;font:700 10px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.05em;margin-bottom:9px;color:#5b614f}.ll-sede-fila button{border:0;background:transparent;color:#314d35;text-decoration:underline;cursor:pointer;font:inherit;padding:3px}
+/* 🚪 01/12 ano sem divisão (Brasil Oficial): uma coluna no celular, duas no computador */
+.ll-c-semdiv-grid { display: block; }
+@media (min-width: 900px) { .ll-c-semdiv-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; align-items: start; } }
