@@ -1,3 +1,15 @@
+## 01/12 — Marcel Desailly Lenda, Milan 1994
+
+- Diego pediu promoção a Lenda, avatar individual no padrão do jogo e story com currículo. Carta existente Chelsea 2000 substituída no catálogo principal por Milan 1994, zagueiro Lenda 89–95, abaixo de Nesta 90–96 e alinhado com Puyol/Thiago Silva. Sem duplicar jogador.
+- Avatar sem feições, pele escura, cabelo preto curto de topo reto e uniforme rubro-negro de gola preta. Story com carta grande no padrão aprovado, duas Champions (1993/1994), campeão italiano de 1994 e gol na final Milan 4–0 Barcelona.
+- Fontes: arquivo oficial Milan 1993/94 (https://www.acmilan.com/en/roster-archive/men-first-team-archive/acmilan-1993-roster) e final UEFA (https://www.uefa.com/uefachampionsleague/match/51078--milan-vs-barcelona/).
+
+## 01/12 — Kevin Keegan: auge no Hamburgo 1979
+
+- Diego autorizou transferir a carta principal para Hamburg 1979 e trocar camisa e currículo do story. Mantidos atacante Lenda e over 89–95.
+- Avatar com a mesma identidade individual, camisa branca e gola redonda vermelha. Retrato Liverpool 1977 preservado para cartas históricas já existentes; novos sorteios usam Hamburg 1979.
+- Story mantém carta grande e padrão creme/preto/amarelo: duas Bolas de Ouro (1978/1979), campeão alemão de 1979 e 17 gols/16 assistências na Bundesliga 1978/79. Fonte: revista oficial HSVlive, edição Kevin Keegan, páginas 24 e 47 (https://www.hsv.de/fileadmin/user_upload/Bilder_HSV.de/Allgemein/HSVlive/HSVlive_6_Keegan_online.pdf).
+
 ## 01/12 — Kevin Keegan Lenda do Liverpool com avatar
 
 - Usuário pediu promover a carta existente e publicar com retrato individual no padrão do jogo. Liverpool 1977, atacante Lenda, over 89–95, abaixo do Dalglish 92–97.

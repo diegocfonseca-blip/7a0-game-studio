@@ -1468,5 +1468,19 @@
     "year": 1977,
     "src": "/avatars/lendas-v3/kevin-keegan-liverpool-1977.webp",
     "transparent": true
+  },
+  {
+    "name": "Kevin Keegan",
+    "club": "Hamburg",
+    "year": 1979,
+    "src": "/avatars/lendas-v3/kevin-keegan-hamburg-1979.webp",
+    "transparent": true
+  },
+  {
+    "name": "Marcel Desailly",
+    "club": "Milan",
+    "year": 1994,
+    "src": "/avatars/lendas-v3/marcel-desailly-milan-1994.webp",
+    "transparent": true
   }
 ]
