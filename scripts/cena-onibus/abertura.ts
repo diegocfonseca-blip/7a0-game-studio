@@ -104,7 +104,7 @@ function bandeiraTex(t: Clube, img: HTMLImageElement | null) {
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(nm, 256, 284)
   })
 }
-type Del = { pres?: THREE.Mesh, t: Clube, j: any, acao: any, acaoP: any, dur: number, durP: number, off: number, mastro: THREE.Group, flag: THREE.Mesh, base: Float32Array }
+type Del = { pres?: { j: any, acao: any, acaoP: any, dur: number, durP: number, cab: THREE.Mesh, osso: THREE.Object3D | undefined }, t: Clube, j: any, acao: any, acaoP: any, dur: number, durP: number, off: number, mastro: THREE.Group, flag: THREE.Mesh, base: Float32Array }
 const dels: Del[] = []
 // arte 2D do presidente que DOBRA (balança, inclina, amassa no passo) — a mesma da festa do campeão
 const flex = (t: THREE.Texture, w: number, h: number) => { const g = new THREE.PlaneGeometry(w, h, 4, 18); g.translate(0, h / 2, 0); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: t, transparent: true, side: THREE.DoubleSide, toneMapped: false, alphaTest: .05 })); (m.userData as any).base = Float32Array.from(g.attributes.position.array as Float32Array); (m.userData as any).h = h; return m }
@@ -161,10 +161,13 @@ function renderAt(t: number) {
     d.j.mixer.update(0)
     // a bandeira vai no mastro, preso na mão direita
     const mao = d.j.root.getObjectByName('mixamorigRightHand'); const mp = mao ? mao.getWorldPosition(new THREE.Vector3()) : st.p.clone().add(new THREE.Vector3(0, 1.4, 0))
-    if (d.pres) { // 🎩 o presidente que a pessoa montou, andando do lado de fora do porta-bandeira
-      const lado = new THREE.Vector3(-st.dir.z, 0, st.dir.x).multiplyScalar(st.chegou ? 1.5 : 1.35 * (i % 2 ? 1 : -1))
-      d.pres.visible = st.vis; d.pres.position.copy(st.p).add(lado).add(new THREE.Vector3(0, st.chegou ? 0 : Math.abs(Math.sin(t * 9 + i)) * .12, 0))
-      d.pres.lookAt(cam.position.x, d.pres.position.y, cam.position.z); dobra(d.pres, t + i, st.chegou ? 5 : 9, st.chegou ? .22 : .12) }
+    if (d.pres) { // 🎩 o presidente em 3D, andando do lado de fora do porta-bandeira
+      const P = d.pres, lado = new THREE.Vector3(-st.dir.z, 0, st.dir.x).multiplyScalar(1.5 * (i % 2 ? 1 : -1))
+      P.j.holder.visible = st.vis; P.cab.visible = st.vis
+      P.j.holder.position.copy(st.p).add(lado); P.j.holder.lookAt(P.j.holder.position.clone().add(st.dir))
+      if (st.chegou) { P.acaoP.weight = 1; P.acao.weight = 0; P.acaoP.time = (t + i * .37) % P.durP } else { P.acao.weight = 1; P.acaoP.weight = 0; P.acao.time = (t + i * .37) % P.dur }
+      P.j.mixer.update(0)
+      if (P.osso) { P.j.root.updateMatrixWorld(true); const h = P.osso.getWorldPosition(new THREE.Vector3()); P.cab.position.copy(h).add(new THREE.Vector3(0, .17, 0)); P.cab.quaternion.copy(cam.quaternion) } }
     d.mastro.position.copy(mp); d.mastro.quaternion.copy(d.j.holder.quaternion); d.mastro.rotateZ(st.chegou ? Math.sin(t * 2.4 + i) * .25 : -.12)
     const pos = d.flag.geometry.attributes.position as THREE.BufferAttribute, a = pos.array as Float32Array
     for (let k = 0; k < a.length; k += 3) { const x = d.base[k]; a[k + 2] = d.base[k + 2] + Math.sin(t * 8 - x * 2.6 + i) * Math.max(0, x) * .22 }
@@ -186,7 +189,7 @@ function renderAt(t: number) {
   const asset = await carregaJogadorNovo(BASE)
   const imgs = await Promise.all(TIMES.map(t => loadImg(urlEscudo(t.f))))
   pintaGrama(await loadImg(logoLL))
-  const presImgs = await Promise.all(TIMES.map(t => { const pv = (PRESIDENTES as Record<string, unknown>)[t.n]; return pv ? comporPresidenteOriginal(pv as any, 'standing').then(a => { const b = a.bounds, c = document.createElement('canvas'); c.width = b.right - b.left; c.height = b.bottom - b.top; c.getContext('2d')!.drawImage(a.canvas, -b.left, -b.top); return c }).catch(() => null) : Promise.resolve(null) }))
+  const presImgs = await Promise.all(TIMES.map(t => { const pv = (PRESIDENTES as Record<string, unknown>)[t.n]; return pv ? comporPresidenteOriginal(pv as any, 'standing').catch(() => null) : Promise.resolve(null) }))
   const PELES = ['#f1c9a5', '#e0b08a', '#c68c64', '#a8714d', '#7a4a2c', '#5a3520']
   TIMES.forEach((t, i) => {
     const j = criarJogadorNovo(asset, uniformeDoTime(t.n, t.c[0], t.c[1]), PELES[Math.floor(rnd() * PELES.length)]); j.holder.scale.setScalar(1.45); s.add(j.holder)
@@ -197,8 +200,25 @@ function renderAt(t: number) {
     const frente = bandeiraTex(t, imgs[i]), verso = frente.clone(); verso.wrapS = THREE.RepeatWrapping; verso.repeat.x = -1; verso.offset.x = 1; verso.needsUpdate = true // verso lido do lado certo (nada espelhado)
     const flag = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: frente, side: THREE.FrontSide, roughness: .85 })); flag.position.set(.03, 2.7, 0); flag.castShadow = true; mastro.add(flag)
     const tras = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: verso, side: THREE.BackSide, roughness: .85 })); flag.add(tras)
-    const pv = (PRESIDENTES as Record<string, unknown>)[t.n]; let pres: THREE.Mesh | undefined
-    if (pv) { const c = presImgs[i]; if (c) { const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; pres = flex(tx, 2.75 * c.width / c.height, 2.75); s.add(pres) } }
+    let pres: Del['pres']
+    const pa = presImgs[i]
+    if (pa) {
+      const cv = pa.canvas as HTMLCanvasElement, b = pa.bounds, g = cv.getContext('2d', { willReadFrequently: true })!
+      // 🎨 as cores da roupa saem do desenho que a pessoa montou (paletó, camisa, calça, sapato), nada chutado
+      const amostra = (fx: number, fy: number, fw: number, fh: number) => { const x = b.left + (b.right - b.left) * fx, y = b.top + (b.bottom - b.top) * fy, w = Math.max(2, (b.right - b.left) * fw), h = Math.max(2, (b.bottom - b.top) * fh)
+        const d = g.getImageData(Math.round(x), Math.round(y), Math.round(w), Math.round(h)).data; let r = 0, gg = 0, bb = 0, n = 0; for (let k = 0; k < d.length; k += 4) if (d[k + 3] > 200) { r += d[k]; gg += d[k + 1]; bb += d[k + 2]; n++ }
+        return n ? '#' + [r, gg, bb].map(v => Math.round(v / n).toString(16).padStart(2, '0')).join('') : null }
+      const paleto = amostra(.18, .42, .1, .12) ?? '#222', camisa = amostra(.47, .33, .06, .06) ?? '#eee', calca = amostra(.36, .75, .1, .1) ?? '#222', sapato = amostra(.34, .96, .1, .025) ?? '#111', pele = amostra(.47, .14, .05, .04)
+      const kit = { tipo: 'liso', corpo: paleto, mangas: paleto, gola: camisa, detalhe: camisa, calcao: calca, meiao: calca, chuteira: sapato }
+      const pj = criarJogadorNovo(asset, kit, pele); pj.holder.scale.setScalar(1.45); s.add(pj.holder)
+      const osso = pj.root.getObjectByName('mixamorigHead'); if (osso) osso.scale.setScalar(.001) // a cabeça do boneco sai: entra a do desenho dela
+      const pa1 = (pj.acao('trote') ?? pj.acao('idle'))!, pa2 = (pj.acao('idle'))!; pa1.play(); pa2.play(); pa2.weight = 0
+      // cabeça + cabelo + barba do presidente (o mesmo recorte do busto do jogo)
+      const hc = document.createElement('canvas'); hc.width = 340; hc.height = 330; hc.getContext('2d')!.drawImage(cv, 342, 0, 340, 330, 0, 0, 340, 330) // só cabeça, cabelo e barba (sem a gola do desenho)
+      const ht = new THREE.CanvasTexture(hc); ht.colorSpace = THREE.SRGBColorSpace
+      const cab = new THREE.Mesh(new THREE.PlaneGeometry(.66, .64), new THREE.MeshBasicMaterial({ map: ht, transparent: true, alphaTest: .05, toneMapped: false, depthWrite: true })); s.add(cab)
+      pres = { j: pj, acao: pa1, acaoP: pa2, dur: pa1.getClip().duration, durP: pa2.getClip().duration, cab, osso }
+    }
     dels.push({ pres, t, j, acao, acaoP, dur: acao.getClip().duration, durP: acaoP.getClip().duration, off: rnd() * 3, mastro, flag, base: Float32Array.from(geo.attributes.position.array as Float32Array) })
   })
   ;(window as any).renderAt = renderAt; renderAt(0); (window as any).pronto = true
