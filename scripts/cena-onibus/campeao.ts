@@ -234,7 +234,7 @@ function renderAt(t:number){
  const LUG=[[-3.6,2.9],[3.6,2.9],[1.9,3.6],[-1.9,3.6]]
  LENDAS.forEach((l,i)=>{const [x,z]=LUG[i%LUG.length];const p=novo(['comemora1','comemora3','giro'][i%3],x,0,0,1.55);p.holder.position.set(x,1.3,z);p.holder.lookAt(x*.3,1.3,20);const pe=peleDaCarta(lImgs[i]);if(pe)p.j.setPele(pe);lendaJ.push(p)})
 // 📸 imprensa embaixo do palco: fotógrafos com flash, cinegrafista com a câmera no ombro e repórter com microfone
- const kitImprensa={...uniformeDoTime('Imprensa','#ff7a1a','#2b2f36'),calcao:'#2b2f36',meiao:'#2b2f36',gola:'#2b2f36'}
+ const kitImprensa={...uniformeDoTime('Imprensa','#3a3f47','#2a3550'),tipo:'liso',mangas:'#3a3f47',gola:'#3a3f47',calcao:'#2f4a73',meiao:'#2f4a73',chuteira:'#1a1a1a'} // roupa comum: camiseta chumbo + jeans (nada de cor de juiz)
  const imp=(clip:string,x:number,z:number,olha:[number,number])=>{const j=criarJogadorNovo(asset,kitImprensa,PELES[Math.floor(rnd()*PELES.length)]);j.holder.position.set(x,0,z);j.holder.lookAt(olha[0],0,olha[1]);j.holder.scale.setScalar(1.45);s.add(j.holder);const a=j.acao(clip)??j.acao('idle');a.play();const it:J3={j,acao:a,dur:a.getClip().duration,off:rnd()*a.getClip().duration,holder:j.holder};j3.push(it);return j}
  const preso=(j:any,osso:string,obj:THREE.Object3D,off:[number,number,number])=>{const b=j.root.getObjectByName(osso);imprensaPresos.push({b,obj,off:new THREE.Vector3(...off),holder:j.holder});s.add(obj)}
  for(const [x,z] of [[-4.6,6.0],[-2.6,6.6],[-.8,6.9],[1.2,6.8],[3.0,6.5],[5.0,5.9]] as const){const j=imp('idle',x,z,[x*.4,0])
