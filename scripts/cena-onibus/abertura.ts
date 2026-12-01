@@ -1,0 +1,160 @@
+// Cena de TESTE (não vai pro jogo): ABERTURA DA LIGA — o desfile dos clubes da sala (20 técnicos de verdade),
+// cada um com o porta-bandeira de camisa do clube e a bandeira com o escudo, saindo do túnel e formando a roda no gramado.
+import * as THREE from 'three'
+// @ts-ignore
+import {carregaJogadorNovo,criarJogadorNovo} from '../../src/escalacao/futebol3d/jogador-novo.mjs'
+// @ts-ignore
+import {uniformeDoTime} from '../../src/escalacao/futebol3d/uniformes.mjs'
+import CLUBES from './clubes-abertura.json'
+
+const ESCUDOS = import.meta.glob('../../src/escalacao/img/*-escudo.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
+const urlEscudo = (f: string) => Object.entries(ESCUDOS).find(([k]) => k.endsWith('/' + f))?.[1]
+const q = new URLSearchParams(location.search)
+const W = +(q.get('w') || 960), H = +(q.get('h') || 720), T = +(q.get('dur') || 14)
+const BASE = import.meta.env.BASE_URL
+type Clube = { n: string, f: string, c: [string, string] }
+const TIMES = (CLUBES as Clube[]).slice(0, +(q.get('n') || 20))
+const N = TIMES.length
+
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(W, H); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap
+r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.3; document.body.appendChild(r.domElement)
+const s = new THREE.Scene(); s.background = new THREE.Color('#0a1028'); s.fog = new THREE.Fog('#101a38', 110, 240)
+const cam = new THREE.PerspectiveCamera(46, W / H, .2, 600)
+s.add(new THREE.HemisphereLight('#c9d6ff', '#2a4a2a', 1.1))
+const key = new THREE.SpotLight('#fff4dc', 1300, 140, .7, .5); key.position.set(20, 45, 30); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); s.add(key); s.add(key.target)
+const fill = new THREE.SpotLight('#cfe0ff', 700, 140, .7, .6); fill.position.set(-30, 40, -20); s.add(fill); s.add(fill.target)
+
+let seed = 9; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+const M = (c: string, o: any = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .8, ...o })
+const box = (w: number, h: number, d: number, m: THREE.Material, x: number, y: number, z: number, p: THREE.Object3D = s) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; p.add(b); return b }
+const tex = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d')!); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t }
+const loadImg = (src?: string) => new Promise<HTMLImageElement | null>(ok => { if (!src) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src })
+const claro = (c: string) => { const v = new THREE.Color(c); return v.r * .3 + v.g * .59 + v.b * .11 > .5 }
+
+// ---------- gramado com o logo no círculo central ----------
+const grama = tex(1024, 1024, g => {
+  for (let i = 0; i < 14; i++) { g.fillStyle = i % 2 ? '#2f7a34' : '#378a3c'; g.fillRect(0, i * 1024 / 14, 1024, 1024 / 14) }
+  g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 6; g.strokeRect(20, 20, 984, 984); g.beginPath(); g.moveTo(20, 512); g.lineTo(1004, 512); g.stroke()
+  g.beginPath(); g.arc(512, 512, 110, 0, 7); g.stroke()
+  g.fillStyle = 'rgba(255,196,0,.92)'; g.beginPath(); g.arc(512, 512, 104, 0, 7); g.fill(); g.fillStyle = '#0c0c0c'; g.textAlign = 'center'; g.textBaseline = 'middle'
+  g.font = '900 46px Oswald, Impact, sans-serif'; g.fillText('LIGA', 512, 480); g.fillText('LEGENDS', 512, 530); g.font = '800 20px Oswald, Impact, sans-serif'; g.fillText('TEMPORADA 1', 512, 574)
+})
+const campo = new THREE.Mesh(new THREE.PlaneGeometry(70, 70 * 1.5), M('#fff', { map: grama })); campo.rotation.x = -Math.PI / 2; campo.receiveShadow = true; s.add(campo)
+const pista = new THREE.Mesh(new THREE.RingGeometry(55, 66, 64), M('#2b2f36')); pista.rotation.x = -Math.PI / 2; pista.position.y = -.01; s.add(pista)
+
+// ---------- arquibancada lotada, com as cores de TODOS os clubes misturadas ----------
+const NG = 5600, gente = new THREE.InstancedMesh(new THREE.BoxGeometry(.55, 1, .45), M('#fff', { roughness: .9 }), NG); s.add(gente)
+const cores = TIMES.flatMap(t => t.c).map(c => new THREE.Color(c))
+const gD: { x: number, y: number, z: number, ph: number }[] = []
+for (let i = 0; i < NG; i++) { const fila = Math.floor(rnd() * 22), ang = rnd() * Math.PI * 2, R = 60 + fila * 1.25; const x = Math.cos(ang) * R * 1.05, z = Math.sin(ang) * R * 1.3, y = 1.2 + fila * .85; gD.push({ x, y, z, ph: rnd() * 6.3 }); gente.setColorAt(i, cores[Math.floor(rnd() * cores.length)]) }
+for (let k = 0; k < 22; k++) { const deg = new THREE.Mesh(new THREE.TorusGeometry(60 + k * 1.25, .5, 3, 80), M('#3a3f48')); deg.scale.set(1.05, 1.3, 1); deg.rotation.x = Math.PI / 2; deg.position.y = .6 + k * .85; s.add(deg) }
+for (const [x, z] of [[-62, -82], [62, -82], [-62, 82], [62, 82]]) { box(1.4, 46, 1.4, M('#555'), x, 23, z); box(9, 4, 1.4, M('#fffbe8', { emissive: '#fff6d0', emissiveIntensity: 2 }), x, 46, z).lookAt(0, 0, 0) }
+
+// ---------- túnel de entrada com o arco ----------
+const ZT = -50
+box(14, 7, 6, M('#1c1f24'), 0, 3.5, ZT - 3); box(10, 5.6, 6.2, M('#06080a'), 0, 2.8, ZT - 3)
+const arcoT = tex(1024, 160, g => { g.fillStyle = '#ffc400'; g.fillRect(0, 0, 1024, 160); g.strokeStyle = '#0c0c0c'; g.lineWidth = 14; g.strokeRect(7, 7, 1010, 146); g.fillStyle = '#0c0c0c'; g.font = '900 84px Oswald, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('★ ABERTURA DA LIGA ★', 512, 86) })
+const arco = new THREE.Mesh(new THREE.PlaneGeometry(16, 2.5), new THREE.MeshStandardMaterial({ map: arcoT, emissive: '#ffffff', emissiveMap: arcoT, emissiveIntensity: .5 })); arco.position.set(0, 8.2, ZT + .05); s.add(arco)
+// fumaça colorida na saída do túnel
+const fumTex = tex(128, 128, g => { const gr = g.createRadialGradient(64, 64, 4, 64, 64, 62); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128) })
+const fumaca: { sp: THREE.Sprite, x: number, z: number, ph: number }[] = []
+for (const x of [-7.5, 7.5]) for (let i = 0; i < 9; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: fumTex, color: ['#ffc400', '#ffffff', '#c2452f'][i % 3], transparent: true, depthWrite: false, opacity: .5 })); s.add(sp); fumaca.push({ sp, x, z: ZT + 2, ph: i / 9 }) }
+// colunas de fogo dos dois lados do túnel
+const fogo: THREE.Mesh[] = []; for (const x of [-9, 9]) { const f = new THREE.Mesh(new THREE.ConeGeometry(.6, 5, 10, 1, true), new THREE.MeshBasicMaterial({ color: '#ffb12a', transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false })); f.position.set(x, 3.5, ZT + 1); s.add(f); fogo.push(f) }
+
+// ---------- o caminho do desfile: sai do túnel, vem pelo meio e abre a roda no círculo central ----------
+const RODA = 15
+const SAIDA = 0.3 // um clube a cada 0,3 s
+const ANDA = 6.8   // m/s (trote de desfile)
+function posDe(i: number, t: number) {
+  const t0 = .4 + i * SAIDA, u = t - t0
+  const ini = new THREE.Vector3(0, 0, ZT + 1), meio = new THREE.Vector3(0, 0, -RODA * 1.12)
+  if (u <= 0) return { p: ini.clone(), dir: new THREE.Vector3(0, 0, 1), chegou: false, vis: false }
+  const d1 = ini.distanceTo(meio), d = u * ANDA
+  if (d < d1) return { p: ini.clone().lerp(meio, d / d1), dir: meio.clone().sub(ini).normalize(), chegou: false, vis: true }
+  // da boca do círculo, contorna a borda (um vai pra esquerda, o outro pra direita) até a sua vaga — os primeiros vão mais longe
+  const lado = i % 2 ? 1 : -1, rank = Math.floor(i / 2), meia = Math.ceil(N / 2)
+  const alvoAng = Math.PI * (meia - rank) / (meia + .5), raioMed = RODA * 1.06
+  const ang = Math.min(alvoAng, (d - d1) / raioMed), chegou = ang >= alvoAng
+  const p = new THREE.Vector3(Math.sin(ang) * RODA * lado, 0, -Math.cos(ang) * RODA * 1.12)
+  const dir = chegou ? p.clone().multiplyScalar(-1).normalize() : new THREE.Vector3(Math.cos(ang) * lado, 0, Math.sin(ang) * 1.12).normalize()
+  return { p, dir, chegou, vis: true }
+}
+
+// ---------- bandeiras ----------
+function bandeiraTex(t: Clube, img: HTMLImageElement | null) {
+  return tex(512, 340, g => {
+    const [c1, c2] = t.c; g.fillStyle = c1; g.fillRect(0, 0, 512, 340); g.fillStyle = c2; g.fillRect(0, 0, 512, 34); g.fillRect(0, 306, 512, 34)
+    g.globalAlpha = .18; for (let i = 0; i < 6; i++) g.fillRect(i * 96 - 20, 34, 40, 272); g.globalAlpha = 1
+    if (img) { const h = 210, w = h * img.width / img.height; g.drawImage(img, 256 - w / 2, 46, w, h) }
+    g.fillStyle = claro(c1) ? '#0c0c0c' : '#ffffff'; let f = 44; g.font = `900 ${f}px Oswald, Impact, sans-serif`; const nm = t.n.toUpperCase(); while (g.measureText(nm).width > 480 && f > 18) { f -= 2; g.font = `900 ${f}px Oswald, Impact, sans-serif` }
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(nm, 256, 284)
+  })
+}
+type Del = { t: Clube, j: any, acao: any, acaoP: any, dur: number, durP: number, off: number, mastro: THREE.Group, flag: THREE.Mesh, base: Float32Array }
+const dels: Del[] = []
+
+// papel picado + fogos no fim
+const CONF = 1400, conf = new THREE.InstancedMesh(new THREE.PlaneGeometry(.16, .1), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), CONF); s.add(conf)
+const cD = [...Array(CONF)].map((_, i) => { conf.setColorAt(i, cores[i % cores.length].clone().lerp(new THREE.Color('#ffc400'), i % 4 === 0 ? .7 : 0)); return { x: (rnd() - .5) * 44, z: (rnd() - .5) * 50, y0: rnd() * 24, v: 1.3 + rnd() * 1.6, sp: rnd() * 6, w: rnd() * 6 } })
+const brasa = tex(64, 64, g => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, 'rgba(255,255,255,.8)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64) })
+type Fogo = { pts: THREE.Points, vel: Float32Array, t0: number, c: THREE.Vector3 }
+const fogos: Fogo[] = []
+for (let i = 0; i < 26; i++) {
+  const n = 220, geo = new THREE.BufferGeometry(), vel = new Float32Array(n * 3)
+  for (let k = 0; k < n; k++) { const th = rnd() * 6.28, ph = Math.acos(2 * rnd() - 1), v = 10 + rnd() * 4; vel.set([Math.sin(ph) * Math.cos(th) * v, Math.cos(ph) * v, Math.sin(ph) * Math.sin(th) * v], k * 3) }
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3))
+  const t = TIMES[i % N], cor = claro(t.c[0]) || new THREE.Color(t.c[0]).getHSL({ h: 0, s: 0, l: 0 }).l > .2 ? t.c[0] : t.c[1]
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: brasa, color: cor, size: 2, fog: false, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); pts.visible = false; s.add(pts)
+  fogos.push({ pts, vel, t0: T * .45 + i * .22 + rnd() * .2, c: new THREE.Vector3((rnd() - .5) * 90, 32 + rnd() * 16, (rnd() - .5) * 80) })
+}
+
+const clamp = (x: number) => Math.max(0, Math.min(1, x)), lerp = (a: number, b: number, u: number) => a + (b - a) * clamp(u), ease = (x: number) => { x = clamp(x); return x * x * (3 - 2 * x) }
+function renderAt(t: number) {
+  // 🎬 câmera: (1) baixa na boca do túnel vendo os primeiros saírem · (2) travelling do lado da fila · (3) sobe por cima mostrando a roda inteira
+  if (t < 4) { const u = t / 4; cam.position.set(lerp(5, 3, u), lerp(2.2, 2.8, u), lerp(ZT + 14, ZT + 20, u)); cam.lookAt(0, 2.4, ZT + 1) }
+  else if (t < 8.5) { // travelling do lado, seguindo o meio da fila
+    const vis = dels.map((_, i) => posDe(i, t)).filter(x => x.vis), m = vis.reduce((a, x) => a.add(x.p), new THREE.Vector3()).multiplyScalar(1 / Math.max(1, vis.length))
+    const u = (t - 4) / 4.5; cam.position.set(m.x - 15, lerp(4, 7, u), m.z + 6); cam.lookAt(m.x, 2, m.z) }
+  else { const u = ease((t - 8.5) / (T - 8.5)); const ang = -.3 + u * .5; cam.position.set(Math.sin(ang) * lerp(34, 28, u), lerp(16, 30, u), Math.cos(ang) * lerp(34, 26, u)); cam.lookAt(0, 0, 0) }
+  key.target.position.set(0, 0, -10); fill.target.position.set(0, 0, -10)
+  for (let i = 0; i < dels.length; i++) {
+    const d = dels[i], st = posDe(i, t)
+    d.j.holder.visible = st.vis; d.mastro.visible = st.vis
+    d.j.holder.position.copy(st.p); d.j.holder.lookAt(st.p.clone().add(st.dir))
+    if (st.chegou) { d.acaoP.weight = 1; d.acao.weight = 0; d.acaoP.time = (t + d.off) % d.durP } else { d.acao.weight = 1; d.acaoP.weight = 0; d.acao.time = (t * 1 + d.off) % d.dur }
+    d.j.mixer.update(0)
+    // a bandeira vai no mastro, preso na mão direita
+    const mao = d.j.root.getObjectByName('mixamorigRightHand'); const mp = mao ? mao.getWorldPosition(new THREE.Vector3()) : st.p.clone().add(new THREE.Vector3(0, 1.4, 0))
+    d.mastro.position.copy(mp); d.mastro.quaternion.copy(d.j.holder.quaternion); d.mastro.rotateZ(st.chegou ? Math.sin(t * 2.4 + i) * .25 : -.12)
+    const pos = d.flag.geometry.attributes.position as THREE.BufferAttribute, a = pos.array as Float32Array
+    for (let k = 0; k < a.length; k += 3) { const x = d.base[k]; a[k + 2] = d.base[k + 2] + Math.sin(t * 8 - x * 2.6 + i) * Math.max(0, x) * .22 }
+    pos.needsUpdate = true
+  }
+  const fy = clamp(t / .4) * clamp((T * .55 - t) / .6) + clamp((t - T * .78) / .2)
+  fogo.forEach((f, i) => { f.scale.set(1, fy * (.85 + Math.sin(t * 30 + i) * .15) + .001, 1); f.visible = fy > .02 })
+  for (const f of fumaca) { const u = ((t / 3) + f.ph) % 1; f.sp.position.set(f.x + Math.sin(u * 5 + f.ph * 9) * .8, 1 + u * 9, f.z); f.sp.scale.setScalar(2 + u * 7); f.sp.material.opacity = .5 * (1 - u) }
+  const o = new THREE.Object3D()
+  for (let i = 0; i < NG; i++) { const g = gD[i]; o.position.set(g.x, g.y + Math.max(0, Math.sin(t * 7 + g.ph)) * .35, g.z); o.rotation.set(0, 0, 0); o.updateMatrix(); gente.setMatrixAt(i, o.matrix) } gente.instanceMatrix.needsUpdate = true
+  const ti = T * .6
+  for (let i = 0; i < CONF; i++) { const c = cD[i], ini = Math.max(0, t - ti); const y = c.y0 + 22 - ((ini * c.v) % (c.y0 + 22)); o.position.set(c.x + Math.sin(t * 1.2 + c.w) * 1.2, t < ti ? -5 : y, c.z); o.rotation.set(t * c.sp, t * c.sp * .6, c.w); o.updateMatrix(); conf.setMatrixAt(i, o.matrix) } conf.instanceMatrix.needsUpdate = true
+  for (const f of fogos) { const u = t - f.t0; f.pts.visible = u > 0 && u < 2; if (!f.pts.visible) continue; const a = (f.pts.geometry.attributes.position as THREE.BufferAttribute).array as Float32Array; for (let k = 0; k < a.length; k += 3) { a[k] = f.c.x + f.vel[k] * u; a[k + 1] = f.c.y + f.vel[k + 1] * u - 4.9 * u * u; a[k + 2] = f.c.z + f.vel[k + 2] * u }; (f.pts.geometry.attributes.position as THREE.BufferAttribute).needsUpdate = true; (f.pts.material as THREE.PointsMaterial).opacity = Math.max(0, 1 - u / 2) }
+  r.render(s, cam)
+}
+
+;(async () => {
+  try { await document.fonts.load('900 40px Oswald') } catch { /* */ }
+  const asset = await carregaJogadorNovo(BASE)
+  const imgs = await Promise.all(TIMES.map(t => loadImg(urlEscudo(t.f))))
+  const PELES = ['#f1c9a5', '#e0b08a', '#c68c64', '#a8714d', '#7a4a2c', '#5a3520']
+  TIMES.forEach((t, i) => {
+    const j = criarJogadorNovo(asset, uniformeDoTime(t.n, t.c[0], t.c[1]), PELES[Math.floor(rnd() * PELES.length)]); j.holder.scale.setScalar(1.45); s.add(j.holder)
+    const acao = (j.acao('trote') ?? j.acao('idle'))!, acaoP = (j.acao(['comemora1', 'comemora2', 'comemora3'][i % 3]) ?? j.acao('idle'))!
+    acao.play(); acaoP.play(); acao.weight = 1; acaoP.weight = 0
+    const mastro = new THREE.Group(); s.add(mastro); box(.06, 4.2, .06, M('#dcdcdc', { metalness: .6, roughness: .3 }), 0, 1.6, 0, mastro)
+    const geo = new THREE.PlaneGeometry(2.6, 1.72, 14, 6); geo.translate(1.3, 0, 0)
+    const flag = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: bandeiraTex(t, imgs[i]), side: THREE.DoubleSide, roughness: .85 })); flag.position.set(.03, 2.7, 0); flag.castShadow = true; mastro.add(flag)
+    dels.push({ t, j, acao, acaoP, dur: acao.getClip().duration, durP: acaoP.getClip().duration, off: rnd() * 3, mastro, flag, base: Float32Array.from(geo.attributes.position.array as Float32Array) })
+  })
+  ;(window as any).renderAt = renderAt; renderAt(0); (window as any).pronto = true
+})()
