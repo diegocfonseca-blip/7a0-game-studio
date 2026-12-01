@@ -1,3 +1,10 @@
+## 01/12 — 🔐 Carreira online: sair e entrar na mesma aba não trava mais (Diego: *"Sim"*)
+- Diego ficou preso em "Conferindo conexão e acesso deste aparelho…" ao reabrir a carreira na MESMA aba (18h10). A trava da aba
+  anterior ainda não tinha soltado, a aba ganhava token novo e o banco via "outro aparelho" por 3 min.
+- Conserto só no aparelho: `tokenDoAparelhoCo2` tenta o MESMO token por ~0,8 s antes de criar outro; enquanto a vaga é de outro,
+  confere a cada 10 s e assume sozinha quando a reserva velha vence (`esperaVaga`, co2.ts); aviso agora diz que libera em até 3 min.
+  Sem banco/saves. Reverter = reverter o commit.
+
 ## 01/12 — 🧑‍💼 PRESIDENTE 3D (aos poucos) + abertura descartada
 - Diego: *"Não quero mais entrada… deixa só a final e o campeão… comece a renderizar aos poucos… barba, cabelo, bigode, avatar, cor de pele"*.
 - Abertura da liga: DESCARTADA (fica a bancada `scripts/cena-onibus/abertura.ts`, desligada no jogo).
@@ -8,6 +15,14 @@
 - Caminho confirmado (01/12): o Diego gera no TRIPO (Image to 3D, já sai com esqueleto de 78 ossos e animação — ex. o
   `soccer_player_3d_model.glb` que ele mandou, estilo realista, clipe "swagger"). Referências pro presidente em
   `scripts/mockups/presidente-3d/ref-*.png` (terno, gala dourada, camiseta branca — careca e sem barba). Esperando os GLBs.
+
+## 01/12 — Carreira online: largada, personagem e leilão
+
+- Corrigida a ponte da sala relatada: o início gravava os participantes mas não montava Co2Espera no ramo waiting. Dono/convidado agora alcançam a carreira; falhas liberam o botão e mostram erro.
+- Diego autorizou preparação de 30 s, com personagem individual da conta e confirmação. O relógio segue a Liga Draft: host pode antecipar após aviso; após zero segue sem aviso extra. Só o dono avança; quem não confirmar usa seu personagem atual ou o básico gratuito e mantém o clube.
+- Função SQL aditiva com autenticação, participação e autorização do aparelho. Congela identidades por UID e grava foto inicial + mundo numa transação; repetir o início não duplica leilão. Sem alterações manuais nos saves/salas reais.
+- Motor real testado com rede bloqueada: dois humanos na Várzea, 100 moedas por clube, elenco novo, perspectivas e personagens individuais, sem troca de coroa. Testes SQL isolados, interface em Chromium com respostas simuladas e build passaram. Banco aditivo instalado; código segue na publicação pela main.
+- Relatório e reversão: docs/auditorias/carreira-online-largada-20261201.md.
 
 ## 01/12 — 🎬 CENAS 3D NAS SALAS ONLINE (final + campeão) — publicado SÓ Diego + Futpoint
 - Diego: *"Faça só pra minha conta e do Futpoint por enquanto"* · *"pode publicar para mim e pro Futpoint"*. Flag `CENAS_SALA_GERAL = false`
@@ -16070,3 +16085,7 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
 - Régua do jogo: clube de estado SEM estadual no modo (28 da D) ou fora da lista do próprio estadual (7) nunca sai — senão ficaria preso pra sempre. Rivais com técnico também nunca saem.
 - Testado na bancada `scripts/teste-ano-sem-divisao/` (volta pra D com vaga; fica fora sem vaga; estadual roda com o elenco real) e `FORA=1 / CLUBE=Galvez npx tsx scripts/testa-serie-d-virada.mts`.
 - Pendente: Copa do Brasil do clube sem divisão no meio do ano não foi testada na tela (o estadual só dá a vaga pro ano seguinte, então só aparece no 2º ano fora).
+
+## 01/12 (tarde) — Carreira online presa em "Preparando o leilão inicial" (sala Diego + Futpoint)
+- Causa: `esc_carr_inicio_personagem('iniciar')` gravava o save do dono em `esc_carr_privado` sem avisar o aparelho à trava `carr_privado_aparelho` → `carreira_aberta_em_outro_aparelho` (HTTP 400) e o leilão nunca abria.
+- Conserto APLICADO no banco: `perform set_config('co2.aparelho',p_token::text,true)` antes dos inserts (mesmo padrão de `esc_carr_privado_guarda`). Arquivo: `docs/sql/carreira-online-inicio-personagem-20261201.sql`. Sem mudança de tela; carreira online segue só Diego + Futpoint.

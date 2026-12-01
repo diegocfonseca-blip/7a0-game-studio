@@ -7,8 +7,9 @@ import { OwnerSlot } from './owner-online-visual' // 🏟️ 28/11: sala de espe
 import { useEsc, co2LeLocal, co2LeLocalInfo } from './store'
 import { unpack } from './netpack'
 import type { EscState } from './types'
+import { Co2InicioPreparacao } from './co2-inicio-tela'
 import {
-  useCo2, co2Abrir, co2Fechar, co2Criar, co2Entrar, co2MinhasSalas, co2Continuar, co2Mundo, co2Envia, co2PodeCriar,
+  useCo2, co2InicioPersonagem, co2Abrir, co2Fechar, co2Criar, co2Entrar, co2MinhasSalas, co2Continuar, co2Mundo, co2Envia, co2PodeCriar,
   co2PuxaSinais,co2PodeEscrever,co2VerificaAparelho,co2LeGavetasConferidas, co2Contexto, co2ProtocoloJogo, co2JogoAtivo, co2Gaveta, co2Pronto, co2Comecar, co2Apito, co2Ritmo, co2EncerrarDia, co2LePrivado, co2Agora, co2JaComecou,
   type Co2Sala, type Co2Mundo, TEMPOS_OPCOES, tempoPausa, tempoRodada,
   co2Pedidos, co2PedidoDecide, co2PedidoEntra, co2MeusPedidos, co2LeVirada, type Co2Pedido,
@@ -325,7 +326,7 @@ export function Co2Espera({ salaId, onSair, autoIniciar = false }: { salaId: str
   const estreia = comecou === false
   const autoFeito = useRef(false)
   useEffect(() => {
-    if (!autoIniciar || autoFeito.current || !souDono || comecou !== false || indo || !sala || sn.clubes.length < 2) return
+    if (!autoIniciar || autoFeito.current || !co2PodeEscrever() || !souDono || comecou === null || indo || !sala || sn.clubes.length < 2) return
     autoFeito.current = true
     void comecar(cfg0?.modo ?? 'dinamica')
   })
@@ -357,7 +358,7 @@ export function Co2Espera({ salaId, onSair, autoIniciar = false }: { salaId: str
       if (meuId >= 0 && sala.temporada >= 1 && sala.fase !== 'virada') {
         const z = await co2LeVirada(sala.temporada)
         if (!z || cancelado || contexto !== co2Contexto()) return
-        try { entrouRef.current = true; dispatch({ type: 'CO2_NOVO', newState: unpack<EscState>(z), meuId }) } catch { entrouRef.current = false }
+        try { entrouRef.current = true; dispatch({ type: 'CO2_NOVO', newState: unpack<EscState>(z), meuId, presidentBase:sn.uid?sn.mundo?.inicio?.personagens?.[sn.uid]:undefined }) } catch { entrouRef.current = false }
       }
     })().catch(() => { if (!cancelado) entrouRef.current = false })
     return () => { cancelado = true }
@@ -370,24 +371,21 @@ export function Co2Espera({ salaId, onSair, autoIniciar = false }: { salaId: str
       const jaComecou = await co2JaComecou(sala.id) // confere no banco NA HORA (nunca recomeçar carreira por engano)
       if (contexto !== co2Contexto()) return
       if (jaComecou === null) { setErro(tr('Sem conexão com a carreira agora. Tenta de novo.', 'No connection to the career right now. Try again.')); return }
-      const r = sala.fase === 'espera' ? await co2Continuar(90) : 'ok'
-      if (contexto !== co2Contexto()) return
-      if (r !== 'ok') { setErro(r === 'sem_permissao' ? tr('Só o dono continua a carreira.', 'Only the owner continues the career.') : tr('Não deu agora. Tenta de novo.', 'Didn\'t work. Try again.')); return }
       if (!jaComecou) {
-        // 🏁 1ª vez: monta a carreira com os clubes de gente na ordem dos assentos e abre o leilão de estreia
-        const clubes = [...sn.clubes].sort((a, b) => a.assento - b.assento)
-        const ordem = clubes.map(c => c.user_id)
-        const eu = ordem.indexOf(sn.uid ?? '')
-        dispatch({ type: 'START_CAREER_SOLO', teamName: clubes[eu]?.nome ?? 'Meu Time', formation: '4-3-3', rivals: bots, league: cfg0?.baralho ?? 'todos', co2: { sala: sala.id, nomes: clubes.map(c => c.nome), assento: eu } })
-        await co2Mundo('virada', 1, 0, { ordem, v: 1, modo, bots, tempos })
+        const r = await co2InicioPersonagem('abrir',{config:{modo,bots,tempos}})
+        if(contexto!==co2Contexto())return
+        if(!r.ok)setErro(tr('Não consegui abrir a escolha do personagem. Tente novamente nesta sala.','Could not open character selection. Try again in this room.'))
         return
       }
+      const r = sala.fase === 'espera' ? await co2Continuar(90) : 'ok'
+      if (contexto !== co2Contexto()) return
+      if (r !== 'ok') { setErro(tr('Não deu para continuar agora. Tente novamente.','Could not continue now. Try again.')); return }
       const sv = await lePrivado(sala.id)
       if (contexto !== co2Contexto()) return
       if (sala.fase === 'virada' && !sv) { co2Envia('pedir_estado'); return }
       if (!sv) { setErro(tr('Não achei o seu clube neste aparelho nem na nuvem do jogo.', 'Could not find your club on this device or in the game cloud.')); return }
       dispatch({ type: 'CO2_ABRE', save: { ...sv, co2: { ...sv.co2!, comanda: true } } })
-    } finally { setIndo(false) }
+    } catch {setErro(tr('A conexão falhou. Sua carreira continua guardada; tente novamente.','Connection failed. Your career remains saved; try again.'))} finally { setIndo(false) }
   }
   // 🚪 27/11 (Diego): sair de vez — o clube vira da máquina (com os jogadores e tudo) e a pessoa não volta mais pra esta carreira
   const sairDeVez = async () => {
@@ -397,8 +395,9 @@ export function Co2Espera({ salaId, onSair, autoIniciar = false }: { salaId: str
     if (r !== 'ok') { setErro(tr('Não deu pra sair agora. Tenta de novo.', 'Could not leave right now. Try again.')); return }
     onSair()
   }
-  if(!co2PodeEscrever())return <div style={caixa('#F4ECD6')} role="status"><p>{sn.aparelho==='ocupado'?tr('Esta carreira está aberta em outro aparelho. Feche lá para continuar aqui.','This career is open on another device. Close it there to continue here.'):tr('Conferindo conexão e acesso deste aparelho…','Checking connection and device access…')}</p><button style={botao('#fff')} onClick={()=>void co2VerificaAparelho(true)}>{tr('Tentar novamente','Retry')}</button><button style={botao('#fff')} onClick={onSair}>{tr('Voltar','Back')}</button></div>
+  if(!co2PodeEscrever())return <div style={caixa('#F4ECD6')} role="status"><p>{sn.aparelho==='ocupado'?tr('Esta carreira ficou aberta em outro aparelho ou aba. Se foi você que acabou de sair dela, espere: em até 3 minutos ela libera sozinha aqui.','This career is still open on another device or tab. If you just left it, wait: within 3 minutes it frees up here by itself.'):tr('Conferindo conexão e acesso deste aparelho…','Checking connection and device access…')}</p><button style={botao('#fff')} onClick={()=>void co2VerificaAparelho(true)}>{tr('Tentar novamente','Retry')}</button><button style={botao('#fff')} onClick={onSair}>{tr('Voltar','Back')}</button></div>
   if (!sala) return <div style={{ ...caixa(CREAM), padding: 16, textAlign: 'center', fontWeight: 800 }}>{tr('Abrindo a carreira…', 'Opening the career…')}</div>
+  if(sn.mundo?.inicio&&sn.mundo.inicio.etapa!=='leilao')return <><OwnerSlot name="wait-rules"><Co2Regras cfg={{bots:sn.mundo.inicio.bots,modo:sn.mundo.inicio.modo,tempos:sn.mundo.inicio.tempos,baralho:sn.mundo.inicio.baralho}}/></OwnerSlot><OwnerSlot name="wait-start"><Co2InicioPreparacao inicio={sn.mundo.inicio} onSair={onSair}/></OwnerSlot></>
   const clubes = [...sn.clubes].sort((a, b) => a.assento - b.assento)
   const nomeDono = clubes.find(c => c.user_id === sala.dono)?.nome ?? '—'
   // 🏟️ 28/11 (Diego: "deve criar a sala normal, igual liga draft, igual sala rápido… mesmo fundo, mesmo padrão visual"): a sala de espera
@@ -450,7 +449,7 @@ export function Co2Espera({ salaId, onSair, autoIniciar = false }: { salaId: str
       <OwnerSlot name="wait-start"><div className="co2-espera-start rounded-2xl border-[3px] border-black p-3" style={{ background: '#F4ECD6', boxShadow: `4px 4px 0 ${INK}`, color: INK }}>
         <style>{'.ov3 .co2-espera-start p,.ov3 .co2-espera-start span{color:inherit}'}</style>
         {comecou === null && possoComandar && <p style={{ fontWeight: 800, fontSize: 12, textAlign: 'center', margin: 0 }}>{tr('Conferindo a carreira…', 'Checking the career…')}</p>}
-        {comecou !== null && (sala.fase === 'espera' || estreia) && possoComandar && (
+        {comecou !== null && (sala.fase === 'espera' || estreia || souDono) && possoComandar && (
           estreia && clubes.length >= 2 ? (
             // 🔀 26/11 (Diego: "queria testar os dois"): o dono escolhe o jeito na largada; fica gravado no mundo da carreira
             <div style={{ display: 'grid', gap: 8 }}>

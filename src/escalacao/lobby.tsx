@@ -977,7 +977,10 @@ export function EscLobby() {
   const salaCo2Aqui = (room?.game_state?.mode as string | undefined) === 'carreira2'
   useEffect(() => {
     const g = room?.game_state as (GS & { co2Sala?: string; co2Iniciada?: boolean }) | undefined
-    if (phase === 'waiting' && (room?.game_state?.mode as string | undefined) === 'carreira2' && g?.co2Iniciada && g.co2Sala && !isHost && co2Espera !== g.co2Sala) setCo2Espera(g.co2Sala)
+    if (phase !== 'waiting' || (room?.game_state?.mode as string | undefined) !== 'carreira2' || !g?.co2Iniciada || !g.co2Sala) return
+    // Vale também para o dono que recarregou depois de registrar a turma, antes da largada.
+    setCo2Auto(isHost)
+    if (co2Espera !== g.co2Sala) setCo2Espera(g.co2Sala)
   }, [room, phase, isHost, co2Espera])
   const [roomError, setRoomError] = useState('')
   const [bafoBarrado, setBafoBarrado] = useState<'entrar' | 'criar' | null>(null) // 🃏 21/11: sem cartas que fechem um time = não entra nem cria sala de Bafo (abre o banner explicando)
@@ -1540,7 +1543,7 @@ export function EscLobby() {
     // 👑 lê o DONO junto com o estado: quem manda na sala é a linha do banco, NUNCA
     // a cópia que veio no evento (ver o `amHost` lá embaixo — foi o buraco do
     // "sumiu o COMEÇAR O LEILÃO" na live do marcelow, 05/09).
-    // 👑 O DONO NÃO RESTAURA POR CIMA DE SI MESMO (14/09, sala NX2ALC "Meia na
+    // 👑 O DONO NÃO RESTAURA POR CIMA DE SI MESMO (14/09, sala relatada "Meia na
     // Canela", 14 pessoas, modo stream). O que aconteceu, pela caixa-preta: o dono
     // apertou COMEÇAR (montou o jogo aqui, como host), e ~5 s depois chegou o ECO
     // do banco (`game_rooms` → 'started', o `.on('postgres_changes')` lá em cima),
@@ -1570,7 +1573,7 @@ export function EscLobby() {
     // host-autoritativo e as duas listas diferentes, o novato não conseguia jogar.
     // (O F5 resolvia porque zerava o estado vivo — foi o que a turma acabou fazendo.)
     // Na sala de espera não há jogo vivo, então não há nada que um eco possa atropelar;
-    // o caso que a guarda protege (sala NX2ALC, dono se rebaixando no eco da largada)
+    // o caso que a guarda protege (sala relatada, dono se rebaixando no eco da largada)
     // acontece com o dono DENTRO do pregão, e esse segue coberto.
     const emJogoVivo = jogo.screen !== 'lobby' && jogo.screen !== 'intro'
     const jaTocoAquiComoDono = emJogoVivo && jogo.onlineMode === 'online' && jogo.roomId === roomData.id && !!jogo.isHost
@@ -3331,7 +3334,7 @@ export function EscLobby() {
     // se perdesse (rede, canal do lobby piscando), a sala ficava no PIOR estado
     // possível: `started` no banco e SEM jogo dentro. O botão sumia (a sala já
     // "começou"), e "voltar pra sala" não fazia nada — porque não havia partida
-    // pra voltar. Foi exatamente o que travou a liga F1UALH.
+    // pra voltar. Foi exatamente o que travou a liga relatada.
     // Agora o dono monta o jogo NA HORA, com a linha fresca do banco. Se o eco
     // chegar depois, a guarda `jaIniciouRef` impede montar de novo.
     const { data: agora } = await supabase.from('game_rooms').select('*').eq('id', room.id).maybeSingle()
@@ -3603,6 +3606,26 @@ export function EscLobby() {
     />
   }
 
+  // 01/12: a ponte também precisa montar vindo da sala de espera (relatada).
+  // Antes ficava DENTRO de phase === menu; começar só registrava os clubes no banco.
+  if (co2Espera && (co2On || salaCo2Aqui)) return (
+    // 🏟️ 28/11 (Diego: "deve criar a sala normal… mesmo fundo, mesmo padrão visual"): a carreira espera na MESMA sala de espera
+    // das salas online (fundo, cabeçalho, convite, técnicos, regras ao lado e o botão de começar)
+    <div className="fixed inset-0 z-[9998] overflow-y-auto" style={{ background: '#0b120e' }}>
+      <OwnerOnlineProvider enabled state={{ managers: [], youIdx: 0, quickCopa: null, onlineMode: 'online', screen: 'lobby' } as unknown as Parameters<typeof OwnerOnlineProvider>[0]['state']} accountName={nameOf()}>
+        <div className="ov3 ov3-waiting tela-cheia flex flex-col px-5 py-10 relative online-room-art ll-desktop-approved">
+          <OwnerOnlineHeader name={nameOf()} online onHome={() => { co2Fechar(); setCo2Espera(null); setCo2Auto(false); setPhase('menu') }} onRooms={() => { co2Fechar(); setCo2Espera(null); setCo2Auto(false); setTab('open'); setPhase('menu') }} />
+          <div className="col-tela space-y-5">
+            <OwnerWaitingLayout hasRules canTheme={false} chatEnabled={false}>
+              <Co2Espera salaId={co2Espera} autoIniciar={co2Auto} onSair={() => { co2Fechar(); setCo2Espera(null); setCo2Auto(false); setPhase('menu') }} />
+            </OwnerWaitingLayout>
+          </div>
+        </div>
+      </OwnerOnlineProvider>
+    </div>
+  )
+
+
   if (phase === 'menu') {
     const TABS: { id: 'create' | 'open' | 'join'; label: string }[] = [
       { id: 'create', label: tr('Criar sala', 'Create room') }, { id: 'open', label: tr('Salas abertas', 'Open rooms') }, { id: 'join', label: tr('Entrar', 'Join') },
@@ -3750,23 +3773,6 @@ export function EscLobby() {
       )}
 
       {/* 📋 05/11: grátis já está numa Liga Draft e tentou entrar em outra → sai da 1ª (sim) ou fica (não) */}
-      {/* 🌐 27/11: o painel da CARREIRA ONLINE aberto pelo cartão de "O jogo" (o mesmo painel de antes, que ficava escondido em Testes e ferramentas) */}
-      {co2Espera && (co2On || salaCo2Aqui) && (
-        // 🏟️ 28/11 (Diego: "deve criar a sala normal… mesmo fundo, mesmo padrão visual"): a carreira espera na MESMA sala de espera
-        // das salas online (fundo, cabeçalho, convite, técnicos, regras ao lado e o botão de começar)
-        <div className="fixed inset-0 z-[9998] overflow-y-auto" style={{ background: '#0b120e' }}>
-          <OwnerOnlineProvider enabled state={{ managers: [], youIdx: 0, quickCopa: null, onlineMode: 'online', screen: 'lobby' } as unknown as Parameters<typeof OwnerOnlineProvider>[0]['state']} accountName={nameOf()}>
-            <div className="ov3 ov3-waiting tela-cheia flex flex-col px-5 py-10 relative online-room-art ll-desktop-approved">
-              <OwnerOnlineHeader name={nameOf()} online onHome={() => { co2Fechar(); setCo2Espera(null) }} onRooms={() => { co2Fechar(); setCo2Espera(null); setTab('open'); setPhase('menu') }} />
-              <div className="col-tela space-y-5">
-                <OwnerWaitingLayout hasRules canTheme={false} chatEnabled={false}>
-                  <Co2Espera salaId={co2Espera} autoIniciar={co2Auto} onSair={() => { co2Fechar(); setCo2Espera(null); setCo2Auto(false) }} />
-                </OwnerWaitingLayout>
-              </div>
-            </div>
-          </OwnerOnlineProvider>
-        </div>
-      )}
       {trocaDraft && (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,.55)' }} onClick={() => setTrocaDraft(null)}>
           <div className="w-full max-w-[420px] rounded-2xl border-[3px] border-black p-4 space-y-3" style={{ background: '#F4ECD6', boxShadow: `4px 4px 0 ${INK}` }} onClick={e => e.stopPropagation()}>
@@ -5637,8 +5643,11 @@ export function EscLobby() {
         if (r.erro || !r.ok) { setCo2Erro(r.erro === 'comecou' ? tr('Essa carreira já começou.', 'This career already started.') : tr('Não deu pra começar agora. Tenta de novo.', 'Could not start right now. Try again.')); return }
         if (r.pulados?.length) window.alert(tr(`Ficaram de fora (sem plano e já estão em outra carreira online): ${r.pulados.join(', ')}.`, `Left out (no plan and already in another online career): ${r.pulados.join(', ')}.`))
         // avisa a sala inteira: todo mundo vai pra carreira (a sala de espera fica de lado)
-        await supabase.from('game_rooms').update({ game_state: { ...room.game_state, co2Iniciada: true } }).eq('id', room.id)
+        const { error } = await supabase.from('game_rooms').update({ game_state: { ...room.game_state, co2Iniciada: true } }).eq('id', room.id)
+        if (error) { setCo2Erro(tr('Os clubes foram registrados, mas não consegui abrir a carreira agora. Tenta de novo nesta sala.', 'The clubs were registered, but the career could not open. Try again in this room.')); return }
         setCo2Auto(true); setCo2Espera(gsC.co2Sala)
+      } catch {
+        setCo2Erro(tr('A conexão falhou ao começar. Seus clubes continuam nesta sala; tente novamente.', 'The connection failed while starting. Your clubs remain in this room; try again.'))
       } finally { setCo2Indo(false) }
     }
     const copaFicha = (room.game_state as GS)?.copaMundo ?? null

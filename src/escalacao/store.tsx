@@ -6671,16 +6671,16 @@ type Action =
   | { type: 'COLETIVA_ARQUIRRIVAL'; mgrId: number; team: string; temporada: number }
   | { type: 'COLETIVA_H2H'; mgrId: number; rival: string; chave: string; res: 'V' | 'E' | 'D'; arqui: boolean; temporada: number }
   | { type: 'COLETIVA_FECHA'; mgrId: number; temporada: number; res: ColetivaResultado }
-  | { type: 'CO2_ESPELHO'; newState: EscState; meuId: number } // 🌐 v2: leilão do dono na MINHA tela (o que eu aperto vai pra ele)
+  | { type: 'CO2_ESPELHO'; newState: EscState; meuId: number; presidentBase?:PresidenteBaseSave } // 🌐 v2: leilão do dono na MINHA tela (o que eu aperto vai pra ele)
   | { type: 'CO2_INTL_ESCOLHA'; escolha: import('./co2-internacional').Co2IntlEscolha } // 🌎 27/11: aceitei um convite da Libertadores/Champions única (clube + XI) ou fiquei sem clube
   | { type: 'CO2_COPA_ESCOLHA'; escolha: import('./co2-copa-mundo').Co2CopaEscolha } // 🌍 27/11: aceitei (seleção + XI) ou recusei o convite da Copa do Mundo única
   | { type: 'CO2_FECHA' } // 🔄 26/11 virada: este aparelho fechou o próprio clube (a tela sobe a gaveta com o `fechamento`)
   | { type: 'CO2_ABRE_VIRADA'; fechamentos: Record<number, Fechamento | undefined>; /** 🙋 27/11: amigos aceitos pelo dono que entram agora, cada um num clube da máquina */ novos?: { mgr: number; nome: string }[]; /** 🚪 27/11: quem saiu da carreira — o clube vira da máquina, com o elenco inteiro */ saidas?: number[] }
-  | { type: 'CO2_NOVO'; newState: EscState; meuId: number } // 🙋 27/11: entrei na carreira na virada — carrego a foto do leilão de todos já com o meu clube // 🔄 26/11 virada: o DONO põe os fechamentos de todos e abre o leilão de todos
+  | { type: 'CO2_NOVO'; newState: EscState; meuId: number; presidentBase?:PresidenteBaseSave } // 🙋 27/11: entrei na carreira na virada — carrego a foto do leilão de todos já com o meu clube // 🔄 26/11 virada: o DONO põe os fechamentos de todos e abre o leilão de todos
   | { type: 'CO2_ALCANCA_RODADAS'; gavetas: GavetaPublica[]; ate: number } // 🔄 26/11: fiquei fora umas rodadas — jogo aqui, de uma vez, as que a turma já jogou (com as gavetas do banco)
   | {type:'CO2_RETORNO';newState:EscState;meuId:number}
   | { type: 'CO2_ALCANCA'; newState: EscState; meuId: number } // 🔄 26/11: eu faltei na virada — junto a foto do leilão de todos (do banco) com o meu clube fechado
-  | { type: 'CO2_ASSUME'; newState: EscState; meuId: number } // 🌐 v2: acabou a fase de todos — a partir daqui o MEU aparelho toca o MEU clube
+  | { type: 'CO2_ASSUME'; newState: EscState; meuId: number; presidentBase?:PresidenteBaseSave } // 🌐 v2: acabou a fase de todos — a partir daqui o MEU aparelho toca o MEU clube
   | { type: 'CO2_ABRE'; save: EscState } // 🌐 v2: reabre o MEU clube (save do aparelho ou da nuvem do jogo)
   | { type: 'CO2_GAVETAS'; gavetas: GavetaPublica[]; ate?: number } // `ate` = a rodada começou: a MINHA gaveta do banco congela o meu clube até esse jogo // 🌐 carreira online v2: chegaram as gavetas dos outros clubes
   | { type: 'GUARDA_M2'; novos: Record<string, import('./motor2/carreira').GuardadoM2> } // 💾 resultados do motor novo vão pro save
@@ -9378,6 +9378,7 @@ function reducerBase(state: EscState, action: Action): EscState {
     reancoraEsporte(ns)
     return {
       ...ns, youIdx: idx, isHost: true, onlineMode: 'cpu',
+      careerPresidentBase:action.presidentBase,careerPresident:action.presidentBase?{name:action.presidentBase.name,outfit:roupaLegada(action.presidentBase.outfit)}:undefined,
       careerLedger: ns.careerLedgers?.[action.meuId] ?? [], careerLedgers: undefined,
       careerInternational: undefined, careerInternationalHistory: [], careerIntlBotTotals: undefined, copaMundoStats: undefined,
       co2: { sala: ns.co2.sala, assento: action.meuId, gavetas: [], comanda: false, espelho: false },
@@ -9406,7 +9407,7 @@ function reducerBase(state: EscState, action: Action): EscState {
     if (base && ns.seasonNo === base.seasonNo) {
       if (!espelho) return co2JuntaVirada(base, ns, action.meuId)
       if (ns.screen === 'reserveList') return state // o dono ainda nem abriu o leilão: continuo na minha tela
-      return { ...ns, youIdx: idx, isHost: false, co2: { sala: ns.co2.sala, assento: action.meuId, gavetas: [], comanda: false, espelho: true, base } }
+      return { ...ns, youIdx: idx, isHost: false, careerPresident:base.careerPresident, careerPresidentBase:base.careerPresidentBase, co2: { sala: ns.co2.sala, assento: action.meuId, gavetas: [], comanda: false, espelho: true, base } }
     }
     const out: EscState = {
       ...ns,
@@ -9416,13 +9417,14 @@ function reducerBase(state: EscState, action: Action): EscState {
       isHost: !espelho,
       co2: { sala: ns.co2.sala, assento: action.meuId, gavetas: espelho ? [] : (state.co2?.gavetas ?? []), comanda: false, espelho },
     }
+    if(espelho){out.careerPresidentBase=action.presidentBase;out.careerPresident=action.presidentBase?{name:action.presidentBase.name,outfit:roupaLegada(action.presidentBase.outfit)}:undefined}
     if (!espelho) {
       // 🧾 o que é SÓ do clube de quem conduziu não vem junto: o livro-caixa e o presidente são meus
       // as compras do MEU clube no leilão de todos chegam guardadas por clube (ver `logFin`)
       out.careerLedger = state.co2 && !state.co2.espelho ? [...(state.careerLedger ?? []), ...(ns.careerLedgers?.[action.meuId] ?? [])] : [...(ns.careerLedgers?.[action.meuId] ?? [])]
       out.careerLedgers = undefined
-      out.careerPresident = state.co2 && !state.co2.espelho ? state.careerPresident : undefined
-      out.careerPresidentBase = state.co2 && !state.co2.espelho ? state.careerPresidentBase : undefined
+      out.careerPresident = state.co2 && !state.co2.espelho ? state.careerPresident : action.presidentBase ? {name:action.presidentBase.name,outfit:roupaLegada(action.presidentBase.outfit)} : undefined
+      out.careerPresidentBase = state.co2 && !state.co2.espelho ? state.careerPresidentBase : action.presidentBase
       out.agenciaClubeId = action.meuId
       if (!out.careerLedger?.some(e => e.kind === 'opening')) out.careerLedger = [{ id: 'co2-abertura', season: out.seasonNo ?? 1, kind: 'opening', label: '🏁 Saldo inicial', amount: 100 }, ...(out.careerLedger ?? [])]
     }
@@ -10855,7 +10857,8 @@ function reducerBase(state: EscState, action: Action): EscState {
       // Só identidade visual. Ausente mantém compatibilidade total com o fluxo
       // público e com saves criados antes do novo criador.
       s.careerPresident = action.president
-      s.careerPresidentBase = presidentWritesEnabled() && s.sport !== 'basquete' && presidenteCadastrado(action.presidentBase) && podeVestirComPosse(action.presidentBase.outfit,getPosseConta())
+      // Co2 recebe o próprio cadastro congelado pelo servidor; direitos locais ainda carregando não apagam essa identidade.
+      s.careerPresidentBase = (!!action.co2 || presidentWritesEnabled()) && s.sport !== 'basquete' && presidenteCadastrado(action.presidentBase) && (!!action.co2 || podeVestirComPosse(action.presidentBase.outfit,getPosseConta()))
         ? {...sugestaoPresidente(action.presidentBase),name:action.presidentBase.name.trim(),sinceSeason:1} : undefined
       if(s.careerPresidentBase)s.careerPresident={name:s.careerPresidentBase.name,outfit:roupaLegada(s.careerPresidentBase.outfit)}
       s.careerPresidency = undefined
@@ -16630,7 +16633,7 @@ export function EscProvider({ children }: { children: ReactNode }) {
       let next: EscState
       try { next = unpack<EscState>(z) } catch { return }
       if (!next?.co2 || next.co2.sala !== sn.sala?.id) return
-      rawDispatch({ type: next.screen === 'season' ? 'CO2_ASSUME' : 'CO2_ESPELHO', newState: next, meuId })
+      rawDispatch({ type: next.screen === 'season' ? 'CO2_ASSUME' : 'CO2_ESPELHO', newState: next, meuId, presidentBase:sn.uid?sn.mundo?.inicio?.personagens?.[sn.uid]:undefined })
     },
     aoPedirEstado: () => { const st = stateRef.current; if (st.co2?.comanda) co2Envia('estado', fotoLeilaoCo2(st)) },
   }), [])
@@ -16669,7 +16672,7 @@ export function EscProvider({ children }: { children: ReactNode }) {
       try { next = unpack<EscState>(z) } catch { alcancaRef.current = ''; return }
       if (next.co2?.sala !== sala.id || next.seasonNo !== sala.temporada) { alcancaRef.current = ''; return }
       const agora = stateRef.current
-      rawDispatch({ type: atrasado?'CO2_RETORNO':agora.co2?.espelho ? 'CO2_ASSUME' : 'CO2_ALCANCA', newState: next, meuId })
+      rawDispatch({ type: atrasado?'CO2_RETORNO':agora.co2?.espelho ? 'CO2_ASSUME' : 'CO2_ALCANCA', newState: next, meuId, ...(agora.co2?.espelho?{presidentBase:co2Sn.uid?co2Sn.mundo?.inicio?.personagens?.[co2Sn.uid]:undefined}:{}) })
     }).catch(() => { if (contexto === co2Contexto()) alcancaRef.current = '' })
   }, [co2Sn.sala, state.screen, state.co2?.espelho, state.co2?.fechou]) // eslint-disable-line react-hooks/exhaustive-deps
   // quem comanda manda o estado do leilão (com folga de 0,4s) e, quando a fase de todos acaba, manda a última foto
