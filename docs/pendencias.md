@@ -1,3 +1,11 @@
+## 01/12 — Carreira online: largada, personagem e leilão
+
+- Corrigida a ponte da sala relatada: o início gravava os participantes mas não montava Co2Espera no ramo waiting. Dono/convidado agora alcançam a carreira; falhas liberam o botão e mostram erro.
+- Diego autorizou preparação de 30 s, com personagem individual da conta e confirmação. O relógio segue a Liga Draft: host pode antecipar após aviso; após zero segue sem aviso extra. Só o dono avança; quem não confirmar usa seu personagem atual ou o básico gratuito e mantém o clube.
+- Função SQL aditiva com autenticação, participação e autorização do aparelho. Congela identidades por UID e grava foto inicial + mundo numa transação; repetir o início não duplica leilão. Sem alterações manuais nos saves/salas reais.
+- Motor real testado com rede bloqueada: dois humanos na Várzea, 100 moedas por clube, elenco novo, perspectivas e personagens individuais, sem troca de coroa. Testes SQL isolados, interface em Chromium com respostas simuladas e build passaram. Banco aditivo instalado; código segue na publicação pela main.
+- Relatório e reversão: docs/auditorias/carreira-online-largada-20261201.md.
+
 ## 01/12 — 🎬 CENAS 3D NAS SALAS ONLINE (final + campeão) — publicado SÓ Diego + Futpoint
 - Diego: *"Faça só pra minha conta e do Futpoint por enquanto"* · *"pode publicar para mim e pro Futpoint"*. Flag `CENAS_SALA_GERAL = false`
   (`sport.ts`, testers diego + gfpicolo13). Desligar tudo = tirar os 2 e-mails da lista.

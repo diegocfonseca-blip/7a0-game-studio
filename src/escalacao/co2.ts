@@ -9,6 +9,7 @@ import {tokenDoAparelhoCo2,soltaAparelhoCo2} from './co2-aparelho'
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import type { Co2Jogo, Co2JogoMeta } from './co2-jogo-model'
 import type { CareerLiveDecision } from './career-live-plan'
+import type { Co2Inicio } from './co2-inicio-model'
 import { supabase } from '../lib/supabase'
 
 export type Co2Fase = 'espera' | 'preparo' | 'jogando' | 'virada' | 'fim'
@@ -19,7 +20,7 @@ export type Co2Sala = {
 }
 export type Co2Clube = { sala: string; assento: number; user_id: string; nome: string; pronto_rodada: number | null; na_sala_em: string | null; publico?: Record<string, unknown> }
 /** O que é de todos e não muda a cada rodada: a ordem dos clubes de gente (uid por posição = id do técnico no jogo). */
-export type Co2Mundo = { ordem: string[]; v?: number; /** 🔀 26/11 (Diego): ⚡ Dinâmica = rodadas seguem direto · 🧭 Livre = PRONTO a cada rodada (o padrão de antes) */ modo?: 'dinamica' | 'livre'; aoVivoDesde?: number; /** 🤖 26/11: quantos bots disputam o leilão (0–5, o dono escolhe na largada) */ bots?: number; /** 🌍 27/11 Copa do Mundo única: quem o dono pulou na fila dos convites (sumiu) e os campeões já decididos (pro ranking igual em todo aparelho) */ copaPula?: { season: number; ids: number[] }; copaHist?: { season: number; campeao: string; pais: string }[]; /** 🌎 27/11 Libertadores/Champions únicas: quem o dono pulou na fila dos convites e os títulos carimbados (ranking igual em todo aparelho) */ intlPula?: { season: number; ids: number[] }; intlHist?: import('./co2-internacional').Co2IntlHist[]; /** ⏱️ 27/11: o relógio da vez (o dono carimba quando a vez/fase muda) e as escolhas automáticas (o pior clube; os piores 11 saem do clube, iguais em todo aparelho) */ intlVez?: { season: number; mgrId: number; fase: 'escolha' | 'convoca'; desde: string }; intlAuto?: { season: number; por: Record<number, string | null> }; /** ⏱️ 27/11: o mesmo relógio/automático na Copa do Mundo (seleção carimbada; os piores 11 saem dela) */ copaVez?: { season: number; mgrId: number; fase: 'escolha' | 'convoca'; desde: string }; copaAuto?: { season: number; por: Record<number, string | null> }; /** ⏱️ 27/11 (Diego: *"nas configurações do host p ele escolher os tempos"*): pausa = anúncio/virada · rodada = PRONTO da 🧭 Livre (segundos) */ tempos?: { pausa: number; rodada: number }; /** 🏆 26/11: regras do fim da temporada carimbadas pelo dono (as mesmas em todo aparelho, nunca da conta de cada um) */ fim?: { copaBR: boolean }; /** 🏆 26/11: a escalação da copa do fim, congelada pelo DONO (todo aparelho usa a mesma) */ copaXi?: { season: number; xi: Record<number, string[]> }; /** ⚽🧠 temporada a partir da qual o motor novo decide os jogos de gente (a mesma pra todo aparelho; o dono grava no preparo) */ m2?: number }
+export type Co2Mundo = { ordem: string[]; inicio?: Co2Inicio; v?: number; /** 🔀 26/11 (Diego): ⚡ Dinâmica = rodadas seguem direto · 🧭 Livre = PRONTO a cada rodada (o padrão de antes) */ modo?: 'dinamica' | 'livre'; aoVivoDesde?: number; /** 🤖 26/11: quantos bots disputam o leilão (0–5, o dono escolhe na largada) */ bots?: number; /** 🌍 27/11 Copa do Mundo única: quem o dono pulou na fila dos convites (sumiu) e os campeões já decididos (pro ranking igual em todo aparelho) */ copaPula?: { season: number; ids: number[] }; copaHist?: { season: number; campeao: string; pais: string }[]; /** 🌎 27/11 Libertadores/Champions únicas: quem o dono pulou na fila dos convites e os títulos carimbados (ranking igual em todo aparelho) */ intlPula?: { season: number; ids: number[] }; intlHist?: import('./co2-internacional').Co2IntlHist[]; /** ⏱️ 27/11: o relógio da vez (o dono carimba quando a vez/fase muda) e as escolhas automáticas (o pior clube; os piores 11 saem do clube, iguais em todo aparelho) */ intlVez?: { season: number; mgrId: number; fase: 'escolha' | 'convoca'; desde: string }; intlAuto?: { season: number; por: Record<number, string | null> }; /** ⏱️ 27/11: o mesmo relógio/automático na Copa do Mundo (seleção carimbada; os piores 11 saem dela) */ copaVez?: { season: number; mgrId: number; fase: 'escolha' | 'convoca'; desde: string }; copaAuto?: { season: number; por: Record<number, string | null> }; /** ⏱️ 27/11 (Diego: *"nas configurações do host p ele escolher os tempos"*): pausa = anúncio/virada · rodada = PRONTO da 🧭 Livre (segundos) */ tempos?: { pausa: number; rodada: number }; /** 🏆 26/11: regras do fim da temporada carimbadas pelo dono (as mesmas em todo aparelho, nunca da conta de cada um) */ fim?: { copaBR: boolean }; /** 🏆 26/11: a escalação da copa do fim, congelada pelo DONO (todo aparelho usa a mesma) */ copaXi?: { season: number; xi: Record<number, string[]> }; /** ⚽🧠 temporada a partir da qual o motor novo decide os jogos de gente (a mesma pra todo aparelho; o dono grava no preparo) */ m2?: number }
 
 type Snap = { aparelho?: string; leilao?: {z:string;em?:string;secreto?:Record<string,unknown>}; conexaoPendente?: boolean; jogos: Co2Jogo[]; desvioJogo?: number; savePendente?: boolean; sala: Co2Sala | null; clubes: Co2Clube[]; uid: string | null; aqui: string[]; mundo: Co2Mundo | null }
 let snap: Snap = { jogos: [], sala: null, clubes: [], uid: null, aqui: [], mundo: null }
@@ -277,6 +278,19 @@ export async function co2DaSala(salaId: string, roomId: string): Promise<{ ok?: 
   const { data, error } = await supabase.rpc('esc_carr_da_sala', { p_sala: salaId, p_room: roomId })
   if (error) return { erro: error.message }
   return data as { ok?: boolean; adicionados?: number; pulados?: string[]; erro?: string }
+}
+/** Preparação inicial própria da carreira; nunca usa o canal das salas rápidas. */
+export async function co2InicioPersonagem(acao:'abrir'|'escolher'|'fechar'|'iniciar',op:{config?:Record<string,unknown>;confirmar?:boolean;forcar?:boolean;foto?:string}={}):Promise<{ok?:boolean;erro?:string;ja?:boolean;inicio?:Co2Inicio}>{
+ const sala=canalSala,ctx=co2Contexto()
+ if(!sala||!co2PodeEscrever())return {erro:'outro_aparelho'}
+ try{
+  const {data,error}=await supabase.rpc('esc_carr_inicio_personagem',{p_sala:sala,p_token:tokenAparelho,p_acao:acao,p_config:op.config??null,p_confirmar:op.confirmar??false,p_forcar:op.forcar??false,p_foto:op.foto??null})
+  if(ctx!==co2Contexto())return {erro:'contexto'}
+  if(error)return {erro:'rede'}
+  const r=data as {ok?:boolean;erro?:string;ja?:boolean;inicio?:Co2Inicio}
+  if(r.ok){await Promise.all([co2RecarregaSala(),co2LeMundo(),co2RecarregaClubes()]);if(ctx===co2Contexto()){co2Envia('sala');co2Envia('clubes')}}
+  return r
+ }catch{return {erro:'rede'}}
 }
 export async function co2Entrar(codigo: string, clube: string, senha = ''): Promise<{ id?: string; erro?: string; pedido?: boolean; status?: string; outra_sala?: string; outra_nome?: string }> {
   const { data, error } = await co2Rpc('esc_carr_entrar2', { p_codigo: codigo, p_clube: clube, p_senha: senha })
