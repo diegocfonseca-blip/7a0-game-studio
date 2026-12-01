@@ -1,4 +1,5 @@
 import {withCupPlans} from './copa-planos'
+import './copa-lado.css'
 import {FootballMundialCupView} from './football-cup-mundial'
 import type {CupPenaltyPresentation} from './football-cup-world'
 import { useOwnerLayout,useOwnerFootballPilot,useOwnerFootballAvailable, OwnerPlayback, OwnerChampionBanner, CampeaoCinemaDe } from './owner-online-visual'
@@ -793,18 +794,18 @@ export function MundialSalaTorneio({ ficha, roomId, meuUid, souDono, aoCampeao, 
       {fase && (() => {
         const jogos = jogosDoPassoMun(mundo, step)
         const meu = jogos.find(j => isYou(j.h) || isYou(j.a))
-        return <>
+        return <div className="copa-ko-grid">
           {meu && <Penaltis2D config={meu.tie ? cfgPen2D(meu.h, meu.a, meu.tie.pen, `${meu.h}:${meu.a}`) : undefined} ativo={liveMin >= 93 && !!meu.tie?.pen}>{pc => <>
             {live(meu.h, meu.a, meu.ev, pc)}
             {liveMin >= 93 && meu.tie?.pen && blocoPen(meu.h, meu.a, meu.tie.pen, `${meu.tie.g[0]}×${meu.tie.g[1]} ${tr('NO TEMPO NORMAL — DECISÃO NOS PÊNALTIS', 'AFTER 90 MINUTES — DECIDED ON PENALTIES')}`, false, pc.estado)}
           </>}</Penaltis2D>}
           {controles}
-          <p style={{ ...OSWALD, fontWeight: 900, fontSize: 13, color: GOLD, margin: '4px 0 6px' }}>{nomeFase(fase.tipo)} · {tr('JOGO ÚNICO', 'ONE-OFF')}</p>
+          <div className="copa-outros-lado"><p style={{ ...OSWALD, fontWeight: 900, fontSize: 13, color: GOLD, margin: '4px 0 6px' }}>{nomeFase(fase.tipo)} · {tr('JOGO ÚNICO', 'ONE-OFF')}</p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 6, marginBottom: 10 }}>
             {jogos.filter(j => j !== meu).map((j, i) => jogoLinha(j.h, j.a, j.ev, `k${i}`, liveDone ? tr('ENCERRADO', 'FULL TIME') : `${Math.min(90, liveMin)}′ · ${tr('AO VIVO', 'LIVE')}`, j.tie?.pen))}
-          </div>
+          </div></div>
           {quadroFase(fase.tipo, fase.ties, liveDone)}
-        </>
+        </div>
       })()}
       {/* PARADA ANTES DA FINAL */}
       {step === MUN.PAUSA && <>

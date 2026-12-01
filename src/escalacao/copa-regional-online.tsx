@@ -1,4 +1,5 @@
 import {withCupPlans} from './copa-planos'
+import './copa-lado.css'
 import { QuemEJogador } from './quem-e-jogador'
 import {FootballRegionalCupView} from './football-cup-regional'
 import type {CupPenaltyPresentation} from './football-cup-world'
@@ -856,7 +857,7 @@ export function CopaRegionalTorneio({ copa, ficha, roomId, meuUid, souDono, aoCa
         const meu = faseAtual.ties.find(t => isYou(t.h) || isYou(t.a))
         const final = faseAtual.tipo === 'final' ? faseAtual.ties[0] : null
         const grande = meu ?? final
-        return <>
+        return <div className="copa-ko-grid">
           {grande && <Penaltis2D config={cfgPen2D(grande)} ativo={liveMin >= 93 && !!grande.pen}>{pc => <>
           {live(grande.h, grande.a, grande.ev, pc)}
           {/* 🥅 13/10: a disputa entra aos 93', dentro do `extra` reservado pra ela (antes esperava `liveDone` e era cortada) */}
@@ -867,11 +868,11 @@ export function CopaRegionalTorneio({ copa, ficha, roomId, meuUid, souDono, aoCa
             </div>
           )}</>}</Penaltis2D>}
           {controles}
-          <p style={{ ...OSWALD, fontWeight: 900, fontSize: 13, color: GOLD, margin: '4px 0 6px' }}>{nomeFase(faseAtual.tipo)} · {tr('JOGO ÚNICO', 'ONE-OFF')}</p>
+          <div className="copa-outros-lado"><p style={{ ...OSWALD, fontWeight: 900, fontSize: 13, color: GOLD, margin: '4px 0 6px' }}>{nomeFase(faseAtual.tipo)} · {tr('JOGO ÚNICO', 'ONE-OFF')}</p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 6, marginBottom: 10 }}>
             {faseAtual.ties.filter(t => t !== grande).map((t, i) => jogoLinha(t.h, t.a, t.ev, `k${i}`, liveDone ? tr('ENCERRADO · JOGO ÚNICO', 'FULL TIME · ONE-OFF') : `${Math.min(90, liveMin)}′ · ${tr('AO VIVO', 'LIVE')}`, t.pen))}
-          </div>
-        </>
+          </div></div>
+        </div>
       })()}
       {/* fases que já passaram, recolhidas */}
       {mundo.ko.map((f, i) => step > P.PRIMEIRO_KO + i && (

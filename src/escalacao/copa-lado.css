@@ -1,0 +1,9 @@
+/* 🖥️ 01/12 (Diego: "do mata-mata em diante, os jogos rolando na lateral… igual aparece hoje… só p desktop"):
+   no computador, os cartões de "outros jogos" do mata-mata saem de baixo e ficam numa coluna à direita (2 por linha,
+   o MESMO cartão de hoje: gol, nome, agregado, pênaltis). No celular nada muda (as classes não fazem nada lá). */
+@media (min-width: 1024px) {
+  .copa-ko-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(420px, 0.72fr); column-gap: 18px; align-items: start }
+  .copa-ko-grid > * { grid-column: 1; min-width: 0 }
+  .copa-ko-grid > .copa-outros-lado { grid-column: 2; grid-row: 1 / span 12; position: sticky; top: 12px }
+  .copa-outros-lado > div { grid-template-columns: repeat(2, minmax(0, 1fr)) !important }
+}

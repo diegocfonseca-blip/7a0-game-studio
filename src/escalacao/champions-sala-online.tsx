@@ -1,4 +1,5 @@
 import {withCupPlans} from './copa-planos'
+import './copa-lado.css'
 import {FootballChampionsCupView} from './football-cup-champions'
 import type {CupPenaltyPresentation} from './football-cup-world'
 import { useOwnerLayout,useOwnerFootballPilot,useOwnerFootballAvailable, OwnerPlayback, OwnerChampionBanner, CampeaoCinemaDe } from './owner-online-visual'
@@ -805,7 +806,7 @@ export function ChampionsSalaTorneio({ ficha, roomId, meuUid, souDono, aoCampeao
           // agregado do ponto de vista do mandante da VOLTA (t.a): ida (fora) + volta (casa)
           return `${tr('agregado', 'agg.')} ${t.ida.ga + golsDe(g, true)}×${t.ida.gh + golsDe(g, false)}`
         }
-        return <>
+        return <div className="copa-ko-grid">
           {meu && <>
             {meu.tie && volta && <p className="ll27-portao-aviso" style={{ marginBottom: 6 }}>{tr('Ida', '1st leg')}: {entrants[meu.tie.h].pais} {meu.tie.ida.gh}×{meu.tie.ida.ga} {entrants[meu.tie.a].pais} · <b>{ag(meu)}</b></p>}
             <Penaltis2D config={volta && meu.tie ? cfgPen2D(meu.h, meu.a, meu.tie.pen, `${meu.h}:${meu.a}`) : undefined} ativo={liveMin >= 93 && volta && !!meu.tie?.pen}>{pc => <>
@@ -814,12 +815,12 @@ export function ChampionsSalaTorneio({ ficha, roomId, meuUid, souDono, aoCampeao
             </>}</Penaltis2D>
           </>}
           {controles}
-          <p style={{ ...OSWALD, fontWeight: 900, fontSize: 13, color: GOLD, margin: '4px 0 6px' }}>{nomeFase(fase.tipo)} · {volta ? tr('VOLTA', '2ND LEG') : tr('IDA', '1ST LEG')}</p>
+          <div className="copa-outros-lado"><p style={{ ...OSWALD, fontWeight: 900, fontSize: 13, color: GOLD, margin: '4px 0 6px' }}>{nomeFase(fase.tipo)} · {volta ? tr('VOLTA', '2ND LEG') : tr('IDA', '1ST LEG')}</p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 6, marginBottom: 10 }}>
             {jogos.filter(j => j !== meu).map((j, i) => jogoLinha(j.h, j.a, j.ev, `k${i}`, `${liveDone ? tr('ENCERRADO', 'FULL TIME') : `${Math.min(90, liveMin)}′ · ${tr('AO VIVO', 'LIVE')}`}${volta ? ` · ${ag(j)}` : ` · ${tr('IDA', '1ST LEG')}`}`, volta ? j.tie?.pen : undefined))}
-          </div>
+          </div></div>
           {quadroFase(fase.tipo, fase.ties, volta || liveDone, volta && liveDone)}
-        </>
+        </div>
       })()}
       {/* PARADA ANTES DA FINAL */}
       {step === CHS.PAUSA && <>
