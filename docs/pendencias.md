@@ -1,3 +1,10 @@
+## 01/12 — 🎁⏳ Pacote do campeão espera a festa (Diego: *"não vi a de campeão… o pacote está atrapalhando"* → *"Faz"*)
+- Causa: no fim (liga e toda copa online) o pacote do campeão (tela cheia, z 100030) abria JUNTO com a festa; a festa 3D roda
+  dentro do placar (z 60) e ficava escondida atrás dele.
+- Agora (só com as cenas da sala ligadas = Diego + Futpoint): `useEsperaFestaCampeao` (campeao-cinema.tsx) segura o popup do
+  pacote 2,5 s e enquanto houver campeão cinema na fila/tocando; acabou ou Pular → o pacote abre. A carta já está garantida na conta
+  antes (nada muda no prêmio). Basquete fora. Reverter = reverter o commit.
+
 ## 01/12 — 📣🤖 Canto do clube continua com o dono fora da sala (Diego: *"ele estando ou não vai ter"*)
 - Sala online: o canto da casa (mascote → `CANTO_POR_MASCOTE`) agora fica guardado por sala em `mimos.ts` (`mascoteDoCantoDaSala`,
   só cresce, zera ao trocar/sair da sala). Dono saiu e o time virou bot → quem joga contra ele em casa segue ouvindo o canto.
