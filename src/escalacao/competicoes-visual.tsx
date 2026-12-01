@@ -14,7 +14,8 @@ import { tr } from './lang'
 import { playCampeao, playEliminado } from './sound'
 import { legendAvatar } from './legend-avatars'
 import estadioArt from './img/online-estadio-v25.webp'
-import { useTelaPC } from './sport'
+import { useTelaPC, useCenasSala } from './sport'
+import { CenaFinal3D } from './cenas-sala' // 🚌 01/12: os dois ônibus da final, em 3D (Diego + Futpoint)
 
 const INK = '#0C0C0C'
 const OSW: CSSProperties = { fontFamily: 'Oswald, sans-serif', fontWeight: 900, textTransform: 'uppercase' }
@@ -122,12 +123,14 @@ const css = `
 `
 
 /** 🎬 O TÚNEL DA FINAL: no lugar da abertura de fase quando a próxima é a final (mesmo relógio). */
-export function TunelFinal({ comp, casa, fora, seg, total, espera, nomeComp, onFechar }: {
+export function TunelFinal({ comp, casa, fora, seg, total, espera, nomeComp, onFechar, onibus }: {
   comp: CompId; casa: { nome: string; crest: ReactNode }; fora: { nome: string; crest: ReactNode }
   seg: number | null; total: number; espera?: string
   /** 🏆 carreira: o nome que o save usa (Copa do Brasil × Copa Legends) */ nomeComp?: [string, string]
   /** carreira: o toque que fecha a tela cheia também solta o relógio */ onFechar?: () => void
+  /** 🎬 01/12: sala online — os dois ônibus chegando no fundo do túnel (trecho gravado) */ onibus?: boolean
 }) {
+  const cenas = useCenasSala() && !!onibus
   const c = nomeComp ? { ...COMPS[comp], nome: nomeComp } : COMPS[comp]
   const pc = useTelaPC()
   // 🎬 23/10 (Diego numa live: *"não vi nada disso"*): na contagem do automático o túnel vira TELA CHEIA por cima de tudo,
@@ -162,6 +165,24 @@ export function TunelFinal({ comp, casa, fora, seg, total, espera, nomeComp, onF
         <div style={{ height: 8, border: `2px solid ${INK}`, borderRadius: 99, background: 'rgba(255,255,255,.25)', margin: '12px 4px 6px', overflow: 'hidden' }}><i style={{ display: 'block', height: '100%', width: `${pct}%`, background: c.faixaBg }} /></div>
         <p style={{ ...OSW, fontSize: 14, margin: 0, filter: 'drop-shadow(2px 2px 0 #000)' }}>{seg == null ? (espera ?? '') : <>⚽ {tr('A bola rola em', 'Kick-off in')} {seg}s</>}</p>
       </div>
+    </div>
+  )
+  // 🚌 01/12 (Diego + Futpoint): a chegada dos dois ônibus em 3D DENTRO do quadro (nada de tela cheia), com o VS embaixo
+  if (cenas) return (
+    <div style={{ position: 'relative', overflow: 'hidden', border: `4px solid ${INK}`, borderRadius: 22, boxShadow: `5px 5px 0 ${INK}`, background: '#05070f', color: '#fff', margin: '0 0 12px', aspectRatio: pc ? '16 / 9' : '4 / 3.6', maxHeight: '72vh', minHeight: 250 }}>
+      <style>{css}</style>
+      <CenaFinal3D comp={comp} casa={casa} fora={fora} />
+      <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg,#000b 0%,transparent 24%,transparent 58%,#000d 100%)', pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 8, textAlign: 'center', animation: 'tfZoom .5s both' }}>
+        <small style={{ ...OSW, fontSize: 11, letterSpacing: '.3em', color: c.sub }}>{tr(c.nome[0], c.nome[1])}</small>
+        <b style={{ ...OSW, display: 'block', fontSize: 34, lineHeight: 1, color: c.titulo, filter: 'drop-shadow(3px 3px 0 #000)' }}>{tr('Final', 'Final')}</b>
+      </div>
+      <div style={{ position: 'absolute', left: 8, right: 8, bottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
+        <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'flex-end' }}><b style={{ ...OSW, fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', filter: 'drop-shadow(2px 2px 0 #000)' }}>{casa.nome}</b><span style={{ flex: 'none', display: 'flex', transform: 'scale(.42)', transformOrigin: 'center', margin: -27 }}>{casa.crest}</span></div>
+        <span style={{ flex: 'none', width: 40, height: 40, borderRadius: '50%', border: `3px solid ${INK}`, background: c.vsBg, color: c.vsInk, ...OSW, fontSize: 16, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>VS</span>
+        <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 6 }}><span style={{ flex: 'none', display: 'flex', transform: 'scale(.42)', transformOrigin: 'center', margin: -27 }}>{fora.crest}</span><b style={{ ...OSW, fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', filter: 'drop-shadow(2px 2px 0 #000)' }}>{fora.nome}</b></div>
+      </div>
+      <p style={{ position: 'absolute', left: 0, right: 0, top: 62, ...OSW, fontSize: 13, margin: 0, textAlign: 'center', filter: 'drop-shadow(2px 2px 0 #000)' }}>{seg == null ? (espera ?? '') : <>⚽ {tr('A bola rola em', 'Kick-off in')} {seg}s</>}</p>
     </div>
   )
   if (seg == null || seg <= 0 || fechado) return cartao
@@ -215,7 +236,7 @@ export function FestaCampeao({ comp, nome, crest, mascote, lendas = [], linha, s
   const vis = lendas.slice(0, 3)
   // 🖥️ 23/10: no computador a festa ocupa a tela inteira (antes era a coluna de celular no meio)
   const pc = useTelaPC()
-  if(cinema)return <CampeaoCinemaDe title={tr(c.nome[0],c.nome[1])} name={nome} crest={crest} mascot={mascote} legends={lendas} onDone={onDone}/>
+  if(cinema)return <CampeaoCinemaDe comp={comp} title={tr(c.nome[0],c.nome[1])} name={nome} crest={crest} mascot={mascote} legends={lendas} onDone={onDone}/>
   if(owner)return createPortal(<div className="ov3-celebration" role="dialog" aria-label={tr('Comemoração do título','Title celebration')} onClick={onDone}><OwnerChampionBanner title={tr(c.nome[0],c.nome[1])} name={nome} crest={crest} trophy={<Trofeu comp={comp} size={210}/>} mascot={mascote} legends={lendas} own={souCampeao} line={linha} extra={<>{penaltis&&<span>{tr('NOS PÊNALTIS!','ON PENALTIES!')}</span>}{artilheiro&&<span>⚽ {artilheiro.nome} · {artilheiro.n} {tr('gols','goals')}</span>}{garcom&&<span>🅰 {garcom.nome} · {garcom.n} {tr('passes','assists')}</span>}</>}/><button type="button" onClick={e=>{e.stopPropagation();onDone()}}>{tr('Continuar','Continue')}</button></div>,document.body)
   return createPortal(
     <div role="dialog" aria-label={tr('Comemoração do título','Title celebration')} onClick={onDone} style={{ position: 'fixed', inset: 0, zIndex: 100040, display: 'flex', justifyContent: 'center', background: '#000', animation: saindo ? 'fcSai .45s both' : undefined, cursor: 'pointer' }}>

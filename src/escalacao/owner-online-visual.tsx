@@ -17,6 +17,10 @@ import { useFootballMatchPilot, useFootballMatchAdAccess, FootballMatchPilotView
 import {useFootballMatchNavigation,registerFootballChatDock} from './football-match-navigation'
 import {FootballTacticsPanel} from './football-tactics-panel'
 import {useEscTalvez} from './store'
+import {useCenasSala} from './sport'
+import {usePresidenteDe} from './presidente-avatar'
+import {coresDoClube} from './cenas-sala'
+import type {CompId} from './competicoes-visual'
 import {footballPlanRoom,footballPlanQuick} from './football-live-tactics'
 
 /** Local presentation only. Never serialized into EscState or a room payload. */
@@ -201,11 +205,21 @@ export function duplaDoCampeao(s:Pick<EscState,'duplas'|'seatUids'|'managers'>|n
  const a=limpa(d.ownerName),b=limpa(d.partnerName)
  return a&&b?`${a} & ${b}`:a||b||null
 }
-export function CampeaoCinemaDe({title,name,crest,mascot,legends=[],tema,uid,onDone}:{title:string;name:string;crest?:ReactNode;mascot?:ReactNode;legends?:{nome:string;club:string;year:number}[];tema?:TemaCampeao;/** 🤝 de quem é o clube campeão (copas convocadas) */uid?:string;onDone?:()=>void}){
+// 🏆 01/12: o tema do cinema → a competição da festa 3D (troféu, céu e efeitos de cada uma)
+const COMP_DO_TEMA:Partial<Record<TemaCampeao,CompId>>={liga:'liga',copa8:'copa8',liberta:'liberta',champions:'champions',mundo:'mundo',mundialclubes:'mundial',euro:'euro',america:'america',relampago:'relampago'}
+export function CampeaoCinemaDe({title,name,crest,mascot,legends=[],tema,uid,onDone,comp,sala}:{title:string;name:string;crest?:ReactNode;mascot?:ReactNode;legends?:{nome:string;club:string;year:number}[];tema?:TemaCampeao;/** 🤝 de quem é o clube campeão (copas convocadas) */uid?:string;onDone?:()=>void;/** 🏆 01/12: a competição exata (tema da festa 3D) */comp?:CompId;/** é sala online (telas de copa que não estão no estado da sala) */sala?:boolean}){
  const est=useEscTalvez()?.state
+ const cenasSala=useCenasSala()
+ const festaOn=cenasSala&&!ehBasquete()&&(sala||est?.onlineMode==='online')
+ const donoUid=uid??(()=>{const m=est?.managers?.find(m=>m.teamName===name||m.name===name);return m?est?.seatUids?.[m.id]??undefined:undefined})()
+ const presidente=usePresidenteDe(festaOn?donoUid:null)
  if(ehBasquete())return null
+ const temaF=tema??temaDoTitulo(title)
+ const [c1,c2]=coresDoClube(name)
+ const lendasF=legends.filter((l,i,a)=>a.findIndex(x=>x.nome===l.nome&&x.club===l.club&&x.year===l.year)===i).slice(0,4).map(l=>{const a=legendAvatar(l.nome,l.club,l.year);return {nome:l.nome.toUpperCase(),img:a?(a.src.startsWith('/')?import.meta.env.BASE_URL+a.src.slice(1):a.src):undefined}})
+ const festa=festaOn?{comp:comp??COMP_DO_TEMA[temaF]??'liga',nome:name,c1,c2,presidente:presidente??undefined,lendas:lendasF}:undefined
  const retratos=legends.filter((l,i,a)=>a.findIndex(x=>x.nome===l.nome&&x.club===l.club&&x.year===l.year)===i).map(l=>legendAvatar(l.nome,l.club,l.year)).filter((a):a is NonNullable<typeof a>=>!!a).slice(0,3).map(a=>a.src.startsWith('/')?import.meta.env.BASE_URL+a.src.slice(1):a.src)
- return <CampeaoCinema chave={`${tema??temaDoTitulo(title)}|${name}`} tema={tema??temaDoTitulo(title)} nome={name} crest={crest} mascote={mascot} retratos={retratos} dupla={duplaDoCampeao(est,uid,name)} onDone={onDone}/>
+ return <CampeaoCinema chave={`${tema??temaDoTitulo(title)}|${name}`} tema={tema??temaDoTitulo(title)} nome={name} crest={crest} mascote={mascot} retratos={retratos} dupla={duplaDoCampeao(est,uid,name)} festa={festa} onDone={onDone}/>
 }
 export function OwnerChampionBanner({title,name,crest,trophy,mascot,legends=[],line,extra,own=false,head,faixa,tema,uid}:{uid?:string;tema?:TemaCampeao;head?:string;faixa?:string;title:string;name:string;crest?:ReactNode;trophy:ReactNode;mascot?:ReactNode;legends?:{nome:string;club:string;year:number}[];line?:ReactNode;extra?:ReactNode;own?:boolean}){
  const portraits=legends.filter((l,i,a)=>a.findIndex(x=>x.nome===l.nome&&x.club===l.club&&x.year===l.year)===i).map(l=>({l,art:legendAvatar(l.nome,l.club,l.year)})).filter(x=>x.art).slice(0,3)

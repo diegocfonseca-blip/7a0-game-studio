@@ -961,7 +961,7 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
   const altPlaca = Math.max(22, Math.round(larg / 16))
   return (
     <div ref={caixa} style={{ marginBottom: 10 }}>
-      <div style={{ position: 'relative', width: larg, margin: '0 auto', border: `3px solid ${INK}`, borderRadius: 14, overflow: 'hidden', boxShadow: `3px 3px 0 ${INK}`, background: '#1b232c' }}>
+      <div data-cena-host="" /* 🎬 01/12: a final e o campeão em 3D entram neste quadro */ style={{ position: 'relative', width: larg, margin: '0 auto', border: `3px solid ${INK}`, borderRadius: 14, overflow: 'hidden', boxShadow: `3px 3px 0 ${INK}`, background: '#1b232c' }}>
         {!deitado && <PlacaGol lado="cima" alt={altPlaca} />}
         <div style={{ position: 'relative' }}>
           <canvas ref={cv} style={{ display: 'block' }} />

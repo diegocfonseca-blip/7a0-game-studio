@@ -150,7 +150,8 @@ import { PainelDonoLiga } from './painel-dono-liga'
 import { AvisoDaVez } from './aviso'
 import { MUDANCAS_JOGADORES } from './novidades-jogadores'
 import { useLang, useT, getLang, ordinal, tr } from './lang'
-import { useBrasilOficial, usePregaoNovo } from './sport' // 🇧🇷 Brasil Oficial (15/11): por enquanto SÓ a conta do Diego
+import { useBrasilOficial, usePregaoNovo, useCenasSala } from './sport'
+import { CenaAbertura, CENA_ABERTURA_MS } from './cenas-sala' // 🎬 01/12: cenas gravadas nas salas online // 🇧🇷 Brasil Oficial (15/11): por enquanto SÓ a conta do Diego
 import { EscolhaCarreira, EscolhaClubeOficial } from './brasil-oficial-tela'
 import { FaixaProximaCompeticao, proximasCompeticoes, useCopasDaSala, avisoTodosNaCopa, RODADAS_DO_AVISO } from './proxima-competicao'
 import { ChatCracha, ChatCita, ChatRespondendo, citacao, reValido, type ChatRe } from './chat-sala'
@@ -8185,8 +8186,30 @@ export function EscSeason() {
     const i = setInterval(() => setPrepAgora(Date.now()), 1000)
     return () => clearInterval(i)
   }, [prepIni, prepSegura])
+  // 🎬 ABERTURA DA LIGA (01/12, Diego: "depois da cerimônia ao apertar iniciar… antes do primeiro jogo da liga pra todos"): na rodada 1
+  // da sala online o quadro do jogo vira a chegada dos ônibus (trecho gravado, `cenas-sala.tsx`). Quem larga é o DONO: ele segura o
+  // PLAY_ROUND até o trecho acabar (~6 s) ou apertar PULAR; os convidados veem até a rodada mudar. Nada vai pela rede.
+  const cenasSala = useCenasSala()
+  const ABERTURA_LIGA_LIGADA = false as boolean
+  const abIni = useMemo(() => {
+    // ⏸️ 01/12: a abertura ainda NÃO foi aprovada (só a final e o campeão) — desligada até o Diego decidir o que seria a chegada
+    if (!ABERTURA_LIGA_LIGADA || !cenasSala || state.round !== 0 || state.onlineMode !== 'online' || kingsS || state.bafo2 || state.sport === 'basquete' || state.careerOnline) return 0
+    const k = `cena-abertura-${state.roomId}-${state.seed}-${state.seasonNo ?? 1}`
+    let em = Date.now()
+    try { const g = Number(sessionStorage.getItem(k)); if (g > 0) em = g; else sessionStorage.setItem(k, String(em)) } catch { /* sem armazenamento: conta daqui */ }
+    return em
+  }, [cenasSala, state.round === 0, state.onlineMode, kingsS, state.bafo2, state.sport, state.careerOnline, state.roomId, state.seed, state.seasonNo]) // eslint-disable-line react-hooks/exhaustive-deps
+  const [abPulou, setAbPulou] = useState(false)
+  const [abAgora, setAbAgora] = useState(() => Date.now())
+  const abSegura = !!abIni && !!state.isHost && !abPulou && abAgora - abIni < CENA_ABERTURA_MS // só o dono segura a largada
+  const abMostra = !!abIni && state.round === 0 && !(state.isHost && (abPulou || abAgora - abIni >= CENA_ABERTURA_MS))
   useEffect(() => {
-    if (!canAdvance || state.round >= totalRounds || state.dinastiaPaused || manual || cupLive || prepSegura || naCentralBB || clubeNoJogo) return // 🏀🗺️ no Clube: termina o jogo da arena e para
+    if (!abSegura) return
+    const i = setInterval(() => setAbAgora(Date.now()), 500)
+    return () => clearInterval(i)
+  }, [abSegura])
+  useEffect(() => {
+    if (!canAdvance || state.round >= totalRounds || state.dinastiaPaused || manual || cupLive || prepSegura || abSegura || naCentralBB || clubeNoJogo) return // 🏀🗺️ no Clube: termina o jogo da arena e para
     if (kPenSegura && resultRevealed) return // 👑🥅 o shootout da Kings ainda rola no campinho: espera ele acabar // Dinastia: para na janela do meio; Cup: a liga espera; manual: avança no botão
     // 📺⏱️ 05/11 (Diego: *"está demorando pra aparecer o campinho 2D nas salas online"*): na LARGADA (rodada 0) ainda não
     // tem jogo nenhum na tela — a espera é só a tela "Aguardando o pontapé inicial". Ela usava o `roundMs` da rodada, que
@@ -8200,7 +8223,7 @@ export function EscSeason() {
     }
     const t = setTimeout(() => dispatch({ type: 'PLAY_ROUND' }), leagueClock?matchPresentationRemaining(leagueClock):espera)
     return () => clearTimeout(t)
-  }, [state.round, canAdvance, dispatch, state.dinastiaPaused, manual, roundMs, cupLive, c2d, online, speedFactor, kPenSegura && resultRevealed, !!kLigaPen && resultRevealed, prepSegura, naCentralBB, clubeNoJogo, leagueClock])
+  }, [state.round, canAdvance, dispatch, state.dinastiaPaused, manual, roundMs, cupLive, c2d, online, speedFactor, kPenSegura && resultRevealed, !!kLigaPen && resultRevealed, prepSegura, abSegura, naCentralBB, clubeNoJogo, leagueClock])
   // toca a Cup fase a fase, no mesmo ritmo do mata-mata do fim de temporada.
   const cupKey = cup ? `${cup.phase}:${cup.ties.map(t => t.legs.length).join(',')}` : ''
   const cupJustAdvanced = cupLive && !!cup && cup.ties.every(t => t.legs.length === 0)
@@ -8773,7 +8796,7 @@ export function EscSeason() {
                 // túnel, na paleta da competição — o MESMO relógio, nada a mais
                 if (qc.phase === 'final' && qc.ties.length === 1 && !bbS && !kingsS && !cupNow) {
                   const t0 = qc.ties[0]
-                  return <TunelFinal comp={chS ? 'champions' : libS ? 'liberta' : supS ? 'supermundial' : relS ? 'relampago' : 'copa8'} seg={seg} total={total} espera={espera}
+                  return <TunelFinal comp={chS ? 'champions' : libS ? 'liberta' : supS ? 'supermundial' : relS ? 'relampago' : 'copa8'} seg={seg} total={total} espera={espera} onibus={state.onlineMode === 'online'}
                     casa={{ nome: nameOf(t0.aId), crest: <Escudo nome={nameOf(t0.aId)} size={96} /> }} fora={{ nome: nameOf(t0.bId), crest: <Escudo nome={nameOf(t0.bId)} size={96} /> }} />
                 }
                 // ⚡ Relâmpago: a 1ª abertura é o SORTEIO DA CHAVE com suspense (mesmo relógio da abertura de sempre)
@@ -8968,7 +8991,9 @@ export function EscSeason() {
           radioExtra={kingsS ? (myLast.kings?.cartoes ?? []).map(c => { const t = nameOf(c.teamId); return { min: c.min, txt: c.cor === 'amarelo'
             ? LS(`🟨 Amarelo pra ${c.nome}, do ${t}! Na Kings é 2 minutos fora: o ${t} joga com um a menos até o ${c.ate}'.`, `🟨 Yellow for ${c.nome} of ${t}! In the Kings that's 2 minutes off: ${t} play a man down until ${c.ate}'.`)
             : LS(`🟥 VERMELHO pra ${c.nome}, do ${t}! São 5 minutos fora: o ${t} se vira com um a menos até o ${c.ate}'.`, `🟥 RED for ${c.nome} of ${t}! 5 minutes off: ${t} hold on a man down until ${c.ate}'.`) } }) : undefined} />{kingsInfo}</>
-      })() : kingsS ? <FootballMatchPlaceholder><RegrasKingsBox /></FootballMatchPlaceholder> : prepSegura && state.bafo2 ? (
+      })() : kingsS ? <FootballMatchPlaceholder><RegrasKingsBox /></FootballMatchPlaceholder> : abMostra ? (
+        <FootballMatchPlaceholder><CenaAbertura times={state.managers.filter(m => m.isHuman).map(m => m.teamName)} souDono={!!state.isHost} onPular={() => setAbPulou(true)} /></FootballMatchPlaceholder>
+      ) : prepSegura && state.bafo2 ? (
         <FootballMatchPlaceholder><div>
           <div style={{ background: INK, border: `3px solid ${GOLD}`, borderRadius: 14, boxShadow: '3px 3px 0 #000', padding: '9px 12px', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 12 }}>
             <div style={{ flex: 'none', minWidth: 62, textAlign: 'center', color: prepResta <= 10 ? '#E8503A' : GOLD, ...OSWALD, fontWeight: 900, fontSize: 34, lineHeight: 1 }}>{prepResta}<span style={{ fontSize: 14, color: '#fff' }}>s</span></div>
