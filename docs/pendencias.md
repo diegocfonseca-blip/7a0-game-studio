@@ -15998,3 +15998,11 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
 - Causa: a janela escura do desfalque cobre a tela toda; quando a escalação está incompleta ela só mostrava o texto "Complete a escalação…" e nenhum botão — sem saída pro Elenco.
 - Conserto: botão "🧩 Abrir o Elenco e completar a escalação" dentro da janela (só fora da aba Elenco). Aguardando ordem do Diego pra publicar.
 - Não deu pra abrir o save dele: a carreira atual está só no aparelho (nuvem parada em 19/11).
+
+## 01/12 — Série D do Brasil Oficial renovada pelos estaduais (feito no branch, aguardando ordem de publicar)
+- Regra real da CBF: rebaixados da C + 26 da 3ª fase que não subiram + 64 das federações (SP 4 · RJ/MG/RS/PR/CE/GO/SC/BA 3 · demais 2) pela classificação final do estadual, sem A/B/C, com repasse ao seguinte + ranking até 96.
+- Quem sai da D vira 'E' em `careerPlacements` (fora da pirâmide; a ficha do elenco fica guardada pra quando voltar). Vale na PRÓXIMA virada; desligar = `SERIE_D_PELOS_ESTADUAIS = false`.
+- Réguas do jogo: copas estaduais → seguinte da classificação; estados sem estadual → clubes do estado pela campanha; ranking CBF → campanha na D; os 20 com técnico nunca saem.
+- Copa do Nordeste: o jogo já estava certo em PE/PB/AL/MA. Pendente decidir com o Diego: SE real = só o campeão (jogo dá 2); BA/CE 3ª vaga real = ranking (jogo usa o 3º do estadual).
+- Pesquisa/fontes: `docs/brasil-oficial/vagas-estaduais.md`. Travas: `npm run serie-d-oficial`.
+- ⚠️ `npm run brasil-oficial` já falhava antes (bots "compraram preparador e não pagaram", número varia a cada rodada) — não é desta entrega, investigar.

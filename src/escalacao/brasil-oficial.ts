@@ -28,13 +28,13 @@ export type ClubeOficial = {
   copa?: string
 }
 
-const ESTADUAL: Record<string, string> = {
+export const ESTADUAL_DA_UF: Record<string, string> = {
   RJ: 'Carioca', SP: 'Paulista', MG: 'Mineiro', RS: 'Gaúcho', PR: 'Paranaense', SC: 'Catarinense', BA: 'Baiano',
   PE: 'Pernambucano', CE: 'Cearense', GO: 'Goiano', PA: 'Paraense', AL: 'Alagoano', MT: 'Mato-Grossense',
   AM: 'Amazonense', PB: 'Paraibano', SE: 'Sergipano', MA: 'Maranhense',
 }
 const c = (nome: string, div: DivOficial, uf: string, apelidos?: string[]): ClubeOficial =>
-  ({ nome, div, uf, estadual: ESTADUAL[uf] ?? uf, ...(apelidos ? { apelidos } : {}) })
+  ({ nome, div, uf, estadual: ESTADUAL_DA_UF[uf] ?? uf, ...(apelidos ? { apelidos } : {}) })
 
 /** Séries A, B e C de 2026 (conferidas em 15/11 — Band, ESPN, pt.wikipedia; C em docs/brasil-oficial/cartas-serie-c.md) */
 export const CLUBES_BR: ClubeOficial[] = [

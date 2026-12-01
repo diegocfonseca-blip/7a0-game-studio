@@ -127,7 +127,8 @@ import { agoraSala } from './relogio' // ⏱️ contagem do online corre na hora
 import { PREPARADORES, preparadorDe, temAutomatico, salarioPreparador, precoRenovacaoPreparador, precoPrep, jogosPorDescanso, CONTRATO_MAX, CONTRATO_PRAZOS, type Preparador } from './preparadores' // 🏋️ preparador físico (15/09) // 😓 gás (12/09) · barra = leitura (13/09)
 import type { RenewAnos, ArtilheiroPremio } from './store'
 import { baralhoOficial, semBaseEscondida, elencoReservaOficial } from './baralho-oficial-carga' // 🇧🇷 Brasil Oficial (15/11): cartas só deste modo (pedaço separado)
-import { clubeOficial, cartasDoClube, sorteiaElenco, CLUBES_BR_OUTROS, CLUBES_BR_TODOS, MINIMO_TIME, type ClubeOficial } from './brasil-oficial'
+import { clubeOficial, cartasDoClube, sorteiaElenco, CLUBES_BR_OUTROS, CLUBES_BR_TODOS, MINIMO_TIME, ESTADUAL_DA_UF, type ClubeOficial } from './brasil-oficial'
+import { serieDProximoAno, campanhaDaSerieD, terceiraFaseDaSerieD, SERIE_D_PELOS_ESTADUAIS } from './serie-d-oficial'
 import { CLUBES_MESTRA } from './brasil-oficial-clubes'
 const clubesSemDivisao = () => CLUBES_BR_OUTROS.filter(c => c.div === 'E').map(c => c.nome)
 import { turnoUnico, turnoEReturno, type Joga, type Penaltis } from './campeonato-oficial'
@@ -679,6 +680,8 @@ export function buildPyramid(managers: Manager[], youId: number, seed: number, d
     // tudo e o dono via "a SAF não sobe nunca". Regra: se a ficha salva não fecha
     // os 11, completa com a receita (base) — posição por posição, sem repetir
     // carta. Ficha completa segue byte a byte como sempre foi.
+    // 🟫 01/12 Brasil Oficial: quem saiu da Série D (não renovou pelo estadual) fica fora da pirâmide até ganhar a vaga de novo
+    if (oficial && placements?.[plKey] === 'E') continue
     const squad = salva && bestXI(salva).length === 11 ? salva : completaComBase(salva ?? [], base)
     const tCpu = mk(name, squad as PoolCard[], false, false, -1)
     if (!temColoc(plKey)) semHistoria.add(tCpu)
@@ -724,7 +727,7 @@ function oficialFundo(managers: Manager[], seed: number, placements?: Record<str
   const precisa = Object.keys(pl).some(n => !/^m\d+$/.test(n) && !nomesDosTecnicos.has(n) && !cpuSquads?.[n])
   const sorteados = precisa ? seedCpuSquadsOficial({ managers, seed, careerPlacements: pl }) : {}
   for (const nome of Object.keys(pl)) {
-    if (/^m\d+$/.test(nome) || nomesDosTecnicos.has(nome)) continue
+    if (/^m\d+$/.test(nome) || nomesDosTecnicos.has(nome) || pl[nome] === 'E') continue
     const sq = cpuSquads?.[nome] ?? sorteados[nome]
     if (sq) out.set(nome, sq as PoolCard[])
   }
@@ -757,7 +760,7 @@ export function seedCpuSquadsOficial(state: { managers: Manager[]; seed: number;
   for (const m of state.managers) for (const c of m.squad) donos.add(ident(c))
   const semente = (txt: string) => { let h = state.seed >>> 0; for (let i = 0; i < txt.length; i++) h = Math.imul(h ^ txt.charCodeAt(i), 0x01000193) >>> 0; return h }
   for (const nome of Object.keys(pl)) {
-    if (nome.startsWith('m') && /^m\d+$/.test(nome)) continue
+    if ((nome.startsWith('m') && /^m\d+$/.test(nome)) || pl[nome] === 'E') continue
     const cl = clubeOficial(nome)
     if (!cl) continue
     const el = sorteiaElenco(cartasDoClube(cl, cat), semente(cl.nome)).elenco
@@ -791,7 +794,7 @@ export function computePromotions(tables: Record<Div, SimTeam[]>): Record<string
  * A D do ano seguinte = quem ficou + quem caiu da C, completada até 96 com clubes reais SEM divisão (sorteio pela semente).
  * ⚠️ PROVISÓRIO até o motor dos estaduais: na vida real a vaga na D vem pelo estadual (INCERTO como reproduzir sem ele).
  */
-export function promocoesOficial(tables: Record<Div, SimTeam[]>, fases: FasesOficiais, seed: number, foraDaPiramide: string[]): Record<string, string> {
+export function promocoesOficial(tables: Record<Div, SimTeam[]>, fases: FasesOficiais, seed: number, foraDaPiramide: string[], estaduais?: (uf: string) => string[] | null): Record<string, string> {
   const pl: Record<string, string> = {}
   const key = (nome: string) => { for (const d of DIVS) { const t = (tables[d] ?? []).find(x => x.name === nome); if (t) return teamKey(t) } return nome }
   for (const d of DIVS) for (const t of (tables[d] ?? [])) pl[teamKey(t)] = d
@@ -801,6 +804,24 @@ export function promocoesOficial(tables: Record<Div, SimTeam[]>, fases: FasesOfi
   for (const n of fases.C.sobem ?? []) pl[key(n)] = 'B'
   for (const n of fases.C.caem ?? []) pl[key(n)] = 'D'
   for (const n of fases.D.sobem ?? []) pl[key(n)] = 'C'
+  // 🟫 01/12: a D do ano seguinte sai dos ESTADUAIS, como no real (`serie-d-oficial.ts`). Só com a classificação dos estaduais na mão
+  // e a D do ano jogada até o fim; senão segue a régua antiga logo abaixo (ninguém sai da D).
+  if (SERIE_D_PELOS_ESTADUAIS && estaduais && fases.D.sobem?.length) {
+    const nomeDe = new Map<string, string>()
+    for (const d of DIVS) for (const t of (tables[d] ?? [])) nomeDe.set(teamKey(t), t.name)
+    const divDoNome = (n: string) => { for (const d of DIVS) { const t = (tables[d] ?? []).find(x => x.name === n); if (t) return pl[teamKey(t)] } return pl[n] }
+    const naElite = new Set<string>([...CLUBES_BR_TODOS.map(c => c.nome), ...nomeDe.values()].filter(n => { const d = divDoNome(n); return d === 'A' || d === 'B' || d === 'C' }))
+    const fixos = new Set(DIVS.flatMap(d => (tables[d] ?? []).filter(t => t.teamId >= 0).map(t => t.name)))
+    const r = serieDProximoAno({
+      caemDaC: fases.C.caem ?? [], naElite, fixos,
+      campanhaD: campanhaDaSerieD(fases.D.grupos, fases.D.mataMata), terceiraFase: terceiraFaseDaSerieD(fases.D.mataMata),
+      clubes: CLUBES_BR_TODOS.map(c => ({ nome: c.nome, uf: c.uf })), classificacao: uf => ESTADUAL_DA_UF[uf] ? estaduais(ESTADUAL_DA_UF[uf]) : null,
+    })
+    const entra = new Set(r.clubes)
+    for (const t of (tables.D ?? [])) { const k = teamKey(t); if (pl[k] === 'D' && !entra.has(t.name)) pl[k] = 'E' }
+    for (const n of r.clubes) pl[key(n)] = 'D'
+    return pl
+  }
   const naD = Object.values(pl).filter(v => v === 'D').length
   if (naD < 96) {
     const r = mulberry(hashNome(`D|completa|${fases.ano}`, seed))
@@ -10871,6 +10892,19 @@ export function PyramidSeasonScreen() {
       return cache.get(est) ?? null
     } }
   }, [state.oficial, state.seasonNo, state.oficialCampeoes, state.oficialEstaduais, worldBase, state.seed, capElite, realGoals])
+  // 🟫 01/12: a classificação final dos estaduais DESTE ano decide quem joga a Série D do ano que vem (`serie-d-oficial.ts`).
+  // Mesma conta da Copa do Brasil: o SEU estadual como foi jogado; os outros simulados por baixo (mesma semente). Só é lida no fim do ano.
+  const estaduaisDoAno = useMemo(() => {
+    if (!state.oficial) return undefined
+    const n = state.seasonNo ?? 1
+    const meu = state.oficialEstaduais?.find(e => e.temporada === n)
+    const cache = new Map<string, string[] | null>()
+    return (est: string) => {
+      if (meu && meu.nome && (meu.nome === est || NOME_ESTADUAL[est] === meu.nome) && meu.classificacao.length) return meu.classificacao
+      if (!cache.has(est)) { let c: string[] | null = null; try { c = computeEstadualCarreira(est, worldBase, state.seed, n, capElite, realGoals)?.resultado.classificacao ?? null } catch { c = null } cache.set(est, c) }
+      return cache.get(est) ?? null
+    }
+  }, [state.oficial, state.seasonNo, state.oficialEstaduais, worldBase, state.seed, capElite, realGoals])
   // 🇧🇷 no Brasil Oficial a Copa do Brasil é a REAL (126 clubes, 9 fases — `entradasCopaBrasilOficial`), sem esperar desbloqueio
   const copaBR = useMemo(() => {
     if (!(done || copaMid) || !copaCo2Pronta) return null
@@ -11712,11 +11746,11 @@ export function PyramidSeasonScreen() {
     // 🇧🇷 Oficial: liga pelo formato REAL (campeão de cada série, todo acesso, toda queda) e Copa do Brasil fase a fase (18/11)
     let liga = seasonRewards(tables), copaR = cr.rewards
     if (state.oficial && oficialEfetivo) {
-      const lo = premiosLigaOficial(tables, oficialEfetivo, promocoesOficial(tables, oficialEfetivo, state.seed, clubesSemDivisao()), en)
+      const lo = premiosLigaOficial(tables, oficialEfetivo, promocoesOficial(tables, oficialEfetivo, state.seed, clubesSemDivisao(), estaduaisDoAno), en)
       liga = lo.rewards; artilheiros.unshift(...lo.linhas)
       if (copaBR) { const co = premiosCdbOficial(copaBR, en); copaR = co.rewards; artilheiros.push(...co.linhas) }
     }
-    dispatch({ type: 'CLOSE_SEASON_BOOKS', placements: state.oficial && oficialEfetivo ? promocoesOficial(tables, oficialEfetivo, state.seed, clubesSemDivisao()) : undefined, rewards: mrg(mrg(mrg(liga, sb.rewards), copaR), lib), stadiumOcc, finalPos, artilheiros, conquistas })
+    dispatch({ type: 'CLOSE_SEASON_BOOKS', placements: state.oficial && oficialEfetivo ? promocoesOficial(tables, oficialEfetivo, state.seed, clubesSemDivisao(), estaduaisDoAno) : undefined, rewards: mrg(mrg(mrg(liga, sb.rewards), copaR), lib), stadiumOcc, finalPos, artilheiros, conquistas })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [copaFinished, state.booksSeason, state.seasonNo])
   // 🏛️ MULTICLUBES: momento SEGURO pra trocar = nenhuma rodada nem Copa animando na
@@ -13296,7 +13330,7 @@ export function PyramidSeasonScreen() {
     if (playoffB && !copaFinished) return null // 🇧🇷 no playoff da B: o desfecho (subiu/ficou) só depois de jogá-lo
     const tm = (tables[me.div] ?? []).find(t => t.you)
     if (!tm) return null
-    const nova = ((oficialEfetivo ? promocoesOficial(tables, oficialEfetivo, state.seed, clubesSemDivisao()) : computePromotions(tables))[teamKey(tm)] ?? me.div) as Div
+    const nova = ((oficialEfetivo ? promocoesOficial(tables, oficialEfetivo, state.seed, clubesSemDivisao(), estaduaisDoAno) : computePromotions(tables))[teamKey(tm)] ?? me.div) as Div
     const subiu = DIV_RANK[nova] > DIV_RANK[me.div]
     const caiu = DIV_RANK[nova] < DIV_RANK[me.div]
     const tipo: DesfechoTipo = me.champ ? 'campeao' : subiu ? 'acesso' : caiu ? 'queda' : 'ficou'
@@ -15242,7 +15276,7 @@ export function PyramidSeasonScreen() {
           const sb = scorerRewards(divTop)
           const cr = copaBrOk && copaBR ? copaBrasilRewardsAsCopaRewards(copaBR, supercopaTie, !!state.oficial) : copaRewards(copa ?? { rounds: [], champion: null, championDiv: null, vice: null, viceDiv: null, scorers: [] }) // Copa do Brasil (testers) ou Copa Legends (todo mundo)
           const mrg = (a: Record<string | number, number>, b: Record<string | number, number>) => { const o = { ...a }; for (const k in b) o[k] = (o[k] ?? 0) + b[k]; return o }
-          const newPlacements = oficialEfetivo ? promocoesOficial(tables, oficialEfetivo, state.seed, clubesSemDivisao()) : computePromotions(tables)
+          const newPlacements = oficialEfetivo ? promocoesOficial(tables, oficialEfetivo, state.seed, clubesSemDivisao(), estaduaisDoAno) : computePromotions(tables)
           const torcDeltas = torcidaDeltas(tables, newPlacements)
           // 🎟️ OCUPAÇÃO por técnico (carreira nova): quão cheio o estádio ficou pela
           // colocação final → vira a renda (piso + construído × ocupação, no reducer).
