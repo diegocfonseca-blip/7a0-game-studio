@@ -1,3 +1,10 @@
+## 01/12 — 🚌 Final 3D sem tela preta (Diego: sala do Futpoint ficou preta ~5 s; *"pode fazer os 3"*)
+- Fica DENTRO do placar/campo 2D (mais leve que tela nova: desenha área menor).
+- 1) Fundo do quadro = a arte da final de sempre (`c.bg` + estádio): aparece na hora; o 3D entra por cima quando pronto.
+- 2) Aquecimento: com as cenas ligadas, ~6 s depois do login (ocioso) o jogo baixa festa-3d/final-3d e monta a final escondida
+  320×200, desenha e descarta (`aqueceCenas`, cenas-sala.tsx) — código e shaders já prontos na final de verdade.
+- 3) `FINAL_DUR` 7 → 5 s (do tamanho da contagem). Só Diego + Futpoint. Reverter = reverter o commit.
+
 ## 01/12 — 🎁⏳ Pacote do campeão espera a festa (Diego: *"não vi a de campeão… o pacote está atrapalhando"* → *"Faz"*)
 - Causa: no fim (liga e toda copa online) o pacote do campeão (tela cheia, z 100030) abria JUNTO com a festa; a festa 3D roda
   dentro do placar (z 60) e ficava escondida atrás dele.

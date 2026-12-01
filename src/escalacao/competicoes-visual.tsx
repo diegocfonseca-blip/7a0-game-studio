@@ -170,7 +170,7 @@ export function TunelFinal({ comp, casa, fora, seg, total, espera, nomeComp, onF
   )
   // 🚌 01/12 (Diego + Futpoint): a chegada dos dois ônibus em 3D DENTRO do quadro (nada de tela cheia), com o VS embaixo
   if (cenas) return (
-    <div style={{ position: 'relative', overflow: 'hidden', border: `4px solid ${INK}`, borderRadius: 22, boxShadow: `5px 5px 0 ${INK}`, background: '#05070f', color: '#fff', margin: '0 0 12px', aspectRatio: pc ? '16 / 9' : '4 / 3.6', maxHeight: '72vh', minHeight: 250 }}>
+    <div style={{ position: 'relative', overflow: 'hidden', border: `4px solid ${INK}`, borderRadius: 22, boxShadow: `5px 5px 0 ${INK}`, background: `${c.bg}, url(${estadioArt}) center / cover`, color: '#fff', margin: '0 0 12px', aspectRatio: pc ? '16 / 9' : '4 / 3.6', maxHeight: '72vh', minHeight: 250 }}>
       <style>{css}</style>
       <CenaFinal3D comp={comp} casa={casa} fora={fora} />
       <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg,#000b 0%,transparent 24%,transparent 58%,#000d 100%)', pointerEvents: 'none' }} />

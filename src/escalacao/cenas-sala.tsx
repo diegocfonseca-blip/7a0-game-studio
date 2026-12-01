@@ -62,6 +62,7 @@ import type { DadosFesta } from './cenas-sala/festa-3d'
 import type { TimeFinal } from './cenas-sala/final-3d'
 import { mantoDoClube } from './batismos'
 import { escudoDe } from './escudos'
+import { cenasSalaLiberadas, onSportChange } from './sport'
 
 /** aparelho fraco (celular estreito ou poucos núcleos) desenha a versão leve */
 export const cenaLeve = () => { try { return matchMedia('(max-width: 760px)').matches || (navigator.hardwareConcurrency || 8) <= 4 } catch { return true } }
@@ -168,3 +169,28 @@ export function NoQuadroDoJogo({ children, onToque }: { children: ReactNode; onT
       <div style={{ position: 'relative', width: 'min(800px, 100%)', aspectRatio: largo ? '16 / 9' : '4 / 3.6', maxHeight: '80vh', border: `4px solid ${INK}`, borderRadius: 16, boxShadow: `5px 5px 0 ${INK}`, overflow: 'hidden', background: '#05070f' }}>{children}</div>
     </div>, document.body)
 }
+
+// 🔥 01/12 (Diego: na sala do Futpoint a final ficou PRETA ~5 s e os ônibus só apareceram quando o jogo já começava). A cena
+// monta no aparelho (código, letreiro, ônibus, e o 1º desenho compila os "shaders" da placa de vídeo) e no celular isso leva
+// segundos. Então, pra quem tem as cenas ligadas, o jogo AQUECE tudo uma vez, com calma, logo depois do login (na home, sem
+// jogo rolando): baixa as duas cenas e monta a final escondida num quadro pequeno, desenha e joga fora. Na final de verdade o
+// código já está aqui e a placa já conhece os desenhos. Custa um instante na home, uma vez por página.
+let aquecida = false
+function aqueceCenas(): void {
+  if (aquecida || !cenasSalaLiberadas() || typeof document === 'undefined') return
+  aquecida = true
+  const vai = () => {
+    void import('./cenas-sala/festa-3d').catch(() => {})
+    void import('./cenas-sala/final-3d').then(async m => {
+      const cv = document.createElement('canvas'); cv.width = 320; cv.height = 200
+      cv.style.cssText = 'position:fixed;left:-9999px;top:0;width:320px;height:200px;pointer-events:none;opacity:0'
+      document.body.appendChild(cv)
+      try {
+        const c = await m.montarFinal(cv, { nome: 'A', c1: '#1B7A3D', c2: '#FFC400' }, { nome: 'B', c1: '#C2452F', c2: '#ffffff' }, 'liberta', cenaLeve())
+        c.renderAt(1); c.renderAt(c.dur * .8); c.dispose()
+      } catch { /* aquecer é só bônus */ } finally { cv.remove() }
+    }).catch(() => {})
+  }
+  setTimeout(() => { const ri = (window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => void }).requestIdleCallback; if (ri) ri(vai, { timeout: 4000 }); else vai() }, 6000)
+}
+if (typeof window !== 'undefined') { aqueceCenas(); onSportChange(aqueceCenas) }
