@@ -122,6 +122,13 @@ function cartaLenda(img:HTMLImageElement|null,nome:string){return tex(320,440,g=
 
 let mascote:THREE.Mesh|null=null,pres:THREE.Mesh|null=null
 const lendas:THREE.Mesh[]=[]
+const lendaJ:any[]=[]
+// tom de pele tirado do rosto da carta (o mesmo jeito do jogo 3D da partida)
+function peleDaCarta(im:HTMLImageElement|null){if(!im)return null;const S=96,cv=document.createElement('canvas');cv.width=cv.height=S;const cx=cv.getContext('2d',{willReadFrequently:true})!;cx.drawImage(im,0,0,S,S);const d=cx.getImageData(0,0,S,S).data
+ let top=S,bot=0,l=S,r=0;for(let y=0;y<S;y++)for(let x=0;x<S;x++){const k=(y*S+x)*4;if(d[k+3]>200&&!(d[k]>235&&d[k+1]>235&&d[k+2]>235)){top=Math.min(top,y);bot=Math.max(bot,y);l=Math.min(l,x);r=Math.max(r,x)}}
+ if(bot<=top)return null;const h=bot-top,cxm=(l+r)/2,w=r-l,c=[0,0,0];let n=0
+ for(let y=Math.floor(top+h*.27);y<top+h*.33;y++)for(let x=Math.floor(cxm-w*.2);x<cxm-w*.08;x++){const k=(y*S+x)*4;if(d[k+3]<200)continue;c[0]+=d[k];c[1]+=d[k+1];c[2]+=d[k+2];n++}
+ return n?'#'+c.map(v=>Math.round(v/n).toString(16).padStart(2,'0')).join(''):null}
 // papel picado nas cores do campeão
 const CONF=1600,conf=new THREE.InstancedMesh(new THREE.PlaneGeometry(.16,.1),new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),CONF);s.add(conf)
 const cc=[...TEMA.conf,TIME.c2].map(c=>new THREE.Color(c))
@@ -179,7 +186,7 @@ function renderAt(t:number){
  if(mascote){const e=easeOut((t-.8)/.6),p=Math.abs(Math.sin(t*4.2));mascote.position.set(-6.4,1.3+p*1.0*e,1.6);mascote.scale.setScalar(Math.max(.001,e));dobra(mascote,t,4.2*2,.35);mascote.lookAt(cam.position.x,mascote.position.y,cam.position.z)}
  if(pres){const e=easeOut((t-1.2)/.6),p=Math.abs(Math.sin(t*3.6+1));pres.position.set(6.4,1.3+p*.5*e,1.6);pres.scale.setScalar(Math.max(.001,e));dobra(pres,t,3.6*2,.28);pres.lookAt(cam.position.x,pres.position.y,cam.position.z)}
  // lendas sobem atrás do palco, uma a uma
- lendas.forEach((l,i)=>{const e=easeOut((t-5.5-i*.45)/.7);const x=(i-1)*4.2;l.position.set(x,6+e*5.2+Math.sin(t*2+i)*.2,-6.2);l.scale.setScalar(Math.max(.001,e));l.lookAt(cam.position.x*.4,l.position.y,cam.position.z);l.rotateY(Math.sin(t*1.6+i)*.15)})
+ lendas.forEach((l,i)=>{const dono=lendaJ[i];if(!dono)return;const cab=dono.j.root.getObjectByName('mixamorigHead');const p=cab?cab.getWorldPosition(new THREE.Vector3()):dono.holder.position.clone();l.position.set(p.x,p.y+1.55+Math.sin(t*2.4+i)*.08,p.z);l.lookAt(cam.position)})
  // telão pisca
  if(telaoMat)telaoMat.emissiveIntensity=.85+Math.sin(t*6)*.12
  // torcida pula e balança
@@ -205,7 +212,7 @@ function renderAt(t:number){
  box(16.6,8.6,.5,M('#111'),0,6,-6.95,palco);for(const x of [-8.4,8.4])box(.5,11,.5,M('#222'),x,5.5,-6.9,palco)
  if(masc){mascote=flex(tex(masc.width,masc.height,g=>g.drawImage(masc,0,0)),2.7*masc.width/masc.height,2.7);s.add(mascote)}
  if(pr){pres=flex(tex(pr.width,pr.height,g=>g.drawImage(pr,0,0)),3.0*pr.width/pr.height,3.0);s.add(pres)}
- LENDAS.forEach((l,i)=>{const m=quad(cartaLenda(lImgs[i],l.nome),2.3,3.16);s.add(m);lendas.push(m)})
+ LENDAS.forEach((l,i)=>{const m=quad(cartaLenda(lImgs[i],l.nome),1.05,1.44);s.add(m);lendas.push(m)})
  const asset=await carregaJogadorNovo(BASE)
  console.log('clips',[...asset.clips.keys()].filter((k:string)=>/comemora|giro|idle|trote/.test(k)).join(','))
  const kit=uniformeDoTime(TIME.nome,TIME.c1,TIME.c2)
@@ -215,6 +222,9 @@ function renderAt(t:number){
   const a=j.acao(clip)??j.acao('idle');a.play();const it:J3={j,acao:a,dur:a.getClip().duration,off:rnd()*a.getClip().duration,holder:j.holder};j3.push(it);return it}
  // no palco: o grupo pulando em volta do capitão
  for(let i=0;i<10;i++){const a=-1.15+i/9*2.3;const x=Math.sin(a)*5.6,z=Math.cos(a)*2.4-1.5;const p=novo(COMEMORA[i%COMEMORA.length],x,0,0,1.5);p.holder.position.set(x,1.3,z);p.holder.lookAt(cam.position.x*0+x*.2,1.3,14)}
+// ⭐ as lendas do elenco campeão: corpo 3D com a camisa do campeão, pele da carta e a cartinha em cima da cabeça
+ const LUG=[[-3.6,2.9],[3.6,2.9],[1.9,3.6],[-1.9,3.6]]
+ LENDAS.forEach((l,i)=>{const [x,z]=LUG[i%LUG.length];const p=novo(['comemora1','comemora3','giro'][i%3],x,0,0,1.55);p.holder.position.set(x,1.3,z);p.holder.lookAt(x*.3,1.3,20);const pe=peleDaCarta(lImgs[i]);if(pe)p.j.setPele(pe);lendaJ.push(p)})
  capJ=novo(q.get('capclip')||'comemora2',0,0,0,1.6);capJ.holder.position.set(0,1.3,3.4);capJ.holder.lookAt(0,1.3,20);capJ.cap=true
  // volta olímpica em volta do palco
  for(let i=0;i<6;i++){const p=novo('trote',0,0,0,1.45);p.rota={r:13+(i%2)*1.6,a0:i*1.05,v:.35}}
