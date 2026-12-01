@@ -1,7 +1,7 @@
 # Sugestões de subir categoria (01/12) — bom jogador → ⭐ craque
 
 Pedido do Diego: *"Fale mais jogadores q vc acha q deveriam subir... De todos do jogo"*. Lista minha, por ordem de certeza,
-olhando o auge DAQUELA carta (clube + ano). Nada foi mudado — esperando o OK dele.
+olhando o auge DAQUELA carta (clube + ano). ✅ 01/12: Diego aprovou todos ("Sobe todos") — publicados.
 
 ## 🇧🇷 Baralho Brasil
 1. Kleberson · Atlético-PR 2002 — titular do Penta, campeão brasileiro 2001
