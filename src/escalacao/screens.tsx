@@ -8190,8 +8190,10 @@ export function EscSeason() {
   // da sala online o quadro do jogo vira a chegada dos ônibus (trecho gravado, `cenas-sala.tsx`). Quem larga é o DONO: ele segura o
   // PLAY_ROUND até o trecho acabar (~6 s) ou apertar PULAR; os convidados veem até a rodada mudar. Nada vai pela rede.
   const cenasSala = useCenasSala()
+  const ABERTURA_LIGA_LIGADA = false as boolean
   const abIni = useMemo(() => {
-    if (!cenasSala || state.round !== 0 || state.onlineMode !== 'online' || kingsS || state.bafo2 || state.sport === 'basquete' || state.careerOnline) return 0
+    // ⏸️ 01/12: a abertura ainda NÃO foi aprovada (só a final e o campeão) — desligada até o Diego decidir o que seria a chegada
+    if (!ABERTURA_LIGA_LIGADA || !cenasSala || state.round !== 0 || state.onlineMode !== 'online' || kingsS || state.bafo2 || state.sport === 'basquete' || state.careerOnline) return 0
     const k = `cena-abertura-${state.roomId}-${state.seed}-${state.seasonNo ?? 1}`
     let em = Date.now()
     try { const g = Number(sessionStorage.getItem(k)); if (g > 0) em = g; else sessionStorage.setItem(k, String(em)) } catch { /* sem armazenamento: conta daqui */ }
@@ -8794,7 +8796,7 @@ export function EscSeason() {
                 // túnel, na paleta da competição — o MESMO relógio, nada a mais
                 if (qc.phase === 'final' && qc.ties.length === 1 && !bbS && !kingsS && !cupNow) {
                   const t0 = qc.ties[0]
-                  return <TunelFinal comp={chS ? 'champions' : libS ? 'liberta' : supS ? 'supermundial' : relS ? 'relampago' : 'copa8'} seg={seg} total={total} espera={espera}
+                  return <TunelFinal comp={chS ? 'champions' : libS ? 'liberta' : supS ? 'supermundial' : relS ? 'relampago' : 'copa8'} seg={seg} total={total} espera={espera} onibus={state.onlineMode === 'online'}
                     casa={{ nome: nameOf(t0.aId), crest: <Escudo nome={nameOf(t0.aId)} size={96} /> }} fora={{ nome: nameOf(t0.bId), crest: <Escudo nome={nameOf(t0.bId)} size={96} /> }} />
                 }
                 // ⚡ Relâmpago: a 1ª abertura é o SORTEIO DA CHAVE com suspense (mesmo relógio da abertura de sempre)

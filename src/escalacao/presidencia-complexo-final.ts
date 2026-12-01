@@ -120,7 +120,7 @@ export function criarDiaDeFinal(scene:THREE.Scene,state:EstadoComplexo,seats:rea
   const gate=PLANTA_COMPLEXO.gates.home
   const fachada=new THREE.Group();fachada.name='final-faixa-fachada';g.add(fachada)
   {
-   const f=faixaDaFachada(tipo==='salaLiga'||tipo==='carA'||tipo==='carB'||tipo==='carC'||tipo==='carD'||tipo==='carV'?'final':tipo,english()),W=1024,H=320
+   const f=faixaDaFachada(tipo==='carA'||tipo==='carB'||tipo==='carC'||tipo==='carD'||tipo==='carV'?'final':tipo,english()),W=1024,H=320
    const tx=tela(W,H,c=>{c.fillStyle=CREME;c.fillRect(0,0,W,H);c.fillStyle=corA;c.fillRect(0,0,W/2,26);c.fillStyle=corB;c.fillRect(W/2,0,W/2,26);c.fillStyle=corA;c.fillRect(0,H-26,W/2,26);c.fillStyle=corB;c.fillRect(W/2,H-26,W/2,26);c.lineWidth=14;c.strokeStyle=TINTA;c.strokeRect(7,7,W-14,H-14);texto(c,f.topo,W/2,72,54,W-120,TINTA);texto(c,f.grande,W/2,190,190,W-120,OURO,TINTA)})
    const larg=21,alt=larg*H/W
    const pano=new THREE.Mesh(geo(new THREE.PlaneGeometry(larg,alt)),mat(new THREE.MeshStandardMaterial({map:tx,roughness:.85})))

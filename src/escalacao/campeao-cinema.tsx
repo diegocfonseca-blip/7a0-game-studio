@@ -13,7 +13,8 @@ import { createPortal } from 'react-dom'
 import { tr } from './lang'
 import { playHammer } from './sound'
 import { mantoDoClube } from './batismos'
-import { VideoCena, type NomeCena } from './cenas-sala'
+import { CenaFesta3D, NoQuadroDoJogo } from './cenas-sala'
+import type { DadosFesta } from './cenas-sala/festa-3d'
 import './campeao-cinema.css'
 import artLiga from './img/online-estadio-v25.webp'
 import artCopa8 from './img/online-copa8-v25.webp'
@@ -68,7 +69,7 @@ const ouvintes = new Set<() => void>()
 const avisa = () => ouvintes.forEach(f => f())
 
 export function CampeaoCinema({ chave, tema, nome, crest, retratos, mascote, dupla, festa, onDone }: {
-  chave: string; tema: TemaCampeao; nome: string; crest?: ReactNode; retratos: string[]; mascote?: ReactNode; /** 🤝 01/12: "Ana & Beto" quando o campeão é uma DUPLA */ dupla?: string | null; /** 🎬 01/12: sala online — o pódio em festa (trecho gravado) no lugar da arte parada */ festa?: NomeCena; onDone?:()=>void
+  chave: string; tema: TemaCampeao; nome: string; crest?: ReactNode; retratos: string[]; mascote?: ReactNode; /** 🤝 01/12: "Ana & Beto" quando o campeão é uma DUPLA */ dupla?: string | null; /** 🎬 01/12: sala online — o pódio em festa (trecho gravado) no lugar da arte parada */ festa?: Omit<DadosFesta, 'escudo' | 'mascote'>; onDone?:()=>void
 }) {
   const [meu] = useState(() => { if (vistos.has(chave)) return false; vistos.add(chave); fila.push(chave); return true }) // marca já no 1º desenho: duas telas montando juntas não tocam duas vezes
   const [vez, setVez] = useState(() => fila[0] === chave)
@@ -85,7 +86,7 @@ export function CampeaoCinema({ chave, tema, nome, crest, retratos, mascote, dup
   useEffect(() => {
     if (!ativo) return
     const bate = setTimeout(() => { try { playHammer() } catch { /* som é enfeite */ } }, 3000)
-    const fim = setTimeout(() => setAtivo(false), DURACAO)
+    const fim = setTimeout(() => setAtivo(false), festa ? 10800 : DURACAO) // 🏆 3D: a festa tem 10 s
     return () => { clearTimeout(bate); clearTimeout(fim) }
   }, [ativo, chave])
   useEffect(() => {
@@ -116,11 +117,21 @@ export function CampeaoCinema({ chave, tema, nome, crest, retratos, mascote, dup
     return () => cancelAnimationFrame(raf)
   }, [ativo, c1, c2])
   if (!ativo) return null
+  // 🏆 01/12 (Diego + Futpoint): a festa em 3D DENTRO do quadro do placar/campo 2D (sem quadro à vista: tela cheia)
+  if (festa) return <NoQuadroDoJogo onToque={() => setAtivo(false)}>
+    <CenaFesta3D dados={festa} crest={crest} mascote={mascote} />
+    <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '18px 10px 8px', background: 'linear-gradient(180deg,transparent,#000c)', textAlign: 'center', pointerEvents: 'none', fontFamily: 'Oswald, sans-serif', textTransform: 'uppercase', color: '#fff' }}>
+      <div style={{ fontWeight: 800, fontSize: 12, letterSpacing: '.2em', color: c1 === '#0b0c0b' ? '#ffc400' : '#ffc400' }}>{tr(...T.kick)}</div>
+      <div style={{ fontWeight: 900, fontSize: 22, lineHeight: 1.05, textShadow: '2px 2px 0 #000' }}>{nome}</div>
+      {dupla && <div style={{ fontWeight: 700, fontSize: 12 }}>🤝 {dupla}</div>}
+    </div>
+    <button type="button" onClick={e => { e.stopPropagation(); setAtivo(false) }} style={{ position: 'absolute', top: 8, right: 8, border: '2px solid #000', borderRadius: 10, background: '#ffc400', color: '#0c0c0c', fontFamily: 'Oswald, sans-serif', fontWeight: 800, fontSize: 12, padding: '4px 9px', cursor: 'pointer' }}>{tr('Pular ›', 'Skip ›')}</button>
+  </NoQuadroDoJogo>
   const temCena = retratos.length > 0 || !!mascote
   return createPortal(
     <div className="cc-cinema" role="dialog" aria-label={tr('Comemoração do campeão', 'Champion celebration')} onClick={() => setAtivo(false)}
       style={{ ['--c1' as string]: c1, ['--c2' as string]: c2 }}>
-      <div className="cc-bg" style={{ backgroundImage: `url(${T.art})`, ['--cc-filtro' as string]: T.filtro ?? 'none' }}>{festa && <VideoCena nome={festa} />}</div>
+      <div className="cc-bg" style={{ backgroundImage: `url(${T.art})`, ['--cc-filtro' as string]: T.filtro ?? 'none' }}></div>
       {T.efeito && <div className={`cc-efeito ${T.efeito}`} />}
       <div className="cc-veu" />
       <div className="cc-lado e" /><div className="cc-lado d" />
