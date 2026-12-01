@@ -5,6 +5,9 @@
   bigodes · brinco · 3 tons de pele), cada peça tirada da arte 2D que já existe. Ordem: corpo + pele → terno/gala dourada/camiseta branca →
   cabelos mais usados (kaká 2007, messi 2023, cristiano 2014, beckham) → barbas → o resto. Mostrar print de cada leva antes de seguir.
   Quando estiver pronto, a festa do campeão troca o desenho pelo 3D.
+- Caminho confirmado (01/12): o Diego gera no TRIPO (Image to 3D, já sai com esqueleto de 78 ossos e animação — ex. o
+  `soccer_player_3d_model.glb` que ele mandou, estilo realista, clipe "swagger"). Referências pro presidente em
+  `scripts/mockups/presidente-3d/ref-*.png` (terno, gala dourada, camiseta branca — careca e sem barba). Esperando os GLBs.
 
 ## 01/12 — 🎬 CENAS 3D NAS SALAS ONLINE (final + campeão) — publicado SÓ Diego + Futpoint
 - Diego: *"Faça só pra minha conta e do Futpoint por enquanto"* · *"pode publicar para mim e pro Futpoint"*. Flag `CENAS_SALA_GERAL = false`
