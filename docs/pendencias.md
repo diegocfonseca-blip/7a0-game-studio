@@ -30,6 +30,7 @@
 - Conserto: dedo preso ao botão (pointer capture), soltar ouvido na janela toda, desligou/saiu da tela/perdeu foco = para; aceleração suave
   (de 380 ms até no máximo ~14 por segundo, antes chegava a 26/s e "pulava" número). Vale pro envelope, envelope único e Liga Draft.
 - Trava: `node scripts/teste-hold/testa.mjs` (o código velho reprova em "travado no teto, o + para de contar").
+## 01/12 — 🃏 Ricardo Rocha (São Paulo 91) bom → ⭐ craque 79–86 (pedido do Diego).
 ## 29/11 — 🃏 CARTAS: PAULO NUNES CRAQUE · RAMIRES (CRUZEIRO) PROMESSA · DIOUF BOM JOGADOR
 - Pedido do Diego. Paulo Nunes (Grêmio 96) bom → ⭐ craque 79–86 (logo abaixo do Jardel 83–89, a dupla do Grêmio).
   Ramires (Cruzeiro 08, 21 anos, foi pro Benfica e virou estrela no Chelsea) bom → 💎 promessa 75–83. El Hadji Diouf

@@ -808,7 +808,7 @@ const ZAG: C[] = [
   { name: "Léo Pelé", club: "São Paulo", year: 2023, fame: 1, lo: 52, hi: 68, folk: true },
   { name: "Paulão", club: "Vasco", year: 2017, fame: 1, lo: 52, hi: 68, folk: true },
   { name: "Alex Silva Pirulito", club: "São Paulo", year: 2006, fame: 3, lo: 72, hi: 80, folk: true },
-  { name: "Ricardo Rocha", club: "São Paulo", year: 1991, fame: 3, lo: 71, hi: 79 },
+  { name: "Ricardo Rocha", club: "São Paulo", year: 1991, fame: 4, lo: 79, hi: 86 },
   { name: "Abel Braga", club: "Fluminense", year: 1975, fame: 3, lo: 63, hi: 75, folk: true, bio: "Antes de virar o eterno técnico raçudo de beira de campo, foi zagueiro de respeito — o nome já é resenha por si só." },
   { name: "Mozer", club: "Flamengo", year: 1986, fame: 4, lo: 81, hi: 88, bio: "Zagueiro elegante e de saída de bola limpa, ídolo do Flamengo pós-81 antes de brilhar em Benfica e Marseille." },
   { name: "Gottardo", club: "Botafogo", year: 1995, fame: 4, lo: 77, hi: 85, bio: "Zagueiro raçudo, ídolo do Botafogo campeão brasileiro de 1995." },
