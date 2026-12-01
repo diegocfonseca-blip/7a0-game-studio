@@ -4,7 +4,9 @@
 import * as THREE from 'three'
 import escudoImg from '../../src/escalacao/img/neymarzetti-escudo.webp'
 import mascoteImg from '../../src/escalacao/img/neymarzetti-mascote.webp'
-import presImg from '../../src/escalacao/img/career-president-terno.webp'
+import {comporPresidenteOriginal} from '../../src/escalacao/presidente-textura-original'
+// o presidente que a PESSOA montou (roupa, cabelo, barba, pele, acessórios) — no teste, o do Diego
+const PRESIDENTE={version:5,name:'Diego Fonseca',outfit:'gala-dourada',appearance:{version:22,hair:'neymar-2011-hair',beard:'gullit-1988-moustache',skinTone:'warm',accessories:['silver-studs']}} as any
 import {COMPS,type CompId} from '../../src/escalacao/competicoes-visual'
 // @ts-ignore
 import {carregaJogadorNovo,criarJogadorNovo} from '../../src/escalacao/futebol3d/jogador-novo.mjs'
@@ -191,7 +193,7 @@ function renderAt(t:number){
  r.render(s,cam)}
 
 ;(async()=>{try{await document.fonts.load('900 40px Oswald')}catch{}
- const [esc,masc,pr,...lImgs]=await Promise.all([loadImg(escudoImg),loadImg(mascoteImg),loadImg(presImg),...LENDAS.map(l=>loadImg(`${BASE}avatars/lendas-v1/${l.img}.webp`))])
+ const [esc,masc,pr,...lImgs]=await Promise.all([loadImg(escudoImg),loadImg(mascoteImg),comporPresidenteOriginal(PRESIDENTE,'standing').then(a=>{const b=a.bounds,c=document.createElement('canvas');c.width=b.right-b.left;c.height=b.bottom-b.top;c.getContext('2d')!.drawImage(a.canvas,-b.left,-b.top);return c as any}).catch(e=>{console.log('clips pres-erro',String(e));return null}),...LENDAS.map(l=>loadImg(`${BASE}avatars/lendas-v1/${l.img}.webp`))])
  // telão do palco: escudo + nome + título, nas cores do clube
  const tt=tex(1024,512,g=>{g.fillStyle=TIME.c1;g.fillRect(0,0,1024,512);g.fillStyle=TIME.c2;for(let i=0;i<8;i++){g.globalAlpha=.12;g.fillRect(i*140-40,0,60,512)}g.globalAlpha=1
   g.strokeStyle=TEMA.vsBg;g.lineWidth=16;g.strokeRect(8,8,1008,496)
@@ -202,7 +204,7 @@ function renderAt(t:number){
  telaoMat=new THREE.MeshStandardMaterial({map:tt,emissive:'#ffffff',emissiveMap:tt,emissiveIntensity:.9});const telao=new THREE.Mesh(new THREE.PlaneGeometry(16,8),telaoMat);telao.position.set(0,6,-6.6);palco.add(telao)
  box(16.6,8.6,.5,M('#111'),0,6,-6.95,palco);for(const x of [-8.4,8.4])box(.5,11,.5,M('#222'),x,5.5,-6.9,palco)
  if(masc){mascote=flex(tex(masc.width,masc.height,g=>g.drawImage(masc,0,0)),2.7*masc.width/masc.height,2.7);s.add(mascote)}
- if(pr){pres=flex(tex(pr.width,pr.height,g=>g.drawImage(pr,0,0)),2.95*pr.width/pr.height,2.95);s.add(pres)}
+ if(pr){pres=flex(tex(pr.width,pr.height,g=>g.drawImage(pr,0,0)),3.0*pr.width/pr.height,3.0);s.add(pres)}
  LENDAS.forEach((l,i)=>{const m=quad(cartaLenda(lImgs[i],l.nome),2.3,3.16);s.add(m);lendas.push(m)})
  const asset=await carregaJogadorNovo(BASE)
  console.log('clips',[...asset.clips.keys()].filter((k:string)=>/comemora|giro|idle|trote/.test(k)).join(','))
