@@ -242,7 +242,18 @@ function renderAt(t:number){
   const fl=new THREE.Mesh(new THREE.SphereGeometry(.24,10,8),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));fl.position.set(0,.2,.12);cam3.add(fl)
   const luz=new THREE.PointLight('#eef4ff',0,9);fl.add(luz);flashes.push({fl,luz,ph:rnd()*10,vel:1.8+rnd()*1.6})
   preso(j,'mixamorigHead',cam3,[0,.06,.26])}
- const cine=imp('idle',4.6,7.6,[0,3]);{const c=new THREE.Group();box(.34,.4,.85,M('#1a1a1a'),0,0,0,c);const l=new THREE.Mesh(new THREE.CylinderGeometry(.13,.15,.35,14),M('#0d0d0d'));l.rotation.x=Math.PI/2;l.position.z=.58;c.add(l);box(.06,.06,.06,new THREE.MeshBasicMaterial({color:'#ff2020'}),.12,.23,-.3,c);preso(cine,'mixamorigRightShoulder',c,[0,.2,.15])}
+ // 🎥 câmera de TV num tripé alto, no chão, com o cinegrafista atrás (o boneco não precisa segurar nada)
+ {const tri=new THREE.Group();tri.position.set(4.2,0,7.0);s.add(tri);tri.lookAt(0,0,3)
+  const perna=M('#2a2a2a',{metalness:.6,roughness:.4})
+  for(let k=0;k<3;k++){const a=k/3*Math.PI*2+.5,pe=new THREE.Mesh(new THREE.CylinderGeometry(.03,.04,2.5,8),perna);pe.position.set(Math.cos(a)*.42,1.2,Math.sin(a)*.42);pe.lookAt(0,2.6,0);pe.rotateX(Math.PI/2);pe.castShadow=true;tri.add(pe)}
+  box(.08,.5,.08,perna,0,2.55,0,tri);const cab=new THREE.Group();cab.position.set(0,2.95,0);tri.add(cab)
+  box(.42,.48,1.0,M('#1a1a1a',{roughness:.5}),0,0,0,cab);const l=new THREE.Mesh(new THREE.CylinderGeometry(.15,.18,.45,16),M('#0d0d0d'));l.rotation.x=Math.PI/2;l.position.z=.7;cab.add(l)
+  const vidro=new THREE.Mesh(new THREE.CircleGeometry(.14,16),new THREE.MeshStandardMaterial({color:'#223a66',metalness:.9,roughness:.1}));vidro.position.z=.93;cab.add(vidro)
+  box(.28,.2,.04,M('#111'),-.3,.12,-.35,cab);box(.04,.04,.04,new THREE.MeshBasicMaterial({color:'#ff2020'}),.15,.27,.45,cab)
+  box(.04,.04,.6,perna,.0,-.12,-.75,cab) // cabo de manobra
+  const tv=tex(256,64,g=>{g.fillStyle='#ffc400';g.fillRect(0,0,256,64);g.fillStyle='#0c0c0c';g.font='900 40px Oswald, Impact, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('TV LEGENDS',128,34)})
+  for(const sx of [-1,1]){const pl=new THREE.Mesh(new THREE.PlaneGeometry(.8,.2),new THREE.MeshStandardMaterial({map:tv}));pl.position.set(sx*.215,.0,0);pl.rotation.y=sx*Math.PI/2;cab.add(pl)}
+  const cine=imp('idle',0,0,[0,0]);const atras=new THREE.Vector3(0,0,-1.15).applyQuaternion(tri.quaternion).add(tri.position);cine.holder.position.copy(atras);cine.holder.lookAt(tri.position.x,0,tri.position.z)}
  const rep=imp('idle',-4.4,8.2,[-4.4,20]);{const m=new THREE.Group();const cabo=new THREE.Mesh(new THREE.CylinderGeometry(.035,.03,.32,8),M('#222'));m.add(cabo);const bola=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),M('#666',{metalness:.6}));bola.position.y=.18;m.add(bola);box(.13,.1,.13,M(TEMA.vsBg),0,.06,0,m);preso(rep,'mixamorigRightHand',m,[0,.05,.05])}
  capJ=novo(q.get('capclip')||'comemora2',0,0,0,1.6);capJ.holder.position.set(0,1.3,3.4);capJ.holder.lookAt(0,1.3,20);capJ.cap=true
  // volta olímpica em volta do palco
