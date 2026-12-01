@@ -6,9 +6,9 @@ import {useOwnerLayout,OwnerChampionBanner,CampeaoCinemaDe} from './owner-online
 //  · `FestaCampeao`: a festa do fim, por cima da tela de fim (toque pula, fecha sozinha). Som: canto do clube pra quem
 //    é o campeão e tem canto; pros outros, o grito de gol.
 // Zero mensagem nova: tudo sai do que cada aparelho já tem.
-import { createContext, useContext, useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import {CAMPEAO_CINEMA_MS} from './campeao-cinema'
+import {CAMPEAO_CINEMA_MS, cinemaDoTitulo, marcaFestaAntiga, useFilaDoCinemaVazia, type TemaCampeao} from './campeao-cinema'
 import {ehBasquete} from './marca'
 import { tr } from './lang'
 import { playCampeao, playEliminado, cantoDaMascote, cantoDaGalaPadrao } from './sound'
@@ -205,7 +205,26 @@ export function TunelFinal({ comp, casa, fora, seg, total, espera, nomeComp, onF
 /** 🏆 A FESTA DO CAMPEÃO: por cima da tela de fim, ~5,5 s, toque pula. */
 /** ⚽🅰️ quem fez mais gols / deu mais passes na competição (pra festa) */
 export type DestaqueFesta = { nome: string; time: string; n: number }
-export function FestaCampeao({ comp, nome, crest, mascote, lendas = [], linha, souCampeao = false, souVice = false, onDone, artilheiro, garcom, nomeComp, penaltis = false, tema }: {
+// 🎬 01/12 (Diego pediu analisar a festa do campeão em todas as competições): a festa antiga (troféu + artilheiro) tocava ESCONDIDA atrás
+// do vídeo do campeão (que fica por cima) e sumia antes dele acabar. Agora ela espera o vídeo terminar; se o vídeo era do MESMO título
+// (mesma competição e mesmo clube), ela não toca — o mesmo teatro não aparece duas vezes. Quem está no visual novo não muda nada.
+const TEMA_DA_COMP: Partial<Record<CompId, TemaCampeao>> = { liga: 'liga', copa8: 'copa8', liberta: 'liberta', sula: 'copa8', champions: 'champions', mundo: 'mundo', euro: 'euro', america: 'america', mundial: 'mundialclubes', supermundial: 'mundialclubes', riosp: 'regional', sulminas: 'regional', nordeste: 'regional', relampago: 'relampago' }
+export function FestaCampeao(props: Parameters<typeof FestaCampeaoTela>[0]) {
+  const owner = useOwnerLayout()
+  const antiga = !owner
+  const vazia = useFilaDoCinemaVazia()
+  const [libera, setLibera] = useState(false)
+  useEffect(() => {
+    if (!antiga || libera || !vazia) return
+    if (cinemaDoTitulo(TEMA_DA_COMP[props.comp] ?? 'liga', props.nome)) props.onDone()
+    else setLibera(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [antiga, libera, vazia])
+  useLayoutEffect(() => { if (antiga && libera) return marcaFestaAntiga() }, [antiga, libera])
+  if (antiga && !libera) return null
+  return <FestaCampeaoTela {...props} />
+}
+function FestaCampeaoTela({ comp, nome, crest, mascote, lendas = [], linha, souCampeao = false, souVice = false, onDone, artilheiro, garcom, nomeComp, penaltis = false, tema }: {
   /** 🎨 10/11: o campeão é o dono da sala e a sala tem tema → o fundo da festa vira o tema, com o selo dele (todo mundo vê) */
   tema?: { fundo: string; selo: string; escudo: string } | null
   comp: CompId; nome: string; crest: ReactNode; mascote?: ReactNode

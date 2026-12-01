@@ -8,7 +8,7 @@
 // Custo: zero no servidor (nenhuma mensagem nova; cada aparelho toca sozinho quando a tela de campeão aparece). As artes são
 // arquivos separados (~30 KB) que só descem pra quem chega no fim DAQUELA competição. Euro, Copa América, regionais, Relâmpago e
 // Kings ainda não têm arte própria: usam uma arte do jogo com cor e efeito próprios (raio, neon, fumaça) até a arte nova chegar. Só apresentação: não mexe em jogo/placar/save.
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { tr } from './lang'
 import { playHammer } from './sound'
@@ -67,6 +67,18 @@ const DURACAO = CAMPEAO_CINEMA_MS
 const fila: string[] = []
 const ouvintes = new Set<() => void>()
 const avisa = () => ouvintes.forEach(f => f())
+// 🎁 01/12 (Diego: *"N vi a de campeão… o pacote da carta de campeão está atrapalhando"*): enquanto tem festa de campeão tocando (este
+// vídeo, na fila ou a festa antiga), o pacote da carta espera — abre depois da festa (ou do Pular). A carta já está garantida.
+let antigas = 0
+const tocouEm = new Map<string, number>() // chave → quando o vídeo tocou (a festa antiga não repete o mesmo título logo depois)
+export const festaTocando = () => fila.length > 0 || antigas > 0
+const assina = (f: () => void) => { ouvintes.add(f); return () => { ouvintes.delete(f) } }
+export function useFestaTocando() { return useSyncExternalStore(assina, festaTocando, () => false) }
+export function useFilaDoCinemaVazia() { return useSyncExternalStore(assina, () => fila.length === 0, () => true) }
+/** a festa antiga (troféu/artilheiro) está na tela */
+export function marcaFestaAntiga() { antigas++; avisa(); return () => { antigas--; avisa() } }
+/** o vídeo do campeão DESTE título (tema + clube) acabou de tocar ou está na fila → a festa antiga seria o mesmo teatro de novo */
+export const cinemaDoTitulo = (tema: TemaCampeao, nome: string) => fila.includes(`${tema}|${nome}`) || Date.now() - (tocouEm.get(`${tema}|${nome}`) ?? 0) < 120_000
 
 export function CampeaoCinema({ chave, tema, nome, crest, retratos, mascote, dupla, festa, onDone }: {
   chave: string; tema: TemaCampeao; nome: string; crest?: ReactNode; retratos: string[]; mascote?: ReactNode; /** 🤝 01/12: "Ana & Beto" quando o campeão é uma DUPLA */ dupla?: string | null; /** 🎬 01/12: sala online — o pódio em festa (trecho gravado) no lugar da arte parada */ festa?: Omit<DadosFesta, 'escudo' | 'mascote'>; onDone?:()=>void
@@ -74,7 +86,7 @@ export function CampeaoCinema({ chave, tema, nome, crest, retratos, mascote, dup
   const [meu] = useState(() => { if (vistos.has(chave)) return false; vistos.add(chave); fila.push(chave); return true }) // marca já no 1º desenho: duas telas montando juntas não tocam duas vezes
   const [vez, setVez] = useState(() => fila[0] === chave)
   const [acabou, setAcabou] = useState(false)
-  useEffect(() => { if (!meu) return; const f = () => setVez(fila[0] === chave); ouvintes.add(f); f(); return () => { ouvintes.delete(f); const i = fila.indexOf(chave); if (i >= 0) { fila.splice(i, 1); avisa() } } }, [meu, chave])
+  useEffect(() => { if (!meu) return; const f = () => setVez(fila[0] === chave); ouvintes.add(f); f(); avisa(); return () => { ouvintes.delete(f); const i = fila.indexOf(chave); if (i >= 0) { fila.splice(i, 1); avisa() } } }, [meu, chave])
   const ativo = meu && vez && !acabou
   const doneRef=useRef(onDone);doneRef.current=onDone
   const completed=useRef(false)
@@ -83,6 +95,27 @@ export function CampeaoCinema({ chave, tema, nome, crest, retratos, mascote, dup
   const cv = useRef<HTMLCanvasElement>(null)
   const T = TEMAS[tema]
   const [c1, c2] = mantoDoClube(nome) ?? T.c
+  useEffect(() => { if (ativo) tocouEm.set(chave, Date.now()) }, [ativo, chave])
+  // 🛡️ 01/12: o escudo cabe no espaço dele, venha do tamanho que vier (a festa da liga mandava 160px e ele saía gigante por cima do título)
+  const escRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const box = escRef.current
+    if (!ativo || !box) return
+    const ajusta = () => {
+      const el = box.firstElementChild as HTMLElement | SVGElement | null
+      if (!el) return
+      el.style.transform = ''
+      const rb = box.getBoundingClientRect(), re = el.getBoundingClientRect()
+      if (!rb.width || !re.width || !re.height) return
+      const atual = 2.6 // o CSS já aplica scale(2.6)
+      const altura = re.height / rb.width * box.offsetWidth / atual // altura natural do escudo
+      el.style.transform = `scale(${Math.min(atual, atual * 52 / altura)})` // igual ao vídeo aprovado (escudo de 52 px × 2,6)
+    }
+    ajusta()
+    const imgs = Array.from(box.querySelectorAll('img'))
+    imgs.forEach(i => i.addEventListener('load', ajusta))
+    return () => imgs.forEach(i => i.removeEventListener('load', ajusta))
+  }, [ativo])
   useEffect(() => {
     if (!ativo) return
     const bate = setTimeout(() => { try { playHammer() } catch { /* som é enfeite */ } }, 3000)
@@ -138,7 +171,7 @@ export function CampeaoCinema({ chave, tema, nome, crest, retratos, mascote, dup
       <div className="cc-intro">{tr(...T.intro)}<b>{tr(...T.kick)}</b></div>
       <div className="cc-flash" />
       <div className="cc-onda" />
-      <div className="cc-esc">{crest}</div>
+      <div className="cc-esc" ref={escRef}>{crest}</div>
       <div className="cc-txt">
         <div className="cc-kick">{tr(...T.kick)}</div>
         <div className="cc-ttl">{tr(...T.ttl)}</div>

@@ -42,6 +42,7 @@ import {requestOnlineDestination,type OnlineDestination} from './desktop-online-
 import {DesktopHeader,AuctionDesktopLayout,AuctionSlot} from './desktop-layout'
 import {MobileAuctionHeader} from './mobile-auction-header'
 import {useTelaPC, useRelampagoLiberado, previaCentral, euaOficialLiberado} from './sport'
+import { useFestaTocando } from './campeao-cinema' // 🎬 01/12: o pacote do campeão espera a festa
 import { SupportPlans, SupportFooter, SupportStory } from './support-plans'
 import { ApoieButtonV2 } from './apoie-v2'
 import onlinePackArt from './img/online-pacote-v20.webp'
@@ -11318,6 +11319,16 @@ export function CardCollectPrompt({ seasonKey, origin = 'online', onClaimed, onG
   const [reload, setReload] = useState(0)          // re-checa o login após criar conta → cai no pega-carta real
   const [pendingPick, setPendingPick] = useState<WonCard | null>(null) // carta já sorteada e GRAVADA, esperando a cerimônia de abrir
   const [dismissed, setDismissed] = useState(false) // fechou o popup "na cara" → vira pílula pra reabrir (a carta já conta)
+  // 🎬 01/12 (Diego: *"N vi a de campeão… o pacote da carta de campeão está atrapalhando"*): o pacote abre só depois da festa do campeão
+  // (ou do Pular). Uma folga curta entre uma festa e a próxima, e um teto de 25 s pra nunca prender o pacote.
+  const festaNaTela = useFestaTocando()
+  const [esperaFesta, setEsperaFesta] = useState(true)
+  useEffect(() => {
+    if (festaNaTela) { setEsperaFesta(true); return }
+    const t = setTimeout(() => setEsperaFesta(false), 700)
+    return () => clearTimeout(t)
+  }, [festaNaTela])
+  useEffect(() => { const t = setTimeout(() => setEsperaFesta(false), 25_000); return () => clearTimeout(t) }, [])
   const savedRef = useRef(false) // idempotência: grava a carta UMA vez por montagem
   const userIdRef = useRef<string | null>(null) // conta já resolvida — persist() reusa, sem bater na rede de novo
 
@@ -11455,6 +11466,8 @@ export function CardCollectPrompt({ seasonKey, origin = 'online', onClaimed, onG
 
 
   if (status === 'checking') return null
+  // 🎁 01/12: com a festa do campeão na tela, o pacote espera ela acabar (a carta já está garantida, só a janela espera)
+  if (esperaFesta && !dismissed) return null
 
   let content: React.ReactNode = null
   // 🏆 a faixa que diz DE ONDE veio a carta — a primeira coisa que se lê no popup

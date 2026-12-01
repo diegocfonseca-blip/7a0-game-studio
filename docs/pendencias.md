@@ -1,3 +1,11 @@
+## 01/12 — 🏆 Festa do campeão × pacote da carta (todas as competições) — no branch, aguardando ordem de publicar
+Diego: *"N vi a de campeão… o pacote da carta de campeão está atrapalhando… analise… em todas as competições"* + *"analisar desktop também"* → *"faça sim"*.
+- ✅ O pacote do campeão (`CardCollectPrompt`) espera a festa terminar (vídeo, fila de vídeos e festa antiga), com 0,7 s de folga e teto de 25 s. A carta continua gravada na hora; só a janela espera (`useFestaTocando`, campeao-cinema.tsx).
+- ✅ A festa antiga (troféu + artilheiro, quem NÃO está no visual novo) não toca mais escondida atrás do vídeo: espera o vídeo acabar e, se o vídeo foi do MESMO título (tema + clube), não repete.
+- ✅ Escudo do vídeo de campeão do tamanho aprovado (antes, quando a tela mandava escudo de 150/160 px, ele saía gigante por cima do título).
+- ✅ Til e acento do título voltaram ("É CAMPEÃO!", "CAMPEÃO DA AMÉRICA").
+- Conferido na bancada `scripts/teste-festa-desktop` (390 · 1280 · 1920; `?v=fila` testa a ordem). ⚠️ Outra sessão também mexe na festa do campeão hoje — conferir conflito no merge.
+
 ## 01/12 — Carreira online: largada, personagem e leilão
 
 - Corrigida a ponte da sala relatada: o início gravava os participantes mas não montava Co2Espera no ramo waiting. Dono/convidado agora alcançam a carreira; falhas liberam o botão e mostram erro.
