@@ -1,7 +1,14 @@
+## 30/11 — Van Dijk como Lenda com avatar aprovado e publicação autorizada
+
+- Usuário aprovou o avatar e pediu o menor over entre os zagueiros Lenda. Carta única Liverpool 2019 promovida a fame 5 com 86–92, abaixo do Marquinhos 87–93 e dos demais zagueiros Lenda.
+- Retrato individual com cabelo preso, cavanhaque e uniforme vermelho, no padrão sem feições. WebP 600×400 com alfa real e 23.466 bytes. Associado por nome/clube/ano em legend-avatars.json.
+- Checks de 209 identidades de futebol, 51 NBA e carta única passaram. Build de produção passou na preparação da arte. Publicação autorizada explicitamente pelo usuário.
+
 ## 30/11 — 📜 LEILÃO DE CONQUISTAS VIRA "CURRÍCULO" E É LIBERADO PRA TODOS
 - Diego: *"Libera p todos currículo já e publique"*. Nome na tela 📜 Currículo (EN 📜 Track Record) no lobby, na Partida Rápida e no resumo
   da sala; no código continua `conquistas`/`pacConquistas`. `CONQUISTAS_GERAL = true` (sport.ts) — `false` volta a ser só Diego + Futpoint.
   Nomes recusados no caminho: Panelinha/Resenha (não combinam com Bola de Ouro), Biografia, Façanhas, Dossiê.
+- Selo 📜 CURRÍCULO na lista de salas abertas: `ls_clubes = 'conquistas'` (migration 20261130020000, aplicada) + leitura no lobby. Stories: `scripts/mockup-story-curriculo.mjs` (png + mp4). Nome confirmado pelo Diego: *"deixa currículo msm"*.
 
 ## 29/11 — 🏆 RANKING POR MODO: REPASSE DAS FOTOS DO OFICIAL (agendado de 26/11)
 - Conferido 3 dias depois da publicação: fotos no ranking = 119.886 'tradicional' · 310 'oficial'. O `update` do topo de
@@ -656,6 +663,13 @@ Autorizado implementar futevôlei/balada e demais acontecimentos, junto da lesã
 - Conta "Titio Pedofelo" → **Titio P** (pedido do Diego). Outras 6 contas com a palavra ("Pedofilos FC", "Pedofilo22"…) → "Técnico". Feito direto no banco.
 - Trava na tela: `nome-ofensivo.ts` ganhou `pedof[ie]l` (não pega "Torpedo FC" nem "TRIPÉDOFLU FC").
 - ⏳ Trava no BANCO: `supabase/migrations/20261123190000_nome_ofensivo_pedofilo.sql` ainda NÃO aplicada (troca de função = 1–3 min de lentidão); aplicar num horário calmo junto com a `esc_titulos_sem_carta_v3`.
+
+### 🐷💚 30/11 — Batismo FUNDADOR Vila Yolanda FC (vf291204) — PUBLICADO 30/11 (canto incluído)
+- **Fundador nº107 + sócio nº103**, coração Palmeiras. Mascote **Gobato** (`vilayolanda_gobato`, o porco verde bombado de punho erguido, pé na bola), manto verde #025221 + branco #F2F2F1 (medidos na camisa). Várzea, no assento do bot **Boleiros da Brisa** (`OLD_NAME`).
+- Escudo 234×360/28 KB · mascote 275×440/41 KB · camisa na Loja (`public/mantos-salao/vilayolanda-camisa-v1.webp`) e no post (`scripts/kits/`). Nomes: Vila Yolanda / Palmeiras Vila Yolanda (+ FC/EC pelo gatilho).
+- Gala única `gala-vilayolanda.tsx` ("o porco tá solto": sinalizadores verdes, Gobato saltando do gramado, OINC!, listras verde/branco, escudo, AVANTI PALESTRA). Vídeo: `node scripts/video-gala-vilayolanda.mjs`. Som provisório `torcida-estadio-v1.mp3`.
+- ✅ Canto (30/11): "Mancha Verde", 55s→1:10 do áudio do Diego, em `public/sfx/torcida-vilayolanda-v1.mp3` (mono 32k 56k), ligado na carreira em casa, na sala (visitante ouve) e na gala.
+- Post: `scripts/posts/batismo-vila-yolanda.png` (sem nome do dono em "batizado por" — falta saber).
 
 ### 🎸👑 23/11 — Batismo FUNDADOR Sport Clube Betasso (caiomooca2013) — PUBLICADO 23/11
 - Pagou Lenda (10/11, 59,90) → Batismo (18/11, 25) → Fundador (23/11, 29,90). **Fundador nº106 + sócio nº101**, coração Corinthians / Juventus-SP.

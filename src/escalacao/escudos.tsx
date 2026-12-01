@@ -90,6 +90,7 @@ import hgigantesEscudoImg from './img/hgigantes-escudo.webp' // 🧔⚽ Históri
 import cearaspEscudoImg from './img/cearasp-escudo.webp' // 👑⚫ Ceará SP Club (lucasnicodemosqq): arte própria do dono, 19/11
 import imperioEscudoImg from './img/imperio-escudo.webp' // 👑🦡 Império FC (leodicasttro): arte própria do dono, 20/11
 import tunaldoEscudoImg from './img/tunaldo-escudo.webp' // ⚫⚓ Tunaldo FC (faertes9, batismo de 22/11): arte própria do dono
+import vilayolandaEscudoImg from './img/vilayolanda-escudo.webp' // 🐷💚 Vila Yolanda FC (vf291204, Fundador de 30/11): arte própria do dono
 import betassoEscudoImg from './img/betasso-escudo.webp' // 🎸👑 Sport Clube Betasso (caiomooca2013, Fundador de 23/11): arte própria do dono
 import piritubaEscudoImg from './img/pirituba-escudo.webp' // 🐸👑 Pirituba SF (pedrosilveira0810, Fundador de 23/11): arte própria do dono
 import lavrasEscudoImg from './img/lavras-escudo.webp' // 🐆👑 Lavras FC (hugopereirabrito): arte própria do dono, 16/11
@@ -1023,6 +1024,11 @@ const tunaldoEscudoRender = (size: number) => (
 )
 // 🐸👑 PIRITUBA SF (pedrosilveira0810, batismo FUNDADOR nº105 de 23/11) — Várzea, no assento do bot Doze Contra Onze. 📏 309×360, 29 KB.
 // Escudo redondo azul e rosa com coroa, o Pererecão de boné rosa e "SF · SEX FOOTBALL". Fundo verde chroma tirado; conferido sobre vermelho.
+// 🐷💚 VILA YOLANDA FC (vf291204, batismo FUNDADOR nº107 de 30/11) — Várzea, no assento do bot Boleiros da Brisa. 📏 234×360, 28 KB.
+// Escudo verde e branco com a estrela vermelha, "PALMEIRAS · VILA YOLANDA · FC", o P e os louros. Fundo verde chroma tirado; conferido sobre vermelho e creme.
+const vilayolandaEscudoRender = (size: number) => (
+  <img src={vilayolandaEscudoImg} height={size} width={Math.round(size * 234 / 360)} alt="Vila Yolanda FC" style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
+)
 // 🎸👑 SPORT CLUBE BETASSO (caiomooca2013, batismo FUNDADOR nº106 de 23/11) — Várzea, no assento do bot Falta Técnica FC. 📏 258×360, 28 KB.
 // Escudo grená e branco: o Beto de boné tomando a lata, o violão atrás, "BETASSO · SPORT CLUBE" e a bola. Fundo verde chroma tirado; conferido sobre verde.
 const betassoEscudoRender = (size: number) => (
@@ -1826,6 +1832,12 @@ export const LOGOS_PRONTAS: Record<string, (size: number) => ReactNode> = {
   'Tunaldo SC': tunaldoEscudoRender,
   // 🐸👑 Pirituba SF (pedrosilveira0810) — BATISMO FUNDADOR. As formas do nome (regra 20/08). O Doze Contra Onze continua no jogo rápido.
   'Pirituba SF': piritubaEscudoRender,
+  // 🐷💚 Vila Yolanda FC (vf291204) — BATISMO FUNDADOR. As formas do nome (regra 20/08). O Boleiros da Brisa continua no jogo rápido.
+  'Vila Yolanda FC': vilayolandaEscudoRender,
+  'Vila Yolanda': vilayolandaEscudoRender,
+  'Vila Yolanda EC': vilayolandaEscudoRender,
+  'Palmeiras Vila Yolanda': vilayolandaEscudoRender,
+  'Palmeiras Vila Yolanda FC': vilayolandaEscudoRender,
   // 🎸👑 Sport Clube Betasso (caiomooca2013) — BATISMO FUNDADOR. As formas do nome (regra 20/08). O Falta Técnica FC continua no jogo rápido.
   'Sport Clube Betasso': betassoEscudoRender,
   'Betasso': betassoEscudoRender,
