@@ -6,9 +6,13 @@ import escudoImg from '../../src/escalacao/img/neymarzetti-escudo.webp'
 import mascoteImg from '../../src/escalacao/img/neymarzetti-mascote.webp'
 import presImg from '../../src/escalacao/img/career-president-terno.webp'
 import {COMPS,type CompId} from '../../src/escalacao/competicoes-visual'
+// @ts-ignore
+import {carregaJogadorNovo,criarJogadorNovo} from '../../src/escalacao/futebol3d/jogador-novo.mjs'
+// @ts-ignore
+import {uniformeDoTime} from '../../src/escalacao/futebol3d/uniformes.mjs'
 
 const q=new URLSearchParams(location.search)
-const W=+(q.get('w')||960),H=+(q.get('h')||720),T=+(q.get('dur')||8)
+const W=+(q.get('w')||960),H=+(q.get('h')||720),T=+(q.get('dur')||10)
 const BASE=import.meta.env.BASE_URL
 const COMP=(q.get('comp')||'liga') as CompId,TEMA=COMPS[COMP]||COMPS.liga
 const hexes=(css:string)=>css.match(/#[0-9a-fA-F]{6}/g)||['#222222']
@@ -70,8 +74,10 @@ function jogador(x:number,z:number,capitao=false){const g=new THREE.Group();g.po
  const cab=new THREE.Mesh(new THREE.SphereGeometry(.23,12,10),pele);cab.position.y=2.25;cab.castShadow=true;g.add(cab)
  const braco=(sx:number)=>{const p=new THREE.Group();p.position.set(sx*.43,1.92,0);g.add(p);box(.18,.42,.2,camisa,0,.18,0,p);box(.15,.42,.16,pele,0,.58,0,p);return p}
  g.scale.setScalar(capitao?1.55:1.4);const j:Jog={g,aL:braco(-1),aR:braco(1),ph:rnd()*6.3,base:g.position.clone(),capitao};jogs.push(j);return j}
-for(let i=0;i<10;i++){const a=-1.25+i/9*2.5;jogador(Math.sin(a)*5.6,Math.cos(a)*2.2-1.2)}
-const cap=jogador(0,2.4,true)
+// jogadores 3D de verdade (o mesmo boneco da partida 3D), com a camisa do campeão, carregados no fim
+type J3={j:any,acao:any,dur:number,off:number,holder:THREE.Group,rota?:{r:number,a0:number,v:number},cap?:boolean}
+const j3:J3[]=[];let capJ:J3|null=null
+const cap={g:new THREE.Group()};s.add(cap.g)
 
 // ---------- a taça: cada competição tem a sua ----------
 function criaTaca(c:CompId){const g=new THREE.Group()
@@ -93,10 +99,18 @@ function criaTaca(c:CompId){const g=new THREE.Group()
  else classica(ouro)
  return g}
 const taca=criaTaca(COMP);const corpo={material:null}
-taca.scale.setScalar(.8);cap.g.add(taca);void corpo
+taca.scale.setScalar(.5);s.add(taca);void corpo;void cap
 const brilho=new THREE.PointLight('#ffd76a',0,10);taca.add(brilho);brilho.position.y=1
 
 // ---------- cartas/billboards (lendas, presidente, mascote) ----------
+// arte 2D que DOBRA: o corpo balança, inclina e amassa no pulo (não fica uma placa dura)
+const flex=(t:THREE.Texture,w:number,h:number)=>{const g=new THREE.PlaneGeometry(w,h,4,18);g.translate(0,h/2,0);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.DoubleSide,toneMapped:false,alphaTest:.05}));(m.userData as any).base=Float32Array.from(g.attributes.position.array as Float32Array);(m.userData as any).h=h;return m}
+function dobra(m:THREE.Mesh,t:number,vel:number,forca:number){const base=(m.userData as any).base as Float32Array,h=(m.userData as any).h,pos=m.geometry.attributes.position as THREE.BufferAttribute,a=pos.array as Float32Array
+ const pulo=Math.sin(t*vel),solo=Math.max(0,-pulo)
+ for(let i=0;i<a.length;i+=3){const x=base[i],y=base[i+1],u=y/h,cima=u*u
+  a[i]=x*(1+solo*.12*(1-u))+Math.sin(t*vel*.5)*forca*cima+Math.sin(t*vel*1.3+u*3)*.05*u
+  a[i+1]=y*(1-solo*.14)+Math.max(0,pulo)*.05*u;a[i+2]=Math.cos(t*vel*.5)*forca*.6*cima}
+ pos.needsUpdate=true}
 const quad=(t:THREE.Texture,w:number,h:number)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.DoubleSide,toneMapped:false}));return m}
 function cartaLenda(img:HTMLImageElement|null,nome:string){return tex(320,440,g=>{
  const gr=g.createLinearGradient(0,0,320,440);gr.addColorStop(0,'#fff3b0');gr.addColorStop(.5,'#ffc400');gr.addColorStop(1,'#c58a00');g.fillStyle='#0c0c0c';g.beginPath();g.roundRect(0,0,320,440,26);g.fill()
@@ -138,28 +152,37 @@ if(TEMA.extra==='faixas'||TEMA.extra==='sol'){const tf=tex(512,128,g=>{g.fillSty
 const clamp=(x:number)=>Math.max(0,Math.min(1,x)),easeOut=(x:number)=>1-Math.pow(1-clamp(x),3)
 function renderAt(t:number){
  // câmera: começa aberta mostrando o estádio, gira e fecha no palco
- const k=easeOut(t/T),ang=-.9+k*1.25,R=46-k*25,h=24-k*14
- cam.position.set(Math.sin(ang)*R,h,Math.cos(ang)*R);cam.lookAt(0,3.2+k*3,0)
+ // 🎬 cortes de câmera, como transmissão de TV
+ const lerp=(a:number,b:number,u:number)=>a+(b-a)*clamp(u)
+ if(t<2.6){const u=t/2.6,ang=-1.1+u*.7,R=50-u*14,h=26-u*8;cam.position.set(Math.sin(ang)*R,h,Math.cos(ang)*R);cam.lookAt(0,4,0)}
+ else if(t<5){const u=(t-2.6)/2.4;cam.position.set(lerp(1.4,.5,u),lerp(2.6,3.1,u),lerp(10.5,8.8,u));cam.lookAt(0,lerp(4,5.6,u),3.4)}
+ else if(t<6.8){const u=(t-5)/1.8;cam.position.set(lerp(-9,-2,u),3.4,lerp(8,9,u));cam.lookAt(lerp(-6,0,u),3.2,0)}
+ else if(t<8.2){const u=(t-6.8)/1.4;cam.position.set(lerp(11,8.5,u),3.2,lerp(7,8,u));cam.lookAt(5,3.4,0)}
+ else {const u=(t-8.2)/(T-8.2);cam.position.set(Math.sin(u*.4)*3,lerp(5.5,8,u),lerp(15,21,u));cam.lookAt(0,lerp(5.5,7,u),-1)}
  key.target.position.set(0,0,0);fill.target.position.set(0,0,0)
  // levanta a taça aos 2,2 s
- const sobe=easeOut((t-2.2)/.7)
- for(const j of jogs){const pula=Math.max(0,Math.sin(t*7.5+j.ph));j.g.position.y=j.base.y+pula*(j.capitao?.25:.55);
+ const sobe=easeOut((t-3)/.8)
+ for(const j of jogs){continue;const pula=Math.max(0,Math.sin(t*7.5+j.ph));j.g.position.y=j.base.y+pula*(j.capitao?.25:.55);
   j.aL.rotation.z=Math.PI-.3+Math.sin(t*7.5+j.ph)*.35;j.aR.rotation.z=-Math.PI+.3-Math.sin(t*7.5+j.ph+.8)*.35
   if(j.capitao){j.aL.rotation.z=Math.PI*(.15+.85*sobe);j.aR.rotation.z=-Math.PI*(.15+.85*sobe)}}
- taca.position.set(0,1.2+sobe*1.55,-.25-sobe*.0);brilho.intensity=sobe*30
+ brilho.intensity=sobe*30
+ for(const p of j3){
+  if(p.rota){const a=p.rota.a0+t*p.rota.v;p.holder.position.set(Math.cos(a)*p.rota.r,0,Math.sin(a)*p.rota.r*.8+2);p.holder.rotation.y=-a+(p.rota.v>0?0:Math.PI)}
+  p.acao.time=(t+p.off)%p.dur;p.j.mixer.update(0)}
+ if(capJ){const mL=capJ.j.root.getObjectByName('mixamorigLeftHand'),mR=capJ.j.root.getObjectByName('mixamorigRightHand');if(mL&&mR){const a=mL.getWorldPosition(new THREE.Vector3()),b=mR.getWorldPosition(new THREE.Vector3());taca.position.copy(a.add(b).multiplyScalar(.5));taca.position.y-=.15}}
  // pirotecnia quando a taça sobe
- const py=clamp((t-2.4)/.2)*clamp((4.6-t)/.4)+clamp((t-6)/.2)*clamp((7.4-t)/.4)
+ const py=clamp((t-3.2)/.2)*clamp((5.2-t)/.4)+clamp((t-8.2)/.2)*clamp((9.8-t)/.4)
  fogo.forEach((f,i)=>{f.scale.set(1,py*(.85+Math.sin(t*30+i)*.15)+.001,1);f.visible=py>.02});fogoLuz.intensity=py*260
  // mascote pula do lado do palco
- if(mascote){const e=easeOut((t-.8)/.6),p=Math.abs(Math.sin(t*4.2));mascote.position.set(-6.2,1.3+3.3*mascote.scale.y/2+p*1.1*e,1.6);mascote.scale.set(e*(1+p*.08),e*(1-p*.08+.08),1);mascote.rotation.z=Math.sin(t*4.2)*.12;mascote.lookAt(cam.position.x,mascote.position.y,cam.position.z)}
- if(pres){const e=easeOut((t-1.2)/.6),p=Math.abs(Math.sin(t*3.6+1));pres.position.set(6.2,1.3+3.6/2+p*.45*e,1.4);pres.scale.set(e*(1-p*.05),e*(1+p*.06),1);pres.rotation.z=Math.sin(t*3.6)*.08;pres.lookAt(cam.position.x,pres.position.y,cam.position.z)}
+ if(mascote){const e=easeOut((t-.8)/.6),p=Math.abs(Math.sin(t*4.2));mascote.position.set(-6.4,1.3+p*1.0*e,1.6);mascote.scale.setScalar(Math.max(.001,e));dobra(mascote,t,4.2*2,.35);mascote.lookAt(cam.position.x,mascote.position.y,cam.position.z)}
+ if(pres){const e=easeOut((t-1.2)/.6),p=Math.abs(Math.sin(t*3.6+1));pres.position.set(6.4,1.3+p*.5*e,1.6);pres.scale.setScalar(Math.max(.001,e));dobra(pres,t,3.6*2,.28);pres.lookAt(cam.position.x,pres.position.y,cam.position.z)}
  // lendas sobem atrás do palco, uma a uma
- lendas.forEach((l,i)=>{const e=easeOut((t-3-i*.45)/.7);const x=(i-1)*4.2;l.position.set(x,6+e*5.2+Math.sin(t*2+i)*.2,-6.2);l.scale.setScalar(Math.max(.001,e));l.lookAt(cam.position.x*.4,l.position.y,cam.position.z);l.rotateY(Math.sin(t*1.6+i)*.15)})
+ lendas.forEach((l,i)=>{const e=easeOut((t-5.5-i*.45)/.7);const x=(i-1)*4.2;l.position.set(x,6+e*5.2+Math.sin(t*2+i)*.2,-6.2);l.scale.setScalar(Math.max(.001,e));l.lookAt(cam.position.x*.4,l.position.y,cam.position.z);l.rotateY(Math.sin(t*1.6+i)*.15)})
  // telão pisca
  if(telaoMat)telaoMat.emissiveIntensity=.85+Math.sin(t*6)*.12
  // torcida pula e balança
  const d=new THREE.Object3D();for(let i=0;i<N;i++){const g=gD[i];d.position.set(g.x,g.y+Math.max(0,Math.sin(t*7+g.ph))*.35,g.z);d.rotation.set(0,0,0);d.updateMatrix();gente.setMatrixAt(i,d.matrix)}gente.instanceMatrix.needsUpdate=true
- for(let i=0;i<CONF;i++){const c=cD[i],ini=Math.max(0,t-2.4);const y=c.y0+22-((ini*c.v+(t<2.4?-30:0))%(c.y0+22)+(c.y0+22))%(c.y0+22);d.position.set(c.x+Math.sin(t*1.2+c.w)*1.2,t<2.4?-5:y,c.z);d.rotation.set(t*c.sp,t*c.sp*.6,c.w);d.updateMatrix();conf.setMatrixAt(i,d.matrix)}conf.instanceMatrix.needsUpdate=true
+ for(let i=0;i<CONF;i++){const c=cD[i],ini=Math.max(0,t-3.2);const y=c.y0+22-((ini*c.v+(t<3.2?-30:0))%(c.y0+22)+(c.y0+22))%(c.y0+22);d.position.set(c.x+Math.sin(t*1.2+c.w)*1.2,t<3.2?-5:y,c.z);d.rotation.set(t*c.sp,t*c.sp*.6,c.w);d.updateMatrix();conf.setMatrixAt(i,d.matrix)}conf.instanceMatrix.needsUpdate=true
  for(const f of fogos){const u=t-f.t0;f.pts.visible=u>0&&u<f.dur;if(!f.pts.visible)continue;const a=(f.pts.geometry.attributes.position as THREE.BufferAttribute).array as Float32Array
   for(let i=0;i<a.length;i+=3){a[i]=f.c.x+f.vel[i]*u;a[i+1]=f.c.y+f.vel[i+1]*u-4.9*u*u;a[i+2]=f.c.z+f.vel[i+2]*u};(f.pts.geometry.attributes.position as THREE.BufferAttribute).needsUpdate=true;(f.pts.material as THREE.PointsMaterial).opacity=Math.max(0,1-u/f.dur)}
  for(const f of fumaca){const u=((t/3)+f.ph)%1;f.sp.position.set(f.x+Math.sin(u*5+f.ph*9)*.8,1.6+u*10,f.z);f.sp.scale.setScalar(2+u*8);f.sp.material.opacity=.4*(1-u)}
@@ -178,7 +201,19 @@ function renderAt(t:number){
   g.fillStyle=claro(TIME.c1)?TEMA.vsInk:TEMA.titulo;cabe('★ '+TIME.titulo,76,600);g.fillText('★ '+TIME.titulo,370,315);g.fillStyle=claro(TIME.c1)?'#333':'#cfcfcf';cabe(TIME.temporada,44,600,800);g.fillText(TIME.temporada,374,410)})
  telaoMat=new THREE.MeshStandardMaterial({map:tt,emissive:'#ffffff',emissiveMap:tt,emissiveIntensity:.9});const telao=new THREE.Mesh(new THREE.PlaneGeometry(16,8),telaoMat);telao.position.set(0,6,-6.6);palco.add(telao)
  box(16.6,8.6,.5,M('#111'),0,6,-6.95,palco);for(const x of [-8.4,8.4])box(.5,11,.5,M('#222'),x,5.5,-6.9,palco)
- if(masc){mascote=quad(tex(masc.width,masc.height,g=>g.drawImage(masc,0,0)),3.3*masc.width/masc.height,3.3);s.add(mascote)}
- if(pr){pres=quad(tex(pr.width,pr.height,g=>g.drawImage(pr,0,0)),3.6*pr.width/pr.height,3.6);s.add(pres)}
+ if(masc){mascote=flex(tex(masc.width,masc.height,g=>g.drawImage(masc,0,0)),2.7*masc.width/masc.height,2.7);s.add(mascote)}
+ if(pr){pres=flex(tex(pr.width,pr.height,g=>g.drawImage(pr,0,0)),2.95*pr.width/pr.height,2.95);s.add(pres)}
  LENDAS.forEach((l,i)=>{const m=quad(cartaLenda(lImgs[i],l.nome),2.3,3.16);s.add(m);lendas.push(m)})
+ const asset=await carregaJogadorNovo(BASE)
+ console.log('clips',[...asset.clips.keys()].filter((k:string)=>/comemora|giro|idle|trote/.test(k)).join(','))
+ const kit=uniformeDoTime(TIME.nome,TIME.c1,TIME.c2)
+ const PELES=['#f1c9a5','#e0b08a','#c68c64','#a8714d','#7a4a2c','#5a3520']
+ const COMEMORA=['comemora1','comemora2','comemora3','comemora1','giro','comemora2']
+ const novo=(clip:string,x:number,z:number,ry:number,esc=1)=>{const j=criarJogadorNovo(asset,kit,PELES[Math.floor(rnd()*PELES.length)]);j.holder.position.set(x,0,z);j.holder.rotation.y=ry;j.holder.scale.setScalar(esc);s.add(j.holder)
+  const a=j.acao(clip)??j.acao('idle');a.play();const it:J3={j,acao:a,dur:a.getClip().duration,off:rnd()*a.getClip().duration,holder:j.holder};j3.push(it);return it}
+ // no palco: o grupo pulando em volta do capitão
+ for(let i=0;i<10;i++){const a=-1.15+i/9*2.3;const x=Math.sin(a)*5.6,z=Math.cos(a)*2.4-1.5;const p=novo(COMEMORA[i%COMEMORA.length],x,0,0,1.5);p.holder.position.set(x,1.3,z);p.holder.lookAt(cam.position.x*0+x*.2,1.3,14)}
+ capJ=novo(q.get('capclip')||'comemora2',0,0,0,1.6);capJ.holder.position.set(0,1.3,3.4);capJ.holder.lookAt(0,1.3,20);capJ.cap=true
+ // volta olímpica em volta do palco
+ for(let i=0;i<6;i++){const p=novo('trote',0,0,0,1.45);p.rota={r:13+(i%2)*1.6,a0:i*1.05,v:.35}}
  ;(window as any).renderAt=renderAt;renderAt(0);(window as any).pronto=true})()
