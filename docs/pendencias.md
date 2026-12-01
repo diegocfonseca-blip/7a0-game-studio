@@ -1,3 +1,11 @@
+## 01/12 — 🧑‍💼 PRESIDENTE 3D (aos poucos) + abertura descartada
+- Diego: *"Não quero mais entrada… deixa só a final e o campeão… comece a renderizar aos poucos… barba, cabelo, bigode, avatar, cor de pele"*.
+- Abertura da liga: DESCARTADA (fica a bancada `scripts/cena-onibus/abertura.ts`, desligada no jogo).
+- Presidente 3D: um corpo base com esqueleto Mixamo (anda/comemora como os jogadores) + peças 3D trocáveis (33 roupas · 20 cabelos · 7 barbas/
+  bigodes · brinco · 3 tons de pele), cada peça tirada da arte 2D que já existe. Ordem: corpo + pele → terno/gala dourada/camiseta branca →
+  cabelos mais usados (kaká 2007, messi 2023, cristiano 2014, beckham) → barbas → o resto. Mostrar print de cada leva antes de seguir.
+  Quando estiver pronto, a festa do campeão troca o desenho pelo 3D.
+
 ## 01/12 — 🎬 CENAS 3D NAS SALAS ONLINE (final + campeão) — publicado SÓ Diego + Futpoint
 - Diego: *"Faça só pra minha conta e do Futpoint por enquanto"* · *"pode publicar para mim e pro Futpoint"*. Flag `CENAS_SALA_GERAL = false`
   (`sport.ts`, testers diego + gfpicolo13). Desligar tudo = tirar os 2 e-mails da lista.
