@@ -13,7 +13,11 @@
   Erro = some e fica a arte de sempre. Nenhuma mensagem nova na rede da sala. Bancada: `qa-cena-sala.html` (`scripts/cena-onibus/`).
 - ⏸️ **Abertura da liga** (1º dos 4 momentos): desligada (`ABERTURA_LIGA_LIGADA = false` em screens.tsx) até o Diego decidir o que seria
   a "chegada". Sugestão minha em aberto: desfile dos escudos de todos os técnicos entrando no campo.
-- Falta: canto do campeão tocar pra SALA TODA (hoje só pro dono do clube); presidente só aparece de quem tem plano (é a regra do RPC).
+- ✅ (mesmo dia, Diego: *"Faça"*) Sem placar/campo na tela (fim da temporada): a festa abre num QUADRO do tamanho do placar no meio
+  da tela, não em tela cheia. Canto: com as cenas ligadas a SALA TODA ouve o canto do clube campeão (`playCampeao(…, cantoDoCampeao)`,
+  achado pela mascote do batismo `cantoDaMascote` ou pela gala padrão).
+- ⏳ Presidente de quem NÃO tem plano (97 contas têm boneco salvo): a RPC `esc_presidentes_publicos2` só devolve de quem paga. Precisa de
+  uma função nova no banco (`esc_presidentes_festa`, sem o filtro do plano) — criar função trava a API 1–3 min; esperando o Diego dizer quando.
 
 ## 01/12 — Courtois Lenda e regra das próximas inclusões
 

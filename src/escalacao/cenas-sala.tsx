@@ -160,6 +160,11 @@ export function NoQuadroDoJogo({ children, onToque }: { children: ReactNode; onT
     setHost(els[0] ?? null)
   }, [])
   if (host === undefined) return null
-  const caixa = <div onClick={onToque} style={host ? { position: 'absolute', inset: 0, zIndex: 60, overflow: 'hidden', borderRadius: 'inherit', background: '#05070f' } : { position: 'fixed', inset: 0, zIndex: 100050, background: '#05070f' }}>{children}</div>
-  return createPortal(caixa, host ?? document.body)
+  if (host) return createPortal(<div onClick={onToque} style={{ position: 'absolute', inset: 0, zIndex: 60, overflow: 'hidden', borderRadius: 'inherit', background: '#05070f' }}>{children}</div>, host)
+  // sem placar/campo na tela (fim da temporada): um quadro do TAMANHO do placar no meio da tela, nunca tela cheia
+  const largo = innerWidth >= 760
+  return createPortal(
+    <div onClick={onToque} style={{ position: 'fixed', inset: 0, zIndex: 100050, background: 'rgba(5,7,15,.72)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 12 }}>
+      <div style={{ position: 'relative', width: 'min(800px, 100%)', aspectRatio: largo ? '16 / 9' : '4 / 3.6', maxHeight: '80vh', border: `4px solid ${INK}`, borderRadius: 16, boxShadow: `5px 5px 0 ${INK}`, overflow: 'hidden', background: '#05070f' }}>{children}</div>
+    </div>, document.body)
 }

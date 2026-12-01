@@ -11,7 +11,8 @@ import { createPortal } from 'react-dom'
 import {CAMPEAO_CINEMA_MS} from './campeao-cinema'
 import {ehBasquete} from './marca'
 import { tr } from './lang'
-import { playCampeao, playEliminado } from './sound'
+import { playCampeao, playEliminado, cantoDaMascote, cantoDaGalaPadrao } from './sound'
+import { mascoteKeyDoTime } from './mascotes'
 import { legendAvatar } from './legend-avatars'
 import estadioArt from './img/online-estadio-v25.webp'
 import { useTelaPC, useCenasSala } from './sport'
@@ -225,8 +226,11 @@ export function FestaCampeao({ comp, nome, crest, mascote, lendas = [], linha, s
   const cinema=owner&&!ehBasquete()
   const DUR = cinema?CAMPEAO_CINEMA_MS:5600
   const [saindo, setSaindo] = useState(false)
+  const cenasSala = useCenasSala()
   useEffect(() => {
-    const para = souVice && !souCampeao ? (playEliminado(), () => {}) : playCampeao(souCampeao, DUR)
+    // 📣 01/12 (Diego + Futpoint): na festa 3D, a sala toda ouve o canto do clube campeão (se ele tiver um)
+    const canto = cenasSala ? cantoDaMascote(mascoteKeyDoTime(nome)) ?? cantoDaGalaPadrao(nome) : undefined
+    const para = souVice && !souCampeao ? (playEliminado(), () => {}) : playCampeao(souCampeao, DUR, canto)
     const t1 = cinema?undefined:setTimeout(() => setSaindo(true), DUR - 450)
     const t2 = cinema?undefined:setTimeout(onDone, DUR)
     return () => { para(); clearTimeout(t1); clearTimeout(t2) }

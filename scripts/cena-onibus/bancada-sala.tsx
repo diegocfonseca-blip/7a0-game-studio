@@ -11,7 +11,7 @@ function App() {
   if (modo === 'final') return <div style={{ maxWidth: 800, margin: '12px auto', padding: 12 }}>
     <TunelFinal comp={comp} seg={8} total={10} onibus casa={{ nome: A, crest: <Escudo nome={A} size={96} /> }} fora={{ nome: B, crest: <Escudo nome={B} size={96} /> }} /></div>
   return <div style={{ maxWidth: 800, margin: '12px auto', padding: 12 }}>
-    <div data-cena-host="" style={{ position: 'relative', height: q.get('h') || '420px', border: '4px solid #0c0c0c', borderRadius: 14, overflow: 'hidden', background: '#2a6' }}>placar</div>
+    <div {...(q.get('semplacar') ? {} : { 'data-cena-host': '' })} style={{ position: 'relative', height: q.get('h') || '420px', border: '4px solid #0c0c0c', borderRadius: 14, overflow: 'hidden', background: '#2a6' }}>placar</div>
     <CampeaoCinemaDe sala comp={comp} title="Copa" name={A} crest={<Escudo nome={A} size={52} />} mascot={MASCOTES[mascoteKeyDoTime(A) ?? '']}
       legends={[{ nome: 'Pelé', club: 'Santos', year: 1962 }, { nome: 'Ronaldinho Gaúcho', club: 'Barcelona', year: 2005 }, { nome: 'Zico', club: 'Flamengo', year: 1981 }]} />
   </div>

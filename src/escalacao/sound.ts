@@ -322,8 +322,9 @@ const CANTO_POR_MASCOTE: Record<string, string> = {
 }
 /** 🏆 FESTA DO CAMPEÃO das salas (23/10): toca o CANTO do clube pra quem é o campeão e tem canto próprio; pros outros
  *  (e pra quem não tem canto), o grito de gol da torcida. Respeita o mudo (playMp3). */
-export function playCampeao(souCampeao: boolean, ms: number): () => void {
-  const canto = souCampeao && emailDoSom ? AMBIENTE_CARREIRA_POR_EMAIL[emailDoSom] : undefined
+export function playCampeao(souCampeao: boolean, ms: number, cantoDoCampeao?: string): () => void {
+  // 🏆 01/12 (Diego + Futpoint, festa 3D): com `cantoDoCampeao`, a SALA TODA ouve o canto do clube campeão (não só o dono)
+  const canto = (souCampeao && emailDoSom ? AMBIENTE_CARREIRA_POR_EMAIL[emailDoSom] : undefined) ?? cantoDoCampeao
   return playMp3Gala(`${import.meta.env.BASE_URL}${canto ?? SFX_GOL}`, ms)
 }
 // 📣 CANTO NA GALA PADRÃO, POR CLUBE (21/11, Chelsão da Massa): a gala ÚNICA de cada Fundador toca o canto dentro do show dela
@@ -332,6 +333,8 @@ export function playCampeao(souCampeao: boolean, ms: number): () => void {
 const CANTO_DA_GALA_PADRAO: Record<string, string> = {
   'Chelsão da Massa FC': 'sfx/torcida-chelsao-v1.mp3',
 }
+/** 🏆 01/12: o canto do clube pela chave da mascote do batismo (o mesmo arquivo do e-mail) */
+export function cantoDaMascote(key: string | undefined | null): string | undefined { return key ? CANTO_POR_MASCOTE[key] : undefined }
 export function cantoDaGalaPadrao(clube: string): string | undefined { return CANTO_DA_GALA_PADRAO[clube] }
 /** 🛒 a Loja do Clube pergunta isto pra não vender canto a quem já tem (Tricolor do Arruda, 14/10) */
 export function temCantoProprio(email: string | null | undefined): boolean { return !!email && email.toLowerCase() in AMBIENTE_CARREIRA_POR_EMAIL }
