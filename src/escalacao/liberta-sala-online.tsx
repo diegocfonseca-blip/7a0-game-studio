@@ -749,7 +749,7 @@ export function LibertaSalaTorneio({ ficha, roomId, meuUid, souDono, aoCampeao, 
       return <ResumoFase titulo={titulo} passaram={passaram} cairam={cairam} proxima={proxima} seg={seg} total={total} cor={OURO_LIB} espera={espera} />
     }
     // 🎬 TÚNEL DA FINAL na paleta da Libertadores
-    if (proxPasso === LIB.FINAL) return <TunelFinal comp="liberta" seg={seg} total={total} espera={espera} casa={{ nome: entrants[mundo.final.h].pais, crest: sel(mundo.final.h, 92) }} fora={{ nome: entrants[mundo.final.a].pais, crest: sel(mundo.final.a, 92) }} />
+    if (proxPasso === LIB.FINAL) return <TunelFinal onibus comp="liberta" seg={seg} total={total} espera={espera} casa={{ nome: entrants[mundo.final.h].pais, crest: sel(mundo.final.h, 92) }} fora={{ nome: entrants[mundo.final.a].pais, crest: sel(mundo.final.a, 92) }} />
     return <AberturaCopa fases={fases} confrontos={confrontos} mais={Math.max(0, jogosProx.length - lista.length)} seg={seg} total={total} cor={OURO_LIB} espera={espera} />
   })() : null
 

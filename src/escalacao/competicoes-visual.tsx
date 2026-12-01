@@ -14,7 +14,8 @@ import { tr } from './lang'
 import { playCampeao, playEliminado } from './sound'
 import { legendAvatar } from './legend-avatars'
 import estadioArt from './img/online-estadio-v25.webp'
-import { useTelaPC } from './sport'
+import { useTelaPC, useCenasSala } from './sport'
+import { VideoCena } from './cenas-sala' // 🎬 01/12: os dois ônibus da final, gravados
 
 const INK = '#0C0C0C'
 const OSW: CSSProperties = { fontFamily: 'Oswald, sans-serif', fontWeight: 900, textTransform: 'uppercase' }
@@ -122,12 +123,14 @@ const css = `
 `
 
 /** 🎬 O TÚNEL DA FINAL: no lugar da abertura de fase quando a próxima é a final (mesmo relógio). */
-export function TunelFinal({ comp, casa, fora, seg, total, espera, nomeComp, onFechar }: {
+export function TunelFinal({ comp, casa, fora, seg, total, espera, nomeComp, onFechar, onibus }: {
   comp: CompId; casa: { nome: string; crest: ReactNode }; fora: { nome: string; crest: ReactNode }
   seg: number | null; total: number; espera?: string
   /** 🏆 carreira: o nome que o save usa (Copa do Brasil × Copa Legends) */ nomeComp?: [string, string]
   /** carreira: o toque que fecha a tela cheia também solta o relógio */ onFechar?: () => void
+  /** 🎬 01/12: sala online — os dois ônibus chegando no fundo do túnel (trecho gravado) */ onibus?: boolean
 }) {
+  const cenas = useCenasSala() && !!onibus
   const c = nomeComp ? { ...COMPS[comp], nome: nomeComp } : COMPS[comp]
   const pc = useTelaPC()
   // 🎬 23/10 (Diego numa live: *"não vi nada disso"*): na contagem do automático o túnel vira TELA CHEIA por cima de tudo,
@@ -138,6 +141,7 @@ export function TunelFinal({ comp, casa, fora, seg, total, espera, nomeComp, onF
   const cartao = (
     <div style={{ position: 'relative', overflow: 'hidden', border: `4px solid ${INK}`, borderRadius: 22, boxShadow: `5px 5px 0 ${INK}`, background: c.bg, color: '#fff', padding: '16px 14px 14px', margin: '0 0 12px' }}>
       <style>{css}</style>
+      {cenas && <VideoCena nome="onibus-final" style={{ opacity: .6 }} />}
       <Enfeite tipo={c.extra} />
       <div style={{ position: 'relative', textAlign: 'center', animation: 'tfZoom .5s both' }}>
         <small style={{ ...OSW, fontSize: 11.5, letterSpacing: '.3em', color: c.sub }}>{tr(c.nome[0], c.nome[1])}</small>

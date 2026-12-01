@@ -17,6 +17,7 @@ import { useFootballMatchPilot, useFootballMatchAdAccess, FootballMatchPilotView
 import {useFootballMatchNavigation,registerFootballChatDock} from './football-match-navigation'
 import {FootballTacticsPanel} from './football-tactics-panel'
 import {useEscTalvez} from './store'
+import {useCenasSala} from './sport'
 import {footballPlanRoom,footballPlanQuick} from './football-live-tactics'
 
 /** Local presentation only. Never serialized into EscState or a room payload. */
@@ -203,9 +204,10 @@ export function duplaDoCampeao(s:Pick<EscState,'duplas'|'seatUids'|'managers'>|n
 }
 export function CampeaoCinemaDe({title,name,crest,mascot,legends=[],tema,uid,onDone}:{title:string;name:string;crest?:ReactNode;mascot?:ReactNode;legends?:{nome:string;club:string;year:number}[];tema?:TemaCampeao;/** 🤝 de quem é o clube campeão (copas convocadas) */uid?:string;onDone?:()=>void}){
  const est=useEscTalvez()?.state
+ const cenasSala=useCenasSala()
  if(ehBasquete())return null
  const retratos=legends.filter((l,i,a)=>a.findIndex(x=>x.nome===l.nome&&x.club===l.club&&x.year===l.year)===i).map(l=>legendAvatar(l.nome,l.club,l.year)).filter((a):a is NonNullable<typeof a>=>!!a).slice(0,3).map(a=>a.src.startsWith('/')?import.meta.env.BASE_URL+a.src.slice(1):a.src)
- return <CampeaoCinema chave={`${tema??temaDoTitulo(title)}|${name}`} tema={tema??temaDoTitulo(title)} nome={name} crest={crest} mascote={mascot} retratos={retratos} dupla={duplaDoCampeao(est,uid,name)} onDone={onDone}/>
+ return <CampeaoCinema chave={`${tema??temaDoTitulo(title)}|${name}`} tema={tema??temaDoTitulo(title)} nome={name} crest={crest} mascote={mascot} retratos={retratos} dupla={duplaDoCampeao(est,uid,name)} festa={cenasSala&&est?.onlineMode==='online'?((tema??temaDoTitulo(title))==='liga'?'festa-liga':'festa-copa'):undefined} onDone={onDone}/>
 }
 export function OwnerChampionBanner({title,name,crest,trophy,mascot,legends=[],line,extra,own=false,head,faixa,tema,uid}:{uid?:string;tema?:TemaCampeao;head?:string;faixa?:string;title:string;name:string;crest?:ReactNode;trophy:ReactNode;mascot?:ReactNode;legends?:{nome:string;club:string;year:number}[];line?:ReactNode;extra?:ReactNode;own?:boolean}){
  const portraits=legends.filter((l,i,a)=>a.findIndex(x=>x.nome===l.nome&&x.club===l.club&&x.year===l.year)===i).map(l=>({l,art:legendAvatar(l.nome,l.club,l.year)})).filter(x=>x.art).slice(0,3)

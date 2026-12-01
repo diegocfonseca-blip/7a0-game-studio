@@ -13,6 +13,7 @@ import { createPortal } from 'react-dom'
 import { tr } from './lang'
 import { playHammer } from './sound'
 import { mantoDoClube } from './batismos'
+import { VideoCena, type NomeCena } from './cenas-sala'
 import './campeao-cinema.css'
 import artLiga from './img/online-estadio-v25.webp'
 import artCopa8 from './img/online-copa8-v25.webp'
@@ -66,8 +67,8 @@ const fila: string[] = []
 const ouvintes = new Set<() => void>()
 const avisa = () => ouvintes.forEach(f => f())
 
-export function CampeaoCinema({ chave, tema, nome, crest, retratos, mascote, dupla, onDone }: {
-  chave: string; tema: TemaCampeao; nome: string; crest?: ReactNode; retratos: string[]; mascote?: ReactNode; /** 🤝 01/12: "Ana & Beto" quando o campeão é uma DUPLA */ dupla?: string | null; onDone?:()=>void
+export function CampeaoCinema({ chave, tema, nome, crest, retratos, mascote, dupla, festa, onDone }: {
+  chave: string; tema: TemaCampeao; nome: string; crest?: ReactNode; retratos: string[]; mascote?: ReactNode; /** 🤝 01/12: "Ana & Beto" quando o campeão é uma DUPLA */ dupla?: string | null; /** 🎬 01/12: sala online — o pódio em festa (trecho gravado) no lugar da arte parada */ festa?: NomeCena; onDone?:()=>void
 }) {
   const [meu] = useState(() => { if (vistos.has(chave)) return false; vistos.add(chave); fila.push(chave); return true }) // marca já no 1º desenho: duas telas montando juntas não tocam duas vezes
   const [vez, setVez] = useState(() => fila[0] === chave)
@@ -119,7 +120,7 @@ export function CampeaoCinema({ chave, tema, nome, crest, retratos, mascote, dup
   return createPortal(
     <div className="cc-cinema" role="dialog" aria-label={tr('Comemoração do campeão', 'Champion celebration')} onClick={() => setAtivo(false)}
       style={{ ['--c1' as string]: c1, ['--c2' as string]: c2 }}>
-      <div className="cc-bg" style={{ backgroundImage: `url(${T.art})`, ['--cc-filtro' as string]: T.filtro ?? 'none' }} />
+      <div className="cc-bg" style={{ backgroundImage: `url(${T.art})`, ['--cc-filtro' as string]: T.filtro ?? 'none' }}>{festa && <VideoCena nome={festa} />}</div>
       {T.efeito && <div className={`cc-efeito ${T.efeito}`} />}
       <div className="cc-veu" />
       <div className="cc-lado e" /><div className="cc-lado d" />

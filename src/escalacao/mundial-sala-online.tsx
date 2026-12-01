@@ -741,7 +741,7 @@ export function MundialSalaTorneio({ ficha, roomId, meuUid, souDono, aoCampeao, 
       return <ResumoFase titulo={titulo} passaram={passaram} cairam={cairam} proxima={proxima} seg={seg} total={total} cor={OURO_LIB} espera={espera} />
     }
     // 🎬 TÚNEL DA FINAL na paleta do Mundial
-    if (proxPasso === MUN.FINAL) return <TunelFinal comp="supermundial" seg={seg} total={total} espera={espera} casa={{ nome: entrants[mundo.final.h].pais, crest: sel(mundo.final.h, 92) }} fora={{ nome: entrants[mundo.final.a].pais, crest: sel(mundo.final.a, 92) }} />
+    if (proxPasso === MUN.FINAL) return <TunelFinal onibus comp="supermundial" seg={seg} total={total} espera={espera} casa={{ nome: entrants[mundo.final.h].pais, crest: sel(mundo.final.h, 92) }} fora={{ nome: entrants[mundo.final.a].pais, crest: sel(mundo.final.a, 92) }} />
     return <AberturaCopa fases={fases} confrontos={confrontos} mais={Math.max(0, jogosProx.length - lista.length)} seg={seg} total={total} cor={OURO_LIB} espera={espera} />
   })() : null
 
