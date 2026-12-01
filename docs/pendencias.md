@@ -1,3 +1,10 @@
+## 01/12 — Courtois Lenda e regra das próximas inclusões
+
+- Diego pediu transformar Courtois em Lenda abaixo dos outros goleiros, avatar e story. Carta única Real Madrid 2022: fame 5, over 86–93, abaixo das menores faixas anteriores (Higuita/Vozinha 87–94). Mantidos clube/ano e identidade dos saves existentes.
+- Nova regra permanente, a partir deste pedido: cada nova Lenda solicitada entra abaixo das demais da sua posição. Registrada em `docs/curadoria-lendas.md`; não recalibrar cartas anteriores por conta própria.
+- Avatar individual com cabelo castanho curto penteado de lado, cabeça alongada, barba leve no contorno, uniforme verde e sem feições. WebP 600×400 com alfa real e limite de 60 KB.
+- Story com carta grande, Real Madrid 2022, GOL Lenda 86–93: Troféu Yashin 2022, Champions/LaLiga 2022 e melhor da final da Champions. Fontes oficiais: https://www.realmadrid.com/en-US/news/football/first-team/special-features/courtois-yashin-trophy-winner-2022 e https://www.uefa.com/uefachampionsleague/news/0275-15415a46222f-56deb06b7df5-1000/.
+
 ## 01/12 — Marcel Desailly Lenda, Milan 1994
 
 - Diego pediu promoção a Lenda, avatar individual no padrão do jogo e story com currículo. Carta existente Chelsea 2000 substituída no catálogo principal por Milan 1994, zagueiro Lenda 89–95, abaixo de Nesta 90–96 e alinhado com Puyol/Thiago Silva. Sem duplicar jogador.

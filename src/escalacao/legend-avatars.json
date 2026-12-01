@@ -1482,5 +1482,12 @@
     "year": 1994,
     "src": "/avatars/lendas-v3/marcel-desailly-milan-1994.webp",
     "transparent": true
+  },
+  {
+    "name": "Thibaut Courtois",
+    "club": "Real Madrid",
+    "year": 2022,
+    "src": "/avatars/lendas-v3/thibaut-courtois-real-madrid-2022.webp",
+    "transparent": true
   }
 ]

@@ -1739,7 +1739,7 @@ const GOL_EU: C[] = [
   { name: "Dino Zoff", club: "Juventus", year: 1978, fame: 5, lo: 90, hi: 95 },
   { name: "Peter Schmeichel", club: "Man United", year: 1999, fame: 5, lo: 89, hi: 95 },
   { name: "Petr Čech", club: "Chelsea", year: 2005, fame: 5, lo: 90, hi: 96 },
-  { name: "Thibaut Courtois", club: "Real Madrid", year: 2022, fame: 4, lo: 86, hi: 92 },
+  { name: "Thibaut Courtois", club: "Real Madrid", year: 2022, fame: 5, lo: 86, hi: 93 },
   { name: "Jan Oblak", club: "Atlético de Madrid", year: 2019, fame: 4, lo: 85, hi: 91 },
   { name: "Gianluigi Donnarumma", club: "PSG", year: 2023, fame: 4, lo: 82, hi: 88 },
   { name: "Dida", club: "Milan", year: 2007, fame: 5, lo: 89, hi: 96 },
