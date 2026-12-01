@@ -127,6 +127,9 @@ for(const x of [-2.2,2.2]){const g=new THREE.Group();s.add(g);box(.35,.7,1.9,M('
  const l1=box(.18,.12,.12,new THREE.MeshBasicMaterial({color:'#2a5cff'}),-.14,1.2,-.9,g),l2=box(.18,.12,.12,new THREE.MeshBasicMaterial({color:'#ff2a2a'}),.14,1.2,-.9,g);motos.push({g,luz:[l1,l2]});(g.userData as any).x=x}
 
 // ---------- os dois ônibus, caracterizados ----------
+// cada ônibus leva uma frase diferente (nunca as duas iguais)
+const FRASES=['A TAÇA É NOSSA','HOJE TEM HISTÓRIA','NASCEMOS PRA ISSO','VAMOS BUSCAR','RESPEITA A CAMISA','É HOJE, TORCIDA','O TÍTULO VEM AÍ','RAÇA ATÉ O FIM']
+const i0=Math.floor(rnd()*FRASES.length),fraseDe=[FRASES[i0],FRASES[(i0+1+Math.floor(rnd()*(FRASES.length-1)))%FRASES.length]]
 function caracteriza(rig:ReturnType<typeof criarOnibusEquipe>,t:Time,img:HTMLImageElement|null,lado:1|-1){
  rig.setColor(t.c1);rig.setSecondaryColor(t.c2)
  // adesivo lateral: listra diagonal + escudo grande + nome
@@ -140,7 +143,7 @@ function caracteriza(rig:ReturnType<typeof criarOnibusEquipe>,t:Time,img:HTMLIma
  const mat=new THREE.MeshStandardMaterial({map:lateral,transparent:true,roughness:.5,polygonOffset:true,polygonOffsetFactor:-2})
  for(const sx of [-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(11.6,2.9),mat);p.position.set(sx*1.47,2.15,-.35);p.rotation.y=sx*Math.PI/2;if(sx<0)p.scale.x=-1;rig.root.add(p)}
  // traseira: escudo grande + "A FINAL É NOSSA"
- const tras=tex(512,512,g=>{g.fillStyle=t.c1;g.fillRect(0,0,512,512);g.fillStyle=t.c2;g.fillRect(0,300,512,22);desenhaEscudo(t,img,g,256,150,250);g.font='900 62px Oswald, Impact, sans-serif';g.textAlign='center';g.fillStyle=t.c2===t.c1?'#fff':t.c2;g.strokeStyle='#0c0c0c';g.lineWidth=9;g.strokeText('A TAÇA É NOSSA',256,380);g.fillText('A TAÇA É NOSSA',256,380)})
+ const tras=tex(512,512,g=>{g.fillStyle=t.c1;g.fillRect(0,0,512,512);g.fillStyle=t.c2;g.fillRect(0,300,512,22);desenhaEscudo(t,img,g,256,150,250);g.font='900 62px Oswald, Impact, sans-serif';g.textAlign='center';g.fillStyle=t.c2===t.c1?'#fff':t.c2;g.strokeStyle='#0c0c0c';g.lineWidth=9;const fr=fraseDe[lado<0?0:1];g.strokeText(fr,256,380);g.fillText(fr,256,380)})
  const pt=new THREE.Mesh(new THREE.PlaneGeometry(2.3,2.3),new THREE.MeshStandardMaterial({map:tras,roughness:.5}));pt.position.set(0,2.45,-6.47);pt.rotation.y=Math.PI;rig.root.add(pt)
  // teto pintado com o escudo (aparece de cima)
  const teto=tex(256,512,g=>{g.fillStyle=t.c1;g.fillRect(0,0,256,512);g.fillStyle=t.c2;g.fillRect(100,0,56,512);desenhaEscudo(t,img,g,128,256,180)})
