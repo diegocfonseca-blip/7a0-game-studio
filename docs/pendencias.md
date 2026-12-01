@@ -1,3 +1,35 @@
+## 01/12 — Courtois Lenda e regra das próximas inclusões
+
+- Diego pediu transformar Courtois em Lenda abaixo dos outros goleiros, avatar e story. Carta única Real Madrid 2022: fame 5, over 86–93, abaixo das menores faixas anteriores (Higuita/Vozinha 87–94). Mantidos clube/ano e identidade dos saves existentes.
+- Nova regra permanente, a partir deste pedido: cada nova Lenda solicitada entra abaixo das demais da sua posição. Registrada em `docs/curadoria-lendas.md`; não recalibrar cartas anteriores por conta própria.
+- Avatar individual com cabelo castanho curto penteado de lado, cabeça alongada, barba leve no contorno, uniforme verde e sem feições. WebP 600×400 com alfa real e limite de 60 KB.
+- Story com carta grande, Real Madrid 2022, GOL Lenda 86–93: Troféu Yashin 2022, Champions/LaLiga 2022 e melhor da final da Champions. Fontes oficiais: https://www.realmadrid.com/en-US/news/football/first-team/special-features/courtois-yashin-trophy-winner-2022 e https://www.uefa.com/uefachampionsleague/news/0275-15415a46222f-56deb06b7df5-1000/.
+
+## 01/12 — Marcel Desailly Lenda, Milan 1994
+
+- Diego pediu promoção a Lenda, avatar individual no padrão do jogo e story com currículo. Carta existente Chelsea 2000 substituída no catálogo principal por Milan 1994, zagueiro Lenda 89–95, abaixo de Nesta 90–96 e alinhado com Puyol/Thiago Silva. Sem duplicar jogador.
+- Avatar sem feições, pele escura, cabelo preto curto de topo reto e uniforme rubro-negro de gola preta. Story com carta grande no padrão aprovado, duas Champions (1993/1994), campeão italiano de 1994 e gol na final Milan 4–0 Barcelona.
+- Fontes: arquivo oficial Milan 1993/94 (https://www.acmilan.com/en/roster-archive/men-first-team-archive/acmilan-1993-roster) e final UEFA (https://www.uefa.com/uefachampionsleague/match/51078--milan-vs-barcelona/).
+
+## 01/12 — Kevin Keegan: auge no Hamburgo 1979
+
+- Diego autorizou transferir a carta principal para Hamburg 1979 e trocar camisa e currículo do story. Mantidos atacante Lenda e over 89–95.
+- Avatar com a mesma identidade individual, camisa branca e gola redonda vermelha. Retrato Liverpool 1977 preservado para cartas históricas já existentes; novos sorteios usam Hamburg 1979.
+- Story mantém carta grande e padrão creme/preto/amarelo: duas Bolas de Ouro (1978/1979), campeão alemão de 1979 e 17 gols/16 assistências na Bundesliga 1978/79. Fonte: revista oficial HSVlive, edição Kevin Keegan, páginas 24 e 47 (https://www.hsv.de/fileadmin/user_upload/Bilder_HSV.de/Allgemein/HSVlive/HSVlive_6_Keegan_online.pdf).
+
+## 01/12 — Kevin Keegan Lenda do Liverpool com avatar
+
+- Usuário pediu promover a carta existente e publicar com retrato individual no padrão do jogo. Liverpool 1977, atacante Lenda, over 89–95, abaixo do Dalglish 92–97.
+- Arte sem feições com cabelo castanho volumoso, costeletas e camisa vermelha de gola branca. Arquivo WebP 600×400, alfa real, 30.264 bytes, ligado por nome/clube/ano.
+- Ambiente voltou após falha de inicialização. Original recuperado da conversa e convertido ao formato leve de produção. Publicação solicitada expressamente pelo usuário.
+
+## 01/12 — 🖥️ VISUAL ANTERIOR NO PC (live do História dos Gigantes) — publicado
+- Liga: abas espalhadas, tática 2×2, "Próxima rodada" logo abaixo do jogo (`football-classic-presentation.css`, só ≥761px e só sem `fp-match-pilot`).
+- Tabela "Só a liga" com copa depois (Liberta/Champions/Super Mundial/Copa do Mundo da sala): "🏆 Todos vão pra copa" + sorteio ou ordem da tabela (`avisoTodosNaCopa`, `useCopasDaSala` agora lê `sorteioClubes`).
+- Leilão de pacotes no PC: lateral "Seus pacotes" com o nome de cada pacote comprado.
+- Copas da sala (Liberta, Champions, Super Mundial, regionais), visual anterior no PC: outros jogos do mata-mata na lateral (`copa-lado.css`), abas Partida · Copa e jogos · Estatísticas · Elenco · Rivalidades (`copa-abas-antiga.tsx`), seu jogo rolando fica fixo em cima em qualquer aba. Celular igual (só o "Ida: …" ficou legível).
+- Ficou de fora: Copa do Mundo de seleções (CopaDaSala) e o visual novo. Bancada: `scripts/teste-copas-piloto/?kind=liberta&vivo=1`.
+
 ## 30/11 — Van Dijk como Lenda com avatar aprovado e publicação autorizada
 
 - Usuário aprovou o avatar e pediu o menor over entre os zagueiros Lenda. Carta única Liverpool 2019 promovida a fame 5 com 86–92, abaixo do Marquinhos 87–93 e dos demais zagueiros Lenda.
@@ -15986,3 +16018,16 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
 - Causa: carta NOVA de categoria proibida pra série (K9 lenda fora da Série A) vazava no mercado da T3+ (sorteio reserva ignorava `categoriaOficialOk`); todo mundo dava lance e o motor anulava, com a tela dizendo "setor cheio".
 - Feito (branch): Diego esclareceu 29/11: lenda de clube que joga a MESMA série do comprador pode ser sondada e comprada (time que caiu da A pra D com a lenda); carta nova e clube de outra série seguem a régua — `contratacaoOficialPermitida(..., clubeDono)`, trava `scripts/testa-lance-serie-oficial.mts`. Antes: fallback do mercado respeita a série · régua única `lancePermitido` (motor, bots, monte, tela) · carta que um clube da série soltou volta a poder ser comprada em qualquer categoria (regra 18/11) · tela trava o lance com "🔒 fora da sua série" + motivo · revelação diz "anulado (fora da série)". Aguardando ordem de publicar.
 - 🌵 Copa do Nordeste no Brasil Oficial: PEDIDA (29/11). Formato real 2026 (pt.wikipedia): 20 clubes (campeão+vice dos 9 estaduais + 1 extra pras 2 melhores federações, BA e CE), 4 grupos de 5, cruzado A×B e C×D em turno único, 2 primeiros → quartas jogo único (1A×2C, 1D×2B, 1B×2D, 1C×2A), semis e final ida/volta, 24/03–06/06; campeão → 3ª fase da Copa do Brasil seguinte; clube em Libertadores/Sul-Americana não joga. ✅ FEITA no branch (29/11, Diego: *"Faça já… só pra quem disputa, igual estadual"*): `nordeste-oficial.ts` (motor puro, trava `scripts/testa-nordeste-oficial.mts` + bloco no `npm run brasil-oficial`), páginas da esteira com prefixo do estadual logo DEPOIS do estadual (`computeNordesteCarreira`, `ehPaginaNordeste`), tabela de grupos com o rodapé próprio, prêmio na hora (⚠️ número meu: participou 3 · quartas 5 · semi 8 · vice 12 · campeão 20) e campeão gravado em `oficialEstaduais[].nordeste` → 3ª fase da Copa do Brasil seguinte. Bancada `scripts/teste-nordeste/` (América-RN jogou do grupo à final). ⚠️ INCERTO: sorteio dos grupos de 2027+ e a vaga extra de BA/CE (3º do estadual). Datas: na pré-temporada, igual estadual (o real é 25/03–06/06).
+
+## 01/12 — Preso na "Notícia do vestiário" (Tricolor do Arruda, Brasil Oficial T11)
+- Causa: a janela escura do desfalque cobre a tela toda; quando a escalação está incompleta ela só mostrava o texto "Complete a escalação…" e nenhum botão — sem saída pro Elenco.
+- Conserto: botão "🧩 Abrir o Elenco e completar a escalação" dentro da janela (só fora da aba Elenco). Aguardando ordem do Diego pra publicar.
+- Não deu pra abrir o save dele: a carreira atual está só no aparelho (nuvem parada em 19/11).
+
+## 01/12 — Série D do Brasil Oficial renovada pelos estaduais (feito no branch, aguardando ordem de publicar)
+- Regra real da CBF: rebaixados da C + 26 da 3ª fase que não subiram + 64 das federações (SP 4 · RJ/MG/RS/PR/CE/GO/SC/BA 3 · demais 2) pela classificação final do estadual, sem A/B/C, com repasse ao seguinte + ranking até 96.
+- Quem sai da D vira 'E' em `careerPlacements` (fora da pirâmide; a ficha do elenco fica guardada pra quando voltar). Vale na PRÓXIMA virada; desligar = `SERIE_D_PELOS_ESTADUAIS = false`.
+- Réguas do jogo: copas estaduais → seguinte da classificação; estados sem estadual → clubes do estado pela campanha; ranking CBF → campanha na D; os 20 com técnico nunca saem.
+- Copa do Nordeste: o jogo já estava certo em PE/PB/AL/MA. Pendente decidir com o Diego: SE real = só o campeão (jogo dá 2); BA/CE 3ª vaga real = ranking (jogo usa o 3º do estadual).
+- Pesquisa/fontes: `docs/brasil-oficial/vagas-estaduais.md`. Travas: `npm run serie-d-oficial`.
+- ⚠️ `npm run brasil-oficial` já falhava antes (bots "compraram preparador e não pagaram", número varia a cada rodada) — não é desta entrega, investigar.

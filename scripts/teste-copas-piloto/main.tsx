@@ -30,6 +30,8 @@ const places=people.map((id,i)=>({id:i,nome:i?'Futpoint FC':'Neymarzetti',humano
 const regionalPicks=new Map(people.map((id,i)=>{const pais=i?'Palmeiras':'Flamengo',xi=completaXIClube(pais,'4-3-3',[]);return[id,{pais,form:'4-3-3' as const,xiKeys:xi.map(c=>`${c.name}|${c.club}|${c.year}`)}]}))
 const regional={...montaFichaRegional('riosp',places,uids,regionalPicks,seed,1),tatica:true}
 const liberta=montaFichaLiberta(places,uids,regionalPicks,seed,1)
+// 🧪 01/12: `vivo=1` passa o SEU crachá pra um clube que chega às quartas (pra ver o seu jogo no mata-mata, na bancada)
+if(q.has('vivo')){const m=simulaLibertaSala(entrantesLiberta(liberta,uid),seed),alvo=m.ko[1].ties[0].h;const t=(liberta as any).times;for(const x of t)if(x.uid===uid)delete x.uid;t[alvo].uid=uid}
 const champions=montaFichaChampions(places,uids,new Map(),seed,1)
 const ents=kind==='champions'?entrantesChampions(champions,uid):kind==='regional'?entrantesRegionais(regional,uid):kind==='liberta'?entrantesLiberta(liberta,uid):entrantesDaFicha(fixture,uid)
 const world=kind==='champions'?simulaChampionsSala(ents,seed):kind==='regional'?simulaRegional(ents,seed):kind==='liberta'?simulaLibertaSala(ents,seed):simulaCopaMundo(ents,seed,1,fixture.potes,fixture.forte)

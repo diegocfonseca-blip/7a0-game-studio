@@ -43,3 +43,11 @@ body.fp-match-available:not(.fp-match-pilot) .ov3 .ov3-tabs-slot .ll25-tabs>butt
 .ov3 .fp-tactics-minimal .fp-order-group>div{width:100%}
 .ov3 .fp-tactics-minimal .fp-plan-tradeoff,.ov3 .fp-tactics-minimal .fp-extra-orders>small{grid-column:1/-1;order:2}
 }
+/* 🖥️ 01/12 (Diego, live): no visual ANTERIOR no PC, o "Próxima rodada" sobe pra logo abaixo do jogo (antes do anúncio e da tática) — sem rolar a tela toda rodada. */
+@media(min-width:761px){
+body.fp-match-available:not(.fp-match-pilot) .ov3 .ov3-primary>*{order:4}
+body.fp-match-available:not(.fp-match-pilot) .ov3 .ov3-primary>.ov3-tabs-slot{order:0}
+body.fp-match-available:not(.fp-match-pilot) .ov3 .ov3-primary>.ov3-viewline{order:1}
+body.fp-match-available:not(.fp-match-pilot) .ov3 .ov3-primary>.ov3-native{order:2}
+body.fp-match-available:not(.fp-match-pilot) .ov3 .ov3-primary>.ov3-controls-slot{order:3}
+}

@@ -1,4 +1,6 @@
 import {agendaCopaCarreira,convitesSelecoes} from './copa-mundo-calendario'
+import { AbasCopaAntiga } from './copa-abas-antiga'
+import './copa-lado.css'
 import {applyCupPlans,cupPlanModifiers} from './copa-planos'
 import {FootballWorldCupView,type CupPenaltyPresentation} from './football-cup-world'
 import {useOwnerLayout,useOwnerFootballPilot,OwnerPlayback,OwnerChampionBanner,OwnerModalBrand,OwnerMatchScope,CampeaoCinemaDe} from './owner-online-visual'
@@ -1642,6 +1644,10 @@ export function CupScreen({ entrants, seasonNo, seed, save, passoInicial, potes,
   </>}/></TemaCompCtx.Provider>
   return (
     <TemaCompCtx.Provider value={online ? comp : null}>
+      <AbasSeOnline on={!!online} entrants={entrants} chave={`${online?.seasonKey ?? 'copa'}:${step}`} crest={(i, n) => <NationalCrest country={entrants[i].pais} size={n} />}
+        jogosVistos={[...world.groups.flatMap(g => g.matches.slice(0, shownRounds).flat()).map(m => ({ h: m.h, a: m.a, ev: m.ev ?? [] })),
+          ...([[world.r16, OITAVAS], [world.qf, QUARTAS], [world.sf, SEMI]] as const).flatMap(([ts, passo]) => step > passo || (step === passo && liveDone) ? ts.map(t => ({ h: t.h, a: t.a, ev: t.ev1 ?? [] })) : []),
+          ...(step === FINAL && liveDone || done ? [{ h: world.final.h, a: world.final.a, ev: world.final.ev }] : [])]}>
       {privateVisual ? <CompetitionStage kind={euro === 16 ? 'america' : euro ? 'euro' : 'world'} title={online ? (euro === 16 ? tr('COPA AMÉRICA LEGENDS', 'LEGENDS COPA AMÉRICA') : euro ? tr('EUROCOPA LEGENDS', 'LEGENDS EURO') : tr('COPA DO MUNDO LEGENDS', 'LEGENDS WORLD CUP')) : `${tr('COPA DO MUNDO LEGENDS · TEMPORADA', 'LEGENDS WORLD CUP · SEASON')} ${seasonNo}`} phase={done ? tr('Campeão definido', 'Champion decided') : step <= GR ? tr('Fase de grupos', 'Group stage') : step === SORTEIO ? tr('Sorteio do mata-mata', 'Knockout draw') : step === OITAVAS ? tr('Oitavas de final', 'Round of 16') : step === QUARTAS ? tr('Quartas de final', 'Quarter-finals') : step === SEMI ? tr('Semifinais', 'Semi-finals') : tr('A grande final', 'The grand final')} detail={step <= GR ? `${tr('Rodada', 'Round')} ${Math.max(1, gRound)} ${tr('de', 'of')} ${GR} · ${vagasTerceiros(world.groups.length) > 0 ? tr(`passam os 2 primeiros de cada grupo + os ${vagasTerceiros(world.groups.length)} melhores 3ºs`, `top 2 of each group + the ${vagasTerceiros(world.groups.length)} best 3rd-placed go through`) : tr('passam os 2 primeiros de cada grupo', 'top 2 of each group go through')}` : step === SORTEIO ? (semOit ? tr('Oito seleções classificadas · sorteio livre · jogo único', 'Eight teams through · open draw · one-off ties') : tr('Dezesseis seleções classificadas · sorteio livre · jogo único', 'Sixteen teams through · open draw · one-off ties')) : step <= SEMI ? tr('Jogo único · empate leva aos pênaltis', 'Single match · a draw goes to penalties') : tr('Jogo único · o campeão ganha uma carta', 'Single match · the champion wins a card')} status={!liveDone ? tr('Bola rolando · resultados revelados no ritmo da partida', 'Ball rolling · results revealed at match pace') : done ? tr('Competição encerrada', 'Competition over') : tr('Confira os resultados e a próxima fase', 'Check the results and the next stage')}>{aberturaMundo}</CompetitionStage> : <div className={privateVisual ? 'll25-world-art ll25-cup-heading' : undefined} style={{ position: 'relative', overflow: 'hidden', border: '3px solid #000', borderRadius: 16, boxShadow: '4px 4px 0 0 #000', padding: '16px 12px', marginBottom: 12, textAlign: 'center', background: 'linear-gradient(155deg,#1a1a1a,#0a0a0a 55%,#000)' }}>
         <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', opacity: .5, background: 'radial-gradient(circle at 15% 20%, rgba(255,196,0,.25), transparent 22%), radial-gradient(circle at 85% 75%, rgba(255,196,0,.2), transparent 25%)' }} />
         {!privateVisual && <p style={{ position: 'relative', fontSize: 30, lineHeight: 1, margin: 0 }}>🏆</p>}
@@ -1658,7 +1664,7 @@ export function CupScreen({ entrants, seasonNo, seed, save, passoInicial, potes,
       {privateVisual && <div className="ll26-world-stage-controls" aria-label="Etapas da Copa"><span aria-current={step <= GR ? 'step' : undefined}>{tr('GRUPOS', 'GROUPS')}</span>{!semOit && <span aria-current={step > GR && step <= OITAVAS ? 'step' : undefined}>{tr('OITAVAS', 'ROUND OF 16')}</span>}<span aria-current={step === QUARTAS || (semOit && step > GR && step < QUARTAS) ? 'step' : undefined}>{tr('QUARTAS', 'QUARTERS')}</span><span aria-current={step === SEMI ? 'step' : undefined}>{tr('SEMIFINAIS', 'SEMI-FINALS')}</span><span aria-current={step > SEMI ? 'step' : undefined}>FINAL</span></div>}
       {/* 📢 19/10 (Diego: "o telão… deve ser em todas as competições… Copa do Mundo"): o MESMO telão da liga, só na sala online */}
       {online && <GiroDaRodada cinema={privateVisual} />}
-      {online?.taticaSlot}
+      <div className="copa-partida">{online?.taticaSlot}</div>
       {step === SORTEIO && onlineWorldControls}
       {/* GRUPOS: SEU jogo ao vivo em cima (relógio da liga); tabela e os outros
           resultados só entram DEPOIS do apito — zero spoiler. */}
@@ -1666,12 +1672,12 @@ export function CupScreen({ entrants, seasonNo, seed, save, passoInicial, potes,
         const g = world.groups.find(gr => gr.teams.includes(myIdx))
         const m = g?.matches[gRound - 1]?.find(mm => mm.h === myIdx || mm.a === myIdx)
         // 🛌 grupo de 5 → cada seleção FOLGA uma rodada (bye). Sem jogo meu, mostra o aviso.
-        if (m) return live(m.h, m.a, m.ev ?? [], m.m2)
+        if (m) return <div className={liveDone ? 'copa-partida' : 'copa-jogo-fixo'}>{live(m.h, m.a, m.ev ?? [], m.m2)}</div>
         return <div style={{ border: '3px solid #000', borderRadius: 14, boxShadow: '4px 4px 0 0 #000', background: '#111', padding: '8px 11px', marginBottom: 8, textAlign: 'center', fontWeight: 800, fontSize: 11, color: GOLD, ...OSWALD }}>🛌 {nm(myIdx)} {tr('folga nesta rodada — os outros jogos rolam abaixo.', 'rests this round — the other games run below.')}</div>
       })()}
-      {step <= GR && onlineWorldControls}
+      {step <= GR && <div className="copa-partida">{onlineWorldControls}</div>}
       {step <= SORTEIO && (
-        <>
+        <div data-aba="copa">
           {/* 🔎 O SEU GRUPO VEM PRIMEIRO (Diego 01/09: *"eu era Argentina, porém a
               Argentina tava no grupo lá de baixo, mas o placar tá lá em cima —
               ficou ruim de ver"*). O placar ao vivo é sempre do SEU jogo, então a
@@ -1714,7 +1720,7 @@ export function CupScreen({ entrants, seasonNo, seed, save, passoInicial, potes,
               {terceirosAgora.lista.map((r, i) => linhaTabela(r, i, i < vagasTerceiros(world.groups.length) ? 'amarelo' : null, `${tr('grupo', 'group')} ${LETRAS_GRUPO[r.g]}`))}
             </div>
           )}
-        </>
+        </div>
       )}
 
       {/* MATA-MATA: seu confronto ao vivo; os demais aparecem pós-apito */}
@@ -1741,21 +1747,22 @@ export function CupScreen({ entrants, seasonNo, seed, save, passoInicial, potes,
             })}
           </div>
         </>)
+        const fixo = liveDone ? undefined : 'copa-jogo-fixo'
         return (
-          <>
-            {step === OITAVAS && myR16 && meuConfronto(myR16)}
-            {step === QUARTAS && myQf && meuConfronto(myQf)}
-            {step === SEMI && mySf && meuConfronto(mySf)}
-            {step === FINAL && <Penaltis2D config={cfgPen2D(world.final)} ativo={liveMin >= 93 && !!world.final.pen}>{pc => <>
+          <div className={online ? 'copa-ko-grid copa-partida' : undefined}>
+            {step === OITAVAS && myR16 && <div className={fixo}>{meuConfronto(myR16)}</div>}
+            {step === QUARTAS && myQf && <div className={fixo}>{meuConfronto(myQf)}</div>}
+            {step === SEMI && mySf && <div className={fixo}>{meuConfronto(mySf)}</div>}
+            {step === FINAL && <div className={fixo}><Penaltis2D config={cfgPen2D(world.final)} ativo={liveMin >= 93 && !!world.final.pen}>{pc => <>
             {live(world.final.h, world.final.a, world.final.ev, world.final.m2, pc)}
             {liveMin >= 93 && world.final.pen && (
               <div style={{ border: '3px solid #000', borderRadius: 14, background: '#111', boxShadow: '4px 4px 0 0 #000', padding: 8, marginBottom: 8 }}>
                 <p style={{ ...OSWALD, fontWeight: 900, fontSize: 11, margin: '0 0 4px', textAlign: 'center', color: GOLD }}>{tr('🥅 FINAL DECIDIDA NOS PÊNALTIS', '🥅 FINAL DECIDED ON PENALTIES')}</p>
                 <PensShootout campo={pc.estado} compactOnline={privateVisual} final aCrest={<NationalCrest country={entrants[world.final.h].pais} size={20}/>} bCrest={<NationalCrest country={entrants[world.final.a].pais} size={20}/>} pens={world.final.pen} aName={entrants[world.final.h].pais} bName={entrants[world.final.a].pais} aSquad={entrants[world.final.h].xi} bSquad={entrants[world.final.a].xi} lento={koTemGente(entrants, world.final)} colorOf={paisColor} />
               </div>
-            )}</>}</Penaltis2D>}
+            )}</>}</Penaltis2D></div>}
             {onlineWorldControls}
-            <div style={{ border: '3px solid #000', borderRadius: 14, background: '#111', boxShadow: '4px 4px 0 0 #000', padding: 10, marginBottom: 8 }}>
+            <div className={online ? 'copa-outros-lado' : undefined} style={{ border: '3px solid #000', borderRadius: 14, background: '#111', boxShadow: '4px 4px 0 0 #000', padding: 10, marginBottom: 8 }}>
               <p style={{ ...OSWALD, fontWeight: 900, fontSize: 13, color: GOLD, textTransform: 'uppercase', letterSpacing: .5, margin: '0 0 7px', display: 'flex', alignItems: 'center', gap: 6 }}>{tr('⚔️ MATA-MATA', '⚔️ KNOCKOUTS')} <span style={{ fontSize: 9, fontWeight: 700, color: 'rgba(255,255,255,.5)', textTransform: 'none' }}>{tr('(sorteio livre — jogo único)', '(open draw — one-off ties)')}</span><span style={{ flex: 1, height: 1, background: 'linear-gradient(90deg,rgba(255,196,0,.5),transparent)' }} /></p>
               {!semOit && fase(world.r16, OITAVAS, tr('OITAVAS DE FINAL', 'ROUND OF 16'))}
               {step >= QUARTAS && fase(world.qf, QUARTAS, tr('QUARTAS DE FINAL', 'QUARTER-FINALS'))}
@@ -1768,13 +1775,13 @@ export function CupScreen({ entrants, seasonNo, seed, save, passoInicial, potes,
                 </>
               )}
             </div>
-          </>
+          </div>
         )
       })()}
 
-      {privateVisual && step > OITAVAS && !semOit && <details className="ll26-bracket-history"><summary>{tr('OITAVAS ENCERRADAS · RESULTADOS E CLASSIFICADOS', 'ROUND OF 16 OVER · RESULTS AND QUALIFIERS')}</summary>{world.r16.map(t => <div key={t.h}>{tieRow(t)}</div>)}</details>}
+      <div data-aba="copa">{privateVisual && step > OITAVAS && !semOit && <details className="ll26-bracket-history"><summary>{tr('OITAVAS ENCERRADAS · RESULTADOS E CLASSIFICADOS', 'ROUND OF 16 OVER · RESULTS AND QUALIFIERS')}</summary>{world.r16.map(t => <div key={t.h}>{tieRow(t)}</div>)}</details>}
       {privateVisual && step > QUARTAS && <details className="ll26-bracket-history"><summary>{tr('QUARTAS ENCERRADAS · RESULTADOS E CLASSIFICADOS', 'QUARTERS OVER · RESULTS AND QUALIFIERS')}</summary>{world.qf.map(t => <div key={t.h}>{tieRow(t)}</div>)}</details>}
-      {privateVisual && step > SEMI && <details className="ll26-bracket-history"><summary>{tr('SEMIFINAIS ENCERRADAS · RESULTADOS E FINALISTAS', 'SEMI-FINALS OVER · RESULTS AND FINALISTS')}</summary>{world.sf.map(t => <div key={t.h}>{tieRow(t)}</div>)}</details>}
+      {privateVisual && step > SEMI && <details className="ll26-bracket-history"><summary>{tr('SEMIFINAIS ENCERRADAS · RESULTADOS E FINALISTAS', 'SEMI-FINALS OVER · RESULTS AND FINALISTS')}</summary>{world.sf.map(t => <div key={t.h}>{tieRow(t)}</div>)}</details>}</div>
       {step === SORTEIO && (
         // `color: INK` de propósito: dentro do modal cinematográfico o texto herda creme,
         // e a caixa é branca — o sorteio ficava ilegível (pego no print de 19/09).
@@ -1840,7 +1847,7 @@ export function CupScreen({ entrants, seasonNo, seed, save, passoInicial, potes,
         })
         return <ArtilheiroCopaCard titulo={euro === 16 ? tr('ARTILHEIRO DA COPA AMÉRICA', 'COPA AMÉRICA TOP SCORER') : euro ? tr('ARTILHEIRO DA EUROCOPA', 'EURO TOP SCORER') : tr('ARTILHEIRO DA COPA DO MUNDO', 'WORLD CUP TOP SCORER')} linhas={linhas} />
       })()}
-      {privateVisual && <details className="ll27-copa-stats">
+      {privateVisual && <details data-aba="copa" className="ll27-copa-stats">
         <summary>{euro === 16 ? tr('ESTATÍSTICAS DA COPA AMÉRICA', 'COPA AMÉRICA STATS') : euro ? tr('ESTATÍSTICAS DA EUROCOPA', 'EURO STATS') : tr('ESTATÍSTICAS DA COPA DO MUNDO', 'WORLD CUP STATS')}</summary>
         <p>{tr('Gols e assistências dos jogos encerrados desta Copa.', 'Goals and assists from the finished games of this Cup.')}</p>
         {Object.entries(copaStats(world,step,liveDone)).map(([kind,rows])=><section key={kind}>
@@ -1893,9 +1900,14 @@ export function CupScreen({ entrants, seasonNo, seed, save, passoInicial, potes,
           <QuickManualLock />
         </>
       ) : null}
-      <FraseCopa />
+      <div className="copa-fim"><FraseCopa /></div>
+      </AbasSeOnline>
     </TemaCompCtx.Provider>
   )
 }
 
+// 🗂️ 01/12: as abas do visual anterior (PC) só existem na COPA DA SALA — a carreira segue igual
+function AbasSeOnline({ on, children, ...rest }: { on: boolean; children: ReactNode } & Omit<Parameters<typeof AbasCopaAntiga>[0], 'children'>) {
+  return on ? <AbasCopaAntiga {...rest}>{children}</AbasCopaAntiga> : <>{children}</>
+}
 const isYouE = (e: Entrant) => e.you

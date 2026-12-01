@@ -153,7 +153,7 @@ import { useLang, useT, getLang, ordinal, tr } from './lang'
 import { useBrasilOficial, usePregaoNovo, useCenasSala } from './sport'
 import { CenaAbertura, CENA_ABERTURA_MS } from './cenas-sala' // 🎬 01/12: cenas gravadas nas salas online // 🇧🇷 Brasil Oficial (15/11): por enquanto SÓ a conta do Diego
 import { EscolhaCarreira, EscolhaClubeOficial } from './brasil-oficial-tela'
-import { FaixaProximaCompeticao, proximasCompeticoes, useCopasDaSala, RODADAS_DO_AVISO } from './proxima-competicao'
+import { FaixaProximaCompeticao, proximasCompeticoes, useCopasDaSala, avisoTodosNaCopa, RODADAS_DO_AVISO } from './proxima-competicao'
 import { ChatCracha, ChatCita, ChatRespondendo, citacao, reValido, type ChatRe } from './chat-sala'
 import { POS_LABELS, basketClockLabel } from './sportcfg'
 import { meuManto, mantoStripes, meuMantoAngle, meuMantoC3, meuMantoC3Buffer, useMeuSocio, nomeLivre, NOME_MSG } from './manto'
@@ -9858,6 +9858,8 @@ function TableBox({ highlight, holdResults, title = getLang() === 'en' ? 'TABLE'
   // 🟢🔴 06/11 (Diego: *"a tabela de 20 times tenha 4 rebaixados e G8… na de 10, Z2… apenas diferenciando"*): a Liga Draft volta a
   // pintar as faixas (20 = G8/Z4 · 10 = G4/Z2), só pra diferenciar — ninguém cai e não tem Copa depois.
   const zonasDraft = soLiga && !!state.ligaDraft
+  // 🏆 01/12: Liga + Libertadores/Champions/Super Mundial/Copa do Mundo — todo mundo vai pra copa; a tabela diz isso no lugar de "Só a liga"
+  const copaTodos = avisoTodosNaCopa(useCopasDaSala(state.roomId, soLiga && !zonasDraft && state.onlineMode === 'online' && !state.ligaDraft && !state.minhaLigaDraft))
   const kg = ehKings(state) // 👑 Kings: 1º = SEMI, 2º–7º = QUARTAS, sem rebaixamento; a coluna do empate vira SH (jogos no shootout)
   const league = holdResults && state.lastResults.length > 0 ? leagueBeforeResults(state.league, state.lastResults) : state.league
   const table = sortedTable(league)
@@ -9976,7 +9978,7 @@ function TableBox({ highlight, holdResults, title = getLang() === 'en' ? 'TABLE'
             </>
           ) : (
             <>
-              {soLiga && !zonasDraft ? <span className="flex items-center gap-1">{L('📊 Só a liga', '📊 League only')}</span> : <>
+              {soLiga && !zonasDraft ? <span className="flex items-center gap-1">{copaTodos ? L('🏆 Todos vão pra copa', '🏆 Everyone advances') : L('📊 Só a liga', '📊 League only')}</span> : <>
               <span className="flex items-center gap-1"><i className="w-2.5 h-2.5 rounded-sm inline-block ov3-surface" style={{ backgroundColor: '#FFC400', border: '1px solid rgba(0,0,0,.3)' }} />G{copaN(table.length)}</span>
               <span className="flex items-center gap-1"><i className="w-2.5 h-2.5 rounded-sm inline-block border border-black/20 ov3-surface" style={{ backgroundColor: '#fff' }} />{L('Meio', 'Mid')}</span>
               <span className="flex items-center gap-1"><i className="w-2.5 h-2.5 rounded-sm inline-block ov3-surface" style={{ backgroundColor: '#F9D8D3', border: '1px solid rgba(0,0,0,.3)' }} />Z{zoneN(table.length)}</span>
@@ -10003,6 +10005,7 @@ function TableBox({ highlight, holdResults, title = getLang() === 'en' ? 'TABLE'
         </>
       )}
       {kg && <p className="text-[10px] font-bold text-black/45 text-center mt-2">{L('👑 Pontos: vitória 3 · vitória no shootout 2 · derrota no shootout 1 · derrota 0. SH = jogos que foram pro shootout. 1º direto na semi · 2º ao 7º nas quartas.', '👑 Points: win 3 · shootout win 2 · shootout loss 1 · loss 0. SH = games that went to a shootout. 1st straight to the semi · 2nd–7th in the quarters.')}</p>}
+      {copaTodos && <p className="text-[10px] font-bold text-black/45 text-center mt-2">{copaTodos}</p>}
       {zonasDraft && <p className="text-[10px] font-bold text-black/45 text-center mt-2">{L(`🟢 G${copaN(table.length)} em cima · 🔴 Z${zoneN(table.length)} embaixo — só pra diferenciar: na Liga Draft ninguém cai e não tem Copa.`, `🟢 Top ${copaN(table.length)} · 🔴 bottom ${zoneN(table.length)} — just to tell them apart: in the Draft League nobody goes down and there is no Cup.`)}</p>}
       {!bb && !kg && !soLiga && <p className="text-[10px] font-bold text-black/45 text-center mt-2">{tr(`🏆 G${copaN(table.length)} = os ${copaN(table.length)} primeiros — quando a liga acaba, disputam a Copa dos 8.`, `🏆 G${copaN(table.length)} = the top ${copaN(table.length)} — when the league ends, they play the Cup of 8.`)}</p>}
       {sala && confTier && <p className="text-[10px] font-bold text-black/45 text-center mt-2">{L(
