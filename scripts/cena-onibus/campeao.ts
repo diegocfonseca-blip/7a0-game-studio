@@ -173,7 +173,7 @@ function renderAt(t:number){
  else if(t<5.6){const u=(t-3.7)/1.9;cam.position.set(lerp(2.4,1.2,u),lerp(1.8,2.1,u),lerp(12,10.6,u));cam.lookAt(0,lerp(4.2,5.8,u),3.4)}
  else if(t<7){const u=(t-5.6)/1.4;cam.position.set(lerp(-9,-2,u),3.4,lerp(8,9,u));cam.lookAt(lerp(-6,0,u),3.2,0)}
  else if(t<8.3){const u=(t-7)/1.3;cam.position.set(lerp(11,8.5,u),3.2,lerp(7,8,u));cam.lookAt(5,3.4,0)}
- else {const u=(t-8.3)/(T-8.3);cam.position.set(Math.sin(u*.4)*3,lerp(5.5,8,u),lerp(15,21,u));cam.lookAt(0,lerp(5.5,7,u),-1)}
+ else {const u=(t-8.3)/(T-8.3);cam.position.set(Math.sin(u*.4)*2,lerp(4.2,5.4,u),lerp(11.5,13.5,u));cam.lookAt(0,lerp(4,4.8,u),0)} // 📷 a foto oficial do título
  key.target.position.set(0,0,0);fill.target.position.set(0,0,0)
  // levanta a taça aos 2,2 s
  const sobe=easeOut((t-4)/.8)
@@ -193,7 +193,8 @@ function renderAt(t:number){
  if(pres){const e=easeOut((t-1.2)/.6),p=Math.abs(Math.sin(t*3.6+1));pres.position.set(6.4,1.3+p*.5*e,1.6);pres.scale.setScalar(Math.max(.001,e));dobra(pres,t,3.6*2,.28);pres.lookAt(cam.position.x,pres.position.y,cam.position.z)}
  // lendas sobem atrás do palco, uma a uma
  for(const p of imprensaPresos){if(!p.b)continue;const q=p.holder.getWorldQuaternion(new THREE.Quaternion());p.obj.position.copy(p.b.getWorldPosition(new THREE.Vector3())).add(p.off.clone().multiplyScalar(1.45).applyQuaternion(q));p.obj.quaternion.copy(q);p.obj.scale.setScalar(1.45)}
- for(const f of flashes){const u=(t*f.vel+f.ph)%1.7,on=u<.12&&t>1.5;(f.fl.material as THREE.MeshBasicMaterial).opacity=on?1:0;f.luz.intensity=on?120:0}
+ let clarao=0;for(const f of flashes){const u=(t*f.vel+f.ph)%1.7,k2=t>1.5?Math.max(0,1-u/.22):0;(f.fl.material as THREE.MeshBasicMaterial).opacity=k2;f.luz.intensity=k2*160;clarao=Math.max(clarao,k2)}
+ r.toneMappingExposure=1.1+clarao*.22 // 📸 clarão leve na tela quando estoura um flash
  lendas.forEach((l,i)=>{const dono=lendaJ[i];if(!dono)return;const cab=dono.j.root.getObjectByName('mixamorigHead');const p=cab?cab.getWorldPosition(new THREE.Vector3()):dono.holder.position.clone();l.position.set(p.x,p.y+1.55+Math.sin(t*2.4+i)*.08,p.z);l.lookAt(cam.position)})
  // telão pisca
  if(telaoMat)telaoMat.emissiveIntensity=.85+Math.sin(t*6)*.12
@@ -231,7 +232,7 @@ function renderAt(t:number){
  // no palco: o grupo pulando em volta do capitão
  for(let i=0;i<10;i++){const a=-1.15+i/9*2.3;const x=Math.sin(a)*5.6,z=Math.cos(a)*2.4-1.5;const p=novo(COMEMORA[i%COMEMORA.length],x,0,0,1.5);p.holder.position.set(x,1.3,z);p.holder.lookAt(cam.position.x*0+x*.2,1.3,14)}
 // ⭐ as lendas do elenco campeão: corpo 3D com a camisa do campeão, pele da carta e a cartinha em cima da cabeça
- const LUG=[[-3.6,2.9],[3.6,2.9],[1.9,3.6],[-1.9,3.6]]
+ const LUG=[[-3.6,2.6],[3.6,2.6],[2.5,1.6],[-2.5,1.6]] // longe da frente do capitão: a taça aparece limpa no close
  LENDAS.forEach((l,i)=>{const [x,z]=LUG[i%LUG.length];const p=novo(['comemora1','comemora3','giro'][i%3],x,0,0,1.55);p.holder.position.set(x,1.3,z);p.holder.lookAt(x*.3,1.3,20);const pe=peleDaCarta(lImgs[i]);if(pe)p.j.setPele(pe);lendaJ.push(p)})
 // 📸 imprensa embaixo do palco: fotógrafos com flash, cinegrafista com a câmera no ombro e repórter com microfone
  const kitImprensa={...uniformeDoTime('Imprensa','#3a3f47','#2a3550'),tipo:'liso',mangas:'#3a3f47',gola:'#3a3f47',calcao:'#2f4a73',meiao:'#2f4a73',chuteira:'#1a1a1a'} // roupa comum: camiseta chumbo + jeans (nada de cor de juiz)
@@ -242,7 +243,7 @@ function renderAt(t:number){
  const tripe=(x:number,z:number,altura:number,alvo:THREE.Vector3)=>{const tri=new THREE.Group();tri.position.set(x,0,z);s.add(tri);tri.lookAt(alvo.x,0,alvo.z)
   for(let k=0;k<3;k++){const a=k/3*Math.PI*2+.5,ab=.18+altura*.12,pe=new THREE.Mesh(new THREE.CylinderGeometry(.022,.03,1,8),pernaM);const base=new THREE.Vector3(Math.cos(a)*ab,0,Math.sin(a)*ab),topo=new THREE.Vector3(0,altura-.08,0);pe.position.copy(base).add(topo).multiplyScalar(.5);pe.scale.y=base.distanceTo(topo);pe.lookAt(topo.clone().applyMatrix4(tri.matrixWorld));pe.quaternion.copy(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),topo.clone().sub(base).normalize()));pe.castShadow=true;tri.add(pe)}
   const cab=new THREE.Group();cab.position.y=altura;tri.add(cab);return {tri,cab}}
- for(const [x,z] of [[-4.6,6.6],[-2.6,7.2],[-.8,7.6],[1.2,7.4],[3.0,7.1],[5.0,6.5]] as const){
+ for(const [x,z] of [[-6.6,6.2],[-4.8,6.9],[-3.0,7.4],[3.0,7.4],[4.8,6.9],[6.6,6.2]] as const){
   const alvo=new THREE.Vector3(x*.3,0,2.5);const {tri,cab}=tripe(x,z,1.95+rnd()*.3,alvo)
   box(.36,.26,.24,M('#111',{roughness:.4}),0,0,0,cab);const lente=new THREE.Mesh(new THREE.CylinderGeometry(.09,.1,.38,14),M('#1c1c1c'));lente.rotation.x=Math.PI/2;lente.position.z=.3;cab.add(lente)
   const vid=new THREE.Mesh(new THREE.CircleGeometry(.085,14),new THREE.MeshStandardMaterial({color:'#24406e',metalness:.9,roughness:.1}));vid.position.z=.495;cab.add(vid)
@@ -252,7 +253,7 @@ function renderAt(t:number){
   // o fotógrafo atrás do tripé, olhando pelo visor
   const atras=new THREE.Vector3(0,0,-.75).applyQuaternion(tri.quaternion).add(tri.position);imp('idle',atras.x,atras.z,[tri.position.x,tri.position.z])}
  // 🎥 câmera de TV num tripé alto, no chão, com o cinegrafista atrás (o boneco não precisa segurar nada)
- {const tri=new THREE.Group();tri.position.set(4.2,0,7.0);s.add(tri);tri.lookAt(0,0,3)
+ {const tri=new THREE.Group();tri.position.set(-1.9,0,8.9);s.add(tri);tri.lookAt(0,0,3)
   const perna=M('#2a2a2a',{metalness:.6,roughness:.4})
   for(let k=0;k<3;k++){const a=k/3*Math.PI*2+.5,pe=new THREE.Mesh(new THREE.CylinderGeometry(.03,.04,2.5,8),perna);pe.position.set(Math.cos(a)*.42,1.2,Math.sin(a)*.42);pe.lookAt(0,2.6,0);pe.rotateX(Math.PI/2);pe.castShadow=true;tri.add(pe)}
   box(.08,.5,.08,perna,0,2.55,0,tri);const cab=new THREE.Group();cab.position.set(0,2.95,0);tri.add(cab)
