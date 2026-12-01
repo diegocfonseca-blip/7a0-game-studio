@@ -2995,7 +2995,7 @@ const L45_EU_ATA: C[] = [
   { name: "Sandro Mazzola", club: "Inter", year: 1965, fame: 4, lo: 80, hi: 87 },
   { name: "Jair da Costa", club: "Inter", year: 1965, fame: 4, lo: 79, hi: 88 },
   { name: "Johnny Rep", club: "Ajax", year: 1973, fame: 4, lo: 79, hi: 87 },
-  { name: "Kevin Keegan", club: "Liverpool", year: 1977, fame: 4, lo: 82, hi: 88 },
+  { name: "Kevin Keegan", club: "Liverpool", year: 1977, fame: 5, lo: 89, hi: 95 },
   { name: "Zbigniew Boniek", club: "Juventus", year: 1983, fame: 4, lo: 78, hi: 86 },
   { name: "John Barnes", club: "Liverpool", year: 1988, fame: 4, lo: 78, hi: 87 },
   { name: "Peter Beardsley", club: "Liverpool", year: 1988, fame: 4, lo: 78, hi: 88 },

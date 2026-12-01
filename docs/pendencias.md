@@ -1,3 +1,9 @@
+## 01/12 — Kevin Keegan Lenda do Liverpool com avatar
+
+- Usuário pediu promover a carta existente e publicar com retrato individual no padrão do jogo. Liverpool 1977, atacante Lenda, over 89–95, abaixo do Dalglish 92–97.
+- Arte sem feições com cabelo castanho volumoso, costeletas e camisa vermelha de gola branca. Arquivo WebP 600×400, alfa real, 30.264 bytes, ligado por nome/clube/ano.
+- Ambiente voltou após falha de inicialização. Original recuperado da conversa e convertido ao formato leve de produção. Publicação solicitada expressamente pelo usuário.
+
 ## 01/12 — 🖥️ VISUAL ANTERIOR NO PC (live do História dos Gigantes) — publicado
 - Liga: abas espalhadas, tática 2×2, "Próxima rodada" logo abaixo do jogo (`football-classic-presentation.css`, só ≥761px e só sem `fp-match-pilot`).
 - Tabela "Só a liga" com copa depois (Liberta/Champions/Super Mundial/Copa do Mundo da sala): "🏆 Todos vão pra copa" + sorteio ou ordem da tabela (`avisoTodosNaCopa`, `useCopasDaSala` agora lê `sorteioClubes`).

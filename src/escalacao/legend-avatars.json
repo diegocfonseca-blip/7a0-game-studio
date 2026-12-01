@@ -1461,5 +1461,12 @@
     "year": 2019,
     "src": "/avatars/lendas-v3/virgil-van-dijk-liverpool-2019.webp",
     "transparent": true
+  },
+  {
+    "name": "Kevin Keegan",
+    "club": "Liverpool",
+    "year": 1977,
+    "src": "/avatars/lendas-v3/kevin-keegan-liverpool-1977.webp",
+    "transparent": true
   }
 ]
