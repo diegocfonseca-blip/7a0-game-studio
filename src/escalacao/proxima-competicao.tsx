@@ -23,36 +23,54 @@ export const RODADAS_DO_AVISO = 5
 
 /** marcas da SALA (não estão no estado do jogo): Copa do Mundo e Copa regional depois da liga.
  *  Uma leitura só, e só quando `ativo` (as últimas rodadas) — não lê nada no resto da liga. */
+export type CopasDaSala = { mundo: boolean; euro?: boolean; america?: boolean; regional: CopaRegionalId | null; liberta?: boolean; supermundial?: boolean; champions?: boolean; /** 🎲 01/12: clubes por sorteio ao vivo (não pela ordem da tabela) */ sorteio?: boolean }
+// 🧠 01/12: guardado por sala — a tabela também lê (e ela monta/desmonta toda hora); a marca não muda no meio da partida
+const LIDAS = new Map<string, CopasDaSala>()
 export function useCopasDaSala(roomId: string | null | undefined, ativo: boolean) {
-  const [r, setR] = useState<{ mundo: boolean; euro?: boolean; america?: boolean; regional: CopaRegionalId | null; liberta?: boolean; supermundial?: boolean; champions?: boolean } | null>(null)
+  const [r, setR] = useState<CopasDaSala | null>(() => (roomId && LIDAS.get(roomId)) || null)
   useEffect(() => {
     if (!ativo || !roomId || r) return
+    const ja = LIDAS.get(roomId); if (ja) { setR(ja); return }
     let vivo = true
-    void supabase.from('game_rooms').select('flag:game_state->>mundoNaLiga, reg:game_state->>regionalNaLiga, euro:game_state->>euroNaLiga').eq('id', roomId).maybeSingle()
+    void supabase.from('game_rooms').select('flag:game_state->>mundoNaLiga, reg:game_state->>regionalNaLiga, euro:game_state->>euroNaLiga, sort:game_state->>sorteioClubes').eq('id', roomId).maybeSingle()
       .then(({ data }) => {
-        if (!vivo) return
-        const d = data as { flag?: string; reg?: string; euro?: string } | null
+        if (!vivo || !data) return
+        const d = data as { flag?: string; reg?: string; euro?: string; sort?: string }
         const reg = d?.reg && d.reg in COPAS_REGIONAIS ? d.reg as CopaRegionalId : null
-        setR({ mundo: String(d?.flag) === 'true', euro: !!d?.euro && d.euro !== '16', america: d?.euro === '16', regional: reg, liberta: d?.reg === 'liberta', supermundial: d?.reg === 'mundial', champions: d?.reg === 'champions' }) // 🏆 19/11: Liga + Libertadores (clubes reais) // 🇪🇺 31/10: Liga + Eurocopa usa a mesma porta
+        const v: CopasDaSala = { mundo: String(d?.flag) === 'true', euro: !!d?.euro && d.euro !== '16', america: d?.euro === '16', regional: reg, liberta: d?.reg === 'liberta', supermundial: d?.reg === 'mundial', champions: d?.reg === 'champions', sorteio: String(d?.sort) === 'true' } // 🏆 19/11: Liga + Libertadores (clubes reais) // 🇪🇺 31/10: Liga + Eurocopa usa a mesma porta
+        LIDAS.set(roomId, v); setR(v)
       }, () => {})
     return () => { vivo = false }
   }, [ativo, roomId, r])
   return r
+}
+/** 🏆 01/12 (Diego: "se todos se classificam… não tem por que ter z4 ou g8… depende da competição"): nas copas de clube da sala
+ *  (Libertadores · Champions · Super Mundial) e na Copa do Mundo/Euro/América TODO time da liga vai — a tabela diz isso em vez de
+ *  "Só a liga". `null` = sala sem copa depois (ou regional, que é só dos primeiros). */
+export function avisoTodosNaCopa(sala: CopasDaSala | null): string | null {
+  if (!sala) return null
+  const nome = sala.liberta ? 'Libertadores' : sala.champions ? 'Champions' : sala.supermundial ? tr('Super Mundial', 'Super Club World Cup') : sala.mundo ? (sala.america ? 'Copa América' : sala.euro ? tr('Eurocopa', 'Euro') : tr('Copa do Mundo', 'World Cup')) : null
+  if (!nome) return null
+  const clube = sala.mundo ? tr('a seleção', 'the nation') : tr('o clube', 'the club')
+  return sala.sorteio
+    ? tr(`🏆 Todo mundo vai pra ${nome} · ${clube} sai no sorteio ao vivo`, `🏆 Everyone goes to the ${nome} · ${clube} comes from the live draw`)
+    : tr(`🏆 Todo mundo vai pra ${nome} · a posição decide a ordem de escolher ${clube}`, `🏆 Everyone goes to the ${nome} · your position sets the order to pick ${clube}`)
 }
 
 export type ProximaCompeticao = { emoji: string; nome: string; quem: string }
 
 // Só as que têm CONVOCAÇÃO depois da liga (Copa do Mundo e regionais). Diego 13/10: na Copa dos 8,
 // Libertadores e Champions da sala não tem convocação — o time entra sozinho, ninguém perde nada.
-export function proximasCompeticoes(sala: { mundo: boolean; euro?: boolean; america?: boolean; regional: CopaRegionalId | null; liberta?: boolean; supermundial?: boolean; champions?: boolean } | null): ProximaCompeticao[] {
+export function proximasCompeticoes(sala: CopasDaSala | null): ProximaCompeticao[] {
   const en = getLang() === 'en'
+  const ordem = sala?.sorteio ? tr('por sorteio ao vivo', 'by live draw') : tr('na ordem da tabela', 'in table order')
   const out: ProximaCompeticao[] = []
   if (sala?.mundo && sala.america) out.push({ emoji: '🌎', nome: tr('Copa América', 'Copa América'), quem: tr('todo mundo escolhe uma seleção das Américas e convoca', 'everyone picks a nation from the Americas and calls up') })
   else if (sala?.mundo && sala.euro) out.push({ emoji: '🇪🇺', nome: tr('Eurocopa', 'Euro'), quem: tr('todo mundo escolhe uma seleção da Europa e convoca', 'everyone picks a European nation and calls up') })
   else if (sala?.mundo) out.push({ emoji: '🌐', nome: tr('Copa do Mundo', 'World Cup'), quem: tr('todo mundo escolhe seleção e convoca', 'everyone picks a nation and calls up') })
-  if (sala?.liberta) out.push({ emoji: '🏆', nome: 'Libertadores', quem: tr('todo mundo escolhe um clube sul-americano, na ordem da tabela, e convoca', 'everyone picks a South American club, in table order, and calls up') })
-  if (sala?.champions) out.push({ emoji: '⭐', nome: 'Champions', quem: tr('todo mundo escolhe um clube da Champions 2025–26, na ordem da tabela, e convoca', 'everyone picks a club from the 2025–26 Champions League, in table order, and calls up') })
-  if (sala?.supermundial) out.push({ emoji: '🌍', nome: tr('Super Mundial', 'Super Club World Cup'), quem: tr('todo mundo escolhe um clube do Mundial de 2025, na ordem da tabela, e convoca', 'everyone picks a club from the 2025 Club World Cup, in table order, and calls up') })
+  if (sala?.liberta) out.push({ emoji: '🏆', nome: 'Libertadores', quem: tr(`todo mundo pega um clube sul-americano, ${ordem}, e convoca`, `everyone gets a South American club, ${ordem}, and calls up`) })
+  if (sala?.champions) out.push({ emoji: '⭐', nome: 'Champions', quem: tr(`todo mundo pega um clube da Champions 2025–26, ${ordem}, e convoca`, `everyone gets a club from the 2025–26 Champions League, ${ordem}, and calls up`) })
+  if (sala?.supermundial) out.push({ emoji: '🌍', nome: tr('Super Mundial', 'Super Club World Cup'), quem: tr(`todo mundo pega um clube do Mundial de 2025, ${ordem}, e convoca`, `everyone gets a club from the 2025 Club World Cup, ${ordem}, and calls up`) })
   if (sala?.regional) {
     const c = COPAS_REGIONAIS[sala.regional]
     out.push({ emoji: c.emoji, nome: en ? c.nomeEn : c.nome, quem: tr('os primeiros escolhem clube e convocam', 'the top teams pick a club and call up') })
