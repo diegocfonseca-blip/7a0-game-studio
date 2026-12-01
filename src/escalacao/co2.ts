@@ -47,7 +47,6 @@ export function co2Ganchos(g: Ganchos): () => void { ganchos = { ...ganchos, ...
 let canal: RealtimeChannel | null = null
 let canalSala: string | null = null
 let batida: ReturnType<typeof setInterval> | null = null
-let esperaVaga: ReturnType<typeof setInterval> | null = null
 let geracao = 0
 let leituraSala = 0, leituraClubes = 0, leituraMundo = 0, leituraJogo = 0
 let limpaRetorno: (() => void) | undefined
@@ -182,9 +181,6 @@ export async function co2Abrir(salaId: string): Promise<void> {
   // 🕰️ Presença no banco (sem vice e sem troca automática de dono) — 1 gravação por minuto, só banco
   void co2Rpc('esc_carr_presenca', { p_sala: salaId, p_aqui: true }).then(() => {}, () => {})
   batida = setInterval(() => { void co2VerificaAparelho(); void co2Rpc('esc_carr_presenca', { p_sala: salaId, p_aqui: true }).then(() => {}, () => {}) }, 60_000)
-  // 01/12: enquanto a vaga está com outro aparelho/aba, confere a cada 10 s. Se a reserva antiga venceu (ninguém mais
-  // renovando), esta aba assume sozinha — sem a pessoa precisar apertar "Tentar novamente". Quem está renovando nunca perde.
-  esperaVaga = setInterval(() => { if (contextoAtual(ctx) && !co2PodeEscrever()) void co2VerificaAparelho(true) }, 10_000)
 }
 export function co2Fechar(): void {
   if(canalSala&&tokenAparelho)void co2Rpc('esc_carr_aparelho',{p_sala:canalSala,p_token:tokenAparelho,p_sair:true})
@@ -196,7 +192,6 @@ export function co2Fechar(): void {
   leiturasPendentes.clear();falhasLeitura.clear()
   limpaRetorno?.(); limpaRetorno = undefined
   if (batida) { clearInterval(batida); batida = null }
-  if (esperaVaga) { clearInterval(esperaVaga); esperaVaga = null }
   if (canalSala) void co2Rpc('esc_carr_presenca', { p_sala: canalSala, p_aqui: false }).then(() => {}, () => {})
   try { canal?.unsubscribe() } catch { /* ignora */ }
   canal = null; canalSala = null

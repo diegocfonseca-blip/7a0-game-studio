@@ -15,12 +15,7 @@ export async function tokenDoAparelhoCo2(conta:string,sala:string):Promise<strin
     await new Promise<void>(fim=>{libera=fim;resolve(true)})
    }).catch(()=>resolve(false))
   })
-  // 01/12 (Diego saiu e entrou de novo na carreira na MESMA aba e ficou preso): a trava da aba anterior demora um instante
- // pra soltar depois do soltaAparelhoCo2(). Sem esperar, a mesma aba ganhava um token novo e o banco via "outro aparelho"
- // por 3 minutos. Tenta o MESMO token algumas vezes antes de concluir que é mesmo outra aba (aba duplicada).
- let pegou=false
- for(let i=0;i<6&&!pegou;i++){if(i)await new Promise(r=>setTimeout(r,150));if(contexto!==geracao)return token;pegou=await tenta(token)}
- if(!pegou){token=crypto.randomUUID();await tenta(token)}
+  if(!await tenta(token)){token=crypto.randomUUID();await tenta(token)}
  }else token=crypto.randomUUID()
  try{sessionStorage.setItem(key,token)}catch{/* sem persistência, a reserva expira no servidor */}
  return token
