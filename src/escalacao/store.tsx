@@ -6674,6 +6674,7 @@ type Action =
   | { type: 'CO2_ESPELHO'; newState: EscState; meuId: number; presidentBase?:PresidenteBaseSave } // 🌐 v2: leilão do dono na MINHA tela (o que eu aperto vai pra ele)
   | { type: 'CO2_INTL_ESCOLHA'; escolha: import('./co2-internacional').Co2IntlEscolha } // 🌎 27/11: aceitei um convite da Libertadores/Champions única (clube + XI) ou fiquei sem clube
   | { type: 'CO2_COPA_ESCOLHA'; escolha: import('./co2-copa-mundo').Co2CopaEscolha } // 🌍 27/11: aceitei (seleção + XI) ou recusei o convite da Copa do Mundo única
+  | { type: 'CO2_ENCERRA_MONTE' } // 🌐 01/12: o DONO da carreira online encerra o monte (quem não fechou o 11 recebe as piores sobras, de graça)
   | { type: 'CO2_FECHA' } // 🔄 26/11 virada: este aparelho fechou o próprio clube (a tela sobe a gaveta com o `fechamento`)
   | { type: 'CO2_ABRE_VIRADA'; fechamentos: Record<number, Fechamento | undefined>; /** 🙋 27/11: amigos aceitos pelo dono que entram agora, cada um num clube da máquina */ novos?: { mgr: number; nome: string }[]; /** 🚪 27/11: quem saiu da carreira — o clube vira da máquina, com o elenco inteiro */ saidas?: number[] }
   | { type: 'CO2_NOVO'; newState: EscState; meuId: number; presidentBase?:PresidenteBaseSave } // 🙋 27/11: entrei na carreira na virada — carrego a foto do leilão de todos já com o meu clube // 🔄 26/11 virada: o DONO põe os fechamentos de todos e abre o leilão de todos
@@ -6905,7 +6906,26 @@ function convocacaoCompleta(st: EscState): boolean {
   return st.managers.filter(m => m.isHuman && m.modoClubes).every(m => feitos.includes(m.id))
 }
 
+// 🌐 01/12 (Diego: *"se um amigo dele não pegar ninguém no leilão, o que acontece? Ele fica com as sobras do monte"*): na carreira
+// online NINGUÉM sai do leilão sem time. Quem não fechou o 11 titular (sumiu, não deu lance, não pescou) recebe as PIORES sobras do
+// monte, DE GRAÇA (só carta sem piso e de verdade — nunca jogador de mentira), até fechar a formação. Antes o convidado sumido
+// começava a temporada com 0 jogadores (`scripts/carreira-online/simula-amigo-sumido.mjs`).
+function co2CompletaXI(state: EscState, m: Manager, rng: () => number) {
+  if (!state.co2 || !m.isHuman) return
+  const need = FORMATIONS[m.formation] ?? FORMATIONS['4-3-3']
+  for (let guarda = 0; guarda < 30 && xiHoles(m) > 0; guarda++) {
+    const falta = (p: Sector) => need[p] - m.squad.filter(c => c.pos === p && !c.fake).length > 0
+    const livres = state.monte.filter(c => falta(c.pos) && !(c as { fake?: boolean }).fake && ((c as { paid?: number }).paid ?? 0) === 0 && montePickable(state, m, c))
+    if (!livres.length) return
+    const carta = livres.map(c => ({ c, v: perceived(c, rng) })).sort((a, b) => a.v - b.v)[0].c
+    const ordem = state.monteOrder, idx = state.monteIdx
+    state.monteOrder = [m.id]; state.monteIdx = 0 // takeFromMonte entrega pra quem está "na vez"
+    takeFromMonte(state, carta.id)
+    state.monteOrder = ordem; state.monteIdx = idx
+  }
+}
 function enterCerimonia(st: EscState) {
+  if (st.co2 && st.monte.length) { const rng = rngOf(st); for (const m of st.managers) co2CompletaXI(st, m, rng) } // 🌐 01/12: ninguém sem time
   // 🧱 leilão de clubes: antes da cerimônia vem a convocação (o humano escolhe os 11)
   if (st.leilaoClubes && !st.leilaoClubesConvocado) {
     if (st.managers.some(m => m.isHuman && m.modoClubes)) {
@@ -12486,6 +12506,14 @@ function reducerBase(state: EscState, action: Action): EscState {
       fechaConvocacao(s, s.convocacaoEscolhas ?? {})
       return s
     }
+    case 'CO2_ENCERRA_MONTE': {
+      // 🌐 01/12 (Diego: *"o host também pode pular o monte, se ele ver que não tem ninguém"*): só o aparelho que comanda o leilão
+      // da carreira online. Fecha a pesca de todo mundo; a cerimônia completa o 11 de quem ficou com buraco (`co2CompletaXI`).
+      if (!s.co2?.comanda || s.screen !== 'monte') return s
+      s.monteIdx = s.monteOrder.length; s.monteDeadline = null
+      enterCerimonia(s)
+      return s
+    }
     case 'MONTE_TIMEOUT': {
       // Estourou o tempo da vez de um humano (AFK).
       // • CARREIRA: não pega ninguém e passa a vez — o time já tem no mínimo 11.
@@ -12507,7 +12535,8 @@ function reducerBase(state: EscState, action: Action): EscState {
       if (!s.careerOnline) {
         const pick = monteWorstPick(s, m, s.monte, rng)
         if (pick) takeFromMonte(s, pick.id)
-      }
+      } else if (s.co2) co2CompletaXI(s, m, rng) // 🌐 01/12: sumiu sem o 11 fechado → as piores sobras de graça até fechar
+
       s.monteIdx++
       advanceMonte(s, rng)
       if (s.monteIdx >= s.monteOrder.length || s.managers.every(mm => totalHoles(mm) === 0)) {

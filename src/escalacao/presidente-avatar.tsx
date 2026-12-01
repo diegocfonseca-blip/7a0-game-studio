@@ -54,6 +54,8 @@ function pedir(uid: string) {
   fila.add(uid)
   if (!agendado) agendado = setTimeout(buscarLote, 120)
 }
+/** 🎨 o plano da conta pro fundo do busto (0 bege · 1 prata · 2+ ouro) — chame junto de `usePresidenteDe(uid)`, que é quem busca */
+export function rankDoPresidente(uid: string | null | undefined): number { return (uid && ranks.get(uid)) || 0 }
 /** depois que EU salvo o meu boneco, a minha linha tem que mudar na hora */
 export function esquecerPresidente(uid?: string | null) { if (uid) visuais.delete(uid); else visuais.clear(); avisa() }
 

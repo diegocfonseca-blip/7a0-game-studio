@@ -16071,3 +16071,10 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
 ## 01/12 (tarde) — Carreira online presa em "Preparando o leilão inicial" (sala Diego + Futpoint)
 - Causa: `esc_carr_inicio_personagem('iniciar')` gravava o save do dono em `esc_carr_privado` sem avisar o aparelho à trava `carr_privado_aparelho` → `carreira_aberta_em_outro_aparelho` (HTTP 400) e o leilão nunca abria.
 - Conserto APLICADO no banco: `perform set_config('co2.aparelho',p_token::text,true)` antes dos inserts (mesmo padrão de `esc_carr_privado_guarda`). Arquivo: `docs/sql/carreira-online-inicio-personagem-20261201.sql`. Sem mudança de tela; carreira online segue só Diego + Futpoint.
+
+## 01/12 (noite) — Carreira online: auditoria do começo (pedido do Diego) — feito no branch
+- 🔴 "💾 Sair e salvar carreira" na carreira online era recusado (o salvamento solo exclui `co2`) e prendia o dono → vira "🚪 Sair da carreira" (GO_LOBBY já confere os envios da carreira online antes de sair); faixa de salvar e aviso de conta somem no co2.
+- 🔴 Leilão de abertura: convidado sumido terminava com **0 jogadores** (`scripts/carreira-online/simula-amigo-sumido.mjs`). Agora `co2CompletaXI`: na vez estourada do monte e na entrada da cerimônia, quem não fechou o 11 recebe as PIORES sobras, de graça (sem piso, nunca fake). + botão do dono "⏭️ Encerrar o monte" (`CO2_ENCERRA_MONTE`, com confirmação).
+- 🎨 Tela do presidente antes do leilão no padrão (mockup `scripts/mockups/co2-personagem/`): relógio grande, presidente da conta pronto (Usar este / Mudar visual), "Quem vai pro leilão" com o busto e a cor do plano de cada um, dono "🔨 Abrir o leilão". Teste da tela atualizado (`scripts/carreira-online/testa-inicio-personagem-ui.mjs`).
+- 🌐 Cartão "🌐 Suas carreiras" com ▶ Continuar logo depois de "🏆 Suas ligas" (`Co2SuasCarreiras`).
+- ❓ Aguardando o Diego: começar na Várzea (regra 26/11) ou Série D · modo Livre andar sem o dono.

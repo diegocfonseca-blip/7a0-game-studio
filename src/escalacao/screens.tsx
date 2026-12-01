@@ -6704,6 +6704,26 @@ function RivalsStripBody() {
 }
 
 // ─── MONTE FINAL ─────────────────────────────────────────────────────
+// 🌐 01/12 (Diego): na carreira online o DONO pode encerrar o monte quando vê que ninguém quer mais nada. Pede confirmação e avisa
+// a regra: quem ainda não fechou o 11 recebe as piores sobras, de graça.
+function EncerrarMonteCo2({ onSim }: { onSim: () => void }) {
+  const [perguntando, setPerguntando] = useState(false)
+  return perguntando ? (
+    <div className="rounded-xl border-[3px] border-black p-3 space-y-2" style={{ background: '#FFF3C4', boxShadow: `3px 3px 0 0 ${INK}` }} role="alertdialog" aria-label={tr('Encerrar o monte', 'Close the leftovers')}>
+      <p className="font-black text-[15px] uppercase" style={OSWALD}>{tr('⏭️ Encerrar o monte pra todos?', '⏭️ Close the leftovers for everyone?')}</p>
+      <p className="text-[12.5px] font-bold text-black/75">{tr('Ninguém pesca mais nada. Quem ainda não fechou os 11 recebe as piores sobras, de graça.', 'Nobody picks anything else. Whoever has not completed the 11 gets the worst leftovers, for free.')}</p>
+      <div className="grid grid-cols-2 gap-2">
+        <button onClick={onSim} className="rounded-xl border-2 border-black py-2.5 font-black text-sm uppercase text-white" style={{ background: GREEN, ...OSWALD }}>{tr('Sim, encerrar', 'Yes, close')}</button>
+        <button onClick={() => setPerguntando(false)} className="rounded-xl border-2 border-black py-2.5 font-black text-sm uppercase bg-white" style={OSWALD}>{tr('Continuar', 'Keep going')}</button>
+      </div>
+    </div>
+  ) : (
+    <button data-co2-encerra-monte onClick={() => setPerguntando(true)} className="w-full rounded-xl border-[3px] border-black bg-white font-black text-sm py-2.5 active:translate-y-0.5" style={{ boxShadow: `3px 3px 0 0 ${INK}`, ...OSWALD }}>
+      {tr('⏭️ ENCERRAR O MONTE (só o dono)', '⏭️ CLOSE THE LEFTOVERS (owner only)')}
+    </button>
+  )
+}
+
 export function EscMonte() {
   const { state, dispatch, emote } = useEsc()
   const you = state.managers[state.youIdx]
@@ -6868,6 +6888,7 @@ export function EscMonte() {
           </p>
         </Box>
       )}
+      {state.co2?.comanda && <EncerrarMonteCo2 onSim={() => dispatch({ type: 'CO2_ENCERRA_MONTE' })} />}
       {/* 😈 ZOEIRA DO MONTE (online): cutuca quem está escolhendo a sobra. As frases
           miram o técnico da vez (curMgr) e aparecem flutuando pra todos, igual leilão. */}
       {online && curMgr && curMgr.id !== you.id && (() => {
