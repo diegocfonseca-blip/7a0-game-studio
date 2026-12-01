@@ -664,6 +664,12 @@ Autorizado implementar futevôlei/balada e demais acontecimentos, junto da lesã
 - Trava na tela: `nome-ofensivo.ts` ganhou `pedof[ie]l` (não pega "Torpedo FC" nem "TRIPÉDOFLU FC").
 - ⏳ Trava no BANCO: `supabase/migrations/20261123190000_nome_ofensivo_pedofilo.sql` ainda NÃO aplicada (troca de função = 1–3 min de lentidão); aplicar num horário calmo junto com a `esc_titulos_sem_carta_v3`.
 
+### 🤝 01/12 — Duplas: "Só Champions" sai da lista com Duplas (Diego: "Pode!!")
+- A ⭐ Só Champions (tabela de 36, sem liga) não foi feita pra dupla: com Duplas ligado ela some, igual Só Super Mundial e Relâmpago. A ⭐ Liga + Champions (convocar) continua com dupla (sala 42TU5A rodou até o fim).
+- Ligar Duplas com Só Champions/Só Super Mundial/Relâmpago já escolhido volta a competição pra 🏆 Liga + Copa (antes ficava escolhida escondida e a sala nascia numa mistura nunca testada).
+- Sorteio do Nordeste do História dos Gigantes (YQUY8G): a sala foi criada SEM a marca `sorteioClubes`; a sala seguinte dele (KP6KB7, dupla) gravou certo. Não é bug.
+- Ideia em aberto: na copa convocada a dupla tem UM só escolhendo/convocando (o dono do assento); dá pra dividir a convocação por posição igual à liga — só se o Diego quiser.
+
 ### 🐷💚 30/11 — Batismo FUNDADOR Vila Yolanda FC (vf291204) — PUBLICADO 30/11 (canto incluído)
 - **Fundador nº107 + sócio nº103**, coração Palmeiras. Mascote **Gobato** (`vilayolanda_gobato`, o porco verde bombado de punho erguido, pé na bola), manto verde #025221 + branco #F2F2F1 (medidos na camisa). Várzea, no assento do bot **Boleiros da Brisa** (`OLD_NAME`).
 - Escudo 234×360/28 KB · mascote 275×440/41 KB · camisa na Loja (`public/mantos-salao/vilayolanda-camisa-v1.webp`) e no post (`scripts/kits/`). Nomes: Vila Yolanda / Palmeiras Vila Yolanda (+ FC/EC pelo gatilho).
