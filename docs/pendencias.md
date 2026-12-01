@@ -1,3 +1,10 @@
+## 01/12 — 🟢 CENAS 3D DA SALA PRA TODOS (final + campeão) + cores por competição
+- Diego: *"publique já pra todo mundo… da chegada da final e também do campeão… a temática das cores… Champions tem uma cor,
+  Libertadores outra… em relação aos painéis"*. `CENAS_SALA_GERAL = true` (sport.ts); desligar = `false` (volta só Diego+Futpoint).
+- Festa: telão e painéis laterais do palco vestem a competição (fundo/moldura/faixa com o nome); clube no escudo, nome e fita.
+  Prints: liberta/champions/mundo/riosp conferidos na bancada (`qa-cena-sala.html?modo=festa&comp=…`).
+- Novidade na home (01/12). Junto vão: trava da carreira online, canto com dono fora, fila festa→pacote, final sem tela preta.
+
 ## 01/12 — 🚌 Final 3D sem tela preta (Diego: sala do Futpoint ficou preta ~5 s; *"pode fazer os 3"*)
 - Fica DENTRO do placar/campo 2D (mais leve que tela nova: desenha área menor).
 - 1) Fundo do quadro = a arte da final de sempre (`c.bg` + estádio): aparece na hora; o 3D entra por cima quando pronto.

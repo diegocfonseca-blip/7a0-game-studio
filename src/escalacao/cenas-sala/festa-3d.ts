@@ -193,15 +193,23 @@ function renderAt(t:number){
 try{await document.fonts.load('900 40px Oswald')}catch{}
  const [pr,...lImgs]=await Promise.all([(d.presidente?comporPresidenteOriginal(d.presidente as any,'standing').then(a=>{const b=a.bounds,c=document.createElement('canvas');c.width=b.right-b.left;c.height=b.bottom-b.top;c.getContext('2d')!.drawImage(a.canvas,-b.left,-b.top);return c as any}):Promise.resolve(null)).catch(()=>null),...LENDAS.map(l=>l.img?loadImg(l.img):Promise.resolve(null))])
  const esc=(d.escudo??null) as Img|null,masc=(d.mascote??null) as Img|null
- // telão do palco: escudo + nome + título, nas cores do clube
- const tt=tex(1024,512,g=>{g.fillStyle=TIME.c1;g.fillRect(0,0,1024,512);g.fillStyle=TIME.c2;for(let i=0;i<8;i++){g.globalAlpha=.12;g.fillRect(i*140-40,0,60,512)}g.globalAlpha=1
+ // 🎨 01/12 (Diego: "a temática das cores… Champions tem uma cor, Libertadores outra… em relação aos painéis"): o telão e os
+ // painéis do palco vestem a COMPETIÇÃO (fundo, moldura, faixa com o nome); o clube fica no escudo, no nome e numa fita embaixo.
+ const fundoComp=(g:CanvasRenderingContext2D,w:number,h:number)=>{const gr=g.createLinearGradient(0,0,w*.35,h);gr.addColorStop(0,BG[0]);gr.addColorStop(1,BG[1]??BG[0]);g.fillStyle=gr;g.fillRect(0,0,w,h)
+  g.globalAlpha=.10;g.fillStyle=TEMA.vsBg;for(let i=-2;i<12;i++){g.beginPath();g.moveTo(i*w/8,0);g.lineTo(i*w/8+w/16,0);g.lineTo(i*w/8-w/6,h);g.lineTo(i*w/8-w/6-w/16,h);g.fill()}g.globalAlpha=1}
+ const tt=tex(1024,512,g=>{fundoComp(g,1024,512)
+  g.fillStyle=TEMA.faixaBg;g.fillRect(0,0,1024,58);g.fillStyle=TEMA.faixaInk;g.font='900 40px Oswald, Impact, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('★ '+TEMA.nome[0].toUpperCase()+' ★',512,31);g.textAlign='left'
+  g.fillStyle=TIME.c1;g.fillRect(0,474,1024,19);g.fillStyle=TIME.c2;g.fillRect(0,493,1024,19)
   g.strokeStyle=TEMA.vsBg;g.lineWidth=16;g.strokeRect(8,8,1008,496)
   if(esc){const h=300,w=h*esc.width/esc.height;g.drawImage(esc,60+(280-w)/2,106,w,h)}
   const cabe=(txt:string,px:number,max:number,peso=900)=>{let f=px;g.font=`${peso} ${f}px Oswald, Impact, sans-serif`;while(g.measureText(txt).width>max&&f>20){f-=4;g.font=`${peso} ${f}px Oswald, Impact, sans-serif`}}
-  g.fillStyle=claro(TIME.c1)?'#0c0c0c':'#ffffff';g.textBaseline='middle';cabe(TIME.nome,120,600);g.fillText(TIME.nome,370,190)
-  g.fillStyle=claro(TIME.c1)?TEMA.vsInk:TEMA.titulo;cabe('★ '+TIME.titulo,76,600);g.fillText('★ '+TIME.titulo,370,315);g.fillStyle=claro(TIME.c1)?'#333':'#cfcfcf';cabe(TIME.temporada,44,600,800);g.fillText(TIME.temporada,374,410)})
+  const escuro=!claro(BG[0]);g.fillStyle=escuro?'#ffffff':'#0c0c0c';g.textBaseline='middle';cabe(TIME.nome,120,600);g.fillText(TIME.nome,370,190)
+  g.fillStyle=escuro?TEMA.titulo:TEMA.vsInk;cabe('★ '+TIME.titulo,76,600);g.fillText('★ '+TIME.titulo,370,315);g.fillStyle=escuro?TEMA.sub:'#333';cabe(TIME.temporada,44,600,800);g.fillText(TIME.temporada,374,410)})
  telaoMat=new THREE.MeshStandardMaterial({map:tt,emissive:'#ffffff',emissiveMap:tt,emissiveIntensity:.9});const telao=new THREE.Mesh(new THREE.PlaneGeometry(16,8),telaoMat);telao.position.set(0,6,-6.6);palco.add(telao)
- box(16.6,8.6,.5,M('#111'),0,6,-6.95,palco);for(const x of [-8.4,8.4])box(.5,11,.5,M('#222'),x,5.5,-6.9,palco)
+ box(16.6,8.6,.5,M(TEMA.vsBg,{emissive:TEMA.vsBg,emissiveIntensity:.35,metalness:.4,roughness:.4}),0,6,-6.95,palco);for(const x of [-8.4,8.4])box(.5,11,.5,M('#222'),x,5.5,-6.9,palco)
+ // painéis laterais do palco: bandeirões da competição pendurados nas colunas
+ const pt=tex(256,768,g=>{fundoComp(g,256,768);g.strokeStyle=TEMA.vsBg;g.lineWidth=12;g.strokeRect(6,6,244,756);g.save();g.translate(128,384);g.rotate(-Math.PI/2);g.fillStyle=TEMA.titulo;let f=96;g.font=`900 ${f}px Oswald, Impact, sans-serif`;const nm=TEMA.nome[0].toUpperCase();while(g.measureText(nm).width>660&&f>30){f-=4;g.font=`900 ${f}px Oswald, Impact, sans-serif`}g.textAlign='center';g.textBaseline='middle';g.fillText(nm,0,4);g.restore()})
+ for(const x of [-10.2,10.2]){const pn=new THREE.Mesh(new THREE.PlaneGeometry(2.6,7.8),new THREE.MeshStandardMaterial({map:pt,emissive:'#ffffff',emissiveMap:pt,emissiveIntensity:.55,side:THREE.DoubleSide}));pn.position.set(x,6.2,-6.7);palco.add(pn)}
  if(masc){mascote=flex(tex(masc.width,masc.height,g=>g.drawImage(masc,0,0)),2.7*masc.width/masc.height,2.7);s.add(mascote)}
  if(pr){pres=flex(tex(pr.width,pr.height,g=>g.drawImage(pr,0,0)),3.0*pr.width/pr.height,3.0);s.add(pres)}
  LENDAS.forEach((l,i)=>{const m=quad(cartaLenda(lImgs[i],l.nome),1.05,1.44);s.add(m);lendas.push(m)})
