@@ -4636,7 +4636,7 @@ export function EscLobby() {
             {!isCareer && roomMode !== 'mundo' && !(ehDraft && roomMode === 'liga') && !(kingsVe && kingsSala && roomMode === 'rapido') && !(viceVe && viceSala && roomMode === 'rapido' && !nbaSala) /* 🌴 Vice City: sem duplas */ && (
               <div>
                 <SegField label={tr('Quem comanda cada time', 'Who runs each team')}>
-                  <Seg options={[[false, '👤 Solo'], [true, tr('🤝 Duplas (beta)', '🤝 Duos (beta)')]] as [boolean, string][]} value={roomDuplas} onSet={v => setRoomDuplas(v)} />
+                  <Seg options={[[false, '👤 Solo'], [true, tr('🤝 Duplas (beta)', '🤝 Duos (beta)')]] as [boolean, string][]} value={roomDuplas} onSet={v => { setRoomDuplas(v); if (v && (rapidoCopaMode === 'champions' || rapidoCopaMode === 'supermundial' || rapidoCopaMode === 'relampago')) setRapidoCopaMode('liga_copa') /* 🤝 01/12: a competição escolhida não aceita dupla — volta pra Liga + Copa em vez de ficar escolhida escondida */ }} />
                 </SegField>
                 <p className="text-white/40 text-[10px] font-bold mt-1 leading-snug">
                   {roomDuplas
@@ -4939,7 +4939,7 @@ export function EscLobby() {
                     type ModoCopa = 'liga_copa' | 'liga_liberta' | 'champions' | 'supermundial' | 'relampago' | 'liga_mundo' | 'liga_euro' | 'liga_america' | 'liga_libsala' | 'liga_mundialsala' | 'liga_champsala' | 'liga' | 'liga_riosp' | 'liga_sulminas' | 'liga_nordeste'
                     // 🏆 19/11 (Diego: "não tem mais a libertadores na parte de cima… agora será só essa de convocar"): a Liberta antiga (time do leilão) saiu da prateleira
                     // 🔁 19/11, mais tarde (Diego: "volte a libertadores q tinha antes Tb sem convocar pra ter os dois"): voltou, na prateleira do SEU TIME
-                    const todas: [ModoCopa, string][] = [...(([['liga_copa', tr('🏆 Liga + Copa', '🏆 League + Cup')], ['liga_liberta', tr('🌎 Liga + Liberta', '🌎 League + Liberta')], ['champions', tr('⭐ Só Champions', '⭐ Champions only')], ['liga_mundo', tr('🌐 Liga + Mundo', '🌐 League + World')], ['liga', tr('📊 Só liga', '📊 League only')]]) as ['liga_copa' | 'liga_liberta' | 'champions' | 'liga_mundo' | 'liga', string][]),
+                    const todas: [ModoCopa, string][] = [...(([['liga_copa', tr('🏆 Liga + Copa', '🏆 League + Cup')], ['liga_liberta', tr('🌎 Liga + Liberta', '🌎 League + Liberta')], ['champions', tr('⭐ Só Champions', '⭐ Champions only')], ['liga_mundo', tr('🌐 Liga + Mundo', '🌐 League + World')], ['liga', tr('📊 Só liga', '📊 League only')]]) as ['liga_copa' | 'liga_liberta' | 'champions' | 'liga_mundo' | 'liga', string][]).filter(([v]) => !(v === 'champions' && roomDuplas)), // 🤝 01/12 (Diego): a ⭐ Só Champions (tabela de 36) não foi feita pra dupla — some com Duplas, igual Só Super Mundial e Relâmpago. A ⭐ Liga + Champions (convocar) continua.
                       // 🏟️ as copas regionais (liberadas pra todos em 11/10)
                       // ⚡ Relâmpago (28/10): só sala rápida, sem duplas, e por enquanto só a conta do Diego cria
                       // 🇪🇺 Liga + Eurocopa (31/10): na prateleira de CONVOCAR, selo NOVO
