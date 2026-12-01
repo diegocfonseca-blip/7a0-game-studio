@@ -99,7 +99,7 @@ export function useImagemDoNo(no: ReactNode): { el: ReactNode; img: CanvasImageS
     }
     tenta(0)
     return () => { vivo = false }
-  }, [no])
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps -- o nó muda de identidade a cada desenho: pega a imagem UMA vez (o escudo não muda no meio da cena)
   const el = no ? <div ref={ref} aria-hidden style={{ position: 'fixed', left: -9999, top: 0, width: 260, height: 300, pointerEvents: 'none', opacity: 0 }}>{no}</div> : null
   return { el, img, pronto }
 }

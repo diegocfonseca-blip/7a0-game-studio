@@ -198,7 +198,8 @@ function renderAt(t:number){
  try{await document.fonts.load('900 40px Oswald')}catch{}
  caracteriza(a,A,A0.escudo??null,-1);caracteriza(b,B,B0.escudo??null,1)
  renderAt(0)
- const resize=(w:number,h:number)=>{if(w<2||h<2)return;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+ const fovBase=cam.fov
+ const resize=(w:number,h:number)=>{if(w<2||h<2)return;r.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<1?fovBase+16:cam.aspect<1.3?fovBase+8:fovBase;cam.updateProjectionMatrix()} // 📱 tela em pé: abre o ângulo pra caber
  resize(W,H)
  const dispose=()=>{a.dispose();b.dispose();s.traverse((o:any)=>{o.geometry?.dispose?.();const ms=Array.isArray(o.material)?o.material:o.material?[o.material]:[];for(const m of ms){for(const k in m){const v=m[k];if(v&&v.isTexture)v.dispose()}m.dispose()}});r.dispose();r.forceContextLoss()}
  return {renderAt,resize,dispose,dur:T}

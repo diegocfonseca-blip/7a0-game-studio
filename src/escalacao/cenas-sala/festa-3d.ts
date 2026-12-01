@@ -60,7 +60,7 @@ let telaoMat:THREE.MeshStandardMaterial
 // degraus com faixa
 // pilares de fogo (pirotecnia) e canhões de papel
 const fogo:THREE.Mesh[]=[];for(const x of [-8.5,8.5])for(const z of [-3.5,3.5]){box(.9,1.2,.9,M('#222'),x,1.8,z,palco);const f=new THREE.Mesh(new THREE.ConeGeometry(.55,5,10,1,true),new THREE.MeshBasicMaterial({color:'#ffb12a',transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));f.position.set(x,4.9,z);palco.add(f);fogo.push(f)}
-const fogoLuz=new THREE.PointLight('#ff9a3a',0,40);fogoLuz.position.set(0,6,0);s.add(fogoLuz)
+const fogoLuz=new THREE.PointLight('#ff9a3a',0,40);fogoLuz.position.set(0,6,0);if(!lite)s.add(fogoLuz)
 
 // jogadores 3D de verdade (o mesmo boneco da partida 3D), com a camisa do campeão, carregados no fim
 type J3={j:any,acao:any,dur:number,off:number,holder:THREE.Group,rota?:{r:number,a0:number,v:number},cap?:boolean}
@@ -212,7 +212,7 @@ try{await document.fonts.load('900 40px Oswald')}catch{}
  const novo=(clip:string,x:number,z:number,ry:number,esc=1)=>{const j=criarJogadorNovo(asset,kit,PELES[Math.floor(rnd()*PELES.length)]);j.holder.position.set(x,0,z);j.holder.rotation.y=ry;j.holder.scale.setScalar(esc);s.add(j.holder)
   const a=(j.acao(clip)??j.acao('idle'))!;a.play();const it:J3={j,acao:a,dur:a.getClip().duration,off:rnd()*a.getClip().duration,holder:j.holder};j3.push(it);return it}
  // no palco: o grupo pulando em volta do capitão
- for(let i=0;i<10;i++){const a=-1.15+i/9*2.3;const x=Math.sin(a)*5.6,z=Math.cos(a)*2.4-1.5;const p=novo(COMEMORA[i%COMEMORA.length],x,0,0,1.5);p.holder.position.set(x,1.3,z);p.holder.lookAt(cam.position.x*0+x*.2,1.3,14)}
+ const NJ=lite?7:10;for(let i=0;i<NJ;i++){const a=-1.15+i/(NJ-1)*2.3;const x=Math.sin(a)*5.6,z=Math.cos(a)*2.4-1.5;const p=novo(COMEMORA[i%COMEMORA.length],x,0,0,1.5);p.holder.position.set(x,1.3,z);p.holder.lookAt(cam.position.x*0+x*.2,1.3,14)}
 // ⭐ as lendas do elenco campeão: corpo 3D com a camisa do campeão, pele da carta e a cartinha em cima da cabeça
  const LUG=[[-3.6,2.6],[3.6,2.6],[2.5,1.6],[-2.5,1.6]] // longe da frente do capitão: a taça aparece limpa no close
  LENDAS.forEach((_l,i)=>{const [x,z]=LUG[i%LUG.length];const p=novo(['comemora1','comemora3','giro'][i%3],x,0,0,1.55);p.holder.position.set(x,1.3,z);p.holder.lookAt(x*.3,1.3,20);const pe=peleDaCarta(lImgs[i]);if(pe)p.j.setPele(pe);lendaJ.push(p)})
@@ -231,7 +231,7 @@ try{await document.fonts.load('900 40px Oswald')}catch{}
   const vid=new THREE.Mesh(new THREE.CircleGeometry(.085,14),new THREE.MeshStandardMaterial({color:'#24406e',metalness:.9,roughness:.1}));vid.position.z=.495;cab.add(vid)
   box(.16,.12,.1,M('#1a1a1a'),0,.2,.02,cab) // flash em cima
   const fl=new THREE.Mesh(new THREE.SphereGeometry(.26,12,10),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));fl.position.set(0,.22,.12);cab.add(fl)
-  const luz=new THREE.PointLight('#eef4ff',0,11);fl.add(luz);flashes.push({fl,luz,ph:rnd()*10,vel:1.6+rnd()*1.4})
+  const luz=new THREE.PointLight('#eef4ff',0,11);if(!lite)fl.add(luz);flashes.push({fl,luz,ph:rnd()*10,vel:1.6+rnd()*1.4})
   // o fotógrafo atrás do tripé, olhando pelo visor
   const atras=new THREE.Vector3(0,0,-.75).applyQuaternion(tri.quaternion).add(tri.position);imp('idle',atras.x,atras.z,[tri.position.x,tri.position.z])}
  // 🎥 câmera de TV num tripé alto, no chão, com o cinegrafista atrás (o boneco não precisa segurar nada)
@@ -251,7 +251,8 @@ try{await document.fonts.load('900 40px Oswald')}catch{}
  // volta olímpica em volta do palco
  for(let i=0;i<(lite?3:6);i++){const p=novo('trote',0,0,0,1.45);p.rota={r:13+(i%2)*1.6,a0:i*1.05,v:.35}}
  renderAt(0)
- const resize=(w:number,h:number)=>{if(w<2||h<2)return;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+ const fovBase=cam.fov
+ const resize=(w:number,h:number)=>{if(w<2||h<2)return;r.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<1?fovBase+16:cam.aspect<1.3?fovBase+8:fovBase;cam.updateProjectionMatrix()} // 📱 tela em pé: abre o ângulo pra caber
  resize(W,H)
  const dispose=()=>{s.traverse((o:any)=>{o.geometry?.dispose?.();const ms=Array.isArray(o.material)?o.material:o.material?[o.material]:[];for(const m of ms){for(const k in m){const v=m[k];if(v&&v.isTexture)v.dispose()}m.dispose()}});r.dispose();r.forceContextLoss()}
  return {renderAt,resize,dispose,dur:T}

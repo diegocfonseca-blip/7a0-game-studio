@@ -169,7 +169,7 @@ export function TunelFinal({ comp, casa, fora, seg, total, espera, nomeComp, onF
   )
   // 🚌 01/12 (Diego + Futpoint): a chegada dos dois ônibus em 3D DENTRO do quadro (nada de tela cheia), com o VS embaixo
   if (cenas) return (
-    <div style={{ position: 'relative', overflow: 'hidden', border: `4px solid ${INK}`, borderRadius: 22, boxShadow: `5px 5px 0 ${INK}`, background: '#05070f', color: '#fff', margin: '0 0 12px', aspectRatio: pc ? '16 / 9' : '4 / 3.4', maxHeight: '72vh' }}>
+    <div style={{ position: 'relative', overflow: 'hidden', border: `4px solid ${INK}`, borderRadius: 22, boxShadow: `5px 5px 0 ${INK}`, background: '#05070f', color: '#fff', margin: '0 0 12px', aspectRatio: pc ? '16 / 9' : '4 / 3.6', maxHeight: '72vh', minHeight: 250 }}>
       <style>{css}</style>
       <CenaFinal3D comp={comp} casa={casa} fora={fora} />
       <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg,#000b 0%,transparent 24%,transparent 58%,#000d 100%)', pointerEvents: 'none' }} />
@@ -178,11 +178,11 @@ export function TunelFinal({ comp, casa, fora, seg, total, espera, nomeComp, onF
         <b style={{ ...OSW, display: 'block', fontSize: 34, lineHeight: 1, color: c.titulo, filter: 'drop-shadow(3px 3px 0 #000)' }}>{tr('Final', 'Final')}</b>
       </div>
       <div style={{ position: 'absolute', left: 8, right: 8, bottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
-        <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'flex-end' }}><b style={{ ...OSW, fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', filter: 'drop-shadow(2px 2px 0 #000)' }}>{casa.nome}</b><span style={{ flex: 'none', display: 'flex', transform: 'scale(.5)', transformOrigin: 'center', margin: -22 }}>{casa.crest}</span></div>
+        <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'flex-end' }}><b style={{ ...OSW, fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', filter: 'drop-shadow(2px 2px 0 #000)' }}>{casa.nome}</b><span style={{ flex: 'none', display: 'flex', transform: 'scale(.42)', transformOrigin: 'center', margin: -27 }}>{casa.crest}</span></div>
         <span style={{ flex: 'none', width: 40, height: 40, borderRadius: '50%', border: `3px solid ${INK}`, background: c.vsBg, color: c.vsInk, ...OSW, fontSize: 16, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>VS</span>
-        <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 6 }}><span style={{ flex: 'none', display: 'flex', transform: 'scale(.5)', transformOrigin: 'center', margin: -22 }}>{fora.crest}</span><b style={{ ...OSW, fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', filter: 'drop-shadow(2px 2px 0 #000)' }}>{fora.nome}</b></div>
+        <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 6 }}><span style={{ flex: 'none', display: 'flex', transform: 'scale(.42)', transformOrigin: 'center', margin: -27 }}>{fora.crest}</span><b style={{ ...OSW, fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', filter: 'drop-shadow(2px 2px 0 #000)' }}>{fora.nome}</b></div>
       </div>
-      <p style={{ position: 'absolute', left: 0, right: 0, bottom: 54, ...OSW, fontSize: 13, margin: 0, textAlign: 'center', filter: 'drop-shadow(2px 2px 0 #000)' }}>{seg == null ? (espera ?? '') : <>⚽ {tr('A bola rola em', 'Kick-off in')} {seg}s</>}</p>
+      <p style={{ position: 'absolute', left: 0, right: 0, top: 62, ...OSW, fontSize: 13, margin: 0, textAlign: 'center', filter: 'drop-shadow(2px 2px 0 #000)' }}>{seg == null ? (espera ?? '') : <>⚽ {tr('A bola rola em', 'Kick-off in')} {seg}s</>}</p>
     </div>
   )
   if (seg == null || seg <= 0 || fechado) return cartao

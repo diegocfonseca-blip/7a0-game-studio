@@ -616,13 +616,16 @@ export function useSuperMundialLiberado(): boolean {
 const CENAS_SALA_GERAL = false
 const CENAS_SALA_TESTERS = new Set(['diego.c.fonseca@gmail.com', 'gfpicolo13@gmail.com'])
 let cenasSalaOk = CENAS_SALA_GERAL
+let cenasSalaQA = false // 🧪 só a bancada local liga (via __cenasSalaQA, que nem existe no build)
 function applyCenasSala(email?: string | null): void {
-  const u = CENAS_SALA_GERAL || (!!email && CENAS_SALA_TESTERS.has(email.toLowerCase()))
+  const u = CENAS_SALA_GERAL || cenasSalaQA || (!!email && CENAS_SALA_TESTERS.has(email.toLowerCase()))
   if (u === cenasSalaOk) return
   cenasSalaOk = u
   listeners.forEach(fn => { try { fn() } catch { /* ignora */ } })
 }
 export const cenasSalaLiberadas = () => cenasSalaOk
+// 🧪 só na bancada local (some do build): liga as cenas pra testar sem logar
+if (import.meta.env.DEV && typeof window !== 'undefined') (window as unknown as Record<string, unknown>).__cenasSalaQA = () => { cenasSalaQA = true; cenasSalaOk = true; listeners.forEach(fn => { try { fn() } catch { /* */ } }) }
 export function useCenasSala(): boolean {
   const [, force] = useState(0)
   useEffect(() => onSportChange(() => force(n => n + 1)), [])

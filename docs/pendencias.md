@@ -1,3 +1,20 @@
+## 01/12 — 🎬 CENAS 3D NAS SALAS ONLINE (final + campeão) — publicado SÓ Diego + Futpoint
+- Diego: *"Faça só pra minha conta e do Futpoint por enquanto"* · *"pode publicar para mim e pro Futpoint"*. Flag `CENAS_SALA_GERAL = false`
+  (`sport.ts`, testers diego + gfpicolo13). Desligar tudo = tirar os 2 e-mails da lista.
+- **🚌 Final (qualquer copa online, mesmo pra quem não está nela)**: o `TunelFinal` com `onibus` vira os dois ônibus caracterizados chegando
+  (cores, escudo, frase diferente em cada) DENTRO do cartão do túnel (sem tela cheia). Ligado em Liberta, Champions, Super Mundial,
+  regionais (estadual/Nordeste/Rio×SP/Sul×Minas), Copa do Mundo/Euro/América (online) e as copas rápidas (Copa dos 8, Relâmpago…).
+- **🏆 Campeão (liga e toda copa)**: `CampeaoCinemaDe` manda a festa 3D pro quadro do placar/campo 2D que estiver na tela
+  (`data-cena-host` no `LiveScoreCard` e no `Campo2D`); sem quadro à vista, tela cheia. Tema por competição (troféu, céu, efeitos),
+  cores/escudo do campeão, mascote (se tiver), presidente que a pessoa montou (`usePresidenteDe`, só plano), lendas do elenco
+  (corpo 3D + cartinha), imprensa com tripé/flash, fogos nas cores do clube. Som = o de sempre (`playCampeao`: canto de quem tem, pra
+  ele; os outros ouvem o grito de campeão).
+- Montado AO VIVO no aparelho (three.js, carrega sob demanda: `cenas-sala/final-3d.ts` e `festa-3d.ts`); celular estreito = versão leve.
+  Erro = some e fica a arte de sempre. Nenhuma mensagem nova na rede da sala. Bancada: `qa-cena-sala.html` (`scripts/cena-onibus/`).
+- ⏸️ **Abertura da liga** (1º dos 4 momentos): desligada (`ABERTURA_LIGA_LIGADA = false` em screens.tsx) até o Diego decidir o que seria
+  a "chegada". Sugestão minha em aberto: desfile dos escudos de todos os técnicos entrando no campo.
+- Falta: canto do campeão tocar pra SALA TODA (hoje só pro dono do clube); presidente só aparece de quem tem plano (é a regra do RPC).
+
 ## 01/12 — Courtois Lenda e regra das próximas inclusões
 
 - Diego pediu transformar Courtois em Lenda abaixo dos outros goleiros, avatar e story. Carta única Real Madrid 2022: fame 5, over 86–93, abaixo das menores faixas anteriores (Higuita/Vozinha 87–94). Mantidos clube/ano e identidade dos saves existentes.
