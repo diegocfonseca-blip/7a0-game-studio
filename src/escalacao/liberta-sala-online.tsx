@@ -790,8 +790,8 @@ export function LibertaSalaTorneio({ ficha, roomId, meuUid, souDono, aoCampeao, 
         const rod = mundo.rodadas[rodadaAtual - 1]
         const meu = rod.find(j => isYou(j.h) || isYou(j.a))
         return <>
-          <div className="copa-partida">{meu && live(meu.h, meu.a, meu.ev)}
-          {controles}</div>
+          {meu && <div className={liveDone ? 'copa-partida' : 'copa-jogo-fixo'}>{live(meu.h, meu.a, meu.ev)}</div>}
+          <div className="copa-partida">{controles}</div>
           <div data-aba="copa">{grupos}</div>
           <div className="copa-partida"><p style={{ ...OSWALD, fontWeight: 900, fontSize: 13, color: GOLD, margin: '4px 0 6px' }}>{tr('⚽ JOGOS DA RODADA', '⚽ MATCHES OF THE ROUND')} {rodadaAtual}</p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 6, marginBottom: 10 }}>
@@ -815,10 +815,10 @@ export function LibertaSalaTorneio({ ficha, roomId, meuUid, souDono, aoCampeao, 
         return <><div className="copa-ko-grid copa-partida">
           {meu && <>
             {meu.tie && volta && <p className="ll27-portao-aviso" style={{ marginBottom: 6 }}>{tr('Ida', '1st leg')}: {entrants[meu.tie.h].pais} {meu.tie.ida.gh}×{meu.tie.ida.ga} {entrants[meu.tie.a].pais} · <b>{ag(meu)}</b></p>}
-            <Penaltis2D config={volta && meu.tie ? cfgPen2D(meu.h, meu.a, meu.tie.pen, `${meu.h}:${meu.a}`) : undefined} ativo={liveMin >= 93 && volta && !!meu.tie?.pen}>{pc => <>
+            <div className={liveDone ? undefined : 'copa-jogo-fixo'}><Penaltis2D config={volta && meu.tie ? cfgPen2D(meu.h, meu.a, meu.tie.pen, `${meu.h}:${meu.a}`) : undefined} ativo={liveMin >= 93 && volta && !!meu.tie?.pen}>{pc => <>
               {live(meu.h, meu.a, meu.ev, pc)}
               {liveMin >= 93 && volta && meu.tie?.pen && blocoPen(meu.h, meu.a, meu.tie.pen, tr('AGREGADO EMPATADO — DECISÃO NOS PÊNALTIS', 'AGGREGATE LEVEL — DECIDED ON PENALTIES'), false, pc.estado)}
-            </>}</Penaltis2D>
+            </>}</Penaltis2D></div>
           </>}
           {controles}
           <div className="copa-outros-lado"><p style={{ ...OSWALD, fontWeight: 900, fontSize: 13, color: GOLD, margin: '4px 0 6px' }}>{nomeFase(fase.tipo)} · {volta ? tr('VOLTA', '2ND LEG') : tr('IDA', '1ST LEG')}</p>
@@ -842,10 +842,10 @@ export function LibertaSalaTorneio({ ficha, roomId, meuUid, souDono, aoCampeao, 
       {step === LIB.FINAL && (() => {
         const f = mundo.final
         return <div className="copa-partida">
-          <Penaltis2D config={cfgPen2D(f.h, f.a, f.pen, 'final')} ativo={liveMin >= 93 && !!f.pen}>{pc => <>
+          <div className={liveDone ? undefined : 'copa-jogo-fixo'}><Penaltis2D config={cfgPen2D(f.h, f.a, f.pen, 'final')} ativo={liveMin >= 93 && !!f.pen}>{pc => <>
             {live(f.h, f.a, f.ev, pc)}
             {liveMin >= 93 && f.pen && blocoPen(f.h, f.a, f.pen, `${f.g[0]}×${f.g[1]} ${tr('NO TEMPO NORMAL — DECISÃO NOS PÊNALTIS', 'AFTER 90 MINUTES — DECIDED ON PENALTIES')}`, true, pc.estado)}
-          </>}</Penaltis2D>
+          </>}</Penaltis2D></div>
           {controles}
         </div>
       })()}

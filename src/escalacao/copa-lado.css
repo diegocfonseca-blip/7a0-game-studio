@@ -46,3 +46,9 @@
   .copa-aba-xi small { width: 34px; font: 700 11px Oswald, sans-serif; color: #6941b5 }
   .copa-aba-xi span { font: 12px Arial, sans-serif; color: #444 } .copa-aba-xi b { color: #0c0c0c }
 }
+/* 01/12 (Diego: "ao trocar a aba o jogo continua fixado em cima né"): com o SEU jogo rolando, ele fica em cima em TODAS as abas */
+@media (min-width: 1024px) {
+  .copa-abas:not([data-on="partida"]) .copa-partida:has(.copa-jogo-fixo) { display: block !important }
+  .copa-abas:not([data-on="partida"]) .copa-partida:has(.copa-jogo-fixo) > :not(.copa-jogo-fixo) { display: none !important }
+  .copa-abas:not([data-on="partida"]) .copa-jogo-fixo { margin-bottom: 14px }
+}
