@@ -1,5 +1,6 @@
 import {withCupPlans} from './copa-planos'
 import './copa-lado.css'
+import { AbasCopaAntiga } from './copa-abas-antiga'
 import { QuemEJogador } from './quem-e-jogador'
 import {FootballRegionalCupView} from './football-cup-regional'
 import type {CupPenaltyPresentation} from './football-cup-world'
@@ -818,29 +819,31 @@ export function CopaRegionalTorneio({ copa, ficha, roomId, meuUid, souDono, aoCa
   return (
     <Campo2DDoPassoCtx.Provider value={doisDDoPasso(relogio?.row)}>{/* 📺⚡ todo placar desta copa desenha o 2D do PASSO (todo aparelho igual) */}
     <TemaCompCtx.Provider value={copa}>
+      <AbasCopaAntiga entrants={entrants} crest={(i, n) => <SeloClube clube={entrants[i].pais} size={n} />} chave={`regional:${roomId}:${ficha.seed}:${ficha.edicao}:${copa}:${step}`}
+        jogosVistos={[...mundo.rodadas.slice(0, rodadasVistas).flat(), ...mundo.ko.filter((_, i) => step > P.PRIMEIRO_KO + i || (step === P.PRIMEIRO_KO + i && liveDone)).flatMap(f => f.ties)].map(j => ({ h: j.h, a: j.a, ev: j.ev }))}>
       <CompetitionStage kind="copa8" patroKind="regional" title={nomeCopa(copa).toUpperCase()} phase={etapa} detail={tr('Cada clube enfrenta os do outro lado. Tabela separada por lado.', 'Each club faces the other side. One table per side.')}>{abertura}</CompetitionStage>
       {/* 📢 19/10 (Diego: "deve ser em todas as competições… regional"): o MESMO telão da liga */}
       <GiroDaRodada cinema />
       {/* ⚔️ 23/10: o cartão de tática — só pra quem tem clube nesta copa e enquanto ainda falta jogo */}
-      {comTatica && relogio?.row && !!meuUid && ficha.times.some(t => t.uid === meuUid) && (cupFeatures ? relogio.row.step <= P.FINAL : relogio.row.step < P.FINAL) && <CartaoTaticaCopa plan={cupPlan} minha={tat.minha} podeEscolher={tat.podeEscolher} aviso={tat.aviso} onEscolher={t => void tat.escolher(t)} />}
+      <div className="copa-partida">{comTatica && relogio?.row && !!meuUid && ficha.times.some(t => t.uid === meuUid) && (cupFeatures ? relogio.row.step <= P.FINAL : relogio.row.step < P.FINAL) && <CartaoTaticaCopa plan={cupPlan} minha={tat.minha} podeEscolher={tat.podeEscolher} aviso={tat.aviso} onEscolher={t => void tat.escolher(t)} />}</div>
       {/* RODADAS: o meu jogo ao vivo em cima; os clássicos da rodada; as duas tabelas (só o que já apitou) */}
       {step >= 1 && step <= P.RODADAS && (() => {
         const rod = mundo.rodadas[rodadaAtual - 1]
         const meu = rod.find(j => isYou(j.h) || isYou(j.a))
         return <>
-          {meu && live(meu.h, meu.a, meu.ev)}
-          {controles}
-          {tabela(0)}{tabela(1)}
-          <p style={{ ...OSWALD, fontWeight: 900, fontSize: 13, color: GOLD, margin: '4px 0 6px' }}>{tr('⚽ CLÁSSICOS DA RODADA', '⚽ DERBIES OF THE ROUND')} {rodadaAtual}</p>
+          {meu && <div className={liveDone ? 'copa-partida' : 'copa-jogo-fixo'}>{live(meu.h, meu.a, meu.ev)}</div>}
+          <div className="copa-partida">{controles}</div>
+          <div data-aba="copa">{tabela(0)}{tabela(1)}</div>
+          <div className="copa-partida"><p style={{ ...OSWALD, fontWeight: 900, fontSize: 13, color: GOLD, margin: '4px 0 6px' }}>{tr('⚽ CLÁSSICOS DA RODADA', '⚽ DERBIES OF THE ROUND')} {rodadaAtual}</p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 6, marginBottom: 10 }}>
             {rod.filter(j => j !== meu).map((j, k) => jogoLinha(j.h, j.a, j.ev, `r${k}`, liveDone ? tr('ENCERRADO', 'FULL TIME') : `${Math.min(90, liveMin)}′ · ${tr('AO VIVO', 'LIVE')}`))}
-          </div>
+          </div></div>
         </>
       })()}
-      {step === 0 && controles}
-      {(step === 0 || step === P.CHAVE) && <>{tabela(0)}{tabela(1)}</>}
+      {step === 0 && <div className="copa-partida">{controles}</div>}
+      {(step === 0 || step === P.CHAVE) && <div data-aba="copa">{tabela(0)}{tabela(1)}</div>}
       {/* CHAVE: quem pega quem no mata-mata (cruzado) */}
-      {step === P.CHAVE && <>
+      {step === P.CHAVE && <div className="copa-partida">
         {controles}
         <div style={{ ...box('#fff'), color: INK, padding: 10, marginBottom: 10 }}>
           <p style={{ ...OSWALD, fontWeight: 900, fontSize: 13, margin: '0 0 6px' }}>{`⚔️ ${nomeFase(mundo.ko[0].tipo)} · ${tr('CRUZADO, JOGO ÚNICO', 'CROSSED, ONE-OFF')}`}</p>
@@ -851,14 +854,14 @@ export function CopaRegionalTorneio({ copa, ficha, roomId, meuUid, souDono, aoCa
             </div>
           ))}
         </div>
-      </>}
+      </div>}
       {/* MATA-MATA */}
       {faseAtual && (() => {
         const meu = faseAtual.ties.find(t => isYou(t.h) || isYou(t.a))
         const final = faseAtual.tipo === 'final' ? faseAtual.ties[0] : null
         const grande = meu ?? final
-        return <div className="copa-ko-grid">
-          {grande && <Penaltis2D config={cfgPen2D(grande)} ativo={liveMin >= 93 && !!grande.pen}>{pc => <>
+        return <><div className="copa-ko-grid copa-partida">
+          {grande && <div className={liveDone ? undefined : 'copa-jogo-fixo'}><Penaltis2D config={cfgPen2D(grande)} ativo={liveMin >= 93 && !!grande.pen}>{pc => <>
           {live(grande.h, grande.a, grande.ev, pc)}
           {/* 🥅 13/10: a disputa entra aos 93', dentro do `extra` reservado pra ela (antes esperava `liveDone` e era cortada) */}
           {liveMin >= 93 && grande.pen && (
@@ -866,21 +869,21 @@ export function CopaRegionalTorneio({ copa, ficha, roomId, meuUid, souDono, aoCa
               <p style={{ ...OSWALD, fontWeight: 900, fontSize: 11, margin: '0 0 4px', textAlign: 'center' }}>🥅 {grande.g[0]}×{grande.g[1]} {tr('NO TEMPO NORMAL — DECISÃO NOS PÊNALTIS', 'AFTER 90 MINUTES — DECIDED ON PENALTIES')}</p>
               <PensShootout campo={pc.estado} compactOnline final={faseAtual.tipo === 'final'} pens={grande.pen} aName={entrants[grande.h].pais} bName={entrants[grande.a].pais} aCrest={<SeloClube clube={entrants[grande.h].pais} size={20} />} bCrest={<SeloClube clube={entrants[grande.a].pais} size={20} />} aSquad={entrants[grande.h].xi} bSquad={entrants[grande.a].xi} lento={!!(entrants[grande.h].humano || entrants[grande.a].humano)} />
             </div>
-          )}</>}</Penaltis2D>}
+          )}</>}</Penaltis2D></div>}
           {controles}
           <div className="copa-outros-lado"><p style={{ ...OSWALD, fontWeight: 900, fontSize: 13, color: GOLD, margin: '4px 0 6px' }}>{nomeFase(faseAtual.tipo)} · {tr('JOGO ÚNICO', 'ONE-OFF')}</p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 6, marginBottom: 10 }}>
             {faseAtual.ties.filter(t => t !== grande).map((t, i) => jogoLinha(t.h, t.a, t.ev, `k${i}`, liveDone ? tr('ENCERRADO · JOGO ÚNICO', 'FULL TIME · ONE-OFF') : `${Math.min(90, liveMin)}′ · ${tr('AO VIVO', 'LIVE')}`, t.pen))}
           </div></div>
-        </div>
+        </div></>
       })()}
       {/* fases que já passaram, recolhidas */}
-      {mundo.ko.map((f, i) => step > P.PRIMEIRO_KO + i && (
+      <div data-aba="copa">{mundo.ko.map((f, i) => step > P.PRIMEIRO_KO + i && (
         <details key={f.tipo} className="ll26-bracket-history"><summary>{nomeFase(f.tipo)} · {tr('RESULTADOS', 'RESULTS')}</summary>
           {f.ties.map((t, k) => <CompetitionMatch key={k} showOwners goals={t.ev} home={entrants[t.h].pais} away={entrants[t.a].pais} homeOwner={dono(t.h)} awayOwner={dono(t.a)} homeCrest={<SeloClube clube={entrants[t.h].pais} size={26} />} awayCrest={<SeloClube clube={entrants[t.a].pais} size={26} />} homeScore={t.g[0]} awayScore={t.g[1]} mine={isYou(t.h) || isYou(t.a)} status={t.pen ? `${tr('pênaltis', 'penalties')} ${t.pen[0]}×${t.pen[1]}` : tr('ENCERRADO', 'FULL TIME')} />)}
         </details>
       ))}
-      {step > P.CHAVE && <details className="ll26-bracket-history"><summary>{tr('FASE DE CLASSIFICAÇÃO · AS DUAS TABELAS', 'QUALIFYING STAGE · BOTH TABLES')}</summary>{tabela(0)}{tabela(1)}</details>}
+      {step > P.CHAVE && <details className="ll26-bracket-history"><summary>{tr('FASE DE CLASSIFICAÇÃO · AS DUAS TABELAS', 'QUALIFYING STAGE · BOTH TABLES')}</summary>{tabela(0)}{tabela(1)}</details>}</div>
       {/* CERIMÔNIA */}
       {finalVista && isYou(mundo.campeao) && <CardCollectPrompt
         motivo={`${tr('🏆 Campeão da','🏆 Champion of')} ${nomeCopa(copa)}`}
@@ -906,8 +909,9 @@ export function CopaRegionalTorneio({ copa, ficha, roomId, meuUid, souDono, aoCa
           <ArtilheiroCopaCard titulo={tr('ARTILHEIRO DA COPA', 'CUP TOP SCORER')} linhas={art.slice(0, 3).map((r): ArtilheiroLinha => { const carta = entrants[r.team].xi.find(c => c.name === r.name); return { nome: r.name, clube: entrants[r.team].pais, carta: carta ? `${carta.club} ${carta.year}` : undefined, gols: r.goals, crest: <SeloClube clube={entrants[r.team].pais} size={40} />, meu: isYou(r.team) } })} />
         </>
       })()}
-      <FraseCopa />
-      <button className="ll31-back-room" onClick={aoFechar} style={{ width: '100%', border: `3px solid ${INK}`, borderRadius: 14, padding: 12, ...OSWALD, fontWeight: 900, fontSize: 14, background: done ? GREEN : '#fff', color: done ? '#fff' : INK, boxShadow: `4px 4px 0 0 ${INK}`, cursor: 'pointer' }}>{tr('VOLTAR À SALA', 'BACK TO THE ROOM')}</button>
+      <div className="copa-fim"><FraseCopa />
+      <button className="ll31-back-room" onClick={aoFechar} style={{ width: '100%', border: `3px solid ${INK}`, borderRadius: 14, padding: 12, ...OSWALD, fontWeight: 900, fontSize: 14, background: done ? GREEN : '#fff', color: done ? '#fff' : INK, boxShadow: `4px 4px 0 0 ${INK}`, cursor: 'pointer' }}>{tr('VOLTAR À SALA', 'BACK TO THE ROOM')}</button></div>
+      </AbasCopaAntiga>
     </TemaCompCtx.Provider>
     </Campo2DDoPassoCtx.Provider>
   )

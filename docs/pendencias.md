@@ -1,3 +1,10 @@
+## 01/12 — 🖥️ VISUAL ANTERIOR NO PC (live do História dos Gigantes) — publicado
+- Liga: abas espalhadas, tática 2×2, "Próxima rodada" logo abaixo do jogo (`football-classic-presentation.css`, só ≥761px e só sem `fp-match-pilot`).
+- Tabela "Só a liga" com copa depois (Liberta/Champions/Super Mundial/Copa do Mundo da sala): "🏆 Todos vão pra copa" + sorteio ou ordem da tabela (`avisoTodosNaCopa`, `useCopasDaSala` agora lê `sorteioClubes`).
+- Leilão de pacotes no PC: lateral "Seus pacotes" com o nome de cada pacote comprado.
+- Copas da sala (Liberta, Champions, Super Mundial, regionais), visual anterior no PC: outros jogos do mata-mata na lateral (`copa-lado.css`), abas Partida · Copa e jogos · Estatísticas · Elenco · Rivalidades (`copa-abas-antiga.tsx`), seu jogo rolando fica fixo em cima em qualquer aba. Celular igual (só o "Ida: …" ficou legível).
+- Ficou de fora: Copa do Mundo de seleções (CopaDaSala) e o visual novo. Bancada: `scripts/teste-copas-piloto/?kind=liberta&vivo=1`.
+
 ## 30/11 — Van Dijk como Lenda com avatar aprovado e publicação autorizada
 
 - Usuário aprovou o avatar e pediu o menor over entre os zagueiros Lenda. Carta única Liverpool 2019 promovida a fame 5 com 86–92, abaixo do Marquinhos 87–93 e dos demais zagueiros Lenda.
