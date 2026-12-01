@@ -1454,5 +1454,12 @@
     "year": 1949,
     "src": "/avatars/lendas-v3/alfredo-di-stefano-millonarios-1949.webp",
     "transparent": true
+  },
+  {
+    "name": "Virgil van Dijk",
+    "club": "Liverpool",
+    "year": 2019,
+    "src": "/avatars/lendas-v3/virgil-van-dijk-liverpool-2019.webp",
+    "transparent": true
   }
 ]

@@ -1879,7 +1879,7 @@ const ZAG_EU: C[] = [
   { name: "Alessandro Nesta", club: "Milan", year: 2004, fame: 5, lo: 90, hi: 96 },
   { name: "Thiago Silva", club: "Milan", year: 2011, fame: 5, lo: 89, hi: 95 },
   { name: "Carles Puyol", club: "Barcelona", year: 2010, fame: 5, lo: 89, hi: 95 },
-  { name: "Virgil van Dijk", club: "Liverpool", year: 2019, fame: 4, lo: 87, hi: 93 },
+  { name: "Virgil van Dijk", club: "Liverpool", year: 2019, fame: 5, lo: 86, hi: 92 },
   { name: "Nemanja Vidić", club: "Man United", year: 2009, fame: 5, lo: 88, hi: 94 },
   { name: "Rio Ferdinand", club: "Man United", year: 2008, fame: 5, lo: 88, hi: 94 },
   { name: "John Terry", club: "Chelsea", year: 2007, fame: 5, lo: 88, hi: 94 },

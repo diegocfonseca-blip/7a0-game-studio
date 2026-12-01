@@ -1,3 +1,9 @@
+## 30/11 — Van Dijk como Lenda com avatar aprovado e publicação autorizada
+
+- Usuário aprovou o avatar e pediu o menor over entre os zagueiros Lenda. Carta única Liverpool 2019 promovida a fame 5 com 86–92, abaixo do Marquinhos 87–93 e dos demais zagueiros Lenda.
+- Retrato individual com cabelo preso, cavanhaque e uniforme vermelho, no padrão sem feições. WebP 600×400 com alfa real e 23.466 bytes. Associado por nome/clube/ano em legend-avatars.json.
+- Checks de 209 identidades de futebol, 51 NBA e carta única passaram. Build de produção passou na preparação da arte. Publicação autorizada explicitamente pelo usuário.
+
 ## 30/11 — 📜 LEILÃO DE CONQUISTAS VIRA "CURRÍCULO" E É LIBERADO PRA TODOS
 - Diego: *"Libera p todos currículo já e publique"*. Nome na tela 📜 Currículo (EN 📜 Track Record) no lobby, na Partida Rápida e no resumo
   da sala; no código continua `conquistas`/`pacConquistas`. `CONQUISTAS_GERAL = true` (sport.ts) — `false` volta a ser só Diego + Futpoint.
