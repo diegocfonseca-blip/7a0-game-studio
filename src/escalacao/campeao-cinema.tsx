@@ -66,8 +66,8 @@ const fila: string[] = []
 const ouvintes = new Set<() => void>()
 const avisa = () => ouvintes.forEach(f => f())
 
-export function CampeaoCinema({ chave, tema, nome, crest, retratos, mascote, onDone }: {
-  chave: string; tema: TemaCampeao; nome: string; crest?: ReactNode; retratos: string[]; mascote?: ReactNode; onDone?:()=>void
+export function CampeaoCinema({ chave, tema, nome, crest, retratos, mascote, dupla, onDone }: {
+  chave: string; tema: TemaCampeao; nome: string; crest?: ReactNode; retratos: string[]; mascote?: ReactNode; /** 🤝 01/12: "Ana & Beto" quando o campeão é uma DUPLA */ dupla?: string | null; onDone?:()=>void
 }) {
   const [meu] = useState(() => { if (vistos.has(chave)) return false; vistos.add(chave); fila.push(chave); return true }) // marca já no 1º desenho: duas telas montando juntas não tocam duas vezes
   const [vez, setVez] = useState(() => fila[0] === chave)
@@ -131,6 +131,7 @@ export function CampeaoCinema({ chave, tema, nome, crest, retratos, mascote, onD
         <div className="cc-kick">{tr(...T.kick)}</div>
         <div className="cc-ttl">{tr(...T.ttl)}</div>
         <div className="cc-nome">{nome}</div>
+        {dupla && <div className="cc-dupla">🤝 {dupla}</div>}
         <div className="cc-fita" />
       </div>
       {retratos.length > 0 && <div className="cc-lendas">{retratos.slice(0, 3).map((src, i) => <img key={src} src={src} alt="" className={`n${i}`} />)}</div>}

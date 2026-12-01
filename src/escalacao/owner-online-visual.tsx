@@ -186,15 +186,31 @@ export function OwnerPlayback({manual,onToggle,speed,onSpeed,opts,canNext,onNext
 }
 
 /** 🏆 24/11: o campeão "cinema" pra QUALQUER conta (a faixa de baixo é da apresentação nova; isto toca pra todo mundo) */
-export function CampeaoCinemaDe({title,name,crest,mascot,legends=[],tema,onDone}:{title:string;name:string;crest?:ReactNode;mascot?:ReactNode;legends?:{nome:string;club:string;year:number}[];tema?:TemaCampeao;onDone?:()=>void}){
+/** 🤝 01/12 (Diego: *"aparece o nome da dupla na animação de campeões, seja na liga ou qualquer copa"*): os dois nomes da dupla campeã.
+ *  Acha o assento pelo `uid` (copas convocadas: o campeão é um CLUBE/seleção, o uid diz de quem é) ou pelo nome do time (liga/copas
+ *  com o time do leilão). Time de uma pessoa só = null. */
+export function duplaDoCampeao(s:Pick<EscState,'duplas'|'seatUids'|'managers'>|null|undefined,uid?:string,time?:string):string|null{
+ const ds=s?.duplas
+ if(!ds)return null
+ let i=-1
+ if(uid)i=(s?.seatUids??[]).findIndex((dono,k)=>dono===uid||ds[k]?.partnerUid===uid)
+ if(i<0&&time)i=(s?.managers??[]).find(m=>m.teamName===time||m.name===time)?.id??-1
+ const d=i>=0?ds[i]:undefined
+ if(!d?.partnerUid)return null
+ const limpa=(x?:string)=>(x??'').replace(/\p{Extended_Pictographic}|\uFE0F/gu,'').trim()
+ const a=limpa(d.ownerName),b=limpa(d.partnerName)
+ return a&&b?`${a} & ${b}`:a||b||null
+}
+export function CampeaoCinemaDe({title,name,crest,mascot,legends=[],tema,uid,onDone}:{title:string;name:string;crest?:ReactNode;mascot?:ReactNode;legends?:{nome:string;club:string;year:number}[];tema?:TemaCampeao;/** 🤝 de quem é o clube campeão (copas convocadas) */uid?:string;onDone?:()=>void}){
+ const est=useEscTalvez()?.state
  if(ehBasquete())return null
  const retratos=legends.filter((l,i,a)=>a.findIndex(x=>x.nome===l.nome&&x.club===l.club&&x.year===l.year)===i).map(l=>legendAvatar(l.nome,l.club,l.year)).filter((a):a is NonNullable<typeof a>=>!!a).slice(0,3).map(a=>a.src.startsWith('/')?import.meta.env.BASE_URL+a.src.slice(1):a.src)
- return <CampeaoCinema chave={`${tema??temaDoTitulo(title)}|${name}`} tema={tema??temaDoTitulo(title)} nome={name} crest={crest} mascote={mascot} retratos={retratos} onDone={onDone}/>
+ return <CampeaoCinema chave={`${tema??temaDoTitulo(title)}|${name}`} tema={tema??temaDoTitulo(title)} nome={name} crest={crest} mascote={mascot} retratos={retratos} dupla={duplaDoCampeao(est,uid,name)} onDone={onDone}/>
 }
-export function OwnerChampionBanner({title,name,crest,trophy,mascot,legends=[],line,extra,own=false,head,faixa,tema}:{tema?:TemaCampeao;head?:string;faixa?:string;title:string;name:string;crest?:ReactNode;trophy:ReactNode;mascot?:ReactNode;legends?:{nome:string;club:string;year:number}[];line?:ReactNode;extra?:ReactNode;own?:boolean}){
+export function OwnerChampionBanner({title,name,crest,trophy,mascot,legends=[],line,extra,own=false,head,faixa,tema,uid}:{uid?:string;tema?:TemaCampeao;head?:string;faixa?:string;title:string;name:string;crest?:ReactNode;trophy:ReactNode;mascot?:ReactNode;legends?:{nome:string;club:string;year:number}[];line?:ReactNode;extra?:ReactNode;own?:boolean}){
  const portraits=legends.filter((l,i,a)=>a.findIndex(x=>x.nome===l.nome&&x.club===l.club&&x.year===l.year)===i).map(l=>({l,art:legendAvatar(l.nome,l.club,l.year)})).filter(x=>x.art).slice(0,3)
  // 🏆 24/11: o campeão "cinema" (tela cheia ~9 s, cada competição com a sua arte) antes da faixa de sempre — só futebol
- const cinema=<CampeaoCinemaDe title={title} name={name} crest={crest} mascot={mascot} legends={legends} tema={tema}/>
+ const cinema=<CampeaoCinemaDe uid={uid} title={title} name={name} crest={crest} mascot={mascot} legends={legends} tema={tema}/>
  // 🎬 27/11 (Diego: *"pode tirar se já tiver o vídeo de animação que dá pro título"*): no futebol o vídeo do campeão já conta o título —
  // a faixa fixa "CAMPEÃO DEFINIDO" embaixo dele saiu (o mesmo teatro não aparece duas vezes). O basquete não tem o vídeo: segue com a faixa.
  if(!ehBasquete())return cinema

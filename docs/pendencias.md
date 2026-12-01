@@ -673,6 +673,10 @@ Autorizado implementar futevôlei/balada e demais acontecimentos, junto da lesã
 - Trava na tela: `nome-ofensivo.ts` ganhou `pedof[ie]l` (não pega "Torpedo FC" nem "TRIPÉDOFLU FC").
 - ⏳ Trava no BANCO: `supabase/migrations/20261123190000_nome_ofensivo_pedofilo.sql` ainda NÃO aplicada (troca de função = 1–3 min de lentidão); aplicar num horário calmo junto com a `esc_titulos_sem_carta_v3`.
 
+### 🤝🏆 01/12 — Nome da dupla na animação de campeão (Diego: "pode fazer tanto qd é liga ou copa") — PUBLICADO
+- `CampeaoCinema` ganhou a linha "🤝 Fulano & Ciclano" embaixo do clube. `duplaDoCampeao` (owner-online-visual.tsx) acha a dupla pelo `uid` (copas convocadas: Copa do Mundo/Euro/América, Liberta/Champions/Super Mundial, regionais) ou pelo nome do time (liga e copas com o time do leilão). Time solo = nada muda.
+- Print: `scripts/mockups/campeao-dupla.png` (`node scripts/print-campeao-dupla.mjs`). Ainda não visto numa dupla campeã de verdade.
+
 ### 🤝 01/12 — Duplas: "Só Champions" sai da lista com Duplas (Diego: "Pode!!")
 - A ⭐ Só Champions (tabela de 36, sem liga) não foi feita pra dupla: com Duplas ligado ela some, igual Só Super Mundial e Relâmpago. A ⭐ Liga + Champions (convocar) continua com dupla (sala 42TU5A rodou até o fim).
 - Ligar Duplas com Só Champions/Só Super Mundial/Relâmpago já escolhido volta a competição pra 🏆 Liga + Copa (antes ficava escolhida escondida e a sala nascia numa mistura nunca testada).
