@@ -22,6 +22,7 @@
 .cc-kick{font-weight:700;font-size:13px;letter-spacing:.28em;color:#FFE08A;text-transform:uppercase}
 .cc-ttl{font-weight:900;font-size:clamp(38px,11vw,72px);line-height:.95;text-transform:uppercase;color:transparent;background:linear-gradient(100deg,#9a7000 0%,#FFC400 30%,#fff6c2 45%,#FFC400 60%,#9a7000 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;filter:drop-shadow(3px 3px 0 #000);animation:cc-brilho 1.8s 3.8s infinite linear}
 @keyframes cc-brilho{from{background-position:120% 0}to{background-position:-120% 0}}
+.cc-dupla{font-weight:800;font-size:clamp(15px,4.2vw,22px);text-transform:uppercase;color:#FFC400;text-shadow:0 2px 8px #000;margin-top:4px;letter-spacing:.04em;overflow-wrap:anywhere}
 .cc-nome{font-weight:900;font-size:clamp(24px,7vw,40px);text-transform:uppercase;text-shadow:0 3px 10px #000;margin-top:6px;letter-spacing:.03em;overflow-wrap:anywhere}
 .cc-fita{display:inline-block;margin-top:10px;height:10px;width:min(62%,420px);border-radius:4px;background:repeating-linear-gradient(90deg,var(--c1) 0 22px,var(--c2) 22px 44px);box-shadow:0 2px 0 #000}
 .cc-lendas{position:absolute;left:0;right:0;bottom:0;height:27%;display:flex;justify-content:center;align-items:flex-end}
