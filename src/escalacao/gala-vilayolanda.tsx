@@ -9,7 +9,7 @@
 // 5) o escudo acende com os raios verdes girando atrás (a estrela vermelha em cima é do próprio escudo); o Gobato vai pro canto
 // 6) o grito da torcida do Palmeiras — AVANTI / PALESTRA! 💚 — e a faixa "CHEGOU NA SALA · O GOBATO"
 // Mesmo esquema das outras galas únicas: palco 420×760 escalado, camada fixa sem clique, fora do reducer, sem localStorage.
-// Som: por enquanto a torcida do estádio (`sfx/torcida-estadio-v1.mp3`); o Diego vai mandar o canto do dono — aí troca aqui E no sound.ts.
+// Som: o canto do dono, "Mancha Verde" (`sfx/torcida-vilayolanda-v1.mp3`, 55s→1:10 do áudio que o Diego mandou, 30/11), abaixando no fim.
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Escudo } from './escudos'
@@ -107,7 +107,7 @@ const SINAIS: [number, number][] = [[34, 300], [386, 290], [120, 360], [300, 350
 export function GalaVilaYolanda({ clube, chave, mostra, grito }: { clube: string; chave: string; mostra: string; grito: string }) {
   const s = useEscala()
   void grito
-  useEffect(() => playMp3Gala(`${import.meta.env.BASE_URL}sfx/torcida-estadio-v1.mp3`, T), [chave]) // 📣 torcida (a sala inteira ouve; respeita o mudo) — troca pelo canto do dono quando chegar
+  useEffect(() => playMp3Gala(`${import.meta.env.BASE_URL}sfx/torcida-vilayolanda-v1.mp3`, T), [chave]) // 📣 o canto do dono, "Mancha Verde" (a sala inteira ouve; respeita o mudo)
   const frase = ['AVANTI', 'PALESTRA! 💚']
   return createPortal(
     <div key={chave} className="gvy" aria-hidden>

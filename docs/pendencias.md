@@ -658,11 +658,11 @@ Autorizado implementar futevôlei/balada e demais acontecimentos, junto da lesã
 - Trava na tela: `nome-ofensivo.ts` ganhou `pedof[ie]l` (não pega "Torpedo FC" nem "TRIPÉDOFLU FC").
 - ⏳ Trava no BANCO: `supabase/migrations/20261123190000_nome_ofensivo_pedofilo.sql` ainda NÃO aplicada (troca de função = 1–3 min de lentidão); aplicar num horário calmo junto com a `esc_titulos_sem_carta_v3`.
 
-### 🐷💚 30/11 — Batismo FUNDADOR Vila Yolanda FC (vf291204) — PUBLICADO 30/11 (falta só o canto)
+### 🐷💚 30/11 — Batismo FUNDADOR Vila Yolanda FC (vf291204) — PUBLICADO 30/11 (canto incluído)
 - **Fundador nº107 + sócio nº103**, coração Palmeiras. Mascote **Gobato** (`vilayolanda_gobato`, o porco verde bombado de punho erguido, pé na bola), manto verde #025221 + branco #F2F2F1 (medidos na camisa). Várzea, no assento do bot **Boleiros da Brisa** (`OLD_NAME`).
 - Escudo 234×360/28 KB · mascote 275×440/41 KB · camisa na Loja (`public/mantos-salao/vilayolanda-camisa-v1.webp`) e no post (`scripts/kits/`). Nomes: Vila Yolanda / Palmeiras Vila Yolanda (+ FC/EC pelo gatilho).
 - Gala única `gala-vilayolanda.tsx` ("o porco tá solto": sinalizadores verdes, Gobato saltando do gramado, OINC!, listras verde/branco, escudo, AVANTI PALESTRA). Vídeo: `node scripts/video-gala-vilayolanda.mjs`. Som provisório `torcida-estadio-v1.mp3`.
-- ⏳ **Falta o CANTO** (o Diego vai mandar): cortar 14 s mono 56k −20,6 dB em `public/sfx/torcida-vilayolanda-v1.mp3`, ligar em `AMBIENTE_CARREIRA_POR_EMAIL` + `CANTO_POR_MASCOTE` (sound.ts) e trocar o mp3 da gala.
+- ✅ Canto (30/11): "Mancha Verde", 55s→1:10 do áudio do Diego, em `public/sfx/torcida-vilayolanda-v1.mp3` (mono 32k 56k), ligado na carreira em casa, na sala (visitante ouve) e na gala.
 - Post: `scripts/posts/batismo-vila-yolanda.png` (sem nome do dono em "batizado por" — falta saber).
 
 ### 🎸👑 23/11 — Batismo FUNDADOR Sport Clube Betasso (caiomooca2013) — PUBLICADO 23/11
