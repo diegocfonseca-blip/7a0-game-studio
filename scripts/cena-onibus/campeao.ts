@@ -5,20 +5,26 @@ import * as THREE from 'three'
 import escudoImg from '../../src/escalacao/img/neymarzetti-escudo.webp'
 import mascoteImg from '../../src/escalacao/img/neymarzetti-mascote.webp'
 import presImg from '../../src/escalacao/img/career-president-terno.webp'
+import {COMPS,type CompId} from '../../src/escalacao/competicoes-visual'
 
 const q=new URLSearchParams(location.search)
 const W=+(q.get('w')||960),H=+(q.get('h')||720),T=+(q.get('dur')||8)
 const BASE=import.meta.env.BASE_URL
-const TIME={nome:'NEYMARZETTI',c1:'#0b0c0b',c2:'#f0efef',titulo:'CAMPEÃO DA LIGA',temporada:'TEMPORADA 7'}
+const COMP=(q.get('comp')||'liga') as CompId,TEMA=COMPS[COMP]||COMPS.liga
+const hexes=(css:string)=>css.match(/#[0-9a-fA-F]{6}/g)||['#222222']
+const BG=hexes(TEMA.bg)
+const TIME={nome:'NEYMARZETTI',c1:'#0b0c0b',c2:'#f0efef',titulo:TEMA.campeao[0].toUpperCase(),temporada:TEMA.nome[0].toUpperCase()+' · TEMPORADA 7'}
 const LENDAS=[{nome:'PELÉ',img:'pele-santos-1962'},{nome:'RONALDINHO',img:'ronaldinho-gaucho-barcelona-2005'},{nome:'ZICO',img:'zico-flamengo-1981'}]
 
 const r=new THREE.WebGLRenderer({antialias:true});r.setSize(W,H);r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap
 r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.1;document.body.appendChild(r.domElement)
-const s=new THREE.Scene();s.background=new THREE.Color('#070b1a');s.fog=new THREE.Fog('#0a1024',90,220)
+const s=new THREE.Scene();const ceuCor=new THREE.Color(BG[0]).lerp(new THREE.Color('#05070f'),.55)
+s.background=TEMA.extra==='sol'?(()=>{const c=document.createElement('canvas');c.width=4;c.height=256;const g=c.getContext('2d')!;const gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#2a3f7a');gr.addColorStop(.6,BG[0]);gr.addColorStop(1,'#ffd27a');g.fillStyle=gr;g.fillRect(0,0,4,256);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})():ceuCor
+s.fog=new THREE.Fog(ceuCor.clone().lerp(new THREE.Color(BG[0]),.4),90,230)
 const cam=new THREE.PerspectiveCamera(44,W/H,.2,600)
-s.add(new THREE.HemisphereLight('#c2cfff','#2a4a2a',1.1))
+s.add(new THREE.HemisphereLight(new THREE.Color(BG[0]).lerp(new THREE.Color('#ffffff'),.55),'#2a4a2a',1.15))
 const key=new THREE.SpotLight('#fff4dc',900,120,.55,.5);key.position.set(18,40,30);key.castShadow=true;key.shadow.mapSize.set(2048,2048);s.add(key);s.add(key.target)
-const fill=new THREE.SpotLight('#cfe0ff',500,120,.6,.6);fill.position.set(-25,32,-10);s.add(fill);s.add(fill.target)
+const fill=new THREE.SpotLight(new THREE.Color(BG[0]).lerp(new THREE.Color('#ffffff'),.4),700,120,.6,.6);fill.position.set(-25,32,-10);s.add(fill);s.add(fill.target)
 
 let seed=5;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647
 const M=(c:string,o:any={})=>new THREE.MeshStandardMaterial({color:c,roughness:.8,...o})
@@ -35,7 +41,7 @@ const pista=new THREE.Mesh(new THREE.RingGeometry(55,64,64),M('#2b2f36'));pista.
 
 // ---------- arquibancada lotada, nas cores do campeão ----------
 const N=5200,gente=new THREE.InstancedMesh(new THREE.BoxGeometry(.55,1,.45),M('#fff',{roughness:.9}),N);s.add(gente)
-const cores=[TIME.c1,TIME.c2,TIME.c1,TIME.c2,'#ffc400'].map(c=>new THREE.Color(c))
+const cores=[TIME.c1,TIME.c2,TIME.c1,TIME.c2,...TEMA.conf.slice(0,2)].map(c=>new THREE.Color(c))
 const gD:{x:number,y:number,z:number,ph:number}[]=[]
 for(let i=0;i<N;i++){const fila=Math.floor(rnd()*22),ang=rnd()*Math.PI*2,R=60+fila*1.25;const x=Math.cos(ang)*R*1.05,z=Math.sin(ang)*R*1.25,y=1.2+fila*.85;gD.push({x,y,z,ph:rnd()*6.3});gente.setColorAt(i,cores[Math.floor(rnd()*cores.length)])}
 for(let k=0;k<22;k++){const deg=new THREE.Mesh(new THREE.TorusGeometry(60+k*1.25,.5,3,80),M('#3a3f48'));deg.scale.set(1.05,1.25,1);deg.rotation.x=Math.PI/2;deg.position.y=.6+k*.85;s.add(deg)}
@@ -44,7 +50,7 @@ for(const [x,z] of [[-62,-78],[62,-78],[-62,78],[62,78]]){box(1.4,46,1.4,M('#555
 
 // ---------- palco com telão ----------
 const palco=new THREE.Group();s.add(palco)
-box(16,1.2,9,M('#15171b'),0,.6,0,palco);box(16.2,.12,9.2,M(CTXT,{emissive:CTXT,emissiveIntensity:.35}),0,1.25,0,palco)
+box(16,1.2,9,M('#15171b'),0,.6,0,palco);box(16.2,.12,9.2,M(TEMA.vsBg,{emissive:TEMA.vsBg,emissiveIntensity:.45}),0,1.25,0,palco)
 for(const [y,w] of [[.25,18],[.5,17]] as const)box(w,.5,10.5,M('#1d2026'),0,y,0,palco)
 let telaoMat:THREE.MeshStandardMaterial
 // degraus com faixa
@@ -67,11 +73,27 @@ function jogador(x:number,z:number,capitao=false){const g=new THREE.Group();g.po
 for(let i=0;i<10;i++){const a=-1.25+i/9*2.5;jogador(Math.sin(a)*5.6,Math.cos(a)*2.2-1.2)}
 const cap=jogador(0,2.4,true)
 
-// ---------- a taça (dourada) ----------
-const perfil=[[0,0],[.55,0],[.55,.12],[.22,.2],[.16,.55],[.3,.75],[.5,1.1],[.55,1.5],[.5,1.75],[0,1.75]].map(([x,y])=>new THREE.Vector2(x,y))
-const taca=new THREE.Group();const corpo=new THREE.Mesh(new THREE.LatheGeometry(perfil,32),M('#ffcf3a',{metalness:.35,roughness:.25,emissive:'#b88400',emissiveIntensity:.55}));corpo.castShadow=true;taca.add(corpo)
-for(const sx of [-1,1]){const al=new THREE.Mesh(new THREE.TorusGeometry(.32,.06,8,16,Math.PI*1.2),corpo.material);al.position.set(sx*.62,1.25,0);al.rotation.z=sx>0?-1.2:1.2+Math.PI;taca.add(al)}
-taca.scale.setScalar(.8);cap.g.add(taca)
+// ---------- a taça: cada competição tem a sua ----------
+function criaTaca(c:CompId){const g=new THREE.Group()
+ const ouro=M('#ffcf3a',{metalness:.35,roughness:.25,emissive:'#b88400',emissiveIntensity:.55}),prata=M('#e8edf2',{metalness:.45,roughness:.2,emissive:'#7d8794',emissiveIntensity:.45})
+ const lathe=(pts:number[][],m:THREE.Material,y=0)=>{const l=new THREE.Mesh(new THREE.LatheGeometry(pts.map(([x,yy])=>new THREE.Vector2(x,yy)),32),m);l.position.y=y;l.castShadow=true;g.add(l);return l}
+ const alca=(m:THREE.Material,r:number,y:number,dx:number,esp=.06)=>{for(const sx of [-1,1]){const al=new THREE.Mesh(new THREE.TorusGeometry(r,esp,8,18,Math.PI*1.2),m);al.position.set(sx*dx,y,0);al.rotation.z=sx>0?-1.2:1.2+Math.PI;g.add(al)}}
+ const base=(cor:string,h=.3,w=.5)=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(w*.85,w,h,24),M(cor,{roughness:.5}));b.position.y=h/2;g.add(b);return h}
+ const classica=(m:THREE.Material,y=0)=>{lathe([[0,0],[.55,0],[.55,.12],[.22,.2],[.16,.55],[.3,.75],[.5,1.1],[.55,1.5],[.5,1.75],[0,1.75]],m,y);alca(m,.32,y+1.25,.62)}
+ if(c==='liberta'){const h=base('#5a3418',.55,.5);lathe([[0,0],[.3,0],[.12,.25],[.1,.9],[.24,1.15],[.42,1.6],[.46,2],[.4,2.15],[0,2.15]],prata,h);const jog=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),prata);jog.position.y=h+2.3;g.add(jog);alca(prata,.26,h+1.55,.5,.05)}
+ else if(c==='sula'){base('#2a2a2a',.35,.55);lathe([[0,0],[.45,0],[.2,.2],[.18,.6],[.55,.95],[.62,1.4],[0,1.4]],prata,.35);alca(prata,.3,1.4,.75)}
+ else if(c==='champions'){lathe([[0,0],[.5,0],[.5,.12],[.2,.3],[.16,.7],[.42,1.1],[.5,1.6],[.44,1.9],[0,1.9]],prata);for(const sx of [-1,1]){const o=new THREE.Mesh(new THREE.TorusGeometry(.55,.07,8,24,Math.PI*1.5),prata);o.position.set(sx*.62,1.25,0);o.rotation.z=sx>0?-2.2:2.2+Math.PI;o.scale.y=1.35;g.add(o)}}
+ else if(c==='mundo'){lathe([[0,0],[.5,0],[.5,.3],[.42,.36],[.42,.42],[0,.42]],M('#1b7a3d',{roughness:.4}));for(let i=0;i<3;i++){const tw=new THREE.Mesh(new THREE.TorusGeometry(.18+i*.01,.12,8,20),ouro);tw.position.y=.62+i*.32;tw.rotation.x=Math.PI/2+.5*(i%2?1:-1);g.add(tw)}const col=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,1.1,14),ouro);col.position.y=.95;g.add(col);const glo=new THREE.Mesh(new THREE.SphereGeometry(.48,20,16),ouro);glo.position.y=1.85;g.add(glo)}
+ else if(c==='mundial'||c==='supermundial'){base('#1a1a1a',.35,.45);const col=new THREE.Mesh(new THREE.CylinderGeometry(.12,.22,1,12),ouro);col.position.y=.85;g.add(col);const d=new THREE.Mesh(c==='supermundial'?new THREE.CylinderGeometry(.62,.62,.12,32):new THREE.SphereGeometry(.5,20,16),ouro);d.position.y=1.75;if(c==='supermundial')d.rotation.x=Math.PI/2;g.add(d)}
+ else if(c==='euro'){lathe([[0,0],[.42,0],[.18,.2],[.14,1],[.36,1.5],[.42,2],[0,2]],prata);alca(prata,.4,1.3,.48,.05)}
+ else if(c==='america'){const h=base('#c9a227',.4,.45);lathe([[0,0],[.25,0],[.12,.3],[.12,.8],[.38,1.15],[.45,1.6],[0,1.6]],prata,h);alca(prata,.25,h+1.25,.55)}
+ else if(c==='relampago'){classica(ouro);const r=new THREE.Shape();r.moveTo(0,0);r.lineTo(.25,.5);r.lineTo(.08,.5);r.lineTo(.22,.95);r.lineTo(-.15,.35);r.lineTo(.02,.35);r.lineTo(-.12,0);const rr=new THREE.Mesh(new THREE.ExtrudeGeometry(r,{depth:.08,bevelEnabled:false}),M('#ffe14d',{emissive:'#ffe14d',emissiveIntensity:.8}));rr.position.set(-.05,1.75,0);g.add(rr)}
+ else if(c==='copa8'){const h=base('#c2452f',.4,.55);classica(ouro,h)}
+ else if(c==='riosp'||c==='sulminas'||c==='nordeste'){const h=base(TEMA.vsBg,.35,.5);classica(ouro,h)}
+ else classica(ouro)
+ return g}
+const taca=criaTaca(COMP);const corpo={material:null}
+taca.scale.setScalar(.8);cap.g.add(taca);void corpo
 const brilho=new THREE.PointLight('#ffd76a',0,10);taca.add(brilho);brilho.position.y=1
 
 // ---------- cartas/billboards (lendas, presidente, mascote) ----------
@@ -86,7 +108,7 @@ let mascote:THREE.Mesh|null=null,pres:THREE.Mesh|null=null
 const lendas:THREE.Mesh[]=[]
 // papel picado nas cores do campeão
 const CONF=1600,conf=new THREE.InstancedMesh(new THREE.PlaneGeometry(.16,.1),new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),CONF);s.add(conf)
-const cc=[TIME.c2,'#ffc400','#ffffff',TIME.c1,'#ffe27a'].map(c=>new THREE.Color(c))
+const cc=[...TEMA.conf,TIME.c2].map(c=>new THREE.Color(c))
 const cD=[...Array(CONF)].map((_,i)=>{conf.setColorAt(i,cc[i%cc.length]);return{x:(rnd()-.5)*34,z:(rnd()-.5)*24,y0:rnd()*20,v:1.3+rnd()*1.6,sp:rnd()*6,w:rnd()*6}})
 // fogos
 type Fogo={pts:THREE.Points,vel:Float32Array,t0:number,c:THREE.Vector3,dur:number}
@@ -94,8 +116,24 @@ const fogos:Fogo[]=[]
 for(let i=0;i<14;i++){const n=220,geo=new THREE.BufferGeometry(),vel=new Float32Array(n*3)
  for(let k=0;k<n;k++){const th=rnd()*6.28,ph=Math.acos(2*rnd()-1),v=10+rnd()*4;vel.set([Math.sin(ph)*Math.cos(th)*v,Math.cos(ph)*v,Math.sin(ph)*Math.sin(th)*v],k*3)}
  geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3))
- const pts=new THREE.Points(geo,new THREE.PointsMaterial({color:[CTXT,'#ffc400','#ffffff','#ffe27a'][i%4],size:.9,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));pts.visible=false;s.add(pts)
+ const pts=new THREE.Points(geo,new THREE.PointsMaterial({color:[...TEMA.conf,CTXT][i%(TEMA.conf.length+1)],size:.9,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));pts.visible=false;s.add(pts)
  const ang=rnd()*Math.PI*2;fogos.push({pts,vel,t0:1+i*.5+rnd()*.3,c:new THREE.Vector3(Math.cos(ang)*55,40+rnd()*15,Math.sin(ang)*60-10),dur:2})}
+
+// ---------- efeitos do tema ----------
+const placas=tex(2048,64,g=>{g.fillStyle=TEMA.faixaBg;g.fillRect(0,0,2048,64);g.fillStyle=TEMA.faixaInk;g.font='900 44px Oswald, Impact, sans-serif';g.textBaseline='middle';for(let x=0;x<2048;x+=512)g.fillText('★ '+TEMA.nome[0].toUpperCase(),x+20,34)})
+placas.wrapS=THREE.RepeatWrapping;placas.repeat.set(6,1)
+const placaAnel=new THREE.Mesh(new THREE.CylinderGeometry(58.6,58.6,1.2,80,1,true),new THREE.MeshStandardMaterial({map:placas,emissive:'#ffffff',emissiveMap:placas,emissiveIntensity:.8,side:THREE.DoubleSide}));placaAnel.scale.set(1.05,1,1.25);placaAnel.position.y=.6;s.add(placaAnel)
+let estrelas:THREE.Points|null=null
+if(TEMA.extra==='estrelas'||!TEMA.extra){const n=900,p=new Float32Array(n*3);for(let i=0;i<n;i++){const a=rnd()*6.28,e=.25+rnd()*1.2,R2=200;p.set([Math.cos(a)*Math.cos(e)*R2,Math.sin(e)*R2,Math.sin(a)*Math.cos(e)*R2],i*3)}const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.BufferAttribute(p,3));estrelas=new THREE.Points(g2,new THREE.PointsMaterial({color:TEMA.extra==='estrelas'?TEMA.sub:'#ffffff',size:TEMA.extra==='estrelas'?1.6:.9,sizeAttenuation:false,fog:false}));s.add(estrelas)}
+const fumTex=tex(128,128,g=>{const gr=g.createRadialGradient(64,64,4,64,64,62);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,128,128)})
+const fumaca:{sp:THREE.Sprite,x:number,z:number,ph:number}[]=[]
+if(TEMA.extra==='fumaca'||TEMA.extra==='faixas'||TEMA.extra==='sol')for(const [x,z] of [[-12,-4],[12,-4]])for(let i=0;i<8;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:fumTex,color:TEMA.conf[(i+Math.abs(x))%TEMA.conf.length],transparent:true,depthWrite:false,opacity:.6}));s.add(sp);fumaca.push({sp,x,z,ph:i/10})}
+const raios:THREE.Line[]=[];let flash:THREE.PointLight|null=null
+if(TEMA.extra==='raios'){flash=new THREE.PointLight('#e9e3ff',0,400);flash.position.set(0,80,-60);s.add(flash)
+ for(let k=0;k<4;k++){const pts:THREE.Vector3[]=[];let x=(rnd()-.5)*120,y=110,z=-80-rnd()*40;while(y>30){pts.push(new THREE.Vector3(x,y,z));x+=(rnd()-.5)*10;y-=6+rnd()*6}const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:'#fff7b0',fog:false}));l.visible=false;s.add(l);raios.push(l)}}
+const bandeiroes:THREE.Mesh[]=[]
+if(TEMA.extra==='faixas'||TEMA.extra==='sol'){const tf=tex(512,128,g=>{g.fillStyle=TEMA.faixaBg;g.fillRect(0,0,512,128);g.fillStyle=TEMA.faixaInk;g.font='900 64px Oswald, Impact, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(TEMA.frase[0].toUpperCase(),256,68)})
+ for(let i=0;i<8;i++){const a=i/8*Math.PI*2+.2,m=new THREE.Mesh(new THREE.PlaneGeometry(18,4.5,16,2),new THREE.MeshStandardMaterial({map:tf,side:THREE.DoubleSide}));m.position.set(Math.cos(a)*66*1.05,14,Math.sin(a)*66*1.25);m.lookAt(0,14,0);s.add(m);bandeiroes.push(m)}}
 
 const clamp=(x:number)=>Math.max(0,Math.min(1,x)),easeOut=(x:number)=>1-Math.pow(1-clamp(x),3)
 function renderAt(t:number){
@@ -124,17 +162,20 @@ function renderAt(t:number){
  for(let i=0;i<CONF;i++){const c=cD[i],ini=Math.max(0,t-2.4);const y=c.y0+22-((ini*c.v+(t<2.4?-30:0))%(c.y0+22)+(c.y0+22))%(c.y0+22);d.position.set(c.x+Math.sin(t*1.2+c.w)*1.2,t<2.4?-5:y,c.z);d.rotation.set(t*c.sp,t*c.sp*.6,c.w);d.updateMatrix();conf.setMatrixAt(i,d.matrix)}conf.instanceMatrix.needsUpdate=true
  for(const f of fogos){const u=t-f.t0;f.pts.visible=u>0&&u<f.dur;if(!f.pts.visible)continue;const a=(f.pts.geometry.attributes.position as THREE.BufferAttribute).array as Float32Array
   for(let i=0;i<a.length;i+=3){a[i]=f.c.x+f.vel[i]*u;a[i+1]=f.c.y+f.vel[i+1]*u-4.9*u*u;a[i+2]=f.c.z+f.vel[i+2]*u};(f.pts.geometry.attributes.position as THREE.BufferAttribute).needsUpdate=true;(f.pts.material as THREE.PointsMaterial).opacity=Math.max(0,1-u/f.dur)}
+ for(const f of fumaca){const u=((t/3)+f.ph)%1;f.sp.position.set(f.x+Math.sin(u*5+f.ph*9)*.8,1.6+u*10,f.z);f.sp.scale.setScalar(2+u*8);f.sp.material.opacity=.4*(1-u)}
+ raios.forEach((l,i)=>{const on=((t*1.7+i*.37)%2.6)<.12&&t>1;l.visible=on});if(flash)flash.intensity=raios.some(l=>l.visible)?9000:0
+ placas.offset.x=-t*.15
  r.render(s,cam)}
 
 ;(async()=>{try{await document.fonts.load('900 40px Oswald')}catch{}
  const [esc,masc,pr,...lImgs]=await Promise.all([loadImg(escudoImg),loadImg(mascoteImg),loadImg(presImg),...LENDAS.map(l=>loadImg(`${BASE}avatars/lendas-v1/${l.img}.webp`))])
  // telão do palco: escudo + nome + título, nas cores do clube
  const tt=tex(1024,512,g=>{g.fillStyle=TIME.c1;g.fillRect(0,0,1024,512);g.fillStyle=TIME.c2;for(let i=0;i<8;i++){g.globalAlpha=.12;g.fillRect(i*140-40,0,60,512)}g.globalAlpha=1
-  g.strokeStyle='#ffc400';g.lineWidth=16;g.strokeRect(8,8,1008,496)
+  g.strokeStyle=TEMA.vsBg;g.lineWidth=16;g.strokeRect(8,8,1008,496)
   if(esc){const h=300,w=h*esc.width/esc.height;g.drawImage(esc,60+(280-w)/2,106,w,h)}
   const cabe=(txt:string,px:number,max:number,peso=900)=>{let f=px;g.font=`${peso} ${f}px Oswald, Impact, sans-serif`;while(g.measureText(txt).width>max&&f>20){f-=4;g.font=`${peso} ${f}px Oswald, Impact, sans-serif`}}
   g.fillStyle=claro(TIME.c1)?'#0c0c0c':'#ffffff';g.textBaseline='middle';cabe(TIME.nome,120,600);g.fillText(TIME.nome,370,190)
-  g.fillStyle='#ffc400';cabe('★ '+TIME.titulo,76,600);g.fillText('★ '+TIME.titulo,370,315);g.fillStyle=claro(TIME.c1)?'#333':'#cfcfcf';g.font='800 44px Oswald, Impact, sans-serif';g.fillText(TIME.temporada,374,410)})
+  g.fillStyle=claro(TIME.c1)?TEMA.vsInk:TEMA.titulo;cabe('★ '+TIME.titulo,76,600);g.fillText('★ '+TIME.titulo,370,315);g.fillStyle=claro(TIME.c1)?'#333':'#cfcfcf';cabe(TIME.temporada,44,600,800);g.fillText(TIME.temporada,374,410)})
  telaoMat=new THREE.MeshStandardMaterial({map:tt,emissive:'#ffffff',emissiveMap:tt,emissiveIntensity:.9});const telao=new THREE.Mesh(new THREE.PlaneGeometry(16,8),telaoMat);telao.position.set(0,6,-6.6);palco.add(telao)
  box(16.6,8.6,.5,M('#111'),0,6,-6.95,palco);for(const x of [-8.4,8.4])box(.5,11,.5,M('#222'),x,5.5,-6.9,palco)
  if(masc){mascote=quad(tex(masc.width,masc.height,g=>g.drawImage(masc,0,0)),3.3*masc.width/masc.height,3.3);s.add(mascote)}
