@@ -4060,7 +4060,7 @@ export function EscLobby() {
       )}
 
       {/* 🌐 01/12: as carreiras online logo depois de "Suas ligas" — ▶ Continuar igual à Liga Draft (só quem tem a carreira online) */}
-      {co2On && !(onlineHub && tab === 'create') && <Co2SuasCarreiras onAbre={id => setCo2Espera(id)} />}
+      {co2On && !(onlineHub && tab === 'create') && <Co2SuasCarreiras onlineHub={onlineHub} onAbre={id => setCo2Espera(id)} />}
       {/* 🗂️ visual novo: carreiras descem pro pé da página, pra as salas aparecerem primeiro */}
       {!salasNovo && blocoCarreiras}
       {/* Navegação visual: usa os destinos e a trava de visitantes existentes. */}

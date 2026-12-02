@@ -1,3 +1,9 @@
+## 02/12 — 🌐 Suas carreiras: cartão igual ao das ligas + Excluir/Sair (no branch, esperando OK do Diego)
+Print dele: lista com todas as carreiras online de teste, nome apagado (texto preto no fundo escuro) e sem excluir. Feito: o cartão usa as
+MESMAS peças do cartão das ligas (`ll-hub-league`, nome legível no visual escuro), ↩️ Voltar / ▶️ Entrar e, no ⋮, 🗑️ Excluir (dono, some pra
+todo mundo da carreira) ou 🚪 Sair (convidado), sempre com confirmação. Banco: `esc_carr_excluir` (só o dono; `docs/sql/carreira-online-excluir-20261202.sql`,
+APLICADO). Bancada `scripts/teste-co2-carreiras` (?hub=1).
+
 ## 02/12 — 🏆 Festa 3D do campeão DESLIGADA; o 3D fica só nos ônibus da final
 Diego (live do Futpoint, Liga + Copa Rio-SP): "não apareceu a animação de campeão… saiu tudo" → expliquei que a cena 3D tinha tomado o lugar
 das animações de tela cheia e que, sem plano B, quando o 3D não abre (celular fraco/live) não sobra nada → *"coloque então só a animação da

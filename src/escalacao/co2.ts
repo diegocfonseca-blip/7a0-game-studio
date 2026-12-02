@@ -358,14 +358,21 @@ export async function co2TuiteReagir(id: number, emoji: string): Promise<string>
   const { data, error } = await co2Rpc('esc_carr_tuite_reagir', { p_tuite: id, p_emoji: emoji })
   return error ? 'erro' : String(data ?? 'erro')
 }
-export async function co2MinhasSalas(): Promise<(Co2Sala & { assento: number; meuClube: string })[]> {
+// 🗑️ 02/12 (Diego: "não tem nem de excluir"): o DONO apaga a carreira inteira (some pra todo mundo dela). Convidado usa co2Sair.
+export async function co2Excluir(sala: string): Promise<string> {
+  const { data, error } = await co2Rpc('esc_carr_excluir', { p_sala: sala })
+  if (error) return 'erro'
+  try { const r = localStorage.getItem('esc-co2-atual'); if (r && (JSON.parse(r) as { sala?: string }).sala === sala) localStorage.removeItem('esc-co2-atual') } catch { /* ignora */ }
+  return String(data ?? 'erro')
+}
+export async function co2MinhasSalas(): Promise<(Co2Sala & { assento: number; meuClube: string; souDono: boolean })[]> {
   const uid = await meuUid()
   if (!uid) return []
   const { data: meus } = await supabase.from('esc_carr_clube').select('sala, assento, nome').eq('user_id', uid)
   const lista = (meus ?? []) as { sala: string; assento: number; nome: string }[]
   if (!lista.length) return []
   const { data: salas } = await supabase.from('esc_carr_sala').select(COLS_SALA).in('id', lista.map(l => l.sala))
-  return ((salas ?? []) as Co2Sala[]).map(s => { const m = lista.find(l => l.sala === s.id)!; return { ...s, assento: m.assento, meuClube: m.nome } })
+  return ((salas ?? []) as Co2Sala[]).map(s => { const m = lista.find(l => l.sala === s.id)!; return { ...s, assento: m.assento, meuClube: m.nome, souDono: s.dono === uid } })
 }
 export async function co2Continuar(prazoS = 60): Promise<string> {
   const sala=canalSala,ctx=co2Contexto()
