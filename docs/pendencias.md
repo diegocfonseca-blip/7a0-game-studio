@@ -5,6 +5,15 @@ da FINAL vira 8 s (`ABERTURA_FINAL_MS`, `respiroAntes(..., final)` em copa-passo
 "next" (`finalSegura`/`soltaFinal`, cenas-sala.tsx — solta no fim do vídeo, se o 3D falhar, no PULAR do dono ou no teto de 25 s). Vale nas
 salas: Liberta/Champions/Super Mundial convocadas, regionais, Copa do Mundo/Euro/América (`dueClockCommand`) e Copa dos 8/Relâmpago/Liberta da
 liga (screens.tsx). Nada muda no banco nem no canal. ⚠️ `npm run relogio` já falhava antes (1 problema) — não é desta mudança, conferir.
+## 👤 02/12 — "Meu perfil" na home (FEITO no branch, esperando "publica")
+- Diego: perfil e presidente escondidos ("na home tá escrito amigos"). Mockup aprovado → *"Ok pode fazer. P todo mundo"*.
+- `perfil-home.tsx` (`PerfilNaHome`): cartão no lugar do "Amigos" (futebol, basquete e F1): boneco na cor do plano, nome, selo
+  (Fundador nº / Lenda / Craque — nenhum selo diz grátis), 🏆 títulos · 📊 # carreira · 🔨 # online, "Ver meu perfil →"
+  (o MESMO `PerfilPublico`, via `abrePerfilSolto`) e 4 atalhos: Presidente (Loja › Seu clube) · Mantos e mascote (Loja,
+  âncora `loja-mantos`) · Álbum · Amigos e clã. Sem conta: silhueta + "Entrar ou criar conta". Sem presidente: boneco básico
+  (careca, camiseta branca) e o atalho vira "MONTE SEU PRESIDENTE" em dourado. Uma leitura de `esc_perfil_publico2` ao abrir.
+- Reverter: tirar a prop `profile` do `HomeV03` nas duas homes (screens.tsx) — volta o cartão Amigos de antes.
+
 ## 02/12 — 🐍✅ Tricolor do Arruda: DUAS CAMISAS PUBLICADAS (Diego: *"Publica"*)
 - Igual à arte do dono: 1ª botão com argolas de cima a baixo (preto·branco·vermelho·branco…), 2ª branca com uma faixa preta e uma
   vermelha; camisas da Loja deitadas (1ª desde o ombro, 2ª de peito branco). Preto NUNCA encosta no vermelho. Nada vertical pra ele.
