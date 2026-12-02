@@ -30,7 +30,9 @@ export function BotaoCamisa({ cores, n = 10, size = 46, deitadas = false }: { co
   return <svg width={size} height={size} viewBox="0 0 46 46" aria-hidden="true">
     <defs><clipPath id={id}><circle cx="23" cy="23" r="19" /></clipPath></defs>
     <ellipse cx="25" cy="27" rx="19" ry="17" fill="rgba(0,0,0,.35)" />
-    {d ? <g clipPath={`url(#${id})`}><rect width="46" height="46" fill={d.claro} /><rect y="14.6" width="46" height="6.8" fill={d.escuro} /><rect y="25.3" width="46" height="6.8" fill={d.outro} /></g>
+    {d ? <g clipPath={`url(#${id})`}><rect width="46" height="46" fill={d.claro} />{c1 !== d.claro
+      ? <><rect y="14.6" width="46" height="6.8" fill={d.escuro} /><rect y="25.3" width="46" height="6.8" fill={d.outro} /></>
+      : <><rect y="27.6" width="46" height="3.8" fill={d.escuro} /><rect y="34" width="46" height="3.8" fill={d.outro} /></>}</g>
     : <g clipPath={`url(#${id})`}><rect width="46" height="46" fill={c1} />
       {c2 && <><rect x="12" width="6" height="46" fill={c2} /><rect x="28" width="6" height="46" fill={c2} /></>}
       {c3 && <rect x="22" width="2.4" height="46" fill={c3} />}</g>}
