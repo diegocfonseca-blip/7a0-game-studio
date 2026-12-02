@@ -1,3 +1,7 @@
+## 02/12 (madrugada) — 🐍 Arruda: 2ª camisa TIRADA e listras deitadas NÃO publicadas (Diego: *"o preto não pode encostar no vermelho… eu mando como ele quer"*)
+- `esc_kits_conta` do souzact12: tem2 = false, k2 = null (volta ao "Ainda não tem"). O commit 513e28a7 (listras deitadas 2D/3D/manto)
+  ficou SÓ no branch — o desenho dele punha o vermelho colado no preto. Esperando a arte do Diego; regra: sempre branco entre preto e vermelho.
+
 ## 02/12 — 🐍 Tricolor do Arruda FC (Geovany, souzact12) ganhou a 2ª camisa (pedido do Diego, com a arte dele)
 - Banco: `esc_kits_conta` tem2 = true, k2 = branco #F5F2EF · listra preta #110D0E · filete vermelho #B91515 (cores já medidas do
   batismo). A 1ª segue a do batismo (preto/branco + vermelho de MANTO_TRI). Vale em sala, carreira e partida rápida, pelo mesmo
