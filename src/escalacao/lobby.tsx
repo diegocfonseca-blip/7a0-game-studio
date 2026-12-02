@@ -964,7 +964,9 @@ export function EscLobby() {
   const [co2Auto, setCo2Auto] = useState(false) // 🏟️ 28/11: o dono apertou Começar na sala de espera → a carreira larga sozinha
   const [co2Indo, setCo2Indo] = useState(false)
   const [co2Erro, setCo2Erro] = useState('')
+  const [co2Volta, setCo2Volta] = useState(false) // ↩️ 02/12: veio do Voltar de "Suas carreiras" → cai direto na carreira
   const [co2Espera, setCo2Espera] = useState<string | null>(null) // 🌐 27/11: a sala de espera da carreira online, como página
+  useEffect(() => { if (!co2Espera) setCo2Volta(false) }, [co2Espera]) // saiu da carreira por qualquer porta: o próximo Entrar não volta direto
   const [pwEntry, setPwEntry] = useState('')
   const [room, setRoom] = useState<RoomInfo | null>(null)
   const [players, setPlayers] = useState<RoomPlayer[]>([])
@@ -3621,7 +3623,7 @@ export function EscLobby() {
           <OwnerOnlineHeader name={nameOf()} online onHome={() => { co2Fechar(); setCo2Espera(null); setCo2Auto(false); setPhase('menu') }} onRooms={() => { co2Fechar(); setCo2Espera(null); setCo2Auto(false); setTab('open'); setPhase('menu') }} />
           <div className="col-tela space-y-5">
             <OwnerWaitingLayout hasRules canTheme={false} chatEnabled={false}>
-              <Co2Espera salaId={co2Espera} autoIniciar={co2Auto} onSair={() => { co2Fechar(); setCo2Espera(null); setCo2Auto(false); setPhase('menu') }} />
+              <Co2Espera salaId={co2Espera} autoIniciar={co2Auto} voltarDireto={co2Volta} onSair={() => { co2Fechar(); setCo2Espera(null); setCo2Auto(false); setCo2Volta(false); setPhase('menu') }} />
             </OwnerWaitingLayout>
           </div>
         </div>
@@ -4060,7 +4062,7 @@ export function EscLobby() {
       )}
 
       {/* 🌐 01/12: as carreiras online logo depois de "Suas ligas" — ▶ Continuar igual à Liga Draft (só quem tem a carreira online) */}
-      {co2On && !(onlineHub && tab === 'create') && <Co2SuasCarreiras onlineHub={onlineHub} onAbre={id => setCo2Espera(id)} />}
+      {co2On && !(onlineHub && tab === 'create') && <Co2SuasCarreiras onlineHub={onlineHub} onAbre={(id, volta) => { setCo2Volta(!!volta); setCo2Espera(id) }} />}
       {/* 🗂️ visual novo: carreiras descem pro pé da página, pra as salas aparecerem primeiro */}
       {!salasNovo && blocoCarreiras}
       {/* Navegação visual: usa os destinos e a trava de visitantes existentes. */}

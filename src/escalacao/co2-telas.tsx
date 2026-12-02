@@ -301,7 +301,7 @@ export function Co2Criar({ nomeClube, Secao, Opcoes, Layout, primeiro, onAbre, o
 // ═══ SALA DE ESPERA ═════════════════════════════════════════════════════════════════════════════════════════════════
 const DIV_COR: Record<string, string> = { A: '#B8892B', B: '#3E8E4E', C: '#9A7B33', D: '#7A7460', V: '#6B5B3E' }
 
-export function Co2Espera({ salaId, onSair, autoIniciar = false }: { salaId: string; onSair: () => void; /** 🏟️ 28/11: o dono apertou Começar na sala de espera normal → larga sozinho com o que escolheu ao criar */ autoIniciar?: boolean }) {
+export function Co2Espera({ salaId, onSair, autoIniciar = false, voltarDireto = false }: { salaId: string; onSair: () => void; /** 🏟️ 28/11: o dono apertou Começar na sala de espera normal → larga sozinho com o que escolheu ao criar */ autoIniciar?: boolean; /** ↩️ 02/12 (Diego: igual à Liga Draft): veio do Voltar de "Suas carreiras" → o dono cai direto na carreira, sem parar aqui */ voltarDireto?: boolean }) {
   const { dispatch } = useEsc()
   const sn = useCo2()
   const [erro, setErro] = useState('')
@@ -332,6 +332,14 @@ export function Co2Espera({ salaId, onSair, autoIniciar = false }: { salaId: str
     void comecar(cfg0?.modo ?? 'dinamica')
   })
   const souDono = !!sala && sala.dono === sn.uid
+  // ↩️ 02/12: Voltar de "Suas carreiras" numa carreira JÁ COMEÇADA = o mesmo toque do "Voltar pra carreira", sem a página no meio (dono).
+  // Convidado já entra sozinho quando a carreira está rolando (efeito abaixo); parada esperando o dono, ele fica aqui e lê o porquê.
+  const voltaFeita = useRef(false)
+  useEffect(() => {
+    if (!voltarDireto || voltaFeita.current || !co2PodeEscrever() || !souDono || comecou !== true || indo || !sala) return
+    voltaFeita.current = true
+    void comecar()
+  })
   const donoAqui = !!sala && sn.aqui.includes(sala.dono)
   // 👑 26/11 (Diego: "pode tirar o vice"): só o DONO comanda — sem o dono, a carreira espera (regra da coroa)
   const possoComandar = souDono
@@ -1179,7 +1187,7 @@ export function Co2CopaMundo({ top, seasonNo, seed, motor2, onPrize, onCard, onA
 // 🌐 Suas carreiras (02/12, Diego: "quero parecidos [com os da Liga Draft]… com voltar e etc… e não tem nem de excluir"): o MESMO cartão das
 // ligas (`ll-hub-league`, que o visual escuro já pinta) — nome, linha de info, ↩️ Voltar / ▶️ Entrar e, embaixo, 🗑️ Excluir (dono) ou
 // 🚪 Sair (convidado), dentro do ⋮ no visual novo. Excluir/sair sempre pede confirmação.
-export function Co2SuasCarreiras({ onAbre, onlineHub = false }: { onAbre: (id: string) => void; onlineHub?: boolean }) {
+export function Co2SuasCarreiras({ onAbre, onlineHub = false }: { onAbre: (id: string, voltar?: boolean) => void; onlineHub?: boolean }) {
   const [salas, setSalas] = useState<(Co2Sala & { assento: number; meuClube: string; souDono: boolean })[] | null>(null)
   const [aviso, setAviso] = useState('')
   const [ocupado, setOcupado] = useState<string | null>(null)
@@ -1201,7 +1209,7 @@ export function Co2SuasCarreiras({ onAbre, onlineHub = false }: { onAbre: (id: s
 }
 
 /** a lista em si (separada pra bancada poder desenhar com dados de exemplo) */
-export function Co2SuasCarreirasLista({ salas, aviso, ocupado, onlineHub, onAbre, onTira }: { salas: { id: string; nome: string; codigo: string; temporada: number; meuClube: string; souDono: boolean }[]; aviso: string; ocupado: string | null; onlineHub: boolean; onAbre: (id: string) => void; onTira: (s: { id: string; nome: string; souDono: boolean }) => void }) {
+export function Co2SuasCarreirasLista({ salas, aviso, ocupado, onlineHub, onAbre, onTira }: { salas: { id: string; nome: string; codigo: string; temporada: number; meuClube: string; souDono: boolean }[]; aviso: string; ocupado: string | null; onlineHub: boolean; onAbre: (id: string, voltar?: boolean) => void; onTira: (s: { id: string; nome: string; souDono: boolean }) => void }) {
   return (
     <div data-co2-suas-carreiras className="ll-hub-leagues rounded-2xl border-[3px] border-black p-3 space-y-2" style={{ background: '#E7F0FF', boxShadow: `4px 4px 0 ${INK}` }}>
       <p className="font-black text-sm" style={{ ...OSWALD, color: '#1E3A8A' }}>{tr('🌐 Suas carreiras', '🌐 Your careers')}</p>
@@ -1214,7 +1222,7 @@ export function Co2SuasCarreirasLista({ salas, aviso, ocupado, onlineHub, onAbre
               <p className="text-black/60 text-[11px] font-bold">{s.temporada > 0 ? <b>{tr('TEMPORADA', 'SEASON')} {s.temporada} · </b> : null}{s.meuClube} · {s.codigo}{s.souDono ? '' : tr(' · você é convidado', ' · you are a guest')}</p>
               <p className="font-black text-[11.5px]" style={{ ...OSWALD, color: s.temporada > 0 ? '#1B7A3D' : '#a87b00' }}>{s.temporada > 0 ? tr('🌐 Carreira em andamento', '🌐 Career in progress') : tr('⏳ Ainda não começou', '⏳ Not started yet')}</p>
             </div>
-            <button type="button" onClick={() => onAbre(s.id)} disabled={ocupado === s.id} className="border-2 border-black rounded-lg px-3 py-2 font-black text-xs uppercase shrink-0" style={{ background: GREEN, color: '#fff', ...OSWALD }}>
+            <button type="button" onClick={() => onAbre(s.id, s.temporada > 0)} disabled={ocupado === s.id} className="border-2 border-black rounded-lg px-3 py-2 font-black text-xs uppercase shrink-0" style={{ background: GREEN, color: '#fff', ...OSWALD }}>
               {s.temporada > 0 ? tr('↩️ Voltar', '↩️ Back') : tr('▶️ Entrar', '▶️ Join')}
             </button>
           </div>

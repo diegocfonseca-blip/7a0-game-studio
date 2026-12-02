@@ -1,4 +1,5 @@
-## 02/12 — 🌐 Suas carreiras: cartão igual ao das ligas + Excluir/Sair (no branch, esperando OK do Diego)
+## 02/12 — 🌐 Suas carreiras: cartão igual ao das ligas + Excluir/Sair + Voltar direto — PUBLICADO (Diego: "Sim")
+↩️ Voltar numa carreira já começada leva o DONO direto pra carreira (mesmo caminho do "Voltar pra carreira", `voltarDireto` no Co2Espera); convidado já entrava sozinho; a página de espera só aparece quando não começou ou quando a carreira está parada esperando o dono.
 Print dele: lista com todas as carreiras online de teste, nome apagado (texto preto no fundo escuro) e sem excluir. Feito: o cartão usa as
 MESMAS peças do cartão das ligas (`ll-hub-league`, nome legível no visual escuro), ↩️ Voltar / ▶️ Entrar e, no ⋮, 🗑️ Excluir (dono, some pra
 todo mundo da carreira) ou 🚪 Sair (convidado), sempre com confirmação. Banco: `esc_carr_excluir` (só o dono; `docs/sql/carreira-online-excluir-20261202.sql`,
