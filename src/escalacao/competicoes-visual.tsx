@@ -16,7 +16,7 @@ import { mascoteKeyDoTime } from './mascotes'
 import { legendAvatar } from './legend-avatars'
 import estadioArt from './img/online-estadio-v25.webp'
 import { useTelaPC, useCenasSala } from './sport'
-import { CenaFinal3D } from './cenas-sala' // 🚌 01/12: os dois ônibus da final, em 3D (Diego + Futpoint)
+import { CenaFinal3D, soltaFinal, useFinalSegura } from './cenas-sala' // 🚌 01/12: os dois ônibus da final, em 3D (Diego + Futpoint)
 
 const INK = '#0C0C0C'
 const OSW: CSSProperties = { fontFamily: 'Oswald, sans-serif', fontWeight: 900, textTransform: 'uppercase' }
@@ -124,14 +124,16 @@ const css = `
 `
 
 /** 🎬 O TÚNEL DA FINAL: no lugar da abertura de fase quando a próxima é a final (mesmo relógio). */
-export function TunelFinal({ comp, casa, fora, seg, total, espera, nomeComp, onFechar, onibus }: {
+export function TunelFinal({ comp, casa, fora, seg, total, espera, nomeComp, onFechar, onibus, podePular = false }: {
   comp: CompId; casa: { nome: string; crest: ReactNode }; fora: { nome: string; crest: ReactNode }
   seg: number | null; total: number; espera?: string
   /** 🏆 carreira: o nome que o save usa (Copa do Brasil × Copa Legends) */ nomeComp?: [string, string]
   /** carreira: o toque que fecha a tela cheia também solta o relógio */ onFechar?: () => void
   /** 🎬 01/12: sala online — os dois ônibus chegando no fundo do túnel (trecho gravado) */ onibus?: boolean
+  /** ⏭️ 02/12: o DONO da sala vê o PULAR (o jogo só começa quando os ônibus acabam ou ele pula) */ podePular?: boolean
 }) {
   const cenas = useCenasSala() && !!onibus
+  const segurando = useFinalSegura()
   const c = nomeComp ? { ...COMPS[comp], nome: nomeComp } : COMPS[comp]
   const pc = useTelaPC()
   // 🎬 23/10 (Diego numa live: *"não vi nada disso"*): na contagem do automático o túnel vira TELA CHEIA por cima de tudo,
@@ -173,6 +175,7 @@ export function TunelFinal({ comp, casa, fora, seg, total, espera, nomeComp, onF
     <div style={{ position: 'relative', overflow: 'hidden', border: `4px solid ${INK}`, borderRadius: 22, boxShadow: `5px 5px 0 ${INK}`, background: `${c.bg}, url(${estadioArt}) center / cover`, color: '#fff', margin: '0 0 12px', aspectRatio: pc ? '16 / 9' : '4 / 3.6', maxHeight: '72vh', minHeight: 250 }}>
       <style>{css}</style>
       <CenaFinal3D comp={comp} casa={casa} fora={fora} />
+      {podePular && segurando && <button type="button" onClick={soltaFinal} style={{ position: 'absolute', zIndex: 3, top: 8, right: 8, border: `2px solid ${INK}`, borderRadius: 10, background: '#FFC400', color: INK, ...OSW, fontWeight: 800, fontSize: 12, padding: '4px 10px', cursor: 'pointer', boxShadow: `2px 2px 0 ${INK}` }}>{tr('Pular ›', 'Skip ›')}</button>}
       <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg,#000b 0%,transparent 24%,transparent 58%,#000d 100%)', pointerEvents: 'none' }} />
       <div style={{ position: 'absolute', left: 0, right: 0, top: 8, textAlign: 'center', animation: 'tfZoom .5s both' }}>
         <small style={{ ...OSW, fontSize: 11, letterSpacing: '.3em', color: c.sub }}>{tr(c.nome[0], c.nome[1])}</small>

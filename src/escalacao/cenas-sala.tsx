@@ -4,7 +4,7 @@
 //  · ônibus-final    → fundo do túnel da final das copas (o relógio é o de sempre, nada a mais);
 //  · festa-liga / festa-copa → fundo da animação de campeão (liga e copas) — a mesma comemoração, agora com o pódio em festa.
 // Nenhum 3D roda na sala: é um mp4 pequeno, que só desce pra quem chega naquele momento. Some sozinho se o vídeo não carregar.
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
 import { useT } from './lang'
 import { Escudo } from './escudos'
 
@@ -105,13 +105,29 @@ export function useImagemDoNo(no: ReactNode): { el: ReactNode; img: CanvasImageS
   return { el, img, pronto }
 }
 
+// 🚌⏸️ 02/12 (Diego: "pode deixar com 8, porém mantenha o botão de pular pro host… só pode ir pro jogo quando acabar ou ele pular. Se não,
+// espera acabar a animação"): enquanto os ônibus da final estão na tela, o APARELHO DO DONO segura o "próximo passo" (é ele que manda o
+// comando de sempre — nada muda no banco nem no canal). Solta quando o vídeo acaba, quando o 3D falha, quando o dono aperta PULAR ou, por
+// segurança, 25 s depois de abrir (a sala nunca fica presa). Convidado nunca segura nada: quem decide é o dono.
+let finalAte = 0, finalTimer: ReturnType<typeof setTimeout> | undefined
+const ouvFinal = new Set<() => void>()
+const avisaFinal = () => ouvFinal.forEach(f => f())
+export const FINAL_SEGURA_TETO_MS = 25000
+/** os ônibus da final ainda estão passando (só o dono usa isso pra segurar o apito) */
+export const finalSegura = () => finalAte > Date.now()
+export function useFinalSegura(): boolean { return useSyncExternalStore(f => { ouvFinal.add(f); return () => { ouvFinal.delete(f) } }, finalSegura, () => false) }
+function seguraFinal(ms: number) { finalAte = Date.now() + ms; clearTimeout(finalTimer); finalTimer = setTimeout(avisaFinal, ms + 50); avisaFinal() }
+/** solta o apito da final (vídeo acabou, falhou, ou o dono apertou PULAR) */
+export function soltaFinal() { if (!finalAte) return; finalAte = 0; clearTimeout(finalTimer); avisaFinal() }
+
 type Montada = { renderAt: (t: number) => void; resize: (w: number, h: number) => void; dispose: () => void; dur: number }
 /** o canvas 3D: monta a cena, toca uma vez (fica parada no último quadro) e libera tudo ao sair */
-export function Cena3D({ monta, style, onPronta }: { monta: (cv: HTMLCanvasElement, leve: boolean) => Promise<Montada>; style?: CSSProperties; onPronta?: () => void }) {
+export function Cena3D({ monta, style, onPronta, onFim }: { monta: (cv: HTMLCanvasElement, leve: boolean) => Promise<Montada>; style?: CSSProperties; onPronta?: () => void; /** 02/12: tocou até o fim (ou não deu pra tocar) */ onFim?: () => void }) {
   const cv = useRef<HTMLCanvasElement>(null)
   const [vis, setVis] = useState(false), [erro, setErro] = useState(false)
   const montaRef = useRef(monta); montaRef.current = monta
   const prontaRef = useRef(onPronta); prontaRef.current = onPronta
+  const fimRef = useRef(onFim); fimRef.current = onFim
   useEffect(() => {
     const el = cv.current; if (!el) return
     let vivo = true, raf = 0, cena: Montada | null = null, ro: ResizeObserver | null = null
@@ -120,9 +136,9 @@ export function Cena3D({ monta, style, onPronta }: { monta: (cv: HTMLCanvasEleme
       cena = c; setVis(true); prontaRef.current?.()
       ro = new ResizeObserver(() => c.resize(el.clientWidth, el.clientHeight)); ro.observe(el)
       const t0 = performance.now()
-      const loop = (agora: number) => { const t = Math.min((agora - t0) / 1000, c.dur); try { c.renderAt(t) } catch { setErro(true); return } if (t < c.dur) raf = requestAnimationFrame(loop) }
+      const loop = (agora: number) => { const t = Math.min((agora - t0) / 1000, c.dur); try { c.renderAt(t) } catch { setErro(true); fimRef.current?.(); return } if (t < c.dur) raf = requestAnimationFrame(loop); else fimRef.current?.() }
       raf = requestAnimationFrame(loop)
-    }).catch(() => { if (vivo) setErro(true) })
+    }).catch(() => { if (vivo) { setErro(true); fimRef.current?.() } })
     return () => { vivo = false; cancelAnimationFrame(raf); ro?.disconnect(); try { cena?.dispose() } catch { /* */ } }
   }, [])
   if (erro) return null
@@ -133,7 +149,9 @@ export function Cena3D({ monta, style, onPronta }: { monta: (cv: HTMLCanvasEleme
 export function CenaFinal3D({ comp, casa, fora }: { comp: CompId; casa: { nome: string; crest: ReactNode }; fora: { nome: string; crest: ReactNode } }) {
   const a = useImagemDoNo(casa.crest), b = useImagemDoNo(fora.crest)
   const pronto = a.pronto && b.pronto
-  return <>{a.el}{b.el}{pronto && <Cena3D monta={async (cv, leve) => {
+  // ⏸️ segura o apito desde que a cena aparece na tela até ela acabar (teto de segurança); saiu da tela, solta
+  useEffect(() => { seguraFinal(FINAL_SEGURA_TETO_MS); return () => soltaFinal() }, [])
+  return <>{a.el}{b.el}{pronto && <Cena3D onFim={soltaFinal} monta={async (cv, leve) => {
     const m = await import('./cenas-sala/final-3d')
     const t = (nome: string, img: CanvasImageSource | null): TimeFinal => { const [c1, c2] = coresDoClube(nome); return { nome, c1, c2, escudo: img } }
     return m.montarFinal(cv, t(casa.nome, a.img), t(fora.nome, b.img), comp, leve)

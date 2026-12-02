@@ -29,6 +29,7 @@ import { tr, getLang, ordinal } from './lang'
 import { agoraSala } from './relogio'
 import { CompetitionStage, CompetitionMatch, AberturaCopa, ResumoFase, ArtilheiroCopaCard, type AberturaFase, type ArtilheiroLinha } from './online-match-visual'
 import { RESUMO_MS, respiroAntes } from './copa-passos'
+import { finalSegura } from './cenas-sala' // 🚌⏸️ 02/12: o dono espera os ônibus da final
 import './online-match-visual.css'
 import { Penaltis2D } from './campo2d-penaltis-react'
 import type { ConfigPenaltisCampo, EstadoPenaltisCampo } from './campo2d-penaltis'
@@ -121,7 +122,7 @@ function useRelogioChampions(roomId: string, edicao: number, seed: number, isHos
       if (!isHost || !r) return
       const pronto2D = r.running ? true : prepara2D()
       if (r.running) { const due = fimDoPassoMs(r, doisDDoPasso(r) ?? doisD, extra.current(r.step)); if (agora >= due && !seguraPelaDisputa(due, agora)) void rpc('finish') }
-      else if (!r.manual && r.step < CHS.FIM && agora >= Date.parse(r.updated_at) + respiroAntes(chsRodaBola(r.step + 1), r.step, chsComResumo(r.step + 1)) && pronto2D) void rpc('next')
+      else if (!r.manual && r.step < CHS.FIM && agora >= Date.parse(r.updated_at) + respiroAntes(chsRodaBola(r.step + 1), r.step, chsComResumo(r.step + 1), r.step + 1 === CHS.FINAL) && pronto2D && !finalSegura()) void rpc('next') // 🚌⏸️ 02/12: os ônibus da final seguram o apito até acabar (ou o dono pular)
     }, 250)
     return () => clearInterval(t)
   }, [isHost, rpc, doisD, prepara2D])
@@ -730,7 +731,7 @@ export function ChampionsSalaTorneio({ ficha, roomId, meuUid, souDono, aoCampeao
     const lista = [...meus, ...outros.slice(0, proxPasso === CHS.KO_IDA ? 8 : 5)] // 📋 antes do playoff, os 8 confrontos
     const confrontos = lista.map(j => ({ home: entrants[j.h].pais, away: entrants[j.a].pais, mine: isYou(j.h) || isYou(j.a), homeCrest: sel(j.h, 30), awayCrest: sel(j.a, 30) }))
     const comResumo = chsComResumo(proxPasso)
-    const respiro = respiroAntes(true, step, comResumo)
+    const respiro = respiroAntes(true, step, comResumo, proxPasso === CHS.FINAL)
     const seg = relogio?.row ? (relogio.row.manual ? null : Math.max(0, Math.ceil((Date.parse(relogio.row.updated_at) + respiro - relogio.now) / 1000))) : null
     const espera = relogio?.row?.manual ? (relogio.isHost ? tr('▶️ Dê a largada nos controles', '▶️ Kick off from the controls') : tr('⏳ O host dá a largada', '⏳ The host kicks off')) : tr('⚽ Já vai rolar…', '⚽ About to kick off…')
     const total = Math.ceil(respiro / 1000)
@@ -748,7 +749,7 @@ export function ChampionsSalaTorneio({ ficha, roomId, meuUid, souDono, aoCampeao
       return <ResumoFase titulo={titulo} passaram={passaram} cairam={cairam} proxima={proxima} seg={seg} total={total} cor={OURO_LIB} espera={espera} />
     }
     // 🎬 TÚNEL DA FINAL na paleta da Champions
-    if (proxPasso === CHS.FINAL) return <TunelFinal onibus comp="champions" seg={seg} total={total} espera={espera} casa={{ nome: entrants[mundo.final.h].pais, crest: sel(mundo.final.h, 92) }} fora={{ nome: entrants[mundo.final.a].pais, crest: sel(mundo.final.a, 92) }} />
+    if (proxPasso === CHS.FINAL) return <TunelFinal onibus podePular={!!relogio?.isHost} comp="champions" seg={seg} total={total} espera={espera} casa={{ nome: entrants[mundo.final.h].pais, crest: sel(mundo.final.h, 92) }} fora={{ nome: entrants[mundo.final.a].pais, crest: sel(mundo.final.a, 92) }} />
     return <AberturaCopa fases={fases} confrontos={confrontos} mais={Math.max(0, jogosProx.length - lista.length)} seg={seg} total={total} cor={OURO_LIB} espera={espera} />
   })() : null
 

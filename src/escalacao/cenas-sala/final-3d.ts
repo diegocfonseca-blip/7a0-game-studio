@@ -5,7 +5,7 @@ import {criarOnibusEquipe} from '../presidencia-onibus-equipe'
 import {COMPS,type CompId} from '../competicoes-visual'
 
 export type TimeFinal={nome:string,c1:string,c2:string,escudo?:CanvasImageSource|null}
-export const FINAL_DUR=5 // 01/12 (Diego): do tamanho da contagem da final (5 s), termina junto com o apito
+export const FINAL_DUR=8 // 02/12 (Diego: "pode deixar com 8… só pode ir pro jogo quando acabar ou ele pular"): 8 s, e o dono segura o apito até acabar
 export async function montarFinal(canvas:HTMLCanvasElement,A0:TimeFinal,B0:TimeFinal,comp:CompId,lite=false){
 const W=canvas.clientWidth||640,H=canvas.clientHeight||480,T=FINAL_DUR
 type Time={nome:string,c1:string,c2:string}

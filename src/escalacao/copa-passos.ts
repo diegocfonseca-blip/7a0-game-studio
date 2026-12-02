@@ -46,7 +46,10 @@ export const ABERTURA_MS = 5000
 // antes da abertura entram mais 5s mostrando quem passou e quem caiu. Rodada de grupo seguinte não tem resumo
 // (ninguém caiu ainda). O total do respiro vira 10s só nessas viradas de fase.
 export const RESUMO_MS = 5000
-export const respiroAntes = (proximoRodaBola: boolean, step: number, comResumo = false): number =>
-  (proximoRodaBola ? ABERTURA_MS + (comResumo ? RESUMO_MS : 0) : step === 0 ? 500 : 1600)
+// 🚌 02/12 (Diego: "pode deixar com 8"): antes da FINAL a abertura (os ônibus) dura 8 s — e o dono ainda segura o apito até o vídeo acabar
+// ou ele pular (`finalSegura`, cenas-sala.tsx). Decidido no aparelho do dono, como o resto do respiro: o banco não muda.
+export const ABERTURA_FINAL_MS = 8000
+export const respiroAntes = (proximoRodaBola: boolean, step: number, comResumo = false, final = false): number =>
+  (proximoRodaBola ? (final ? ABERTURA_FINAL_MS : ABERTURA_MS) + (comResumo ? RESUMO_MS : 0) : step === 0 ? 500 : 1600)
 /** 🌐 Copa do Mundo: o próximo passo abre uma FASE NOVA do mata-mata? (oitavas, quartas, semi, final) */
 export const passoComResumo = (proximo: number): boolean => proximo >= PASSO_COPA.OITAVAS && proximo <= PASSO_COPA.FINAL

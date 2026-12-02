@@ -1614,7 +1614,7 @@ export function CupScreen({ entrants, seasonNo, seed, save, passoInicial, potes,
     const lista = [...meus, ...outros.slice(0, 5)]
     const confrontos = lista.map(j => ({ home: entrants[j.h].pais, away: entrants[j.a].pais, mine: isYou(j.h) || isYou(j.a), homeCrest: <NationalCrest country={entrants[j.h].pais} size={30} />, awayCrest: <NationalCrest country={entrants[j.a].pais} size={30} /> }))
     const seg = synced?.row ? aberturaSegundos(synced.row, synced.now) : null
-    const total = Math.ceil(respiroAntes(true, step, passoComResumo(proxPasso)) / 1000)
+    const total = Math.ceil(respiroAntes(true, step, passoComResumo(proxPasso), proxPasso === FINAL) / 1000)
     const espera = synced?.row?.manual ? (synced.isHost ? tr('▶️ Dê a largada nos controles', '▶️ Kick off from the controls') : tr('⏳ O host dá a largada', '⏳ The host kicks off')) : tr('⚽ Já vai rolar…', '⚽ About to kick off…')
     // ✅❌ RESUMO DA FASE (13/10, mockup nº 2): nos 5s antes da abertura de uma fase NOVA do mata-mata, quem passou
     // e quem caiu. Antes das oitavas é o resumo dos GRUPOS (16 passam, o resto cai, em linha corrida).
@@ -1630,7 +1630,7 @@ export function CupScreen({ entrants, seasonNo, seed, save, passoInicial, potes,
       return <ResumoFase titulo={titulo} passaram={passaram} cairam={cairam} proxima={proxima} seg={seg} total={total} cor="#2F6FDB" espera={espera} />
     }
     // 🎬 TÚNEL DA FINAL (23/10): a abertura da final vira o túnel na paleta da Copa do Mundo (mesmo relógio)
-    if (proxPasso === FINAL) { const f = world.final; return <TunelFinal onibus={!!online} comp={comp} seg={seg} total={total} espera={espera} casa={{ nome: entrants[f.h].pais, crest: <NationalCrest country={entrants[f.h].pais} size={92} /> }} fora={{ nome: entrants[f.a].pais, crest: <NationalCrest country={entrants[f.a].pais} size={92} /> }} /> }
+    if (proxPasso === FINAL) { const f = world.final; return <TunelFinal onibus={!!online} podePular={!!synced?.isHost} comp={comp} seg={seg} total={total} espera={espera} casa={{ nome: entrants[f.h].pais, crest: <NationalCrest country={entrants[f.h].pais} size={92} /> }} fora={{ nome: entrants[f.a].pais, crest: <NationalCrest country={entrants[f.a].pais} size={92} /> }} /> }
     return <AberturaCopa fases={fases} confrontos={confrontos} mais={Math.max(0, jogosProx.length - lista.length)} seg={seg} total={total} cor="#2F6FDB" espera={espera} />
   })() : null
   if(cupPilot)return <TemaCompCtx.Provider value={comp}><FootballWorldCupView world={world} entrants={entrants} euro={euro} step={step} minute={liveMin} finished={liveDone} field={c2d} renderMatch={(g,pc)=>live(g.h,g.a,g.ev,undefined,pc)} transition={aberturaMundo} controls={onlineWorldControls} tactics={online?.taticaSlot} onClose={onClose} tournamentKey={online!.seasonKey} ceremony={<>

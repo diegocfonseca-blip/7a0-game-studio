@@ -153,7 +153,8 @@ import { MUDANCAS_JOGADORES } from './novidades-jogadores'
 import { useLang, useT, getLang, ordinal, tr } from './lang'
 import { useBrasilOficial, usePregaoNovo, useCenasSala } from './sport'
 import { useEsperaFestaCampeao } from './campeao-cinema'
-import { CenaAbertura, CENA_ABERTURA_MS } from './cenas-sala' // 🎬 01/12: cenas gravadas nas salas online // 🇧🇷 Brasil Oficial (15/11): por enquanto SÓ a conta do Diego
+import { CenaAbertura, CENA_ABERTURA_MS, useFinalSegura } from './cenas-sala'
+import { ABERTURA_FINAL_MS } from './copa-passos' // 🎬 01/12: cenas gravadas nas salas online // 🇧🇷 Brasil Oficial (15/11): por enquanto SÓ a conta do Diego
 import { EscolhaCarreira, EscolhaClubeOficial } from './brasil-oficial-tela'
 import { FaixaProximaCompeticao, proximasCompeticoes, useCopasDaSala, avisoTodosNaCopa, RODADAS_DO_AVISO } from './proxima-competicao'
 import { ChatCracha, ChatCita, ChatRespondendo, citacao, reValido, type ChatRe } from './chat-sala'
@@ -8376,17 +8377,23 @@ export function EscSeason() {
   // fase rolar aparece o caminho da copa + os confrontos escudo×escudo. Na 1ª fase usa o tempo de leitura
   // de sempre (`COPA_INTRO_SECONDS`); nas seguintes o respiro sobe de 3,2s pra 5s pra dar tempo de ler.
   const aberturaOn = privateVisual && !cupNow && !bbS && copaLive && (firstLegPending || copaJustAdvanced)
-  const ABERTURA_FASE_MS = 5000
+  // 🚌⏸️ 02/12 (Diego: "pode deixar com 8… só vai pro jogo quando acabar ou ele pular"): antes da FINAL (com os ônibus na sala) a abertura
+  // dura 8 s e o dono ainda segura o apito enquanto o vídeo roda (`finalSegura`). Convidado não segura nada.
+  const finalVem = aberturaOn && !firstLegPending && qc?.phase === 'final' && qc.ties.length === 1 && !bbS && !kingsS && !cupNow && state.onlineMode === 'online'
+  const finalSegurando = useFinalSegura()
+  const ABERTURA_FASE_MS = finalVem ? ABERTURA_FINAL_MS : 5000
   // ✅❌ RESUMO DA FASE (Diego 13/10, mockup nº 2): quando uma fase FECHOU (tem fase no `bracket`), antes da
   // abertura entram 5s com quem passou e quem caiu. Na 1ª fase não tem o que resumir. O respiro da virada vira 10s.
   const RESUMO_FASE_MS = 5000
   const resumoCabe = aberturaOn && !firstLegPending && (qc?.bracket.length ?? 0) > 0
   const respiroFaseMs = ABERTURA_FASE_MS + (resumoCabe ? RESUMO_FASE_MS : 0)
   const [faseLeftMs, setFaseLeftMs] = useState(0)
+  const aberturaFimRef = useRef(0) // quando a abertura desta fase termina (pra soltar o apito na hora certa depois dos ônibus)
   useEffect(() => {
     // roda também no MANUAL (só pra trocar resumo → abertura na tela; a contagem não aparece e nada dispara)
     if (!aberturaOn || firstLegPending) { setFaseLeftMs(0); return }
     const dur = Math.round(respiroFaseMs / speedFactor), t0 = Date.now()
+    aberturaFimRef.current = t0 + dur
     setFaseLeftMs(dur)
     const iv = setInterval(() => setFaseLeftMs(Math.max(0, dur - (Date.now() - t0))), 200)
     return () => clearInterval(iv)
@@ -8437,9 +8444,10 @@ export function EscSeason() {
   const copaAdvReady = copaAdvTimer && !penSegura
   useEffect(() => {
     if (!canAdvance || !copaLive || manual || firstLegPending || cupNow || penSegura) return // a Cup tem o motor dela
-    const t = setTimeout(() => dispatch({ type: 'PLAY_COPA_LEG' }), copaJustAdvanced ? Math.round((aberturaOn ? respiroFaseMs : 3200) / speedFactor) : Math.max(400, cupClock?matchPresentationRemaining(cupClock,1,cupTailMs):copaLegIni.current.t + copaAnimMs - Date.now()))
+    if (finalVem && finalSegurando) return // 🚌⏸️ os ônibus da final ainda passando: espera acabar (ou o dono pular)
+    const t = setTimeout(() => dispatch({ type: 'PLAY_COPA_LEG' }), copaJustAdvanced ? (aberturaOn ? Math.max(200, aberturaFimRef.current - Date.now()) : Math.round(3200 / speedFactor)) : Math.max(400, cupClock?matchPresentationRemaining(cupClock,1,cupTailMs):copaLegIni.current.t + copaAnimMs - Date.now()))
     return () => clearTimeout(t)
-  }, [copaTieKey, copaLive, canAdvance, manual, dispatch, firstLegPending, copaJustAdvanced, copaAnimMs, speedFactor, cupNow, aberturaOn, respiroFaseMs, penSegura, cupClock, cupTailMs])
+  }, [copaTieKey, copaLive, canAdvance, manual, dispatch, firstLegPending, copaJustAdvanced, copaAnimMs, speedFactor, cupNow, aberturaOn, respiroFaseMs, penSegura, cupClock, cupTailMs, finalVem, finalSegurando])
   // 🚫 ANTI-SPOILER DO GIRO: as manchetes descrevem a rodada que AINDA está
   // animando na tela — mostrar na hora entrega zebra/líder/placar antes do apito
   // (a tabela é segurada com holdResults, mas o giro não era). Segura o giro do
@@ -8819,7 +8827,7 @@ export function EscSeason() {
                 // túnel, na paleta da competição — o MESMO relógio, nada a mais
                 if (qc.phase === 'final' && qc.ties.length === 1 && !bbS && !kingsS && !cupNow) {
                   const t0 = qc.ties[0]
-                  return <TunelFinal comp={chS ? 'champions' : libS ? 'liberta' : supS ? 'supermundial' : relS ? 'relampago' : 'copa8'} seg={seg} total={total} espera={espera} onibus={state.onlineMode === 'online'}
+                  return <TunelFinal comp={chS ? 'champions' : libS ? 'liberta' : supS ? 'supermundial' : relS ? 'relampago' : 'copa8'} seg={seg} total={total} espera={espera} onibus={state.onlineMode === 'online'} podePular={!!canAdvance}
                     casa={{ nome: nameOf(t0.aId), crest: <Escudo nome={nameOf(t0.aId)} size={96} /> }} fora={{ nome: nameOf(t0.bId), crest: <Escudo nome={nameOf(t0.bId)} size={96} /> }} />
                 }
                 // ⚡ Relâmpago: a 1ª abertura é o SORTEIO DA CHAVE com suspense (mesmo relógio da abertura de sempre)

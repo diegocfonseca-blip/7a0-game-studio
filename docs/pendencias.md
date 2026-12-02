@@ -1,3 +1,11 @@
+## 02/12 — 🚌 Final: ônibus 3D com 8 s e o dono segura o apito até acabar (ou PULAR)
+Diego: *"não tá deixando terminar o tempo da animação do vídeo do ônibus na final pra iniciar o próximo jogo"* → *"pode deixar com 8, porém
+mantenha o botão de pular pro host… só pode ir pro jogo quando acabar ou ele pular"*. Feito: `FINAL_DUR = 8` (final-3d.ts); a abertura antes
+da FINAL vira 8 s (`ABERTURA_FINAL_MS`, `respiroAntes(..., final)` em copa-passos.ts); enquanto a cena está na tela o aparelho do DONO segura o
+"next" (`finalSegura`/`soltaFinal`, cenas-sala.tsx — solta no fim do vídeo, se o 3D falhar, no PULAR do dono ou no teto de 25 s). Vale nas
+salas: Liberta/Champions/Super Mundial convocadas, regionais, Copa do Mundo/Euro/América (`dueClockCommand`) e Copa dos 8/Relâmpago/Liberta da
+liga (screens.tsx). Nada muda no banco nem no canal. ⚠️ `npm run relogio` já falhava antes (1 problema) — não é desta mudança, conferir.
+
 ## 02/12 — 🌐 Suas carreiras: cartão igual ao das ligas + Excluir/Sair + Voltar direto — PUBLICADO (Diego: "Sim")
 ↩️ Voltar numa carreira já começada leva o DONO direto pra carreira (mesmo caminho do "Voltar pra carreira", `voltarDireto` no Co2Espera); convidado já entrava sozinho; a página de espera só aparece quando não começou ou quando a carreira está parada esperando o dono.
 Print dele: lista com todas as carreiras online de teste, nome apagado (texto preto no fundo escuro) e sem excluir. Feito: o cartão usa as
