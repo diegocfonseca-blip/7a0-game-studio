@@ -11,6 +11,7 @@ import { loggedEmail } from './apoio'
 import { registraMeuBatismo } from './mimos'
 import { getLang } from './lang' // 🌐 NOME_MSG sai no idioma do botão BR/EN
 import { releConta } from './conta-vez' // 📉 30/10: só relê quando a conta muda (ou foi pagar)
+import { listrasDeitadas } from './camisas-2d' // 🐍 02/12: listras deitadas (Tricolor do Arruda)
 
 // 🛡️ ESCUDO AVULSO PAGO (19/11) — conta → chave em LOGOS_PRONTAS (escudos.tsx). Quem comprou só o escudo
 // (sem batismo/sócio) vê ele no PRÓPRIO clube, pelo e-mail, igual ao escudo de batismo. Os outros jogadores
@@ -499,3 +500,5 @@ const NOME_MSG_EN: Record<string, string> = {
 }
 // 🌐 lê o idioma na hora do uso (mesmo truque do POS_LABEL): quem faz NOME_MSG[k] não muda nada
 export const NOME_MSG: Record<string, string> = new Proxy(NOME_MSG_PT, { get: (_t, k: string) => (getLang() === 'en' ? NOME_MSG_EN : NOME_MSG_PT)[k] })
+/** 🐍 02/12: o MEU clube (dono do batismo) tem listras deitadas? (Tricolor do Arruda — `LISTRAS_DEITADAS`, camisas-2d.ts) */
+export const meuClubeDeitado = (): boolean => !!(meu?.ativo && meu.escudoTime && listrasDeitadas(meu.escudoTime))
