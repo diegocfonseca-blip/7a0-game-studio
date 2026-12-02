@@ -207,10 +207,13 @@ export function duplaDoCampeao(s:Pick<EscState,'duplas'|'seatUids'|'managers'>|n
 }
 // 🏆 01/12: o tema do cinema → a competição da festa 3D (troféu, céu e efeitos de cada uma)
 const COMP_DO_TEMA:Partial<Record<TemaCampeao,CompId>>={liga:'liga',copa8:'copa8',liberta:'liberta',champions:'champions',mundo:'mundo',mundialclubes:'mundial',euro:'euro',america:'america',relampago:'relampago'}
+const FESTA_3D_CAMPEAO = false
 export function CampeaoCinemaDe({title,name,crest,mascot,legends=[],tema,uid,onDone,comp,sala}:{title:string;name:string;crest?:ReactNode;mascot?:ReactNode;legends?:{nome:string;club:string;year:number}[];tema?:TemaCampeao;/** 🤝 de quem é o clube campeão (copas convocadas) */uid?:string;onDone?:()=>void;/** 🏆 01/12: a competição exata (tema da festa 3D) */comp?:CompId;/** é sala online (telas de copa que não estão no estado da sala) */sala?:boolean}){
  const est=useEscTalvez()?.state
  const cenasSala=useCenasSala()
- const festaOn=cenasSala&&!ehBasquete()&&(sala||est?.onlineMode==='online')
+ // 🏆 02/12 (Diego: "coloque então só a animação da final… o banner que mandei é mt mais leve"): a festa 3D do campeão saiu — volta o
+ // vídeo de campeão em tela cheia (imagem + efeito, leve). O 3D fica só nos ônibus da final. Religar = FESTA_3D_CAMPEAO = true.
+ const festaOn=FESTA_3D_CAMPEAO&&cenasSala&&!ehBasquete()&&(sala||est?.onlineMode==='online')
  const donoUid=uid??(()=>{const m=est?.managers?.find(m=>m.teamName===name||m.name===name);return m?est?.seatUids?.[m.id]??undefined:undefined})()
  const presidente=usePresidenteDe(festaOn?donoUid:null)
  if(ehBasquete())return null

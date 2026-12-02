@@ -29,7 +29,7 @@ function Fila() {
 }
 const el = v === 'fila' ? <Fila /> : v === 'tunel'
   ? <div style={{ background: '#0b0f14', minHeight: '100vh', padding: 16 }}><div style={{ maxWidth: 760, margin: '0 auto' }}>
-      <TunelFinal comp={c} seg={3} total={5} espera="⚽ Já vai rolar…" casa={{ nome: NOME, crest: <Escudo nome={NOME} size={92} /> }} fora={{ nome: 'Flamengo', crest: <Escudo nome="Flamengo" size={92} /> }} />
+      <TunelFinal onibus={q.get("o") === "1"} comp={c} seg={3} total={5} espera="⚽ Já vai rolar…" casa={{ nome: NOME, crest: <Escudo nome={NOME} size={92} /> }} fora={{ nome: 'Flamengo', crest: <Escudo nome="Flamengo" size={92} /> }} />
     </div></div>
   : v === 'antiga' ? <FestaCampeao comp={c} nome={NOME} crest={crest} linha="final: 2×1" onDone={() => {}} artilheiro={{ nome: 'Ronaldo', time: NOME, n: 8 }} garcom={{ nome: 'Rivaldo', time: NOME, n: 5 }} />
   : <CampeaoCinema chave={v + c} tema={temaDoTitulo(TIT[c] ?? 'Série A')} nome={NOME} crest={crest} retratos={[]} festa={v === 'festa3d' ? { comp: c, nome: NOME, c1: '#C2452F', c2: '#0C0C0C', lendas: [] } : undefined} />

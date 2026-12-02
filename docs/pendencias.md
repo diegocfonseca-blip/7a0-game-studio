@@ -7,6 +7,29 @@
   batismo). A 1ª segue a do batismo (preto/branco + vermelho de MANTO_TRI). Vale em sala, carreira e partida rápida, pelo mesmo
   caminho da Loja (`esc_meus_kits`/`esc_mantos_sala2`). ✅ Listras DEITADAS (Diego: *"faça da forma q está q ele mandou"*): campinho 2D (`listrasDeitadas`, camisas-2d.ts → `deitadas` no marcador), 3D (`LISTRAS_H_CLUBES`, uniformes.mjs → `listras_h`) e manto da tela dele (`MANTO_ANGLE.cobra_arruda = 0`). Print `scripts/mockups/arruda-pecas-deitadas.png`.
 
+
+## 02/12 — 🌐 Suas carreiras: cartão igual ao das ligas + Excluir/Sair + Voltar direto — PUBLICADO (Diego: "Sim")
+↩️ Voltar numa carreira já começada leva o DONO direto pra carreira (mesmo caminho do "Voltar pra carreira", `voltarDireto` no Co2Espera); convidado já entrava sozinho; a página de espera só aparece quando não começou ou quando a carreira está parada esperando o dono.
+Print dele: lista com todas as carreiras online de teste, nome apagado (texto preto no fundo escuro) e sem excluir. Feito: o cartão usa as
+MESMAS peças do cartão das ligas (`ll-hub-league`, nome legível no visual escuro), ↩️ Voltar / ▶️ Entrar e, no ⋮, 🗑️ Excluir (dono, some pra
+todo mundo da carreira) ou 🚪 Sair (convidado), sempre com confirmação. Banco: `esc_carr_excluir` (só o dono; `docs/sql/carreira-online-excluir-20261202.sql`,
+APLICADO). Bancada `scripts/teste-co2-carreiras` (?hub=1).
+
+## 02/12 — 🏆 Festa 3D do campeão DESLIGADA; o 3D fica só nos ônibus da final
+Diego (live do Futpoint, Liga + Copa Rio-SP): "não apareceu a animação de campeão… saiu tudo" → expliquei que a cena 3D tinha tomado o lugar
+das animações de tela cheia e que, sem plano B, quando o 3D não abre (celular fraco/live) não sobra nada → *"coloque então só a animação da
+final… o banner que mandei é mt mais leve"*. Feito: `FESTA_3D_CAMPEAO = false` (owner-online-visual.tsx) — volta o vídeo de campeão em tela
+cheia (imagem + efeito). Ônibus 3D da final seguem como estão. Pendente (se ele quiser o 3D do campeão de volta): plano B (se o 3D não
+aparecer em ~2 s, toca o vídeo de tela cheia) e o relógio da festa só começar quando o 3D aparecer.
+
+## 02/12 — 🧹 Partida Rápida herdava o Brasil Oficial (Currículo: lance ia pra sobra) — consertado no branch
+Vídeo do Diego (pregão aberto + Currículo): o Praia Clube liderava com 11, o martelo batia e o pacote ia pra sobra; nenhum pacote era vendido.
+Causa: quem tinha jogado o Brasil Oficial ficava com a marca `oficial` no estado, e o `START` do rápido não limpava. Aí a régua do Oficial
+(`contratacaoOficialPermitida`: só clube brasileiro da série) recusava todo arremate — no Currículo todos, no Clubes os de fora, no
+envelope de jogador as cartas de clube estrangeiro. Conserto: `START` (sem carreira) e `START_NBA` zeram `ZERA_NA_CARREIRA_NOVA`
+(a mesma lista que a carreira nova já usa). Trava no fim do `npm run pregao-aberto`. Sala online não era afetada (a régua só vale offline).
+
+## 01/12 — 🏆 Festa do campeão × pacote da carta (todas as competições) — PUBLICADO 02/12 (Diego: "Sim"), junto com o conserto da outra sessão (o pacote espera as duas festas)
 ## 02/12 — 🚪 Sala online não puxa mais pra carreira online (Diego: *"pq eu q tenho q decidir aonde entro"*)
 - O lobby reabre sozinho a última sala de ESPERA da pessoa; a sala de espera da carreira online (mode `carreira2`) com
   `co2Iniciada` levava direto pro leilão da carreira. Agora, ao abrir as salas, ela é esquecida (`clearSavedRoom`) e a carreira

@@ -10160,6 +10160,10 @@ function reducerBase(state: EscState, action: Action): EscState {
       // "Continuar carreira" (bug relatado: rápido virando carreira).
       s.careerOnline = false
       s.careerLedger = []
+      // 🧹 02/12 (vídeo do Diego, Currículo no pregão aberto: "os bots davam lance e mesmo assim ia pra sobra"): quem jogou o Brasil
+      // Oficial ficava com a marca `oficial` no estado, e a Partida Rápida passava a usar a régua do Oficial ("só clube brasileiro
+      // da série") — TODO pacote do Currículo e todo clube de fora ia pra sobra. Partida nova não herda nada da carreira anterior.
+      if (!action.career) for (const k of ZERA_NA_CARREIRA_NOVA) (s as unknown as Record<string, unknown>)[k] = undefined
       // ⚽ START é sempre FUTEBOL (o basquete tem START_NBA próprio). Sem isto, um
       // rápido de futebol aberto DEPOIS de um jogo de basquete herdava
       // sport='basquete' — placar de pontos e playoffs por conferência no futebol.
@@ -10291,6 +10295,7 @@ function reducerBase(state: EscState, action: Action): EscState {
       const rng = mulberry(s.seed)
       s.onlineMode = 'cpu'; s.isHost = true; s.humanCount = 1
       s.careerOnline = false; s.careerLedger = []
+      for (const k of ZERA_NA_CARREIRA_NOVA) (s as unknown as Record<string, unknown>)[k] = undefined // 🧹 02/12: nada da carreira anterior (o Oficial/EUA Oficial travava o leilão do rápido)
       s.reserveAuction = false; s.reserveListed = {} // não herda "modo reservas" de um jogo anterior (mesmo fix do rápido)
       s.sport = 'basquete'; s.nbaCareer = false // jogo rápido (não é carreira)
       // 🔨 o jeito do lance é DESTA partida: antes ele vinha da última partida de futebol (ficava ligado no estado)

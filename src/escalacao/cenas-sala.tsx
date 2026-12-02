@@ -180,7 +180,7 @@ function aqueceCenas(): void {
   if (aquecida || !cenasSalaLiberadas() || typeof document === 'undefined') return
   aquecida = true
   const vai = () => {
-    void import('./cenas-sala/festa-3d').catch(() => {})
+    // (02/12: a festa 3D do campeão saiu — só a final é aquecida)
     void import('./cenas-sala/final-3d').then(async m => {
       const cv = document.createElement('canvas'); cv.width = 320; cv.height = 200
       cv.style.cssText = 'position:fixed;left:-9999px;top:0;width:320px;height:200px;pointer-events:none;opacity:0'

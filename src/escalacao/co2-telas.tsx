@@ -3,6 +3,7 @@
 // Só nas contas dele por enquanto (`useCarreiraOnline2`). Nada aqui encosta nas salas rápidas/Minhas Ligas.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { tr } from './lang'
+import { OnlineLeagueManage } from './online-lobby-layout' // 🌐 02/12: o ⋮ de gerenciar, igual ao cartão das ligas
 import { OwnerSlot } from './owner-online-visual' // 🏟️ 28/11: sala de espera da carreira = as peças da sala de espera das salas online
 import { useEsc, co2LeLocal, co2LeLocalInfo } from './store'
 import { unpack } from './netpack'
@@ -13,7 +14,7 @@ import {
   co2PuxaSinais,co2PodeEscrever,co2VerificaAparelho,co2LeGavetasConferidas, co2Contexto, co2ProtocoloJogo, co2JogoAtivo, co2Gaveta, co2Pronto, co2Comecar, co2Apito, co2Ritmo, co2EncerrarDia, co2LePrivado, co2Agora, co2JaComecou,
   type Co2Sala, type Co2Mundo, TEMPOS_OPCOES, tempoPausa, tempoRodada,
   co2Pedidos, co2PedidoDecide, co2PedidoEntra, co2MeusPedidos, co2LeVirada, type Co2Pedido,
-  co2Sair, co2Saidas, co2SaidaAplicada, type Co2Saida,
+  co2Sair, co2Excluir, co2Saidas, co2SaidaAplicada, type Co2Saida,
 } from './co2'
 import { liveFormations } from './career-live-plan'
 import { useCo2Envio } from './co2-envio'
@@ -300,7 +301,7 @@ export function Co2Criar({ nomeClube, Secao, Opcoes, Layout, primeiro, onAbre, o
 // ═══ SALA DE ESPERA ═════════════════════════════════════════════════════════════════════════════════════════════════
 const DIV_COR: Record<string, string> = { A: '#B8892B', B: '#3E8E4E', C: '#9A7B33', D: '#7A7460', V: '#6B5B3E' }
 
-export function Co2Espera({ salaId, onSair, autoIniciar = false }: { salaId: string; onSair: () => void; /** 🏟️ 28/11: o dono apertou Começar na sala de espera normal → larga sozinho com o que escolheu ao criar */ autoIniciar?: boolean }) {
+export function Co2Espera({ salaId, onSair, autoIniciar = false, voltarDireto = false }: { salaId: string; onSair: () => void; /** 🏟️ 28/11: o dono apertou Começar na sala de espera normal → larga sozinho com o que escolheu ao criar */ autoIniciar?: boolean; /** ↩️ 02/12 (Diego: igual à Liga Draft): veio do Voltar de "Suas carreiras" → o dono cai direto na carreira, sem parar aqui */ voltarDireto?: boolean }) {
   const { dispatch } = useEsc()
   const sn = useCo2()
   const [erro, setErro] = useState('')
@@ -331,6 +332,14 @@ export function Co2Espera({ salaId, onSair, autoIniciar = false }: { salaId: str
     void comecar(cfg0?.modo ?? 'dinamica')
   })
   const souDono = !!sala && sala.dono === sn.uid
+  // ↩️ 02/12: Voltar de "Suas carreiras" numa carreira JÁ COMEÇADA = o mesmo toque do "Voltar pra carreira", sem a página no meio (dono).
+  // Convidado já entra sozinho quando a carreira está rolando (efeito abaixo); parada esperando o dono, ele fica aqui e lê o porquê.
+  const voltaFeita = useRef(false)
+  useEffect(() => {
+    if (!voltarDireto || voltaFeita.current || !co2PodeEscrever() || !souDono || comecou !== true || indo || !sala) return
+    voltaFeita.current = true
+    void comecar()
+  })
   const donoAqui = !!sala && sn.aqui.includes(sala.dono)
   // 👑 26/11 (Diego: "pode tirar o vice"): só o DONO comanda — sem o dono, a carreira espera (regra da coroa)
   const possoComandar = souDono
@@ -1175,22 +1184,57 @@ export function Co2CopaMundo({ top, seasonNo, seed, motor2, onPrize, onCard, onA
 
 // 🌐 01/12 (Diego: *"quando ele voltar outro dia, vai aparecer lá igual aparece no Liga Draft… pra ele voltar pra carreira"*): o cartão
 // "Suas carreiras" mora logo depois de "🏆 Suas ligas", no mesmo visual. ▶ Continuar abre a carreira (a mesma porta do painel antigo).
-export function Co2SuasCarreiras({ onAbre }: { onAbre: (id: string) => void }) {
-  const [salas, setSalas] = useState<(Co2Sala & { assento: number; meuClube: string })[] | null>(null)
-  useEffect(() => { let vivo = true; void co2MinhasSalas().then(s => { if (vivo) setSalas(s) }); return () => { vivo = false } }, [])
-  if (!salas?.length) return null
+// 🌐 Suas carreiras (02/12, Diego: "quero parecidos [com os da Liga Draft]… com voltar e etc… e não tem nem de excluir"): o MESMO cartão das
+// ligas (`ll-hub-league`, que o visual escuro já pinta) — nome, linha de info, ↩️ Voltar / ▶️ Entrar e, embaixo, 🗑️ Excluir (dono) ou
+// 🚪 Sair (convidado), dentro do ⋮ no visual novo. Excluir/sair sempre pede confirmação.
+export function Co2SuasCarreiras({ onAbre, onlineHub = false }: { onAbre: (id: string, voltar?: boolean) => void; onlineHub?: boolean }) {
+  const [salas, setSalas] = useState<(Co2Sala & { assento: number; meuClube: string; souDono: boolean })[] | null>(null)
+  const [aviso, setAviso] = useState('')
+  const [ocupado, setOcupado] = useState<string | null>(null)
+  const [rev, setRev] = useState(0)
+  useEffect(() => { let vivo = true; void co2MinhasSalas().then(s => { if (vivo) setSalas(s) }); return () => { vivo = false } }, [rev])
+  if (!salas?.length) return aviso ? <p className="text-sm font-bold text-center" style={{ color: '#1B7A3D' }}>{aviso}</p> : null
+  const tira = async (s: { id: string; nome: string; souDono: boolean }) => {
+    const ok = window.confirm(s.souDono
+      ? tr(`Excluir a carreira "${s.nome}"? Ela some pra todo mundo que está nela e não dá pra desfazer.`, `Delete the career "${s.nome}"? It disappears for everyone in it and cannot be undone.`)
+      : tr(`Sair da carreira "${s.nome}"? Seu clube fica com a máquina e você não volta mais pra ela.`, `Leave the career "${s.nome}"? Your club goes to the computer and you cannot come back.`))
+    if (!ok) return
+    setOcupado(s.id)
+    const r = s.souDono ? await co2Excluir(s.id) : await co2Sair(s.id)
+    setOcupado(null)
+    if (r === 'ok') { setAviso(s.souDono ? tr('🗑️ Carreira excluída.', '🗑️ Career deleted.') : tr('🚪 Você saiu da carreira.', '🚪 You left the career.')); setRev(v => v + 1) }
+    else setAviso(tr('Não deu certo agora. Tente de novo em instantes.', 'It did not work now. Try again in a moment.'))
+  }
+  return <Co2SuasCarreirasLista salas={salas} aviso={aviso} ocupado={ocupado} onlineHub={onlineHub} onAbre={onAbre} onTira={s => { void tira(s) }} />
+}
+
+/** a lista em si (separada pra bancada poder desenhar com dados de exemplo) */
+export function Co2SuasCarreirasLista({ salas, aviso, ocupado, onlineHub, onAbre, onTira }: { salas: { id: string; nome: string; codigo: string; temporada: number; meuClube: string; souDono: boolean }[]; aviso: string; ocupado: string | null; onlineHub: boolean; onAbre: (id: string, voltar?: boolean) => void; onTira: (s: { id: string; nome: string; souDono: boolean }) => void }) {
   return (
     <div data-co2-suas-carreiras className="ll-hub-leagues rounded-2xl border-[3px] border-black p-3 space-y-2" style={{ background: '#E7F0FF', boxShadow: `4px 4px 0 ${INK}` }}>
       <p className="font-black text-sm" style={{ ...OSWALD, color: '#1E3A8A' }}>{tr('🌐 Suas carreiras', '🌐 Your careers')}</p>
+      {aviso && <p className="text-[12px] font-bold" style={{ color: '#1B7A3D' }}>{aviso}</p>}
       {salas.map(s => (
-        <div key={s.id} className="ll-hub-league border-2 border-black rounded-xl px-3 py-2 bg-white flex items-center gap-2">
-          <div className="flex-1 min-w-0">
-            <p className="font-black text-black text-sm truncate" style={OSWALD}>{s.nome}</p>
-            <p className="text-black/60 text-[11px] font-bold truncate">{s.meuClube} · {s.codigo} · {s.temporada > 0 ? tr(`temporada ${s.temporada}`, `season ${s.temporada}`) : tr('ainda não começou', 'not started yet')}</p>
+        <div key={s.id} className="ll-hub-league border-2 border-black rounded-xl px-3 py-2 bg-white">
+          <div className="ll-hub-league-summary flex items-center gap-2">
+            <div className="ll-hub-league-main flex-1 min-w-0">
+              <p className="font-black text-black text-sm truncate" style={OSWALD}>{s.nome}</p>
+              <p className="text-black/60 text-[11px] font-bold">{s.temporada > 0 ? <b>{tr('TEMPORADA', 'SEASON')} {s.temporada} · </b> : null}{s.meuClube} · {s.codigo}{s.souDono ? '' : tr(' · você é convidado', ' · you are a guest')}</p>
+              <p className="font-black text-[11.5px]" style={{ ...OSWALD, color: s.temporada > 0 ? '#1B7A3D' : '#a87b00' }}>{s.temporada > 0 ? tr('🌐 Carreira em andamento', '🌐 Career in progress') : tr('⏳ Ainda não começou', '⏳ Not started yet')}</p>
+            </div>
+            <button type="button" onClick={() => onAbre(s.id, s.temporada > 0)} disabled={ocupado === s.id} className="border-2 border-black rounded-lg px-3 py-2 font-black text-xs uppercase shrink-0" style={{ background: GREEN, color: '#fff', ...OSWALD }}>
+              {s.temporada > 0 ? tr('↩️ Voltar', '↩️ Back') : tr('▶️ Entrar', '▶️ Join')}
+            </button>
           </div>
-          <button type="button" onClick={() => onAbre(s.id)} className="border-2 border-black rounded-lg px-3 py-2 font-black text-xs uppercase shrink-0" style={{ background: GREEN, color: '#fff', ...OSWALD }}>
-            {s.temporada > 0 ? tr('▶️ Continuar', '▶️ Continue') : tr('▶️ Entrar', '▶️ Join')}
-          </button>
+          <div className="ll-hub-league-actions flex gap-2 mt-2">
+            <OnlineLeagueManage enabled={onlineHub}>
+              <button type="button" onClick={() => onTira(s)} disabled={ocupado === s.id}
+                className="flex-1 border-2 border-black rounded-lg py-1.5 font-black text-[11.5px] active:translate-y-0.5"
+                style={{ background: '#E8503A', color: '#fff', ...OSWALD }}>
+                {ocupado === s.id ? '…' : s.souDono ? tr('🗑️ Excluir', '🗑️ Delete') : tr('🚪 Sair', '🚪 Leave')}
+              </button>
+            </OnlineLeagueManage>
+          </div>
         </div>
       ))}
     </div>
