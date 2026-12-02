@@ -17,9 +17,10 @@ export function desenharMarcadorCampo2D(cx:CanvasRenderingContext2D,X:number,Y:n
    const lum=(c:string)=>{const v=parseInt((c||'#888888').replace('#','').slice(0,6).padEnd(6,'8'),16);return ((v>>16)&255)*.299+((v>>8)&255)*.587+(v&255)*.114}
    const cs=[camisa,...ls].filter(Boolean),ord=[...cs].sort((a,b)=>lum(a)-lum(b)),escuro=ord[0],claro=ord[ord.length-1],outro=cs.find(c=>c!==escuro&&c!==claro)??escuro
    cx.fillStyle=claro;cx.fillRect(X-R,Y-R,R*2,R*2)
-   // 1ª (corpo escuro) = a arte: faixa preta em cima e vermelha embaixo · 2ª (corpo claro) = peito branco, as duas faixas lá embaixo
-   if(lum(camisa)<=lum(claro)-1){cx.fillStyle=escuro;cx.fillRect(X-R,Y-R*.44,R*2,R*.36);cx.fillStyle=outro;cx.fillRect(X-R,Y+R*.12,R*2,R*.36)}
-   else{cx.fillStyle=escuro;cx.fillRect(X-R,Y+R*.24,R*2,R*.2);cx.fillStyle=outro;cx.fillRect(X-R,Y+R*.58,R*2,R*.2)}
+   // as duas peças da arte do dono: 1ª (corpo escuro) = argolas de cima a baixo (preto·branco·vermelho·branco·preto·branco·vermelho)
+   // · 2ª (corpo claro) = branca com UMA faixa preta acima do meio e UMA vermelha abaixo
+   if(lum(camisa)<=lum(claro)-1){const seq=[escuro,claro,outro,claro,escuro,claro,outro],h=R*2/seq.length;seq.forEach((c,i)=>{cx.fillStyle=c;cx.fillRect(X-R,Y-R+i*h,R*2,h+.5)})}
+   else{cx.fillStyle=escuro;cx.fillRect(X-R,Y-R*.44,R*2,R*.36);cx.fillStyle=outro;cx.fillRect(X-R,Y+R*.12,R*2,R*.36)}
   }else{
   if(ls[0]){cx.fillStyle=ls[0];cx.fillRect(X-R*.62,Y-R,R*.3,R*2);cx.fillRect(X+R*.32,Y-R,R*.3,R*2)}
   if(ls[1]){cx.fillStyle=ls[1];cx.fillRect(X-R*.32,Y-R,R*.12,R*2);cx.fillRect(X+R*.2,Y-R,R*.12,R*2)}
