@@ -468,7 +468,7 @@ export const BIOS: Record<string, string> = {
   "Rio Ferdinand": "Zagueiro-elegância inglês. Saída de bola e leitura de craque no United dos títulos.",
   "John Terry": "JT, o capitão eterno do Chelsea. Corpo na frente de tudo e gols de zagueiro decisivos.",
   "Gerard Piqué": "Zagueiro de saída de bola refinada — pilar do Barça e da Espanha campeões de tudo.",
-  "Lilian Thuram": "O lateral-zagueiro dos dois gols na Copa de 98. Solidez e classe francesas na Juventus.",
+  "Lilian Thuram": "Lateral-direito da Juventus em 2002, também atuava como zagueiro. O francês dos dois gols na semifinal da Copa de 98 — solidez, velocidade e classe na defesa.",
   "Jaap Stam": "O holandês que era um tanque. Força e velocidade improváveis na zaga da treble do United.",
   "David Beckham": "O rei da bola parada. Cruzamentos e faltas milimétricas — estrela global dentro e fora de campo.",
   "Steven Gerrard": "O coração do Liverpool. Chutaço, liderança e a virada épica de Istambul em 2005.",
@@ -1777,6 +1777,7 @@ const GOL_EU: C[] = [
   { name: "Brad Friedel", club: "Blackburn", year: 2004, fame: 4, lo: 76, hi: 86, bio: "O muro americano da Premier League — 310 jogos seguidos sem faltar um, reflexos de gato e até gol marcado. Respeito eterno na Inglaterra." },
 ]
 const LAT_EU: C[] = [
+  { name: "Lilian Thuram", club: "Juventus", year: 2002, fame: 5, lo: 88, hi: 94 },
   { name: "Leighton Baines", club: "Everton", year: 2012, fame: 3, lo: 75, hi: 83, bio: "Lateral-esquerdo inglês de cruzamento e falta afiados — xodó do Everton." },
   { name: "Lucas Digne", club: "Everton", year: 2020, fame: 3, lo: 74, hi: 82 },
   { name: "Marcel Schmelzer", club: "Dortmund", year: 2013, fame: 3, lo: 67, hi: 79 },
@@ -1885,7 +1886,6 @@ const ZAG_EU: C[] = [
   { name: "John Terry", club: "Chelsea", year: 2007, fame: 5, lo: 88, hi: 94 },
   { name: "Gerard Piqué", club: "Barcelona", year: 2011, fame: 4, lo: 85, hi: 91 },
   { name: "Lúcio", club: "Inter", year: 2010, fame: 5, lo: 88, hi: 94 },
-  { name: "Lilian Thuram", club: "Juventus", year: 2002, fame: 5, lo: 88, hi: 94 },
   { name: "Jaap Stam", club: "Man United", year: 1999, fame: 4, lo: 85, hi: 91 },
   { name: "Marcel Desailly", club: "Milan", year: 1994, fame: 5, lo: 89, hi: 95 },
   { name: "Walter Samuel", club: "Inter", year: 2010, fame: 4, lo: 81, hi: 87 },
