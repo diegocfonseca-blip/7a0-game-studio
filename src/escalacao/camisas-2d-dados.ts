@@ -2,6 +2,7 @@
 // 🔒 Em SALA online só entra dado que a sala inteira tem: a lista pública dos batismos (por NOME) e o que o servidor disse
 // dos assentos (`esc_mantos_sala`/`esc_mimos_sala`, registrado em mimos.ts). O e-mail de quem olha só vale FORA de sala
 // (carreira offline: só o próprio dono vê a tela dele). A trava `npm run camisas-2d` confere isso.
+import { identidadeDoMeuClube } from './clube-identidade-private'
 import { mantoDoClube } from './batismos'
 import { mantoDaSala, manto2DaSala, mascoteDaSala, estouEmSala, ehMeuClube, meuMascoteBatismo, nomeSemEscudo } from './mimos'
 import { meuManto, meuMantoC3, meuKit2, mantoTriDaChave } from './manto'
@@ -19,6 +20,8 @@ export function kitDoTime(nome: string, cor: string, chaveFixa: (n: string) => s
   const n = limpo(nome || '')
   // 🎭 quem só COPIOU o nome de um batismo não veste o manto (o mimo é do e-mail do dono)
   if (!n || /\bFAKE\b/.test(n) || nomeSemEscudo(nome)) return kitLimpo([cor])
+  const privada=identidadeDoMeuClube(n).camisa
+  if(privada)return kitLimpo(privada.cores,cor)
   const sala = estouEmSala()
   const fixo = mantoDoClube(n)
   const daSala = fixo ? null : mantoDaSala(n)
