@@ -1,3 +1,10 @@
+## 02/12 — 🏆 Festa 3D do campeão DESLIGADA; o 3D fica só nos ônibus da final
+Diego (live do Futpoint, Liga + Copa Rio-SP): "não apareceu a animação de campeão… saiu tudo" → expliquei que a cena 3D tinha tomado o lugar
+das animações de tela cheia e que, sem plano B, quando o 3D não abre (celular fraco/live) não sobra nada → *"coloque então só a animação da
+final… o banner que mandei é mt mais leve"*. Feito: `FESTA_3D_CAMPEAO = false` (owner-online-visual.tsx) — volta o vídeo de campeão em tela
+cheia (imagem + efeito). Ônibus 3D da final seguem como estão. Pendente (se ele quiser o 3D do campeão de volta): plano B (se o 3D não
+aparecer em ~2 s, toca o vídeo de tela cheia) e o relógio da festa só começar quando o 3D aparecer.
+
 ## 02/12 — 🧹 Partida Rápida herdava o Brasil Oficial (Currículo: lance ia pra sobra) — consertado no branch
 Vídeo do Diego (pregão aberto + Currículo): o Praia Clube liderava com 11, o martelo batia e o pacote ia pra sobra; nenhum pacote era vendido.
 Causa: quem tinha jogado o Brasil Oficial ficava com a marca `oficial` no estado, e o `START` do rápido não limpava. Aí a régua do Oficial
