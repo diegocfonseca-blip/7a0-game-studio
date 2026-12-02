@@ -1,3 +1,8 @@
+## 02/12 — 🐍 Tricolor do Arruda FC (Geovany, souzact12) ganhou a 2ª camisa (pedido do Diego, com a arte dele)
+- Banco: `esc_kits_conta` tem2 = true, k2 = branco #F5F2EF · listra preta #110D0E · filete vermelho #B91515 (cores já medidas do
+  batismo). A 1ª segue a do batismo (preto/branco + vermelho de MANTO_TRI). Vale em sala, carreira e partida rápida, pelo mesmo
+  caminho da Loja (`esc_meus_kits`/`esc_mantos_sala2`). Pendente se ele quiser: listras DEITADAS como na arte (no jogo as listras saem em pé).
+
 ## 02/12 — 🚪 Sala online não puxa mais pra carreira online (Diego: *"pq eu q tenho q decidir aonde entro"*)
 - O lobby reabre sozinho a última sala de ESPERA da pessoa; a sala de espera da carreira online (mode `carreira2`) com
   `co2Iniciada` levava direto pro leilão da carreira. Agora, ao abrir as salas, ela é esquecida (`clearSavedRoom`) e a carreira
