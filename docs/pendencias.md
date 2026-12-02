@@ -5,7 +5,7 @@ da FINAL vira 8 s (`ABERTURA_FINAL_MS`, `respiroAntes(..., final)` em copa-passo
 "next" (`finalSegura`/`soltaFinal`, cenas-sala.tsx — solta no fim do vídeo, se o 3D falhar, no PULAR do dono ou no teto de 25 s). Vale nas
 salas: Liberta/Champions/Super Mundial convocadas, regionais, Copa do Mundo/Euro/América (`dueClockCommand`) e Copa dos 8/Relâmpago/Liberta da
 liga (screens.tsx). Nada muda no banco nem no canal. ⚠️ `npm run relogio` já falhava antes (1 problema) — não é desta mudança, conferir.
-## 👑🍷 02/12 — Batismo FUNDADOR Femininos FC (matheusferrettia) — NO BRANCH, esperando "publica"
+## 👑🍷 02/12 — Batismo FUNDADOR Femininos FC (matheusferrettia) — PUBLICADO ("Pode" do Diego)
 - Fundador dado À MÃO pelo Diego (sem Pix). Conta existe (criada 21/10). Fundador nº108 · sócio nº104.
 - Várzea, no lugar do bot Society do Zé (`OLD_NAME` + `VARZEA_TEAMS`).
 - Arte do dono (fundo verde chroma tirado; mascote e camisa se encostavam — separados): escudo 256×360 28 KB · mascote
