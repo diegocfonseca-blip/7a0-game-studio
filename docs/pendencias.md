@@ -1,3 +1,10 @@
+## 02/12 — 📡 Relógio das copas para de martelar o servidor — PRONTO NO BRANCH, NÃO PUBLICADO (Diego: *"Ok"* pra preparar)
+- Vigia 00:52 BRT: 2 convidados da Sala do Pio (Ozzy King, Goza Y Dorme FC) com ~10 mil pedidos/h cada (relógio regional 1.850/h,
+  relógio da Copa 1.670/h, game_rooms 4.400/h, room_players 2.600/h). Os 5 relógios (Champions, Liberta, Super Mundial, regionais e
+  Copa do Mundo/Euro/América) liam a cada 2 s SEM PARAR, mesmo com a aba escondida e com a copa já ACABADA.
+- Conserto (só aparelho): não lê com aba escondida (lê na hora ao voltar) e não lê mais depois do último passo parado. Comandos do
+  dono (250 ms) intactos. Falta: os GET de game_rooms/room_players a ~1 s do convidado (outra causa, ainda a investigar).
+
 ## 02/12 — 🚌 Final: ônibus 3D com 8 s e o dono segura o apito até acabar (ou PULAR)
 Diego: *"não tá deixando terminar o tempo da animação do vídeo do ônibus na final pra iniciar o próximo jogo"* → *"pode deixar com 8, porém
 mantenha o botão de pular pro host… só pode ir pro jogo quando acabar ou ele pular"*. Feito: `FINAL_DUR = 8` (final-3d.ts); a abertura antes

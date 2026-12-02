@@ -121,8 +121,12 @@ function useRelogioLiberta(roomId: string, edicao: number, seed: number, isHost:
   }, [roomId, edicao, seed, isHost, semBanco])
   useEffect(() => {
     void rpc(isHost ? 'init' : 'read')
-    const iv = setInterval(() => { void rpc(isHost && !atual.current ? 'init' : 'read') }, 2000)
-    return () => clearInterval(iv)
+    // 📡 02/12 (vigia: 2 convidados da Sala do Pio com ~1.800 leituras/h do relógio cada): não pergunta com a aba escondida (ao voltar,
+    // o 'visibilitychange' lê na hora) nem depois que a copa ACABOU (o relógio parado no último passo não muda mais).
+    const iv = setInterval(() => { if (typeof document !== 'undefined' && document.hidden) return; const r = atual.current; if (r && !r.running && r.step >= LIB.FIM) return; void rpc(isHost && !atual.current ? 'init' : 'read') }, 2000)
+    const volta = () => { if (!document.hidden) void rpc('read') }
+    document.addEventListener('visibilitychange', volta)
+    return () => { clearInterval(iv); document.removeEventListener('visibilitychange', volta) }
   }, [rpc, isHost])
   useEffect(() => {
     const t = setInterval(() => {
