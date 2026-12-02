@@ -15,7 +15,7 @@ import {ancorarMinutoCampo,passoRelogioCampo,suspenderRelogioCampo} from './camp
 //     (3 fileiras de torcida, placas nas laterais, bandeirão atrás do gol); no CELULAR fica em pé e o campo NÃO encolhe: a faixa
 //     da torcida tem a largura de sempre e as placas ficam só atrás dos gols (*"no móvel não vai diminuir o espaço do campo?"*).
 import { campoNaTela } from './campo2d-modo'
-import { camisasDoJogo } from './camisas-2d'
+import { camisasDoJogo, listrasDeitadas } from './camisas-2d'
 import { kitDoTime, kit2DoTime } from './camisas-2d-dados'
 import { CARIMBO_GOL } from './mascotes'
 import { climaDoJogo, noiteDoJogo, type Clima } from './campo2d-clima'
@@ -185,6 +185,7 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
   const kitFora2K = (kit2DoTime(fora.nome) ?? []).join(',') // 🎽 09/11: a 2ª camisa do visitante (Loja)
   const [camCasa, camFora] = useMemo(() => camisasDoJogo(kitCasaK.split(','), kitForaK.split(','), kitFora2K ? kitFora2K.split(',') : null), [kitCasaK, kitForaK, kitFora2K])
   const corCasa = camCasa.cor, corFora = camFora.cor
+  const deitCasa = listrasDeitadas(casa.nome) && !camCasa.reserva, deitFora = listrasDeitadas(fora.nome) && !camFora.reserva // 🐍 02/12: argolas (Tricolor do Arruda)
   const torcidaCasaK = coresBandeiraoCampo2D(casa.nome,kitCasaK.split(',')).join(','), torcidaForaK = coresBandeiraoCampo2D(fora.nome,kitForaK.split(',')).join(',')
   const listrasK = `${camCasa.listras.join(',')}|${camFora.listras.join(',')}`
   // o jogo do campinho: um por rodada (mesma semente das chances → o que a rádio narra é o que o campinho mostra)
@@ -825,7 +826,7 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
         const alvoDirecao = Math.atan2(deitado?q.dx:q.dy,deitado?q.dy:q.dx), antigaDirecao = direcoes.get(p) ?? alvoDirecao
         const direcao = dtJ <= 0 ? antigaDirecao : antigaDirecao + Math.atan2(Math.sin(alvoDirecao-antigaDirecao),Math.cos(alvoDirecao-antigaDirecao))*Math.min(1,dt/110)
         if(correndo)direcoes.set(p,direcao)
-        desenharMarcadorCampo2D(cx,X,festaPen?Y-Math.abs(Math.sin(cena.t*11))*R*.5:cena.festa?.lado===p.lado?Y-Math.abs(Math.sin(tempoTorcida*7+p.bx))*R*.14:Y,R,{name:comNome.has(p)&&!igualMapa?p.nome:'',color:camisa,stripes:(p.lado===0?camCasa:camFora).listras,number:String(numero.get(p)??''),portrait:im,owned:penalti ? cena.atl.indexOf(p)===penalti.batedor : p===cena.bola.dono,step:correndo?Math.sin(cena.t*14+p.bx):0,heading:correndo?direcao:undefined})
+        desenharMarcadorCampo2D(cx,X,festaPen?Y-Math.abs(Math.sin(cena.t*11))*R*.5:cena.festa?.lado===p.lado?Y-Math.abs(Math.sin(tempoTorcida*7+p.bx))*R*.14:Y,R,{name:comNome.has(p)&&!igualMapa?p.nome:'',color:camisa,stripes:(p.lado===0?camCasa:camFora).listras,deitadas:p.lado===0?deitCasa:deitFora,number:String(numero.get(p)??''),portrait:im,owned:penalti ? cena.atl.indexOf(p)===penalti.batedor : p===cena.bola.dono,step:correndo?Math.sin(cena.t*14+p.bx):0,heading:correndo?direcao:undefined})
       }
       for (const [X, Y, nome] of nomesPorCima) desenharNomeCampo2D(cx, X, Y, R, nome)
       // 👑 o BANCO da Kings, na lateral: quem ainda não entrou (apagadinho) e quem cumpre cartão (com o cartão do lado)
@@ -902,7 +903,7 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
       if(mapMatchId&&mapFPS){
         const [sx,sy,sw,sh]=rect(-1.5,-2,W+3,L+4)
         publicarSuperficieCampo2D({id:mapMatchId,owner:surfaceOwner,canvas:c,rect:{x:sx*dpr,y:sy*dpr,width:sw*dpr,height:sh*dpr},landscape:deitado,minute:simMin,
-          players:cena.atl.map((p,i)=>({key:String(i),name:p.nome,side:p.lado===0?'home':'away',keeper:p.grupo==='GOL',x:L/2-pos.get(p)!.y,z:pos.get(p)!.x-W/2,radius:R/S,marker:{name:p.nome,color:p.lado===0?corCasa:corFora,stripes:(p.lado===0?camCasa:camFora).listras,number:String(numero.get(p)??''),portrait:rostoDe.get(p.nome)??null,owned:penalti ? cena.atl.indexOf(p)===penalti.batedor : p===cena.bola.dono}})),
+          players:cena.atl.map((p,i)=>({key:String(i),name:p.nome,side:p.lado===0?'home':'away',keeper:p.grupo==='GOL',x:L/2-pos.get(p)!.y,z:pos.get(p)!.x-W/2,radius:R/S,marker:{name:p.nome,color:p.lado===0?corCasa:corFora,stripes:(p.lado===0?camCasa:camFora).listras,deitadas:p.lado===0?deitCasa:deitFora,number:String(numero.get(p)??''),portrait:rostoDe.get(p.nome)??null,owned:penalti ? cena.atl.indexOf(p)===penalti.batedor : p===cena.bola.dono}})),
           net:cena.rede?{sign:cena.rede.y0===0?1:-1,time:cena.rede.t0,age:cena.t-cena.rede.t0}:undefined,score:[cena.placar[0],cena.placar[1]],narration:cena.narra,arredores:penalti?undefined:arredoresParaMapa(cena as unknown as CenaArredores,auxs),penalties:estadoPenalti?{score:disputaPenaltis!.config.invertido?[estadoPenalti.placar[1],estadoPenalti.placar[0]]:estadoPenalti.placar,finished:estadoPenalti.encerrado}:undefined,clima,falas:[fala(0),fala(1)],autorGol:cena.festa?.autor??'',tecnicos:[casa.tecnico?nomeLimpo(casa.tecnico).split(' ').slice(-1)[0].toUpperCase():'',fora.tecnico?nomeLimpo(fora.tecnico).split(' ').slice(-1)[0].toUpperCase():''],referee:{x:L/2-juiz.y,z:juiz.x-W/2},
           ball:{x:L/2-bolaVis.y,y:.11+mis(bA.h,cena.bola.h),z:bolaVis.x-W/2},
           quase:qv&&!penalti?{side:qv.q.lado===0?'home':'away',x:L/2-qv.q.y,z:qv.q.x-W/2,age:qIdade,trave:qv.q.tipo==='trave'}:undefined,
@@ -915,7 +916,7 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
     }
     raf = requestAnimationFrame(quadro)
     return () => {cancelAnimationFrame(raf); climaSonoro.dispose();document.removeEventListener('visibilitychange',mudouVisibilidade);if(mapMatchId)soltarSuperficieCampo2D(mapMatchId,surfaceOwner)}
-  }, [jogo, larg, deitado, corCasa, corFora, torcidaCasaK, torcidaForaK, listrasK, noite, gramaPct, lotacao, mapMatchId, mapOnly, simular])
+  }, [jogo, larg, deitado, corCasa, corFora, torcidaCasaK, torcidaForaK, listrasK, deitCasa, deitFora, noite, gramaPct, lotacao, mapMatchId, mapOnly, simular])
 
   const time = festa ? (festa.lado === 0 ? casa : fora) : null
   // 📺 07/11: o TELÃO do estádio — quando a festa do gol termina, ele fica ~10 s com o escudo e o nome de quem fez

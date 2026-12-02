@@ -1,4 +1,4 @@
-export type MarcadorCampo2D={name:string;color:string;number:string;portrait:HTMLImageElement|null;owned:boolean;step?:number;heading?:number;referee?:boolean;/** 👕 06/11: os detalhes da camisa (2ª/3ª cor do manto) em listras finas; o corpo continua `color` */stripes?:string[]}
+export type MarcadorCampo2D={name:string;color:string;number:string;portrait:HTMLImageElement|null;owned:boolean;step?:number;heading?:number;referee?:boolean;/** 👕 06/11: os detalhes da camisa (2ª/3ª cor do manto) em listras finas; o corpo continua `color` */stripes?:string[];/** 🐍 02/12: listras DEITADAS (clube que tem argolas, ex. Tricolor do Arruda) */deitadas?:boolean}
 const INK='#0C0C0C',font=(px:number,weight=700)=>`${weight} ${Math.round(px)}px Oswald, "Arial Narrow", Arial, sans-serif`
 /** The same inexpensive 2D artwork on the existing canvas and on map markers. */
 export function desenharMarcadorCampo2D(cx:CanvasRenderingContext2D,X:number,Y:number,R:number,m:MarcadorCampo2D){
@@ -11,8 +11,13 @@ export function desenharMarcadorCampo2D(cx:CanvasRenderingContext2D,X:number,Y:n
  else{
   // 👕 manto: duas listras da 2ª cor (e um filete da 3ª no meio delas) — o corpo segue a principal, o número por cima com contorno
   const ls=m.stripes??[]
+  if(m.deitadas){
+   if(ls[0]){cx.fillStyle=ls[0];cx.fillRect(X-R,Y-R*.62,R*2,R*.3);cx.fillRect(X-R,Y+R*.32,R*2,R*.3)}
+   if(ls[1]){cx.fillStyle=ls[1];cx.fillRect(X-R,Y-R*.32,R*2,R*.12);cx.fillRect(X-R,Y+R*.2,R*2,R*.12)}
+  }else{
   if(ls[0]){cx.fillStyle=ls[0];cx.fillRect(X-R*.62,Y-R,R*.3,R*2);cx.fillRect(X+R*.32,Y-R,R*.3,R*2)}
   if(ls[1]){cx.fillStyle=ls[1];cx.fillRect(X-R*.32,Y-R,R*.12,R*2);cx.fillRect(X+R*.2,Y-R,R*.12,R*2)}
+  }
   cx.fillStyle='rgba(0,0,0,.22)';cx.fillRect(X-R,Y-R,R*2,R*.48);cx.font=font(R*1.05,800);cx.textAlign='center'
   if(ls.length&&!m.referee){cx.lineWidth=Math.max(1.5,R*.16);cx.lineJoin='round';cx.strokeStyle=tinta===INK?'rgba(255,255,255,.85)':'rgba(0,0,0,.7)';cx.strokeText(m.number,X,Y+R*.42)}
   cx.fillStyle=m.referee?'#FFE600':tinta;cx.fillText(m.number,X,Y+R*.42)}

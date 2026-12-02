@@ -392,6 +392,7 @@ const MANTO_ANGLE: Record<string, number> = {
   careca_ruivo: 0,      // 🔴⚫ Murriz FC — horizontais (rubro-negro)
   saoluiz_pitbull: 0,   // 🔴⚫⚪ São Luiz FC — horizontais: a camisa NOVA do dono (16/09) é de argolas, não de listras em pé. Sem esta linha o manto dele sairia vertical (o padrão) e não bateria com a camisa de verdade
   porco_marinheiro: 0,  // 🐷⚓ Marinheiros AS — horizontais (marujo/Palmeiras)
+  cobra_arruda: 0,      // 🐍 Tricolor do Arruda FC — horizontais (02/12, a arte das duas camisas que o dono mandou)
 }
 // ângulo da listra do MEU manto (pelo meu mascote). Só o próprio dono decora o seu.
 export function meuMantoAngle(): number {
