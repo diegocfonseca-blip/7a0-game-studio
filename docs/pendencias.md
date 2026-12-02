@@ -1,3 +1,9 @@
+## 02/12 — 🐍✅ Tricolor do Arruda: DUAS CAMISAS PUBLICADAS (Diego: *"Publica"*)
+- Igual à arte do dono: 1ª botão com argolas de cima a baixo (preto·branco·vermelho·branco…), 2ª branca com uma faixa preta e uma
+  vermelha; camisas da Loja deitadas (1ª desde o ombro, 2ª de peito branco). Preto NUNCA encosta no vermelho. Nada vertical pra ele.
+- Código: `deitadas` no marcador 2D, `listrasDeitadas`/`LISTRAS_DEITADAS` (camisas-2d.ts), `LISTRAS_H_CLUBES` (3D), `meuClubeDeitado`
+  (Loja), `MANTO_ANGLE.cobra_arruda = 0`. Banco: `esc_kits_conta` tem2 = true, k2 = #F5F2EF/#110D0E/#B91515 (ligado junto da publicação).
+
 ## 02/12 (madrugada) — 🐍 Arruda: 2ª camisa TIRADA e listras deitadas NÃO publicadas (Diego: *"o preto não pode encostar no vermelho… eu mando como ele quer"*)
 - `esc_kits_conta` do souzact12: tem2 = false, k2 = null (volta ao "Ainda não tem"). O commit 513e28a7 (listras deitadas 2D/3D/manto)
   ficou SÓ no branch — o desenho dele punha o vermelho colado no preto. Esperando a arte do Diego; regra: sempre branco entre preto e vermelho.
