@@ -92,6 +92,7 @@ export const CAMISAS_SALAO: Record<string, string> = {
   "Império FC": "imperio-camisa-v1.webp", // 👑🦡 Império FC (leodicasttro, 20/11)
   "Tunaldo FC": "tunaldo-camisa-v1.webp", // ⚫⚓ Tunaldo FC (faertes9, 22/11)
   "Vila Yolanda FC": "vilayolanda-camisa-v1.webp", // 🐷💚 Vila Yolanda FC (vf291204, 30/11)
+  "Femininos FC": "femininos-camisa-v1.webp", // 👑🍷 Femininos FC (matheusferrettia, 02/12)
   "Sport Clube Betasso": "betasso-camisa-v1.webp", // 🎸👑 Sport Clube Betasso (caiomooca2013, 23/11)
   "Pirituba SF": "pirituba-camisa-v1.webp", // 🐸👑 Pirituba SF (pedrosilveira0810, 23/11)
   "Lavras FC": "lavras-camisa-v1.webp", // 🐆 26/11: lavrasfc.pro (mesma camisa do Eight8 FC, exceção do Diego)

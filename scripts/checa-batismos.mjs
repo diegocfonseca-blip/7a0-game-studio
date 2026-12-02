@@ -92,6 +92,7 @@ const BATISMOS = [
   ['lucasnicodemosqq@gmail.com', 'Ceará SP Club'], // 👑⚫ Várzea (19/11, batismo) — no assento do bot Barcelona da Vila
   ['leodicasttro@hotmail.com', 'Império FC'], // 👑🦡 Várzea (20/11, batismo) — no assento do bot Juventude do Churrasco
   ['vf291204@gmail.com', 'Vila Yolanda FC'], // 🐷💚 Várzea (30/11, Fundador) — no assento do bot Boleiros da Brisa
+  ['matheusferrettia@gmail.com', 'Femininos FC'], // 👑🍷 Várzea (02/12, Fundador) — no assento do bot Society do Zé
   ['caiomooca2013@gmail.com', 'Sport Clube Betasso'], // 🎸👑 Várzea (23/11, Fundador) — no assento do bot Falta Técnica FC
   ['pedrosilveira0810@gmail.com', 'Pirituba SF'], // 🐸👑 Várzea (23/11, Fundador) — no assento do bot Doze Contra Onze
   ['faertes9@gmail.com', 'Tunaldo FC'], // ⚫⚓ Várzea (22/11, batismo) — no assento do bot Espeto Corrido FC

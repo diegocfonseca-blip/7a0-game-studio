@@ -189,6 +189,8 @@ export const MANTO_CONTAS: Record<string, [string, string]> = {
   'pedrosilveira0810@gmail.com': ['#0199F6', '#FC22BC'],
   // 🐷💚 Vila Yolanda FC — VERDE e BRANCO, MEDIDOS na camisa que o dono mandou (30/11): verde do corpo (#025221, 63%) e o branco das faixas/gola/P (#F2F2F1, 16%).
   'vf291204@gmail.com': ['#025221', '#F2F2F1'],
+  // 👑🍷 Femininos FC — PRETO e DOURADO, MEDIDOS na camisa que o dono mandou (02/12): preto do corpo (#140F0B) e o dourado das faixas (#F8B703).
+  'matheusferrettia@gmail.com': ['#140F0B', '#F8B703'],
   // 🎸👑 Sport Clube Betasso — GRENÁ e BRANCO, MEDIDOS na camisa que o dono mandou (23/11): grená do corpo (#890329, 44%) e o branco das listras/gola (#F7F4F4, 12%).
   'caiomooca2013@gmail.com': ['#890329', '#F7F4F4'],
   // 🐆👑 Lavras FC — PRETO e DOURADO, MEDIDOS na camisa que o dono mandou (16/11): preto do corpo (#0A0806) e o dourado das

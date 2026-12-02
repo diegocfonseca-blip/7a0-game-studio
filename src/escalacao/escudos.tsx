@@ -91,6 +91,7 @@ import cearaspEscudoImg from './img/cearasp-escudo.webp' // 👑⚫ Ceará SP Cl
 import imperioEscudoImg from './img/imperio-escudo.webp' // 👑🦡 Império FC (leodicasttro): arte própria do dono, 20/11
 import tunaldoEscudoImg from './img/tunaldo-escudo.webp' // ⚫⚓ Tunaldo FC (faertes9, batismo de 22/11): arte própria do dono
 import vilayolandaEscudoImg from './img/vilayolanda-escudo.webp' // 🐷💚 Vila Yolanda FC (vf291204, Fundador de 30/11): arte própria do dono
+import femininosEscudoImg from './img/femininos-escudo.webp' // 👑🍷 Femininos FC (matheusferrettia, Fundador de 02/12): arte própria do dono
 import betassoEscudoImg from './img/betasso-escudo.webp' // 🎸👑 Sport Clube Betasso (caiomooca2013, Fundador de 23/11): arte própria do dono
 import piritubaEscudoImg from './img/pirituba-escudo.webp' // 🐸👑 Pirituba SF (pedrosilveira0810, Fundador de 23/11): arte própria do dono
 import lavrasEscudoImg from './img/lavras-escudo.webp' // 🐆👑 Lavras FC (hugopereirabrito): arte própria do dono, 16/11
@@ -1024,6 +1025,11 @@ const tunaldoEscudoRender = (size: number) => (
 )
 // 🐸👑 PIRITUBA SF (pedrosilveira0810, batismo FUNDADOR nº105 de 23/11) — Várzea, no assento do bot Doze Contra Onze. 📏 309×360, 29 KB.
 // Escudo redondo azul e rosa com coroa, o Pererecão de boné rosa e "SF · SEX FOOTBALL". Fundo verde chroma tirado; conferido sobre vermelho.
+// 👑🍷 FEMININOS FC (matheusferrettia, batismo FUNDADOR nº108 de 02/12) — Várzea, no assento do bot Society do Zé. 📏 256×360, 28 KB.
+// Escudo preto e dourado com coroa, louros, a mesa da ceia e a bola. Fundo verde chroma tirado; conferido sobre vermelho.
+const femininosEscudoRender = (size: number) => (
+  <img src={femininosEscudoImg} height={size} width={Math.round(size * 256 / 360)} alt="Femininos FC" style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
+)
 // 🐷💚 VILA YOLANDA FC (vf291204, batismo FUNDADOR nº107 de 30/11) — Várzea, no assento do bot Boleiros da Brisa. 📏 234×360, 28 KB.
 // Escudo verde e branco com a estrela vermelha, "PALMEIRAS · VILA YOLANDA · FC", o P e os louros. Fundo verde chroma tirado; conferido sobre vermelho e creme.
 const vilayolandaEscudoRender = (size: number) => (
@@ -1833,6 +1839,11 @@ export const LOGOS_PRONTAS: Record<string, (size: number) => ReactNode> = {
   // 🐸👑 Pirituba SF (pedrosilveira0810) — BATISMO FUNDADOR. As formas do nome (regra 20/08). O Doze Contra Onze continua no jogo rápido.
   'Pirituba SF': piritubaEscudoRender,
   // 🐷💚 Vila Yolanda FC (vf291204) — BATISMO FUNDADOR. As formas do nome (regra 20/08). O Boleiros da Brisa continua no jogo rápido.
+  // 👑🍷 Femininos FC (matheusferrettia) — BATISMO FUNDADOR. As formas do nome (regra 20/08). O Society do Zé continua no jogo rápido.
+  'Femininos FC': femininosEscudoRender,
+  'Femininos': femininosEscudoRender,
+  'Femininos EC': femininosEscudoRender,
+  'Femininos SC': femininosEscudoRender,
   'Vila Yolanda FC': vilayolandaEscudoRender,
   'Vila Yolanda': vilayolandaEscudoRender,
   'Vila Yolanda EC': vilayolandaEscudoRender,

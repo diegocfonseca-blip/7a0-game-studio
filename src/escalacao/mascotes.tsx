@@ -90,6 +90,7 @@ import cearaspMascoteImg from './img/cearasp-mascote.webp' // 👑 Ceará SP Clu
 import imperioMascoteImg from './img/imperio-mascote.webp' // 👑🦡 Império FC (leodicasttro): arte própria do dono, 20/11
 import tunaldoMascoteImg from './img/tunaldo-mascote.webp' // ⚫⚓ Tunaldo FC (faertes9, batismo de 22/11): arte própria do dono
 import vilayolandaMascoteImg from './img/vilayolanda-mascote.webp' // 🐷💚 Vila Yolanda FC (vf291204, Fundador de 30/11): arte própria do dono
+import femininosMascoteImg from './img/femininos-mascote.webp' // 👑🍷 Femininos FC (matheusferrettia, Fundador de 02/12): arte própria do dono
 import betassoMascoteImg from './img/betasso-mascote.webp' // 🎸👑 Sport Clube Betasso (caiomooca2013, Fundador de 23/11): arte própria do dono
 import piritubaMascoteImg from './img/pirituba-mascote.webp' // 🐸👑 Pirituba SF (pedrosilveira0810, Fundador de 23/11): arte própria do dono
 import lavrasMascoteImg from './img/lavras-mascote.webp' // 🐆 Lavras FC (hugopereirabrito): arte própria do dono, 16/11
@@ -499,6 +500,11 @@ export const MASCOTES: Record<string, ReactNode> = {
   ),
   // 🐸👑 O PERERECÃO (mascote do Pirituba SF — pedrosilveira0810, Fundador de 23/11): o sapo azul de boné rosa virado, agachado na
   // POSE DE SAPO (pedido do Diego, 23/11), com a camisa e o calção azul e rosa. Arte do próprio dono. 📏 424×440, 44 KB — altura 176. mascote_key = "pirituba_pererecao".
+  // 👑🍷 O PENSADOR (mascote do Femininos FC — matheusferrettia, Fundador de 02/12): o boleiro de cabelo platinado, mão no queixo,
+  // manto vermelho, sentado no barril com o pé na bola. Arte do próprio dono. 📏 275×440, 39 KB — altura 176. mascote_key = "femininos_pensador".
+  femininos_pensador: (
+    <img src={femininosMascoteImg} height={176} width={Math.round(176 * 275 / 440)} alt="O Pensador — Femininos FC" style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
+  ),
   // 🐷💚 O GOBATO (mascote do Vila Yolanda FC — vf291204, Fundador de 30/11): o porco verde bombado de punho erguido, camisa verde
   // do Palmeiras Vila Yolanda e o pé em cima da bola na pedra. Arte do próprio dono. 📏 275×440, 41 KB — altura 176. mascote_key = "vilayolanda_gobato".
   vilayolanda_gobato: (
@@ -1490,6 +1496,11 @@ export const CARIMBO_GOL: Record<string, string> = {
   'Tunaldo SC': 'tunaldo_craque',
   // 🐸👑 o Pererecão carimba o gol do Pirituba SF (pedrosilveira0810, 23/11).
   'Pirituba SF': 'pirituba_pererecao',
+  // 👑🍷 o Pensador carimba o gol do Femininos FC (matheusferrettia, 02/12).
+  'Femininos FC': 'femininos_pensador',
+  'Femininos': 'femininos_pensador',
+  'Femininos EC': 'femininos_pensador',
+  'Femininos SC': 'femininos_pensador',
   // 🐷💚 o Gobato carimba o gol do Vila Yolanda FC (vf291204, 30/11).
   'Vila Yolanda FC': 'vilayolanda_gobato',
   'Vila Yolanda': 'vilayolanda_gobato',
@@ -1712,6 +1723,7 @@ export const MASCOTE_NOME: Record<string, string> = {
   cearasp_rei: 'O Rei', // 👑 Ceará SP Club (lucasnicodemosqq, 19/11)
   imperio_texugo: 'O Texugo Rei', // 👑🦡 Império FC (leodicasttro, 20/11)
   vilayolanda_gobato: 'Gobato', // 🐷💚 Vila Yolanda FC (vf291204, Fundador de 30/11)
+  femininos_pensador: 'O Pensador', // 👑🍷 Femininos FC (matheusferrettia, Fundador de 02/12)
   betasso_beto: 'Apenas um Beto', // 🎸👑 Sport Clube Betasso (caiomooca2013, Fundador de 23/11)
   pirituba_pererecao: 'Pererecão', // 🐸👑 Pirituba SF (pedrosilveira0810, Fundador de 23/11)
   tunaldo_craque: 'O Craque Tunaldo', // ⚫⚓ Tunaldo FC (faertes9, batismo de 22/11)
