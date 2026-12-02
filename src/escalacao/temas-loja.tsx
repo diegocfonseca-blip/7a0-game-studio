@@ -27,8 +27,8 @@ function MiniTema({ c, size = 64 }: { c: ClubeCoracaoTema; size?: number }) {
   )
 }
 
-export function TemasNaLoja({ temBatismo, fundador, h2, sub, card, preco, reais }: {
-  temBatismo: boolean; fundador: boolean; h2: CSSProperties; sub: CSSProperties; card: CSSProperties; preco: CSSProperties; reais: (v: number) => string
+export function TemasNaLoja({ escudoIncluido=false, temBatismo, fundador, h2, sub, card, preco, reais }: {
+  escudoIncluido?: boolean; temBatismo: boolean; fundador: boolean; h2: CSSProperties; sub: CSSProperties; card: CSSProperties; preco: CSSProperties; reais: (v: number) => string
 }) {
   const precoClube = fundador ? PRECO_FUNDADOR : PRECO
   const email = loggedEmail()
@@ -84,7 +84,7 @@ export function TemasNaLoja({ temBatismo, fundador, h2, sub, card, preco, reais 
     </div>
 
     {/* 🛡️ DO SEU CLUBE — só quem tem clube batizado */}
-    <div style={{ ...card, marginTop: 8, opacity: temBatismo ? 1 : .75 }}>
+    {!escudoIncluido && <div style={{ ...card, marginTop: 8, opacity: temBatismo ? 1 : .75 }}>
       <b style={{ ...OSW, fontSize: 17, textTransform: 'uppercase', display: 'block' }}>🛡️ {tr('Tema do seu clube', 'Your club theme')} · {reais(precoClube)}</b>
       <small style={{ fontSize: 11, fontWeight: 700, lineHeight: 1.3, display: 'block', marginTop: 2 }}>{tr('Feito com a arte do SEU clube batizado: escudo gigante no fundo, a mascote na tela e as cores do manto, em 2 versões (escura e clara). A gente monta depois do Pix, em até 2 dias.', 'Made with YOUR named club’s art: giant crest in the background, the mascot on screen and your kit colours, in 2 versions (dark and light). We build it after the Pix, within 2 days.')}</small>
       {fundador && <p style={{ fontSize: 11.5, fontWeight: 800, margin: '6px 0 0', color: '#7a4d00' }}>🖋 {tr(`Fundador: o tema do seu clube já vem no plano (1 tema). Quer mais? Por ${reais(PRECO_FUNDADOR)} você ganha o tema do clube + uma 2ª cor de fundo com a sua mascote. O do time de coração é à parte.`, `Founder: your club theme comes with the plan (1 theme). Want more? For ${reais(PRECO_FUNDADOR)} you get the club theme + a 2nd background colour with your mascot. Your team theme is sold separately.`)}</p>}
@@ -93,6 +93,6 @@ export function TemasNaLoja({ temBatismo, fundador, h2, sub, card, preco, reais 
           ? <div style={{ marginTop: 10 }}><PixMP key="tema-clube" produto="tema_clube" valor={precoClube} /></div>
           : <button onClick={() => setPagando('clube')} style={{ ...preco, marginTop: 8 }}>{tr('Comprar', 'Buy')} · {reais(precoClube)}</button>)
         : <p style={{ fontSize: 11.5, fontWeight: 800, margin: '6px 0 0' }}>🔒 {tr('Só pra quem tem clube batizado (é a arte do seu clube). O tema do time de coração aí em cima é pra todo mundo.', 'Only for named-club owners (it uses your club’s art). The team theme above is for everyone.')}</p>}
-    </div>
+    </div>}
   </div>
 }

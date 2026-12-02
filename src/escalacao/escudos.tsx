@@ -15,6 +15,8 @@
 // 🖼️ EXCEÇÃO APROVADA (Diego, 10/08): batismo pode usar ARTE PRÓPRIA em imagem
 // quando o dono manda o arquivo (caso Tôka10). Regra prática: webp comprimido,
 // kit inteiro ≤ ~40 KB (o site tem ~3 MB, então isso é ~1% — irrelevante).
+import { identidadeDoMeuClube } from './clube-identidade-private'
+import type { EscudoIdentidade } from './clube-identidade-model'
 import { ESCUDOS_NBA } from './escudos-nba'
 import { getSport } from './sport'
 import { escudosOficiaisLigados } from './escudo-oficial-chave'
@@ -2119,30 +2121,34 @@ const logoPronta = (n: string) => {
 // `escudos-oficiais.ts`, arquivo fora do bundle). Liga/desliga junto do baralho do modo (`setActiveCatalog` no store); fora do
 // modo nada muda.
 export { ligaEscudosOficiais } from './escudo-oficial-chave'
-export function Escudo({ nome: nomeCru, size = 30, title, automatic=false }: { nome: string; size?: number; title?: string; automatic?:boolean }) {
+export function Escudo({ nome: nomeCru, size = 30, title, automatic=false, original=false, design }: { nome: string; size?: number; title?: string; automatic?:boolean; original?:boolean; design?:EscudoIdentidade }) {
+  const personalizado=design ?? (!automatic && !original ? identidadeDoMeuClube(nomeCru).escudo : undefined)
+  const gerado=automatic || !!personalizado
   const nome = nomeLimpo(nomeCru) || nomeCru // 🧼 mesmo escudo com ou sem o selo do tier
   // 🏀🛡️ 18/11 (Diego: *"pedi escudos oficiais"*): no basquete, as 30 franquias da NBA usam o logo OFICIAL (public/escudos-nba)
-  const nba = getSport() === 'basquete' && !automatic ? ESCUDOS_NBA[nome] : undefined
+  const nba = getSport() === 'basquete' && !gerado ? ESCUDOS_NBA[nome] : undefined
   if (nba) return <img src={`${import.meta.env.BASE_URL}${nba.src}`} alt={title ?? nome} title={title ?? nome} width={Math.round(size * nba.w / nba.h)} height={size} style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
-  const of = escudosOficiaisLigados() && !automatic ? (ESCUDOS_OFICIAIS as Record<string, { src: string; w: number; h: number }>)[nome] : undefined
+  const of = escudosOficiaisLigados() && !gerado ? (ESCUDOS_OFICIAIS as Record<string, { src: string; w: number; h: number }>)[nome] : undefined
   if (of) return <img src={`${import.meta.env.BASE_URL}${of.src}`} alt={title ?? nome} title={title ?? nome} width={Math.round(size * of.w / of.h)} height={size} style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
   // logo artesanal: bate pelo nome EXATO; se não achar, tenta o nome ATUAL do
   // batismo (save antigo que ficou com o nome velho — ex.: "Cuiabagre" →
   // "Império Samambaia"). Assim a logo comprada aparece mesmo em carreira antiga.
-  const pronta = automatic ? null : logoPronta(nome) ?? logoPronta(newestTeamName(nome))
+  const pronta = gerado ? null : logoPronta(nome) ?? logoPronta(newestTeamName(nome))
   if (pronta) return <>{pronta(size)}</>
-  const d = escudoDe(nome)
+  const base=escudoDe(nome)
+  const d=personalizado?.modo==='custom'?{...base,...personalizado,sim:personalizado.simbolo==='nome'?base.sim:null}:base
+  const emoji=personalizado?.modo==='custom'&&personalizado.simbolo==='emoji'?personalizado.emoji:null
   const mini = size < 40
   const shape = SHAPES[d.shape]
-  const cid = 'esc' + hashNome(nome).toString(36)
+  const cid = 'esc' + hashNome(nome+JSON.stringify(personalizado??null)).toString(36)
   const w = Math.round(size * 200 / 240)
   return (
     <svg width={w} height={size} viewBox="0 0 200 240" aria-label={title ?? nome} role="img" style={{ flex: 'none', display: 'block' }}>
       <defs><clipPath id={cid}><path d={shape} /></clipPath></defs>
       <path d={shape} fill={d.c1} />
-      <g clipPath={`url(#${cid})`}>{padrao(d.pat, d.c2)}</g>
+      <g clipPath={`url(#${cid})`}>{padrao(d.pat, d.c2)}{personalizado?.modo==='custom'&&personalizado.c3&&<path d="M76 0V240M124 0V240" stroke={personalizado.c3} strokeWidth="7" />}</g>
       <path d={shape} fill="none" stroke={INK} strokeWidth={mini ? 9 : 7} strokeLinejoin="round" />
-      {d.sim
+      {emoji ? <text x="100" y="143" textAnchor="middle" fontSize="83">{emoji}</text> : d.sim
         // escala pra NENHUM símbolo encostar na borda (o mini cresce um tico: na
         // tabela o que vale é enxergar a silhueta). O centro do escudo é ~(100,118).
         ? <g transform={`translate(100 118) scale(${mini ? 1 : .88}) translate(-100 -118)`}>{SIM[d.sim](d.c2)}</g>
