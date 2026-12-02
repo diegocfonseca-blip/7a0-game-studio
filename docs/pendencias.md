@@ -5,6 +5,51 @@ Diego: *"N vi a de campeão… o pacote da carta de campeão está atrapalhando�
 - ✅ Escudo do vídeo de campeão do tamanho aprovado (antes, quando a tela mandava escudo de 150/160 px, ele saía gigante por cima do título).
 - ✅ Til e acento do título voltaram ("É CAMPEÃO!", "CAMPEÃO DA AMÉRICA").
 - Conferido na bancada `scripts/teste-festa-desktop` (390 · 1280 · 1920; `?v=fila` testa a ordem). ⚠️ Outra sessão também mexe na festa do campeão hoje — conferir conflito no merge.
+## 01/12 — 🟢 CENAS 3D DA SALA PRA TODOS (final + campeão) + cores por competição
+- Diego: *"publique já pra todo mundo… da chegada da final e também do campeão… a temática das cores… Champions tem uma cor,
+  Libertadores outra… em relação aos painéis"*. `CENAS_SALA_GERAL = true` (sport.ts); desligar = `false` (volta só Diego+Futpoint).
+- Festa: telão e painéis laterais do palco vestem a competição (fundo/moldura/faixa com o nome); clube no escudo, nome e fita.
+  Prints: liberta/champions/mundo/riosp conferidos na bancada (`qa-cena-sala.html?modo=festa&comp=…`).
+- Novidade na home (01/12). Junto vão: trava da carreira online, canto com dono fora, fila festa→pacote, final sem tela preta.
+
+## 01/12 — 🚌 Final 3D sem tela preta (Diego: sala do Futpoint ficou preta ~5 s; *"pode fazer os 3"*)
+- Fica DENTRO do placar/campo 2D (mais leve que tela nova: desenha área menor).
+- 1) Fundo do quadro = a arte da final de sempre (`c.bg` + estádio): aparece na hora; o 3D entra por cima quando pronto.
+- 2) Aquecimento: com as cenas ligadas, ~6 s depois do login (ocioso) o jogo baixa festa-3d/final-3d e monta a final escondida
+  320×200, desenha e descarta (`aqueceCenas`, cenas-sala.tsx) — código e shaders já prontos na final de verdade.
+- 3) `FINAL_DUR` 7 → 5 s (do tamanho da contagem). Só Diego + Futpoint. Reverter = reverter o commit.
+
+## 01/12 — 🎁⏳ Pacote do campeão espera a festa (Diego: *"não vi a de campeão… o pacote está atrapalhando"* → *"Faz"*)
+- Causa: no fim (liga e toda copa online) o pacote do campeão (tela cheia, z 100030) abria JUNTO com a festa; a festa 3D roda
+  dentro do placar (z 60) e ficava escondida atrás dele.
+- Agora (só com as cenas da sala ligadas = Diego + Futpoint): `useEsperaFestaCampeao` (campeao-cinema.tsx) segura o popup do
+  pacote 2,5 s e enquanto houver campeão cinema na fila/tocando; acabou ou Pular → o pacote abre. A carta já está garantida na conta
+  antes (nada muda no prêmio). Basquete fora. Reverter = reverter o commit.
+
+## 01/12 — 📣🤖 Canto do clube continua com o dono fora da sala (Diego: *"ele estando ou não vai ter"*)
+- Sala online: o canto da casa (mascote → `CANTO_POR_MASCOTE`) agora fica guardado por sala em `mimos.ts` (`mascoteDoCantoDaSala`,
+  só cresce, zera ao trocar/sair da sala). Dono saiu e o time virou bot → quem joga contra ele em casa segue ouvindo o canto.
+- Limite: quem ENTRA/recarrega depois que o dono já saiu não tem o dado (o servidor só devolve quem está sentado) → torcida padrão.
+  Fechar isso pede mudar `esc_mimos_sala` no banco (trava a API 1–3 min) — só se o Diego pedir.
+- Neymarzetti/Futpoint seguem só com canto na gala (não estão na lista de canto de jogo). Reverter = reverter o commit.
+
+## 01/12 — 🔐 Carreira online: sair e entrar na mesma aba não trava mais (Diego: *"Sim"*)
+- Diego ficou preso em "Conferindo conexão e acesso deste aparelho…" ao reabrir a carreira na MESMA aba (18h10). A trava da aba
+  anterior ainda não tinha soltado, a aba ganhava token novo e o banco via "outro aparelho" por 3 min.
+- Conserto só no aparelho: `tokenDoAparelhoCo2` tenta o MESMO token por ~0,8 s antes de criar outro; enquanto a vaga é de outro,
+  confere a cada 10 s e assume sozinha quando a reserva velha vence (`esperaVaga`, co2.ts); aviso agora diz que libera em até 3 min.
+  Sem banco/saves. Reverter = reverter o commit.
+
+## 01/12 — 🧑‍💼 PRESIDENTE 3D (aos poucos) + abertura descartada
+- Diego: *"Não quero mais entrada… deixa só a final e o campeão… comece a renderizar aos poucos… barba, cabelo, bigode, avatar, cor de pele"*.
+- Abertura da liga: DESCARTADA (fica a bancada `scripts/cena-onibus/abertura.ts`, desligada no jogo).
+- Presidente 3D: um corpo base com esqueleto Mixamo (anda/comemora como os jogadores) + peças 3D trocáveis (33 roupas · 20 cabelos · 7 barbas/
+  bigodes · brinco · 3 tons de pele), cada peça tirada da arte 2D que já existe. Ordem: corpo + pele → terno/gala dourada/camiseta branca →
+  cabelos mais usados (kaká 2007, messi 2023, cristiano 2014, beckham) → barbas → o resto. Mostrar print de cada leva antes de seguir.
+  Quando estiver pronto, a festa do campeão troca o desenho pelo 3D.
+- Caminho confirmado (01/12): o Diego gera no TRIPO (Image to 3D, já sai com esqueleto de 78 ossos e animação — ex. o
+  `soccer_player_3d_model.glb` que ele mandou, estilo realista, clipe "swagger"). Referências pro presidente em
+  `scripts/mockups/presidente-3d/ref-*.png` (terno, gala dourada, camiseta branca — careca e sem barba). Esperando os GLBs.
 
 ## 01/12 — Carreira online: largada, personagem e leilão
 

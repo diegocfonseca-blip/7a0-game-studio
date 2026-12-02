@@ -613,7 +613,7 @@ export function useSuperMundialLiberado(): boolean {
 // trecho do vídeo"): trechos GRAVADOS das cenas 3D da carreira (ônibus chegando, festa no pódio) tocando como vídeo na sala — abertura
 // da liga (rodada 1, o dono segura a largada até o fim do trecho ou o PULAR), túnel da final das copas e o fundo da animação de
 // campeão (liga e copas). Nenhum 3D roda na sala. Começa só Diego + Futpoint; liberar geral = CENAS_SALA_GERAL = true.
-const CENAS_SALA_GERAL = false
+const CENAS_SALA_GERAL = true // 🟢 01/12 (Diego: "publique já pra todo mundo… da chegada da final e também do campeão"). false = volta só Diego + Futpoint
 const CENAS_SALA_TESTERS = new Set(['diego.c.fonseca@gmail.com', 'gfpicolo13@gmail.com'])
 let cenasSalaOk = CENAS_SALA_GERAL
 let cenasSalaQA = false // 🧪 só a bancada local liga (via __cenasSalaQA, que nem existe no build)

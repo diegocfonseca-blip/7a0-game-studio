@@ -152,6 +152,7 @@ import { AvisoDaVez } from './aviso'
 import { MUDANCAS_JOGADORES } from './novidades-jogadores'
 import { useLang, useT, getLang, ordinal, tr } from './lang'
 import { useBrasilOficial, usePregaoNovo, useCenasSala } from './sport'
+import { useEsperaFestaCampeao } from './campeao-cinema'
 import { CenaAbertura, CENA_ABERTURA_MS } from './cenas-sala' // 🎬 01/12: cenas gravadas nas salas online // 🇧🇷 Brasil Oficial (15/11): por enquanto SÓ a conta do Diego
 import { EscolhaCarreira, EscolhaClubeOficial } from './brasil-oficial-tela'
 import { FaixaProximaCompeticao, proximasCompeticoes, useCopasDaSala, avisoTodosNaCopa, RODADAS_DO_AVISO } from './proxima-competicao'
@@ -11322,13 +11323,15 @@ export function CardCollectPrompt({ seasonKey, origin = 'online', onClaimed, onG
   // 🎬 01/12 (Diego: *"N vi a de campeão… o pacote da carta de campeão está atrapalhando"*): o pacote abre só depois da festa do campeão
   // (ou do Pular). Uma folga curta entre uma festa e a próxima, e um teto de 25 s pra nunca prender o pacote.
   const festaNaTela = useFestaTocando()
-  const [esperaFesta, setEsperaFesta] = useState(true)
+  const [esperaMinha, setEsperaFesta] = useState(true)
   useEffect(() => {
     if (festaNaTela) { setEsperaFesta(true); return }
     const t = setTimeout(() => setEsperaFesta(false), 700)
     return () => clearTimeout(t)
   }, [festaNaTela])
   useEffect(() => { const t = setTimeout(() => setEsperaFesta(false), 25_000); return () => clearTimeout(t) }, [])
+  const esperaCenas = useEsperaFestaCampeao(useCenasSala() && !nba) // 🎁⏳ 01/12: o pacote só abre depois da festa do campeão (cenas da sala)
+  const esperaFesta = esperaMinha || esperaCenas
   const savedRef = useRef(false) // idempotência: grava a carta UMA vez por montagem
   const userIdRef = useRef<string | null>(null) // conta já resolvida — persist() reusa, sem bater na rede de novo
 
@@ -11557,6 +11560,7 @@ export function CardCollectPrompt({ seasonKey, origin = 'online', onClaimed, onG
       </button>
     )
   }
+  if (esperaFesta) return null // a festa do campeão toca primeiro; o pacote vem logo depois
   return createPortal(
     // Acima do torneio (99996), depois da comemoração (100040).
     <div role="dialog" aria-modal="true" aria-label={tr('Carta do campeão','Champion card')} onClick={() => setDismissed(true)} style={{ position: 'fixed', inset: 0, zIndex: 100030, background: 'rgba(8,6,3,.64)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, overflowY: 'auto' }}>

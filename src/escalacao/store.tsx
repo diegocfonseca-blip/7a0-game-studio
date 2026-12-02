@@ -77,7 +77,7 @@ import { perfilDoClube, setorDaObsessao, fatorOrcamento, fatorTeto, LOUCURA_CHAN
 import type { DivTecnico } from './tecnicos'
 import { formacaoAtual, formacaoPorRotulo } from './formacoes'
 import { souBarao } from './manto'
-import { registraMeusNomes, registraMimosDaSala, limpaMimosDaSala, marcaSalaDosMimos } from './mimos'
+import { registraMeusNomes, registraMimosDaSala, limpaMimosDaSala, marcaSalaDosMimos, marcaSalaDoCanto } from './mimos'
 import { buildNbaCatalog, NBA_CLUBS } from './basquete-deck'
 import { GRUPOS_2026, sorteiaGrupos, parCup, gruposCompletos, classificadosCup } from './eua-cup' // 🏀🏆 NBA Cup real do EUA Oficial
 import { sorteiaLoteria, entraNoDraft, escolhaDoBot, forcaDraft } from './eua-draft' // 🏀🎓 Draft do EUA Oficial
@@ -17905,6 +17905,7 @@ export function EscProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     marcaSalaDosMimos(!!salaDosMimos) // 👕 camisas do 2D: em sala, só dado da sala (06/11)
     if (!salaDosMimos) { limpaMimosDaSala(); return }
+    marcaSalaDoCanto(salaDosMimos) // 📣 01/12: canto do clube fica mesmo com o dono fora (zera só ao trocar de sala)
     let vivo = true
     const nomePorAssento = new Map(stateRef.current.managers.map(m => [m.id, m.teamName]))
     // 🪑 12/10 (Diego, sala de DUPLAS: "eu e o Fabulous com o escudo do Guimarães SCI do saci"):

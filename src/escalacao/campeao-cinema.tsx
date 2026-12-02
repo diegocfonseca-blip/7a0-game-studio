@@ -79,6 +79,21 @@ export function useFilaDoCinemaVazia() { return useSyncExternalStore(assina, () 
 export function marcaFestaAntiga() { antigas++; avisa(); return () => { antigas--; avisa() } }
 /** o vídeo do campeão DESTE título (tema + clube) acabou de tocar ou está na fila → a festa antiga seria o mesmo teatro de novo */
 export const cinemaDoTitulo = (tema: TemaCampeao, nome: string) => fila.includes(`${tema}|${nome}`) || Date.now() - (tocouEm.get(`${tema}|${nome}`) ?? 0) < 120_000
+/** 🎁⏳ 01/12 (Diego: "não vi a de campeão… o pacote da carta de campeão está atrapalhando"): com as cenas da sala ligadas, o
+ *  pacote do campeão ESPERA a festa. Segura nos primeiros 2,5 s (a festa pode montar logo depois do pacote) e enquanto houver
+ *  campeão cinema na fila/tocando; acabou ou foi pulada, o pacote aparece. Sem cenas: nunca segura (nada muda pros outros). */
+export function useEsperaFestaCampeao(ligado: boolean): boolean {
+  const [, tick] = useState(0)
+  const [graca, setGraca] = useState(ligado)
+  useEffect(() => {
+    if (!ligado) return
+    const f = () => tick(n => n + 1)
+    ouvintes.add(f)
+    const t = setTimeout(() => setGraca(false), 2500)
+    return () => { ouvintes.delete(f); clearTimeout(t) }
+  }, [ligado])
+  return ligado && (graca || fila.length > 0)
+}
 
 export function CampeaoCinema({ chave, tema, nome, crest, retratos, mascote, dupla, festa, onDone }: {
   chave: string; tema: TemaCampeao; nome: string; crest?: ReactNode; retratos: string[]; mascote?: ReactNode; /** 🤝 01/12: "Ana & Beto" quando o campeão é uma DUPLA */ dupla?: string | null; /** 🎬 01/12: sala online — o pódio em festa (trecho gravado) no lugar da arte parada */ festa?: Omit<DadosFesta, 'escudo' | 'mascote'>; onDone?:()=>void

@@ -111,9 +111,17 @@ export function registraMimosDaSala(linhas: { clube: string; mascote?: string | 
     m.set(chaveEscudo(l.clube), { mascote, escudo, manto, manto2 })
   }
   mimosDaSala = m
+  for (const [k, v] of m) if (v.mascote) cantoFixo.set(k, v.mascote)
 }
+// 📣🤖 01/12 (Diego: "ele estando ou não vai ter"): o CANTO de um clube da sala não some quando o dono sai e o time vira bot.
+// O servidor só devolve mimo de quem está sentado agora; aqui fica guardada a mascote de cada clube que JÁ apareceu nesta sala
+// (só cresce, zera ao trocar/sair da sala). Só o canto lê isto — escudo/mascote do gol seguem a regra de sempre.
+let cantoFixo = new Map<string, string>()
+let salaDoCanto = ''
+export const marcaSalaDoCanto = (sala: string): void => { if (sala !== salaDoCanto) { salaDoCanto = sala; cantoFixo = new Map() } }
+export const mascoteDoCantoDaSala = (nome: string): string | null => mimosDaSala.get(chaveEscudo(nome))?.mascote ?? cantoFixo.get(chaveEscudo(nome)) ?? null
 /** limpa ao sair da sala — mimo de sala não pode vazar pro jogo solo seguinte */
-export const limpaMimosDaSala = (): void => { mimosDaSala = new Map() }
+export const limpaMimosDaSala = (): void => { mimosDaSala = new Map(); cantoFixo = new Map(); salaDoCanto = '' }
 /** mascote de batismo do dono DESTE clube da sala (null = não é de ninguém) */
 export const mascoteDaSala = (nome: string): string | null => mimosDaSala.get(chaveEscudo(nome))?.mascote ?? null
 /** clube de batismo do dono DESTE clube da sala (pra achar o escudo na lista fixa) */
