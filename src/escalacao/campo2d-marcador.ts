@@ -2,7 +2,7 @@ export type MarcadorCampo2D={name:string;color:string;number:string;portrait:HTM
 const INK='#0C0C0C',font=(px:number,weight=700)=>`${weight} ${Math.round(px)}px Oswald, "Arial Narrow", Arial, sans-serif`
 /** The same inexpensive 2D artwork on the existing canvas and on map markers. */
 export function desenharMarcadorCampo2D(cx:CanvasRenderingContext2D,X:number,Y:number,R:number,m:MarcadorCampo2D){
- const camisa=m.color,n=parseInt((camisa||'#888888').replace('#','').slice(0,6).padEnd(6,'8'),16),tinta=((n>>16)&255)*.299+((n>>8)&255)*.587+(n&255)*.114>160?INK:'#fff',im=m.portrait,temRosto=!!(im?.complete&&im.naturalWidth)
+ const camisa=m.color,n=parseInt((camisa||'#888888').replace('#','').slice(0,6).padEnd(6,'8'),16),tinta=m.deitadas?'#fff':((n>>16)&255)*.299+((n>>8)&255)*.587+(n&255)*.114>160?INK:'#fff',im=m.portrait,temRosto=!!(im?.complete&&im.naturalWidth)
  // Peça de botão: base espessa, sombra e aro; sem pés/corpo humano.
  cx.beginPath();cx.ellipse(X+1,Y+R*.53,R*1.08,R*.62,0,0,7);cx.fillStyle='rgba(0,0,0,.28)';cx.fill()
  cx.beginPath();cx.arc(X,Y+2,R+1,0,7);cx.fillStyle='#111913';cx.fill()
@@ -12,8 +12,13 @@ export function desenharMarcadorCampo2D(cx:CanvasRenderingContext2D,X:number,Y:n
   // 👕 manto: duas listras da 2ª cor (e um filete da 3ª no meio delas) — o corpo segue a principal, o número por cima com contorno
   const ls=m.stripes??[]
   if(m.deitadas){
-   if(ls[0]){cx.fillStyle=ls[0];cx.fillRect(X-R,Y-R*.62,R*2,R*.3);cx.fillRect(X-R,Y+R*.32,R*2,R*.3)}
-   if(ls[1]){cx.fillStyle=ls[1];cx.fillRect(X-R,Y-R*.32,R*2,R*.12);cx.fillRect(X-R,Y+R*.2,R*2,R*.12)}
+   // 🐍 02/12 (arte do Tricolor do Arruda que o dono mandou): fundo CLARO, faixa ESCURA em cima, faixa da 3ª cor embaixo e o
+   // claro sempre no meio — o preto NUNCA encosta no vermelho. Vale pras duas camisas (a peça é a mesma na arte).
+   const lum=(c:string)=>{const v=parseInt((c||'#888888').replace('#','').slice(0,6).padEnd(6,'8'),16);return ((v>>16)&255)*.299+((v>>8)&255)*.587+(v&255)*.114}
+   const cs=[camisa,...ls].filter(Boolean),ord=[...cs].sort((a,b)=>lum(a)-lum(b)),escuro=ord[0],claro=ord[ord.length-1],outro=cs.find(c=>c!==escuro&&c!==claro)??escuro
+   cx.fillStyle=claro;cx.fillRect(X-R,Y-R,R*2,R*2)
+   cx.fillStyle=escuro;cx.fillRect(X-R,Y-R*.44,R*2,R*.36)
+   cx.fillStyle=outro;cx.fillRect(X-R,Y+R*.12,R*2,R*.36)
   }else{
   if(ls[0]){cx.fillStyle=ls[0];cx.fillRect(X-R*.62,Y-R,R*.3,R*2);cx.fillRect(X+R*.32,Y-R,R*.3,R*2)}
   if(ls[1]){cx.fillStyle=ls[1];cx.fillRect(X-R*.32,Y-R,R*.12,R*2);cx.fillRect(X+R*.2,Y-R,R*.12,R*2)}
