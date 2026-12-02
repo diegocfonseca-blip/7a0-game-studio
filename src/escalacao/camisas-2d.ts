@@ -77,3 +77,13 @@ export function camisasDoJogo(casaKit: string[], foraKit: string[], foraKit2?: s
   const res = deltaE(principal, RESERVA_BRANCA) > deltaE(principal, RESERVA_PRETA) ? RESERVA_BRANCA : RESERVA_PRETA
   return [camCasa, { cor: res, listras: [], reserva: true }]
 }
+
+// 🐍 02/12 (Diego, com a arte do dono: *"faça da forma que está que ele mandou"*): clubes com listras DEITADAS (argolas) no
+// campinho 2D e no 3D. Pelo NOME do clube (sem acento/caixa/emoji e sem FC/EC/SC no fim). Clube novo deitado = uma linha aqui
+// E em `LISTRAS_H_CLUBES` (futebol3d/uniformes.mjs).
+export const LISTRAS_DEITADAS = new Set(['tricolor do arruda'])
+export function chaveListra(nome: string): string {
+  return (nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N} ]/gu, ' ').replace(/\s*\((voce)\)\s*$/i, '')
+    .toLowerCase().replace(/\s+/g, ' ').trim().replace(/\s+(fc|ec|sc)$/, '').trim()
+}
+export const listrasDeitadas = (nome: string): boolean => LISTRAS_DEITADAS.has(chaveListra(nome))

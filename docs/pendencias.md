@@ -5,6 +5,21 @@ da FINAL vira 8 s (`ABERTURA_FINAL_MS`, `respiroAntes(..., final)` em copa-passo
 "next" (`finalSegura`/`soltaFinal`, cenas-sala.tsx — solta no fim do vídeo, se o 3D falhar, no PULAR do dono ou no teto de 25 s). Vale nas
 salas: Liberta/Champions/Super Mundial convocadas, regionais, Copa do Mundo/Euro/América (`dueClockCommand`) e Copa dos 8/Relâmpago/Liberta da
 liga (screens.tsx). Nada muda no banco nem no canal. ⚠️ `npm run relogio` já falhava antes (1 problema) — não é desta mudança, conferir.
+## 02/12 — 🐍✅ Tricolor do Arruda: DUAS CAMISAS PUBLICADAS (Diego: *"Publica"*)
+- Igual à arte do dono: 1ª botão com argolas de cima a baixo (preto·branco·vermelho·branco…), 2ª branca com uma faixa preta e uma
+  vermelha; camisas da Loja deitadas (1ª desde o ombro, 2ª de peito branco). Preto NUNCA encosta no vermelho. Nada vertical pra ele.
+- Código: `deitadas` no marcador 2D, `listrasDeitadas`/`LISTRAS_DEITADAS` (camisas-2d.ts), `LISTRAS_H_CLUBES` (3D), `meuClubeDeitado`
+  (Loja), `MANTO_ANGLE.cobra_arruda = 0`. Banco: `esc_kits_conta` tem2 = true, k2 = #F5F2EF/#110D0E/#B91515 (ligado junto da publicação).
+
+## 02/12 (madrugada) — 🐍 Arruda: 2ª camisa TIRADA e listras deitadas NÃO publicadas (Diego: *"o preto não pode encostar no vermelho… eu mando como ele quer"*)
+- `esc_kits_conta` do souzact12: tem2 = false, k2 = null (volta ao "Ainda não tem"). O commit 513e28a7 (listras deitadas 2D/3D/manto)
+  ficou SÓ no branch — o desenho dele punha o vermelho colado no preto. Esperando a arte do Diego; regra: sempre branco entre preto e vermelho.
+
+## 02/12 — 🐍 Tricolor do Arruda FC (Geovany, souzact12) ganhou a 2ª camisa (pedido do Diego, com a arte dele)
+- Banco: `esc_kits_conta` tem2 = true, k2 = branco #F5F2EF · listra preta #110D0E · filete vermelho #B91515 (cores já medidas do
+  batismo). A 1ª segue a do batismo (preto/branco + vermelho de MANTO_TRI). Vale em sala, carreira e partida rápida, pelo mesmo
+  caminho da Loja (`esc_meus_kits`/`esc_mantos_sala2`). ✅ Listras DEITADAS (Diego: *"faça da forma q está q ele mandou"*): campinho 2D (`listrasDeitadas`, camisas-2d.ts → `deitadas` no marcador), 3D (`LISTRAS_H_CLUBES`, uniformes.mjs → `listras_h`) e manto da tela dele (`MANTO_ANGLE.cobra_arruda = 0`). Print `scripts/mockups/arruda-pecas-deitadas.png`.
+
 
 ## 02/12 — 🌐 Suas carreiras: cartão igual ao das ligas + Excluir/Sair + Voltar direto — PUBLICADO (Diego: "Sim")
 ↩️ Voltar numa carreira já começada leva o DONO direto pra carreira (mesmo caminho do "Voltar pra carreira", `voltarDireto` no Co2Espera); convidado já entrava sozinho; a página de espera só aparece quando não começou ou quando a carreira está parada esperando o dono.
