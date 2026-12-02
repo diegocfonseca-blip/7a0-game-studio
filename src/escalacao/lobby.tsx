@@ -1272,6 +1272,10 @@ export function EscLobby() {
           .eq('status', 'started').then(() => {}, () => {})
         rd.status = 'waiting'
       }
+      // 🚪 02/12 (Diego: "pq eu q tenho q decidir aonde entro"): a sala de espera de uma CARREIRA ONLINE que já começou não puxa
+      // ninguém sozinha ao abrir as salas — ela levava direto pro leilão da carreira. A carreira se abre por "Suas carreiras".
+      const gsW = rd.game_state as (GS & { co2Iniciada?: boolean }) | undefined
+      if (rd.status === 'waiting' && (gsW?.mode as string | undefined) === 'carreira2' && gsW?.co2Iniciada) { clearSavedRoom(); return }
       if (rd.status === 'waiting') {
         const { data: mySlot } = await supabase.from('room_players').select('*').eq('room_id', rd.id).eq('user_id', user.id).maybeSingle()
         if (!mySlot) { clearSavedRoom(); return }

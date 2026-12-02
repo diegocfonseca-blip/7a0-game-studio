@@ -1,3 +1,9 @@
+## 02/12 — 🚪 Sala online não puxa mais pra carreira online (Diego: *"pq eu q tenho q decidir aonde entro"*)
+- O lobby reabre sozinho a última sala de ESPERA da pessoa; a sala de espera da carreira online (mode `carreira2`) com
+  `co2Iniciada` levava direto pro leilão da carreira. Agora, ao abrir as salas, ela é esquecida (`clearSavedRoom`) e a carreira
+  se abre por "Suas carreiras". Salas rápidas/ligas: nada muda. Fechadas no banco as salas de espera J7779Q/HVS4E2 (só dele; as 10
+  carreiras ficaram). Reverter = reverter o commit.
+
 ## 01/12 — 🏆 Festa do campeão × pacote da carta (todas as competições) — no branch, aguardando ordem de publicar
 Diego: *"N vi a de campeão… o pacote da carta de campeão está atrapalhando… analise… em todas as competições"* + *"analisar desktop também"* → *"faça sim"*.
 - ✅ O pacote do campeão (`CardCollectPrompt`) espera a festa terminar (vídeo, fila de vídeos e festa antiga), com 0,7 s de folga e teto de 25 s. A carta continua gravada na hora; só a janela espera (`useFestaTocando`, campeao-cinema.tsx).
