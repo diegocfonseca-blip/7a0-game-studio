@@ -1,3 +1,10 @@
+## 02/12 — 🧹 Partida Rápida herdava o Brasil Oficial (Currículo: lance ia pra sobra) — consertado no branch
+Vídeo do Diego (pregão aberto + Currículo): o Praia Clube liderava com 11, o martelo batia e o pacote ia pra sobra; nenhum pacote era vendido.
+Causa: quem tinha jogado o Brasil Oficial ficava com a marca `oficial` no estado, e o `START` do rápido não limpava. Aí a régua do Oficial
+(`contratacaoOficialPermitida`: só clube brasileiro da série) recusava todo arremate — no Currículo todos, no Clubes os de fora, no
+envelope de jogador as cartas de clube estrangeiro. Conserto: `START` (sem carreira) e `START_NBA` zeram `ZERA_NA_CARREIRA_NOVA`
+(a mesma lista que a carreira nova já usa). Trava no fim do `npm run pregao-aberto`. Sala online não era afetada (a régua só vale offline).
+
 ## 01/12 — 🏆 Festa do campeão × pacote da carta (todas as competições) — PUBLICADO 02/12 (Diego: "Sim"), junto com o conserto da outra sessão (o pacote espera as duas festas)
 Diego: *"N vi a de campeão… o pacote da carta de campeão está atrapalhando… analise… em todas as competições"* + *"analisar desktop também"* → *"faça sim"*.
 - ✅ O pacote do campeão (`CardCollectPrompt`) espera a festa terminar (vídeo, fila de vídeos e festa antiga), com 0,7 s de folga e teto de 25 s. A carta continua gravada na hora; só a janela espera (`useFestaTocando`, campeao-cinema.tsx).
