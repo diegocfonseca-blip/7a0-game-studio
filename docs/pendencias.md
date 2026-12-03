@@ -5,6 +5,12 @@
 - Conserto (só aparelho): não lê com aba escondida (lê na hora ao voltar) e não lê mais depois do último passo parado. Comandos do
   dono (250 ms) intactos. Falta: os GET de game_rooms/room_players a ~1 s do convidado (outra causa, ainda a investigar).
 
+## ⚔️ 03/12 — Clãs da semana sumiram ("Nenhum clã ainda") — CONSERTADO no banco
+- Print do Diego. O ranking dos clãs passou do tempo do servidor (>8 s: recalculava a semana inteira pra cada um dos 18 clãs), a lista
+  guardada parou às 10h08 e o celular recebia vazio. `esc_cla_ranking` agora calcula a semana uma vez só: 0,75 s, mesmos dados
+  (`docs/sql/cla-ranking-rapido-20261203.sql`, APLICADO). Sem deploy. Fica de olho: `esc_cla_bloco` (painel do meu clã) ainda chama
+  `esc_clas_semana` 2-3 vezes (~1-2 s), dentro do limite.
+
 ## 🚪 03/12 — Carreira online: quem não pode entrar é barrado NA ENTRADA — PUBLICADO ("Sim publica")
 - Prints do Diego (sala "teste"): o Gol do bh7 (sem plano, já em outra carreira online) entrou na sala de espera e só no "começar"
   veio o alerta "Ficaram de fora"; aí a carreira abriu com o dono sozinho ("chame pelo menos 1 amigo" — parecia uma 2ª sala de espera).
