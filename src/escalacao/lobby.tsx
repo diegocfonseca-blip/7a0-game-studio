@@ -3206,6 +3206,11 @@ export function EscLobby() {
       setRoomError(tr(`🔒 Sem plano, dá pra estar em 1 ${tipo} por vez — você já está na "${lim[2].trim()}". Saia dela (botão Sair da sala, dentro da liga) ou tenha qualquer plano ⭐ pra jogar em quantas quiser.`, `🔒 Without a plan you can be in 1 ${tipo} at a time — you are already in "${lim[2].trim()}". Leave it (Leave room, inside the league) or go ⭐ Craque to play in as many as you want.`))
       setLoading(false); return
     }
+    // 🌐 03/12: "uma carreira online por vez" agora é trava do BANCO (gatilho `esc_carr_entrada_trava`) — aqui abre o mesmo aviso
+    if (!insOk && /CO2_OUTRA_CARREIRA/.test(lastErr) && co2SalaAlvo) {
+      const pode = await co2PodeEntrar(co2SalaAlvo)
+      setLoading(false); setCo2Barrado({ alvo: rd, pw, outras: pode.outras }); return
+    }
     if (!insOk && /LIGA_REMOVIDO/.test(lastErr)) { // 🚫 24/11: o dono removeu esta pessoa da liga — só volta com pedido novo aceito por ele
       // 🙋 26/11 (Diego): pode pedir convite "como qualquer outra pessoa" — liga começada = só com plano — e volta num time NOVO
       setLoading(false)

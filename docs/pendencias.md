@@ -11,6 +11,11 @@
 - Agora: `esc_carr_pode_entrar(p_sala)` (APLICADO, `docs/sql/carreira-online-pode-entrar-20261203.sql`, a mesma regra do `esc_carr_da_sala`)
   é perguntada no `enterRoom`; barrado vê a janela "🌐 Uma carreira online por vez" com a(s) carreira(s) dele e o botão 🚪 Sair / 🗑️ Excluir
   (dono) — saiu, entra na hora — + "⭐ com plano, várias". E se no começar ninguém além do dono entrou, a carreira NÃO abre (fica na espera com aviso).
+- 🔁 Mesmo dia, Diego: *"Pq tá C msm erro deixando entrar"* — o Gol do bh7 entrou de novo (sala 33F2KK, 15:30 UTC, depois do deploy).
+  O banco respondia "não pode" certo; o furo é que a pergunta era SÓ do aparelho, e aparelho com a versão antiga aberta (publicar não
+  recarrega) entra direto. Agora a trava é do BANCO: gatilho `esc_carr_entrada_trava` em `room_players` (APLICADO,
+  `docs/sql/carreira-online-entrada-banco-20261203.sql`) recusa a vaga com `CO2_OUTRA_CARREIRA|nomes`, e o `enterRoom` abre a mesma janela.
+  Testado no banco: Gol do bh7 barrado na 33F2KK; sala rápida comum continua entrando. Reverter: `drop trigger esc_carr_entrada_trava_trg on room_players`.
 
 ## 02/12 — 🚌 Final: ônibus 3D com 8 s e o dono segura o apito até acabar (ou PULAR)
 Diego: *"não tá deixando terminar o tempo da animação do vídeo do ônibus na final pra iniciar o próximo jogo"* → *"pode deixar com 8, porém
