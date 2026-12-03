@@ -12,7 +12,7 @@ da FINAL vira 8 s (`ABERTURA_FINAL_MS`, `respiroAntes(..., final)` em copa-passo
 "next" (`finalSegura`/`soltaFinal`, cenas-sala.tsx — solta no fim do vídeo, se o 3D falhar, no PULAR do dono ou no teto de 25 s). Vale nas
 salas: Liberta/Champions/Super Mundial convocadas, regionais, Copa do Mundo/Euro/América (`dueClockCommand`) e Copa dos 8/Relâmpago/Liberta da
 liga (screens.tsx). Nada muda no banco nem no canal. ⚠️ `npm run relogio` já falhava antes (1 problema) — não é desta mudança, conferir.
-## 🌴 03/12 — Vice City mais imersivo: cada carta vira CENA — FEITO só Diego + Futpoint (no branch, esperando "publica")
+## 🌴 03/12 — Vice City mais imersivo: cada carta vira CENA — PUBLICADO PRA TODOS ("Publique pra todos já")
 - Diego: *"cartas ganhando vida… de um usuário pro outro"*. Proposta aceita: cena de 2–3 s que sai do escudo de quem usou e vai no rival,
   na tela de todos, NO LUGAR da faixa de texto (régua do "mesmo teatro não aparece duas vezes"), sem parar o pregão e sem mensagem extra
   no canal (cada aparelho monta a cena a partir do feed que já chega). Nada de nome/logo de GTA.
@@ -27,6 +27,10 @@ liga (screens.tsx). Nada muda no banco nem no canal. ⚠️ `npm run relogio` j�
   te mira; a carta de quem tenta não é gasta) e ❤️ **Lucia, meu amor** (amarra você e o rival; o próximo golpe que um levar, o outro leva junto,
   com estrela pros dois; um par por vez). `teste: true` no catálogo: só saem no sorteio quando a sala roda no aparelho do Diego/Futpoint
   (`viceCartasTeste`). ⚠️ "Lucia" é nome de personagem do GTA 6 — exceção pedida por ele à regra "nada com nome do GTA". Trava no `npm run vice-city`.
+- 🟢 03/12 (*"quero tudo isso mais tudo q falamos… publique pra todos já"*): `VICE_CENAS_GERAL = true`, as cartas novas saem pra todos,
+  🤿 **Mergulho** (−2 estrelas, peso 4) e o **CERCO de 10 s**: chegou em 5 estrelas → "🚨 a polícia está chegando" pra sala toda (`v.cercado`);
+  ele foge com 🎨 Funilaria (zera) ou 🤿 Mergulho (−2); não fugiu → BUSTED no tique (`viceCercoTick`). Depois do BUSTED, Funilaria/Mergulho
+  ficam apagadas (estrela não conta mais). `paAssinatura` passou a olhar o feed/busted/cerco do Vice City.
 - 📍 03/12 (Diego: *"tirar aqueles botões GOL LAT ZAG MEI ATA em cima p encaixar as cartas de golpe… desktop tem espaço pros dois"*): no
   celular a fileira de posições sai da barra de cima e no lugar entra a `ViceCenaVaga` (faixa fina "os golpes aparecem aqui"; no golpe,
   os escudos entram ali, sem mudar a altura). A frase fica no quadro VICE CITY de baixo. No computador a fileira continua e a vaga vem junto.

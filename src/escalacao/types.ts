@@ -441,6 +441,8 @@ export type ViceState = {
   pneuAte?: Record<number, number>
   /** 🆕 03/12: 🏚️ esconderijo — até quando ninguém mira nele · ❤️ parceria (Lucia, meu amor) — os dois amarrados (ida e volta) */
   esconderijoAte?: Record<number, number>
+  /** 🚨 03/12: chegou em 5 estrelas → a polícia está chegando: até quando ele pode fugir (Funilaria/Mergulho) antes do BUSTED */
+  cercado?: Record<number, number>
   parceria?: Record<number, number>
   jacare?: Record<number, number>
   missao?: Record<number, number>

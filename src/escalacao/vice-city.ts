@@ -19,7 +19,7 @@ export type GolpeId =
   | 'pneu' | 'jacare' | 'npc' | 'trapaca' | 'missao' | 'paraquedas' | 'loja' | 'contrabando'
   // 🆕 03/12 (Diego: *"faça tb esconderijo e coloque 30s. Parceria faça mas coloque Lucia meu amor C coração"*) — por enquanto só saem
   // nas salas em que o DONO é Diego ou Futpoint (`teste`, ver `sorteiaGolpe`)
-  | 'esconderijo' | 'parceria'
+  | 'esconderijo' | 'parceria' | 'mergulho'
 
 export type Golpe = {
   id: GolpeId
@@ -51,7 +51,7 @@ export const GOLPES: Record<GolpeId, Golpe> = {
   fuga: { id: 'fuga', emoji: '🚁', nome: ['Fuga de helicóptero', 'Chopper escape'], faz: ['Devolve o próximo golpe pra quem usou', 'Sends the next attack back to its sender'], alvo: false, peso: 3 },
   propina: { id: 'propina', emoji: '💵', nome: ['Propina', 'Bribe'], faz: ['Sua próxima carta sai pela metade do preço', 'Your next card costs half'], alvo: false, peso: 3 },
   x9: { id: 'x9', emoji: '📡', nome: ['X9', 'Informant'], faz: ['Mostra só pra você as 3 próximas cartas da mesa', 'Shows only you the next 3 cards'], alvo: false, peso: 3 },
-  funilaria: { id: 'funilaria', emoji: '🎨', nome: ['Funilaria', 'Respray'], faz: ['Zera as suas estrelas', 'Clears your stars'], alvo: false, peso: 3 },
+  funilaria: { id: 'funilaria', emoji: '🎨', nome: ['Funilaria', 'Respray'], faz: ['Zera as suas estrelas (e foge da polícia quando ela estiver chegando)', 'Clears your stars (and escapes when the police are coming)'], alvo: false, peso: 3 },
   bolsa: { id: 'bolsa', emoji: '🎲', nome: ['Bolsa misteriosa', 'Mystery bag'], faz: ['Vira outra carta de golpe, sorteada', 'Turns into another random card'], alvo: false, peso: 2 },
   // 🆕 21/11 — as 8 que o Diego escolheu (só o que NÃO tinha parecido: WASTED/Trote = Blitz, Guincho = Cadeia… ficaram de fora)
   pneu: { id: 'pneu', emoji: '🛞', nome: ['Pneu furado', 'Flat tire'], faz: ['Por 30 s o rival só dá lance de +1', 'For 30 s they can only bid +1'], alvo: true, peso: 4 },
@@ -62,8 +62,10 @@ export const GOLPES: Record<GolpeId, Golpe> = {
   paraquedas: { id: 'paraquedas', emoji: '🪂', nome: ['Paraquedas', 'Parachute'], faz: ['Uma LENDA aleatória cai do céu no seu time, de graça', 'A random LEGEND drops into your team, free'], alvo: false, peso: 1 },
   loja: { id: 'loja', emoji: '🔫', nome: ['Loja de armas', 'Gun shop'], faz: ['Paga 10 moedas e ganha mais 1 carta de golpe aleatória', 'Pay 10 coins and get 1 more random heist card'], alvo: false, peso: 3 },
   contrabando: { id: 'contrabando', emoji: '✈️', nome: ['Contrabando', 'Smuggling'], faz: ['O avião passa pra sala toda e o caixote cai pra 1 pessoa sorteada: ela ganha 1 carta de golpe', 'The plane flies over everyone and drops a crate on 1 random player: they get 1 heist card'], alvo: false, peso: 3 },
-  esconderijo: { id: 'esconderijo', emoji: '🏚️', nome: ['Esconderijo', 'Hideout'], faz: ['Por 30 s ninguém pode te mirar com golpe', 'For 30 s nobody can target you'], alvo: false, peso: 3, teste: true },
-  parceria: { id: 'parceria', emoji: '❤️', nome: ['Lucia, meu amor', 'Lucia, my love'], faz: ['Amarra você e o rival: o próximo golpe que um de vocês levar, o outro leva junto', 'Ties you and a rival: the next heist one of you takes, the other takes too'], alvo: true, peso: 3, teste: true },
+  esconderijo: { id: 'esconderijo', emoji: '🏚️', nome: ['Esconderijo', 'Hideout'], faz: ['Por 30 s ninguém pode te mirar com golpe', 'For 30 s nobody can target you'], alvo: false, peso: 3 },
+  parceria: { id: 'parceria', emoji: '❤️', nome: ['Lucia, meu amor', 'Lucia, my love'], faz: ['Amarra você e o rival: o próximo golpe que um de vocês levar, o outro leva junto', 'Ties you and a rival: the next heist one of you takes, the other takes too'], alvo: true, peso: 3 },
+  // 🤿 03/12 (Diego: "mergulho pode tirar duas estrelas. E funilaria tira tudo")
+  mergulho: { id: 'mergulho', emoji: '🤿', nome: ['Mergulho', 'Dive'], faz: ['Tira 2 das suas estrelas (e foge da polícia quando ela estiver chegando)', 'Removes 2 of your stars (and escapes when the police are coming)'], alvo: false, peso: 4 },
   sniper: { id: 'sniper', emoji: '🎯', nome: ['Sniper', 'Sniper'], faz: ['Mostra só pra você o ranking de estrelas', 'Shows only you the star ranking'], alvo: false, peso: 3 },
 }
 export const GOLPE_IDS = Object.keys(GOLPES) as GolpeId[]
@@ -87,6 +89,8 @@ export const VICE_TRAPACA = 50
 export const VICE_MISSAO = 10
 export const VICE_LOJA = 10
 export const VICE_ESCONDERIJO_MS = 30_000
+/** 🚨 03/12: chegou em 5 estrelas, a polícia leva 10 s pra chegar — dá pra fugir com Funilaria ou Mergulho */
+export const VICE_FUGA_MS = 10_000
 
 /** 🎲 sorteia uma carta pelo peso (as fortes saem menos). `sem` = ids que não podem sair (a Bolsa não vira Bolsa). */
 export function sorteiaGolpe(rng: () => number, sem: GolpeId[] = [], comTeste = false): GolpeId {
@@ -129,6 +133,7 @@ export function anuncioGolpe(id: GolpeId, quem: string, alvo?: string, extra?: s
     case 'contrabando': return [`📦 CONTRABANDO! O avião do ${quem} soltou o caixote pro ${extra ?? '?'}: +1 carta de golpe`, `📦 SMUGGLING! ${quem}’s plane dropped the crate on ${extra ?? '?'}: +1 heist card`]
     case 'esconderijo': return [`🏚️ ${quem} sumiu no esconderijo: 30 s sem poder ser mirado`, `🏚️ ${quem} vanished into a hideout: 30 s untouchable`]
     case 'parceria': return [`❤️ Lucia, meu amor! ${quem} se amarrou com o ${a}: o próximo golpe que um levar, o outro leva junto`, `❤️ Lucia, my love! ${quem} tied up with ${a}: the next heist one takes, the other takes too`]
+    case 'mergulho': return [`🤿 ${quem} mergulhou e despistou a polícia: −2 estrelas`, `🤿 ${quem} dove under and lost the cops: −2 stars`]
     case 'sniper': return [`🎯 ${quem} usou o Sniper e viu quem está mais caçado`, `🎯 ${quem} used the Sniper and saw who is most wanted`]
     default: return [`${g.emoji} ${quem} usou ${g.nome[0]}`, `${g.emoji} ${quem} used ${g.nome[1]}`]
   }

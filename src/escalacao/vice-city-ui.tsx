@@ -245,7 +245,7 @@ const VICE_V2_CSS = `
 @media (prefers-reduced-motion:reduce){.vice-cena-aviao,.vice-cena-caixote,.vice-cena-para,.vice-cena-jacare{animation:none}}
 `
 export function ViceOverlays() {
-  const { state } = useEsc()
+  const { state, dispatch } = useEsc()
   const t = useT()
   const v = state.pa?.vice
   const you = state.managers[state.youIdx]
@@ -268,6 +268,7 @@ export function ViceOverlays() {
     if (ult.id <= visto.current) return
     visto.current = ult.id
     if (ult.pt.startsWith('🌴')) return
+    if (ult.pt.startsWith('🚨 A POLÍCIA ESTÁ CHEGANDO')) { try { playSireneCurta(2) } catch { /* som nunca quebra */ } return } // a faixa do cerco já está na tela (03/12)
     // 🎬 03/12: quem tem as cenas vê a carta ganhar vida entre os escudos NO LUGAR da faixa (as 3 cenas grandes de 21/11 e o BUSTED seguem como eram)
     if (cenasRef.current && ult.g && typeof ult.de === 'number' && !ult.busted && !ult.cena) { setCena(ult); return }
     setFaixa(ult)
@@ -291,6 +292,35 @@ export function ViceOverlays() {
   return (
     <>
       <style>{VICE_V2_CSS}</style>
+      {/* 🚨 03/12: a polícia está chegando — 10 s pra fugir com Funilaria ou Mergulho (a sala toda vê; quem está cercado ganha os botões) */}
+      {Object.entries(v.cercado ?? {}).filter(([, ate]) => ate > agora).slice(0, 1).map(([id, ate]) => {
+        const cid = +id, cm = state.managers.find(m => m.id === cid)
+        const seg = Math.max(0, Math.ceil((ate - agora) / 1000))
+        if (cid !== you.id) return (
+          <div key={id} className="vice-busted-pisca" style={{ position: 'fixed', left: 12, right: 12, top: 118, maxWidth: 460, margin: '0 auto', zIndex: 62, pointerEvents: 'none', background: INK, border: '4px solid #ff3b3b', borderRadius: 14, padding: '8px 10px', textAlign: 'center', boxShadow: '0 0 18px #ff3b3b' }}>
+            <p style={{ ...OSW, margin: 0, fontSize: 16, color: '#fff' }}>{t(`🚨 A polícia está chegando no ${cm?.teamName ?? '?'}… ${seg} s`, `🚨 The police are coming for ${cm?.teamName ?? '?'}… ${seg} s`)}</p>
+          </div>
+        )
+        const fugas = (['funilaria', 'mergulho'] as GolpeId[]).filter(g => mao.includes(g))
+        return (
+          <div key={id} style={{ position: 'fixed', inset: 0, zIndex: 64, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 14, background: 'rgba(0,0,0,.55)' }}>
+            <div className="vice-sirene" style={{ position: 'absolute', inset: 0, border: '10px solid #ff2b2b', pointerEvents: 'none' }} />
+            <div style={{ position: 'relative', width: '100%', maxWidth: 440, background: INK, border: `5px solid ${OURO}`, borderRadius: 20, boxShadow: '6px 6px 0 #000', padding: '14px 14px 16px', textAlign: 'center' }}>
+              <p className="vice-busted-pisca" style={{ ...OSW, margin: 0, fontSize: 30, lineHeight: 1.05, color: '#ff3b3b', textShadow: '0 0 12px #ff3b3b' }}>{t('🚨 A polícia está chegando!', '🚨 The police are coming!')}</p>
+              <p style={{ ...OSW, margin: '6px 0 0', fontSize: 44, lineHeight: 1, color: OURO }}>{seg}s</p>
+              <p style={{ margin: '6px 0 10px', fontSize: 13, fontWeight: 700, color: '#fff' }}>{fugas.length ? t('Você tem 5 estrelas. Fuja agora:', 'You have 5 stars. Escape now:') : t('Você tem 5 estrelas e nenhuma carta de fuga (🎨 Funilaria ou 🤿 Mergulho).', 'You have 5 stars and no escape card (🎨 Respray or 🤿 Dive).')}</p>
+              <div style={{ display: 'grid', gap: 8 }}>
+                {fugas.map(g => (
+                  <button key={g} onClick={() => dispatch({ type: 'VICE_USAR', mgrId: you.id, golpe: g, by: state.youUid })}
+                    style={{ ...OSW, fontSize: 18, background: OURO, color: INK, border: `3px solid ${INK}`, borderRadius: 12, padding: '10px 12px', boxShadow: '3px 3px 0 #000', cursor: 'pointer' }}>
+                    {GOLPES[g].emoji} {t(GOLPES[g].nome[0], GOLPES[g].nome[1])} · {g === 'funilaria' ? t('zera tudo', 'clears all') : t('−2 estrelas', '−2 stars')}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )
+      })}
       {v.busted !== undefined && (() => { const pego = state.managers.find(m => m.id === v.busted); return pego ? (
         <div style={{ position: 'fixed', left: 12, top: 74, zIndex: 60, maxWidth: 230, background: 'rgba(0,0,0,.78)', border: '3px solid #ff3b3b', borderRadius: 12, padding: '4px 9px', fontSize: 11.5, fontWeight: 800, color: '#fff', pointerEvents: 'none', lineHeight: 1.25 }}>
           {t(`🚔 Polícia pegou ${pego.teamName}. Ninguém mais leva estrela.`, `🚔 Police caught ${pego.teamName}. No more stars for anyone.`)}
@@ -302,7 +332,7 @@ export function ViceOverlays() {
             : <span key={i} style={{ color: 'rgba(255,255,255,.25)' }}>★</span>)}
         </div>
       )}
-      {sirene > 0 && (
+      {sirene > 0 && !(v.cercado?.[you.id]) && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 59, pointerEvents: 'none' }}>
           <div className="vice-sirene" style={{ position: 'absolute', inset: 0, border: '10px solid #ff2b2b' }} />
           <div style={{ position: 'absolute', left: 12, right: 12, top: 118, maxWidth: 460, margin: '0 auto', background: INK, border: `4px solid ${OURO}`, borderRadius: 16, padding: '10px 12px', textAlign: 'center' }}>

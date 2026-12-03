@@ -38,12 +38,13 @@ const usa = (st: EscState, golpe: GolpeId, alvo?: number) => reducer(st, { type:
 
 // 🚔 Blitz no robô: ele não pode dar lance por 10 s; a estrela vai pra ele
 s = structuredClone(s); da(s, me.id, ['blitz'])
+const nBlitz = s.pa!.vice!.mao[me.id].filter(x => x === 'blitz').length
 let feed0 = s.pa!.vice!.feed.length
 s = usa(s, 'blitz', robo.id)
 assert.ok(viceTravaLance(s, robo.id), 'blitz trava o robô')
 assert.equal(s.pa!.vice!.estrelas[robo.id], 1, 'quem leva golpe ganha 1 ⭐')
 assert.ok(s.pa!.vice!.feed.length > feed0, 'golpe anunciado')
-assert.ok(!s.pa!.vice!.mao[me.id].includes('blitz'), 'a carta sai da mão')
+assert.equal(s.pa!.vice!.mao[me.id].filter(x => x === 'blitz').length, nBlitz - 1, 'a carta sai da mão')
 avanca(10_500)
 assert.equal(viceTravaLance(s, robo.id), null, 'blitz acaba em 10 s')
 
@@ -121,11 +122,17 @@ b = reducer(b, { type: 'START_STREAM_AUCTION' } as never)
 let g2 = 0
 const alvoId = b.managers.find(m => !m.isHuman)!.id
 while (b.phase === 'pregao' && b.pa && (b.managers.find(m => m.id === alvoId)!.squad.length < 6) && g2++ < 20000) { avanca(PA_TICK_MS); b = reducer(b, { type: 'PREGAO_ABERTO_TICK' } as never) }
-const alvoAntes = b.managers.find(m => m.id === alvoId)!.squad.map(c => c.name)
 const eu = b.managers[b.youIdx]
 for (let i = 0; i < VICE_BUSTED_EM; i++) { b = structuredClone(b); da(b, eu.id, ['delacao']); b = usa(b, 'delacao', alvoId) }
+// 🚨 03/12: no 5º golpe a polícia ESTÁ CHEGANDO (10 s pra fugir) — o robô não tem carta de fuga, então vira BUSTED no tique
+assert.equal(b.pa!.vice!.busted, undefined, '5 estrelas: ainda não é BUSTED, a polícia está chegando')
+assert.ok((b.pa!.vice!.cercado?.[alvoId] ?? 0) > Date.now(), '5 estrelas: cercado por 10 s')
+avanca(5_000); b = reducer(b, { type: 'PREGAO_ABERTO_TICK' } as never)
+assert.equal(b.pa!.vice!.busted, undefined, 'cerco: com 5 s ainda dá pra fugir')
+avanca(5_100); b = reducer(b, { type: 'PREGAO_ABERTO_TICK' } as never)
+const alvoAntes = b.managers.find(m => m.id === alvoId)!.squad.map(c => c.name)
 const vb = b.pa!.vice!
-assert.equal(vb.busted, alvoId, 'BUSTED no 5º golpe')
+assert.equal(vb.busted, alvoId, 'BUSTED quando acaba o cerco sem fuga')
 // 🚨 19/11 v3: na hora só é PEGO (sirene pra sala) — o elenco não muda até o fim do pregão
 assert.deepEqual(b.managers.find(m => m.id === alvoId)!.squad.map(c => c.name), alvoAntes, 'BUSTED não mexe no elenco na hora')
 assert.ok((vb.mao[alvoId] ?? []).includes('roubo'), 'BUSTED ganha Roubo de carro de vingança')
@@ -247,6 +254,18 @@ while (r.phase === 'pregao' && r.pa && g3++ < 20000) {
   assert.equal(n.pa!.vice!.parceria?.[rb], undefined, 'Lucia: o laço se desfaz')
   for (let i = 0; i < 4000; i++) { const x = sorteiaGolpe(Math.random); assert.ok(!GOLPES[x].teste, 'carta em teste nunca sai fora da sala do Diego/Futpoint') }
   console.log('✅ esconderijo (30 s) e Lucia, meu amor')
+  // 🚨🎨🤿 03/12: cercado com 5 estrelas, eu fujo com o Mergulho (fico com 3) e depois a Funilaria zera
+  n = structuredClone(n); n.pa!.vice!.estrelas[eu2().id] = 4; n.pa!.vice!.busted = undefined
+  da(n, eu2().id, ['trapaca']); n = usa(n, 'trapaca')
+  assert.ok((n.pa!.vice!.cercado?.[eu2().id] ?? 0) > Date.now(), 'trapaça no 5º: cercado')
+  da(n, eu2().id, ['mergulho']); n = usa(n, 'mergulho')
+  assert.equal(n.pa!.vice!.estrelas[eu2().id], 3, 'mergulho: 5 → 3')
+  assert.equal(n.pa!.vice!.cercado?.[eu2().id], undefined, 'mergulho: fugiu do cerco')
+  avanca(11_000); n = reducer(n, { type: 'PREGAO_ABERTO_TICK' } as never)
+  assert.equal(n.pa!.vice!.busted, undefined, 'fugiu: sem BUSTED')
+  da(n, eu2().id, ['funilaria']); n = usa(n, 'funilaria')
+  assert.equal(n.pa!.vice!.estrelas[eu2().id], 0, 'funilaria: zera')
+  console.log('✅ cerco de 10 s: Mergulho (−2) e Funilaria (zera) fogem da polícia')
   // e o resto do pregão fecha redondo
   let g4 = 0
   while (n.phase === 'pregao' && n.pa && g4++ < 40000) { avanca(PA_TICK_MS); n = reducer(n, { type: 'PREGAO_ABERTO_TICK' } as never); for (const m of n.managers) assert.ok(m.money >= 0, 'caixa nunca negativo') }

@@ -117,7 +117,7 @@ export function ViceCenaTopo({ cena, managers, euId, onFim }: { cena: FeedCena; 
         case 'contrabando': { const p = sprite('📦', b.x, b.y - 100, 34); await vai(p, b.x, b.y + 26, 600, 'cubic-bezier(.5,0,.6,1.4)'); brilho(cena.para, OURO); await sleep(900); break }
         // as do próprio bolso (sem alvo): a carta acende em cima de quem usou
         default: {
-          const ICONE: Record<string, string> = { colete: '🛡️', fuga: '🚁', esconderijo: '🏚️', propina: '💵', x9: '📡', funilaria: '🎨', bolsa: '🎲', missao: '💼', loja: '🔫', sniper: '🎯', trapaca: '🎮', paraquedas: '🪂' }
+          const ICONE: Record<string, string> = { colete: '🛡️', fuga: '🚁', esconderijo: '🏚️', mergulho: '🤿', propina: '💵', x9: '📡', funilaria: '🎨', bolsa: '🎲', missao: '💼', loja: '🔫', sniper: '🎯', trapaca: '🎮', paraquedas: '🪂' }
           const p = sprite(ICONE[g] ?? '🌴', a.x, a.y - 70, 46); await vai(p, a.x, a.y + 30, 500, 'cubic-bezier(.5,0,.6,1.4)')
           if (g === 'trapaca') { sprite('<b class="vcn-carimbo" style="background:#E8503A">TRAPACEIRO!</b>', a.x, a.y + 62, 14); brilho(cena.de, '#E8503A') }
           else if (g === 'sniper') { const mira = sprite('🎯', a.x, a.y, 30); for (const id of topoRef.current) { if (!vivo) return; const q = pos(id); await vai(mira, q.x, q.y, 260) } }

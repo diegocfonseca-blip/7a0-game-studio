@@ -365,7 +365,7 @@ let viceOk = VICE_CITY_GERAL
 // 🎬 03/12 (Diego: *"faça p mim e futpoint apenas"*): cada carta de golpe vira CENA entre os escudos (mockup `scripts/mockups/vice-cenas-top4.webm`).
 // Quem não está na lista continua vendo a faixa de texto de sempre. Liberar pra todos = `VICE_CENAS_GERAL = true`.
 const VICE_CENAS_TESTERS = new Set(['diego.c.fonseca@gmail.com', 'gfpicolo13@gmail.com'])
-export const VICE_CENAS_GERAL = false
+export const VICE_CENAS_GERAL = true // 🟢 03/12: "Publique pra todos já"
 let viceCenasOk = VICE_CENAS_GERAL
 function applyVice(email?: string | null): void {
   const u = VICE_CITY_GERAL || (!!email && VICE_CITY_TESTERS.has(email.toLowerCase()))
