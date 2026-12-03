@@ -16215,5 +16215,5 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
 - ⏳ **03/12 · 🐤 TUITER LEGENDS (ideia do Diego, mockup `scripts/mockups/tuiter-legends.png`, aguardando OK).** Rede geral pra todos (não só a
   carreira online): o clube "posta sozinho" o que acontece (título, vice, eliminação, goleada, clássico, compra cara no leilão), comentários
   automáticos de torcedores-bot (FÃ/HATER, sempre marcados BOT), 🏟️ Torcida (número do jogo, sobe com títulos/vitórias/clássicos/lendas) + 👥 Amigos (os de hoje, com pedido; decidido 03/12: SEM seguidores), abas Todos ·
-  Amigos · Rivalidades, botão 📸 Story. Motivo: usuários estão criando Instagram dos clubes (ex. Sowest City). Base: o TUITER da carreira
+  Amigos · Rivalidades, botão 📸 Story. ✍️ Post MANUAL também (03/12, *"Qm tem conta"*): qualquer conta escreve (~120 letras, sem link/palavrão, @ outro clube, 1 a cada 5 min, Diego tira pelo #admin); bots comentam nele também. Motivo: usuários estão criando Instagram dos clubes (ex. Sowest City). Base: o TUITER da carreira
   online (`co2-turma.tsx`, `esc_carr_tuite*`). Atenção ao custo do banco: leitura só com a aba aberta, nada de mensagem periódica no canal.
