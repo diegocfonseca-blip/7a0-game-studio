@@ -17,6 +17,9 @@ export type GolpeId =
   | 'colete' | 'fuga' | 'propina' | 'x9' | 'funilaria' | 'bolsa' | 'sniper'
   // 🆕 21/11 (Diego escolheu no mockup `scripts/mockups/vice-golpes-novos.png`: *"Ok publique todos eles"*)
   | 'pneu' | 'jacare' | 'npc' | 'trapaca' | 'missao' | 'paraquedas' | 'loja' | 'contrabando'
+  // 🆕 03/12 (Diego: *"faça tb esconderijo e coloque 30s. Parceria faça mas coloque Lucia meu amor C coração"*) — por enquanto só saem
+  // nas salas em que o DONO é Diego ou Futpoint (`teste`, ver `sorteiaGolpe`)
+  | 'esconderijo' | 'parceria'
 
 export type Golpe = {
   id: GolpeId
@@ -28,6 +31,8 @@ export type Golpe = {
   alvo: boolean
   /** peso no sorteio (as fortes saem menos) */
   peso: number
+  /** 🧪 em teste: só sai no sorteio quando quem roda a sala libera (`comTeste`) */
+  teste?: boolean
 }
 
 export const GOLPES: Record<GolpeId, Golpe> = {
@@ -57,6 +62,8 @@ export const GOLPES: Record<GolpeId, Golpe> = {
   paraquedas: { id: 'paraquedas', emoji: '🪂', nome: ['Paraquedas', 'Parachute'], faz: ['Uma LENDA aleatória cai do céu no seu time, de graça', 'A random LEGEND drops into your team, free'], alvo: false, peso: 1 },
   loja: { id: 'loja', emoji: '🔫', nome: ['Loja de armas', 'Gun shop'], faz: ['Paga 10 moedas e ganha mais 1 carta de golpe aleatória', 'Pay 10 coins and get 1 more random heist card'], alvo: false, peso: 3 },
   contrabando: { id: 'contrabando', emoji: '✈️', nome: ['Contrabando', 'Smuggling'], faz: ['O avião passa pra sala toda e o caixote cai pra 1 pessoa sorteada: ela ganha 1 carta de golpe', 'The plane flies over everyone and drops a crate on 1 random player: they get 1 heist card'], alvo: false, peso: 3 },
+  esconderijo: { id: 'esconderijo', emoji: '🏚️', nome: ['Esconderijo', 'Hideout'], faz: ['Por 30 s ninguém pode te mirar com golpe', 'For 30 s nobody can target you'], alvo: false, peso: 3, teste: true },
+  parceria: { id: 'parceria', emoji: '❤️', nome: ['Lucia, meu amor', 'Lucia, my love'], faz: ['Amarra você e o rival: o próximo golpe que um de vocês levar, o outro leva junto', 'Ties you and a rival: the next heist one of you takes, the other takes too'], alvo: true, peso: 3, teste: true },
   sniper: { id: 'sniper', emoji: '🎯', nome: ['Sniper', 'Sniper'], faz: ['Mostra só pra você o ranking de estrelas', 'Shows only you the star ranking'], alvo: false, peso: 3 },
 }
 export const GOLPE_IDS = Object.keys(GOLPES) as GolpeId[]
@@ -79,10 +86,11 @@ export const VICE_PNEU_MS = 30_000
 export const VICE_TRAPACA = 50
 export const VICE_MISSAO = 10
 export const VICE_LOJA = 10
+export const VICE_ESCONDERIJO_MS = 30_000
 
 /** 🎲 sorteia uma carta pelo peso (as fortes saem menos). `sem` = ids que não podem sair (a Bolsa não vira Bolsa). */
-export function sorteiaGolpe(rng: () => number, sem: GolpeId[] = []): GolpeId {
-  const ids = GOLPE_IDS.filter(id => !sem.includes(id))
+export function sorteiaGolpe(rng: () => number, sem: GolpeId[] = [], comTeste = false): GolpeId {
+  const ids = GOLPE_IDS.filter(id => !sem.includes(id) && (comTeste || !GOLPES[id].teste))
   const tot = ids.reduce((s, id) => s + GOLPES[id].peso, 0)
   let r = rng() * tot
   for (const id of ids) { r -= GOLPES[id].peso; if (r < 0) return id }
@@ -119,6 +127,8 @@ export function anuncioGolpe(id: GolpeId, quem: string, alvo?: string, extra?: s
     case 'paraquedas': return [`🪂 CAIU DO CÉU! ${extra ?? 'Uma lenda'} pousou de paraquedas no ${quem}`, `🪂 FROM THE SKY! ${extra ?? 'A legend'} parachuted into ${quem}`]
     case 'loja': return [`🔫 ${quem} passou na loja de armas (−${VICE_LOJA}) e levou mais uma carta de golpe`, `🔫 ${quem} hit the gun shop (−${VICE_LOJA}) and got one more heist card`]
     case 'contrabando': return [`📦 CONTRABANDO! O avião do ${quem} soltou o caixote pro ${extra ?? '?'}: +1 carta de golpe`, `📦 SMUGGLING! ${quem}’s plane dropped the crate on ${extra ?? '?'}: +1 heist card`]
+    case 'esconderijo': return [`🏚️ ${quem} sumiu no esconderijo: 30 s sem poder ser mirado`, `🏚️ ${quem} vanished into a hideout: 30 s untouchable`]
+    case 'parceria': return [`❤️ Lucia, meu amor! ${quem} se amarrou com o ${a}: o próximo golpe que um levar, o outro leva junto`, `❤️ Lucia, my love! ${quem} tied up with ${a}: the next heist one takes, the other takes too`]
     case 'sniper': return [`🎯 ${quem} usou o Sniper e viu quem está mais caçado`, `🎯 ${quem} used the Sniper and saw who is most wanted`]
     default: return [`${g.emoji} ${quem} usou ${g.nome[0]}`, `${g.emoji} ${quem} used ${g.nome[1]}`]
   }

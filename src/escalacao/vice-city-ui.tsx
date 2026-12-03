@@ -71,6 +71,8 @@ export function ViceCityMao() {
   if (v.colete[you.id]) meus.push(t('🛡️ Colete', '🛡️ Vest'))
   if (v.fuga[you.id]) meus.push(t('🚁 Fuga pronta', '🚁 Escape ready'))
   if (v.propina[you.id]) meus.push(t('💵 Propina: próxima carta pela metade', '💵 Bribe: next card half price'))
+  if ((v.esconderijoAte?.[you.id] ?? 0) > agora) meus.push(t(`🏚️ Escondido: ${Math.ceil((v.esconderijoAte![you.id] - agora) / 1000)} s`, `🏚️ Hidden: ${Math.ceil((v.esconderijoAte![you.id] - agora) / 1000)} s`))
+  if (v.parceria?.[you.id] !== undefined) { const par = state.managers.find(m => m.id === v.parceria![you.id])?.teamName ?? '?'; meus.push(t(`❤️ Amarrado com o ${par}: o próximo golpe pega os dois`, `❤️ Tied to ${par}: the next heist hits both`)) }
   if (state.pa && v.missao?.[you.id] === state.pa.idx) meus.push(t(`💼 Missão: leve esta carta e ganhe +10`, `💼 Mission: win this card for +10`))
   const meusJacares = Object.entries(v.jacare ?? {}).filter(([, dono]) => dono === you.id).map(([vit]) => state.managers.find(m => m.id === +vit)?.teamName).filter(Boolean)
   if (meusJacares.length) meus.push(t(`🐊 Jacaré de tocaia no ${meusJacares.join(', ')}`, `🐊 Gator waiting on ${meusJacares.join(', ')}`))
@@ -122,7 +124,7 @@ export function ViceCityMao() {
                 <button key={r.id} disabled={!ok} onClick={() => usar(escolhendo, r.id)}
                   style={{ display: 'flex', alignItems: 'center', gap: 8, background: ok ? '#fff' : 'rgba(255,255,255,.35)', color: INK, border: `2px solid ${INK}`, borderRadius: 9, padding: '6px 8px', cursor: ok ? 'pointer' : 'not-allowed', textAlign: 'left' }}>
                   <b style={{ ...OSW, fontSize: 13, flex: 1 }}>{r.teamName}</b>
-                  <span style={{ fontSize: 10.5, fontWeight: 700 }}>{escolhendo === 'roubo' ? (ultimo ? t(`último: ${ultimo}`, `last: ${ultimo}`) : t('ainda não levou ninguém', 'no player yet')) : !ok ? t('não dá agora', 'not now') : ''}</span>
+                  <span style={{ fontSize: 10.5, fontWeight: 700 }}>{escolhendo === 'roubo' ? (ultimo ? t(`último: ${ultimo}`, `last: ${ultimo}`) : t('ainda não levou ninguém', 'no player yet')) : !ok ? ((v.esconderijoAte?.[r.id] ?? 0) > agoraSala() ? t('🏚️ escondido', '🏚️ hidden') : t('não dá agora', 'not now')) : ''}</span>
                 </button>
               )
             })}

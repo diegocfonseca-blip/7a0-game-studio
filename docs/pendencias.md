@@ -23,6 +23,10 @@ liga (screens.tsx). Nada muda no banco nem no canal. ⚠️ `npm run relogio` j�
   + o bote do jacaré; a frase do feed vira a legenda. O feed ganhou `g`/`de`/`para`/`volta` (opcionais, aparelho velho ignora). Aviões,
   paraquedas, bote do jacaré e BUSTED seguem com as cenas grandes de antes. Gate `VICE_CENAS_TESTERS`/`VICE_CENAS_GERAL` (sport.ts).
   Bancada: `node scripts/video-vice-cenas.mjs` (precisa ligar `VICE_CENAS_GERAL` só na bancada). Desligar = tirar o e-mail da lista.
+- 🆕 03/12 (Diego: *"faça tb esconderijo e coloque 30s. Parceria faça mas coloque Lucia meu amor C coração"*): 🏚️ **Esconderijo** (30 s ninguém
+  te mira; a carta de quem tenta não é gasta) e ❤️ **Lucia, meu amor** (amarra você e o rival; o próximo golpe que um levar, o outro leva junto,
+  com estrela pros dois; um par por vez). `teste: true` no catálogo: só saem no sorteio quando a sala roda no aparelho do Diego/Futpoint
+  (`viceCartasTeste`). ⚠️ "Lucia" é nome de personagem do GTA 6 — exceção pedida por ele à regra "nada com nome do GTA". Trava no `npm run vice-city`.
 - 📍 03/12 (Diego: *"tirar aqueles botões GOL LAT ZAG MEI ATA em cima p encaixar as cartas de golpe… desktop tem espaço pros dois"*): no
   celular a fileira de posições sai da barra de cima e no lugar entra a `ViceCenaVaga` (faixa fina "os golpes aparecem aqui"; no golpe,
   os escudos entram ali, sem mudar a altura). A frase fica no quadro VICE CITY de baixo. No computador a fileira continua e a vaga vem junto.

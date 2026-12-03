@@ -457,6 +457,8 @@ export function useViceCity(): boolean {
   useEffect(() => onSportChange(() => force(n => n + 1)), [])
   return viceOk
 }
+/** 🆕 03/12: as cartas novas (Esconderijo, Lucia meu amor) só saem nas salas que rodam no aparelho do Diego/Futpoint */
+export function viceCartasTeste(): boolean { return viceCenasOk }
 export function useViceCenas(): boolean {
   const [, force] = useState(0)
   useEffect(() => onSportChange(() => force(n => n + 1)), [])

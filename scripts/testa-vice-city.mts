@@ -11,7 +11,7 @@
 import assert from 'node:assert/strict'
 import { reducer, paPodeLancar, paMinimo, PA_TICK_MS, viceTravaLance, viceAlvoServe } from '../src/escalacao/store'
 import type { EscState, WonCard } from '../src/escalacao/types'
-import { GOLPES, VICE_BUSTED_EM, type GolpeId } from '../src/escalacao/vice-city'
+import { GOLPES, VICE_BUSTED_EM, sorteiaGolpe, type GolpeId } from '../src/escalacao/vice-city'
 
 const nowRef = { t: 1_800_000_000_000 }
 Date.now = () => nowRef.t
@@ -228,6 +228,25 @@ while (r.phase === 'pregao' && r.pa && g3++ < 20000) {
   // 🪂 paraquedas sem jacaré: a lenda fica comigo
   n = structuredClone(n); da(n, eu2().id, ['paraquedas']); n = usa(n, 'paraquedas')
   assert.ok(eu2().squad.some(c => c.id.startsWith('vice-paraquedas-') && c.fame === 5), 'paraquedas: lenda real no meu time')
+  // 🆕 03/12: 🏚️ esconderijo (30 s ninguém mira) e ❤️ Lucia, meu amor (o par leva o golpe junto)
+  n = structuredClone(n); da(n, eu2().id, ['esconderijo']); n = usa(n, 'esconderijo')
+  assert.ok((n.pa!.vice!.esconderijoAte?.[eu2().id] ?? 0) > Date.now() + 29_000, 'esconderijo: 30 s')
+  n = structuredClone(n); n.pa!.vice!.esconderijoAte = { ...(n.pa!.vice!.esconderijoAte ?? {}), [rb]: Date.now() + 30_000 }
+  assert.equal(viceAlvoServe(n, 'blitz', eu2().id, rb), false, 'esconderijo: ninguém mira nele')
+  da(n, eu2().id, ['blitz']); const maoE = n.pa!.vice!.mao[eu2().id].length; n = usa(n, 'blitz', rb)
+  assert.equal(n.pa!.vice!.mao[eu2().id].length, maoE, 'esconderijo: a carta não é gasta')
+  avanca(31_000); n = reducer(n, { type: 'PREGAO_ABERTO_TICK' } as never)
+  assert.equal(viceAlvoServe(n, 'blitz', eu2().id, rb), true, 'esconderijo acaba em 30 s')
+  n = structuredClone(n); n.pa!.vice!.mao[eu2().id] = []
+  const rb2 = n.managers.find(m => !m.isHuman && m.id !== rb)!.id
+  da(n, eu2().id, ['parceria']); n = usa(n, 'parceria', rb)
+  assert.equal(n.pa!.vice!.parceria?.[rb], eu2().id, 'Lucia: amarrou eu e ele')
+  n = structuredClone(n); n.pa!.vice!.parceria = { [rb]: rb2, [rb2]: rb }
+  da(n, eu2().id, ['blitz']); n = usa(n, 'blitz', rb)
+  assert.ok((n.pa!.vice!.blitzAte[rb2] ?? 0) > Date.now(), 'Lucia: o par levou a blitz junto')
+  assert.equal(n.pa!.vice!.parceria?.[rb], undefined, 'Lucia: o laço se desfaz')
+  for (let i = 0; i < 4000; i++) { const x = sorteiaGolpe(Math.random); assert.ok(!GOLPES[x].teste, 'carta em teste nunca sai fora da sala do Diego/Futpoint') }
+  console.log('✅ esconderijo (30 s) e Lucia, meu amor')
   // e o resto do pregão fecha redondo
   let g4 = 0
   while (n.phase === 'pregao' && n.pa && g4++ < 40000) { avanca(PA_TICK_MS); n = reducer(n, { type: 'PREGAO_ABERTO_TICK' } as never); for (const m of n.managers) assert.ok(m.money >= 0, 'caixa nunca negativo') }

@@ -439,6 +439,9 @@ export type ViceState = {
   /** 🆕 21/11 (opcionais: sala que já estava jogando não tem) — 🛞 pneu furado até quando · 🐊 jacaré: vítima → quem armou ·
    *  💼 missão: técnico → índice da carta da mesa que vale o bônus */
   pneuAte?: Record<number, number>
+  /** 🆕 03/12: 🏚️ esconderijo — até quando ninguém mira nele · ❤️ parceria (Lucia, meu amor) — os dois amarrados (ida e volta) */
+  esconderijoAte?: Record<number, number>
+  parceria?: Record<number, number>
   jacare?: Record<number, number>
   missao?: Record<number, number>
   /** 📡🎯 o segredo que só quem usou vê: X9 (nomes das próximas cartas) e Sniper (o ranking naquele momento) */
