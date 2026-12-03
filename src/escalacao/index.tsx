@@ -37,6 +37,7 @@ import { pedaco } from './recarga'
 const PokemonLigaLazy = lazy(pedaco(() => import('./pokemon-liga'))) // ⚡ modo Pokémon (25/10, só a conta do Diego)
 const LigaDraftLazy = lazy(pedaco(() => import('./liga-draft-tela').then(m => ({ default: m.EscLigaDraft }))))
 import { AvisosAmigos, EVENTO_ENTRAR_SALA } from './amigos'
+import { CelularTuiter } from './tuiter-legends' // 🐤📱 03/12: Tuiter Legends no celular do presidente (só a conta do Diego por enquanto)
 
 // 👥 19/10: avisos dos amigos (convite pra sala, quem entrou online) em qualquer tela — menos no meio de partida/leilão —
 // e a ponte do "Entrar na sala": se o online não está aberto, abre; o lobby lê o código guardado e entra sozinho.
@@ -50,7 +51,7 @@ function AmigosGlobal() {
     window.addEventListener(EVENTO_ENTRAR_SALA, h)
     return () => window.removeEventListener(EVENTO_ENTRAR_SALA, h)
   }, [dispatch])
-  return <AvisosAmigos ocupado={!TELAS_LIVRES.has(state.screen)} />
+  return <><AvisosAmigos ocupado={!TELAS_LIVRES.has(state.screen)} /><CelularTuiter tela={state.screen} /></>
 }
 
 /** 🏆⚔️ o aviso de fim de semana (técnico no pódio / clã no pódio) — em qualquer tela, menos no meio do pregão */
