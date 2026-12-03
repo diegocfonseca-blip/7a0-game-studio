@@ -5,7 +5,7 @@
 - Conserto (só aparelho): não lê com aba escondida (lê na hora ao voltar) e não lê mais depois do último passo parado. Comandos do
   dono (250 ms) intactos. Falta: os GET de game_rooms/room_players a ~1 s do convidado (outra causa, ainda a investigar).
 
-## 🚪 03/12 — Carreira online: quem não pode entrar é barrado NA ENTRADA (no branch, esperando "publica")
+## 🚪 03/12 — Carreira online: quem não pode entrar é barrado NA ENTRADA — PUBLICADO ("Sim publica")
 - Prints do Diego (sala "teste"): o Gol do bh7 (sem plano, já em outra carreira online) entrou na sala de espera e só no "começar"
   veio o alerta "Ficaram de fora"; aí a carreira abriu com o dono sozinho ("chame pelo menos 1 amigo" — parecia uma 2ª sala de espera).
 - Agora: `esc_carr_pode_entrar(p_sala)` (APLICADO, `docs/sql/carreira-online-pode-entrar-20261203.sql`, a mesma regra do `esc_carr_da_sala`)
