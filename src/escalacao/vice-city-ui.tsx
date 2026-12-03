@@ -9,6 +9,8 @@ import { useT } from './lang'
 import { agoraSala } from './relogio'
 import { playSirene } from './sound'
 import { GOLPES, VICE_BUSTED_EM, type GolpeId } from './vice-city'
+import { ViceCenaTopo, type FeedCena } from './vice-cenas' // 🎬 03/12: a carta vira cena entre os escudos (Diego + Futpoint)
+import { useViceCenas } from './sport'
 
 const INK = '#0C0C0C', NEON = '#ff4fd8', CIANO = '#4ff3ff', OURO = '#ffd24d'
 const OSW = { fontFamily: 'Oswald, sans-serif', fontWeight: 900, textTransform: 'uppercase' as const }
@@ -252,6 +254,9 @@ export function ViceOverlays() {
   const mao = (v && you ? (v.mao[you.id] ?? []) : []) as GolpeId[]
   const sorteio = !!v && !!you && !fechouSorteio && (v.sorteioAte ?? 0) > agora && mao.length > 0
   // ② a faixa do golpe: só o que acontece DEPOIS que a tela abriu (quem entra no meio não recebe a reprise)
+  const cenasOn = useViceCenas()
+  const cenasRef = useRef(cenasOn); cenasRef.current = cenasOn
+  const [cena, setCena] = useState<FeedCena | null>(null)
   const visto = useRef<number | null>(null)
   const [faixa, setFaixa] = useState<{ id: number; pt: string; en: string; busted?: boolean; cena?: 'aviao' | 'paraquedas' | 'jacare' } | null>(null)
   const ult = v?.feed[0]
@@ -261,6 +266,8 @@ export function ViceOverlays() {
     if (ult.id <= visto.current) return
     visto.current = ult.id
     if (ult.pt.startsWith('🌴')) return
+    // 🎬 03/12: quem tem as cenas vê a carta ganhar vida entre os escudos NO LUGAR da faixa (as 3 cenas grandes de 21/11 e o BUSTED seguem como eram)
+    if (cenasRef.current && ult.g && typeof ult.de === 'number' && !ult.busted && !ult.cena) { setCena(ult); return }
     setFaixa(ult)
     if (ult.busted) { try { playSirene() } catch { /* som nunca quebra o jogo */ } }
     const tm = setTimeout(() => setFaixa(f => (f && f.id === ult.id ? null : f)), ult.busted ? 6500 : ult.cena ? 4400 : 3200)
@@ -322,6 +329,7 @@ export function ViceOverlays() {
           {faixa.cena === 'jacare' && <div className="vice-cena-jacare">🐊</div>}
         </div>
       )}
+      {cena && <ViceCenaTopo key={cena.id} cena={cena} managers={state.managers} euId={you.id} onFim={() => setCena(c => (c && c.id === cena.id ? null : c))} />}
       {faixa && !faixa.busted && (
         <div key={faixa.id} className="vice-faixa-golpe" style={{ position: 'fixed', left: 0, right: 0, top: '38%', zIndex: 61, pointerEvents: 'none', background: faixa.busted ? 'linear-gradient(90deg,#7a0d0d,#C2452F)' : `linear-gradient(90deg,#C2452F,${NEON})`, borderTop: `4px solid ${INK}`, borderBottom: `4px solid ${INK}`, padding: '14px 16px', textAlign: 'center', boxShadow: `0 0 30px ${NEON}` }}>
           <p style={{ ...OSW, margin: '0 auto', maxWidth: 640, fontSize: 21, lineHeight: 1.25, color: '#fff', textShadow: `2px 2px 0 ${INK}` }}>{t(faixa.pt, faixa.en)}</p>

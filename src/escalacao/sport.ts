@@ -362,10 +362,16 @@ export function useKingsLiberada(): boolean {
 const VICE_CITY_TESTERS = new Set(['diego.c.fonseca@gmail.com', 'gfpicolo13@gmail.com']) // + Futpoint FC (19/11, Diego: "publique p mim e futpoint testarmos")
 export const VICE_CITY_GERAL = true // 🟢 19/11: liberado pra todos (Diego: "Pode publicar p todos já")
 let viceOk = VICE_CITY_GERAL
+// 🎬 03/12 (Diego: *"faça p mim e futpoint apenas"*): cada carta de golpe vira CENA entre os escudos (mockup `scripts/mockups/vice-cenas-top4.webm`).
+// Quem não está na lista continua vendo a faixa de texto de sempre. Liberar pra todos = `VICE_CENAS_GERAL = true`.
+const VICE_CENAS_TESTERS = new Set(['diego.c.fonseca@gmail.com', 'gfpicolo13@gmail.com'])
+export const VICE_CENAS_GERAL = false
+let viceCenasOk = VICE_CENAS_GERAL
 function applyVice(email?: string | null): void {
   const u = VICE_CITY_GERAL || (!!email && VICE_CITY_TESTERS.has(email.toLowerCase()))
-  if (u === viceOk) return
-  viceOk = u
+  const c = VICE_CENAS_GERAL || (!!email && VICE_CENAS_TESTERS.has(email.toLowerCase()))
+  if (u === viceOk && c === viceCenasOk) return
+  viceOk = u; viceCenasOk = c
   listeners.forEach(fn => { try { fn() } catch { /* ignora */ } })
 }
 // 🧭 FLUXO NOVO DA CENTRAL (19/11, mockup `scripts/mockups/fluxo-central-jogo.png`, aprovado: *"pode aprovar pra todos e ver o 3D
@@ -450,6 +456,11 @@ export function useViceCity(): boolean {
   const [, force] = useState(0)
   useEffect(() => onSportChange(() => force(n => n + 1)), [])
   return viceOk
+}
+export function useViceCenas(): boolean {
+  const [, force] = useState(0)
+  useEffect(() => onSportChange(() => force(n => n + 1)), [])
+  return viceCenasOk
 }
 
 // ⚡ MODO POKÉMON na Partida Rápida (25/10) — Diego e Futpoint FC, em teste (`docs/conceito-pokemon.md`). Pikachu & cia são

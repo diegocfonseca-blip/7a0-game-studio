@@ -12,12 +12,17 @@ da FINAL vira 8 s (`ABERTURA_FINAL_MS`, `respiroAntes(..., final)` em copa-passo
 "next" (`finalSegura`/`soltaFinal`, cenas-sala.tsx — solta no fim do vídeo, se o 3D falhar, no PULAR do dono ou no teto de 25 s). Vale nas
 salas: Liberta/Champions/Super Mundial convocadas, regionais, Copa do Mundo/Euro/América (`dueClockCommand`) e Copa dos 8/Relâmpago/Liberta da
 liga (screens.tsx). Nada muda no banco nem no canal. ⚠️ `npm run relogio` já falhava antes (1 problema) — não é desta mudança, conferir.
-## 🌴 03/12 — Vice City mais imersivo: cada carta vira CENA (mockup das 5, esperando OK)
+## 🌴 03/12 — Vice City mais imersivo: cada carta vira CENA — FEITO só Diego + Futpoint (no branch, esperando "publica")
 - Diego: *"cartas ganhando vida… de um usuário pro outro"*. Proposta aceita: cena de 2–3 s que sai do escudo de quem usou e vai no rival,
   na tela de todos, NO LUGAR da faixa de texto (régua do "mesmo teatro não aparece duas vezes"), sem parar o pregão e sem mensagem extra
   no canal (cada aparelho monta a cena a partir do feed que já chega). Nada de nome/logo de GTA.
 - Diego gostou do jeito (cena andando entre os escudos da lista, *"gostei aparecendo ali igual vc fez"*) e lembrou que Vice City vai até 20. Versão com 20: `scripts/mockups/vice-cenas-20.webm`.
 - 🔁 Correção do Diego: *"msm q tenha 20 na sala… pode mostrar no topo só 4"*. O topo mostra SÓ 4: o seu sempre + os 3 envolvidos nos golpes; quem entra num golpe e não está ali vira e ocupa a vaga do mais antigo, antes da cena. Mockup `scripts/mockups/vice-cenas-top4.webm` (a versão de 20 escudos foi descartada).
+- ✅ FEITO (*"faça p mim e futpoint apenas"*): `vice-cenas.tsx` (`ViceCenaTopo`) — sem golpe a tela é a de sempre; NA HORA do golpe aparece o
+  topo com 4 escudos (o seu + os envolvidos; quem chega vira e ocupa a vaga do mais antigo) e a cena das 24 cartas + colete/fuga devolvendo
+  + o bote do jacaré; a frase do feed vira a legenda. O feed ganhou `g`/`de`/`para`/`volta` (opcionais, aparelho velho ignora). Aviões,
+  paraquedas, bote do jacaré e BUSTED seguem com as cenas grandes de antes. Gate `VICE_CENAS_TESTERS`/`VICE_CENAS_GERAL` (sport.ts).
+  Bancada: `node scripts/video-vice-cenas.mjs` (precisa ligar `VICE_CENAS_GERAL` só na bancada). Desligar = tirar o e-mail da lista.
 - Mockup (Blitz, Roubo de carro, Assalto, Cadeia, Fuga de helicóptero): `scripts/mockups/vice-cenas-mockup.webm` + `vice-cenas-quadros.png`
   (página `scripts/mockups/vice-cenas-mockup.html`). Depois do OK: as outras 19 cartas no mesmo padrão, em `ViceOverlays` (vice-city-ui.tsx).
 

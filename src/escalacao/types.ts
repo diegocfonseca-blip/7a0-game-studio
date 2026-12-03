@@ -444,7 +444,9 @@ export type ViceState = {
   /** 📡🎯 o segredo que só quem usou vê: X9 (nomes das próximas cartas) e Sniper (o ranking naquele momento) */
   segredo: Record<number, { tipo: 'x9' | 'sniper'; linhas: string[]; ate: number }>
   /** 📣 o que aconteceu, pra sala inteira (mais novo em cima) */
-  feed: { id: number; pt: string; en: string; t: number; busted?: boolean; /** 🆕 21/11: a cena especial na tela de todos */ cena?: 'aviao' | 'paraquedas' | 'jacare' }[]
+  feed: { id: number; pt: string; en: string; t: number; busted?: boolean; /** 🆕 21/11: a cena especial na tela de todos */ cena?: 'aviao' | 'paraquedas' | 'jacare'
+    /** 🎬 03/12: quem fez o quê em quem (a cena entre os escudos). Opcional: aparelho velho ignora */
+    g?: string; de?: number; para?: number; volta?: 'colete' | 'fuga' }[]
   /** contador pra id do feed e pro dado andar */
   n: number
 }
