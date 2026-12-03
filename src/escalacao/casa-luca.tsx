@@ -256,7 +256,7 @@ export function PlanoCoracao({ previa }: { previa?: Meu } = {}) {
 
 function TabelaPrecos({ assinar = false }: { assinar?: boolean }) {
   const direitos = useDireitos()
-  const linhas: [PlanoMensal, string][] = [['craque_salas', tr('⭐ Craque Salas', '⭐ Star Rooms')], ['craque_completo', tr('⭐ Craque Completo', '⭐ Star Complete')]]
+  const linhas: [PlanoMensal, string][] = [['craque_salas', tr('⭐ Craque Salas', '⭐ Star Rooms')], ['craque_completo', tr('👑 Lenda', '👑 Legend')]]
   return <div style={{ ...caixa, padding: 0, overflow: 'hidden' }}>
     {linhas.map(([pl, nome], i) => {
       const ja = direitos?.mensalPlano === pl

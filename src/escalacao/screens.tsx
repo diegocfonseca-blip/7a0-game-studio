@@ -2300,18 +2300,18 @@ function Duvidas() {
       {planos2Liberado() ? <>
       There are <b>4</b>, and all the details are in the <b>💛 Support</b> button:<br /><br />
       ⚽ <b>Free — R$ 0.</b> Career, Quick Play, public rooms and your friends\' rooms and leagues.<br />
-      🎫 <b>Member — R$ 9.90 a month.</b> Manual Mode, levels and scout up to Legend, premium look, 4 careers, create rooms and My Leagues, VIP group.<br />
+      👑 <b>Legend — R$ 16.90 a month for new subscriptions; existing prices kept.</b> Manual Mode, levels and scout up to Legend, premium look, 4 careers, create rooms and My Leagues, VIP group.<br />
       🖋️ <b>Club Naming — R$ 79.90, one time.</b> <b>Everything in Member, forever</b>, plus your club (crest, mascot, kit, stadium) in Série A.<br />
       🖋️✨ <b>Legend Naming — R$ 89.90, one time.</b> Everything in Club Naming + a unique grand entrance + a crowd chant in Career.<br /><br />
       Already bought Star, Legend, Membership or a Naming before? <b>You keep all of it, forever.</b><br /><br />
       </> : <>
       All the details are in the <b>💛 Support</b> button:<br /><br />
       ⭐ <b>Craque Salas (Star Rooms) — R$ 9.90 a month.</b> Unlimited rooms, 2D Pitch, Crew League and Draft League, your president, your clan and a silver name.<br />
-      ⭐ <b>Craque Completo (Star Complete) — R$ 14.90 a month.</b> Everything in Star Rooms + Manual Mode and levels up to Star.<br />
-      👑 <b>Lenda (Legend) — R$ 59.90, one time.</b> Gets <b>everything from both Stars, forever</b>, and more.<br />
+      👑 <b>Lenda (Legend) — R$ 16.90 a month for new subscriptions.</b> Everything in Star Rooms + gold name, Manual Mode, levels and scout up to Legend, and 4 saved careers. Existing subscribers keep their price.<br />
+      👑 <b>Lifetime Legend:</b> no longer sold. Existing owners keep every benefit, with no monthly fee.<br />
       🖋️ <b>Batismo (Club Naming) — R$ 79.90, one time.</b> Gets <b>everything from Legend</b>, plus the club with crest, mascot, kit and stadium.<br />
       🖋️ <b>Fundador (Founder) — R$ 99.90, one time.</b> Everything in Club Naming, with the club in <b>Série A</b> + an exclusive grand entrance + a crowd chant in Career + a Founder number.<br /><br />
-      Moving up a plan? <b>You only pay the difference.</b> Already have the one-off Star? <b>It stays yours.</b><br /><br />
+      Upgrading a permanent plan? <b>The price considers your existing permanent plan.</b> Monthly payments do not become credit. Already have the one-off Star? <b>It stays yours.</b><br /><br />
       </>}
       No plan gives an advantage on the pitch — <b>the game is the same for everyone</b>. What changes is colour, shine, story and perks.
     </>],
@@ -2368,18 +2368,18 @@ function Duvidas() {
       {planos2Liberado() ? <>
       São <b>4</b>, e todos os detalhes estão no botão <b>💛 Apoiar</b>:<br /><br />
       ⚽ <b>Gratuito — R$ 0.</b> Carreira, Jogo Rápido, salas públicas e as salas e ligas dos amigos.<br />
-      🎫 <b>Sócio — R$ 9,90 por mês.</b> Modo Manual, nível e olheiro até Lenda, visual premium, 4 carreiras, cria salas e Minhas Ligas, grupo VIP.<br />
+      👑 <b>Lenda — R$ 16,90 por mês para novos assinantes; valores atuais mantidos.</b> Modo Manual, nível e olheiro até Lenda, visual premium, 4 carreiras, cria salas e Minhas Ligas, grupo VIP.<br />
       🖋️ <b>Batismo — R$ 79,90, uma vez só.</b> <b>Tudo do Sócio, pra sempre</b>, mais o seu clube (escudo, mascote, manto, estádio) na Série A.<br />
       🖋️✨ <b>Batismo Lenda — R$ 89,90, uma vez só.</b> Tudo do Batismo + entrada de gala única + canto de torcida na Carreira.<br /><br />
       Já comprou Craque, Lenda, Sócio ou Batismo antes? <b>Continua tudo seu, pra sempre.</b><br /><br />
       </> : <>
       Os detalhes estão no botão <b>💛 Apoiar</b>:<br /><br />
       ⭐ <b>Craque Salas — R$ 9,90 por mês.</b> Salas à vontade, Campo 2D, Liga da Turma e Liga Draft, seu presidente, seu clã e nome prata.<br />
-      ⭐ <b>Craque Completo — R$ 14,90 por mês.</b> Tudo do Craque Salas + Modo Manual e nível até Craque.<br />
-      👑 <b>Lenda — R$ 59,90, uma vez só.</b> Ganha <b>tudo dos dois Craques, pra sempre</b>, e mais.<br />
+      👑 <b>Lenda — R$ 16,90 por mês para novas assinaturas.</b> Tudo do Craque Salas + nome dourado, Modo Manual, nível e olheiro até Lenda e 4 carreiras salvas. Quem já assina mantém o valor.<br />
+      👑 <b>Lenda vitalício:</b> saiu de venda. Quem já tem mantém todos os benefícios, sem mensalidade.<br />
       🖋️ <b>Batismo — R$ 79,90, uma vez só.</b> Ganha <b>tudo do Lenda</b>, mais o clube com escudo, mascote, manto e estádio.<br />
       🖋️ <b>Fundador — R$ 99,90, uma vez só.</b> Tudo do Batismo, com o clube na <b>Série A</b> + entrada de gala exclusiva + canto da torcida (na Carreira, nos jogos, e no online, junto com a gala) + número de Fundador.<br /><br />
-      Quer subir de plano? <b>Paga só a diferença.</b> Já tem o Craque de uma vez? <b>Continua seu.</b><br /><br />
+      Quer subir um plano permanente? <b>O preço considera o permanente que você já tem.</b> Mensalidades não viram crédito. Já tem o Craque de uma vez? <b>Continua seu.</b><br /><br />
       </>}
       Nenhum plano dá vantagem dentro das quatro linhas — <b>o jogo é igual pra todos</b>. O que muda é cor, brilho, história e mimos.
     </>],

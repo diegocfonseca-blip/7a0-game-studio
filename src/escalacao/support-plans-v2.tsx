@@ -5,7 +5,7 @@ import { mascoteInteiraDoTime } from './mascotes'
 import { MascoteMini } from './mascote-atravessa'
 import { APOIO_PERKS, ApoioSheen, useDireitos } from './apoio'
 import './support-plans.css'
-import { SupportPlanCard, SupportMoney } from './support-plans'
+import { SupportPlanCard, SupportMoney, PlanosMensais } from './support-plans'
 import { PRECOS_UNICO, precoTxt, planoFixo, type PlanoUnico } from './planos-regras'
 import { usePrecoMeu } from './precos-servidor'
 import { DuploLinha } from './presente'
@@ -34,20 +34,6 @@ function LinhaSala({ tier, nome, clube }: { tier: 'bege' | 'prata' | 'ouro'; nom
     {art && <span style={{ margin: '-8px 0 -10px', transform: 'rotate(4deg)', position: 'relative' }}><MascoteMini art={art} alt={44} /></span>}
   </div>
 }
-/** a carta do jogo com o NÍVEL à mostra (o que o gratuito não vê) */
-function CartaNivel({ tier, nome, nivel, pos = 'ATA' }: { tier: 'prata' | 'ouro'; nome: string; nivel: number; pos?: string }) {
-  const perk = APOIO_PERKS[tier]
-  return <div className="ll-vit-carta" style={{ background: perk.grad }}>
-    <ApoioSheen holo={perk.holo} />
-    <span className="ll-vit-pos">{pos}</span>
-    <div className="ll-vit-bola">{nome[0]}</div>
-    <p style={{ margin: 0, ...OSW, fontSize: 9.5, lineHeight: 1.1, position: 'relative' }}>{nome}</p>
-    <p style={{ margin: '2px 0 0', position: 'relative', display: 'flex', alignItems: 'center', gap: 3 }}>
-      <span style={{ ...OSW, fontSize: 13, background: '#fff', border: `2px solid ${INK}`, borderRadius: 6, padding: '0 4px' }}>{nivel}</span>
-      <span style={{ fontSize: 7, fontWeight: 800, opacity: .7 }}>{tr('NÍVEL', 'LEVEL')}</span>
-    </p>
-  </div>
-}
 function Vitrine({ titulo, children }: { titulo: string; children: ReactNode }) {
   return <div className="ll-vit"><p className="ll-vit-rot">{titulo}</p>{children}</div>
 }
@@ -74,11 +60,6 @@ function ItensSocio({ batismo = false }: { batismo?: boolean }) {
     <Ok><b>{tr('📲 Grupo VIP', '📲 VIP group')}</b>{tr(' no WhatsApp com o Diego', ' on WhatsApp with Diego')}</Ok>
   </>
 }
-const Controles = () => <div style={{ display: 'flex', gap: 3, justifyContent: 'center', flexWrap: 'wrap' }}>
-  {['¼×', '½×', '2×', '4×', tr('⏭ PULAR', '⏭ SKIP')].map((v, i) => <span key={v} style={{ ...OSW, fontSize: 9, border: `2px solid ${INK}`, borderRadius: 6, padding: '2px 5px', background: i === 2 ? INK : '#fff', color: i === 2 ? '#fff' : INK }}>{v}</span>)}
-</div>
-
-
 // 💳 o batismo NÃO é mensal (13/10, Diego: "deixar claro que é uma vez só… pra pessoa não se confundir que tem que pagar
 // mensal também igual sócio"). Faixa logo no topo do cartão, antes de qualquer lista.
 export const UmaVezSo = () => <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '0 0 10px', padding: '8px 10px', background: '#E3F2E7', border: `3px solid ${INK}`, borderRadius: 12, boxShadow: `3px 3px 0 ${INK}` }}>
@@ -215,10 +196,8 @@ export function SupportPlansV2(p: Props) {
     const timer = setTimeout(() => root.current?.querySelector('#support-' + target)?.scrollIntoView({ block: 'start' }), 40)
     return () => clearTimeout(timer)
   }, [p.focus])
-  const en = getLang() === 'en'
   const meu = p.name || tr('Seu Time', 'Your Club')
   const meuTier: 'bege' | 'prata' | 'ouro' = p.tier === 'ouro' ? 'ouro' : p.tier === 'prata' ? 'prata' : 'bege'
-  const ate = p.craqueAte ? new Date(p.craqueAte).toLocaleDateString(en ? 'en-GB' : 'pt-BR', { day: '2-digit', month: '2-digit' }) : ''
   const temBatismo = !!p.batismoPlano
   return <div className="ll-support" ref={root}>
     {/* 💸 14/10 (Diego): "pra onde vai o dinheiro" mora LÁ EM CIMA de tudo; depois "na mesma sala…" e os planos */}
@@ -252,30 +231,7 @@ export function SupportPlansV2(p: Props) {
       {meuTier === 'bege' && !temBatismo && <p className="ll-vit-seu">{tr('✅ seu plano hoje', '✅ your plan today')}</p>}
     </SupportPlanCard>
 
-    {/* 2️⃣ CRAQUE COMPLETO */}
-    <SupportPlanCard id="support-craque" title={tr('🎫 Sócio', '🎫 Member')} price="R$ 9,90" cadence={tr('por mês · cancela quando quiser', 'per month · cancel anytime')} tone="ouro">
-      <h3>{tr('Vira sócio do Leilão Legends: ganha seu número de sócio, o nome dourado brilhando em todo canto e o jogo inteiro na sua mão.', 'Become a Leilão Legends member: get your member number, your name in shining gold everywhere and the whole game in your hands.')}</h3>
-      <Vitrine titulo={tr('o que muda na sua tela', 'what changes on your screen')}>
-        <div className="ll-vit-grid">
-          <Mini rot={tr('🎮 Modo Manual: pausa, acelera 2×/4×, pula rodada', '🎮 Manual Mode: pause, speed up 2×/4×, skip the round')}><Controles /></Mini>
-          <Mini rot={tr('🔎 vê o NÍVEL do jogador: até 👑 Lenda', '🔎 see the player’s LEVEL: up to 👑 Legend')}><CartaNivel tier="ouro" nome="Pelé" nivel={96} /></Mini>
-          <Mini rot={tr('🏆 Liga da Turma: a liga dos seus amigos', '🏆 Crew League: your friends’ league')}><div style={{ ...OSW, fontSize: 22, lineHeight: 1 }}>🏆</div><div style={{ ...OSW, fontSize: 9, background: INK, color: GOLD, borderRadius: 6, padding: '2px 6px', display: 'inline-block', marginTop: 3 }}>{tr('LIGA DOS CRIA', 'MY CREW LEAGUE')}</div></Mini>
-        </div>
-        {/* 👑 exemplo do nome dourado (13/10, Diego: "faltou só o exemplo do nome dourado") — antes × depois */}
-        <p className="ll-vit-rot" style={{ marginTop: 8 }}>{tr('👑 seu nome nas salas, na tabela e no chat', '👑 your name in rooms, tables and chat')}</p>
-        <p style={{ margin: '0 0 3px', fontSize: 11, fontWeight: 700, color: 'rgba(12,12,12,.6)' }}>{tr('grátis', 'free')}</p>
-        <LinhaSala tier="bege" nome={meu} />
-        <p style={{ margin: '6px 0 3px', fontSize: 11, fontWeight: 800, color: INK }}>{tr('sócio ✨ dourado brilhando', 'member ✨ shining gold')}</p>
-        <LinhaSala tier="ouro" nome={meu} />
-      </Vitrine>
-      <ItensSocio />
-      {p.craque === 'ativo' && <p className="ll-vit-seu">{en ? `✅ active · renews ${ate}` : `✅ ativo · vale até ${ate}`}</p>}
-      {p.craque === 'cancelado_no_prazo' && <p className="ll-vit-seu">{en ? `✅ cancelled — still valid until ${ate}` : `✅ cancelado — continua valendo até ${ate}`}</p>}
-      {p.craque !== 'ativo' && p.craque !== 'cancelado_no_prazo' && (temBatismo
-        ? <p className="ll-support-note">{tr('Você tem batismo: tudo do Sócio já é seu, pra sempre. Não precisa assinar. 💛', 'You own a club naming: everything in Member is already yours, forever. No need to subscribe. 💛')}</p>
-        : <button className="ll-support-button gold" onClick={p.onCraque}>{p.pedidoAberto ? tr('📲 PEDIDO ENVIADO · VER COMO ESTÁ', '📲 REQUEST SENT · SEE STATUS') : p.craque === 'vencido' ? tr('VOLTAR A SER SÓCIO · R$ 9,90/MÊS', 'BECOME A MEMBER AGAIN · R$ 9.90/MONTH') : tr('QUERO SER SÓCIO · R$ 9,90/MÊS', 'I WANT TO BE A MEMBER · R$ 9.90/MONTH')}</button>)}
-      <p className="ll-support-addon">{tr('Cancelou? Continua valendo até o fim do mês pago. Se vencer, voltam as regras do gratuito — seus saves, ligas e histórico continuam guardados.', 'Cancelled? It stays valid until the end of the paid month. If it lapses, the free rules come back — your saves, leagues and history stay stored.')}</p>
-    </SupportPlanCard>
+    <div id="support-craque"><PlanosMensais name={p.name} tier={p.tier} /></div>
 
     <CartoesBatismo batismoPlano={p.batismoPlano} onNaming={p.onNaming} serieA atual={fixoV2} />
 
