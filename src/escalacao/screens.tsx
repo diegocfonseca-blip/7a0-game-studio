@@ -166,6 +166,7 @@ import { historiaSondagem } from './tecnicos' // 📰 historinha do setor TÉCNI
 import { JanelaConta } from './conta'
 import './home-ilustrada.css'
 import { HomeV03 } from './home-v03'
+import { PerfilNaHome } from './perfil-home' // 👤 02/12: cartão Meu perfil na home
 import './career-private.css'
 import careerSetupRoom from './img/career-setup-room-private.webp'
 import presidentCasual from './img/career-president-casual.webp'
@@ -2173,6 +2174,7 @@ function BidLegendsHome({ racing = false, onQuick, resume, heroArt }: { racing?:
     onOnline={destination => { requestOnlineDestination(destination); dispatch({ type: 'GO_LOBBY_ONLINE' }) }}
     onAccount={() => setContaAberta(true)} onAlbum={() => { if (racing) closeFormula1(); dispatch({ type: 'GO_ALBUM' }) }} onManual={() => setShowManual(true)}
     onFriends={amigosOn ? () => setVerAmigos(true) : undefined}
+    profile={<PerfilNaHome onAccount={() => setContaAberta(true)} onAlbum={() => { if (racing) closeFormula1(); dispatch({ type: 'GO_ALBUM' }) }} onFriends={amigosOn ? () => setVerAmigos(true) : undefined} />}
     onHall={() => { setVerSalao(true); window.scrollTo(0, 0) }}
     language={<LangToggle />}
     sportSwitcher={<SeletorEsporte />}
@@ -2554,6 +2556,7 @@ function HomeIlustradaDiego({ resumable, solo, onCareer, onCareers, onOnline, on
     onOnline={destination => { requestOnlineDestination(destination); onOnline() }}
     onAccount={() => setContaAberta(true)} onAlbum={onAlbum} onManual={onManual}
     onFriends={amigosOn ? () => setVerAmigos(true) : undefined}
+    profile={<PerfilNaHome onAccount={() => setContaAberta(true)} onAlbum={onAlbum} onFriends={amigosOn ? () => setVerAmigos(true) : undefined} />}
     onHall={() => { setVerSalao(true); window.scrollTo(0, 0) }}
     language={<LangToggle />}
     sportSwitcher={bbOn ? <SeletorEsporte /> : undefined}

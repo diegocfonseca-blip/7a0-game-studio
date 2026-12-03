@@ -1,3 +1,6 @@
+import { useOwnerPresentation as useIdentityOwner } from './online-preview'
+import { SalaIdentidadePrivada } from './clube-identidade-preview'
+import { useMeuSocio as useIdentitySocio } from './manto'
 import { NBA_MUNDO_TOTAL } from './data-basquete-mundo'
 import { LinhaComunidadeChat } from './links-comunidade' // 📲🎮 23/11: WhatsApp + Discord no chat
 import {CriacaoSala,ErroPrazoCriacao,leCriacaoPendente,gravaCriacaoPendente,limpaCriacaoPendente,novoIdCriacao} from './criacao-sala'
@@ -68,7 +71,7 @@ const DUPLA_BB_ICON: Record<string, string> = { GOL: '🧠', LAT: '🎯', ZAG: '
 import { DUPLA_CONVOCA } from './dupla-copa'
 import { createPortal } from 'react-dom'
 import { ApoieButton } from './screens'
-import { limiteCriarLigas } from './planos-regras'
+import { planoAtual, limiteCriarLigas } from './planos-regras'
 import { ConfigLigaDraft } from './liga-draft-config'
 import type { RegrasDraft } from './liga-draft'
 /** 📋 05/11: o aviso de sim/não ("sair da 1ª liga e entrar nesta?") pro grátis. DESLIGADO a pedido do Diego (*"não faz o aviso ainda
@@ -676,6 +679,7 @@ export function plataformaDaLive(url: string | undefined | null): string | null 
 }
 
 export function EscLobby() {
+  const identityOwner=useIdentityOwner(),identitySocio=useIdentitySocio()
   const ownerAccount=useOwnerPresentation()
   const privateOnline = ONLINE_VISUAL_RELEASED
   const { state: escState, dispatch, addEmote } = useEsc()
@@ -3556,7 +3560,7 @@ export function EscLobby() {
   const wrap = (children: React.ReactNode, onBack?: () => void, estreito = false) => (
     <OwnerOnlineProvider enabled={ownerAccount&&!nbaSala&&phase==='waiting'} state={escState} accountName={nameOf()}><div className={`${ownerAccount&&!nbaSala&&phase==='waiting'?'ov3 ov3-waiting ':''}tela-cheia flex flex-col justify-center px-5 py-10 relative ${!estreito && !recovering && (phase === 'menu' || phase === 'waiting') ? `online-room-art${!nbaSala?' ll-desktop-approved':''}` : ''}${onlineHub && phase === 'menu' && !estreito && !recovering ? ' ll-online-hub' : ''}${temaSala ? ` tema-sala tema-${temaSala.coracao ? 'coracao' : temaSala.id}` : ''}`} data-online-phase={phase} data-online-tab={tab} data-room-mode={room?.game_state?.mode} data-desk-criar={desk && phase === 'menu' && tab === 'create' ? '1' : undefined} style={{ backgroundColor: INK }}>
       {ownerAccount&&!nbaSala&&phase==='waiting'&&<OwnerOnlineHeader name={nameOf()} online onHome={onBack??(()=>dispatch({type:'GO_LOBBY'}))} onRooms={()=>{setTab('open');setPhase('menu')}}/>}
-      {temaSala && <TemaFundo tema={temaSala} />}
+      {temaSala && <TemaFundo tema={temaSala} />}{identityOwner&&isHost&&!nbaSala&&phase==='waiting'&&<SalaIdentidadePrivada nome={identitySocio?.escudoTime??nameOf()} plano={planoAtual(direitosLiga,myApoioPerk()?.tier)}/> }
       {!(ownerAccount&&phase==='waiting')&&!nbaSala&&!estreito&&!recovering&&!(onlineHub&&phase==='menu')&&(phase==='menu'||phase==='waiting')&&<DesktopHeader onClickCapture={travaVisitante} name={user?.user_metadata?.display_name||undefined} links={phase==='menu'?[
         {label:tr('Salas abertas','Open rooms'),active:tab==='open'&&!showLeagues,onClick:()=>{setRoomError('');setShowLeagues(false);setTab('open')}},
         {label:tr('Criar sala','Create room'),free:false,active:tab==='create',onClick:()=>{setRoomError('');setShowLeagues(false);setTab('create')}},

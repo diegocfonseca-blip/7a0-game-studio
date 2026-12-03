@@ -1,4 +1,6 @@
-export type MarcadorCampo2D={name:string;color:string;number:string;portrait:HTMLImageElement|null;owned:boolean;step?:number;heading?:number;referee?:boolean;/** 👕 06/11: os detalhes da camisa (2ª/3ª cor do manto) em listras finas; o corpo continua `color` */stripes?:string[];/** 🐍 02/12: listras DEITADAS (clube que tem argolas, ex. Tricolor do Arruda) */deitadas?:boolean}
+import { faixasHorizontais } from './clube-identidade-model'
+
+export type MarcadorCampo2D={pattern?:'listras'|'liso'|'diagonal'|'laterais'|'horizontais';name:string;color:string;number:string;portrait:HTMLImageElement|null;owned:boolean;step?:number;heading?:number;referee?:boolean;/** 👕 06/11: os detalhes da camisa (2ª/3ª cor do manto) em listras finas; o corpo continua `color` */stripes?:string[];/** 🐍 02/12: listras DEITADAS (clube que tem argolas, ex. Tricolor do Arruda) */deitadas?:boolean}
 const INK='#0C0C0C',font=(px:number,weight=700)=>`${weight} ${Math.round(px)}px Oswald, "Arial Narrow", Arial, sans-serif`
 /** The same inexpensive 2D artwork on the existing canvas and on map markers. */
 export function desenharMarcadorCampo2D(cx:CanvasRenderingContext2D,X:number,Y:number,R:number,m:MarcadorCampo2D){
@@ -11,7 +13,13 @@ export function desenharMarcadorCampo2D(cx:CanvasRenderingContext2D,X:number,Y:n
  else{
   // 👕 manto: duas listras da 2ª cor (e um filete da 3ª no meio delas) — o corpo segue a principal, o número por cima com contorno
   const ls=m.stripes??[]
-  if(m.deitadas){
+  if(m.pattern==='liso'){}
+  else if(m.pattern==='horizontais'||m.pattern==='laterais'){
+   // Faixas deitadas atravessam a peça toda, não só as bordas.
+   for(const f of faixasHorizontais([camisa,...ls])){cx.fillStyle=f.cor;cx.fillRect(X-R,Y-R+f.y*R*2,R*2,f.altura*R*2+.25)}
+  }
+  else if(m.pattern==='diagonal'){cx.save();cx.translate(X,Y);cx.rotate(-Math.PI/4);cx.fillStyle=ls[0]??camisa;cx.fillRect(-R*.25,-R*2,R*.5,R*4);cx.restore()}
+  else if(m.deitadas){
    // 🐍 02/12 (arte do Tricolor do Arruda que o dono mandou): fundo CLARO, faixa ESCURA em cima, faixa da 3ª cor embaixo e o
    // claro sempre no meio — o preto NUNCA encosta no vermelho. Vale pras duas camisas (a peça é a mesma na arte).
    const lum=(c:string)=>{const v=parseInt((c||'#888888').replace('#','').slice(0,6).padEnd(6,'8'),16);return ((v>>16)&255)*.299+((v>>8)&255)*.587+(v&255)*.114}

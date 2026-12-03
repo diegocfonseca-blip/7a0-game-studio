@@ -15,6 +15,8 @@
 // 🖼️ EXCEÇÃO APROVADA (Diego, 10/08): batismo pode usar ARTE PRÓPRIA em imagem
 // quando o dono manda o arquivo (caso Tôka10). Regra prática: webp comprimido,
 // kit inteiro ≤ ~40 KB (o site tem ~3 MB, então isso é ~1% — irrelevante).
+import { identidadeDoMeuClube } from './clube-identidade-private'
+import type { EscudoIdentidade } from './clube-identidade-model'
 import { ESCUDOS_NBA } from './escudos-nba'
 import { getSport } from './sport'
 import { escudosOficiaisLigados } from './escudo-oficial-chave'
@@ -91,6 +93,7 @@ import cearaspEscudoImg from './img/cearasp-escudo.webp' // 👑⚫ Ceará SP Cl
 import imperioEscudoImg from './img/imperio-escudo.webp' // 👑🦡 Império FC (leodicasttro): arte própria do dono, 20/11
 import tunaldoEscudoImg from './img/tunaldo-escudo.webp' // ⚫⚓ Tunaldo FC (faertes9, batismo de 22/11): arte própria do dono
 import vilayolandaEscudoImg from './img/vilayolanda-escudo.webp' // 🐷💚 Vila Yolanda FC (vf291204, Fundador de 30/11): arte própria do dono
+import femininosEscudoImg from './img/femininos-escudo.webp' // 👑🍷 Femininos FC (matheusferrettia, Fundador de 02/12): arte própria do dono
 import betassoEscudoImg from './img/betasso-escudo.webp' // 🎸👑 Sport Clube Betasso (caiomooca2013, Fundador de 23/11): arte própria do dono
 import piritubaEscudoImg from './img/pirituba-escudo.webp' // 🐸👑 Pirituba SF (pedrosilveira0810, Fundador de 23/11): arte própria do dono
 import lavrasEscudoImg from './img/lavras-escudo.webp' // 🐆👑 Lavras FC (hugopereirabrito): arte própria do dono, 16/11
@@ -1024,6 +1027,11 @@ const tunaldoEscudoRender = (size: number) => (
 )
 // 🐸👑 PIRITUBA SF (pedrosilveira0810, batismo FUNDADOR nº105 de 23/11) — Várzea, no assento do bot Doze Contra Onze. 📏 309×360, 29 KB.
 // Escudo redondo azul e rosa com coroa, o Pererecão de boné rosa e "SF · SEX FOOTBALL". Fundo verde chroma tirado; conferido sobre vermelho.
+// 👑🍷 FEMININOS FC (matheusferrettia, batismo FUNDADOR nº108 de 02/12) — Várzea, no assento do bot Society do Zé. 📏 256×360, 28 KB.
+// Escudo preto e dourado com coroa, louros, a mesa da ceia e a bola. Fundo verde chroma tirado; conferido sobre vermelho.
+const femininosEscudoRender = (size: number) => (
+  <img src={femininosEscudoImg} height={size} width={Math.round(size * 256 / 360)} alt="Femininos FC" style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
+)
 // 🐷💚 VILA YOLANDA FC (vf291204, batismo FUNDADOR nº107 de 30/11) — Várzea, no assento do bot Boleiros da Brisa. 📏 234×360, 28 KB.
 // Escudo verde e branco com a estrela vermelha, "PALMEIRAS · VILA YOLANDA · FC", o P e os louros. Fundo verde chroma tirado; conferido sobre vermelho e creme.
 const vilayolandaEscudoRender = (size: number) => (
@@ -1833,6 +1841,11 @@ export const LOGOS_PRONTAS: Record<string, (size: number) => ReactNode> = {
   // 🐸👑 Pirituba SF (pedrosilveira0810) — BATISMO FUNDADOR. As formas do nome (regra 20/08). O Doze Contra Onze continua no jogo rápido.
   'Pirituba SF': piritubaEscudoRender,
   // 🐷💚 Vila Yolanda FC (vf291204) — BATISMO FUNDADOR. As formas do nome (regra 20/08). O Boleiros da Brisa continua no jogo rápido.
+  // 👑🍷 Femininos FC (matheusferrettia) — BATISMO FUNDADOR. As formas do nome (regra 20/08). O Society do Zé continua no jogo rápido.
+  'Femininos FC': femininosEscudoRender,
+  'Femininos': femininosEscudoRender,
+  'Femininos EC': femininosEscudoRender,
+  'Femininos SC': femininosEscudoRender,
   'Vila Yolanda FC': vilayolandaEscudoRender,
   'Vila Yolanda': vilayolandaEscudoRender,
   'Vila Yolanda EC': vilayolandaEscudoRender,
@@ -2108,30 +2121,34 @@ const logoPronta = (n: string) => {
 // `escudos-oficiais.ts`, arquivo fora do bundle). Liga/desliga junto do baralho do modo (`setActiveCatalog` no store); fora do
 // modo nada muda.
 export { ligaEscudosOficiais } from './escudo-oficial-chave'
-export function Escudo({ nome: nomeCru, size = 30, title, automatic=false }: { nome: string; size?: number; title?: string; automatic?:boolean }) {
+export function Escudo({ nome: nomeCru, size = 30, title, automatic=false, original=false, design }: { nome: string; size?: number; title?: string; automatic?:boolean; original?:boolean; design?:EscudoIdentidade }) {
+  const personalizado=design ?? (!automatic && !original ? identidadeDoMeuClube(nomeCru).escudo : undefined)
+  const gerado=automatic || !!personalizado
   const nome = nomeLimpo(nomeCru) || nomeCru // 🧼 mesmo escudo com ou sem o selo do tier
   // 🏀🛡️ 18/11 (Diego: *"pedi escudos oficiais"*): no basquete, as 30 franquias da NBA usam o logo OFICIAL (public/escudos-nba)
-  const nba = getSport() === 'basquete' && !automatic ? ESCUDOS_NBA[nome] : undefined
+  const nba = getSport() === 'basquete' && !gerado ? ESCUDOS_NBA[nome] : undefined
   if (nba) return <img src={`${import.meta.env.BASE_URL}${nba.src}`} alt={title ?? nome} title={title ?? nome} width={Math.round(size * nba.w / nba.h)} height={size} style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
-  const of = escudosOficiaisLigados() && !automatic ? (ESCUDOS_OFICIAIS as Record<string, { src: string; w: number; h: number }>)[nome] : undefined
+  const of = escudosOficiaisLigados() && !gerado ? (ESCUDOS_OFICIAIS as Record<string, { src: string; w: number; h: number }>)[nome] : undefined
   if (of) return <img src={`${import.meta.env.BASE_URL}${of.src}`} alt={title ?? nome} title={title ?? nome} width={Math.round(size * of.w / of.h)} height={size} style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
   // logo artesanal: bate pelo nome EXATO; se não achar, tenta o nome ATUAL do
   // batismo (save antigo que ficou com o nome velho — ex.: "Cuiabagre" →
   // "Império Samambaia"). Assim a logo comprada aparece mesmo em carreira antiga.
-  const pronta = automatic ? null : logoPronta(nome) ?? logoPronta(newestTeamName(nome))
+  const pronta = gerado ? null : logoPronta(nome) ?? logoPronta(newestTeamName(nome))
   if (pronta) return <>{pronta(size)}</>
-  const d = escudoDe(nome)
+  const base=escudoDe(nome)
+  const d=personalizado?.modo==='custom'?{...base,...personalizado,sim:personalizado.simbolo==='nome'?base.sim:null}:base
+  const emoji=personalizado?.modo==='custom'&&personalizado.simbolo==='emoji'?personalizado.emoji:null
   const mini = size < 40
   const shape = SHAPES[d.shape]
-  const cid = 'esc' + hashNome(nome).toString(36)
+  const cid = 'esc' + hashNome(nome+JSON.stringify(personalizado??null)).toString(36)
   const w = Math.round(size * 200 / 240)
   return (
     <svg width={w} height={size} viewBox="0 0 200 240" aria-label={title ?? nome} role="img" style={{ flex: 'none', display: 'block' }}>
       <defs><clipPath id={cid}><path d={shape} /></clipPath></defs>
       <path d={shape} fill={d.c1} />
-      <g clipPath={`url(#${cid})`}>{padrao(d.pat, d.c2)}</g>
+      <g clipPath={`url(#${cid})`}>{padrao(d.pat, d.c2)}{personalizado?.modo==='custom'&&personalizado.c3&&<path d="M76 0V240M124 0V240" stroke={personalizado.c3} strokeWidth="7" />}</g>
       <path d={shape} fill="none" stroke={INK} strokeWidth={mini ? 9 : 7} strokeLinejoin="round" />
-      {d.sim
+      {emoji ? <text x="100" y="143" textAnchor="middle" fontSize="83">{emoji}</text> : d.sim
         // escala pra NENHUM símbolo encostar na borda (o mini cresce um tico: na
         // tabela o que vale é enxergar a silhueta). O centro do escudo é ~(100,118).
         ? <g transform={`translate(100 118) scale(${mini ? 1 : .88}) translate(-100 -118)`}>{SIM[d.sim](d.c2)}</g>

@@ -12,6 +12,28 @@ da FINAL vira 8 s (`ABERTURA_FINAL_MS`, `respiroAntes(..., final)` em copa-passo
 "next" (`finalSegura`/`soltaFinal`, cenas-sala.tsx — solta no fim do vídeo, se o 3D falhar, no PULAR do dono ou no teto de 25 s). Vale nas
 salas: Liberta/Champions/Super Mundial convocadas, regionais, Copa do Mundo/Euro/América (`dueClockCommand`) e Copa dos 8/Relâmpago/Liberta da
 liga (screens.tsx). Nada muda no banco nem no canal. ⚠️ `npm run relogio` já falhava antes (1 problema) — não é desta mudança, conferir.
+## 👑🍷 02/12 — Batismo FUNDADOR Femininos FC (matheusferrettia) — NO BRANCH, esperando "publica"
+- Fundador dado À MÃO pelo Diego (sem Pix). Conta existe (criada 21/10). Fundador nº108 · sócio nº104.
+- Várzea, no lugar do bot Society do Zé (`OLD_NAME` + `VARZEA_TEAMS`).
+- Arte do dono (fundo verde chroma tirado; mascote e camisa se encostavam — separados): escudo 256×360 28 KB · mascote
+  "O Pensador" (nome dado por mim, CONFIRMAR) 275×440 39 KB · camisa na Loja (`femininos-camisa-v1.webp`).
+  Manto `#140F0B`/`#F8B703` medidos na camisa. Coração: NÃO SEI (ficou vazio — perguntar).
+- Banco FEITO: `esc_socios` (104, `escudo_time` = Femininos FC) · `esc_fundadores` (108) · `esc_nomes_batismo` (Femininos; o gatilho
+  fez FC/EC) · `user_colors` ouro manual.
+- Post: `scripts/posts/batismo-femininos-fc.png` (dono "Matheus" tirado do e-mail — confirmar).
+- 👑 **Gala única "A Ceia do Rei"** (`gala-femininos.tsx`, 8,8 s): velas e a mesa posta, o Pensador com a auréola, balões 🤔, a coroa cai
+  ("PENSOU… GANHOU!"), listras preto e dourado, escudo, "O REI CHEGOU". Vídeo `scripts/posts/gala-femininos.webm`.
+- ⏳ FALTA: **📣 canto** (precisa do áudio do Diego; ligar em `AMBIENTE_CARREIRA_POR_EMAIL` e `playMp3Gala` na gala).
+
+## 👤 02/12 — "Meu perfil" na home (FEITO no branch, esperando "publica")
+- Diego: perfil e presidente escondidos ("na home tá escrito amigos"). Mockup aprovado → *"Ok pode fazer. P todo mundo"*.
+- `perfil-home.tsx` (`PerfilNaHome`): cartão no lugar do "Amigos" (futebol, basquete e F1): boneco na cor do plano, nome, selo
+  (Fundador nº / Lenda / Craque — nenhum selo diz grátis), 🏆 títulos · 📊 # carreira · 🔨 # online, "Ver meu perfil →"
+  (o MESMO `PerfilPublico`, via `abrePerfilSolto`) e 4 atalhos: Presidente (Loja › Seu clube) · Mantos e mascote (Loja,
+  âncora `loja-mantos`) · Álbum · Amigos e clã. Sem conta: silhueta + "Entrar ou criar conta". Sem presidente: boneco básico
+  (careca, camiseta branca) e o atalho vira "MONTE SEU PRESIDENTE" em dourado. Uma leitura de `esc_perfil_publico2` ao abrir.
+- Reverter: tirar a prop `profile` do `HomeV03` nas duas homes (screens.tsx) — volta o cartão Amigos de antes.
+
 ## 02/12 — 🐍✅ Tricolor do Arruda: DUAS CAMISAS PUBLICADAS (Diego: *"Publica"*)
 - Igual à arte do dono: 1ª botão com argolas de cima a baixo (preto·branco·vermelho·branco…), 2ª branca com uma faixa preta e uma
   vermelha; camisas da Loja deitadas (1ª desde o ombro, 2ª de peito branco). Preto NUNCA encosta no vermelho. Nada vertical pra ele.

@@ -7,7 +7,7 @@ export type LojaCategoria = 'planos' | 'clube' | 'carreira' | 'salas' | 'marca'
 export function categoriaDaAncora(ancora?: string): LojaCategoria {
   if (ancora?.startsWith('loja-marca') || ancora?.startsWith('loja-giro')) return 'marca'
   if (ancora && ['loja-moedas', 'loja-ficha', 'loja-resgate'].includes(ancora)) return 'carreira'
-  if (ancora && ['loja-presidente', 'loja-canto', 'loja-cores', 'loja-cor', 'loja-temas'].includes(ancora)) return 'clube'
+  if (ancora && ['loja-presidente', 'loja-mantos', 'loja-canto', 'loja-cores', 'loja-cor', 'loja-temas'].includes(ancora)) return 'clube'
   if (ancora && ['loja-salas', 'loja-recado', 'loja-cla', 'loja-presentes', 'loja-combos'].includes(ancora)) return 'salas'
   return 'planos'
 }
