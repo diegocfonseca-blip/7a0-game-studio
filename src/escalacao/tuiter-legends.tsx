@@ -17,7 +17,7 @@ import { useMeuRival, abrePerfilSolto } from './amigos'
 import { torcidaDoPost, PERSONA_VISUAL, type Comentario, type GrupoPost } from './tuiter-torcida'
 
 export const TUITER_LEGENDS_GERAL = false
-const TUITER_TESTERS = new Set(['diego.c.fonseca@gmail.com'])
+const TUITER_TESTERS = new Set<string>([]) // 🚫 03/12: Diego não gostou ("tire da minha conta também") — desligado pra todos
 
 const INK = '#0C0C0C', GOLD = '#FFC400', RED = '#C2452F'
 const OSW: CSSProperties = { fontFamily: 'Oswald, sans-serif', fontWeight: 800, textTransform: 'uppercase' }
