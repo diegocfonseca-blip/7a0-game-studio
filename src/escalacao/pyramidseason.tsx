@@ -14111,7 +14111,20 @@ export function PyramidSeasonScreen() {
           // ⚔️ 03/12 carreira online: rival que é clube de GENTE da turma = clássico (retrospecto da coletiva)
           const outroId = par[0].teamId === youId ? par[1].teamId : par[0].teamId
           const classico = !!state.co2 && state.managers.some(m => m.id === outroId && m.isHuman && m.id !== youId)
-          agenda.push({ ...(classico ? { classico, h2h: coletivaSana(state.careerColetiva?.[youId]).h2hPor[lado.adv] } : {}), dia: diaDaRodada(sn, r), comp: ligaNome, ...lado, onde: state.oficial ? estadioDoClube(lado.casa ? euNome : lado.adv).nome : undefined }) // 🏟️ no Oficial, ONDE é o jogo (o estádio do mandante)
+          let h2h: [number, number, number] | undefined
+          if (classico && myDiv) {
+            const daTemporada: [number, number, number] = [0, 0, 0]
+            for (let rr = 1; rr <= round; rr++) {
+              const m = simulaAte(rr).matches[myDiv]?.find(x => (x.hId === youId && x.aId === outroId) || (x.aId === youId && x.hId === outroId))
+              if (!m) continue
+              const gf = m.hId === youId ? m.hg : m.ag, ga = m.hId === youId ? m.ag : m.hg
+              daTemporada[gf > ga ? 0 : gf === ga ? 1 : 2]++
+            }
+            const daColetiva = coletivaSana(state.careerColetiva?.[youId]).h2hPor[lado.adv]
+            const soma = (x?: [number, number, number]) => x ? x[0] + x[1] + x[2] : 0
+            h2h = soma(daColetiva) > soma(daTemporada) ? daColetiva : daTemporada
+          }
+          agenda.push({ ...(classico ? { classico, h2h } : {}), dia: diaDaRodada(sn, r), comp: ligaNome, ...lado, onde: state.oficial ? estadioDoClube(lado.casa ? euNome : lado.adv).nome : undefined }) // 🏟️ no Oficial, ONDE é o jogo (o estádio do mandante)
           n++
         }
       }
@@ -14175,6 +14188,7 @@ export function PyramidSeasonScreen() {
             onClick: () => { escolheAba('jogos'); setTimeout(() => document.querySelector('[data-passos-virada]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350) } }
       if (!manualAllowed) return { label: tr('📺 Ver a rodada ao vivo', '📺 Watch the round live'), sub: tr('no automático a rodada anda sozinha', 'in auto mode the round runs by itself'), onClick: vai('jogos') }
       if (rolando) return { label: tr(`⏳ Rodada ${round} rolando — assistir`, `⏳ Round ${round} live — watch`), onClick: vai('jogos') }
+      if (state.co2) return { label: tr(`⏳ Rodada ${round + 1} com a turma`, `⏳ Round ${round + 1} with the crew`), sub: tr('Na carreira online as rodadas seguem o dono. Acompanhe em Jogos.', 'In the online career the rounds follow the owner. Follow along in Matches.'), onClick: vai('jogos') }
       return { label: tr(`▶ Jogar rodada ${round + 1}`, `▶ Play round ${round + 1}`), sub: tr('O calendário avança quando você jogar. Confira o elenco antes de começar.','The calendar advances when you play. Check your squad before kickoff.'), onClick: () => { avancarRodada(); escolheAba('jogos') } } // ⏸️ o jogo roda onde aparece (na Central ele fica pausado)
     })()
     // Cenas reais reveladas, priorizadas; Seguir avança sem mudar calendário ou resultado.

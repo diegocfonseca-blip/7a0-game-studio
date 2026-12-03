@@ -399,7 +399,7 @@ export function CentralCarreira(p: CentralProps) {
             <div className="ll-central-agenda-lista">
             {p.agenda.map((a, i) => { const d = new Date(a.dia); const dow = d.toLocaleDateString(en ? 'en-GB' : 'pt-BR', { weekday: 'short', timeZone: 'UTC' }).replace('.', ''); const mes = d.toLocaleDateString(en ? 'en-GB' : 'pt-BR', { month: 'short', timeZone: 'UTC' }).replace('.', ''); return (
               <div key={i} className="ll-central-row" style={{ padding: '7px 9px', gap: 9, alignItems: 'center', ...(a.classico ? { background: 'linear-gradient(90deg,#7C3AED,#C2452F)', color: '#fff' } : {}) }}>
-                <span style={{ width: 44, flex: 'none', textAlign: 'center', border: `2px solid ${INK}`, borderRadius: 8, background: i === 0 ? GOLD : '#fff', lineHeight: 1.05, padding: '3px 0' }}>
+                <span style={{ width: 44, flex: 'none', textAlign: 'center', border: `2px solid ${INK}`, borderRadius: 8, background: i === 0 ? GOLD : '#fff', color: INK, lineHeight: 1.05, padding: '3px 0' }}>
                   <small style={{ ...OSW, display: 'block', fontSize: 9, letterSpacing: '.06em' }}>{dow}</small>
                   <b style={{ ...OSW, display: 'block', fontSize: 16 }}>{d.getUTCDate()}</b>
                   <small style={{ ...OSW, display: 'block', fontSize: 9 }}>{mes}</small>

@@ -385,7 +385,7 @@ export function Co2Espera({ salaId, onSair, autoIniciar = false, voltarDireto = 
       }
     })().catch(() => { if (!cancelado) entrouRef.current = false })
     return () => { cancelado = true }
-  }, [sala, possoComandar, local, dispatch, sn.mundo, sn.uid])
+  }, [sala, possoComandar, local, dispatch, sn.mundo, sn.uid, sn.aparelho]) // 🔁 03/12 (teste): a vaga do aparelho liberou → tenta entrar de novo
   // 🔁 03/12 (auditoria): o convidado pedia o estado ao dono UMA vez só — se o dono estava trocando de tela, o pedido se perdia e
   // "entrando…" ficava pra sempre. Enquanto esta tela estiver aberta com a carreira rolando, pede de novo a cada 6 s (até 10 vezes).
   useEffect(() => {
@@ -781,6 +781,7 @@ export function Co2Temporada({ entradasLocais, round, roundReady, seasonOver, on
       {sala.fase === 'jogando' && (sala.pausado
         ? <Co2Faixa cor={GOLD} ic="⏸" titulo={tr('Pausado pelo dono', 'Paused by the owner')} sub={comanda ? tr('Todo mundo vê esta faixa. O jogo volta quando você seguir.', 'Everyone sees this. The match resumes when you continue.') : tr('O jogo volta quando ele seguir. Dá pra mexer no time.', 'The match resumes when they continue. You can tweak your team.')} />
         : <Co2Faixa cor={GREEN} claro ic="⚽" titulo={tr(`Rodada ${sala.rodada + 1} rolando`, `Round ${sala.rodada + 1} on`)} sub={dinamica ? tr('A próxima segue sozinha.', 'The next one follows by itself.') : tr('Pra todo mundo ao mesmo tempo.', 'For everyone at the same time.')} />)}
+      {sala.fase === 'espera' && <Co2Faixa cor="#F4ECD6" ic="🌙" titulo={tr('Dia encerrado pelo dono', 'Day ended by the owner')} sub={comanda ? tr('A carreira fica guardada. Quando a turma voltar, retome daqui.', 'The career stays saved. When the crew is back, resume from here.') : tr('A carreira fica guardada e continua de onde parou na próxima sessão.', 'The career stays saved and continues from here next session.')} />}
       {comanda && <Co2ControleDono sala={sala} mundo={sn.mundo} dinamica={dinamica} restante={restante} onComeca={() => { void comeca() }} />}
     </div>
   )
@@ -975,7 +976,9 @@ export function Co2ControleDono({ sala, mundo, dinamica, restante, onComeca }: {
   }
   const estreia = sala.fase === 'preparo' && sala.rodada === 0
   let grande: React.ReactNode = null
-  if (sala.pausado) grande = <button disabled={indo} onClick={() => void ritmo(false)} style={{ ...botao(GOLD), fontSize: 18 }}>▶️ {tr('Seguir', 'Continue')}</button>
+  const retoma = async () => { if (indo) return; setIndo(true); try { await co2Continuar(mundo ? tempoPausa(mundo) : 60) } finally { setIndo(false) } }
+  if (sala.fase === 'espera') grande = <button disabled={indo} onClick={() => void retoma()} style={{ ...botao(GREEN, '#fff'), fontSize: 18 }}>▶️ {tr('Retomar a carreira', 'Resume the career')}</button>
+  else if (sala.pausado) grande = <button disabled={indo} onClick={() => void ritmo(false)} style={{ ...botao(GOLD), fontSize: 18 }}>▶️ {tr('Seguir', 'Continue')}</button>
   else if (sala.fase === 'preparo' && (estreia || !dinamica)) grande = <button onClick={comecar} style={{ ...botao(GREEN, '#fff'), fontSize: 18 }}>▶️ {estreia ? tr('Começar a temporada pra todos', 'Start the season for everyone') : tr(`Começar a rodada ${sala.rodada + 1}`, `Start round ${sala.rodada + 1}`)}</button>
   else if (dinamica) grande = <button disabled={indo} onClick={() => void ritmo(true)} style={{ ...botao(GOLD), fontSize: 18 }}>⏸ {tr('Pausar pra todos', 'Pause for everyone')}</button>
   const tempos = mundo ? `${tr('Pausa de', 'Break')} ${minTxt(tempoPausa(mundo))}${dinamica ? '' : ` · ${tr('Rodada de', 'Round')} ${minTxt(tempoRodada(mundo))}`}` : ''
