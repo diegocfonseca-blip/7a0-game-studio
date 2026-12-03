@@ -1495,8 +1495,15 @@ export function EscLobby() {
   useEffect(() => {
     if (phase !== 'waiting' || !room || isHost) return
     const check = async () => {
-      const { data } = await supabase.from('game_rooms').select('updated_at').eq('id', room.id).maybeSingle()
+      const { data } = await supabase.from('game_rooms').select('updated_at, co2:game_state->co2Iniciada, co2Sala:game_state->>co2Sala').eq('id', room.id).maybeSingle()
       if (!data) { setHostLeft(true); return } // sala já foi encerrada pelo host
+      // 🏟️ 03/12 (convidado "Gol do bh7"): o dono COMEÇOU a carreira online e foi pra ela — o batimento desta sala de espera
+      // para de propósito. Antes isso virava "o host saiu" (e ainda apagava a sala); agora o convidado vai junto pra carreira.
+      const dc = data as { co2?: unknown; co2Sala?: string | null }
+      if ((room.game_state?.mode as string | undefined) === 'carreira2') {
+        if (dc.co2 === true && dc.co2Sala) { setCo2Auto(false); setCo2Espera(dc.co2Sala) }
+        return // sala de espera da carreira online nunca é apagada nem encerrada por esta vigia
+      }
       const beat = data.updated_at ? new Date(data.updated_at).getTime() : 0
       if (beat && Date.now() - beat > 180_000) {
         // 🏆 LIGA NUNCA É APAGADA POR ESTA VIGIA (bug achado em 29/08, na pergunta

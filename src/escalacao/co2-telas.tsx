@@ -1,7 +1,7 @@
 // 🌐 CARREIRA ONLINE v2 (19/10) — as TELAS: entrada (criar/entrar/minhas), sala de espera e a barra do PRONTO.
 // Mockups aprovados pelo Diego: `scripts/mockups/carreira-online-espera.png` e `carreira-online-pronto.png`.
 // Só nas contas dele por enquanto (`useCarreiraOnline2`). Nada aqui encosta nas salas rápidas/Minhas Ligas.
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { tr } from './lang'
 import { OnlineLeagueManage } from './online-lobby-layout' // 🌐 02/12: o ⋮ de gerenciar, igual ao cartão das ligas
 import { OwnerSlot } from './owner-online-visual' // 🏟️ 28/11: sala de espera da carreira = as peças da sala de espera das salas online
@@ -312,6 +312,17 @@ export function Co2Espera({ salaId, onSair, autoIniciar = false, voltarDireto = 
   const [tempos, setTempos] = useState<{ pausa: number; rodada: number }>(cfg0?.tempos ?? { pausa: 60, rodada: 60 })
   const [modoSel, setModoSel] = useState<'dinamica' | 'livre'>(cfg0?.modo ?? 'dinamica')
   useEffect(() => { void co2Abrir(salaId) }, [salaId])
+  // 🔁 03/12 (convidado "Gol do bh7" preso em "Conferindo conexão…"): a abertura parou antes de pedir a vaga do aparelho e o
+  // "Tentar novamente" não fazia nada (sem sala aberta, a conferência sai na hora). Agora: reabre do zero, e sozinho se
+  // ficar mais de 8 s sem resposta (até 3 vezes). Vaga com outro aparelho continua esperando como antes.
+  const reabre = useCallback(() => { co2Fechar(); void co2Abrir(salaId) }, [salaId])
+  const tentativas = useRef(0)
+  useEffect(() => { tentativas.current = 0 }, [salaId])
+  useEffect(() => {
+    if (sn.aparelho === 'ok' || sn.aparelho === 'ocupado' || tentativas.current >= 3) return
+    const t = setTimeout(() => { tentativas.current++; reabre() }, 8000)
+    return () => clearTimeout(t)
+  }, [sn.aparelho, reabre])
   const sala = sn.sala
   // 🏁 28/11 (Diego: "qd tento criar N vai… vai pra tela de continuar carreira"): a coluna `temporada` nasce 1 no banco, então
   // "temporada 0" nunca acontecia e a sala nova caía no Continuar (sem clube nenhum). Estreia = o banco ainda sem `mundo.ordem`.
@@ -404,7 +415,7 @@ export function Co2Espera({ salaId, onSair, autoIniciar = false, voltarDireto = 
     if (r !== 'ok') { setErro(tr('Não deu pra sair agora. Tenta de novo.', 'Could not leave right now. Try again.')); return }
     onSair()
   }
-  if(!co2PodeEscrever())return <div style={caixa('#F4ECD6')} role="status"><p>{sn.aparelho==='ocupado'?tr('Esta carreira ficou aberta em outro aparelho ou aba. Se foi você que acabou de sair dela, espere: em até 3 minutos ela libera sozinha aqui.','This career is still open on another device or tab. If you just left it, wait: within 3 minutes it frees up here by itself.'):tr('Conferindo conexão e acesso deste aparelho…','Checking connection and device access…')}</p><button style={botao('#fff')} onClick={()=>void co2VerificaAparelho(true)}>{tr('Tentar novamente','Retry')}</button><button style={botao('#fff')} onClick={onSair}>{tr('Voltar','Back')}</button></div>
+  if(!co2PodeEscrever())return <div style={caixa('#F4ECD6')} role="status"><p>{sn.aparelho==='ocupado'?tr('Esta carreira ficou aberta em outro aparelho ou aba. Se foi você que acabou de sair dela, espere: em até 3 minutos ela libera sozinha aqui.','This career is still open on another device or tab. If you just left it, wait: within 3 minutes it frees up here by itself.'):tr('Conferindo conexão e acesso deste aparelho…','Checking connection and device access…')}</p><button style={botao('#fff')} onClick={()=>{if(sn.aparelho==='ocupado')void co2VerificaAparelho(true);else reabre()}}>{tr('Tentar novamente','Retry')}</button><button style={botao('#fff')} onClick={onSair}>{tr('Voltar','Back')}</button></div>
   if (!sala) return <div style={{ ...caixa(CREAM), padding: 16, textAlign: 'center', fontWeight: 800 }}>{tr('Abrindo a carreira…', 'Opening the career…')}</div>
   if(sn.mundo?.inicio&&sn.mundo.inicio.etapa!=='leilao')return <><OwnerSlot name="wait-rules"><Co2Regras cfg={{bots:sn.mundo.inicio.bots,modo:sn.mundo.inicio.modo,tempos:sn.mundo.inicio.tempos,baralho:sn.mundo.inicio.baralho}}/></OwnerSlot><OwnerSlot name="wait-start"><Co2InicioPreparacao inicio={sn.mundo.inicio} onSair={onSair}/></OwnerSlot></>
   const clubes = [...sn.clubes].sort((a, b) => a.assento - b.assento)
