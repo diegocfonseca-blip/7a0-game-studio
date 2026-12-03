@@ -10,6 +10,12 @@
 - Conserto (só aparelho): não lê com aba escondida (lê na hora ao voltar) e não lê mais depois do último passo parado. Comandos do
   dono (250 ms) intactos. Falta: os GET de game_rooms/room_players a ~1 s do convidado (outra causa, ainda a investigar).
 
+## 👑 03/12 — Ice Nugets dourado (só ele) — FEITO no banco
+- Diego: *"pro Ice Nuggets coloque dourado e como se fosse Craque Completo"*. A conta "Ice Nugets" (Craque de pagamento único, prata)
+  virou ouro em `user_colors` (Manual e salas continuam). Os outros 72 compradores do Craque único ficaram PRATA (ele mandou, depois
+  desfez: *"deixe o deles prata msm"*). Cópia: `esc_backup_craque_unico_20261203`. SQL: `docs/sql/ice-nugets-ouro-20261203.sql`.
+- As 26 contas "Ice Nuggets" grátis NÃO jogam juntas (1 temporada com duas delas na mesma sala, em 552). É gente copiando o nome.
+
 ## 🅰️ 03/12 — Meia volta a ser o garçom no motor novo (caso do Fabulous) — PUBLICAR com o OK do Diego ("sim pode")
 - Fabulous: *"os meio-campo não fazem gol e muito menos dão assistência"* (tradicional e Brasil Oficial). Medido com o time dele (3-5-2,
   Di Stéfano + Gullit): assistências ATA 54% · MEI 32% · LAT 14%. Causa: a enfiada entre os dois atacantes era recebida a 20–35 m do gol,
