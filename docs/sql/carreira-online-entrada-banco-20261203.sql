@@ -19,3 +19,9 @@ exception when invalid_text_representation then return new;
 end $$;
 create trigger esc_carr_entrada_trava_trg before insert on public.room_players
   for each row execute function public.esc_carr_entrada_trava();
+
+-- 🔁 03/12 (print do Diego: "Não consegui entrar: CO2_OUTRA_CARREIRA|…" — aviso sem sentido no celular com a versão antiga):
+-- a recusa do banco agora já vem em português, legível em qualquer versão do jogo. APLICADO (migration esc_carr_entrada_trava_texto):
+--   raise exception '🌐 Você já está em outra carreira online (%). Sem plano é uma por vez: saia dela (Início → Carreira online)
+--   e tente de novo, ou tenha um plano ⭐ pra jogar em várias.', v_nomes;   (v_nomes = nomes entre aspas, separados por vírgula)
+-- A versão nova do jogo reconhece "outra carreira online" e abre a janela com Sair/Excluir (fechando a janela da senha).
