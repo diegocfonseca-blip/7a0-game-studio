@@ -16211,3 +16211,9 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
 - 🎨 Tela do presidente antes do leilão no padrão (mockup `scripts/mockups/co2-personagem/`): relógio grande, presidente da conta pronto (Usar este / Mudar visual), "Quem vai pro leilão" com o busto e a cor do plano de cada um, dono "🔨 Abrir o leilão". Teste da tela atualizado (`scripts/carreira-online/testa-inicio-personagem-ui.mjs`).
 - 🌐 Cartão "🌐 Suas carreiras" com ▶ Continuar logo depois de "🏆 Suas ligas" (`Co2SuasCarreiras`).
 - ❓ Aguardando o Diego: começar na Várzea (regra 26/11) ou Série D · modo Livre andar sem o dono.
+
+- ⏳ **03/12 · 🐤 TUITER LEGENDS (ideia do Diego, mockup `scripts/mockups/tuiter-legends.png`, aguardando OK).** Rede geral pra todos (não só a
+  carreira online): o clube "posta sozinho" o que acontece (título, vice, eliminação, goleada, clássico, compra cara no leilão), comentários
+  automáticos de torcedores-bot (FÃ/HATER, sempre marcados BOT), seguidores sobem com títulos/vitórias/clássicos/lendas, abas Pra você ·
+  Seguindo · Rivalidades, botão 📸 Story. Motivo: usuários estão criando Instagram dos clubes (ex. Sowest City). Base: o TUITER da carreira
+  online (`co2-turma.tsx`, `esc_carr_tuite*`). Atenção ao custo do banco: leitura só com a aba aberta, nada de mensagem periódica no canal.
