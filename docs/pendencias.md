@@ -10,6 +10,16 @@
 - Conserto (só aparelho): não lê com aba escondida (lê na hora ao voltar) e não lê mais depois do último passo parado. Comandos do
   dono (250 ms) intactos. Falta: os GET de game_rooms/room_players a ~1 s do convidado (outra causa, ainda a investigar).
 
+## 🅰️ 03/12 — Meia volta a ser o garçom no motor novo (caso do Fabulous) — PUBLICAR com o OK do Diego ("sim pode")
+- Fabulous: *"os meio-campo não fazem gol e muito menos dão assistência"* (tradicional e Brasil Oficial). Medido com o time dele (3-5-2,
+  Di Stéfano + Gullit): assistências ATA 54% · MEI 32% · LAT 14%. Causa: a enfiada entre os dois atacantes era recebida a 20–35 m do gol,
+  fora da janela do ajuste de 13/11 (22 m).
+- Ajuste em `motor2/decide.ts`: janela do passe decisivo 22 → 36 m (`KEY_JANELA`), passe do meia 2,5 → 3,5 (`KEY_MEIA`), escora do atacante
+  pro meia 0,06 → 0,12 (`ESCORA_MEIA`). 1.000 jogos: assist. MEI 45–46% → 53%; gols por jogo iguais (4-4-2 1,36 × 1,36 · 4-3-3 1,33 × 1,29).
+  Time do Fabulous: MEI 32% → 40%. Só jogos daqui pra frente (o que foi jogado está no save). `npm run campo2d` ok; a falha do
+  `npm run artilharia` (medalha 🥇 do ranking) já existia antes. Medidor: `scripts/mede-gols-assist-motor2.mts` (aceita formação e ajustes).
+- Reverter: voltar os 3 números em `decide.ts`.
+
 ## ⚔️ 03/12 — Clãs da semana sumiram ("Nenhum clã ainda") — CONSERTADO no banco
 - Print do Diego. O ranking dos clãs passou do tempo do servidor (>8 s: recalculava a semana inteira pra cada um dos 18 clãs), a lista
   guardada parou às 10h08 e o celular recebia vazio. `esc_cla_ranking` agora calcula a semana uma vez só: 0,75 s, mesmos dados

@@ -49,12 +49,18 @@ const CEGUEIRA = 25
 const TABELA = 0.03
 /** 🅰️ (13/11, reclamação de jogador: "o meio-campo quase não dá assistência na carreira"; medido: ATA 60% das assistências · MEI 33%)
  *  o PASSE DECISIVO é coisa de meia: tocar pra quem está na cara do gol vale mais quando quem toca é meia (ou lateral), pela visão dele */
-export const KEY_MEIA = +(globalThis as { __KEY_MEIA?: number }).__KEY_MEIA! || 2.5
+export const KEY_MEIA = +(globalThis as { __KEY_MEIA?: number }).__KEY_MEIA! || 3.5
 /** 🅰️ …e o atacante na cara do gol FINALIZA em vez de rolar pro outro atacante do lado (era daí que saíam 60% das assistências) */
 export const KEY_ATA = +(globalThis as { __KEY_ATA?: number }).__KEY_ATA! || 1.0
 /** 🔙 (13/11; medido: perto da área a bola ficava 76% do tempo com atacante e 21% com meia) o atacante apertado de costas no último
  *  terço escora pro meia que chega de frente — é dali que sai o passe decisivo e o chute de fora */
-export const ESCORA_MEIA = +(globalThis as { __ESCORA_MEIA?: number }).__ESCORA_MEIA! || 0.06
+/** 🅰️ (03/12, caso do Fabulous: Di Stéfano + Gullit davam 54% das assistências do time) até onde vale a régua do passe decisivo:
+ *  a enfiada entre os dois atacantes era recebida a 20–35 m do gol, fora da janela antiga (22 m). Agora 36 m, o passe do meia
+ *  vale 3,5× (era 2,5) e o atacante escora pro meia o dobro (0,12). Medido em 1.000 jogos: assistências MEI 45–46% → 53%,
+ *  ATA 44–46% → 36–38%; gols por jogo iguais (4-4-2 1,36 × 1,36 · 4-3-3 1,33 × 1,29). Time do Fabulous: MEI 32% → 40%. */
+export const KEY_JANELA = +(globalThis as { __KEY_JANELA?: number }).__KEY_JANELA! || 36
+export const KEY_ATA_F = +(globalThis as { __KEY_ATA_F?: number }).__KEY_ATA_F! || 20
+export const ESCORA_MEIA = +(globalThis as { __ESCORA_MEIA?: number }).__ESCORA_MEIA! || 0.12
 /** ⚽ (13/11; medido: o meia fazia 5% dos gols) o meia que chega na entrada da área, livre, arrisca — é o gol do "8" */
 export const CHEGADA_MEIA = +(globalThis as { __CHEGADA_MEIA?: number }).__CHEGADA_MEIA! || 4
 /** ⚽ a partir desta finalização o jogador bate de primeira, sem ajeitar */
@@ -180,10 +186,10 @@ export function decide(m: Motor2, p: Atleta): Acao {
     if (f < 11 && Math.abs(p.x - 34) > 9 && !aereo && fAlvo > f && fAlvo < 15 && Math.abs(alvo.x - 34) < 10) u += pOk * CORTE
     // 🅰️ O PASSE DECISIVO (13/11): bola pra quem está na cara do gol — do meia/lateral vale mais (pela visão); do atacante pro atacante do
     // lado, dentro da área, vale menos (ali o atacante finaliza)
-    if (t.grupo !== 'GOL' && t.grupo !== 'DEF' && fAlvo < 22 && Math.abs(alvo.x - 34) < 13) {
+    if (t.grupo !== 'GOL' && t.grupo !== 'DEF' && fAlvo < KEY_JANELA && Math.abs(alvo.x - 34) < 13) {
       const xgA = xgDe(l, alvo.x, alvo.y, clamp(1 - rec / 6, 0, 1))
       if (p.grupo === 'MEI' || p.grupo === 'LAT') u += pOk * xgA * (KEY_MEIA - 1) * (0.55 + p.at.visao / 220)
-      else if (p.grupo === 'ATA' && t.grupo === 'ATA' && f < 20) u -= pOk * xgA * KEY_ATA
+      else if (p.grupo === 'ATA' && t.grupo === 'ATA' && f < KEY_ATA_F) u -= pOk * xgA * KEY_ATA
     }
     if (p.grupo === 'ATA' && t.grupo === 'MEI' && f < 38 && pRec > 0.7 && (t.y - p.y) * fy < 2) u += pOk * ESCORA_MEIA * (0.5 + pres)
     // 🤝 (25/10) APERTADO, O TOQUE CURTO É O CERTO: tabela, parede, o apoio a 5–10 m — é assim que o profissional sai da pressão
