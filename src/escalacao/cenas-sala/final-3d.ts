@@ -2,6 +2,9 @@
 // Os dois ônibus dos finalistas, caracterizados (cores, escudo, frase), chegando lado a lado ao estádio. Sem cidade, sem NPC.
 import * as THREE from 'three'
 import {criarOnibusEquipe} from '../presidencia-onibus-equipe'
+import {identidadeDoMeuClube} from '../clube-identidade-private'
+import {pintarOnibusClube} from '../onibus-pintura'
+import {ownerPresentationEnabled} from '../online-preview'
 import {COMPS,type CompId} from '../competicoes-visual'
 
 export type TimeFinal={nome:string,c1:string,c2:string,escudo?:CanvasImageSource|null}
@@ -75,7 +78,16 @@ const PELE=['#f1c9a5','#d9a37c','#a8714d','#7a4a2c','#5a3520']
 type Fan={g:THREE.Group,armL:THREE.Object3D,armR:THREE.Object3D,ph:number,pula:number,flag?:THREE.Mesh}
 const fans:Fan[]=[],flags:THREE.Mesh[]=[]
 const bandeiraTex=new Map<string,THREE.Texture>()
-const bandeira=(t:Time)=>{if(!bandeiraTex.has(t.nome))bandeiraTex.set(t.nome,tex(256,160,g=>{g.fillStyle=t.c1;g.fillRect(0,0,256,160);g.fillStyle=t.c2;for(let i=0;i<4;i++)g.fillRect(0,i*40+20,256,20);g.fillStyle=t.c1;g.beginPath();g.arc(128,80,42,0,7);g.fill();g.fillStyle=t.c2;g.font='900 34px Oswald, Impact, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t.nome.split(' ')[0].slice(0,6),128,82)}));return bandeiraTex.get(t.nome)!}
+const bandeiraAnterior=(t:Time)=>{if(!bandeiraTex.has(t.nome))bandeiraTex.set(t.nome,tex(256,160,g=>{g.fillStyle=t.c1;g.fillRect(0,0,256,160);g.fillStyle=t.c2;for(let i=0;i<4;i++)g.fillRect(0,i*40+20,256,20);g.fillStyle=t.c1;g.beginPath();g.arc(128,80,42,0,7);g.fill();g.fillStyle=t.c2;g.font='900 34px Oswald, Impact, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t.nome.split(' ')[0].slice(0,6),128,82)}));return bandeiraTex.get(t.nome)!}
+const bandeira=(t:Time)=>{if(!ownerPresentationEnabled())return bandeiraAnterior(t);if(!bandeiraTex.has(t.nome))bandeiraTex.set(t.nome,tex(256,160,g=>{
+ const p=identidadeDoMeuClube(t.nome).bandeirao,cores=p?.cores??[t.c1,t.c2],[c1,c2,c3=c2]=cores
+ g.fillStyle=c1;g.fillRect(0,0,256,160)
+ if(!p){g.fillStyle=c2;for(let i=0;i<4;i++)g.fillRect(0,i*40+26,256,12)}
+ else if(p.padrao==='faixa'){g.fillStyle=c2;g.fillRect(0,58,256,44)}
+ else if(p.padrao==='linhas'){g.fillStyle=c2;g.fillRect(0,116,256,7);g.fillStyle=c3;g.fillRect(0,136,256,6)}
+ g.fillStyle='#f4ecd6';g.beginPath();g.arc(128,80,57,0,7);g.fill();g.strokeStyle='#0c0c0c';g.lineWidth=2;g.stroke()
+ desenhaEscudo(t,t===A?A0.escudo:B0.escudo,g,128,80,101)
+ }));return bandeiraTex.get(t.nome)!}
 function torcedor(t:Time,x:number,z:number,olhaX:number){
  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=Math.atan2(olhaX-x,0)+ (rnd()-.5)*.6;s.add(g)
  const camisa=rnd()<.7?t.c1:t.c2,pele=M(PELE[Math.floor(rnd()*PELE.length)])
@@ -132,6 +144,9 @@ const FRASES=['A TAÇA É NOSSA','HOJE TEM HISTÓRIA','NASCEMOS PRA ISSO','VAMOS
 const i0=Math.floor(rnd()*FRASES.length),fraseDe=[FRASES[i0],FRASES[(i0+1+Math.floor(rnd()*(FRASES.length-1)))%FRASES.length]]
 function caracteriza(rig:ReturnType<typeof criarOnibusEquipe>,t:Time,img:any,lado:1|-1){
  rig.setColor(t.c1);rig.setSecondaryColor(t.c2)
+ const pintura=identidadeDoMeuClube(t.nome).onibus
+ if(pintura){pintarOnibusClube(rig,pintura,(g,x,y,h)=>desenhaEscudo(t,img,g,x,y,h))}
+ else {
  // adesivo lateral: listra diagonal + escudo grande + nome
  const lateral=tex(1024,256,g=>{g.clearRect(0,0,1024,256)
   g.fillStyle=t.c2;g.beginPath();g.moveTo(0,190);g.lineTo(1024,40);g.lineTo(1024,90);g.lineTo(0,240);g.fill()
@@ -148,6 +163,7 @@ function caracteriza(rig:ReturnType<typeof criarOnibusEquipe>,t:Time,img:any,lad
  // teto pintado com o escudo (aparece de cima)
  const teto=tex(256,512,g=>{g.fillStyle=t.c1;g.fillRect(0,0,256,512);g.fillStyle=t.c2;g.fillRect(100,0,56,512);desenhaEscudo(t,img,g,128,256,180)})
  const pteto=new THREE.Mesh(new THREE.PlaneGeometry(2.4,10.8),new THREE.MeshStandardMaterial({map:teto}));pteto.rotation.x=-Math.PI/2;pteto.position.set(0,3.75,-.3);rig.root.add(pteto)
+ } // automático permanece idêntico sem preferência privada
  // bandeirinhas pra fora das janelas
  for(const sx of [-1,1])for(const z of [-3.5,0,3]){const m=box(.04,1.3,.04,M('#ddd'),sx*1.55,3.2,z,rig.root);m.rotation.z=-sx*.5
   const geo=new THREE.PlaneGeometry(.9,.6,6,2);geo.translate(0,0,-.45);const fl=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:bandeira(t),side:THREE.DoubleSide}));fl.rotation.y=Math.PI/2;fl.position.set(0,.5,0);m.add(fl);(fl.userData as any).base=Float32Array.from(geo.attributes.position.array as Float32Array);fl.userData.onibus=1;flags.push(fl)}

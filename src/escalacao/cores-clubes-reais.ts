@@ -37,6 +37,16 @@ export const CORES_CLUBES_REAIS: Record<string, [string, string]> = {
 }
 
 /** a cor da camisa titular de um clube de verdade (a chave é o nome do clube nas cartas) */
+const chaveCorReal=(n:string)=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim()
+const PALETAS_REAIS=new Map<string,[string,string]>()
+for(const [n,c]of Object.entries(CORES_CLUBES_REAIS))PALETAS_REAIS.set(chaveCorReal(n),c)
+for(const [n,s]of Object.entries(SELOS))for(const nome of [n,s.nome])PALETAS_REAIS.set(chaveCorReal(nome),[s.c1,s.c2])
+for(const n of ['Inter de Milão','Inter Milan','Internazionale','Internazionale Milano'])PALETAS_REAIS.set(chaveCorReal(n),[SELOS.Inter.c1,SELOS.Inter.c2])
+/** Só nomes exatos conhecidos: paródias e batismos não herdam identidade de outro clube. */
+export function coresReaisConhecidas(nome:string):[string,string]|null{
+ const c=PALETAS_REAIS.get(chaveCorReal(nome))??PALETAS_REAIS.get(chaveCorReal(clubCanon(nome)))
+ return c?[...c]:null
+}
 export function corDoClubeReal(clube: string): string {
   const s = SELOS[clubCanon(clube)] ?? SELOS[clube]
   if (s) return s.c1
