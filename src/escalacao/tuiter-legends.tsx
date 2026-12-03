@@ -14,11 +14,12 @@ import { supabase } from '../lib/supabase'
 import { tr } from './lang'
 import { Escudo } from './escudos'
 import { useMeuRival, abrePerfilSolto } from './amigos'
+import { torcidaDoPost, PERSONA_VISUAL, type Comentario, type GrupoPost } from './tuiter-torcida'
 
 export const TUITER_LEGENDS_GERAL = false
 const TUITER_TESTERS = new Set(['diego.c.fonseca@gmail.com'])
 
-const INK = '#0C0C0C', GOLD = '#FFC400', GREEN = '#1B7A3D', RED = '#C2452F'
+const INK = '#0C0C0C', GOLD = '#FFC400', RED = '#C2452F'
 const OSW: CSSProperties = { fontFamily: 'Oswald, sans-serif', fontWeight: 800, textTransform: 'uppercase' }
 const VISTO = 'esc-tuiter-visto' // até quando eu já li (pra bolinha vermelha) — por aparelho
 
@@ -29,13 +30,14 @@ export type TuiterItem = {
 }
 
 // ── quem pode ver (por enquanto só o Diego) ──
-function useTuiterLiberado(): { on: boolean; uid: string | null } {
-  const [st, setSt] = useState<{ on: boolean; uid: string | null }>({ on: TUITER_LEGENDS_GERAL, uid: null })
+function useTuiterLiberado(): { on: boolean; uid: string | null; nome: string | null } {
+  const [st, setSt] = useState<{ on: boolean; uid: string | null; nome: string | null }>({ on: TUITER_LEGENDS_GERAL, uid: null, nome: null })
   useEffect(() => {
-    if (devBancada()) { setSt({ on: true, uid: 'bancada' }); return }
-    const aplica = (email?: string | null, uid?: string | null) => setSt({ on: !!uid && (TUITER_LEGENDS_GERAL || (!!email && TUITER_TESTERS.has(email.toLowerCase()))), uid: uid ?? null })
-    supabase.auth.getSession().then(({ data }) => aplica(data.session?.user?.email, data.session?.user?.id), () => {})
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => aplica(s?.user?.email, s?.user?.id))
+    if (devBancada()) { setSt({ on: true, uid: 'bancada', nome: 'Neymarzetti' }); return }
+    type U = { email?: string | null; id?: string; user_metadata?: { display_name?: string } } | null | undefined
+    const aplica = (u: U) => setSt({ on: !!u?.id && (TUITER_LEGENDS_GERAL || (!!u.email && TUITER_TESTERS.has(u.email.toLowerCase()))), uid: u?.id ?? null, nome: u?.user_metadata?.display_name?.trim() || null })
+    supabase.auth.getSession().then(({ data }) => aplica(data.session?.user), () => {})
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => aplica(s?.user))
     return () => sub.subscription.unsubscribe()
   }, [])
   return st
@@ -100,48 +102,16 @@ function montaPost(it: TuiterItem): { autor: string; voz: 'clube' | 'martelo'; t
   }
 }
 
-// ── 🤖 TORCIDA BOT: 3 a 5 comentários por post, FÃ ou HATER, sempre marcados ──
-const BOT_FA = ['torcedor_raiz', 'vovo_arquibancada', 'fiel_desde_88', 'arquibancada_viva', 'menino_da_geral', 'socio_de_coracao', 'bandeirao_oficial', 'tia_do_cachorro_quente']
-const BOT_HATER = ['secador_oficial', 'zueira_fc', 'corneteiro_mor', 'rei_da_resenha', 'bola_murcha', 'chato_da_firma', 'tiozao_do_zap']
-const FALA: Record<string, { fa: [string, string][]; hater: [string, string][] }> = {
-  titulo: {
-    fa: [['Que time! Ano que vem tem mais 🏆', 'What a team! More next year 🏆'], ['Chorei aqui na arquibancada 😭💛', 'Crying in the stands 😭💛'], ['Esse elenco foi montado com carinho', 'This squad was built with love'], ['Respeita a camisa! 🔥', 'Respect the shirt! 🔥'], ['O presidente acertou em tudo no leilão', 'The president nailed every bid']],
-    hater: [['Campeão contra bot também né 🤡', 'Champion against bots, sure 🤡'], ['Comprou o título no leilão, sem graça', 'Bought the title at auction, boring'], ['Quero ver repetir a dose', 'Let’s see them do it again'], ['Sorte de principiante', 'Beginner’s luck'], ['Até meu avô ganhava com esse time', 'Even my grandpa would win with this team']],
-  },
-  mico: {
-    fa: [['Fase ruim, mas a gente não abandona 💪', 'Tough spell, but we never quit 💪'], ['Ano que vem é outro campeonato', 'Next year is another story']],
-    hater: [['Lanterna com estilo 🔦😂', 'Last place in style 🔦😂'], ['Gastou tudo no goleiro e esqueceu o resto', 'Spent it all on the keeper and forgot the rest'], ['Rebaixamento pra várzea JÁ', 'Relegation to the pickup league NOW'], ['O leilão desse aí foi um crime', 'That auction was a crime']],
-  },
-  compra: {
-    fa: [['Ficou lindo demais! 😍', 'Looks amazing! 😍'], ['Clube grande é outra coisa', 'A big club is something else'], ['Investimento de quem quer taça', 'That’s how you chase trophies']],
-    hater: [['Dinheiro não compra título 💸', 'Money can’t buy titles 💸'], ['Muito visual, pouco futebol', 'All looks, no football'], ['Agora tem que ganhar, hein', 'Now you have to win, huh']],
-  },
-  cla: {
-    fa: [['Tô dentro! ⚔️', 'I’m in! ⚔️'], ['Clã forte, vai dar trabalho', 'Strong clan, watch out']],
-    hater: [['Mais um clã que vai sumir em uma semana', 'Another clan gone in a week'], ['Clã de um homem só 😂', 'One-man clan 😂']],
-  },
-  podio: {
-    fa: [['Monstro da semana! 🔥', 'Beast of the week! 🔥'], ['Esse técnico não para', 'This manager never stops']],
-    hater: [['Não tem vida social, só pode', 'No social life, clearly'], ['Semana que vem cai', 'He’ll drop next week']],
-  },
-  manual: {
-    fa: [['Falou tudo! 👏', 'Well said! 👏'], ['Vamo que vamo 💪', 'Let’s go 💪'], ['Esse presidente fala o que a torcida pensa', 'This president speaks for the fans']],
-    hater: [['Fala muito e ganha pouco 🤡', 'Talks a lot, wins little 🤡'], ['Print pra cobrar depois 📸', 'Screenshotting this for later 📸'], ['Ninguém perguntou', 'Nobody asked']],
-  },
+// ── 🤖 TORCIDA BOT: as frases e as personas moram em `tuiter-torcida.ts` ──
+function grupoDe(it: TuiterItem): GrupoPost {
+  return it.tipo === 'titulo' ? 'titulo' : it.tipo === 'mico' ? 'mico' : it.tipo === 'compra' ? 'compra' : it.tipo === 'cla_novo' || it.tipo === 'cla_podio' ? 'cla' : it.tipo === 'podio' ? 'podio' : 'manual'
 }
-type Comentario = { bot: string; lado: 'fa' | 'hater'; texto: string }
-function torcidaDoPost(it: TuiterItem): Comentario[] {
-  const r = semente(it.k + '#torcida')
-  const grupo = it.tipo === 'titulo' ? 'titulo' : it.tipo === 'mico' ? 'mico' : it.tipo === 'compra' ? 'compra' : it.tipo === 'cla_novo' || it.tipo === 'cla_podio' ? 'cla' : it.tipo === 'podio' ? 'podio' : 'manual'
-  const f = FALA[grupo], qtd = 3 + Math.floor(r() * 3), out: Comentario[] = [], usados = new Set<string>()
-  for (let i = 0; i < qtd * 3 && out.length < qtd; i++) {
-    const lado: 'fa' | 'hater' = (grupo === 'mico' ? r() < 0.35 : r() < 0.6) ? 'fa' : 'hater'
-    const [pt, en] = pega(r, f[lado])
-    if (usados.has(pt)) continue
-    usados.add(pt)
-    out.push({ bot: pega(r, lado === 'fa' ? BOT_FA : BOT_HATER), lado, texto: tr(pt, en) })
-  }
-  return out
+function dadosDe(it: TuiterItem): Record<string, string> {
+  const d = it.dados, txt = (v: unknown) => (v === null || v === undefined || v === '' ? '' : String(v))
+  return { clube: it.nome, art: txt(d.artilheiro), gols: txt(d.gols), vice: txt(d.vice), campeao: txt(d.campeao), temp: txt(d.temporada), cla: txt(d.cla) || (it.tipo === 'cla_podio' ? it.nome : ''), pos: txt(d.pos), tit: txt(d.titulos) }
+}
+function comentariosDe(it: TuiterItem, rivalUid: string | null, meuClube: string | null): Comentario[] {
+  return torcidaDoPost({ k: it.k, grupo: grupoDe(it), dados: dadosDe(it), ehDoMeuRival: !!rivalUid && it.uid === rivalUid, meuClube, tr })
 }
 
 function quando(iso: string): string {
@@ -170,10 +140,10 @@ function Avatar({ it, size }: { it: TuiterItem; size: number }) {
   return <span style={base}><Escudo nome={it.nome} size={size - 10} /></span>
 }
 
-function Post({ it, rivalUid, aberto, onAbrir, onReagir }: { it: TuiterItem; rivalUid: string | null; aberto: boolean; onAbrir: () => void; onReagir: (e: string) => void }) {
+function Post({ it, rivalUid, meuClube, aberto, onAbrir, onReagir }: { it: TuiterItem; rivalUid: string | null; meuClube: string | null; aberto: boolean; onAbrir: () => void; onReagir: (e: string) => void }) {
   const p = montaPost(it)
-  const torcida = useMemo(() => (aberto ? torcidaDoPost(it) : []), [aberto, it])
-  const qtdTorcida = useMemo(() => torcidaDoPost(it).length, [it])
+  const torcida = useMemo(() => comentariosDe(it, rivalUid, meuClube), [it, rivalUid, meuClube])
+  const qtdTorcida = torcida.length
   const rival = !!rivalUid && it.uid === rivalUid && p.voz === 'clube'
   return (
     <div style={{ borderBottom: '2px solid #eee', background: aberto ? '#FFFBEA' : '#fff' }}>
@@ -200,10 +170,10 @@ function Post({ it, rivalUid, aberto, onAbrir, onReagir }: { it: TuiterItem; riv
       </div>
       {aberto && <div style={{ paddingBottom: 6 }}>
         <div style={{ ...OSW, fontSize: 11.5, color: '#666', padding: '2px 12px 4px 61px' }}>🤖 {tr('Torcida (comentários automáticos)', 'Fans (automatic comments)')}</div>
-        {torcida.map((c, i) => <div key={i} style={{ display: 'flex', gap: 7, padding: '5px 12px 5px 61px', fontSize: 12.5 }}>
-          <span style={{ width: 26, height: 26, flex: 'none', borderRadius: '50%', border: `2px solid ${INK}`, display: 'grid', placeItems: 'center', fontSize: 13, background: '#fff' }}>{c.lado === 'fa' ? '💛' : '😈'}</span>
-          <div><b>@{c.bot}</b> <span style={{ fontSize: 9.5, fontWeight: 900, background: '#eee', borderRadius: 5, padding: '0 4px', color: '#555' }}>BOT</span> <span style={{ fontSize: 10, fontWeight: 900, color: c.lado === 'fa' ? GREEN : RED }}>{c.lado === 'fa' ? tr('FÃ', 'FAN') : 'HATER'}</span><br />{c.texto}</div>
-        </div>)}
+        {torcida.map((c, i) => { const v = PERSONA_VISUAL[c.persona]; return <div key={i} style={{ display: 'flex', gap: 7, padding: '5px 12px 5px 61px', fontSize: 12.5 }}>
+          <span style={{ width: 26, height: 26, flex: 'none', borderRadius: '50%', border: `2px solid ${INK}`, display: 'grid', placeItems: 'center', fontSize: 13, background: '#fff' }}>{v.ico}</span>
+          <div><b>@{c.bot}</b> <span style={{ fontSize: 9.5, fontWeight: 900, background: '#eee', borderRadius: 5, padding: '0 4px', color: '#555' }}>BOT</span> <span style={{ fontSize: 10, fontWeight: 900, color: v.cor }}>{tr(v.pt, v.en)}</span><br />{c.texto}</div>
+        </div> })}
       </div>}
     </div>
   )
@@ -241,7 +211,7 @@ function Escrever({ onPostou }: { onPostou: () => void }) {
   )
 }
 
-function App({ onFechar, meuUid }: { onFechar: () => void; meuUid: string }) {
+function App({ onFechar, meuUid, meuClube }: { onFechar: () => void; meuUid: string; meuClube: string | null }) {
   const [aba, setAba] = useState<'todos' | 'amigos'>('todos')
   const [itens, setItens] = useState<TuiterItem[] | null | 'erro'>(null)
   const [aberto, setAberto] = useState<string | null>(null)
@@ -277,7 +247,7 @@ function App({ onFechar, meuUid }: { onFechar: () => void; meuUid: string }) {
         {itens === null && <p style={{ textAlign: 'center', padding: 20, color: '#888', fontWeight: 700 }}>{tr('Carregando…', 'Loading…')}</p>}
         {itens === 'erro' && <p style={{ textAlign: 'center', padding: 20, color: RED, fontWeight: 700 }}>{tr('Não deu pra carregar agora.', 'Couldn’t load right now.')} <button onClick={carrega} style={{ fontWeight: 900 }}>{tr('Tentar de novo', 'Try again')}</button></p>}
         {Array.isArray(itens) && !lista.length && <p style={{ textAlign: 'center', padding: 20, color: '#888', fontWeight: 700 }}>{aba === 'amigos' ? tr('Seus amigos ainda não postaram nada por aqui.', 'Your friends haven’t posted yet.') : tr('Nada por aqui ainda.', 'Nothing here yet.')}</p>}
-        {lista.map(it => <Post key={it.k} it={it} rivalUid={rival?.uid ?? null} aberto={aberto === it.k} onAbrir={() => setAberto(a => a === it.k ? null : it.k)} onReagir={e => void reagir(it, e)} />)}
+        {lista.map(it => <Post key={it.k} it={it} rivalUid={rival?.uid ?? null} meuClube={meuClube} aberto={aberto === it.k} onAbrir={() => setAberto(a => a === it.k ? null : it.k)} onReagir={e => void reagir(it, e)} />)}
       </div>
     </div>
   )
@@ -286,7 +256,7 @@ function App({ onFechar, meuUid }: { onFechar: () => void; meuUid: string }) {
 // ── 📱 o celular do presidente: botão no canto + celular que sobe com o app ──
 const TELAS_COM_CELULAR = new Set(['intro', 'lobby', 'setup', 'end', 'album', 'ranking'])
 export function CelularTuiter({ tela }: { tela: string }) {
-  const { on, uid } = useTuiterLiberado()
+  const { on, uid, nome } = useTuiterLiberado()
   const [aberto, setAberto] = useState(false)
   const [novos, setNovos] = useState(0)
   const largo = useLargura() >= 900
@@ -318,7 +288,7 @@ export function CelularTuiter({ tela }: { tela: string }) {
       {!largo && <div onClick={() => setAberto(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(12,12,12,.55)', zIndex: 9000 }} />}
       <div style={{ position: 'fixed', zIndex: 9001, background: INK, borderRadius: 34, padding: 9, boxShadow: '6px 6px 0 #000', border: '3px solid #333', ...tamPhone }}>
         <div style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)', top: 9, width: 84, height: 16, background: INK, borderRadius: '0 0 11px 11px', zIndex: 2 }} />
-        <div style={{ borderRadius: 26, overflow: 'hidden', height: '100%' }}><App onFechar={() => setAberto(false)} meuUid={uid} /></div>
+        <div style={{ borderRadius: 26, overflow: 'hidden', height: '100%' }}><App onFechar={() => setAberto(false)} meuUid={uid} meuClube={nome} /></div>
       </div>
     </>}
   </>, document.body)
