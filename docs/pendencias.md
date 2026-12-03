@@ -5,6 +5,13 @@ da FINAL vira 8 s (`ABERTURA_FINAL_MS`, `respiroAntes(..., final)` em copa-passo
 "next" (`finalSegura`/`soltaFinal`, cenas-sala.tsx — solta no fim do vídeo, se o 3D falhar, no PULAR do dono ou no teto de 25 s). Vale nas
 salas: Liberta/Champions/Super Mundial convocadas, regionais, Copa do Mundo/Euro/América (`dueClockCommand`) e Copa dos 8/Relâmpago/Liberta da
 liga (screens.tsx). Nada muda no banco nem no canal. ⚠️ `npm run relogio` já falhava antes (1 problema) — não é desta mudança, conferir.
+## 🌴 03/12 — Vice City mais imersivo: cada carta vira CENA (mockup das 5, esperando OK)
+- Diego: *"cartas ganhando vida… de um usuário pro outro"*. Proposta aceita: cena de 2–3 s que sai do escudo de quem usou e vai no rival,
+  na tela de todos, NO LUGAR da faixa de texto (régua do "mesmo teatro não aparece duas vezes"), sem parar o pregão e sem mensagem extra
+  no canal (cada aparelho monta a cena a partir do feed que já chega). Nada de nome/logo de GTA.
+- Mockup (Blitz, Roubo de carro, Assalto, Cadeia, Fuga de helicóptero): `scripts/mockups/vice-cenas-mockup.webm` + `vice-cenas-quadros.png`
+  (página `scripts/mockups/vice-cenas-mockup.html`). Depois do OK: as outras 19 cartas no mesmo padrão, em `ViceOverlays` (vice-city-ui.tsx).
+
 ## 👑🍷 02/12 — Batismo FUNDADOR Femininos FC (matheusferrettia) — PUBLICADO ("Pode" do Diego)
 - Fundador dado À MÃO pelo Diego (sem Pix). Conta existe (criada 21/10). Fundador nº108 · sócio nº104.
 - Várzea, no lugar do bot Society do Zé (`OLD_NAME` + `VARZEA_TEAMS`).
