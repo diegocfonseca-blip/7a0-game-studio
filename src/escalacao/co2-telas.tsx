@@ -472,7 +472,8 @@ export function Co2Espera({ salaId, onSair, autoIniciar = false, voltarDireto = 
             return (
               <div key={c.assento} style={{ display: 'flex', alignItems: 'center', gap: 8, border: `3px solid ${INK}`, borderRadius: 14, padding: '8px 10px', background: chegou ? '#fff' : '#EDE4D0', opacity: chegou ? 1 : 0.75 }}>
                 {dv && <span style={{ ...OSWALD, fontWeight: 900, fontSize: 12, color: '#fff', background: DIV_COR[dv] ?? '#777', border: `2px solid ${INK}`, borderRadius: 8, padding: '0 7px' }}>{dv}</span>}
-                <span style={{ fontWeight: 900, fontSize: 14.5, flex: 1, color: INK }}>{c.nome}{c.user_id === sala.dono ? ' 👑' : ''}</span>
+                <span style={{ fontWeight: 900, fontSize: 14.5, flex: 1, color: INK }}>{c.nome}</span>
+                {c.user_id === sala.dono && <span style={{ ...OSWALD, fontWeight: 900, fontSize: 11, background: GOLD, border: `2px solid ${INK}`, borderRadius: 8, padding: '0 7px', color: INK }}>{tr('DONO', 'OWNER')}</span>}
                 <span style={{ fontWeight: 900, fontSize: 12, color: chegou ? GREEN : 'rgba(0,0,0,.45)' }}>{chegou ? `● ${tr('chegou', 'here')}` : `○ ${tr('ainda não', 'not yet')}`}</span>
               </div>
             )
@@ -751,13 +752,12 @@ export function Co2Temporada({ entradasLocais, round, roundReady, seasonOver, on
       <RecadoRenovados />
       <Co2PedidosDono />
       {sala.fase === 'preparo' && dinamica && sala.rodada === 0 && (
-        <Co2Anuncio restante={restante} comanda={comanda} onSeguir={() => { void comeca() }} />
+        <Co2Anuncio restante={restante} comanda={comanda} />
       )}
       {sala.fase === 'preparo' && dinamica && sala.rodada > 0 && (
-        <div style={{ ...caixa('#FFF8DC'), padding: '10px 12px', display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span style={{ ...OSWALD, fontWeight: 900, fontSize: 14, flex: 1, textTransform: 'uppercase' }}>{sala.pausado ? `⏸ ${tr('Pausado pelo dono', 'Paused by the owner')}` : `⚡ ${tr(`Rodada ${sala.rodada + 1} já já`, `Round ${sala.rodada + 1} coming up`)}`}</span>
-          <button onClick={onEscalacao} style={{ ...botao('#fff'), width: 'auto', fontSize: 12, padding: '6px 10px' }}>🧩 {tr('Escalação', 'Lineup')}</button>
-        </div>
+        <Co2Faixa cor={sala.pausado ? GOLD : '#F4ECD6'} ic={sala.pausado ? '⏸' : '⚡'} titulo={sala.pausado ? tr('Pausado pelo dono', 'Paused by the owner') : tr(`Rodada ${sala.rodada + 1} já já`, `Round ${sala.rodada + 1} coming up`)}
+          sub={sala.pausado ? (comanda ? tr('A carreira espera você seguir.', 'The career waits for you to continue.') : tr('A carreira volta quando ele seguir. Dá pra mexer no time.', 'The career resumes when they continue. You can tweak your team.')) : tr('Dá pra mexer no time até a bola rolar.', 'You can tweak your team until kick-off.')}
+          extra={<button onClick={onEscalacao} style={{ ...botao('#fff'), width: 'auto', fontSize: 12, padding: '6px 10px' }}>🧩 {tr('Escalação', 'Lineup')}</button>} />
       )}
       {sala.fase === 'preparo' && !dinamica && (
         <div style={{ ...caixa('#FFF8DC'), padding: 14 }}>
@@ -776,26 +776,10 @@ export function Co2Temporada({ entradasLocais, round, roundReady, seasonOver, on
           </button>
         </div>
       )}
-      {sala.fase === 'jogando' && (
-        <div style={{ ...caixa('#fff'), padding: '9px 12px', textAlign: 'center' }}>
-          <p style={{ ...OSWALD, fontWeight: 900, fontSize: 14, margin: 0 }}>⚽ {tr(`Rodada ${sala.rodada + 1} rolando pra todo mundo`, `Round ${sala.rodada + 1} on for everyone`)}</p>
-        </div>
-      )}
-      {comanda && (
-        <div style={{ ...caixa('#fff'), padding: 12 }}>
-          <p style={{ ...OSWALD, fontWeight: 900, fontSize: 14, margin: '0 0 8px', textTransform: 'uppercase' }}>{tr('Só o dono vê', 'Only the owner sees')}</p>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button disabled={sala.fase !== 'preparo'} onClick={() => { void comeca() }} style={{ ...botao(sala.fase === 'preparo' ? GOLD : '#eee'), fontSize: 14, flex: 2 }}>▶️ {tr('Começar agora', 'Start now')}</button>
-            <button onClick={() => void co2Ritmo(sala.auto, sala.velocidade, !sala.pausado)} style={{ ...botao('#fff'), fontSize: 14, flex: 1 }}>{sala.pausado ? `▶️ ${tr('Seguir', 'Resume')}` : `⏸️ ${tr('Pausar', 'Pause')}`}</button>
-          </div>
-          <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-            {!dinamica && <button onClick={() => void co2Ritmo(!sala.auto, sala.velocidade, sala.pausado)} style={{ ...botao('#fff'), fontSize: 12, padding: '8px' }}>{sala.auto ? tr('Início automático: ligado', 'Automatic start: on') : tr('Início automático: desligado', 'Automatic start: off')}</button>}
-            <button onClick={() => void co2EncerrarDia()} disabled={sala.fase !== 'preparo'} style={{ ...botao('#fff'), fontSize: 12, padding: '8px' }}>🌙 {tr('Encerrar o dia', 'End the day')}</button>
-          </div>
-          <Co2TemposDono />
-          <p style={{ fontWeight: 800, fontSize: 11, margin: '6px 0 0', color: 'rgba(0,0,0,.55)' }}>{dinamica ? tr('⚡ Dinâmica · as rodadas seguem direto. Pausar segura a carreira pra todo mundo.', '⚡ Dynamic · rounds run back to back. Pause holds the career for everyone.') : sala.auto ? tr('Início automático das rodadas ligado · quem não apertar PRONTO joga com a escalação que já está.', 'Automatic round start on · whoever does not press READY plays with the current lineup.') : tr('Início automático das rodadas desligado · use Começar agora para iniciar. O salvamento continua automático.', 'Automatic round start off · use Start now to begin. Saving remains automatic.')}</p>
-        </div>
-      )}
+      {sala.fase === 'jogando' && (sala.pausado
+        ? <Co2Faixa cor={GOLD} ic="⏸" titulo={tr('Pausado pelo dono', 'Paused by the owner')} sub={comanda ? tr('Todo mundo vê esta faixa. O jogo volta quando você seguir.', 'Everyone sees this. The match resumes when you continue.') : tr('O jogo volta quando ele seguir. Dá pra mexer no time.', 'The match resumes when they continue. You can tweak your team.')} />
+        : <Co2Faixa cor={GREEN} claro ic="⚽" titulo={tr(`Rodada ${sala.rodada + 1} rolando`, `Round ${sala.rodada + 1} on`)} sub={dinamica ? tr('A próxima segue sozinha.', 'The next one follows by itself.') : tr('Pra todo mundo ao mesmo tempo.', 'For everyone at the same time.')} />)}
+      {comanda && <Co2ControleDono sala={sala} mundo={sn.mundo} dinamica={dinamica} restante={restante} onComeca={() => { void comeca() }} />}
     </div>
   )
 }
@@ -961,7 +945,58 @@ export function Co2ViradaEspera() {
 // mundo mexer no time. Troféu + nome, os clubes da turma (o seu em dourado), relógio grande, Escalação/Tática. O relógio é AVISO:
 // quem segue é o dono (pergunta se for antes do tempo). Hoje: a estreia de cada temporada (a liga).
 const NOME_DIV: Record<string, [string, string]> = { A: ['SÉRIE A', 'SERIE A'], B: ['SÉRIE B', 'SERIE B'], C: ['SÉRIE C', 'SERIE C'], D: ['SÉRIE D', 'SERIE D'], V: ['VÁRZEA', 'AMATEUR LEAGUE'] }
-export function Co2Anuncio({ restante, comanda, onSeguir }: { restante: number | null; comanda: boolean; onSeguir: () => void }) {
+// 🧭 03/12 (mockup aprovado pelo Diego, "ok pode fazer tudo"): UMA faixa de situação, igual pra todo mundo — rolando, pausado, já já.
+export function Co2Faixa({ cor, ic, titulo, sub, claro = false, extra }: { cor: string; ic: string; titulo: string; sub?: string; claro?: boolean; extra?: React.ReactNode }) {
+  return (
+    <div role="status" style={{ ...caixa(cor), color: claro ? '#fff' : INK, padding: '10px 12px', display: 'flex', alignItems: 'center', gap: 10 }}>
+      <span style={{ fontSize: 24, lineHeight: 1 }} aria-hidden>{ic}</span>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <p style={{ ...OSWALD, fontWeight: 900, fontSize: 17, margin: 0, textTransform: 'uppercase', lineHeight: 1.05 }}>{titulo}</p>
+        {sub && <p style={{ fontWeight: 700, fontSize: 12, margin: '2px 0 0' }}>{sub}</p>}
+      </div>
+      {extra}
+    </div>
+  )
+}
+
+const minTxt = (s: number) => s % 60 === 0 ? tr(`${s / 60} min`, `${s / 60} min`) : s > 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} min` : `${s} s`
+
+// 👑 03/12: o controle do dono enxuto — UM botão grande que muda com a hora (Começar → Pausar → Seguir), os tempos em português e o
+// "Encerrar o dia" pequeno, vermelho e com confirmação. ⏸ A pausa é só da Dinâmica (Diego: no Livre a rodada já espera o PRONTO).
+export function Co2ControleDono({ sala, mundo, dinamica, restante, onComeca }: { sala: Co2Sala; mundo: Co2Mundo | null; dinamica: boolean; restante: number | null; onComeca: () => void }) {
+  const [aberto, setAberto] = useState(false)
+  const [indo, setIndo] = useState(false)
+  const ritmo = async (pausar: boolean) => { if (indo) return; setIndo(true); try { await co2Ritmo(sala.auto, sala.velocidade, pausar) } finally { setIndo(false) } }
+  const comecar = () => {
+    if (restante != null && restante > 0 && !window.confirm(tr(`Ainda faltam ${restante} s pra turma mexer no time. Começar agora?`, `There are still ${restante} s for everyone to tweak their team. Start now?`))) return
+    onComeca()
+  }
+  const estreia = sala.fase === 'preparo' && sala.rodada === 0
+  let grande: React.ReactNode = null
+  if (sala.pausado) grande = <button disabled={indo} onClick={() => void ritmo(false)} style={{ ...botao(GOLD), fontSize: 18 }}>▶️ {tr('Seguir', 'Continue')}</button>
+  else if (sala.fase === 'preparo' && (estreia || !dinamica)) grande = <button onClick={comecar} style={{ ...botao(GREEN, '#fff'), fontSize: 18 }}>▶️ {estreia ? tr('Começar a temporada pra todos', 'Start the season for everyone') : tr(`Começar a rodada ${sala.rodada + 1}`, `Start round ${sala.rodada + 1}`)}</button>
+  else if (dinamica) grande = <button disabled={indo} onClick={() => void ritmo(true)} style={{ ...botao(GOLD), fontSize: 18 }}>⏸ {tr('Pausar pra todos', 'Pause for everyone')}</button>
+  const tempos = mundo ? `${tr('Pausa de', 'Break')} ${minTxt(tempoPausa(mundo))}${dinamica ? '' : ` · ${tr('Rodada de', 'Round')} ${minTxt(tempoRodada(mundo))}`}` : ''
+  const encerra = () => { if (window.confirm(tr('Encerrar o dia? A carreira fica guardada e continua de onde parou na próxima vez.', 'End the day? The career stays saved and continues from here next time.'))) void co2EncerrarDia() }
+  return (
+    <div style={{ ...caixa('#fff'), padding: 12 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+        <p style={{ ...OSWALD, fontWeight: 900, fontSize: 13, margin: 0, letterSpacing: '.06em', textTransform: 'uppercase' }}>👑 {tr('Controle do dono', 'Owner controls')}</p>
+        <span style={{ ...OSWALD, fontWeight: 900, fontSize: 11, background: GOLD, border: `2px solid ${INK}`, borderRadius: 8, padding: '0 6px' }}>{tr('só você vê', 'only you see')}</span>
+      </div>
+      {grande && <div style={{ marginTop: 8 }}>{grande}</div>}
+      {!dinamica && <button onClick={() => void co2Ritmo(!sala.auto, sala.velocidade, sala.pausado)} style={{ ...botao('#fff'), fontSize: 12, padding: '7px', marginTop: 8 }}>{sala.auto ? tr('Começa sozinha quando todos derem PRONTO: ligado', 'Starts by itself when everyone is READY: on') : tr('Começa sozinha quando todos derem PRONTO: desligado', 'Starts by itself when everyone is READY: off')}</button>}
+      {tempos && <div style={{ marginTop: 9, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, background: '#F4ECD6', border: `2px solid ${INK}`, borderRadius: 10, padding: '6px 10px' }}>
+        <span style={{ fontWeight: 800, fontSize: 12.5 }}>⏱ {tempos}</span>
+        <button onClick={() => setAberto(a => !a)} style={{ ...OSWALD, fontWeight: 900, fontSize: 12, border: `2px solid ${INK}`, borderRadius: 8, padding: '1px 9px', background: '#fff', color: INK, cursor: 'pointer' }}>{aberto ? tr('Fechar', 'Close') : tr('Mudar', 'Change')}</button>
+      </div>}
+      {aberto && <Co2TemposDono />}
+      {sala.fase === 'preparo' && <button onClick={encerra} style={{ display: 'block', margin: '9px auto 0', background: 'none', border: 'none', color: '#C2452F', fontWeight: 800, fontSize: 12.5, textDecoration: 'underline', cursor: 'pointer' }}>🌙 {tr('Encerrar o dia', 'End the day')}</button>}
+    </div>
+  )
+}
+
+export function Co2Anuncio({ restante, comanda }: { restante: number | null; comanda: boolean }) {
   const { state } = useEsc()
   // 27/11 (Diego: *"algo simples… pro cara ficar livre p usar as abas dele"*): o anúncio aparece UMA vez e fecha no ✕ (não volta —
   // regra dos avisos); depois fica só a faixa fininha com o relógio. Mexer no time é pelas abas de sempre.
@@ -972,19 +1007,14 @@ export function Co2Anuncio({ restante, comanda, onSeguir }: { restante: number |
   const minhaDiv = meuId != null ? divDe(meuId) : 'V'
   const gente = state.managers.filter(m => m.isHuman).sort((a, b) => (a.id === meuId ? -1 : b.id === meuId ? 1 : 'ABCDV'.indexOf(divDe(a.id)) - 'ABCDV'.indexOf(divDe(b.id))))
   const [pt, en] = NOME_DIV[minhaDiv] ?? NOME_DIV.V
-  const mm = restante != null ? `${Math.floor(restante / 60)}:${String(restante % 60).padStart(2, '0')}` : '–'
-  const seguir = () => {
-    if (restante != null && restante > 0 && !window.confirm(tr(`Ainda faltam ${restante} s pra turma mexer no time. Começar agora?`, `There are still ${restante} s for everyone to tweak their team. Start now?`))) return
-    onSeguir()
-  }
-  const botaoDono = comanda && <button onClick={seguir} style={{ ...botao(GOLD), fontSize: 14, padding: '9px 10px' }}>▶️ {tr('Começar a temporada pra todos', 'Start the season for everyone')}</button>
+  const mm = restante != null && restante > 0 ? `${Math.floor(restante / 60)}:${String(restante % 60).padStart(2, '0')}` : ''
+  // ▶️ 03/12 (mockup aprovado): o botão de começar mora SÓ no 👑 Controle do dono (era duplicado aqui)
   if (fechado) return (
     <div style={{ ...caixa(INK), color: '#fff', padding: '9px 12px', display: 'grid', gap: 8 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <span style={{ ...OSWALD, fontWeight: 900, fontSize: 20, color: GOLD, minWidth: 52 }}>{mm}</span>
+        {mm && <span style={{ ...OSWALD, fontWeight: 900, fontSize: 20, color: GOLD, minWidth: 52 }}>{mm}</span>}
         <span style={{ ...OSWALD, fontWeight: 900, fontSize: 13.5, flex: 1, textTransform: 'uppercase' }}>🏆 {tr(`Começa a ${pt}`, `${en} kicks off`)} <span style={{ fontWeight: 700, color: 'rgba(255,255,255,.65)', textTransform: 'none', fontSize: 11.5 }}>· {comanda ? tr('você começa quando quiser', 'you start whenever you want') : tr('o dono começa', 'the owner starts it')}</span></span>
       </div>
-      {botaoDono}
     </div>
   )
   return (
@@ -1006,9 +1036,8 @@ export function Co2Anuncio({ restante, comanda, onSeguir }: { restante: number |
           )
         })}
       </div>
-      <div style={{ display: 'inline-block', background: '#fff', color: INK, border: `3px solid ${INK}`, borderRadius: 14, boxShadow: `3px 3px 0 ${GOLD}`, padding: '4px 18px', ...OSWALD, fontWeight: 900, fontSize: 34 }}>{mm}</div>
+      {mm && <div style={{ display: 'inline-block', background: '#fff', color: INK, border: `3px solid ${INK}`, borderRadius: 14, boxShadow: `3px 3px 0 ${GOLD}`, padding: '4px 18px', ...OSWALD, fontWeight: 900, fontSize: 34 }}>{mm}</div>}
       <p style={{ fontWeight: 800, fontSize: 12.5, margin: '10px 0 12px', color: 'rgba(255,255,255,.85)' }}>{tr('Dá tempo de arrumar o time nas abas. ', 'There\'s time to sort your team in the tabs. ')}{comanda ? tr('Você começa a temporada quando quiser.', 'You start the season whenever you want.') : tr('Quem começa é o dono.', 'The owner starts it.')}</p>
-      {botaoDono}
     </div>
   )
 }
@@ -1038,7 +1067,6 @@ export function Co2Tempos({ valor, onMuda }: { valor: { pausa: number; rodada: n
 /** O mesmo controle, dentro da carreira, pro dono mudar depois (vale da próxima pausa/rodada em diante). */
 function Co2TemposDono() {
   const sn = useCo2()
-  const [aberto, setAberto] = useState(false)
   const [msg, setMsg] = useState('')
   const sala = sn.sala, mundo = sn.mundo
   if (!sala || !mundo) return null
@@ -1053,8 +1081,7 @@ function Co2TemposDono() {
   }
   return (
     <div style={{ marginTop: 8 }}>
-      <button onClick={() => setAberto(a => !a)} style={{ ...botao('#fff'), fontSize: 12, padding: '8px' }}>⚙️ {tr('Tempos', 'Timers')} · {atual.pausa}s / {atual.rodada}s</button>
-      {aberto && <div style={{ marginTop: 8 }}><Co2Tempos valor={atual} onMuda={v => void muda(v)} />
+      {<div style={{ marginTop: 8 }}><Co2Tempos valor={atual} onMuda={v => void muda(v)} />
         {co2JogoAtivo()&&<div><p style={{...OSWALD,fontWeight:900,fontSize:12,margin:'8px 0 5px'}}>{tr('Velocidade da partida','Match speed')}</p><div style={{display:'flex',gap:6}}>{[1,2,3,4].map(v=><button key={v} data-co2-speed={v} onClick={()=>void co2Ritmo(sala.auto,v,sala.pausado).then(r=>setMsg(r==='ok'?tr('✅ Velocidade alterada para todos.','✅ Speed changed for everyone.'):tr('Não deu agora. Tenta de novo.','Could not change it. Try again.')))} style={{...botao(sala.velocidade===v?GOLD:'#fff'),fontSize:12,padding:'8px 2px'}}>{v}×</button>)}</div></div>}
         {msg && <p style={{ fontWeight: 800, fontSize: 11, margin: '4px 0 0' }}>{msg}</p>}</div>}
     </div>
