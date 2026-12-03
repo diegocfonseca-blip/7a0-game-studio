@@ -2,7 +2,6 @@
 // com o e-mail de quem está LOGADO, e é por esse pedido que o plano liga sozinho quando a Vendria avisa que pagou.
 // Antes o botão abria um link fixo e o jogo não sabia quem pagou (26/10: 2 compras sem dono).
 import { supabase } from '../lib/supabase'
-import { MENSAIS } from './planos-regras'
 import { foiPagar } from './conta-vez'
 
 export type PlanoMensal = 'craque_salas' | 'craque_completo'
@@ -15,7 +14,7 @@ export async function assinarMensal(plano: PlanoMensal, tr: Tr): Promise<void> {
   foiPagar() // 💳 30/10: na volta pro jogo, relê o plano (sem precisar atualizar a página)
   const aba = window.open('', '_blank')
   try { aba?.document.write(`<p style="font:16px sans-serif;padding:24px">${tr('Abrindo o pagamento…', 'Opening the payment…')}</p>`) } catch { /* aba de outro domínio */ }
-  const { data, error } = await supabase.functions.invoke('vendria-checkout', { body: { plano } })
+  const { data, error } = await supabase.functions.invoke('vendria-checkout', { body: { plano, oferta: 'lenda-1690' } })
   const url = (data as { url?: string } | null)?.url
   if (!error && url) {
     if (aba && !aba.closed) aba.location.href = url
@@ -25,9 +24,11 @@ export async function assinarMensal(plano: PlanoMensal, tr: Tr): Promise<void> {
   aba?.close()
   let cod = ''
   try { cod = (await (error as { context?: Response })?.context?.json?.())?.erro ?? '' } catch { /* sem corpo */ }
-  if (cod === 'ja_tem') { alert(tr('Você já assina esse plano (ou o Completo). 😉', 'You already subscribe to this plan (or Complete). 😉')); return }
+  if (cod === 'oferta_atualizada') { alert(tr('O Craque Completo agora é Lenda. Atualize a página quando terminar seu jogo para ver a oferta atual.', 'Star Complete is now Legend. Refresh after your game to see the current offer.')); return }
+  if (cod === 'ja_tem') { alert(tr('Você já tem uma assinatura com esses benefícios. Seu valor continua o mesmo. 😉', 'You already have a subscription with these benefits. Your price stays the same. 😉')); return }
   if (cod === 'muitos') { alert(tr('Muitas tentativas seguidas. Espera uns minutos e tenta de novo.', 'Too many tries in a row. Wait a few minutes and try again.')); return }
   if (cod === 'sem_login') { alert(tr('Entre na sua conta pra assinar.', 'Sign in to subscribe.')); return }
-  // 🛟 servidor fora do ar: o link antigo ainda cobra certo — o plano é ligado à mão pelo e-mail (como em 26/10)
-  window.open(MENSAIS[plano].link, '_blank', 'noopener')
+  if (cod === 'troca_assinatura') { alert(tr('Você já tem uma assinatura ativa. Para mudar ao Lenda, fale com o suporte pela Loja; precisamos encerrar a renovação anterior para não cobrar duas vezes.', 'You already have an active subscription. To switch to Legend, contact support through the Shop so the previous renewal can be ended without duplicate charges.')); return }
+  // Sem link fixo de reserva: ele pode cobrar preço antigo ou duplicar contrato.
+  alert(tr('Não foi possível abrir o pagamento agora. Tente novamente em alguns minutos.', 'Could not open the payment now. Please try again in a few minutes.'))
 }

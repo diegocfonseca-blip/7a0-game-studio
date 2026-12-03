@@ -1,3 +1,8 @@
+## 👑 03/12 — Completo vira Lenda: publicação autorizada
+- Só Craque Completo → Lenda, tier ouro e benefícios do Lenda; Craque Salas intacto. Novos R$16,90/mês; contratos existentes e permanentes preservados. Sai apenas a nova venda do Lenda vitalício.
+- Banco aplicado com comparação transacional de direitos, contratos e ACLs; checkout mantém IDs históricos e impede segunda assinatura ativa. Personalizações privadas continuam privadas.
+- Escopo, testes e reversão: `docs/auditorias/lenda-mensal-20261203.md`. Conferir o deploy antes de declarar ao vivo.
+
 ## 02/12 — 📡 Relógio das copas para de martelar o servidor — PRONTO NO BRANCH, NÃO PUBLICADO (Diego: *"Ok"* pra preparar)
 - Vigia 00:52 BRT: 2 convidados da Sala do Pio (Ozzy King, Goza Y Dorme FC) com ~10 mil pedidos/h cada (relógio regional 1.850/h,
   relógio da Copa 1.670/h, game_rooms 4.400/h, room_players 2.600/h). Os 5 relógios (Champions, Liberta, Super Mundial, regionais e
@@ -16260,3 +16265,5 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
   automáticos de torcedores-bot (FÃ/HATER, sempre marcados BOT), 🏟️ Torcida (número do jogo, sobe com títulos/vitórias/clássicos/lendas) + 👥 Amigos (os de hoje, com pedido; decidido 03/12: SEM seguidores), abas Todos ·
   Amigos · Rivalidades, botão 📸 Story. ✍️ Post MANUAL também (03/12, *"Qm tem conta"*): qualquer conta escreve (~120 letras, sem link/palavrão, @ outro clube, 1 a cada 5 min, Diego tira pelo #admin); bots comentam nele também. Motivo: usuários estão criando Instagram dos clubes (ex. Sowest City). Base: o TUITER da carreira
   online (`co2-turma.tsx`, `esc_carr_tuite*`). Atenção ao custo do banco: leitura só com a aba aberta, nada de mensagem periódica no canal.
+
+- 🛠️ **03/12 · 🌍 Copa do Mundo da sala: queda agora fica registrada (no branch, esperando 'publica').** Sala YKDVF6 (Kgzn7 FC, dono): "A Copa do Mundo não abriu" ~13h39 na convocação, só no aparelho dele; a Copa terminou normal (campeão Brasil/Picanhafc08). Não reproduziu na bancada com os dados reais. A `CercaDaCopa` (screens.tsx) grava em `esc_quedas` com tela `copa-sala`. Consulta: `select * from esc_quedas where tela='copa-sala' order by criado_em desc`.

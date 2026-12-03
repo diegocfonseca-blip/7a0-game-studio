@@ -151,7 +151,7 @@ function Loja({ onClose, naCarreira = false, ancora }: { onClose: () => void; na
   // (preço/subida pelo plano PAGO pra sempre — quem só assina o mensal paga cheio, igual ao banco; e o Craque de 29,90 não aparece mais)
   const fixo = planoFixo(direitos, tier)
   const precoSubida = usePrecoMeu() // mesmo nome de antes de propósito: (alvo, fixo) → o preço que o Pix vai cobrar
-  const acima = ORDEM.slice(fixo ? ORDEM.indexOf(fixo) + 1 : 0).filter(pl => pl !== 'craque')
+  const acima = ORDEM.slice(fixo ? ORDEM.indexOf(fixo) + 1 : 0).filter(pl => pl !== 'craque' && pl !== 'lenda')
   const temBatismo = atual === 'batismo' || atual === 'fundador'
   // 🎟️ salas extras: só pra quem NÃO cria à vontade (grátis e Craque novo). O saldo vem do banco.
   // 14/10 (Diego): "se ele é batismo por que aparece salas extras?" — quem cria à vontade (Lenda+, ou Craque antigo) NEM VÊ a seção
@@ -178,17 +178,18 @@ function Loja({ onClose, naCarreira = false, ancora }: { onClose: () => void; na
     planos: <>
       <div className="ls1-support-intro"><SupportMoney metaAposHistoria /></div>
       <div className="ls1-section-heading" id="loja-planos"><h2>{t('MAIS JEITO DE JOGAR.', 'MORE WAYS TO PLAY.')}</h2><p>{t('Mensalidade ou pagamento único. Você escolhe.', 'Monthly plan or one-off purchase. You choose.')}</p></div>
-      {!(fixo && fixo !== 'craque') && <><div className="ls1-monthly">{(['craque_salas', 'craque_completo'] as const).map(m => <article key={m} className={`ls1-plan ${m === 'craque_completo' ? 'ls1-green' : 'ls1-silver'}`}>
+      {!(fixo && fixo !== 'craque') && <><div className="ls1-monthly">{(['craque_salas', 'craque_completo'] as const).map(m => <article key={m} className={`ls1-plan ${m === 'craque_completo' ? 'ls1-green ls1-lenda' : 'ls1-silver'}`}>
         <div className="ls1-plan-top"><span className="ls1-tag">{t('ASSINATURA MENSAL', 'MONTHLY PLAN')}</span>{m === 'craque_completo' && <span className="ls1-tag ls1-tag-green">{t('COM MANUAL', 'WITH MANUAL')}</span>}</div>
-        <h3>{m === 'craque_salas' ? t('CRAQUE SALAS', 'STAR ROOMS') : t('CRAQUE COMPLETO', 'STAR COMPLETE')}</h3>
-        <div className="ls1-price"><strong>{reais(MENSAIS[m].preco)}</strong><small>{t('/mês', '/month')}</small></div>
-        <ul className="ls1-benefits">{(m === 'craque_salas' ? [t('Salas à vontade + Campo 2D', 'Unlimited rooms + 2D Pitch'), t('Até 3 Ligas da Turma e 3 Ligas Draft', 'Up to 3 Crew Leagues and 3 Draft Leagues'), t('Seu presidente, seu clã e nome prata', 'Your president, clan and silver name')] : [t('Tudo do Craque Salas', 'Everything in Star Rooms'), t('Modo Manual + nível até Craque', 'Manual Mode + levels up to Star'), t('Crie até 4 ligas de cada formato', 'Create up to 4 leagues of each format')]).map(x => <li key={x}>{x}</li>)}</ul>
+        <h3>{m === 'craque_salas' ? t('CRAQUE SALAS', 'STAR ROOMS') : t('👑 LENDA', '👑 LEGEND')}</h3>
+        <div className="ls1-price"><strong style={direitos?.mensalPlano === m ? { fontSize: 18, whiteSpace: 'normal' } : undefined}>{direitos?.mensalPlano === m ? t('Valor atual mantido', 'Current price kept') : reais(MENSAIS[m].preco)}</strong><small>{t('/mês', '/month')}</small></div>
+        <ul className="ls1-benefits">{(m === 'craque_salas' ? [t('Salas à vontade + Campo 2D', 'Unlimited rooms + 2D Pitch'), t('Até 3 Ligas da Turma e 3 Ligas Draft', 'Up to 3 Crew Leagues and 3 Draft Leagues'), t('Seu presidente, seu clã e nome prata', 'Your president, clan and silver name')] : [t('Tudo do Craque Salas', 'Everything in Star Rooms'), t('Nome dourado + nível e olheiro até Lenda', 'Gold name + levels and scout up to Legend'), t('Modo Manual + 4 carreiras salvas', 'Manual Mode + 4 saved careers'), t('Crie até 4 ligas de cada formato', 'Create up to 4 leagues of each format')]).map(x => <li key={x}>{x}</li>)}</ul>
         <button type="button" className={`ls1-cta ${m === 'craque_completo' ? 'ls1-cta-green' : 'ls1-cta-purple'}`} disabled={direitos?.mensalPlano === m} onClick={() => { if (direitos?.mensalPlano === m) return; logApoio(`🛒 loja → ${m} (Vendria)`); void assinarMensal(m, tr) }}>{direitos?.mensalPlano === m ? t('✅ ASSINANDO', '✅ SUBSCRIBED') : t('CONTINUAR COM ESTE PLANO', 'CONTINUE WITH THIS PLAN')}<span aria-hidden="true">→</span></button>
-        <p className="ls1-fine">{t('Pix recorrente. Use o mesmo e-mail da sua conta do jogo.', 'Recurring Pix. Use the same email as your game account.')}</p>
+        <p className="ls1-fine">{t('Pix recorrente. Quem já assina mantém o valor. Eventual taxa aparece no checkout.', 'Recurring Pix. Existing subscribers keep their price. Any fee appears at checkout.')}</p>
       </article>)}</div></>}
+      <p className="ls1-fine">{t('O Craque Completo agora é Lenda. O Lenda vitalício saiu de venda; quem já tem mantém tudo, sem mensalidade.', 'Star Complete is now Legend. Lifetime Legend is no longer sold; existing owners keep everything, with no monthly fee.')}</p>
       {acima.length > 0 ? <>
         <div className="ls1-section-heading ls1-second"><h2>{fixo ? t('EVOLUA SEU PLANO.', 'UPGRADE YOUR PLAN.') : t('PREFERE PAGAR UMA VEZ?', 'PREFER A ONE-OFF PAYMENT?')}</h2><p>{fixo ? t('Valores de evolução conforme o seu plano atual.', 'Upgrade prices based on your current plan.') : t('Compras únicas · confira os benefícios de cada opção.', 'One-off purchases · check each option’s benefits.')}</p></div>
-        <div className="ls1-oneoffs">{acima.map(pl => <ApoieButton key={pl} startScreen="choice" foco={pl === 'lenda' ? 'ouro' : pl === 'batismo' ? 'batismo' : 'plus'} trigger={open => <article className={`ls1-plan ls1-oneoff ls1-fixed-${pl}`}>
+        <div className="ls1-oneoffs">{acima.map(pl => <ApoieButton key={pl} startScreen="choice" foco={pl === 'batismo' ? 'batismo' : 'plus'} trigger={open => <article className={`ls1-plan ls1-oneoff ls1-fixed-${pl}`}>
           <div className="ls1-plan-top"><span className="ls1-tag">{t('PAGAMENTO ÚNICO', 'ONE-OFF PAYMENT')}</span></div><h3>{tr(NOME[pl][0], NOME[pl][1])}</h3>
           <div className="ls1-price"><strong>{fixo ? '+ ' : ''}{reais(precoSubida(pl, fixo))}</strong></div><p className="ls1-desc">{tr(GANHO[pl][0], GANHO[pl][1])}</p>
           <button type="button" className="ls1-cta" onClick={() => { logApoio(`🛒 loja → ver plano ${pl}`); open() }}>{t('VER BENEFÍCIOS', 'SEE BENEFITS')}<span aria-hidden="true">→</span></button>

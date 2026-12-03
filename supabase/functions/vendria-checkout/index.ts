@@ -1,6 +1,6 @@
 // ⭐📅 VENDRIA · cria a ASSINATURA mensal do Craque pra quem está logado (27/10).
 // Diego: "o jogo precisa liberar o e-mail de quem paga na hora". Igual ao `mp-criar-pix`: o cliente só diz QUAL plano quer;
-// quem é a pessoa sai do LOGIN (JWT) e o preço sai daqui (9,90 · 14,90, a mesma régua de `MENSAIS`). O pedido nasce pela API
+// quem é a pessoa sai do LOGIN (JWT) e o preço sai daqui (9,90 · 16,90 para novos, a mesma régua de `MENSAIS`). O pedido nasce pela API
 // da Vendria com o e-mail da conta + `reference` nossa, e fica anotado em `esc_vendria_pedidos` — é por ele que o
 // `vendria-webhook` acha de quem é o pagamento. A chave mora só nas Secrets (`VENDRIA_API_KEY`).
 // 🛡️ Criar o pedido não libera nada: só o aviso `order.paid` assinado pela Vendria + a conferência na API.
@@ -15,9 +15,9 @@ const CORS = {
 }
 const PLANOS: Record<string, { centavos: number; nome: string }> = {
   craque_salas: { centavos: 990, nome: '⭐ Craque Salas · Leilão Legends' },
-  craque_completo: { centavos: 1490, nome: '⭐ Craque Completo · Leilão Legends' },
+  craque_completo: { centavos: 1690, nome: '👑 Lenda · Leilão Legends' },
 }
-/** 💙 metade do preço, em centavos (990 → 495 · 1490 → 745). A MESMA conta de `precoCoracaoCentavos` em casa-luca-regras.ts. */
+/** 💙 metade do preço, em centavos (990 → 495 · 1690 → 845; contratos antigos preservados). A MESMA conta de `precoCoracaoCentavos` em casa-luca-regras.ts. */
 const precoCoracaoCentavos = (c: number) => Math.round(c / 2)
 const resp = (status: number, corpo: unknown) => new Response(JSON.stringify(corpo), { status, headers: { ...CORS, 'Content-Type': 'application/json' } })
 
@@ -31,15 +31,18 @@ Deno.serve(async (req) => {
   const { data: u } = await createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!).auth.getUser(jwt)
   const email = u?.user?.email?.toLowerCase()
   if (!email) return resp(401, { erro: 'sem_login' })
-  let plano = ''
-  try { plano = String((await req.json())?.plano ?? '') } catch { /* corpo vazio */ }
+  let plano = '', oferta = ''
+  try { const corpo = await req.json(); plano = String(corpo?.plano ?? ''); oferta = String(corpo?.oferta ?? '') } catch { /* corpo vazio */ }
   const p = PLANOS[plano]
   if (!p) return resp(400, { erro: 'plano' })
+  // Não cobrar o preço novo de uma tela antiga que ainda anuncia 14,90.
+  if (plano === 'craque_completo' && oferta !== 'lenda-1690') return resp(409, { erro: 'oferta_atualizada' })
 
   const adm = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
   // já assina este (ou o Completo, que tem tudo do Salas) e está em dia → não cobra de novo
-  const { data: ja } = await adm.from('esc_assinatura_mensal').select('plano,valido_ate,cancelada_em').eq('email', email).maybeSingle()
-  if (ja && new Date(ja.valido_ate) > new Date() && !ja.cancelada_em && (ja.plano === plano || ja.plano === 'craque_completo')) return resp(409, { erro: 'ja_tem' })
+  const { data: ja, error: assinaturaErro } = await adm.from('esc_assinatura_mensal').select('plano,valido_ate,cancelada_em').eq('email', email).maybeSingle()
+  if (assinaturaErro) return resp(503, { erro: 'consultar_assinatura' })
+  if (ja && new Date(ja.valido_ate) > new Date()) return resp(409, { erro: ja.plano === plano || ja.plano === 'craque_completo' ? 'ja_tem' : 'troca_assinatura' })
   // trava contra clique repetido: no máximo 6 pedidos por conta em 10 min
   const { count } = await adm.from('esc_vendria_pedidos').select('order_id', { count: 'exact', head: true }).eq('email', email).gte('criado_em', new Date(Date.now() - 10 * 60_000).toISOString())
   if ((count ?? 0) >= 6) return resp(429, { erro: 'muitos' })

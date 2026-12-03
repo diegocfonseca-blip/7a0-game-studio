@@ -304,7 +304,7 @@ function ManualLockButton() {
   const tem2d = useTem2D() // 05/11: quem tem o 2D (⭐ Craque Salas) vê o botão do 2D em cima e o cadeado só do Manual
   const com2d = useCampo2DLiberado() && !tem2d && false // 🏆 07/11: na carreira o 2D é de graça — o cadeado é só do Manual
   // 💳 26/10 (oferta na hora aprovada: *"Manual trancado = 24 h 9,90 · 14,90/mês · ver planos"*): o toque no cadeado abre AS OFERTAS ali
-  // mesmo — ⭐ Craque Completo 14,90/mês (Vendria) e ver todos os planos. Cada toque cai no painel #admin "Quem apertou nos planos".
+  // mesmo — 👑 Lenda 14,90/mês (Vendria) e ver todos os planos. Cada toque cai no painel #admin "Quem apertou nos planos".
   // ⏱️ 26/10 (Diego: *"9,90 avulso por 24 horas ou 14,90 no Craque Completo… e por último ver todos os planos"*): o avulso é o Pix
   // 'manual_24h' — o banco libera o Manual por 24 h depois do pagamento (`esc_direitos_de`).
   const [aberto, setAberto] = useState(false), [pix24, setPix24] = useState(false)
@@ -326,7 +326,7 @@ function ManualLockButton() {
           <p style={{ margin: 0, fontSize: 12, fontWeight: 800, lineHeight: 1.35 }}>{tr('🎮 Com o Modo Manual você manda no ritmo do jogo e pula quando quiser.', '🎮 With Manual Mode you control the pace and skip whenever you like.')}</p>
           {pix24 ? <div style={{ background: '#fff', borderRadius: 12, padding: 8 }}><PixMP produto="manual_24h" valor={9.9} aoPagar={() => { setPix24(false); setAberto(false) }} /></div>
             : <button onClick={() => { logApoio('🎮 manual trancado → avulso 24 h (R$ 9,90)'); setPix24(true) }} style={{ ...btn, background: 'linear-gradient(160deg,#FFE79A,#FFC400 40%,#E8A200 70%,#FFDD70)' }}>{tr('⏱️ MANUAL POR 24 HORAS · R$ 9,90 AVULSO', '⏱️ MANUAL FOR 24 HOURS · R$ 9.90 ONE-OFF')}</button>}
-          <button onClick={() => { logApoio('🎮 manual trancado → Craque Completo (Vendria)'); void assinarMensal('craque_completo', tr) }} style={{ ...btn, background: '#fff' }}>{tr(`⭐ CRAQUE COMPLETO · ${reaisPlano(MENSAIS.craque_completo.preco)}/MÊS`, `⭐ STAR COMPLETE · ${reaisPlano(MENSAIS.craque_completo.preco)}/MONTH`)}</button>
+          <button onClick={() => { logApoio('🎮 manual trancado → Craque Completo (Vendria)'); void assinarMensal('craque_completo', tr) }} style={{ ...btn, background: '#fff' }}>{tr(`👑 LENDA · ${reaisPlano(MENSAIS.craque_completo.preco)}/MÊS`, `👑 LEGEND · ${reaisPlano(MENSAIS.craque_completo.preco)}/MONTH`)}</button>
           <p style={{ margin: '-3px 2px 0', fontSize: 10.5, fontWeight: 700, color: '#5a5040', lineHeight: 1.3 }}>{tr('Assine com o MESMO e-mail da sua conta do jogo.', 'Subscribe with the SAME e-mail as your game account.')}</p>
           <ApoieButton startScreen="choice" trigger={open => (
             <button onClick={() => { logApoio('🎮 manual trancado → ver todos os planos'); open() }} style={{ ...btn, background: '#fff' }}>{tr('💛 VER TODOS OS PLANOS', '💛 SEE ALL THE PLANS')}</button>
