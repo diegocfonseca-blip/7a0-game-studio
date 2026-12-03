@@ -3066,7 +3066,7 @@ export function EscLobby() {
       const { data: jaAqui } = await supabase.from('room_players').select('room_id').eq('room_id', rd.id).eq('user_id', user.id).maybeSingle()
       if (!jaAqui) {
         const pode = await co2PodeEntrar(co2SalaAlvo)
-        if (!pode.ok) { setLoading(false); setCo2Barrado({ alvo: rd, pw, outras: pode.outras }); return }
+        if (!pode.ok) { setLoading(false); setPwModal(null); setRoomError(""); setCo2Barrado({ alvo: rd, pw, outras: pode.outras }); return }
       }
     }
     if (rd.game_state?.__game !== tagAtual()) { setRoomError(tr('Essa sala é de outro jogo.', 'That room belongs to another game.')); setLoading(false); return }
@@ -3214,9 +3214,9 @@ export function EscLobby() {
       setLoading(false); return
     }
     // 🌐 03/12: "uma carreira online por vez" agora é trava do BANCO (gatilho `esc_carr_entrada_trava`) — aqui abre o mesmo aviso
-    if (!insOk && /CO2_OUTRA_CARREIRA/.test(lastErr) && co2SalaAlvo) {
+    if (!insOk && /CO2_OUTRA_CARREIRA|outra carreira online/i.test(lastErr) && co2SalaAlvo) {
       const pode = await co2PodeEntrar(co2SalaAlvo)
-      setLoading(false); setCo2Barrado({ alvo: rd, pw, outras: pode.outras }); return
+      setLoading(false); setPwModal(null); setRoomError(""); setCo2Barrado({ alvo: rd, pw, outras: pode.outras }); return
     }
     if (!insOk && /LIGA_REMOVIDO/.test(lastErr)) { // 🚫 24/11: o dono removeu esta pessoa da liga — só volta com pedido novo aceito por ele
       // 🙋 26/11 (Diego): pode pedir convite "como qualquer outra pessoa" — liga começada = só com plano — e volta num time NOVO
