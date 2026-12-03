@@ -10374,6 +10374,7 @@ export function PyramidSeasonScreen() {
   const fotoDoMundo = useRef<Congelado<typeof worldVivo> | null>(null)
   const worldBase = congelaNoApito(fotoDoMundo, done, state.seasonNo ?? 1, worldVivo)
   const co2SnPartida = useCo2()
+  const co2Pausado = !!state.co2 && !!co2SnPartida.sala?.pausado // ⏸ 03/12: a Central e o cabeçalho dizem a mesma coisa que a faixa de Jogos
   const co2M2 = co2SnPartida.mundo?.m2
   const co2Entradas = useMemo(() => state.co2 ? entradasJogoCo2(co2SnPartida.jogos) : undefined, [state.co2?.sala, co2SnPartida.jogos])
   const world = useMemo(() => {
@@ -13891,7 +13892,7 @@ export function PyramidSeasonScreen() {
       const g = agendaOficial?.find(x => x.r === rJ)
       const nJogo = g ? agendaOficial!.filter(x => x.fase === g.fase && x.r <= rJ).length : 0
       const rotulo = g ? (rolandoMeu ? tr(`⚽ ${nJogo}º jogo da ${DIV_NAME[myDiv]} rolando`, `⚽ ${DIV_NAME[myDiv]} match ${nJogo} live`) : tr(`⚽ Próximo jogo · ${nJogo}º da ${DIV_NAME[myDiv]}`, `⚽ Next match · ${DIV_NAME[myDiv]} game ${nJogo}`)) : undefined
-      return par ? { rodada: rJ, casa: par[0].name, fora: par[1].name, rolando: rolandoMeu, rotulo } : null
+      return par ? { rodada: rJ, casa: par[0].name, fora: par[1].name, rolando: rolandoMeu, rotulo: rolandoMeu && co2Pausado ? tr('⏸ Pausado pelo dono', '⏸ Paused by the owner') : rotulo } : null
     })()
     // 🔎 RAIO-X DO ADVERSÁRIO (31/10): só o que o jogo JÁ sabe do rival da próxima rodada da liga. O XI e o cansaço
     // saem do MESMO plano que o motor usa (`planosBots`); sem o gás ligado, cansaço fica de fora e o XI é o melhor 11.
@@ -14187,6 +14188,7 @@ export function PyramidSeasonScreen() {
         : { label: preparo?tr(preparo[0],preparo[1]):tr('✍️ Resolver o próximo passo →','✍️ Sort out the next step →'),sub:preparo?tr(preparo[2],preparo[3]):tr('Resolva a decisão pendente em Jogos antes da estreia.','Resolve the pending decision in Matches before kickoff.'),
             onClick: () => { escolheAba('jogos'); setTimeout(() => document.querySelector('[data-passos-virada]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350) } }
       if (!manualAllowed) return { label: tr('📺 Ver a rodada ao vivo', '📺 Watch the round live'), sub: tr('no automático a rodada anda sozinha', 'in auto mode the round runs by itself'), onClick: vai('jogos') }
+      if (co2Pausado) return { label: tr('⏸ Pausado pelo dono', '⏸ Paused by the owner'), sub: tr('A rodada volta quando o dono seguir. Dá pra mexer no time.', 'The round resumes when the owner continues. You can tweak your team.'), onClick: vai('jogos') }
       if (rolando) return { label: tr(`⏳ Rodada ${round} rolando — assistir`, `⏳ Round ${round} live — watch`), onClick: vai('jogos') }
       if (state.co2) return { label: tr(`⏳ Rodada ${round + 1} com a turma`, `⏳ Round ${round + 1} with the crew`), sub: tr('Na carreira online as rodadas seguem o dono. Acompanhe em Jogos.', 'In the online career the rounds follow the owner. Follow along in Matches.'), onClick: vai('jogos') }
       return { label: tr(`▶ Jogar rodada ${round + 1}`, `▶ Play round ${round + 1}`), sub: tr('O calendário avança quando você jogar. Confira o elenco antes de começar.','The calendar advances when you play. Check your squad before kickoff.'), onClick: () => { avancarRodada(); escolheAba('jogos') } } // ⏸️ o jogo roda onde aparece (na Central ele fica pausado)
@@ -14523,7 +14525,7 @@ export function PyramidSeasonScreen() {
             title={`${calBarra?.selo && tab === 'jogos' ? `${calBarra.selo.toUpperCase()} · ` : ''}${tr('TEMPORADA', 'SEASON')} ${state.seasonNo} · ${copaPlaying ? label : state.oficial ? 'BRASILEIRÃO' : 'LIGA LEGENDS'}`}
             phase={copaPlaying ? copaFaseName : `${me ? DIV_NAME[me.div] : tr('Liga', 'League')} · ${done ? tr('Encerrada', 'Over') : faseOficialAgora ? `${faseOficialAgora.fase} · ${tr('jogo', 'match')} ${faseOficialAgora.n}/${faseOficialAgora.total}` : tr('Rodada ', 'Round ')+round+'/38'}`}
             detail={copaPlaying ? `${copaFase?.ties.length ?? 0} ${(copaFase?.ties.length ?? 0) === 1 ? tr('confronto', 'tie') : tr('confrontos', 'ties')} · ${copaNLegs === 1 ? tr('jogo único', 'one-off') : tr('ida e volta', 'two legs')} · ${sub}` : ''}
-            status={copaPlaying ? copaPos >= copaFaseTotal ? (copaFase?.ties[0]?.liga ? tr('Rodada encerrada · confira os resultados e a tabela', 'Round over · check the results and the table') : tr('Fase encerrada · confira os resultados e os pênaltis', 'Round over · check the results and the penalties')) : tr('Bola rolando · acompanhe os confrontos', 'Ball rolling · follow the ties') : done ? tr('Confira a edição de encerramento', 'Check the closing edition') : round===0 ? tr('Tudo pronto para a primeira rodada', 'All set for the first round') : revealed >= round ? tr('Resultados revelados', 'Results revealed') : tr('Bola rolando', 'Ball rolling')}>
+            status={copaPlaying ? copaPos >= copaFaseTotal ? (copaFase?.ties[0]?.liga ? tr('Rodada encerrada · confira os resultados e a tabela', 'Round over · check the results and the table') : tr('Fase encerrada · confira os resultados e os pênaltis', 'Round over · check the results and the penalties')) : tr('Bola rolando · acompanhe os confrontos', 'Ball rolling · follow the ties') : done ? tr('Confira a edição de encerramento', 'Check the closing edition') : round===0 ? tr('Tudo pronto para a primeira rodada', 'All set for the first round') : revealed >= round ? tr('Resultados revelados', 'Results revealed') : co2Pausado ? tr('⏸ Pausado pelo dono', '⏸ Paused by the owner') : tr('Bola rolando', 'Ball rolling')}>
             <div className="ll29-summary"><span>{torcidaFace(torcidaPct)} {tr('Torcida', 'Fans')} <b>{torcidaPct}%</b><br/><small>{torcidaHist.map(h=>motivoTorcida(h.motivo)).join(' · ')}</small></span><progress max={100} value={torcidaPct}/><span>{me ? `${ordinal(me.pos)} · ${DIV_NAME[me.div]}` : ''}</span><CoinsBadge coins={state.careerCoins?.[youId] ?? 0}/></div>
             {copaPlaying && !playoffFase && !libFase && <CareerCompetitionHelp kind={supercopaFase ? 'super' : copaBrOk ? 'brasil' : 'copa'}/>}
           </CareerCompetitionStage>

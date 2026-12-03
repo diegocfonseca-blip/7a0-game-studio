@@ -462,7 +462,7 @@ export function Co2Espera({ salaId, onSair, autoIniciar = false, voltarDireto = 
         <button onClick={convite} className="w-full border-[2px] border-black rounded-xl py-2.5 font-black text-xs uppercase bg-white text-black active:translate-y-0.5" style={OSWALD}>{tr('📤 Compartilhar convite', '📤 Share invite')}</button>
       </div></OwnerSlot>}
       <OwnerSlot name="wait-rules"><div className="ll-wait-rules rounded-xl border-2 px-3 py-3" style={{ background: '#FFF7DB', borderColor: INK }}>
-        <Co2Regras cfg={souDono ? { bots, modo: comecou ? (sn.mundo?.modo ?? modoSel) : modoSel, tempos, baralho: cfg0?.baralho ?? 'todos' } : null} />
+        <Co2Regras cfg={souDono ? { bots, modo: comecou ? (sn.mundo?.modo ?? modoSel) : modoSel, tempos, baralho: cfg0?.baralho ?? 'todos' } : sn.mundo?.inicio ? { bots: sn.mundo.inicio.bots, modo: sn.mundo.modo ?? sn.mundo.inicio.modo, tempos: { pausa: tempoPausa(sn.mundo), rodada: tempoRodada(sn.mundo) }, baralho: sn.mundo.inicio.baralho } : null} />
       </div></OwnerSlot>
       <OwnerSlot name="wait-people"><div className="online-attendance border-[3px] border-black rounded-2xl p-4 bg-[#F4ECD6]" style={{ boxShadow: `4px 4px 0 ${INK}` }}>
         <p className="text-black/60 text-[11px] font-black uppercase tracking-widest mb-3">{tr('Técnicos', 'Managers')} ({clubes.length}/20) · {tr('Dono', 'Owner')}: {nomeDono}</p>
@@ -486,7 +486,7 @@ export function Co2Espera({ salaId, onSair, autoIniciar = false, voltarDireto = 
       <OwnerSlot name="wait-start"><div className="co2-espera-start rounded-2xl border-[3px] border-black p-3" style={{ background: '#F4ECD6', boxShadow: `4px 4px 0 ${INK}`, color: INK }}>
         <style>{'.ov3 .co2-espera-start p,.ov3 .co2-espera-start span{color:inherit}'}</style>
         {comecou === null && possoComandar && <p style={{ fontWeight: 800, fontSize: 12, textAlign: 'center', margin: 0 }}>{tr('Conferindo a carreira…', 'Checking the career…')}</p>}
-        {comecou !== null && (sala.fase === 'espera' || estreia || souDono) && possoComandar && (
+        {comecou !== null && (sala.fase === 'espera' || estreia) && possoComandar && (
           estreia && clubes.length >= 2 ? (
             // 🔀 26/11 (Diego: "queria testar os dois"): o dono escolhe o jeito na largada; fica gravado no mundo da carreira
             <div style={{ display: 'grid', gap: 8 }}>
