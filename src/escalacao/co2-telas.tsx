@@ -317,9 +317,11 @@ export function Co2Espera({ salaId, onSair, autoIniciar = false, voltarDireto = 
   // ficar mais de 8 s sem resposta (até 3 vezes). Vaga com outro aparelho continua esperando como antes.
   const reabre = useCallback(() => { co2Fechar(); void co2Abrir(salaId) }, [salaId])
   const tentativas = useRef(0)
+  const [desistiu, setDesistiu] = useState(false) // as 3 reaberturas automáticas não resolveram → mostra o aviso com botões
   useEffect(() => { tentativas.current = 0 }, [salaId])
   useEffect(() => {
-    if (sn.aparelho === 'ok' || sn.aparelho === 'ocupado' || tentativas.current >= 3) return
+    if (sn.aparelho === 'ok' || sn.aparelho === 'ocupado') { setDesistiu(false); return }
+    if (tentativas.current >= 3) { const t = setTimeout(() => setDesistiu(true), 8000); return () => clearTimeout(t) }
     const t = setTimeout(() => { tentativas.current++; reabre() }, 8000)
     return () => clearTimeout(t)
   }, [sn.aparelho, reabre])
@@ -423,7 +425,11 @@ export function Co2Espera({ salaId, onSair, autoIniciar = false, voltarDireto = 
     if (r !== 'ok') { setErro(tr('Não deu pra sair agora. Tenta de novo.', 'Could not leave right now. Try again.')); return }
     onSair()
   }
-  if(!co2PodeEscrever())return <div style={caixa('#F4ECD6')} role="status"><p>{sn.aparelho==='ocupado'?tr('Esta carreira ficou aberta em outro aparelho ou aba. Se foi você que acabou de sair dela, espere: em até 3 minutos ela libera sozinha aqui.','This career is still open on another device or tab. If you just left it, wait: within 3 minutes it frees up here by itself.'):sn.aparelho==='erro'?tr('Não consegui confirmar sua vaga nesta carreira agora. Toque em Tentar novamente; se não der, volte e entre de novo.','Could not confirm your spot in this career right now. Tap Retry; if it fails, go back and enter again.'):tr('Conferindo conexão e acesso deste aparelho…','Checking connection and device access…')}</p><button style={botao('#fff')} onClick={()=>{if(sn.aparelho==='ocupado')void co2VerificaAparelho(true);else reabre()}}>{tr('Tentar novamente','Retry')}</button><button style={botao('#fff')} onClick={onSair}>{tr('Voltar','Back')}</button></div>
+  // 🧭 03/12 (Diego: "o certo é entrar na sala igual Liga Draft"): a conferência do aparelho fica ESCONDIDA — enquanto ela roda
+  // (e nas tentativas automáticas) a pessoa vê só "Entrando na carreira…". Aviso com botões só se for outro aparelho dela, ou se
+  // as tentativas acabaram sem resposta.
+  if(!co2PodeEscrever()&&sn.aparelho!=='ocupado'&&!desistiu)return <div style={{...caixa('#F4ECD6'),textAlign:'center'}} role="status"><p style={{fontFamily:'Oswald, sans-serif',fontWeight:900,fontSize:18,textTransform:'uppercase',margin:'6px 0'}}>⏳ {tr('Entrando na carreira…','Joining the career…')}</p><p style={{fontSize:13,fontWeight:700,opacity:.7,margin:0}}>{sala?.nome??''}</p></div>
+  if(!co2PodeEscrever())return <div style={caixa('#F4ECD6')} role="status"><p>{sn.aparelho==='ocupado'?tr('Esta carreira ficou aberta em outro aparelho ou aba. Se foi você que acabou de sair dela, espere: em até 3 minutos ela libera sozinha aqui.','This career is still open on another device or tab. If you just left it, wait: within 3 minutes it frees up here by itself.'):sn.aparelho==='erro'?tr('Não consegui confirmar sua vaga nesta carreira agora. Toque em Tentar novamente; se não der, volte e entre de novo.','Could not confirm your spot in this career right now. Tap Retry; if it fails, go back and enter again.'):tr('Conferindo conexão e acesso deste aparelho…','Checking connection and device access…')}</p><button style={botao('#fff')} onClick={()=>{if(sn.aparelho==='ocupado')void co2VerificaAparelho(true);else{tentativas.current=0;setDesistiu(false);reabre()}}}>{tr('Tentar novamente','Retry')}</button><button style={botao('#fff')} onClick={onSair}>{tr('Voltar','Back')}</button></div>
   if (!sala) return <div style={{ ...caixa(CREAM), padding: 16, textAlign: 'center', fontWeight: 800 }}>{tr('Abrindo a carreira…', 'Opening the career…')}</div>
   if(sn.mundo?.inicio&&sn.mundo.inicio.etapa!=='leilao')return <><OwnerSlot name="wait-rules"><Co2Regras cfg={{bots:sn.mundo.inicio.bots,modo:sn.mundo.inicio.modo,tempos:sn.mundo.inicio.tempos,baralho:sn.mundo.inicio.baralho}}/></OwnerSlot><OwnerSlot name="wait-start"><Co2InicioPreparacao inicio={sn.mundo.inicio} onSair={onSair}/></OwnerSlot></>
   const clubes = [...sn.clubes].sort((a, b) => a.assento - b.assento)

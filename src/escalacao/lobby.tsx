@@ -1375,6 +1375,9 @@ export function EscLobby() {
       // aviso na hora; a exclusão da sala é a rede de segurança).
       .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'game_rooms', filter: `id=eq.${room.id}` }, () => { medeRecebida('espera', room.id, 'db:sala_apagada', null); setHostLeft(true) })
       .on('broadcast', { event: 'host_left' }, () => setHostLeft(true))
+      // 🏟️ 03/12 (Diego: "igual Liga Draft"): o dono começou a carreira online → todo mundo da sala vai junto NA HORA
+      // (antes o convidado só descobria pela leitura do banco, e às vezes nunca — o aviso do banco não traz o game_state)
+      .on('broadcast', { event: 'co2_comecou' }, ({ payload }: { payload: { sala?: string } }) => { if (payload?.sala) { setCo2Auto(false); setCo2Espera(payload.sala) } })
       // 🎨 o dono trocou o tema da sala (só o visual da espera)
       .on('broadcast', { event: 'tema' }, ({ payload }: { payload: { tema: string | null } }) => {
         setRoom(prev => prev && prev.id === room.id ? { ...prev, game_state: { ...(prev.game_state as GS), tema: payload?.tema ?? undefined } as GS } : prev)
@@ -5716,6 +5719,7 @@ export function EscLobby() {
         // avisa a sala inteira: todo mundo vai pra carreira (a sala de espera fica de lado)
         const { error } = await supabase.from('game_rooms').update({ game_state: { ...room.game_state, co2Iniciada: true } }).eq('id', room.id)
         if (error) { setCo2Erro(tr('Os clubes foram registrados, mas não consegui abrir a carreira agora. Tenta de novo nesta sala.', 'The clubs were registered, but the career could not open. Try again in this room.')); return }
+        lobbyChanRef.current?.send({ type: 'broadcast', event: 'co2_comecou', payload: { sala: gsC.co2Sala } })
         setCo2Auto(true); setCo2Espera(gsC.co2Sala)
       } catch {
         setCo2Erro(tr('A conexão falhou ao começar. Seus clubes continuam nesta sala; tente novamente.', 'The connection failed while starting. Your clubs remain in this room; try again.'))
