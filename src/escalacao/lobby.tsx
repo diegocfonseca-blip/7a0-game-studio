@@ -82,7 +82,7 @@ import { tr, getLang } from './lang' // 🌐 BR/EN do futebol (botão no header)
 import { ChatCracha, ChatCita, ChatRespondendo, citacao, reValido, type ChatRe } from './chat-sala'
 import { getSport, useSport, usePregaoAberto, useEnvelopeUnicoLiberado, useAmigos, useLigaVice, useLigaDraftLiberada, useMinhaLigaDraft, useRelampagoLiberado, useTurnoUnicoLiberado, useEuroLiberada, useAmericaLiberada, useLibertaSalaLiberada, useSuperMundialLiberado, CHAMPIONS_SALA_GERAL, useCarreiraOnline2, useCampo2DLiberado, useTroca2DSala, useSalasVisualNovo, useSalasListaNova, useSalasEsperaNova, useTelaPC, useCasaLucaLiberada } from './sport'
 import { Co2Painel, Co2Criar, Co2Espera, Co2Regras, Co2SuasCarreiras, type Co2LayoutProps, type Co2Criada, type Co2Cfg } from './co2-telas'
-import { co2Fechar, co2DaSala } from './co2'
+import { co2Fechar, co2DaSala, co2PodeEntrar, co2Sair, co2Excluir } from './co2'
 import { montaCarry, type EntradaLiga } from './liga-draft' // 📋 Liga Draft (19/10)
 import { PerfilPublico, contaValida, ComPerfil, MeusAmigos, marcaSalaEspera, useMeuRival, EVENTO_ENTRAR_SALA, EVENTO_PERFIL_ABERTO } from './amigos'
 import { TemaFundo, MiniTemaSala, temaValido, useTemasDaConta, releMeusTemas, type TemaSalaId } from './temas-sala' // 🎨 18/10: tema do clube na sala de espera // 👥 18/10: amigos + perfil (só a conta do Diego por enquanto) // 🏀 qual esporte a pessoa está jogando (separa as salas)
@@ -903,6 +903,9 @@ export function EscLobby() {
   const [myLigas, setMyLigas] = useState<OpenRoom[]>([])
   // 📋 05/11 (Diego): quem NÃO tem plano joga em UMA Liga Draft por vez. Tentou entrar numa 2ª → aviso pedindo pra SAIR da
   // primeira (sim/não). Quem tem plano joga em quantas quiser. `trocaDraft` guarda pra onde ele queria ir e de qual liga sairia.
+  // 🚪 03/12: sem plano e já em outra carreira online → barra NA ENTRADA da sala de espera (antes só no começar, e a pessoa ficava de fora)
+  const [co2Barrado, setCo2Barrado] = useState<{ alvo: RoomInfo; pw?: string; outras: { id: string; nome: string; dono: boolean }[] } | null>(null)
+  const [co2Tirando, setCo2Tirando] = useState<string | null>(null)
   const [trocaDraft, setTrocaDraft] = useState<{ alvo: RoomInfo; pw?: string; draft: boolean; sair: { id: string; nome: string } } | null>(null)
   // 🏆 SELETOR "Aberta × Liga Fechada" — DESENHO RECUSADO, NÃO RELIGAR.
   // ⚠️ Recado pras próximas sessões (e pra mim mesmo, que errei nisso em 22/08):
@@ -3051,6 +3054,14 @@ export function EscLobby() {
         if (outra) { setLoading(false); setTrocaDraft({ alvo: rd, pw, draft: ehDraftAlvo, sair: { id: outra.id, nome: outra.nome || outra.code } }); return }
       }
     }
+    const co2SalaAlvo = (rd.game_state?.mode as string | undefined) === 'carreira2' ? (rd.game_state as GS & { co2Sala?: string }).co2Sala : undefined
+    if (co2SalaAlvo && rd.host_id !== user.id) {
+      const { data: jaAqui } = await supabase.from('room_players').select('room_id').eq('room_id', rd.id).eq('user_id', user.id).maybeSingle()
+      if (!jaAqui) {
+        const pode = await co2PodeEntrar(co2SalaAlvo)
+        if (!pode.ok) { setLoading(false); setCo2Barrado({ alvo: rd, pw, outras: pode.outras }); return }
+      }
+    }
     if (rd.game_state?.__game !== tagAtual()) { setRoomError(tr('Essa sala é de outro jogo.', 'That room belongs to another game.')); setLoading(false); return }
     // carreira online em teste: só os e-mails liberados entram
     if ((rd.game_state?.mode === 'carreira' || (rd.game_state as GS & { careerOnline?: boolean })?.careerOnline) && !canCareer) {
@@ -3783,6 +3794,37 @@ export function EscLobby() {
       )}
 
       {/* 📋 05/11: grátis já está numa Liga Draft e tentou entrar em outra → sai da 1ª (sim) ou fica (não) */}
+      {co2Barrado && (
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,.55)' }} onClick={() => setCo2Barrado(null)}>
+          <div className="w-full max-w-[440px] rounded-2xl border-[3px] border-black p-4 space-y-3" style={{ background: '#F4ECD6', boxShadow: `4px 4px 0 ${INK}` }} onClick={e => e.stopPropagation()}>
+            <p className="font-black text-[19px] uppercase leading-tight" style={{ ...OSWALD, color: INK }}>{tr('🌐 Uma carreira online por vez', '🌐 One online career at a time')}</p>
+            <p className="text-[13.5px] font-bold leading-snug text-black/80">{tr('Sem plano você joga em 1 carreira online por vez. Você já está nesta aqui embaixo. Pra entrar na nova, saia dela (ou exclua, se for sua).', 'Without a plan you play 1 online career at a time. You are already in the one below. To join the new one, leave it (or delete it, if it is yours).')}</p>
+            <div className="space-y-2">
+              {co2Barrado.outras.map(o => (
+                <div key={o.id} className="flex items-center gap-2 rounded-xl border-2 border-black bg-white px-3 py-2">
+                  <span className="flex-1 min-w-0 font-black text-[14px] truncate" style={{ ...OSWALD, color: INK }}>🌐 {o.nome}{o.dono ? tr(' · você é o dono', ' · you own it') : ''}</span>
+                  <button disabled={!!co2Tirando} onClick={() => { void (async () => {
+                    const ok = window.confirm(o.dono ? tr(`Excluir a carreira "${o.nome}"? Ela some pra todo mundo que está nela e não dá pra desfazer.`, `Delete the career "${o.nome}"? It disappears for everyone in it and cannot be undone.`) : tr(`Sair da carreira "${o.nome}"? Seu clube fica com a máquina e você não volta mais pra ela.`, `Leave the career "${o.nome}"? Your club goes to the computer and you cannot come back.`))
+                    if (!ok) return
+                    setCo2Tirando(o.id)
+                    const r = o.dono ? await co2Excluir(o.id) : await co2Sair(o.id)
+                    setCo2Tirando(null)
+                    if (r !== 'ok') { setRoomError(tr('Não deu certo agora. Tente de novo em instantes.', 'It did not work now. Try again in a moment.')); return }
+                    const resto = co2Barrado.outras.filter(x => x.id !== o.id)
+                    if (resto.length) { setCo2Barrado({ ...co2Barrado, outras: resto }); return }
+                    const alvo = co2Barrado; setCo2Barrado(null)
+                    await enterRoom(alvo.alvo, alvo.pw)
+                  })() }} className="border-2 border-black rounded-lg px-2.5 py-1.5 font-black text-[12px] uppercase" style={{ ...OSWALD, background: o.dono ? '#C2452F' : '#FFC400', color: o.dono ? '#fff' : INK, boxShadow: `2px 2px 0 ${INK}` }}>
+                    {co2Tirando === o.id ? '…' : o.dono ? tr('🗑️ Excluir', '🗑️ Delete') : tr('🚪 Sair', '🚪 Leave')}
+                  </button>
+                </div>
+              ))}
+            </div>
+            <ApoieButton startScreen="choice" trigger={open => <button onClick={() => { logApoio('🌐 carreira online (2ª carreira) → ver os planos'); open() }} className="w-full border-2 border-black rounded-xl px-3 py-2.5 font-black text-sm uppercase" style={{ ...OSWALD, background: '#7C3AED', color: '#fff', boxShadow: `2px 2px 0 ${INK}` }}>{tr('⭐ Com plano, jogue várias ao mesmo tempo', '⭐ With a plan, play several at once')}</button>} />
+            <button onClick={() => setCo2Barrado(null)} className="w-full border-2 border-black rounded-xl px-3 py-2 font-black text-sm uppercase bg-white" style={{ ...OSWALD, color: INK, boxShadow: `2px 2px 0 ${INK}` }}>{tr('Voltar', 'Back')}</button>
+          </div>
+        </div>
+      )}
       {trocaDraft && (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,.55)' }} onClick={() => setTrocaDraft(null)}>
           <div className="w-full max-w-[420px] rounded-2xl border-[3px] border-black p-4 space-y-3" style={{ background: '#F4ECD6', boxShadow: `4px 4px 0 ${INK}` }} onClick={e => e.stopPropagation()}>
@@ -5654,6 +5696,8 @@ export function EscLobby() {
         const r = await co2DaSala(gsC.co2Sala, room.id)
         if (r.erro || !r.ok) { setCo2Erro(r.erro === 'comecou' ? tr('Essa carreira já começou.', 'This career already started.') : tr('Não deu pra começar agora. Tenta de novo.', 'Could not start right now. Try again.')); return }
         if (r.pulados?.length) window.alert(tr(`Ficaram de fora (sem plano e já estão em outra carreira online): ${r.pulados.join(', ')}.`, `Left out (no plan and already in another online career): ${r.pulados.join(', ')}.`))
+        // 🚪 03/12: se ninguém além do dono entrou, NÃO abre a carreira (era a "2ª sala de espera" com 'chame pelo menos 1 amigo'): fica aqui
+        if (!r.adicionados && r.pulados?.length && players.length <= (r.pulados.length + 1)) { setCo2Erro(tr('Ninguém pôde entrar ainda. Chame quem tem vaga e comece de novo.', 'Nobody could join yet. Invite someone eligible and start again.')); return }
         // avisa a sala inteira: todo mundo vai pra carreira (a sala de espera fica de lado)
         const { error } = await supabase.from('game_rooms').update({ game_state: { ...room.game_state, co2Iniciada: true } }).eq('id', room.id)
         if (error) { setCo2Erro(tr('Os clubes foram registrados, mas não consegui abrir a carreira agora. Tenta de novo nesta sala.', 'The clubs were registered, but the career could not open. Try again in this room.')); return }

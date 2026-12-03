@@ -5,6 +5,13 @@
 - Conserto (só aparelho): não lê com aba escondida (lê na hora ao voltar) e não lê mais depois do último passo parado. Comandos do
   dono (250 ms) intactos. Falta: os GET de game_rooms/room_players a ~1 s do convidado (outra causa, ainda a investigar).
 
+## 🚪 03/12 — Carreira online: quem não pode entrar é barrado NA ENTRADA (no branch, esperando "publica")
+- Prints do Diego (sala "teste"): o Gol do bh7 (sem plano, já em outra carreira online) entrou na sala de espera e só no "começar"
+  veio o alerta "Ficaram de fora"; aí a carreira abriu com o dono sozinho ("chame pelo menos 1 amigo" — parecia uma 2ª sala de espera).
+- Agora: `esc_carr_pode_entrar(p_sala)` (APLICADO, `docs/sql/carreira-online-pode-entrar-20261203.sql`, a mesma regra do `esc_carr_da_sala`)
+  é perguntada no `enterRoom`; barrado vê a janela "🌐 Uma carreira online por vez" com a(s) carreira(s) dele e o botão 🚪 Sair / 🗑️ Excluir
+  (dono) — saiu, entra na hora — + "⭐ com plano, várias". E se no começar ninguém além do dono entrou, a carreira NÃO abre (fica na espera com aviso).
+
 ## 02/12 — 🚌 Final: ônibus 3D com 8 s e o dono segura o apito até acabar (ou PULAR)
 Diego: *"não tá deixando terminar o tempo da animação do vídeo do ônibus na final pra iniciar o próximo jogo"* → *"pode deixar com 8, porém
 mantenha o botão de pular pro host… só pode ir pro jogo quando acabar ou ele pular"*. Feito: `FINAL_DUR = 8` (final-3d.ts); a abertura antes
