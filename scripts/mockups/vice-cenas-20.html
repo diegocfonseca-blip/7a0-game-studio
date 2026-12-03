@@ -1,0 +1,83 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Oswald;src:url('file:///home/user/7a0-game-studio/src/escalacao/fonts/oswald-latin-700-normal.woff2')}
+*{box-sizing:border-box}body{margin:0;width:390px;height:760px;overflow:hidden;background:linear-gradient(160deg,#1b0b3a,#5b1a6e 55%,#2a0e3e);font-family:Arial;color:#fff;position:relative}
+.osw{font-family:Oswald;font-weight:700;text-transform:uppercase}
+.top{position:absolute;left:0;right:0;top:0;height:54px;background:#0c0c0c;border-bottom:3px solid #ff4fd8;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;letter-spacing:.18em;color:#4ff3ff;text-shadow:0 0 8px #4ff3ff}
+.sky{position:absolute;left:0;right:0;top:54px;height:120px;background:linear-gradient(#ff7ac8 0%,#ff9a5a 60%,transparent);opacity:.25}
+.clubs{position:absolute;left:8px;right:8px;top:62px;display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.club{background:rgba(0,0,0,.55);border:2px solid #ff4fd8;border-radius:10px;padding:4px 2px;text-align:center;position:relative}
+.club.eu{border-color:#ffd24d;box-shadow:0 0 12px #ffd24d}
+.esc{width:30px;height:30px;margin:0 auto;border-radius:50%;border:3px solid #0c0c0c;display:grid;place-items:center;font:700 12px Oswald;color:#fff;box-shadow:2px 2px 0 #000}
+.club b{display:block;font:700 9px Oswald;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cx{font:700 10px Oswald;color:#ffd24d;margin-top:2px;display:inline-block}
+.mini{position:absolute;right:-6px;top:-8px;width:22px;height:30px;border-radius:5px;background:linear-gradient(#ffe27a,#f8b703);border:2px solid #000;font:700 9px Oswald;color:#000;display:grid;place-items:center}
+.mesa{position:absolute;left:50%;top:372px;width:140px;height:180px;margin-left:-70px;border-radius:16px;border:4px solid #0c0c0c;background:repeating-linear-gradient(45deg,#2a0e3e 0 10px,#3a1556 10px 20px);box-shadow:5px 5px 0 #000;display:grid;place-items:center}
+.mesa span{font:700 44px Oswald;color:#ffd24d;text-shadow:0 0 12px #ffd24d}
+.lance{position:absolute;left:50%;top:562px;transform:translateX(-50%);font:700 15px Oswald;background:#0c0c0c;border:2px solid #4ff3ff;border-radius:10px;padding:5px 12px;white-space:nowrap}
+.bot{position:absolute;left:12px;right:12px;bottom:70px;display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.bot div{background:#ffd24d;color:#0c0c0c;border:3px solid #0c0c0c;border-radius:10px;box-shadow:3px 3px 0 #000;text-align:center;font:700 18px Oswald;padding:9px 0}
+.cap{position:absolute;left:10px;right:10px;bottom:10px;min-height:48px;background:#0c0c0c;border:3px solid #ff4fd8;border-radius:12px;padding:7px 10px;font:700 13px/1.3 Arial;text-align:center;opacity:0;transition:opacity .3s}
+.cap.on{opacity:1}
+.titulo{position:absolute;inset:0;z-index:50;display:grid;place-items:center;background:rgba(10,0,25,.82);opacity:0;pointer-events:none;transition:opacity .25s}
+.titulo.on{opacity:1}.titulo div{text-align:center}.titulo i{display:block;font-style:normal;font-size:70px}.titulo b{display:block;font:700 34px Oswald;color:#ffd24d;text-shadow:3px 3px 0 #000;margin-top:6px}
+.fx{position:absolute;z-index:30;pointer-events:none}
+.gyro{position:absolute;inset:-6px;border-radius:14px;animation:gyro .3s steps(2) infinite}
+@keyframes gyro{0%{box-shadow:0 0 18px 8px #ff2b2b}100%{box-shadow:0 0 18px 8px #2b6bff}}
+.bars{position:absolute;left:0;right:0;top:-120px;height:100%;background:repeating-linear-gradient(90deg,#222 0 5px,transparent 5px 12px);border:3px solid #222;border-radius:6px;transition:top .5s cubic-bezier(.5,1.6,.6,1)}
+.cones{position:absolute;left:12px;right:12px;bottom:66px;height:60px;display:flex;justify-content:space-around;align-items:end;font-size:40px;z-index:31}
+.travado{position:absolute;left:12px;right:12px;bottom:70px;height:52px;border-radius:10px;background:repeating-linear-gradient(135deg,rgba(255,59,59,.85) 0 14px,rgba(0,0,0,.85) 14px 28px);border:3px solid #000;z-index:30;display:grid;place-items:center;font:700 15px Oswald}
+.num{font:700 22px Oswald;text-shadow:2px 2px 0 #000}
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:none}25%{transform:translate(4px,-2px)}50%{transform:translate(-4px,2px)}75%{transform:translate(3px,1px)}}
+.flash{position:absolute;inset:0;background:#fff;z-index:40;opacity:0;pointer-events:none}
+</style></head><body>
+<div class="top osw">🌴 Vice City · pregão aberto</div><div class="sky"></div>
+<div class="clubs" id="clubs"></div>
+<div class="mesa" id="mesa"><span>?</span></div>
+<div class="lance" id="lance">💰 LANCE 14 · 0:04</div>
+<div class="bot" id="bot"><div>+1</div><div>+2</div><div>+5</div><div>+10</div></div>
+<div class="cap" id="cap"></div>
+<div class="titulo" id="titulo"><div><i id="tE"></i><b id="tN"></b></div></div>
+<div class="flash" id="flash"></div>
+<script>
+const C=[{n:'Leões FC',c:'#1B7A3D',s:'LE',cx:62,eu:true},{n:'Piratas',c:'#333',s:'PI',cx:40},{n:'Lobos',c:'#555',s:'LO',cx:51},{n:'Raposas',c:'#c46a1a',s:'RA',cx:47},{n:'Corvos',c:'#222',s:'CO',cx:38},{n:'Abelhas',c:'#d4a20a',s:'AB',cx:55},{n:'Touros',c:'#8a1c1c',s:'TO',cx:44},{n:'Tubarões',c:'#1f5fbf',s:'TU',cx:48},{n:'Panteras',c:'#2b2b2b',s:'PA',cx:60},{n:'Falcões',c:'#0e6b6b',s:'FA',cx:42},{n:'Ursos',c:'#6b3d1e',s:'UR',cx:39},{n:'Cobras',c:'#2f7a2f',s:'CO',cx:50},{n:'Tigres',c:'#d97a00',s:'TI',cx:46},{n:'Gaviões',c:'#7C3AED',s:'GA',cx:55},{n:'Águias',c:'#5a4a1a',s:'ÁG',cx:41},{n:'Bisões',c:'#7a4a2a',s:'BI',cx:53},{n:'Morcegos',c:'#3a3a5a',s:'MO',cx:37},{n:'Vespas',c:'#b08a00',s:'VE',cx:45},{n:'Real Várzea',c:'#C2452F',s:'RE',cx:40},{n:'Dragões',c:'#8b0000',s:'DR',cx:58}]
+const box=document.getElementById('clubs')
+C.forEach((k,i)=>{const d=document.createElement('div');d.className='club'+(k.eu?' eu':'');d.id='c'+i;d.innerHTML=`<div class="esc" style="background:${k.c}">${k.s}</div><b>${k.eu?'VOCÊ · ':''}${k.n}</b><span class="cx" id="cx${i}">🪙 ${k.cx}</span>`;box.appendChild(d)})
+const sleep=ms=>new Promise(r=>setTimeout(r,ms))
+const pos=i=>{const r=document.getElementById('c'+i).getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,r}}
+function fx(html,x,y,size=44){const e=document.createElement('div');e.className='fx';e.style.left=x+'px';e.style.top=y+'px';e.style.fontSize=size+'px';e.style.transform='translate(-50%,-50%)';e.innerHTML=html;document.body.appendChild(e);return e}
+function mover(e,x,y,ms,ease='cubic-bezier(.45,0,.3,1)'){e.style.transition=`left ${ms}ms ${ease},top ${ms}ms ${ease}`;e.getBoundingClientRect();e.style.left=x+'px';e.style.top=y+'px';return sleep(ms)}
+const cap=t=>{const c=document.getElementById('cap');c.innerHTML=t;c.classList.toggle('on',!!t)}
+async function titulo(e,n){document.getElementById('tE').textContent=e;document.getElementById('tN').textContent=n;const t=document.getElementById('titulo');t.classList.add('on');await sleep(1100);t.classList.remove('on');await sleep(300)}
+const shake=i=>{const c=document.getElementById('c'+i);c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake')}
+const flash=async()=>{const f=document.getElementById('flash');f.style.transition='none';f.style.opacity=.6;await sleep(40);f.style.transition='opacity .35s';f.style.opacity=0}
+const setCx=(i,v,d)=>{C[i].cx=v;document.getElementById('cx'+i).textContent='🪙 '+v;const p=pos(i);const n=fx(`<span class="num" style="color:${d>0?'#7dff9a':'#ff5b5b'}">${d>0?'+':''}${d}</span>`,p.x,p.y-38);n.style.transition='top 1s,opacity 1s';setTimeout(()=>{n.style.top=(p.y-70)+'px';n.style.opacity=0},50);setTimeout(()=>n.remove(),1100)}
+async function blitz(){await titulo('🚔','Blitz');const a=pos(0),b=pos(7);const car=fx('🚓',a.x,a.y+34,46);car.style.transform='translate(-50%,-50%) scaleX(-1)';await mover(car,b.x,b.y+34,900);
+ const g=document.createElement('div');g.className='gyro';document.getElementById('c7').appendChild(g);shake(7);cap('🚔 <b>Leões FC</b> deu BLITZ no <b>Tubarões</b>: 10 s sem dar lance');
+ await sleep(700);const cones=document.createElement('div');cones.className='cones';cones.innerHTML='<span>🚧</span><span>🚧</span><span>🚧</span>';cones.style.opacity=0;document.body.appendChild(cones);
+ const tr=document.createElement('div');tr.className='travado';tr.textContent='🚔 TELA DO TUBARÕES: BLITZ · 0:10';tr.style.opacity=0;document.body.appendChild(tr);
+ cones.style.transition=tr.style.transition='opacity .3s';await sleep(30);cones.style.opacity=1;tr.style.opacity=1;await sleep(1800);
+ [car,g,cones,tr].forEach(e=>e.remove());cap('')}
+async function roubo(){await titulo('🚗','Roubo de carro');const a=pos(0),b=pos(13);const mini=document.createElement('div');mini.className='mini';mini.textContent='ATA';document.getElementById('c13').appendChild(mini);await sleep(300);
+ const car=fx('🚗',a.x,a.y+34,46);car.style.transform='translate(-50%,-50%) scaleX(-1)';await mover(car,b.x,b.y+34,800);
+ mini.remove();const m2=fx('<div class="mini" style="position:static">ATA</div>',b.x,b.y+20,10);shake(13);await mover(m2,b.x,b.y+38,250);
+ cap('🚗 <b>Leões FC</b> roubou o <b>Romário</b> do <b>Gaviões</b>, de graça');car.style.transform='translate(-50%,-50%)';
+ await Promise.all([mover(car,a.x,a.y+34,800),mover(m2,a.x,a.y+38,800)]);m2.remove();const mm=document.createElement('div');mm.className='mini';mm.textContent='ATA';mm.style.boxShadow='0 0 12px #ffd24d';document.getElementById('c0').appendChild(mm);
+ await mover(car,-60,a.y+34,500);car.remove();await sleep(1300);mm.remove();cap('')}
+async function assalto(){await titulo('🏦','Assalto ao banco');const a=pos(0),b=pos(18);const bag=fx('💰',b.x,b.y,30);shake(18);setCx(18,C[18].cx-10,-10);
+ cap('🏦 <b>Leões FC</b> assaltou o caixa do <b>Real Várzea</b>: 10 moedas');bag.style.transition='font-size .3s';await sleep(30);bag.style.fontSize='54px';await sleep(250);
+ const drip=setInterval(()=>{const r=bag.getBoundingClientRect();const c=fx('🪙',r.left+r.width/2,r.top+r.height,18);c.style.transition='top .7s ease-in,opacity .7s';setTimeout(()=>{c.style.top=(parseFloat(c.style.top)+70)+'px';c.style.opacity=0},30);setTimeout(()=>c.remove(),760)},110);
+ await mover(bag,(a.x+b.x)/2,a.y+120,700,'ease-out');await mover(bag,a.x,a.y,600,'ease-in');clearInterval(drip);bag.remove();setCx(0,C[0].cx+10,10);await flash();await sleep(1500);cap('')}
+async function cadeia(){await titulo('🔒','Cadeia');const b=pos(7);const mini=document.createElement('div');mini.className='mini';mini.textContent='MEI';mini.style.width='34px';mini.style.height='44px';mini.style.top='-14px';document.getElementById('c7').appendChild(mini);await sleep(400);
+ const bars=document.createElement('div');bars.className='bars';mini.style.overflow='visible';mini.appendChild(bars);await sleep(50);bars.style.top='0px';await sleep(550);shake(7);
+ cap('🔒 <b>Leões FC</b> mandou pra CADEIA o mais caro do <b>Tubarões</b>: o <b>Zico</b> volta pra mesa');await sleep(700);
+ const r=mini.getBoundingClientRect();mini.remove();const m2=fx('<div class="mini" style="position:static;width:34px;height:44px">MEI</div>',r.left+r.width/2,r.top+r.height/2,10);
+ const mesa=document.getElementById('mesa').getBoundingClientRect();await mover(m2,mesa.left+mesa.width/2,mesa.top+mesa.height/2,800);
+ m2.style.transition='transform .35s';m2.style.transform='translate(-50%,-50%) scale(3)';await sleep(350);m2.remove();document.querySelector('#mesa span').textContent='MEI';
+ document.getElementById('lance').textContent='💰 VOLTOU PRA MESA · LANCE 1';await sleep(1500);document.querySelector('#mesa span').textContent='?';document.getElementById('lance').textContent='💰 LANCE 14 · 0:04';cap('')}
+async function heli(){await titulo('🚁','Fuga de helicóptero');const a=pos(0),g=pos(13);cap('🧾 <b>Gaviões</b> mandou uma MULTA no <b>Leões FC</b>…');const m=fx('🧾',g.x,g.y,40);await mover(m,a.x+30,a.y+40,800);
+ const h=fx('🚁',-60,a.y-6,58);await mover(h,a.x,a.y-6,600,'ease-out');m.style.transition='left .3s,top .3s';m.style.left=a.x+'px';m.style.top=(a.y+20)+'px';await sleep(320);
+ cap('🚁 FUGA DE HELICÓPTERO! A multa voltou pro <b>Gaviões</b>');await Promise.all([mover(h,g.x,g.y-6,800),mover(m,g.x,g.y+20,800)]);m.remove();shake(13);await flash();
+ await mover(h,460,g.y-40,600,'ease-in');h.remove();await sleep(1300);cap('')}
+(async()=>{await sleep(500);await blitz();await sleep(300);await roubo();await sleep(300);await assalto();await sleep(300);await cadeia();await sleep(300);await heli();document.title='fim'})()
+</script></body></html>

@@ -9,6 +9,7 @@ liga (screens.tsx). Nada muda no banco nem no canal. ⚠️ `npm run relogio` j�
 - Diego: *"cartas ganhando vida… de um usuário pro outro"*. Proposta aceita: cena de 2–3 s que sai do escudo de quem usou e vai no rival,
   na tela de todos, NO LUGAR da faixa de texto (régua do "mesmo teatro não aparece duas vezes"), sem parar o pregão e sem mensagem extra
   no canal (cada aparelho monta a cena a partir do feed que já chega). Nada de nome/logo de GTA.
+- Diego gostou do jeito (cena andando entre os escudos da lista, *"gostei aparecendo ali igual vc fez"*) e lembrou que Vice City vai até 20. Versão com 20: `scripts/mockups/vice-cenas-20.webm`.
 - Mockup (Blitz, Roubo de carro, Assalto, Cadeia, Fuga de helicóptero): `scripts/mockups/vice-cenas-mockup.webm` + `vice-cenas-quadros.png`
   (página `scripts/mockups/vice-cenas-mockup.html`). Depois do OK: as outras 19 cartas no mesmo padrão, em `ViceOverlays` (vice-city-ui.tsx).
 
