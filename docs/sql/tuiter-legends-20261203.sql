@@ -117,3 +117,17 @@ $$;
 grant execute on function public.esc_tuitar_legends(text) to authenticated;
 grant execute on function public.esc_tuiter_reagir(text, text) to authenticated;
 grant execute on function public.esc_tuiter_feed() to authenticated;
+
+-- 🔴 bolinha de novidades: devolve SÓ um número (até 10), pra a conferida de 5 em 5 min não baixar o feed inteiro (~22 KB)
+create or replace function public.esc_tuiter_novos(p_desde timestamptz)
+returns int language sql stable security definer set search_path to 'public' as $$
+  select case when auth.uid() is null then 0 else least(10, (
+    (select count(*) from (select 1 from public.esc_tuiter_post where not oculto and em > greatest(p_desde, now() - interval '7 days') limit 10) a) +
+    (select count(*) from (select 1 from public.game_champions g where g.created_at > greatest(p_desde, now() - interval '12 hours') and jsonb_array_length(coalesce(g.humanos, '[]'::jsonb)) >= 2
+       and exists (select 1 from jsonb_array_elements(coalesce(g.human_results, '[]'::jsonb)) e where e->>'team_name' = g.champion_name and (e->>'user_id') ~ '^[0-9a-f-]{36}$') limit 10) b) +
+    (select count(*) from (select 1 from public.esc_mp_pedidos m where coalesce(m.pago_em, m.liberado_em) > greatest(p_desde, now() - interval '7 days')
+       and m.produto in ('craque', 'lenda', 'batismo', 'fundador', 'escudo_clube', 'tema_coracao', 'tema_clube', 'manto_camisa', 'peca_presidente') limit 10) c) +
+    (select count(*) from (select 1 from public.esc_clas c where c.ativo and c.criado_em > greatest(p_desde, now() - interval '7 days') limit 10) d)
+  )::int) end
+$$;
+grant execute on function public.esc_tuiter_novos(timestamptz) to authenticated;
