@@ -23,6 +23,9 @@ liga (screens.tsx). Nada muda no banco nem no canal. ⚠️ `npm run relogio` j�
   + o bote do jacaré; a frase do feed vira a legenda. O feed ganhou `g`/`de`/`para`/`volta` (opcionais, aparelho velho ignora). Aviões,
   paraquedas, bote do jacaré e BUSTED seguem com as cenas grandes de antes. Gate `VICE_CENAS_TESTERS`/`VICE_CENAS_GERAL` (sport.ts).
   Bancada: `node scripts/video-vice-cenas.mjs` (precisa ligar `VICE_CENAS_GERAL` só na bancada). Desligar = tirar o e-mail da lista.
+- 📍 03/12 (Diego: *"tirar aqueles botões GOL LAT ZAG MEI ATA em cima p encaixar as cartas de golpe… desktop tem espaço pros dois"*): no
+  celular a fileira de posições sai da barra de cima e no lugar entra a `ViceCenaVaga` (faixa fina "os golpes aparecem aqui"; no golpe,
+  os escudos entram ali, sem mudar a altura). A frase fica no quadro VICE CITY de baixo. No computador a fileira continua e a vaga vem junto.
 - Mockup (Blitz, Roubo de carro, Assalto, Cadeia, Fuga de helicóptero): `scripts/mockups/vice-cenas-mockup.webm` + `vice-cenas-quadros.png`
   (página `scripts/mockups/vice-cenas-mockup.html`). Depois do OK: as outras 19 cartas no mesmo padrão, em `ViceOverlays` (vice-city-ui.tsx).
 

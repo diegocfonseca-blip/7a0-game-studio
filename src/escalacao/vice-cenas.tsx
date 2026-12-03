@@ -10,6 +10,7 @@
 //  · Só Diego e Futpoint por enquanto (`useViceCenas`); os outros seguem com a faixa.
 // Tudo aqui é desenho: nenhuma regra, nenhum dispatch. Camada fixa, sem clique.
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Escudo } from './escudos'
 import { useT } from './lang'
 import { playChute, playCoin, playGolpe, playSireneCurta } from './sound'
@@ -48,8 +49,9 @@ export function ViceCenaTopo({ cena, managers, euId, onFim }: { cena: FeedCena; 
     let vivo = true
     const fx: HTMLElement[] = []
     const el = palco.current!
+    const slot = (id?: number) => document.querySelector<HTMLElement>(`[data-vcn-mgr="${id}"]`)
     const pos = (id?: number) => {
-      const s = el.querySelector<HTMLElement>(`[data-mgr="${id}"]`)
+      const s = slot(id)
       const base = el.getBoundingClientRect()
       if (!s) return { x: base.width / 2, y: 40 }
       const r = s.getBoundingClientRect()
@@ -66,8 +68,8 @@ export function ViceCenaTopo({ cena, managers, euId, onFim }: { cena: FeedCena; 
       d.style.transition = `left ${ms}ms ${ease},top ${ms}ms ${ease},opacity .3s`
       void d.offsetWidth; d.style.left = x + 'px'; d.style.top = y + 'px'; await sleep(ms)
     }
-    const treme = (id?: number) => { const s = el.querySelector<HTMLElement>(`[data-mgr="${id}"]`); if (!s) return; s.classList.remove('vcn-treme'); void s.offsetWidth; s.classList.add('vcn-treme') }
-    const brilho = (id: number | undefined, cor: string, ms = 1400) => { const s = el.querySelector<HTMLElement>(`[data-mgr="${id}"]`); if (!s) return; s.style.boxShadow = `0 0 18px 6px ${cor}`; setTimeout(() => { s.style.boxShadow = '' }, ms) }
+    const treme = (id?: number) => { const s = slot(id); if (!s) return; s.classList.remove('vcn-treme'); void s.offsetWidth; s.classList.add('vcn-treme') }
+    const brilho = (id: number | undefined, cor: string, ms = 1400) => { const s = slot(id); if (!s) return; s.style.boxShadow = `0 0 18px 6px ${cor}`; setTimeout(() => { s.style.boxShadow = '' }, ms) }
     const pinga = (x: number, y: number, emoji: string, n = 5) => { for (let i = 0; i < n; i++) setTimeout(() => { if (!vivo) return; const c = sprite(emoji, x + (i % 2 ? 8 : -8), y, 16); c.style.transition = 'top .7s ease-in,opacity .7s'; requestAnimationFrame(() => { c.style.top = (y + 60) + 'px'; c.style.opacity = '0' }) }, i * 120) }
     const cartinha = (txt: string) => `<div class="vcn-mini">${txt}</div>`
 
@@ -91,7 +93,7 @@ export function ViceCenaTopo({ cena, managers, euId, onFim }: { cena: FeedCena; 
         await Promise.all([vai(h, a.x, a.y - 8, 800), vai(p, a.x, a.y + 16, 800)]); treme(cena.de); p.style.opacity = '0'
         await vai(h, (el.clientWidth || 400) + 80, a.y - 30, 520, 'ease-in')
       } else switch (g) {
-        case 'blitz': { const c = sprite('🚓', a.x, a.y + 34, 40, true); await vai(c, b.x, b.y + 34, 850); el.querySelector(`[data-mgr="${cena.para}"]`)?.classList.add('vcn-gyro'); treme(cena.para); som(() => playSireneCurta(1)); await sleep(1100); break }
+        case 'blitz': { const c = sprite('🚓', a.x, a.y + 34, 40, true); await vai(c, b.x, b.y + 34, 850); slot(cena.para)?.classList.add('vcn-gyro'); treme(cena.para); som(() => playSireneCurta(1)); await sleep(1100); break }
         case 'barreira': { const c = sprite('🚧', b.x, b.y - 90, 40); await vai(c, b.x, b.y + 34, 500, 'cubic-bezier(.5,0,.6,1.5)'); sprite('🚧', b.x - 26, b.y + 34, 30); sprite('🚧', b.x + 26, b.y + 34, 30); treme(cena.para); await sleep(1100); break }
         case 'roubo': { const c = sprite('🚗', a.x, a.y + 34, 40, true); await vai(c, b.x, b.y + 34, 750); const m = sprite(cartinha('🃏'), b.x, b.y, 10); treme(cena.para); await vai(m, b.x, b.y + 26, 220); c.style.transform = 'translate(-50%,-50%)'; await Promise.all([vai(c, a.x, a.y + 34, 750), vai(m, a.x, a.y + 26, 750)]); brilho(cena.de, OURO); m.style.opacity = '0'; await sleep(400); break }
         case 'assalto': case 'lavagem': {
@@ -126,21 +128,41 @@ export function ViceCenaTopo({ cena, managers, euId, onFim }: { cena: FeedCena; 
       await sleep(350)
       if (vivo) onFim()
     })()
-    return () => { vivo = false; fx.forEach(d => d.remove()); el.querySelectorAll('.vcn-gyro').forEach(x => x.classList.remove('vcn-gyro')) }
+    return () => { vivo = false; fx.forEach(d => d.remove()); document.querySelectorAll('.vcn-gyro').forEach(x => x.classList.remove('vcn-gyro')) }
   }, [cena.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // 📍 03/12 (Diego): no celular o topo mora NO LUGAR da fileira GOL·LAT·ZAG·MEI·ATA (a `ViceCenaVaga` dentro da barra de cima),
+  // pra não ficar por cima de nada; no computador a fileira fica e a vaga vem logo embaixo dela. Sem a vaga, cai no fixo de antes.
+  const vaga = typeof document !== 'undefined' ? document.getElementById('vice-cena-vaga') : null
+  const topoEl = (
+    <div className={vaga ? 'vcn-topo vcn-na-vaga' : 'vcn-topo'}>
+      {topo.map(id => (
+        <div key={id} data-vcn-mgr={id} className={`vcn-slot${id === euId ? ' vcn-eu' : ''}${virando.includes(id) ? ' vcn-vira' : ''}`}>
+          <div className="vcn-esc"><Escudo nome={nome(id)} size={30} /></div>
+          <b>{id === euId ? t('VOCÊ', 'YOU') : nome(id)}</b>
+        </div>
+      ))}
+    </div>
+  )
+  const legEl = <div className={vaga ? 'vcn-leg vcn-na-vaga' : 'vcn-leg'} key={cena.id}>{t(cena.pt, cena.en)}</div>
   return (
-    <div ref={palco} aria-hidden style={{ position: 'fixed', left: 0, right: 0, top: 0, bottom: 0, zIndex: 61, pointerEvents: 'none', overflow: 'hidden' }}>
+    <>
       <style>{CSS}</style>
-      <div className="vcn-topo">
-        {topo.map(id => (
-          <div key={id} data-mgr={id} className={`vcn-slot${id === euId ? ' vcn-eu' : ''}${virando.includes(id) ? ' vcn-vira' : ''}`}>
-            <div className="vcn-esc"><Escudo nome={nome(id)} size={34} /></div>
-            <b>{id === euId ? t('VOCÊ', 'YOU') : nome(id)}</b>
-          </div>
-        ))}
+      {vaga && createPortal(topoEl, vaga)/* a frase já está no quadro VICE CITY logo abaixo — sem legenda aqui, a barra não muda de altura */}
+      <div ref={palco} aria-hidden style={{ position: 'fixed', left: 0, right: 0, top: 0, bottom: 0, zIndex: 61, pointerEvents: 'none', overflow: 'hidden' }}>
+        {!vaga && <>{topoEl}{legEl}</>}
       </div>
-      <div className="vcn-leg" key={cena.id}>{t(cena.pt, cena.en)}</div>
+    </>
+  )
+}
+
+/** 📍 a vaga das cenas na barra de cima (Vice City, só quem tem as cenas): parada, uma faixa fina; no golpe, os escudos entram aqui */
+export function ViceCenaVaga() {
+  const t = useT()
+  return (
+    <div id="vice-cena-vaga" className="vcn-vaga">
+      <style>{CSS}</style>
+      <div className="vcn-idle">🌴 {t('VICE CITY · os golpes aparecem aqui', 'VICE CITY · heists show up here')}</div>
     </div>
   )
 }
@@ -151,7 +173,7 @@ const CSS = `
 .vcn-slot{background:rgba(20,6,40,.9);border:2px solid ${NEON};border-radius:12px;padding:6px 4px 5px;text-align:center;box-shadow:3px 3px 0 #000;transition:box-shadow .3s}
 .vcn-slot.vcn-eu{border-color:${OURO}}
 .vcn-slot b{display:block;font:700 10.5px Oswald,sans-serif;color:#fff;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
-.vcn-esc{height:36px;display:flex;align-items:center;justify-content:center}
+.vcn-esc{height:32px;display:flex;align-items:center;justify-content:center}
 .vcn-vira{animation:vcnVira .5s ease-out}
 @keyframes vcnVira{0%{transform:rotateY(90deg)}100%{transform:none;box-shadow:0 0 16px ${CIANO}}}
 .vcn-treme{animation:vcnTreme .4s}
@@ -166,6 +188,13 @@ const CSS = `
 @keyframes vcnGira{to{rotate:360deg}}
 .vcn-espreita{animation:vcnEsp 1s ease-in-out infinite alternate}
 @keyframes vcnEsp{0%{opacity:.55}100%{opacity:1}}
+.vcn-vaga{position:relative;height:60px;display:flex;flex-direction:column;justify-content:center;gap:4px;margin-top:6px}
+.vcn-idle{max-width:520px;width:100%;margin:0 auto;box-sizing:border-box;font:700 11px Oswald,sans-serif;letter-spacing:.12em;color:#ff4fd8;text-align:center;background:#1b0b3a;border:2px solid #ff4fd8;border-radius:10px;padding:6px 8px}
+.vcn-vaga:has(.vcn-topo) .vcn-idle{display:none}
+.vcn-topo.vcn-na-vaga .vcn-slot{padding:3px 3px 2px}
+.vcn-topo.vcn-na-vaga,.vcn-leg.vcn-na-vaga{position:static;transform:none;width:100%;max-width:520px;margin:0 auto;animation:vcnEntraV .3s ease-out}
+@keyframes vcnEntraV{0%{opacity:0;transform:translateY(-8px)}100%{opacity:1;transform:none}}
+.vcn-leg.vcn-na-vaga{padding:4px 8px;font-size:11.5px;border-width:2px}
 .vcn-leg{position:absolute;left:50%;top:150px;transform:translateX(-50%);width:min(460px,calc(100% - 20px));background:${INK};border:3px solid ${NEON};border-radius:12px;padding:6px 10px;
   font:800 12.5px/1.3 Arial,sans-serif;color:#fff;text-align:center;box-shadow:3px 3px 0 #000;animation:vcnEntra .35s ease-out}
 @media (prefers-reduced-motion:reduce){.vcn-gyro,.vcn-gira,.vcn-espreita,.vcn-treme,.vcn-vira{animation:none}}

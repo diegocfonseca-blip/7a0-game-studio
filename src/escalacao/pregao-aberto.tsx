@@ -17,6 +17,8 @@ import { POS_LABELS } from './sportcfg'
 import { usaPregaoVisualPublico } from './pregao-visual-policy'
 import { PregaoVisualPublico } from './pregao-visual'
 import { ViceCityFaixa, ViceCityMao, ViceDecor, VICE_TEMA_CSS, ViceOverlays } from './vice-city-ui'
+import { ViceCenaVaga } from './vice-cenas'
+import { useViceCenas } from './sport'
 
 const GOLD = '#FFC400', INK = '#0C0C0C', GREEN = '#1B7A3D'
 const OSW = { fontFamily: 'Oswald, sans-serif' } as const
@@ -39,6 +41,7 @@ export function PregaoAberto() {
 function PregaoAbertoNovo() {
   const { state, dispatch } = useEsc()
   const t = useT()
+  const viceCenas = useViceCenas()
   const desk = useAuctionDesktop()
   const you = state.managers[state.youIdx]
   const pa = state.pa
@@ -113,7 +116,7 @@ function PregaoAbertoNovo() {
   const viradaPalco = mesas.length === 1 && !pa.vice && M0?.viraAte && agora < M0.viraAte && M0.viraId ? pa.fila.find(x => x.id === M0.viraId) ?? null : null
 
   return (
-    <Shell bar={<AuctionBar vagas={posVagas > 0 ? posVagas : undefined} />}>
+    <Shell bar={pa.vice && viceCenas ? (desk ? <><AuctionBar vagas={posVagas > 0 ? posVagas : undefined} /><ViceCenaVaga /></> : <ViceCenaVaga />) : <AuctionBar vagas={posVagas > 0 ? posVagas : undefined} />}>
       <style>{CSS_VIRA}</style>
       {pa.vice && <style>{VICE_TEMA_CSS}</style>}
       <div className={pa.vice ? 'space-y-3 vice-tema' : 'space-y-3'}>
@@ -183,6 +186,7 @@ function PregaoAbertoNovo() {
 function PregaoAbertoAntigo() {
   const { state, dispatch } = useEsc()
   const t = useT()
+  const viceCenas = useViceCenas()
   const you = state.managers[state.youIdx]
   const pa = state.pa
   const card = state.currentCards[0]
@@ -242,7 +246,7 @@ function PregaoAbertoAntigo() {
   const mesas = paMesasAtivas(state)
 
   return (
-    <Shell bar={<AuctionBar vagas={posVagas > 0 ? posVagas : undefined} />}>
+    <Shell bar={pa.vice && viceCenas ? <><div className="vcn-bar-pos"><AuctionBar vagas={posVagas > 0 ? posVagas : undefined} /></div><ViceCenaVaga /><style>{'@media (max-width:1023px){.vcn-bar-pos{display:none}}'}</style></> : <AuctionBar vagas={posVagas > 0 ? posVagas : undefined} />}>
       <style>{CSS_VIRA}</style>
       <AuctionSlot name="summary" desktopOnly><p style={{fontSize:12}}>{t('Os controles de lance estão na carta da vez.','Bid controls are on the current card.')}</p></AuctionSlot>
       {pa.vice && <style>{VICE_TEMA_CSS}</style>}
