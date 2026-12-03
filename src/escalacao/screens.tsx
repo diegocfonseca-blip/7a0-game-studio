@@ -16,7 +16,8 @@ import {careerVisualV2,CareerVisualProvider,useCareerVisualV2} from './career-vi
 import { OnlineCreateSection } from './online-create-layout' // 🧩 18/11: a Partida Rápida na moldura da criação de sala
 import {CareerWelcome,CareerAuctionHint} from './career-start-guide'
 import { CompromissoCarreira } from './compromissos-carreira-ui'
-import { type CSSProperties, type ReactNode, Component, Fragment, createContext, useContext, useEffect, useMemo, useRef, useState, lazy, Suspense, useCallback } from 'react'
+import { type CSSProperties, type ReactNode, type ErrorInfo, Component, Fragment, createContext, useContext, useEffect, useMemo, useRef, useState, lazy, Suspense, useCallback } from 'react'
+import { registraQueda } from './quedas' // 🧾 03/12: queda da Copa da sala vai pro registro
 import { legendAvatar } from './legend-avatars' // ⭐ 22/10: rostinho das lendas apresentadas na Cerimônia
 import estadioCerArt from './img/online-estadio-v25.webp'
 import { TunelFinal, FestaCampeao, Trofeu, TemaCompCtx, FraseCopa, COMPS, type CompId } from './competicoes-visual' // 🏆 túnel da final e festa do campeão (23/10)
@@ -12461,7 +12462,9 @@ function RankResultWriter() {
 class CercaDaCopa extends Component<{ children: ReactNode }, { caiu: boolean }> {
   state = { caiu: false }
   static getDerivedStateFromError() { return { caiu: true } }
-  componentDidCatch(err: Error) { try { console.error('Copa do Mundo da sala:', err) } catch { /* ignora */ } }
+  // 🧾 03/12 (Diego: "pode"): a queda da Copa também vai pro registro de quedas (`esc_quedas`, tela 'copa-sala') — antes só ia pro console
+  // e ninguém via o motivo (sala YKDVF6, 03/12). Não muda nada pro jogador.
+  componentDidCatch(err: Error, info: ErrorInfo) { try { console.error('Copa do Mundo da sala:', err); registraQueda('copa-sala', err, info?.componentStack ?? null) } catch { /* ignora */ } }
   render() {
     if (!this.state.caiu) return this.props.children
     return (
