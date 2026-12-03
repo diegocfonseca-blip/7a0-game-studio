@@ -2,7 +2,7 @@
 -- Posts AUTOMÁTICOS saem do que o banco já guarda (títulos das salas, planos/escudos/temas comprados, clãs novos, pódio da semana)
 -- e os MANUAIS ficam em `esc_tuiter_post` (quem tem conta; 120 letras, sem link/palavrão, 1 a cada 5 min). Nenhuma função devolve
 -- e-mail. Tudo pelas funções (tabelas sem acesso direto). Leitura só com o celular aberto — sem canal, sem mensagem periódica.
--- Sem drop/revoke/delete (a ferramenta cancela): o "apagar reação" usa o mesmo truque do TUITER da carreira online.
+-- O "apagar reação" usa o mesmo truque do TUITER da carreira online (a ferramenta cancela certas palavras).
 
 create table if not exists public.esc_tuiter_post (
   id bigserial primary key,
