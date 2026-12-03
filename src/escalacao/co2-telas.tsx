@@ -9,6 +9,7 @@ import { useEsc, co2LeLocal, co2LeLocalInfo } from './store'
 import { unpack } from './netpack'
 import type { EscState } from './types'
 import { Co2InicioPreparacao } from './co2-inicio-tela'
+import { Co2DiaMarcado, co2MinhasSessoes, quandoTxt, type Co2Sessao } from './co2-agenda' // 🗓️ 03/12 dia marcado
 import {
   useCo2, co2InicioPersonagem, co2Abrir, co2Fechar, co2Criar, co2Entrar, co2MinhasSalas, co2Continuar, co2Mundo, co2Envia, co2PodeCriar,
   co2PuxaSinais,co2QueroFotoInicial,co2PodeEscrever,co2VerificaAparelho,co2LeGavetasConferidas, co2Contexto, co2ProtocoloJogo, co2JogoAtivo, co2Gaveta, co2Pronto, co2Comecar, co2Apito, co2Ritmo, co2EncerrarDia, co2LePrivado, co2Agora, co2JaComecou,
@@ -479,6 +480,7 @@ export function Co2Espera({ salaId, onSair, autoIniciar = false, voltarDireto = 
             )
           })}
         </div>
+        <div style={{ marginTop: 10 }}><Co2DiaMarcado salaId={sala.id} nome={sala.nome} codigo={sala.codigo} souDono={souDono} meuUid={sn.uid} dono={sala.dono} clubes={clubes.map(c => ({ user_id: c.user_id, nome: c.nome }))} /></div>
         <p style={{ fontWeight: 800, fontSize: 12, margin: '10px 0', color: 'rgba(0,0,0,.6)' }}>{tr('Quem não vier hoje joga com a última escalação. O clube continua guardado.', 'Whoever doesn\'t come today plays with their last lineup. The club stays saved.')}</p>
       </div></OwnerSlot>
       <OwnerSlot name="wait-start"><div className="co2-espera-start rounded-2xl border-[3px] border-black p-3" style={{ background: '#F4ECD6', boxShadow: `4px 4px 0 ${INK}`, color: INK }}>
@@ -1244,7 +1246,8 @@ export function Co2SuasCarreiras({ onAbre, onlineHub = false }: { onAbre: (id: s
   const [aviso, setAviso] = useState('')
   const [ocupado, setOcupado] = useState<string | null>(null)
   const [rev, setRev] = useState(0)
-  useEffect(() => { let vivo = true; void co2MinhasSalas().then(s => { if (vivo) setSalas(s) }); return () => { vivo = false } }, [rev])
+  const [sessoes, setSessoes] = useState<Co2Sessao[]>([])
+  useEffect(() => { let vivo = true; void co2MinhasSalas().then(s => { if (vivo) setSalas(s) }); void co2MinhasSessoes().then(s => { if (vivo) setSessoes(s) }); return () => { vivo = false } }, [rev])
   if (!salas?.length) return aviso ? <p className="text-sm font-bold text-center" style={{ color: '#1B7A3D' }}>{aviso}</p> : null
   const tira = async (s: { id: string; nome: string; souDono: boolean }) => {
     const ok = window.confirm(s.souDono
@@ -1257,11 +1260,11 @@ export function Co2SuasCarreiras({ onAbre, onlineHub = false }: { onAbre: (id: s
     if (r === 'ok') { setAviso(s.souDono ? tr('🗑️ Carreira excluída.', '🗑️ Career deleted.') : tr('🚪 Você saiu da carreira.', '🚪 You left the career.')); setRev(v => v + 1) }
     else setAviso(tr('Não deu certo agora. Tente de novo em instantes.', 'It did not work now. Try again in a moment.'))
   }
-  return <Co2SuasCarreirasLista salas={salas} aviso={aviso} ocupado={ocupado} onlineHub={onlineHub} onAbre={onAbre} onTira={s => { void tira(s) }} />
+  return <Co2SuasCarreirasLista sessoes={sessoes} salas={salas} aviso={aviso} ocupado={ocupado} onlineHub={onlineHub} onAbre={onAbre} onTira={s => { void tira(s) }} />
 }
 
 /** a lista em si (separada pra bancada poder desenhar com dados de exemplo) */
-export function Co2SuasCarreirasLista({ salas, aviso, ocupado, onlineHub, onAbre, onTira }: { salas: { id: string; nome: string; codigo: string; temporada: number; meuClube: string; souDono: boolean }[]; aviso: string; ocupado: string | null; onlineHub: boolean; onAbre: (id: string, voltar?: boolean) => void; onTira: (s: { id: string; nome: string; souDono: boolean }) => void }) {
+export function Co2SuasCarreirasLista({ sessoes = [], salas, aviso, ocupado, onlineHub, onAbre, onTira }: { sessoes?: Co2Sessao[]; salas: { id: string; nome: string; codigo: string; temporada: number; meuClube: string; souDono: boolean }[]; aviso: string; ocupado: string | null; onlineHub: boolean; onAbre: (id: string, voltar?: boolean) => void; onTira: (s: { id: string; nome: string; souDono: boolean }) => void }) {
   return (
     <div data-co2-suas-carreiras className="ll-hub-leagues rounded-2xl border-[3px] border-black p-3 space-y-2" style={{ background: '#E7F0FF', boxShadow: `4px 4px 0 ${INK}` }}>
       <p className="font-black text-sm" style={{ ...OSWALD, color: '#1E3A8A' }}>{tr('🌐 Suas carreiras', '🌐 Your careers')}</p>
@@ -1272,7 +1275,7 @@ export function Co2SuasCarreirasLista({ salas, aviso, ocupado, onlineHub, onAbre
             <div className="ll-hub-league-main flex-1 min-w-0">
               <p className="font-black text-black text-sm truncate" style={OSWALD}>{s.nome}</p>
               <p className="text-black/60 text-[11px] font-bold">{s.temporada > 0 ? <b>{tr('TEMPORADA', 'SEASON')} {s.temporada} · </b> : null}{s.meuClube} · {s.codigo}{s.souDono ? '' : tr(' · você é convidado', ' · you are a guest')}</p>
-              <p className="font-black text-[11.5px]" style={{ ...OSWALD, color: s.temporada > 0 ? '#1B7A3D' : '#a87b00' }}>{s.temporada > 0 ? tr('🌐 Carreira em andamento', '🌐 Career in progress') : tr('⏳ Ainda não começou', '⏳ Not started yet')}</p>
+              <p className="font-black text-[11.5px]" style={{ ...OSWALD, color: s.temporada > 0 ? '#1B7A3D' : '#a87b00' }}>{s.temporada > 0 ? tr('🌐 Carreira em andamento', '🌐 Career in progress') : tr('⏳ Ainda não começou', '⏳ Not started yet')}{(() => { const se = sessoes.find(x => x.sala === s.id); return se ? <span style={{ color: '#1E3A8A' }}> · 🗓️ {quandoTxt(se.quando, true)}</span> : null })()}</p>
             </div>
             <button type="button" onClick={() => onAbre(s.id, s.temporada > 0)} disabled={ocupado === s.id} className="border-2 border-black rounded-lg px-3 py-2 font-black text-xs uppercase shrink-0" style={{ background: GREEN, color: '#fff', ...OSWALD }}>
               {s.temporada > 0 ? tr('↩️ Voltar', '↩️ Back') : tr('▶️ Entrar', '▶️ Join')}

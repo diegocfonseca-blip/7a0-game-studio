@@ -52,7 +52,7 @@ export type CentralArte = 'estadio' | 'copaBr' | 'copaLeg' | 'super' | 'liberta'
 /** 🗓️ 18/11: a agenda é a lista dos PRÓXIMOS JOGOS do seu clube — data, competição, fase e adversário (`casa` null = mata-mata, ida e volta) */
 /** a agenda de antes de 18/11 (copas e Copa do Mundo) — quem ainda não tem a Central nova */
 export type CentralAgendaVelha = { arte: 'copaBr' | 'copaLeg' | 'liberta' | 'mundo'; titulo: [string, string]; sub: [string, string] }
-export type CentralAgenda = { dia: number; comp: [string, string]; fase?: string; /** 📍 onde é o jogo: o estádio do mandante (em casa: "no seu estádio · <nome>") — Diego 18/11 quer o nome nos dois casos */ onde?: string; adv: string; casa: boolean | null; arte?: 'copaBr' | 'liberta' }
+export type CentralAgenda = { /** ⚔️ 03/12 carreira online: o rival é clube de GENTE da turma (+ retrospecto V/E/D da coletiva) */ classico?: boolean; h2h?: [number, number, number]; dia: number; comp: [string, string]; fase?: string; /** 📍 onde é o jogo: o estádio do mandante (em casa: "no seu estádio · <nome>") — Diego 18/11 quer o nome nos dois casos */ onde?: string; adv: string; casa: boolean | null; arte?: 'copaBr' | 'liberta' }
 export type RaioX = {
   nome: string
   formacao: string
@@ -379,12 +379,26 @@ export function CentralCarreira(p: CentralProps) {
 
   // 🗓️ AGENDA = os próximos jogos do seu clube (18/11) → abre Jogos. 📱 23/11 (Diego): no CELULAR ela fica logo embaixo da escolha
   // de como ver o jogo, em cima do Raio-X (`ll-c-agenda-cel`); no computador continua no lugar de sempre (`ll-c-agenda ll-c-agenda-pc`).
+  // ⚔️ 03/12 (Diego aprovou o mockup): o PRÓXIMO jogo é contra clube de gente da turma → cartão de destaque. Só destaque e zoeira:
+  // placar e regra não mudam. O retrospecto é o mesmo que a coletiva já guarda.
+  const prox = !p.agendaVelha ? p.agenda[0] : undefined
+  const classicoCard = prox?.classico ? (
+    <div className="ll-central-card" style={{ background: 'linear-gradient(135deg,#2a1150,#5a1a14)', color: '#fff', textAlign: 'center', padding: '12px 10px' }} data-classico-turma>
+      <p style={{ ...OSW, fontSize: 11, letterSpacing: '.12em', color: GOLD, margin: 0 }}>{t('Próximo jogo', 'Next match')}</p>
+      <p style={{ ...OSW, fontSize: 26, lineHeight: 1, margin: '2px 0 0' }}>⚔️ {t('Clássico da turma', 'Crew derby')}</p>
+      <p style={{ ...OSW, fontSize: 17, margin: '6px 0 0' }}>{t('Você', 'You')} <span style={{ color: GOLD }}>×</span> {prox.adv}</p>
+      <p style={{ fontWeight: 800, fontSize: 12, margin: '6px 0 0', opacity: .85 }}>{prox.h2h && prox.h2h[0] + prox.h2h[1] + prox.h2h[2] > 0
+        ? t(`Retrospecto: ${prox.h2h[0]} vitória${prox.h2h[0] === 1 ? '' : 's'} · ${prox.h2h[1]} empate${prox.h2h[1] === 1 ? '' : 's'} · ${prox.h2h[2]} derrota${prox.h2h[2] === 1 ? '' : 's'}`, `Record: ${prox.h2h[0]}W · ${prox.h2h[1]}D · ${prox.h2h[2]}L`)
+        : t('Primeiro encontro entre vocês. Vale a resenha.', 'First meeting between you. Bragging rights on the line.')}</p>
+    </div>
+  ) : null
   const agendaCard = (cls: string) => (<>
+          {classicoCard}
           {!p.agendaVelha && p.agenda.length > 0 && <div className={`ll-central-card ${cls}`} style={{ background: CREME }}>
             <Cabecalho titulo={t('🗓️ Próximos jogos', '🗓️ Upcoming matches')} link={t('jogos', 'matches')} onClick={() => p.onTab('jogos')} />
             <div className="ll-central-agenda-lista">
             {p.agenda.map((a, i) => { const d = new Date(a.dia); const dow = d.toLocaleDateString(en ? 'en-GB' : 'pt-BR', { weekday: 'short', timeZone: 'UTC' }).replace('.', ''); const mes = d.toLocaleDateString(en ? 'en-GB' : 'pt-BR', { month: 'short', timeZone: 'UTC' }).replace('.', ''); return (
-              <div key={i} className="ll-central-row" style={{ padding: '7px 9px', gap: 9, alignItems: 'center' }}>
+              <div key={i} className="ll-central-row" style={{ padding: '7px 9px', gap: 9, alignItems: 'center', ...(a.classico ? { background: 'linear-gradient(90deg,#7C3AED,#C2452F)', color: '#fff' } : {}) }}>
                 <span style={{ width: 44, flex: 'none', textAlign: 'center', border: `2px solid ${INK}`, borderRadius: 8, background: i === 0 ? GOLD : '#fff', lineHeight: 1.05, padding: '3px 0' }}>
                   <small style={{ ...OSW, display: 'block', fontSize: 9, letterSpacing: '.06em' }}>{dow}</small>
                   <b style={{ ...OSW, display: 'block', fontSize: 16 }}>{d.getUTCDate()}</b>
@@ -392,8 +406,8 @@ export function CentralCarreira(p: CentralProps) {
                 </span>
                 <Escudo nome={a.adv} size={26} />
                 <span style={{ fontSize: 11, lineHeight: 1.2, minWidth: 0, flex: 1 }}>
-                  <b style={{ ...OSW, fontSize: 13.5, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.adv}</b>
-                  <small style={{ color: '#555', fontWeight: 700, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{en ? a.comp[1] : a.comp[0]}{a.fase ? ` · ${a.fase}` : ''}</small>
+                  {a.classico && <b style={{ ...OSW, fontSize: 10.5, display: 'block', color: GOLD, letterSpacing: '.06em' }}>⚔️ {t('Clássico da turma', 'Crew derby')}</b>}<b style={{ ...OSW, fontSize: 13.5, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.adv}</b>
+                  <small style={{ color: a.classico ? 'rgba(255,255,255,.8)' : '#555', fontWeight: 700, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{en ? a.comp[1] : a.comp[0]}{a.fase ? ` · ${a.fase}` : ''}</small>
                   {a.onde && <small style={{ color: '#7a5a1e', fontWeight: 800, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>📍 {a.casa ? t('no seu estádio', 'at your ground') + ' · ' : ''}{a.onde}</small>}
                 </span>
                 {a.casa != null && <Chip bg="#fff">{a.casa ? t('🏟️ casa', '🏟️ home') : t('🚌 fora', '🚌 away')}</Chip>}

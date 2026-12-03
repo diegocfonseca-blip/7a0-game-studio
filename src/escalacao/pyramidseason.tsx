@@ -227,6 +227,7 @@ import { chancesDoJogo, chancesDoRelato, sementeDasChances, narraChance, quemFin
 import { radioDoJogo, radioNoMinuto, narraRadio, type CartaRadio } from './radio'
 import { craqueDoJogo, fraseCraque, fraseRetro, type Retro } from './retrospecto' // 🆚⭐ (13/10) // 📻 Rádio Legends: uma frase dentro do placar (13/10)
 import { PlacaGol } from './patrocinio-visual' // 🏟️ placas atrás dos gols (17/10)
+import { Co2ForaJornal, type ForaJogo } from './co2-fora' // 📰 03/12 carreira online: enquanto você esteve fora
 import { coletivaSana, modsDaColetiva, montaColetiva, respondeColetiva, escolheArquirrival, famaDoPresidente, fechaPromessas, melhoresFrases, retrospectoTexto, type ColetivaPronta, type Ctx as ColetivaCtx, type Estilo as ColetivaEstilo } from './coletiva' // 🎙️ coletiva de imprensa (19/10)
 import { ColetivaAviso, ColetivaPasso, SalaImprensa } from './coletiva-ui'
 import { useColetiva, useCalendarioCarreira, useRaioX, usePreviaDiego, usePreviaCentral, mapa3dLiberado, useFluxoCentral, useJanelaNova, useCentralDireta } from './sport'
@@ -13807,6 +13808,27 @@ export function PyramidSeasonScreen() {
   })()
   // 📺 22/11: os avisos de uma vez só (TV, recibos) que a fila da aba Jogos manda pra Central — preenchido no render, ANTES da Central
   const avisosCentral: React.ReactNode[] = []
+  // 📰 03/12 carreira online: "enquanto você esteve fora" — o resumo das rodadas que a turma jogou sem você (uma vez, no topo da Central)
+  const foraCo2 = state.co2?.ausencia && state.co2.ausencia.t === (state.seasonNo ?? 1) && state.co2.ausencia.ate <= round && myDiv ? state.co2.ausencia : undefined
+  let foraNode: React.ReactNode = null
+  if (foraCo2 && myDiv) {
+    try {
+      const humanos = new Set(state.managers.filter(m => m.isHuman && m.id !== youId).map(m => m.id))
+      const jogos: ForaJogo[] = []
+      const gols = new Map<string, number>()
+      for (let r = foraCo2.de + 1; r <= foraCo2.ate; r++) {
+        const m = simulaAte(r).matches[myDiv]?.find(x => x.hId === youId || x.aId === youId)
+        if (!m) continue
+        const casa = m.hId === youId
+        jogos.push({ r, adv: casa ? m.a : m.h, gf: casa ? m.hg : m.ag, ga: casa ? m.ag : m.hg, classico: humanos.has(casa ? m.aId : m.hId) })
+        for (const g of m.goals) if (g.home === casa && g.name) gols.set(g.name, (gols.get(g.name) ?? 0) + 1)
+      }
+      const posDe = (ate: number) => { if (ate <= 0) return null; const i = (simulaAte(ate).tables[myDiv] ?? []).findIndex(t => t.teamId === youId); return i >= 0 ? i + 1 : null }
+      const art = [...gols.entries()].sort((a, b) => b[1] - a[1])[0]
+      const lider = simulaAte(foraCo2.ate).tables[myDiv]?.[0]
+      if (jogos.length >= 2) foraNode = <Co2ForaJornal f={{ clube: state.managers[state.youIdx]?.teamName ?? '', de: foraCo2.de, ate: foraCo2.ate, jogos, posAntes: posDe(foraCo2.de), posDepois: posDe(foraCo2.ate), artilheiro: art ? { nome: art[0], gols: art[1] } : undefined, lider: lider && lider.teamId !== youId ? lider.name : undefined, divNome: DIV_NAME[myDiv] }} onOk={() => dispatch({ type: 'CO2_FORA_VISTO' })} />
+    } catch { foraNode = null }
+  }
   // 🚪 01/12 ANO SEM DIVISÃO (Brasil Oficial): o seu clube não renovou a vaga na D — Central própria (`central-sem-divisao.tsx`)
   const semDivisao = humanosSemDivisao.some(h => h.id === youId)
   const renderSemDivisao = () => {
@@ -14086,7 +14108,10 @@ export function PyramidSeasonScreen() {
           const par = parDaRodada(r)
           if (!par) continue
           const lado = advDe(par[0], par[1])
-          agenda.push({ dia: diaDaRodada(sn, r), comp: ligaNome, ...lado, onde: state.oficial ? estadioDoClube(lado.casa ? euNome : lado.adv).nome : undefined }) // 🏟️ no Oficial, ONDE é o jogo (o estádio do mandante)
+          // ⚔️ 03/12 carreira online: rival que é clube de GENTE da turma = clássico (retrospecto da coletiva)
+          const outroId = par[0].teamId === youId ? par[1].teamId : par[0].teamId
+          const classico = !!state.co2 && state.managers.some(m => m.id === outroId && m.isHuman && m.id !== youId)
+          agenda.push({ ...(classico ? { classico, h2h: coletivaSana(state.careerColetiva?.[youId]).h2hPor[lado.adv] } : {}), dia: diaDaRodada(sn, r), comp: ligaNome, ...lado, onde: state.oficial ? estadioDoClube(lado.casa ? euNome : lado.adv).nome : undefined }) // 🏟️ no Oficial, ONDE é o jogo (o estádio do mandante)
           n++
         }
       }
@@ -14198,7 +14223,7 @@ export function PyramidSeasonScreen() {
       try{localStorage.removeItem('esc-sede-fechada')}catch{}
       if(todasCenasSede[0].apresentacaoCentral)repetirCenaCentral(todasCenasSede[0].chave);else{pedeVistaDoMapa('original');prepararRepeticaoCena(todasCenasSede[0].chave)}setReverCena(true)
       requestAnimationFrame(()=>requestAnimationFrame(()=>{const el=Array.from(document.querySelectorAll('[data-neighborhood-preview]')).find(el=>el.getClientRects().length>0);el?.closest('.ll-c-sede')?.scrollIntoView({block:'center',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}))
-    }:undefined} sedeReverAtivo={reverCena} direta={centralDireta} avisos={avisosCentral.length ? avisosCentral[0] : undefined} sede={sede} sedeQuantidade={cenasSede.length} onSedeAssistiu={registrarCena} onSedeSeguir={()=>lerCena()} onSedePularTodos={()=>lerCena(true)} sedeJanela={sede?.vista && !sede.apresentacaoCentral && !chegadaGrande ? <VagaDoMapa /> : undefined} onSedeMapa={sedeNoMapa} onClubDestination={target=>{setTab('estadio');setClubeSub(target==='agencia'&&!agenciaOk?'escritorio':target)}} janela={round >= 33 && !state.co2 && !state.roomId && state.onlineMode !== 'online'} janelaNova={jnOn} coletiva={coletivaCentral} seasonNo={sn} round={round} divName={DIV_NAME[myDiv]} youId={youId} euNome={euNome} proximo={compProximo ?? (compPalco ? null : proximoCentral)} palco={compPalco} formas={centralFormas} giro={compGiro ?? giro}
+    }:undefined} sedeReverAtivo={reverCena} direta={centralDireta} avisos={foraNode ?? (avisosCentral.length ? avisosCentral[0] : undefined)} sede={sede} sedeQuantidade={cenasSede.length} onSedeAssistiu={registrarCena} onSedeSeguir={()=>lerCena()} onSedePularTodos={()=>lerCena(true)} sedeJanela={sede?.vista && !sede.apresentacaoCentral && !chegadaGrande ? <VagaDoMapa /> : undefined} onSedeMapa={sedeNoMapa} onClubDestination={target=>{setTab('estadio');setClubeSub(target==='agencia'&&!agenciaOk?'escritorio':target)}} janela={round >= 33 && !state.co2 && !state.roomId && state.onlineMode !== 'online'} janelaNova={jnOn} coletiva={coletivaCentral} seasonNo={sn} round={round} divName={DIV_NAME[myDiv]} youId={youId} euNome={euNome} proximo={compProximo ?? (compPalco ? null : proximoCentral)} palco={compPalco} formas={centralFormas} giro={compGiro ?? giro}
       preTemporada={novaCentral && round === 0 && !seasonOver && !copaPlaying ? {
         master: masterOk ? (masterBrandAtual?.name ?? tr('assinado', 'signed')) : null,
         travado: !decisoesOk,
