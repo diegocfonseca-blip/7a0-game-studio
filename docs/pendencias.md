@@ -21,7 +21,7 @@
 - Banco aplicado com comparação transacional de direitos, contratos e ACLs; checkout mantém IDs históricos e impede segunda assinatura ativa. Personalizações privadas continuam privadas.
 - Escopo, testes e reversão: `docs/auditorias/lenda-mensal-20261203.md`. Conferir o deploy antes de declarar ao vivo.
 
-## 02/12 — 📡 Relógio das copas para de martelar o servidor — PRONTO NO BRANCH, NÃO PUBLICADO (Diego: *"Ok"* pra preparar)
+## 02/12 — 📡 Relógio das copas para de martelar o servidor — ✅ PUBLICADO (commit 3455c6da, deploy verde 02/12 ~21h BRT)
 - Vigia 00:52 BRT: 2 convidados da Sala do Pio (Ozzy King, Goza Y Dorme FC) com ~10 mil pedidos/h cada (relógio regional 1.850/h,
   relógio da Copa 1.670/h, game_rooms 4.400/h, room_players 2.600/h). Os 5 relógios (Champions, Liberta, Super Mundial, regionais e
   Copa do Mundo/Euro/América) liam a cada 2 s SEM PARAR, mesmo com a aba escondida e com a copa já ACABADA.
