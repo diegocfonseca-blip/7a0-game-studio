@@ -11,7 +11,7 @@ import type { EscState } from './types'
 import { Co2InicioPreparacao } from './co2-inicio-tela'
 import {
   useCo2, co2InicioPersonagem, co2Abrir, co2Fechar, co2Criar, co2Entrar, co2MinhasSalas, co2Continuar, co2Mundo, co2Envia, co2PodeCriar,
-  co2PuxaSinais,co2PodeEscrever,co2VerificaAparelho,co2LeGavetasConferidas, co2Contexto, co2ProtocoloJogo, co2JogoAtivo, co2Gaveta, co2Pronto, co2Comecar, co2Apito, co2Ritmo, co2EncerrarDia, co2LePrivado, co2Agora, co2JaComecou,
+  co2PuxaSinais,co2QueroFotoInicial,co2PodeEscrever,co2VerificaAparelho,co2LeGavetasConferidas, co2Contexto, co2ProtocoloJogo, co2JogoAtivo, co2Gaveta, co2Pronto, co2Comecar, co2Apito, co2Ritmo, co2EncerrarDia, co2LePrivado, co2Agora, co2JaComecou,
   type Co2Sala, type Co2Mundo, TEMPOS_OPCOES, tempoPausa, tempoRodada,
   co2Pedidos, co2PedidoDecide, co2PedidoEntra, co2MeusPedidos, co2LeVirada, type Co2Pedido,
   co2Sair, co2Excluir, co2Saidas, co2SaidaAplicada, type Co2Saida,
@@ -273,8 +273,8 @@ export function Co2Criar({ nomeClube, Secao, Opcoes, Layout, primeiro, onAbre, o
   // chamado como FUNÇÃO (não como <Layout>): o lobby recria a função a cada render e o campo de texto perderia o foco
   if (Layout) return Layout({
     name: nomeFinal, erro, button: botaoCriar, notice: travaTxt,
-    rows: [[tr('Modo', 'Mode'), tr('🪜 Tradicional', '🪜 Classic')], [tr('Carreira', 'Career'), nomeFinal], [tr('Seu clube', 'Your club'), clube.trim() || nomeClube], [tr('Baralho', 'Deck'), chips[2]], [tr('Leilão', 'Auction'), chips[4]], [tr('Ritmo', 'Pace'), chips[5]], [tr('Clubes de gente', 'Human clubs'), tr('até 20', 'up to 20')]],
-    summaries: { [tr('O modo', 'The mode')]: tr('Tradicional', 'Classic'), [tr('A carreira', 'The career')]: `${nomeFinal} · ${clube.trim() || nomeClube}`, [tr('O baralho', 'The deck')]: chips[2], [tr('O leilão', 'The auction')]: chips[4], [tr('O ritmo', 'The pace')]: chips[5] },
+    rows: [[tr('Modo', 'Mode'), tr('🪜 Tradicional', '🪜 Classic')], [tr('Carreira', 'Career'), nomeFinal], [tr('Seu clube', 'Your club'), clube.trim() || nomeClube], [tr('Baralho', 'Deck'), chips[3]], [tr('Leilão', 'Auction'), chips[5]], [tr('Ritmo', 'Pace'), chips[6]], [tr('Clubes de gente', 'Human clubs'), tr('até 20', 'up to 20')]],
+    summaries: { [tr('O modo', 'The mode')]: tr('Tradicional', 'Classic'), [tr('A carreira', 'The career')]: `${nomeFinal} · ${clube.trim() || nomeClube}`, [tr('O baralho', 'The deck')]: chips[3], [tr('O leilão', 'The auction')]: chips[5], [tr('O ritmo', 'The pace')]: chips[6] },
     children: secoes, // 🧹 28/11 (Diego): "Suas carreiras e convites" saiu do passo a passo de CRIAR — continuar/entrar fica em Testes e ferramentas
   })
   return (
@@ -371,7 +371,7 @@ export function Co2Espera({ salaId, onSair, autoIniciar = false, voltarDireto = 
     const contexto = co2Contexto()
     let cancelado = false
     void (async () => {
-      if (sala.fase === 'virada' && sala.temporada <= 1 && !local) { entrouRef.current = true; co2Envia('pedir_estado'); return }
+      if (sala.fase === 'virada' && sala.temporada <= 1 && !local) { entrouRef.current = true; co2QueroFotoInicial(); co2Envia('pedir_estado'); return }
       const sv = await lePrivado(sala.id)
       if (cancelado || contexto !== co2Contexto()) return
       if (sv) { entrouRef.current = true; dispatch({ type: 'CO2_ABRE', save: sv }); if (sala.fase === 'virada') co2Envia('pedir_estado'); return }
@@ -412,7 +412,7 @@ export function Co2Espera({ salaId, onSair, autoIniciar = false, voltarDireto = 
       if (r !== 'ok') { setErro(tr('Não deu para continuar agora. Tente novamente.','Could not continue now. Try again.')); return }
       const sv = await lePrivado(sala.id)
       if (contexto !== co2Contexto()) return
-      if (sala.fase === 'virada' && !sv) { co2Envia('pedir_estado'); return }
+      if (sala.fase === 'virada' && !sv) { co2QueroFotoInicial(); co2Envia('pedir_estado'); return }
       if (!sv) { setErro(tr('Não achei o seu clube neste aparelho nem na nuvem do jogo.', 'Could not find your club on this device or in the game cloud.')); return }
       dispatch({ type: 'CO2_ABRE', save: { ...sv, co2: { ...sv.co2!, comanda: true } } })
     } catch {setErro(tr('A conexão falhou. Sua carreira continua guardada; tente novamente.','Connection failed. Your career remains saved; try again.'))} finally { setIndo(false) }

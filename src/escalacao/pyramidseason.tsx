@@ -5879,6 +5879,8 @@ function ElencoField({ navigationRequest, mgr, col, xiIds, xi, goals, assists, s
   const elencoNovo = useElencoNovo()
   const larga = useTelaLarga() && elencoNovo
   const [abaLista, setAbaLista] = useState<'tit' | 'res' | 'saf'>('tit')
+  // 🚫🏢 28/11 (Diego): carreira online sem SAF — nem a aba aparece
+  const semSaf = !!useEsc().state.co2
   // 🏛️🌱 AS PÍLULAS VIRARAM DESTINO (Diego 18/09, pegou AO VIVO na live do Futpoint:
   // *"hoje quando apertava nessas pílulas tava jogando pro final da tela sem nada"*).
   // Elas nasceram em 18/09 como ATALHO — só rolavam a tela até a caixa lá no pé. Num
@@ -6408,7 +6410,7 @@ function ElencoField({ navigationRequest, mgr, col, xiIds, xi, goals, assists, s
       <div id={ID_TITULARES} style={{ display: 'flex', gap: 5, marginBottom: 7 }}>
         {abaBtn('tit', `⭐ ${tr('TITULARES', 'STARTERS')} (${titulares.length})`)}
         {abaBtn('res', `🔁 ${tr('RESERVAS', 'SUBS')} (${reservasProprias}/${tetoBanco})`)}
-        {abaBtn('saf', `🏢 SAF (${emprestados})`)}
+        {!semSaf && abaBtn('saf', `🏢 SAF (${emprestados})`)}
       </div>
       <div style={{ background: '#F4ECD6', border: `3px solid ${INK}`, borderRadius: 13, padding: larga ? 9 : 6, boxShadow: `3px 3px 0 ${INK}` }}>
         {cabecalhoTabela}

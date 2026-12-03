@@ -1,3 +1,14 @@
+## 🌐 03/12 — Carreira online: teste com 2 contas — consertos NO BRANCH, NÃO PUBLICADOS
+- 🛟 **Master/caixa do convidado sumia no F5**: ao reconectar o aparelho pede o estado e o dono responde com a carreira INTEIRA dele;
+  quem acabou de recarregar aceitava como a própria (com o caixa/contratos velhos do seu clube) e gravava por cima. Agora a foto de
+  temporada do dono só é aceita por quem pediu a foto de largada sem ter clube guardado (`co2QueroFotoInicial`); o resto volta pelo save.
+- ⚠️ Aviso "A conexão falhou… pendentes" preso: lance recusado pelo banco acendia pra sempre, e as filas dividiam um interruptor só.
+  Agora cada fila marca a própria pendência (`co2AvisoSave(falhou, origem)`).
+- Sala de espera de carreira já começada sai das Salas abertas; aba 🏢 SAF some do Elenco na carreira online; resumo da tela de criar
+  (Baralho/Leilão/Ritmo mostravam a linha errada) e o texto "temporada avulsa" embaixo do cartão Carreira online.
+- Falta: rodar o teste de novo com as 2 contas; voltar à carreira depois do F5 pela home; convidado dar nome ao clube; travas
+  `aguardaPreparo`/virada sem saída; visual do PC (mockup antes); ⚠️ reverter o commit das contas de teste em `CO2_TESTERS` antes de publicar.
+
 ## 👑 03/12 — Completo vira Lenda: publicação autorizada
 - Só Craque Completo → Lenda, tier ouro e benefícios do Lenda; Craque Salas intacto. Novos R$16,90/mês; contratos existentes e permanentes preservados. Sai apenas a nova venda do Lenda vitalício.
 - Banco aplicado com comparação transacional de direitos, contratos e ACLs; checkout mantém IDs históricos e impede segunda assinatura ativa. Personalizações privadas continuam privadas.
