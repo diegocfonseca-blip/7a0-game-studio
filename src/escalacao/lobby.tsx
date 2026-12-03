@@ -1524,7 +1524,10 @@ export function EscLobby() {
         setHostLeft(true)
       }
     }
-    const iv = setInterval(check, 30_000)
+    // 🏟️ 03/12: na sala de espera da carreira online confere já e a cada 10 s (o convidado acompanha o dono que começou)
+    const co2Aqui = (room.game_state?.mode as string | undefined) === 'carreira2'
+    if (co2Aqui) void check()
+    const iv = setInterval(check, co2Aqui ? 10_000 : 30_000)
     return () => clearInterval(iv)
     // ⚠️ 09/11: pelo ID — com o objeto `room` o relógio recomeçava a cada aviso e a vigia nunca disparava
     // eslint-disable-next-line react-hooks/exhaustive-deps
