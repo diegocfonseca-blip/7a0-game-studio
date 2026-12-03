@@ -267,11 +267,10 @@ export function CelularTuiter({ tela }: { tela: string }) {
     const confere = () => {
       if (document.hidden || Date.now() - ultimo.current < 4 * 60_000) return
       ultimo.current = Date.now()
-      lerFeed().then(f => {
-        if (!f) return
-        let visto = 0; try { visto = Date.parse(localStorage.getItem(VISTO) || '') || 0 } catch { /* sem aparelho */ }
-        setNovos(f.filter(x => Date.parse(x.em) > visto).length)
-      }, () => {})
+      let visto = ''; try { visto = localStorage.getItem(VISTO) || '' } catch { /* sem aparelho */ }
+      if (devBancada()) { lerFeed().then(f => setNovos((f ?? []).filter(x => Date.parse(x.em) > (Date.parse(visto) || 0)).length), () => {}); return }
+      // só o NÚMERO (poucos bytes) — o feed inteiro só desce com o celular aberto
+      supabase.rpc('esc_tuiter_novos', { p_desde: visto || new Date(Date.now() - 12 * 3600_000).toISOString() }).then(({ data, error }) => { if (!error && typeof data === 'number') setNovos(data) }, () => {})
     }
     confere()
     const id = window.setInterval(confere, 5 * 60_000)
