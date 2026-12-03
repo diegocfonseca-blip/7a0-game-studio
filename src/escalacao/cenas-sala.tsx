@@ -62,6 +62,8 @@ import type { DadosFesta } from './cenas-sala/festa-3d'
 import type { TimeFinal } from './cenas-sala/final-3d'
 import { mantoDoClube } from './batismos'
 import { escudoDe } from './escudos'
+import { coresReaisConhecidas } from './cores-clubes-reais'
+import { ownerPresentationEnabled } from './online-preview'
 import { cenasSalaLiberadas, onSportChange } from './sport'
 
 /** aparelho fraco (celular estreito ou poucos núcleos) desenha a versão leve */
@@ -70,6 +72,7 @@ export const cenaLeve = () => { try { return matchMedia('(max-width: 760px)').ma
 /** as 2 cores do clube: o manto do batismo; sem manto, as do escudo desenhado */
 export function coresDoClube(nome: string): [string, string] {
   const m = mantoDoClube(nome); if (m) return m
+  const real=ownerPresentationEnabled()?coresReaisConhecidas(nome):null;if(real)return real
   try { const e = escudoDe(nome) as unknown as { c1?: string; c2?: string }; if (e?.c1 && e?.c2) return [e.c1, e.c2] } catch { /* */ }
   return ['#1b7a3d', '#f4ecd6']
 }

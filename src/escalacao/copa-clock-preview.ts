@@ -73,7 +73,8 @@ export function useCopaClockPreview(enabled:boolean,roomId:string,edicao:number,
   generation.current++;current.current=null;setRow(null);setLoading(true);inFlight.current=false;setError('')
   if(!enabled)return
   void rpc(isHost?'init':'read')
-  const poll=setInterval(()=>{void rpc(isHost&&!current.current?'init':'read')},2000)
+  // 📡 02/12 (vigia): aba escondida não pergunta (o 'visibilitychange' lê ao voltar) e a Copa que ACABOU (último passo, parada) também não
+  const poll=setInterval(()=>{if(document.hidden)return;const r=current.current;if(r&&!r.running&&r.step>=PASSO_COPA.FIM)return;void rpc(isHost&&!current.current?'init':'read')},2000)
   const refresh=()=>{void rpc('read')}
   window.addEventListener('online',refresh);document.addEventListener('visibilitychange',refresh)
   return()=>{generation.current++;clearInterval(poll);window.removeEventListener('online',refresh);document.removeEventListener('visibilitychange',refresh)}

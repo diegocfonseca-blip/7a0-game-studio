@@ -38,6 +38,17 @@ owner=false;assert.equal(P.lerIdentidadePrivada('Meu clube').escudo,undefined,'l
 owner=true;P.salvarIdentidadePrivada('Meu clube',{...value,escudo:undefined});assert.equal(P.lerIdentidadePrivada('Meu clube').escudo,undefined,'restore removes override while keeping kit')
 assert.equal(P.lerIdentidadePrivada('Meu clube').camisa.padrao,'horizontais','saved side stripes open as horizontal stripes')
 P.salvarIdentidadePrivada('Meu clube',{});assert.equal(map.size,0,'restoring everything removes the private record')
+const comBus={...value,onibus:{cores:['#000000','#ffffff'],padrao:'linhas'},bandeirao:{cores:['#006437','#ffffff'],padrao:'faixa'}}
+P.salvarIdentidadePrivada('Meu clube',comBus)
+assert.equal(P.lerIdentidadePrivada('Meu clube').onibus.padrao,'linhas')
+mine=false;assert.equal(P.identidadeDoMeuClube('Outro clube').onibus,undefined)
+owner=false;assert.equal(P.lerIdentidadePrivada('Meu clube').onibus,undefined)
+owner=true;mine=true
+const semBus={...P.lerIdentidadePrivada('Meu clube')};delete semBus.onibus
+P.salvarIdentidadePrivada('Meu clube',semBus)
+assert.ok(P.lerIdentidadePrivada('Meu clube').bandeirao,'restoring bus keeps giant flag')
+assert.ok(P.lerIdentidadePrivada('Meu clube').camisa&&P.lerIdentidadePrivada('Meu clube').escudo,'restoring bus keeps kit and crest')
+P.salvarIdentidadePrivada('Meu clube',{})
 const ui=fs.readFileSync('src/escalacao/clube-identidade-preview.tsx','utf8')
 assert.ok(!ui.includes('type="text"')&&!ui.includes('maxlength'),'no manual initials field')
 assert.ok(!ui.includes('supabase.rpc')&&!ui.includes("type: 'SET_TEMA'"),'preview never writes purchases, saves or shared themes')
