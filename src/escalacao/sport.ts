@@ -1308,7 +1308,7 @@ export function useAmigos(): boolean {
 // Cada aparelho roda a carreira SOLO do próprio clube; os outros clubes chegam pelas gavetas (`carreira-online-v2.ts`,
 // `co2.ts`). Lista do que falta: `docs/carreira-online-checklist.md`. Pra todos: CO2_GERAL = true (não antes do OK dele).
 const CO2_GERAL = false
-const CO2_TESTERS = new Set(['diego.c.fonseca@gmail.com', 'diego.c.fonseca2@gmail.com', 'gfpicolo13@gmail.com']) // + Futpoint FC (27/11, Diego: "só p minha conta e do Futpoint")
+const CO2_TESTERS = new Set(['diego.c.fonseca@gmail.com', 'diego.c.fonseca2@gmail.com', 'gfpicolo13@gmail.com', 'teste.claude.co2a@leilaolegends.com', 'teste.claude.co2b@leilaolegends.com']) // + Futpoint FC (27/11, Diego: "só p minha conta e do Futpoint")
 let co2Ok = CO2_GERAL
 function applyCo2(email?: string | null): void {
   const u = CO2_GERAL || (!!email && CO2_TESTERS.has(email.toLowerCase()))
