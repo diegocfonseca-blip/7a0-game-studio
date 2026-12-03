@@ -10,6 +10,7 @@ liga (screens.tsx). Nada muda no banco nem no canal. ⚠️ `npm run relogio` j�
   na tela de todos, NO LUGAR da faixa de texto (régua do "mesmo teatro não aparece duas vezes"), sem parar o pregão e sem mensagem extra
   no canal (cada aparelho monta a cena a partir do feed que já chega). Nada de nome/logo de GTA.
 - Diego gostou do jeito (cena andando entre os escudos da lista, *"gostei aparecendo ali igual vc fez"*) e lembrou que Vice City vai até 20. Versão com 20: `scripts/mockups/vice-cenas-20.webm`.
+- 🔁 Correção do Diego: *"msm q tenha 20 na sala… pode mostrar no topo só 4"*. O topo mostra SÓ 4: o seu sempre + os 3 envolvidos nos golpes; quem entra num golpe e não está ali vira e ocupa a vaga do mais antigo, antes da cena. Mockup `scripts/mockups/vice-cenas-top4.webm` (a versão de 20 escudos foi descartada).
 - Mockup (Blitz, Roubo de carro, Assalto, Cadeia, Fuga de helicóptero): `scripts/mockups/vice-cenas-mockup.webm` + `vice-cenas-quadros.png`
   (página `scripts/mockups/vice-cenas-mockup.html`). Depois do OK: as outras 19 cartas no mesmo padrão, em `ViceOverlays` (vice-city-ui.tsx).
 
