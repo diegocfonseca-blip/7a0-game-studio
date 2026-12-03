@@ -1095,3 +1095,6 @@ body:has(.ll-shop-dialog) #root>button[aria-label="Ligar som"],body:has(.ll-shop
 .ls1-support-intro .ll-money-meta{background:#f4ecd6;margin:18px 0;padding:14px;border-width:2px;box-shadow:none}
 .ls1-support-intro .ll-money-luca p{line-height:1.65}
 .ls1-support-intro .ll-money-luca .ll-support-luca-legend{color:#805900}
+
+/* 03/12: mesmo dourado do Lenda; não altera o visual exclusivo do Fundador. */
+.ls1-plan.ls1-lenda { background: #F6E9C0; }

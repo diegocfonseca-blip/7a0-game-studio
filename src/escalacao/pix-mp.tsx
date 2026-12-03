@@ -144,7 +144,7 @@ export function PixMP({ produto, valor, refId = '', aoReceberFicha, aoPagar }: {
     if (error || !data?.qr_code) {
       let cod = ''
       try { cod = (await (error as { context?: Response })?.context?.json?.())?.erro ?? '' } catch { /* sem corpo */ }
-      setErro(cod === 'ja_tem' ? tr('Você já tem esse plano (ou um maior). 😉', 'You already have this plan (or a higher one). 😉')
+      setErro(cod === 'plano_encerrado' ? tr('O Lenda agora é mensal. Veja a oferta atual na Loja. Quem já tem o vitalício mantém tudo.', 'Legend is now monthly. See the current offer in the Shop. Existing lifetime owners keep everything.') : cod === 'ja_tem' ? tr('Você já tem esse plano (ou um maior). 😉', 'You already have this plan (or a higher one). 😉')
         : cod === 'sem_login' ? tr('Entre na sua conta pra pagar: é por ela que o plano chega em você.', 'Sign in to pay: that is how the plan reaches you.')
         : tr('Não deu pra gerar o Pix agora. Tenta de novo em instantes.', 'Couldn’t create the Pix right now. Try again in a moment.'))
       setFase('erro'); return

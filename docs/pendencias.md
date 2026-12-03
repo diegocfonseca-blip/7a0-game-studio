@@ -1,9 +1,26 @@
+## 👑 03/12 — Completo vira Lenda: publicação autorizada
+- Só Craque Completo → Lenda, tier ouro e benefícios do Lenda; Craque Salas intacto. Novos R$16,90/mês; contratos existentes e permanentes preservados. Sai apenas a nova venda do Lenda vitalício.
+- Banco aplicado com comparação transacional de direitos, contratos e ACLs; checkout mantém IDs históricos e impede segunda assinatura ativa. Personalizações privadas continuam privadas.
+- Escopo, testes e reversão: `docs/auditorias/lenda-mensal-20261203.md`. Conferir o deploy antes de declarar ao vivo.
+
 ## 02/12 — 📡 Relógio das copas para de martelar o servidor — PRONTO NO BRANCH, NÃO PUBLICADO (Diego: *"Ok"* pra preparar)
 - Vigia 00:52 BRT: 2 convidados da Sala do Pio (Ozzy King, Goza Y Dorme FC) com ~10 mil pedidos/h cada (relógio regional 1.850/h,
   relógio da Copa 1.670/h, game_rooms 4.400/h, room_players 2.600/h). Os 5 relógios (Champions, Liberta, Super Mundial, regionais e
   Copa do Mundo/Euro/América) liam a cada 2 s SEM PARAR, mesmo com a aba escondida e com a copa já ACABADA.
 - Conserto (só aparelho): não lê com aba escondida (lê na hora ao voltar) e não lê mais depois do último passo parado. Comandos do
   dono (250 ms) intactos. Falta: os GET de game_rooms/room_players a ~1 s do convidado (outra causa, ainda a investigar).
+
+## 🚪 03/12 — Carreira online: quem não pode entrar é barrado NA ENTRADA — PUBLICADO ("Sim publica")
+- Prints do Diego (sala "teste"): o Gol do bh7 (sem plano, já em outra carreira online) entrou na sala de espera e só no "começar"
+  veio o alerta "Ficaram de fora"; aí a carreira abriu com o dono sozinho ("chame pelo menos 1 amigo" — parecia uma 2ª sala de espera).
+- Agora: `esc_carr_pode_entrar(p_sala)` (APLICADO, `docs/sql/carreira-online-pode-entrar-20261203.sql`, a mesma regra do `esc_carr_da_sala`)
+  é perguntada no `enterRoom`; barrado vê a janela "🌐 Uma carreira online por vez" com a(s) carreira(s) dele e o botão 🚪 Sair / 🗑️ Excluir
+  (dono) — saiu, entra na hora — + "⭐ com plano, várias". E se no começar ninguém além do dono entrou, a carreira NÃO abre (fica na espera com aviso).
+- 🔁 Mesmo dia, Diego: *"Pq tá C msm erro deixando entrar"* — o Gol do bh7 entrou de novo (sala 33F2KK, 15:30 UTC, depois do deploy).
+  O banco respondia "não pode" certo; o furo é que a pergunta era SÓ do aparelho, e aparelho com a versão antiga aberta (publicar não
+  recarrega) entra direto. Agora a trava é do BANCO: gatilho `esc_carr_entrada_trava` em `room_players` (APLICADO,
+  `docs/sql/carreira-online-entrada-banco-20261203.sql`) recusa a vaga com `CO2_OUTRA_CARREIRA|nomes`, e o `enterRoom` abre a mesma janela.
+  Testado no banco: Gol do bh7 barrado na 33F2KK; sala rápida comum continua entrando. Reverter: `drop trigger esc_carr_entrada_trava_trg on room_players`.
 
 ## 02/12 — 🚌 Final: ônibus 3D com 8 s e o dono segura o apito até acabar (ou PULAR)
 Diego: *"não tá deixando terminar o tempo da animação do vídeo do ônibus na final pra iniciar o próximo jogo"* → *"pode deixar com 8, porém
@@ -16242,3 +16259,5 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
   automáticos de torcedores-bot (FÃ/HATER, sempre marcados BOT), 🏟️ Torcida (número do jogo, sobe com títulos/vitórias/clássicos/lendas) + 👥 Amigos (os de hoje, com pedido; decidido 03/12: SEM seguidores), abas Todos ·
   Amigos · Rivalidades, botão 📸 Story. ✍️ Post MANUAL também (03/12, *"Qm tem conta"*): qualquer conta escreve (~120 letras, sem link/palavrão, @ outro clube, 1 a cada 5 min, Diego tira pelo #admin); bots comentam nele também. Motivo: usuários estão criando Instagram dos clubes (ex. Sowest City). Base: o TUITER da carreira
   online (`co2-turma.tsx`, `esc_carr_tuite*`). Atenção ao custo do banco: leitura só com a aba aberta, nada de mensagem periódica no canal.
+
+- 🛠️ **03/12 · 🌍 Copa do Mundo da sala: queda agora fica registrada (no branch, esperando 'publica').** Sala YKDVF6 (Kgzn7 FC, dono): "A Copa do Mundo não abriu" ~13h39 na convocação, só no aparelho dele; a Copa terminou normal (campeão Brasil/Picanhafc08). Não reproduziu na bancada com os dados reais. A `CercaDaCopa` (screens.tsx) grava em `esc_quedas` com tela `copa-sala`. Consulta: `select * from esc_quedas where tela='copa-sala' order by criado_em desc`.

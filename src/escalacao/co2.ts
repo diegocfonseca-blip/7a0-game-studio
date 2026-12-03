@@ -325,6 +325,13 @@ export async function co2PedidoEntra(user: string, mgr: number): Promise<string>
   return error ? 'erro' : String(data ?? 'erro')
 }
 // 🚪 27/11 (Diego): sem plano, UMA carreira só; quem sai deixa o clube pra máquina (elenco e tudo), e os outros são avisados
+/** 🚪 03/12: dá pra entrar nesta carreira? (sem plano + já tem clube em OUTRA carreira online = não; a mesma regra do começar) */
+export async function co2PodeEntrar(sala: string): Promise<{ ok: boolean; outras: { id: string; nome: string; dono: boolean }[] }> {
+  const { data, error } = await co2Rpc('esc_carr_pode_entrar', { p_sala: sala })
+  if (error || !data) return { ok: true, outras: [] } // leitura falhou: deixa entrar (o começar ainda confere)
+  const d = data as { ok?: boolean; outras?: { id: string; nome: string; dono: boolean }[] }
+  return { ok: d.ok !== false, outras: d.outras ?? [] }
+}
 export async function co2Sair(sala: string): Promise<string> {
   const { data, error } = await co2Rpc('esc_carr_sair', { p_sala: sala })
   if (error) return 'erro'

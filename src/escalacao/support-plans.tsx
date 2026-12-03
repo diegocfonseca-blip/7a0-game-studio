@@ -5,12 +5,10 @@ import { Escudo } from './escudos'
 import { mascoteInteiraDoTime } from './mascotes'
 import { MascoteMini } from './mascote-atravessa'
 import { APOIO_PERKS, ApoioSheen, useDireitos, logApoio } from './apoio'
-import { PRECOS_UNICO, precoSubida, precoTxt, planoFixo, MENSAIS } from './planos-regras'
-import { usePrecoMeu } from './precos-servidor'
+import { precoTxt, planoFixo, MENSAIS } from './planos-regras'
 import { assinarMensal } from './vendria-checkout'
-import { DuploLinha } from './presente'
 import './support-plans.css'
-import { CartoesBatismo, UmaVezSo } from './support-plans-v2'
+import { CartoesBatismo } from './support-plans-v2'
 import { CasaLucaNaLoja } from './casa-luca' // 💙 06/11: Apoie o Luca + Plano Coração nos planos (saiu da Loja do Clube, pedido do Diego)
 
 // ─── 🍯 "ÁGUA NA BOCA" (Diego 29/09): a tela de planos MOSTRA em vez de listar ──
@@ -19,7 +17,7 @@ import { CasaLucaNaLoja } from './casa-luca' // 💙 06/11: Apoie o Luca + Plano
 // controles do Manual, a carta com o NÍVEL, e no Batismo escudo + mascote + manto de um
 // clube de verdade). Regras de texto dele: é NÍVEL (nunca "nota"/"overall"); olheiro =
 // "acha jogador fora do leilão, de nível até X"; nada de contagem de vagas.
-const INK = '#0C0C0C', GOLD = '#FFC400'
+const INK = '#0C0C0C'
 const OSW = { fontFamily: 'Oswald, sans-serif', fontWeight: 700 } as const
 const EXEMPLO = 'Al Takhadao FC' // 🦜 o batismo de exemplo (escudo/mascote/manto do jogo)
 
@@ -187,14 +185,65 @@ export function SupportCraqueBenefits() {
 }
 
 export function SupportPlanCard({ id, title, price, cadence, tone, children }: { id?: string; title: string; price: string; cadence: string; tone: string; children: ReactNode }) {
-  return <article id={id} className={'ll-support-plan ' + tone}><header><h2>{title}</h2><div><strong>{price}</strong><small>{cadence}</small></div></header><div className="ll-support-plan-body">{children}</div></article>
+  return <article id={id} className={'ll-support-plan ' + tone}><header><h2>{title}</h2><div><strong style={price.length > 12 ? { fontSize: 18, whiteSpace: 'normal' } : undefined}>{price}</strong><small>{cadence}</small></div></header><div className="ll-support-plan-body">{children}</div></article>
+}
+
+/** Mensais públicos, compartilhados com a vitrine da conta do criador. IDs de cobrança preservados. */
+export function PlanosMensais({ name, tier }: { name?: string; tier?: string }) {
+  const direitos = useDireitos()
+  const fixo = planoFixo(direitos, tier === 'ouro' || tier === 'prata' ? tier : undefined)
+  const meu = name || tr('Seu Time', 'Your Club')
+  const reais = (v: number) => precoTxt(v, getLang() === 'en')
+  if (fixo && fixo !== 'craque') return <p className="ll-vit-seu">{tr('✅ Você já tem benefícios permanentes. Não precisa de outra assinatura.', '✅ You already have permanent benefits. No additional subscription needed.')}</p>
+  return <>
+    <h3 className="ll-support-section">{tr('📅 POR MÊS · NO PIX AUTOMÁTICO', '📅 MONTHLY · AUTOMATIC PIX')}</h3>
+      <SupportPlanCard id="support-prata" title={tr('⭐ Craque Salas', '⭐ Star Rooms')} price={direitos?.mensalPlano === 'craque_salas' ? tr('Valor atual mantido', 'Current price kept') : reais(MENSAIS.craque_salas.preco)} cadence={tr('por mês', 'per month')} tone="prata">
+        <h3>{tr('Cria quantas salas quiser, monta o seu presidente e o seu clã, e brilha em prata na sala.', 'Create as many rooms as you like, build your president and your clan, and shine in silver in the room.')}</h3>
+        <Vitrine titulo={tr('o que muda na sua tela', 'what changes on your screen')}>
+          <LinhaSala tier="prata" nome={meu} />
+          <div className="ll-vit-grid">
+            <Mini rot={tr('♾️ cria quantas salas online quiser por dia', '♾️ create as many online rooms as you want a day')}><div style={{ display: 'flex', flexDirection: 'column', gap: 3, alignItems: 'center' }}>{['A9XHEV', 'K9FC22'].map(c => <span key={c} style={{ ...OSW, fontSize: 9, background: '#fff', border: `2px solid ${INK}`, borderRadius: 5, padding: '1px 5px' }}>{c}</span>)}</div></Mini>
+            <Mini rot={tr('🏆 cria até 3 Ligas da Turma + 3 Ligas Draft · entra em quantas quiser', '🏆 create up to 3 Crew Leagues + 3 Draft Leagues · join as many as you like')}><div style={{ ...OSW, fontSize: 22, lineHeight: 1 }}>🏆</div></Mini>
+          </div>
+        </Vitrine>
+        <Ok><b>{tr('🧑‍💼 Crie o seu presidente', '🧑‍💼 Create your president')}</b>{tr(' (o seu personagem)', ' (your character)')}</Ok>
+        <Ok><b>{tr('⚔️ Crie o seu clã', '⚔️ Create your clan')}</b></Ok>
+        <Ok><b>{tr('📺 Campo 2D', '📺 2D Pitch')}</b>{tr(': o jogo rolando no campinho, na carreira, na partida rápida e nas salas que você cria', ': the match playing out on the pitch, in career, quick match and the rooms you create')}</Ok>
+        <NomeReservado />
+        <Ok><b>{tr('🥈 Nome prata brilhando', '🥈 Shining silver name')}</b>{tr(' nas salas, na tabela e no chat', ' in rooms, tables and chat')}</Ok>
+        <p className="ll-support-note">{tr('O Modo Manual vem no 👑 Lenda.', 'Manual Mode comes with 👑 Legend.')}</p>
+        {direitos?.mensalPlano === 'craque_salas' ? <p className="ll-vit-seu">{tr('✅ você assina o Craque Salas', '✅ you subscribe to Star Rooms')}</p>
+          : <button className="ll-support-button prata" onClick={() => { logApoio('⭐ vitrine → Craque Salas (Vendria)'); void assinarMensal('craque_salas', tr) }}>{tr(`ASSINAR CRAQUE SALAS · ${reais(MENSAIS.craque_salas.preco)}/MÊS`, `SUBSCRIBE TO STAR ROOMS · ${reais(MENSAIS.craque_salas.preco)}/MONTH`)}</button>}
+      </SupportPlanCard>
+
+      <SupportPlanCard id="support-completo" title={tr('👑 Lenda', '👑 Legend')} price={direitos?.mensalPlano === 'craque_completo' ? tr('Valor atual mantido', 'Current price kept') : reais(MENSAIS.craque_completo.preco)} cadence={tr('por mês', 'per month')} tone="ouro">
+        <h3>{tr('Tudo do Craque Salas + manda no ritmo do jogo com o Modo Manual, o Campo 2D e vê o nível dos jogadores até Lenda.', 'Everything in Star Rooms + run the pace of the game with Manual Mode, the 2D Pitch and see player levels up to Legend.')}</h3>
+        <Vitrine titulo={tr('o que muda na sua tela', 'what changes on your screen')}>
+          <LinhaSala tier="ouro" nome={meu} />
+          <div className="ll-vit-grid">
+            <Mini rot={tr('🎮 Modo Manual: pausa, acelera 2×/4×, pula rodada', '🎮 Manual Mode: pause, speed up 2×/4×, skip the round')}><Controles /></Mini>
+            <Mini rot={tr('🔎 vê o NÍVEL do jogador: até Lenda', '🔎 see the player’s LEVEL: up to Legend')}><CartaNivel tier="ouro" nome="Pelé" nivel={96} /></Mini>
+          </div>
+        </Vitrine>
+        <Ok><b>{tr('Tudo do ⭐ Craque Salas', 'Everything in ⭐ Star Rooms')}</b>{tr(': salas à vontade, cria até 4 Ligas da Turma + 4 Ligas Draft (entrar é ilimitado), presidente, clã, nome reservado e nome dourado', ': unlimited rooms, up to 4 Crew Leagues + 4 Draft Leagues (joining is unlimited), president, clan, reserved name and gold name')}</Ok>
+        <Ok><b>{tr('🕵️ Olheiro:', '🕵️ Scout:')}</b> {tr('chance de achar jogador ', 'a chance to find players ')}<b>{tr('fora do leilão', 'outside the auction')}</b>{tr(', de nível até Lenda', ', up to Legend level')}</Ok>
+        <Ok><b>{tr('4 carreiras', '4 careers')}</b>{tr(' salvas ao mesmo tempo · grupo VIP no WhatsApp com o Diego', ' saved at once · VIP WhatsApp group with Diego')}</Ok>
+        <p className="ll-support-note">{tr('👑 Antes Craque Completo, agora Lenda: nome dourado e benefícios do Lenda. Quem já assina mantém sua mensalidade. No online normal, o ritmo continua igual para todos.', '👑 Previously Star Complete, now Legend: gold name and Legend benefits. Existing subscribers keep their price. In regular online play, the pace stays the same for everyone.')}</p>
+        {direitos?.mensalPlano === 'craque_completo' ? <p className="ll-vit-seu">{tr('✅ você assina o Lenda · seu valor continua o mesmo', '✅ you subscribe to Legend · your price stays the same')}</p>
+          : <button className="ll-support-button gold" onClick={() => { logApoio('👑 vitrine → Lenda (Vendria)'); void assinarMensal('craque_completo', tr) }}>{tr(`ASSINAR LENDA · ${reais(MENSAIS.craque_completo.preco)}/MÊS`, `SUBSCRIBE TO LEGEND · ${reais(MENSAIS.craque_completo.preco)}/MONTH`)}</button>}
+
+      </SupportPlanCard>
+      <p className="ll-support-note">{tr('📧 Na hora de pagar, use o MESMO e-mail da sua conta do jogo — é por ele que o plano liga sozinho. Já tem o ⭐ Craque de uma vez? Ele continua seu.', '📧 When paying, use the SAME e-mail as your game account — that’s how the plan switches on by itself. Already have the one-off ⭐ Star? It stays yours.')}</p>
+
+    <p className="ll-support-note">{tr('O valor anunciado é para novas assinaturas. Eventual taxa aparece no checkout. O Lenda de pagamento único saiu de venda; quem já tem mantém todos os direitos.', 'The advertised price is for new subscriptions. Any fee appears at checkout. One-off Legend is no longer sold; existing owners keep every right.')}</p>
+  </>
 }
 
 export function SupportPlans(p: Props) {
   const root = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!p.focus) return
-    const target = p.focus === 'socio' ? (p.tier === 'ouro' ? 'ouro' : 'prata') : p.focus
+    const target = p.focus === 'ouro' || p.focus === 'socio' ? 'completo' : p.focus
     const timer = setTimeout(() => root.current?.querySelector('#support-' + target)?.scrollIntoView({ block: 'start' }), 40)
     return () => clearTimeout(timer)
   }, [p.focus, p.tier])
@@ -209,9 +258,6 @@ export function SupportPlans(p: Props) {
   const direitos = useDireitos()
   // (preço/subida pelo plano PAGO pra sempre: quem só assina o mensal paga o Lenda cheio — 26/10)
   const atual = planoFixo(direitos, p.tier as 'prata' | 'ouro' | undefined)
-  const reais = (v: number) => precoTxt(v, getLang() === 'en')
-  const precoMeu = usePrecoMeu() // 💳 13/11: o preço que o Pix cobra desta conta
-  const subLenda = precoMeu('lenda', atual)
   const meuTier: 'bege' | 'prata' | 'ouro' = p.tier === 'ouro' ? 'ouro' : p.tier === 'prata' ? 'prata' : 'bege'
   return <div className="ll-support" ref={root}>
     {/* 💸 14/10 (Diego): "pra onde vai o dinheiro" mora LÁ EM CIMA de tudo; depois "na mesma sala…" e os planos */}
@@ -234,69 +280,9 @@ export function SupportPlans(p: Props) {
         MENSAIS na Vendria. Mesmo cartão, mesmo visual de sempre — só o conteúdo é novo. Quem já tem o Craque de uma vez continua com ele. */}
     {/* 💙 06/11 (Diego: "coloque o plano na área de planos e o apoie em cima, antes do plano de Craque Salas"). Só aparece com a trava da Casa Luca aberta. */}
     <div style={{ margin: '18px 0 6px', textAlign: 'left' }}><CasaLucaNaLoja titulo={tr('💙 Apoie', '💙 Support')} h2={{ fontFamily: 'Oswald, sans-serif', fontWeight: 900, textTransform: 'uppercase', fontSize: 20, margin: '0 0 8px', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }} sub={{ fontFamily: 'inherit', textTransform: 'none', fontSize: 12, fontWeight: 700, opacity: .6 }} /></div>
-    <h3 className="ll-support-section">{tr('📅 POR MÊS · NO PIX AUTOMÁTICO', '📅 MONTHLY · AUTOMATIC PIX')}</h3>
-      <SupportPlanCard id="support-prata" title={tr('⭐ Craque Salas', '⭐ Star Rooms')} price={reais(MENSAIS.craque_salas.preco)} cadence={tr('por mês', 'per month')} tone="prata">
-        <h3>{tr('Cria quantas salas quiser, monta o seu presidente e o seu clã, e brilha em prata na sala.', 'Create as many rooms as you like, build your president and your clan, and shine in silver in the room.')}</h3>
-        <Vitrine titulo={tr('o que muda na sua tela', 'what changes on your screen')}>
-          <LinhaSala tier="prata" nome={meu} />
-          <div className="ll-vit-grid">
-            <Mini rot={tr('♾️ cria quantas salas online quiser por dia', '♾️ create as many online rooms as you want a day')}><div style={{ display: 'flex', flexDirection: 'column', gap: 3, alignItems: 'center' }}>{['A9XHEV', 'K9FC22'].map(c => <span key={c} style={{ ...OSW, fontSize: 9, background: '#fff', border: `2px solid ${INK}`, borderRadius: 5, padding: '1px 5px' }}>{c}</span>)}</div></Mini>
-            <Mini rot={tr('🏆 cria até 3 Ligas da Turma + 3 Ligas Draft · entra em quantas quiser', '🏆 create up to 3 Crew Leagues + 3 Draft Leagues · join as many as you like')}><div style={{ ...OSW, fontSize: 22, lineHeight: 1 }}>🏆</div></Mini>
-          </div>
-        </Vitrine>
-        <Ok><b>{tr('🧑‍💼 Crie o seu presidente', '🧑‍💼 Create your president')}</b>{tr(' (o seu personagem)', ' (your character)')}</Ok>
-        <Ok><b>{tr('⚔️ Crie o seu clã', '⚔️ Create your clan')}</b></Ok>
-        <Ok><b>{tr('📺 Campo 2D', '📺 2D Pitch')}</b>{tr(': o jogo rolando no campinho, na carreira, na partida rápida e nas salas que você cria', ': the match playing out on the pitch, in career, quick match and the rooms you create')}</Ok>
-        <NomeReservado />
-        <Ok><b>{tr('🥈 Nome prata brilhando', '🥈 Shining silver name')}</b>{tr(' nas salas, na tabela e no chat', ' in rooms, tables and chat')}</Ok>
-        <p className="ll-support-note">{tr('O Modo Manual e o Campo 2D vêm no ⭐ Craque Completo.', 'Manual Mode and the 2D Pitch come with ⭐ Star Complete.')}</p>
-        {direitos?.mensalPlano === 'craque_salas' ? <p className="ll-vit-seu">{tr('✅ você assina o Craque Salas', '✅ you subscribe to Star Rooms')}</p>
-          : <button className="ll-support-button prata" onClick={() => { logApoio('⭐ vitrine → Craque Salas (Vendria)'); void assinarMensal('craque_salas', tr) }}>{tr(`ASSINAR CRAQUE SALAS · ${reais(MENSAIS.craque_salas.preco)}/MÊS`, `SUBSCRIBE TO STAR ROOMS · ${reais(MENSAIS.craque_salas.preco)}/MONTH`)}</button>}
-      </SupportPlanCard>
-
-      <SupportPlanCard id="support-completo" title={tr('⭐ Craque Completo', '⭐ Star Complete')} price={reais(MENSAIS.craque_completo.preco)} cadence={tr('por mês', 'per month')} tone="prata">
-        <h3>{tr('Tudo do Craque Salas + manda no ritmo do jogo com o Modo Manual, o Campo 2D e vê o nível dos jogadores até Craque.', 'Everything in Star Rooms + run the pace of the game with Manual Mode, the 2D Pitch and see player levels up to Star.')}</h3>
-        <Vitrine titulo={tr('o que muda na sua tela', 'what changes on your screen')}>
-          <LinhaSala tier="prata" nome={meu} />
-          <div className="ll-vit-grid">
-            <Mini rot={tr('🎮 Modo Manual: pausa, acelera 2×/4×, pula rodada', '🎮 Manual Mode: pause, speed up 2×/4×, skip the round')}><Controles /></Mini>
-            <Mini rot={tr('🔎 vê o NÍVEL do jogador: até Craque', '🔎 see the player’s LEVEL: up to Star')}><CartaNivel tier="prata" nome="Zé Craque" nivel={82} /></Mini>
-          </div>
-        </Vitrine>
-        <Ok><b>{tr('Tudo do ⭐ Craque Salas', 'Everything in ⭐ Star Rooms')}</b>{tr(': salas à vontade, cria até 3 Ligas da Turma + 3 Ligas Draft (entrar é ilimitado), presidente, clã, nome reservado e nome prata', ': unlimited rooms, up to 3 Crew Leagues + 3 Draft Leagues (joining is unlimited), president, clan, reserved name and silver name')}</Ok>
-        <Ok><b>{tr('🕵️ Olheiro:', '🕵️ Scout:')}</b> {tr('chance de achar jogador ', 'a chance to find players ')}<b>{tr('fora do leilão', 'outside the auction')}</b>{tr(', de nível até Craque', ', up to Star level')}</Ok>
-        <Ok><b>{tr('2 carreiras', '2 careers')}</b>{tr(' salvas ao mesmo tempo · grupo VIP no WhatsApp com o Diego', ' saved at once · VIP WhatsApp group with Diego')}</Ok>
-        <p className="ll-support-note">{tr('O olheiro do Craque não revela nem sonda Lendas. No online normal, o ritmo é o mesmo para todos.', 'The Star scout does not reveal or scout Legends. In regular online play, the pace is the same for everyone.')}</p>
-        {direitos?.mensalPlano === 'craque_completo' ? <p className="ll-vit-seu">{tr('✅ você assina o Craque Completo', '✅ you subscribe to Star Complete')}</p>
-          : <button className="ll-support-button prata" onClick={() => { logApoio('⭐ vitrine → Craque Completo (Vendria)'); void assinarMensal('craque_completo', tr) }}>{tr(`ASSINAR CRAQUE COMPLETO · ${reais(MENSAIS.craque_completo.preco)}/MÊS`, `SUBSCRIBE TO STAR COMPLETE · ${reais(MENSAIS.craque_completo.preco)}/MONTH`)}</button>}
-        {memberButton('prata')}
-      </SupportPlanCard>
-      <p className="ll-support-note">{tr('📧 Na hora de pagar, use o MESMO e-mail da sua conta do jogo — é por ele que o plano liga sozinho. Já tem o ⭐ Craque de uma vez? Ele continua seu.', '📧 When paying, use the SAME e-mail as your game account — that’s how the plan switches on by itself. Already have the one-off ⭐ Star? It stays yours.')}</p>
-
+    <PlanosMensais name={p.name} tier={p.tier} />
+    {memberButton('ouro')}{memberButton('prata')}
     <h3 className="ll-support-section">{tr('⚡ PAGUE UMA VEZ · É SEU PRA SEMPRE', '⚡ PAY ONCE · YOURS FOREVER')}</h3>
-      <SupportPlanCard id="support-ouro" title={tr('👑 Lenda', '👑 Legend')} price={reais(PRECOS_UNICO.lenda)} cadence={tr(`uma vez só · ou + ${reais(precoSubida('lenda', 'craque'))} se já é Craque`, `one-off · or + ${reais(precoSubida('lenda', 'craque'))} if you have Star`)} tone="ouro">
-        <UmaVezSo />
-        <h3>{tr('Tudo do Craque, sem teto: vê o nível até Lenda, acha jogador fora do leilão até Lenda, brilha em ouro, cria a sua liga e quantas salas quiser.', 'Everything in Star, no ceiling: see levels up to Legend, find players outside the auction up to Legend, shine in gold, create your own league and as many rooms as you like.')}</h3>
-        <Vitrine titulo={tr('o que muda na sua tela', 'what changes on your screen')}>
-          <LinhaSala tier="ouro" nome={meu} />
-          <div className="ll-vit-grid">
-            <Mini rot={tr('🔎 vê o NÍVEL do jogador: até 👑 Lenda', '🔎 see the player’s LEVEL: up to 👑 Legend')}><CartaNivel tier="ouro" nome="Pelé" nivel={96} /></Mini>
-            <Mini rot={tr('🏆 cria até 4 Ligas da Turma + 4 Ligas Draft · entra em quantas quiser', '🏆 create up to 4 Crew Leagues + 4 Draft Leagues · join as many as you like')}><div style={{ ...OSW, fontSize: 22, lineHeight: 1 }}>🏆</div><div style={{ ...OSW, fontSize: 9, background: INK, color: GOLD, borderRadius: 6, padding: '2px 6px', display: 'inline-block', marginTop: 3 }}>{tr('LIGA DOS CRIA', 'MY CREW LEAGUE')}</div></Mini>
-            {/* 14/10 (Diego): saiu a bolinha de "escolher a cor" — no lugar, as salas à vontade (o que o Lenda tem e o Craque não) */}
-            <Mini rot={tr('♾️ cria quantas salas online quiser por dia', '♾️ create as many online rooms as you want a day')}><div style={{ display: 'flex', flexDirection: 'column', gap: 3, alignItems: 'center' }}>{['A9XHEV', 'K9FC22', 'LIGA07'].map(c => <span key={c} style={{ ...OSW, fontSize: 9, background: '#fff', border: `2px solid ${INK}`, borderRadius: 6, padding: '1px 6px' }}>🌐 {tr('SALA', 'ROOM')} {c}</span>)}<span style={{ ...OSW, fontSize: 11, background: INK, color: GOLD, borderRadius: 6, padding: '1px 8px' }}>+ ♾️</span></div></Mini>
-          </div>
-        </Vitrine>
-        <Ok><b>{tr('🕵️ Olheiro:', '🕵️ Scout:')}</b> {tr('chance de achar jogador ', 'a chance to find players ')}<b>{tr('fora do leilão', 'outside the auction')}</b>{tr(', de nível até Lenda', ', up to Legend level')}</Ok>
-        <Ok><b>{tr('♾️ Cria quantas salas online quiser por dia', '♾️ Create as many online rooms as you like each day')}</b>{tr(' (no grátis é 1 por dia)', ' (free: 1 per day)')}</Ok>
-        <NomeReservado />
-        <Ok><b>{tr('4 carreiras', '4 careers')}</b>{tr(' salvas · 🎮 Modo Manual · grupo VIP no WhatsApp com o Diego', ' saved · 🎮 Manual Mode · VIP WhatsApp group with Diego')}</Ok>
-        <p className="ll-support-note">{tr('Já tem Craque? Suba para Lenda pagando só a diferença.', 'Already have Star? Upgrade to Legend paying only the difference.')}</p>
-        {atual && atual !== 'craque' ? <p className="ll-vit-seu">{tr('✅ você já tem o Lenda', '✅ you already have Legend')}</p>
-          : <button className="ll-support-button gold" onClick={() => p.onPay('ouro')}>{atual === 'craque' ? tr(`SUBIR PARA LENDA · + ${reais(subLenda)}`, `UPGRADE TO LEGEND · + ${reais(subLenda)}`) : tr(`ESCOLHER LENDA · ${reais(PRECOS_UNICO.lenda)}`, `CHOOSE LEGEND · ${reais(PRECOS_UNICO.lenda)}`)}</button>}
-        {(!atual || atual === 'craque') && <DuploLinha pl="lenda" atual={atual} subida={subLenda} />}
-        {memberButton('ouro')}
-      </SupportPlanCard>
-
       {/* 🖋 os dois batismos (13/10): os MESMOS cartões da vitrine nova, com a regra de série de hoje */}
       <CartoesBatismo onNaming={p.onNaming} batismoPlano={direitos?.batismoPlano ?? null} atual={atual} />
 

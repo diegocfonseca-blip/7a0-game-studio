@@ -21,6 +21,7 @@ const OSW = { fontFamily: 'Oswald, sans-serif', fontWeight: 700 } as const
 const NOME: Record<PlanoUnico, [string, string]> = { craque: ['⭐ Craque', '⭐ Star'], lenda: ['👑 Lenda', '👑 Legend'], batismo: ['🖋 Batismo', '🖋 Club Naming'], fundador: ['🖋 Fundador', '🖋 Founder'] }
 const FUNDO: Record<PlanoUnico, string> = { craque: APOIO_PERKS.prata.grad, lenda: APOIO_PERKS.ouro.grad, batismo: INK, fundador: 'linear-gradient(135deg,#14251a,#1B7A3D)' }
 const ERROS: Record<string, [string, string]> = {
+  OFERTA_ENCERRADA_LENDA_MENSAL: ['O Lenda agora é mensal. Escolha Batismo ou Fundador para presentear.', 'Legend is now monthly. Choose Club Naming or Founder to send a gift.'],
   SEM_LOGIN: ['Entre na sua conta pra dar presente.', 'Sign in to send a gift.'],
   EMAIL_INVALIDO: ['Esse e-mail não parece certo. Confere a escrita.', 'That e-mail doesn’t look right. Check the spelling.'],
   PRA_SI_MESMO: ['Presente é pra amigo 😄 Pra você mesmo, use "Sobe de plano".', 'Gifts are for friends 😄 For yourself, use "Move up a plan".'],
@@ -36,7 +37,7 @@ const erroTxt = (msg: string) => { const k = Object.keys(ERROS).find(e => msg.in
 export function PresenteBox({ duplo, onClose }: { duplo?: PlanoUnico; onClose?: () => void } = {}) {
   const pixMp = usePixMp() // 💳 15/10: Pix do Mercado Pago — o presente é entregue pro amigo assim que o Pix cai
   const reais = (v: number) => precoTxt(v, getLang() === 'en')
-  const [planoEscolhido, setPlano] = useState<PlanoUnico>('lenda') // 26/10: o ⭐ Craque de uma vez saiu da venda (virou mensal)
+  const [planoEscolhido, setPlano] = useState<PlanoUnico>('batismo') // 26/10: o ⭐ Craque de uma vez saiu da venda (virou mensal)
   const plano = duplo ?? planoEscolhido
   const valor = duplo ? PRECOS_DUPLO[duplo] : PRECOS_UNICO[plano]
   const [para, setPara] = useState('')
@@ -78,8 +79,7 @@ export function PresenteBox({ duplo, onClose }: { duplo?: PlanoUnico; onClose?: 
     <p style={{ ...rot, marginTop: 0, display: 'flex', justifyContent: 'space-between' }}>{tr('O QUE VAI DAR', 'WHAT YOU’LL GIVE')}<button onClick={() => { setAberto(false); onClose?.() }} style={{ background: 'none', border: 'none', fontWeight: 900, fontSize: 12, cursor: 'pointer', color: 'rgba(12,12,12,.5)' }}>✕</button></p>
     {duplo ? <p style={{ ...OSW, fontSize: 15, margin: 0 }}>{tr(`💛 2× ${NOME[duplo][0]}: um pra você, outro de presente · ${reais(valor)}`, `💛 2× ${NOME[duplo][1]}: one for you, one as a gift · ${reais(valor)}`)} <s style={{ fontSize: 12, opacity: .5 }}>{reais(PRECOS_UNICO[duplo] * 2)}</s></p> :
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
-      {(Object.keys(NOME) as PlanoUnico[]).filter(p => p !== 'craque').map(p => <button key={p} onClick={() => setPlano(p)} style={{ position: 'relative', overflow: 'hidden', ...OSW, fontSize: 13, border: `3px solid ${INK}`, borderRadius: 10, padding: '6px 4px', cursor: 'pointer', background: FUNDO[p], color: p === 'batismo' || p === 'fundador' ? GOLD : INK, boxShadow: plano === p ? `0 0 0 3px ${GOLD}, 2px 2px 0 ${INK}` : 'none', opacity: plano === p ? 1 : .7 }}>
-        {p === 'lenda' && <ApoioSheen holo={.75} />}
+      {(Object.keys(NOME) as PlanoUnico[]).filter(p => p !== 'craque' && p !== 'lenda').map(p => <button key={p} onClick={() => setPlano(p)} style={{ position: 'relative', overflow: 'hidden', ...OSW, fontSize: 13, border: `3px solid ${INK}`, borderRadius: 10, padding: '6px 4px', cursor: 'pointer', background: FUNDO[p], color: p === 'batismo' || p === 'fundador' ? GOLD : INK, boxShadow: plano === p ? `0 0 0 3px ${GOLD}, 2px 2px 0 ${INK}` : 'none', opacity: plano === p ? 1 : .7 }}>
         <span style={{ position: 'relative' }}>{tr(NOME[p][0], NOME[p][1])}<br /><small style={{ fontSize: 11 }}>{reais(PRECOS_UNICO[p])}</small></span>
       </button>)}
     </div>}
@@ -143,7 +143,7 @@ export function PresenteRecebido() {
 export function DuploLinha({ pl, atual, subida }: { pl: PlanoUnico; atual: PlanoUnico | null; subida: number }) {
   const pixMp = usePixMp()
   const [aberto, setAberto] = useState(false)
-  if (!pixMp || !(subida > 0) || !(PRECOS_DUPLO[pl] < subida + PRECOS_UNICO[pl])) return null
+  if (pl === 'lenda' || !pixMp || !(subida > 0) || !(PRECOS_DUPLO[pl] < subida + PRECOS_UNICO[pl])) return null
   const reais = (v: number) => precoTxt(v, getLang() === 'en')
   if (aberto) return <div style={{ marginTop: 8 }}><PresenteBox duplo={pl} onClose={() => setAberto(false)} /></div>
   return <button onClick={() => { logApoio(`💛 planos → plano duplo ${pl}${atual ? ` (tem ${atual})` : ''}`); setAberto(true) }} style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', marginTop: 8, background: '#FFF8E1', color: INK, border: `2px dashed ${INK}`, borderRadius: 11, padding: '6px 10px', cursor: 'pointer', textAlign: 'left', fontFamily: 'Arial, sans-serif' }}>
