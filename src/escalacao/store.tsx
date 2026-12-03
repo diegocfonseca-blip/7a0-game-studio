@@ -58,7 +58,7 @@ import type {
 } from './types'
 import { SECTORS, FORMATIONS, FORMACOES_JOGO, DUPLA_CATS, duplaPodeAgir, duplaToggleCat } from './types'
 import type { ViceState } from './types'
-import { GOLPES, sorteiaGolpe, anuncioGolpe, VICE_BUSTED_EM, VICE_CARTAS_POR_TECNICO, VICE_SORTEIO_MS, VICE_BLITZ_MS, VICE_TIROTEIO_MS, VICE_TANQUE_MS, VICE_TANQUE_TETO, VICE_ASSALTO, VICE_MULTA, VICE_PNEU_MS, VICE_TRAPACA, VICE_MISSAO, VICE_LOJA, type GolpeId } from './vice-city'
+import { GOLPES, sorteiaGolpe, anuncioGolpe, VICE_BUSTED_EM, VICE_CARTAS_POR_TECNICO, VICE_SORTEIO_MS, VICE_BLITZ_MS, VICE_TIROTEIO_MS, VICE_TANQUE_MS, VICE_TANQUE_TETO, VICE_ASSALTO, VICE_MULTA, VICE_PNEU_MS, VICE_TRAPACA, VICE_MISSAO, VICE_LOJA, VICE_ESCONDERIJO_MS, VICE_FUGA_MS, type GolpeId } from './vice-city'
 import { narraGalera } from './giro-galera' // 🎤 manchetes sobre as pessoas da sala (26/09)
 import { condicaoAtiva, divisaoDaCarreira, DIV_COM_GAS, gasDoElenco, jogosDoElenco, chaveCarry } from './condicao' // 😓 gás: divisão de VERDADE + o cansaço que atravessa a virada (13/09)
 import type { PreparadorKey } from './preparadores'
@@ -1239,7 +1239,7 @@ function applyStadiumIncome(coins: Record<number, number> | undefined, stads: Es
 import type { CareerTeam } from './data'
 import { ligaEscudosOficiais } from './escudo-oficial-chave'
 import { baralhoOficial, semBaseEscondida } from './baralho-oficial-carga' // 🇧🇷 cartas do modo: pedaço separado, baixado só por quem entra nele
-import { brasilOficialLiberado, previaCentral, janelaNovaLiberada } from './sport' // 🇧🇷 Brasil Oficial (15/11): por enquanto SÓ a conta do Diego
+import { brasilOficialLiberado, previaCentral, janelaNovaLiberada, viceCartasTeste } from './sport' // 🇧🇷 Brasil Oficial (15/11): por enquanto SÓ a conta do Diego
 import { clubeOficial, CLUBES_BR, CLUBES_BR_TODOS, clubesDaDivisao, cartasDoClube, sorteiaElenco } from './brasil-oficial'
 import { COPAS_REGIONAIS, ehCopaRegional, forcaDoClube, xiDaMaquinaClube } from './copa-regional' // 🏟️ copas regionais (10/10)
 import { MUNDIAL_CLUBES, confedDoClube } from './mundial-sala' // 🌍 Só Super Mundial (26/11)
@@ -7444,10 +7444,11 @@ function viceRng(state: EscState): () => number {
 function viceNovo(): ViceState {
   return { mao: {}, recebidas: {}, estrelas: {}, ultimo: {}, blitzAte: {}, tiroteioAte: {}, tanqueAte: {}, barreiraIdx: {}, cadeia: {}, multa: {}, lavagem: {}, propina: {}, colete: {}, fuga: {}, segredo: {}, feed: [], n: 0 }
 }
-function viceFeed(state: EscState, txt: [string, string], busted = false, cena?: 'aviao' | 'paraquedas' | 'jacare') {
+type ViceCenaMeta = { g: GolpeId | 'jacare_bote'; de: number; para?: number; volta?: 'colete' | 'fuga' }
+function viceFeed(state: EscState, txt: [string, string], busted = false, cena?: 'aviao' | 'paraquedas' | 'jacare', meta?: ViceCenaMeta) {
   const v = state.pa?.vice
   if (!v) return
-  v.feed.unshift({ id: ++v.n, pt: txt[0], en: txt[1], t: Date.now(), ...(busted ? { busted: true } : {}), ...(cena ? { cena } : {}) })
+  v.feed.unshift({ id: ++v.n, pt: txt[0], en: txt[1], t: Date.now(), ...(busted ? { busted: true } : {}), ...(cena ? { cena } : {}), ...(meta ?? {}) })
   if (v.feed.length > 12) v.feed.length = 12
 }
 /** 🃏 dá 1 carta pra cada técnico de GENTE que ainda não recebeu `ate` cartas (1 no começo, 2 na metade) */
@@ -7458,7 +7459,7 @@ function viceDistribui(state: EscState, ate: number) {
     if (!m.isHuman) continue
     if ((v.recebidas[m.id] ?? 0) >= ate) continue
     v.recebidas[m.id] = (v.recebidas[m.id] ?? 0) + 1
-    ;(v.mao[m.id] = v.mao[m.id] ?? []).push(sorteiaGolpe(viceRng(state)))
+    ;(v.mao[m.id] = v.mao[m.id] ?? []).push(sorteiaGolpe(viceRng(state), [], viceCartasTeste()))
   }
 }
 /** 🃏 19/11: quantas cartas de golpe por técnico (escolha da sala: 3 padrão · 4 · 5) */
@@ -7498,6 +7499,26 @@ const viceForca = (c: WonCard | Card) => (c.hi ?? 0) + (c.lo ?? 0) + (c.fame ?? 
  *  jogadores profissionais… os melhores"*): o 1º a chegar em 5 estrelas é PEGO na hora (a sala inteira vê, com sirene) e daí em diante
  *  ninguém mais leva estrela nem BUSTED. A pena cai no FIM do pregão (`viceBustedPena`, chamado em `paFecha`): os 5 melhores dele viram
  *  5 cartas reais de categoria Profissional da MESMA posição. */
+/** 🚨 03/12 (Diego: *"quando ele usar… como ele usa a do mergulho e a do funilaria"*): chegou em 5 estrelas, a polícia leva 10 s
+ *  pra chegar — a sala inteira vê e ele pode fugir com 🎨 Funilaria (zera) ou 🤿 Mergulho (−2). Não fugiu: BUSTED (no tique). */
+function viceCerca(state: EscState, alvo: number) {
+  const v = state.pa?.vice
+  const m = state.managers.find(x => x.id === alvo)
+  if (!v || !m || v.busted !== undefined || v.cercado?.[alvo]) return
+  ;(v.cercado = v.cercado ?? {})[alvo] = Date.now() + VICE_FUGA_MS
+  viceFeed(state, [`🚨 A POLÍCIA ESTÁ CHEGANDO NO ${m.teamName.toUpperCase()}! 5 estrelas — 10 s pra fugir`, `🚨 THE POLICE ARE COMING FOR ${m.teamName.toUpperCase()}! 5 stars — 10 s to escape`])
+}
+/** 🚨 o tique resolve quem não fugiu a tempo (o 1º vira BUSTED; depois dele ninguém mais é pego — regra de 19/11) */
+function viceCercoTick(state: EscState) {
+  const v = state.pa?.vice
+  if (!v?.cercado) return
+  const agora = Date.now()
+  for (const [id, ate] of Object.entries(v.cercado).sort((a, b) => a[1] - b[1])) {
+    if (v.busted !== undefined) { delete v.cercado[+id]; continue }
+    if ((v.estrelas[+id] ?? 0) < VICE_BUSTED_EM) { delete v.cercado[+id]; continue } // fugiu
+    if (ate <= agora) { delete v.cercado[+id]; viceBusted(state, +id) }
+  }
+}
 function viceBusted(state: EscState, alvo: number) {
   const v = state.pa?.vice
   const m = state.managers.find(x => x.id === alvo)
@@ -7572,7 +7593,7 @@ function viceJacareConfere(state: EscState, vitId: number, cardId: string, pago:
   delete v.jacare![vitId]
   const pega: WonCard = { ...c, id: `vice-jacare-${ben.id}-${v.n}`, paid: 0, buyPrice: 0, via: 'monte' } as WonCard
   if (!viceColocaNoTime(state, ben, pega)) { vit.squad.splice(i, 0, c); if (pago > 0) vit.money -= pago; return }
-  viceFeed(state, [`🐊 O JACARÉ PEGOU! ${c.name} saiu do ${vit.teamName} e foi pro ${ben.teamName}${pago > 0 ? ` (o ${vit.teamName} recebeu ${pago} de volta)` : ''}`, `🐊 THE GATOR STRUCK! ${c.name} left ${vit.teamName} for ${ben.teamName}${pago > 0 ? ` (${vit.teamName} got ${pago} back)` : ''}`], false, 'jacare')
+  viceFeed(state, [`🐊 O JACARÉ PEGOU! ${c.name} saiu do ${vit.teamName} e foi pro ${ben.teamName}${pago > 0 ? ` (o ${vit.teamName} recebeu ${pago} de volta)` : ''}`, `🐊 THE GATOR STRUCK! ${c.name} left ${vit.teamName} for ${ben.teamName}${pago > 0 ? ` (${vit.teamName} got ${pago} back)` : ''}`], false, 'jacare', { g: 'jacare_bote', de: ben.id, para: vit.id })
 }
 /** dá pra usar esta carta EM SI MESMO agora? (a tela apaga o botão com a MESMA conta do motor) */
 export function vicePodeUsar(state: EscState, id: GolpeId, mgrId: number): boolean {
@@ -7580,6 +7601,8 @@ export function vicePodeUsar(state: EscState, id: GolpeId, mgrId: number): boole
   const eu = state.managers.find(m => m.id === mgrId)
   if (!v || !eu) return false
   if (id === 'loja') return Math.floor(eu.money) >= VICE_LOJA
+  // 🎨🤿 03/12: depois do BUSTED estrela não conta mais — e sem estrela não tem do que fugir
+  if (id === 'funilaria' || id === 'mergulho') return v.busted === undefined && (v.estrelas[mgrId] ?? 0) > 0
   if (id === 'missao') return !!paMesa(state, 0)?.card
   if (id === 'paraquedas') return !!viceCartaLivre(state, 5, SECTORS.filter(p => eu.squad.some(c => c.pos === p) || openSlots(eu, p) > 0), () => 0)
   return true
@@ -7605,6 +7628,7 @@ function viceAplica(state: EscState, id: GolpeId, ben: Manager, vit: Manager): s
       vit.money -= x; ben.money += x
       return String(x)
     }
+    case 'parceria': { const p = (v.parceria = v.parceria ?? {}); p[ben.id] = vit.id; p[vit.id] = ben.id; return undefined }
     case 'blitz': v.blitzAte[vit.id] = agora + VICE_BLITZ_MS; return undefined
     case 'tiroteio': v.tiroteioAte[vit.id] = agora + VICE_TIROTEIO_MS; return undefined
     case 'tanque': v.tanqueAte[vit.id] = agora + VICE_TANQUE_MS; return undefined
@@ -7676,7 +7700,9 @@ function viceUsa(state: EscState, mgrId: number, id: GolpeId, alvoId?: number): 
     if (id === 'colete') v.colete[mgrId] = true
     else if (id === 'fuga') v.fuga[mgrId] = true
     else if (id === 'propina') v.propina[mgrId] = true
-    else if (id === 'funilaria') v.estrelas[mgrId] = 0
+    else if (id === 'esconderijo') (v.esconderijoAte = v.esconderijoAte ?? {})[mgrId] = Date.now() + VICE_ESCONDERIJO_MS
+    else if (id === 'funilaria') { v.estrelas[mgrId] = 0; if (v.cercado) delete v.cercado[mgrId] }
+    else if (id === 'mergulho') { v.estrelas[mgrId] = Math.max(0, (v.estrelas[mgrId] ?? 0) - 2); if (v.cercado) delete v.cercado[mgrId] }
     else if (id === 'x9') v.segredo[mgrId] = { tipo: 'x9', linhas: pa.fila.slice(pa.idx + 1, pa.idx + 4).map(c => `${c.pos} · ${c.name} (${c.club} ${c.year})`), ate: Date.now() + 15_000 }
     else if (id === 'sniper') {
       const linhas = state.managers.filter(m => m.isHuman || (v.estrelas[m.id] ?? 0) > 0).map(m => ({ t: m.teamName, e: v.estrelas[m.id] ?? 0 }))
@@ -7684,34 +7710,34 @@ function viceUsa(state: EscState, mgrId: number, id: GolpeId, alvoId?: number): 
       v.segredo[mgrId] = { tipo: 'sniper', linhas, ate: Date.now() + 15_000 }
     } else if (id === 'trapaca') {
       eu.money += VICE_TRAPACA
-      viceFeed(state, anuncioGolpe('trapaca', eu.teamName))
-      if (v.busted === undefined) { v.estrelas[mgrId] = (v.estrelas[mgrId] ?? 0) + 1; if ((v.estrelas[mgrId] ?? 0) >= VICE_BUSTED_EM) viceBusted(state, mgrId) }
+      viceFeed(state, anuncioGolpe('trapaca', eu.teamName), false, undefined, { g: 'trapaca', de: mgrId })
+      if (v.busted === undefined) { v.estrelas[mgrId] = (v.estrelas[mgrId] ?? 0) + 1; if ((v.estrelas[mgrId] ?? 0) >= VICE_BUSTED_EM) viceCerca(state, mgrId) }
       return true
     } else if (id === 'missao') {
       (v.missao = v.missao ?? {})[mgrId] = pa.idx
     } else if (id === 'loja') {
       eu.money -= VICE_LOJA
-      mao.push(sorteiaGolpe(viceRng(state), ['loja']))
+      mao.push(sorteiaGolpe(viceRng(state), ['loja'], viceCartasTeste()))
     } else if (id === 'paraquedas') {
       const c = viceCartaLivre(state, 5, SECTORS.filter(p => eu.squad.some(x => x.pos === p) || openSlots(eu, p) > 0), viceRng(state))!
       const nova = { ...c, id: `vice-paraquedas-${mgrId}-${v.n}`, paid: 0, buyPrice: 0, via: 'monte' } as WonCard
       if (!viceColocaNoTime(state, eu, nova)) { mao.push(id); return false }
-      viceFeed(state, anuncioGolpe('paraquedas', eu.teamName, undefined, c.name), false, 'paraquedas')
+      viceFeed(state, anuncioGolpe('paraquedas', eu.teamName, undefined, c.name), false, 'paraquedas', { g: 'paraquedas', de: mgrId })
       viceJacareConfere(state, mgrId, nova.id, 0)
       return true
     } else if (id === 'contrabando') {
       const gente = state.managers.filter(m => m.isHuman)
       const sorte = gente[Math.floor(viceRng(state)() * gente.length)] ?? eu
-      ;(v.mao[sorte.id] = v.mao[sorte.id] ?? []).push(sorteiaGolpe(viceRng(state), ['contrabando']))
-      viceFeed(state, anuncioGolpe('contrabando', eu.teamName, undefined, sorte.teamName), false, 'aviao')
+      ;(v.mao[sorte.id] = v.mao[sorte.id] ?? []).push(sorteiaGolpe(viceRng(state), ['contrabando'], viceCartasTeste()))
+      viceFeed(state, anuncioGolpe('contrabando', eu.teamName, undefined, sorte.teamName), false, 'aviao', { g: 'contrabando', de: mgrId, para: sorte.id })
       return true
     } else if (id === 'bolsa') {
-      const novo = sorteiaGolpe(viceRng(state), ['bolsa'])
+      const novo = sorteiaGolpe(viceRng(state), ['bolsa'], viceCartasTeste())
       mao.push(novo)
-      viceFeed(state, anuncioGolpe('bolsa', eu.teamName, undefined, `${GOLPES[novo].emoji} ${GOLPES[novo].nome[0]}`))
+      viceFeed(state, anuncioGolpe('bolsa', eu.teamName, undefined, `${GOLPES[novo].emoji} ${GOLPES[novo].nome[0]}`), false, undefined, { g: 'bolsa', de: mgrId })
       return true
     }
-    viceFeed(state, anuncioGolpe(id, eu.teamName))
+    viceFeed(state, anuncioGolpe(id, eu.teamName), false, undefined, { g: id, de: mgrId })
     return true
   }
   const alvo = state.managers.find(m => m.id === alvoId)
@@ -7721,24 +7747,41 @@ function viceUsa(state: EscState, mgrId: number, id: GolpeId, alvoId?: number): 
   mao.splice(k, 1)
   if (v.colete[alvo.id]) {
     delete v.colete[alvo.id]
-    viceFeed(state, [`🛡️ ${eu.teamName} tentou ${g.emoji} ${g.nome[0]} no ${alvo.teamName}… o colete segurou!`, `🛡️ ${eu.teamName} tried ${g.emoji} ${g.nome[1]} on ${alvo.teamName}… the vest held!`])
+    viceFeed(state, [`🛡️ ${eu.teamName} tentou ${g.emoji} ${g.nome[0]} no ${alvo.teamName}… o colete segurou!`, `🛡️ ${eu.teamName} tried ${g.emoji} ${g.nome[1]} on ${alvo.teamName}… the vest held!`], false, undefined, { g: id, de: mgrId, para: alvo.id, volta: 'colete' })
     return true
   }
   let ben: Manager = eu, vit: Manager = alvo
   if (v.fuga[alvo.id]) {
     delete v.fuga[alvo.id]
     ben = alvo; vit = eu
-    viceFeed(state, [`🚁 O ${alvo.teamName} fugiu de helicóptero e devolveu o ${g.emoji} ${g.nome[0]} pro ${eu.teamName}!`, `🚁 ${alvo.teamName} escaped by chopper and sent the ${g.emoji} ${g.nome[1]} back to ${eu.teamName}!`])
+    viceFeed(state, [`🚁 O ${alvo.teamName} fugiu de helicóptero e devolveu o ${g.emoji} ${g.nome[0]} pro ${eu.teamName}!`, `🚁 ${alvo.teamName} escaped by chopper and sent the ${g.emoji} ${g.nome[1]} back to ${eu.teamName}!`], false, undefined, { g: id, de: mgrId, para: alvo.id, volta: 'fuga' })
   }
   const extra = viceAplica(state, id, ben, vit)
   if (extra === null) {
     viceFeed(state, [`${g.emoji} ${ben.teamName} tentou ${g.nome[0]} no ${vit.teamName}, mas não deu (nada pra pegar ou sem vaga)`, `${g.emoji} ${ben.teamName} tried ${g.nome[1]} on ${vit.teamName}, but it didn’t work`])
     return true
   }
-  viceFeed(state, anuncioGolpe(id, ben.teamName, vit.teamName, extra))
+  viceFeed(state, anuncioGolpe(id, ben.teamName, vit.teamName, extra), false, undefined, { g: id, de: ben.id, para: vit.id })
+  // ❤️ 03/12 — Lucia, meu amor: quem estava amarrado com a vítima leva o MESMO golpe junto (e o laço se desfaz dos dois lados)
+  const vitimas: Manager[] = [vit]
+  const par = id !== 'parceria' ? v.parceria?.[vit.id] : undefined
+  if (par !== undefined) {
+    delete v.parceria![vit.id]; delete v.parceria![par]
+    const outro = state.managers.find(m => m.id === par)
+    if (outro && outro.id !== ben.id) {
+      const ex2 = viceAplica(state, id, ben, outro)
+      if (ex2 !== null) {
+        viceFeed(state, [`❤️ Lucia, meu amor! O ${outro.teamName} estava amarrado com o ${vit.teamName} e levou ${g.emoji} ${g.nome[0]} junto`, `❤️ Lucia, my love! ${outro.teamName} was tied to ${vit.teamName} and took the ${g.emoji} ${g.nome[1]} too`], false, undefined, { g: id, de: ben.id, para: outro.id })
+        vitimas.push(outro)
+      }
+    }
+  }
   if (v.busted !== undefined) return true // 🚨 19/11: a polícia já pegou o 1º — ninguém mais leva estrela
-  v.estrelas[vit.id] = (v.estrelas[vit.id] ?? 0) + 1
-  if (v.busted === undefined && (v.estrelas[vit.id] ?? 0) >= VICE_BUSTED_EM) viceBusted(state, vit.id)
+  for (const w of vitimas) {
+    if (v.busted !== undefined) break
+    v.estrelas[w.id] = (v.estrelas[w.id] ?? 0) + 1
+    if ((v.estrelas[w.id] ?? 0) >= VICE_BUSTED_EM) viceCerca(state, w.id)
+  }
   return true
 }
 /** 🔒 o jogador mais caro que ele levou NESTE pregão (pago > 0, nunca de mentira) — o alvo da Cadeia */
@@ -7750,6 +7793,8 @@ export function viceAlvoServe(state: EscState, id: GolpeId, mgrId: number, alvoI
   const v = state.pa?.vice
   const eu = state.managers.find(m => m.id === mgrId), alvo = state.managers.find(m => m.id === alvoId)
   if (!v || !eu || !alvo || eu.id === alvo.id) return false
+  if ((v.esconderijoAte?.[alvo.id] ?? 0) > Date.now()) return false // 🏚️ 03/12: escondido, ninguém mira
+  if (id === 'parceria') return v.parceria?.[mgrId] === undefined && v.parceria?.[alvo.id] === undefined // ❤️ um par por vez
   if (id === 'roubo') {
     const cid = v.ultimo[alvo.id]
     const c = cid ? alvo.squad.find(x => x.id === cid) : undefined
@@ -7909,12 +7954,13 @@ function paAssinatura(state: EscState): string {
   const pa = state.pa
   if (!pa) return `fim|${state.phase}|${state.screen}`
   const mesa = (k: number) => { const mv = paMesa(state, k); return mv ? `${mv.card?.id ?? '-'}:${mv.M.lider}:${mv.M.preco}:${mv.M.lances.length}:${mv.M.deadline}:${mv.M.viraAte ?? 0}:${mv.M.viraId ?? ''}` : '' }
-  return `${state.phase}|${state.screen}|${pa.idx}|${pa.vendidos.length}|${pa.sobras.length}|${mesa(0)}|${pa.duplo ? mesa(1) : ''}`
+  return `${state.phase}|${state.screen}|${pa.idx}|${pa.vendidos.length}|${pa.sobras.length}|${mesa(0)}|${pa.duplo ? mesa(1) : ''}|${pa.vice ? `${pa.vice.feed[0]?.id ?? 0}|${pa.vice.busted ?? ''}|${Object.keys(pa.vice.cercado ?? {}).join(',')}` : ''}`
 }
 function paTick(state: EscState) {
   const pa = state.pa
   if (!pa) return
   pa.tiques++
+  viceCercoTick(state) // 🚨 03/12: quem não fugiu da polícia em 10 s
   for (const k of paMesasAtivas(state)) {
     if (!state.pa) return
     paTickMesa(state, k)
