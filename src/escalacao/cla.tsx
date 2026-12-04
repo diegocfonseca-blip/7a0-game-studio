@@ -8,7 +8,8 @@
 // · O SELO é da PESSOA: sala de espera, chat, perfil e amigos — SEMPRE na linha de baixo do nome, pequeno, sem tirar nada do
 //   lugar (escudo, presidente, cor do plano, medalha). Tabela/placar/jogo/leilão NUNCA mostram clã (lá é o clube).
 // · Os selos vêm em LOTE (uma ida ao banco pra sala inteira) e ficam guardados na memória — nada de canal (regra do tráfego).
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { CORES_IDENTIDADE } from './clube-identidade-model'
 import { supabase } from '../lib/supabase'
 import { tr } from './lang'
 import { Escudo } from './escudos'
@@ -32,8 +33,44 @@ export const EMBLEMAS: { ic: string; cor: string }[] = [
   { ic: '🔨', cor: ROXO }, { ic: '🦅', cor: '#C2452F' }, { ic: '🌳', cor: GREEN }, { ic: '🌙', cor: '#1C1C1C' },
   { ic: '⭐', cor: '#E8A900' }, { ic: '⚡', cor: '#2563EB' }, { ic: '🔥', cor: '#EA580C' }, { ic: '🛡️', cor: '#94A3B8' },
 ]
+// 🎨 04/12 (Diego: "mais opções de cores e emojis… igual fizemos com o escudo, mas emojis diferentes"): o líder MONTA o emblema —
+// 'k:<cor1>-<cor2>-<formato>-<desenho>-<emoji>' (índices; cores = as mesmas do escudo do clube). O banco confere o formato
+// (`esc_cla_emblema`). O escudo do batismo/pago fica guardado em `emblema_fixo` e o líder volta pra ele quando quiser.
+export const CLA_EMOJIS = ['⚔️','🗡️','🏹','🛡️','👑','💎','🔱','🐲','🦂','🦊','🐻','🦉','🐍','🦖','🐝','🕷️','🦬','🐗','🦏','🐘','🦌','🐆','🦩','🦚','🌋','❄️','☠️','🎯','🎲','🃏','🚀','🛸','🏴‍☠️','⚓','🔨','🔮','🧿','🍺','🎸','🎧','🥷','🤠','👹','🤖','🌊','☄️','🌹','🏆'] as const
+export type MontaEmb = { c1: number; c2: number; forma: number; desenho: number; emoji: number }
+const MONTA_RE = /^k:(\d{1,2})-(\d{1,2})-([0-3])-([0-3])-(\d{1,2})$/
+export function lerMontado(emblema: string): MontaEmb | null {
+  const m = MONTA_RE.exec(emblema)
+  if (!m) return null
+  const [c1, c2, forma, desenho, emoji] = m.slice(1).map(Number)
+  if (c1 >= CORES_IDENTIDADE.length || c2 >= CORES_IDENTIDADE.length || emoji >= CLA_EMOJIS.length) return null
+  return { c1, c2, forma, desenho, emoji }
+}
+export const montaEmblema = (e: MontaEmb) => `k:${e.c1}-${e.c2}-${e.forma}-${e.desenho}-${e.emoji}`
+const FORMAS = ['M5 5H81V50Q81 85 43 96Q5 85 5 50Z', 'M43 6A40 44 0 1 0 43.01 6Z', 'M43 4L82 27V73L43 96L4 73V27Z', 'M20 5H66Q81 5 81 20V80Q81 95 66 95H20Q5 95 5 80V20Q5 5 20 5Z']
+function EmblemaMontado({ e, size }: { e: MontaEmb; size: number }) {
+  const id = useId().replace(/:/g, '')
+  const a = CORES_IDENTIDADE[e.c1], b = CORES_IDENTIDADE[e.c2]
+  const w = size * 0.86
+  return <span style={{ position: 'relative', width: w, height: size, flex: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+    <svg viewBox="0 0 86 100" width={w} height={size} style={{ position: 'absolute', inset: 0 }} aria-hidden>
+      <defs><clipPath id={`k${id}`}><path d={FORMAS[e.forma]} /></clipPath></defs>
+      <g clipPath={`url(#k${id})`}>
+        <rect width="86" height="100" fill={a} />
+        {e.desenho === 1 && <rect x="43" width="43" height="100" fill={b} />}
+        {e.desenho === 2 && <rect y="36" width="86" height="28" fill={b} />}
+        {e.desenho === 3 && <>{[12, 38, 64].map(x => <rect key={x} x={x} width="10" height="100" fill={b} />)}</>}
+        {e.desenho === 0 && <path d={FORMAS[e.forma]} fill="none" stroke={b} strokeWidth="16" />}
+      </g>
+      <path d={FORMAS[e.forma]} fill="none" stroke={INK} strokeWidth={size > 30 ? 3 : 1.5} vectorEffect="non-scaling-stroke" />
+    </svg>
+    <span style={{ position: 'relative', fontSize: size * 0.46, lineHeight: 1 }}>{CLA_EMOJIS[e.emoji]}</span>
+  </span>
+}
 export function EmblemaCla({ emblema, size = 24 }: { emblema: string; size?: number }) {
   if (emblema.startsWith('escudo:')) return <span style={{ display: 'inline-flex', height: size, flex: 'none' }}><Escudo nome={emblema.slice(7)} size={size} /></span>
+  const mont = lerMontado(emblema)
+  if (mont) return <EmblemaMontado e={mont} size={size} />
   const e = EMBLEMAS[Number(emblema.slice(2))] ?? EMBLEMAS[0]
   return <span style={{ width: size * 0.86, height: size, flex: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: e.cor, border: `${size > 30 ? 3 : 1.5}px solid ${INK}`, borderRadius: `${size * 0.2}px ${size * 0.2}px ${size * 0.45}px ${size * 0.45}px`, fontSize: size * 0.5, lineHeight: 1 }}>{e.ic}</span>
 }
@@ -328,7 +365,7 @@ export function AbaCla({ amigos, onPerfil, querCriar }: { amigos: { uid: string;
         }}>⚔️ {tr('Criar meu clã', 'Create my clan')}</button>
         {souLider(c) && <button style={bt(editaNome !== null ? INK : '#fff', editaNome !== null ? GOLD : INK)} onClick={() => setEditaNome(v => v === null ? c.nome : null)}>✏️ {tr('nome', 'name')}</button>}
         {souLider(c) && <button style={bt(editaDesc !== null ? INK : '#fff', editaDesc !== null ? GOLD : INK)} onClick={() => setEditaDesc(v => v === null ? (c.descricao ?? '') : null)}>📝 {tr('descrição', 'description')}</button>}
-        {souLider(c) && /^e:\d{1,2}$/.test(c.emblema) && <button style={bt(trocaEmb ? INK : '#fff', trocaEmb ? GOLD : INK)} onClick={() => setTrocaEmb(v => !v)}>🎨 {tr('emblema', 'emblem')}</button>}
+        {souLider(c) && <button style={bt(trocaEmb ? INK : '#fff', trocaEmb ? GOLD : INK)} onClick={() => setTrocaEmb(v => !v)}>🎨 {tr('emblema', 'emblem')}</button>}
         {souLider(c) && <button disabled={ocupado} style={bt('#fff', INK)} onClick={() => void faz('esc_cla_aberto', { p_aberto: !c.aberto, ...alvo })}>{c.aberto ? tr('🔒 fechar', '🔒 close') : tr('🔓 abrir', '🔓 open')}</button>}
         <button disabled={ocupado} style={bt('#fff', RED)} onClick={() => {
           if (souLider(c) && c.membros > 1) { setPres({ cla: c }); return }
@@ -349,13 +386,7 @@ export function AbaCla({ amigos, onPerfil, querCriar }: { amigos: { uid: string;
         <p style={{ fontSize: 10.5, fontWeight: 700, color: '#666', margin: '3px 0 6px' }}>{editaDesc.length}/200 · {tr('sem link e sem palavrão · em branco = sem descrição', 'no links, no swearing · blank = no description')}</p>
         <button disabled={ocupado} style={{ ...bt(GREEN, '#fff'), width: '100%', padding: 9 }} onClick={() => { const t = editaDesc; setEditaDesc(null); void faz('esc_cla_descricao', { p_cla: c.id, p_texto: t }, tr('📝 Descrição salva!', '📝 Description saved!')) }}>{tr('Salvar descrição', 'Save description')}</button>
       </div>}
-      {trocaEmb && souLider(c) && <div style={caixa}>
-        <p style={h3}>🎨 {tr('Trocar o emblema do clã', 'Change the clan emblem')}</p>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-          {EMBLEMAS.map((_, i) => { const k = `e:${i}`; return <button key={k} disabled={ocupado} onClick={() => { setTrocaEmb(false); void faz('esc_cla_emblema', { p_emblema: k, p_cla: c.id }, tr('🎨 Emblema trocado!', '🎨 Emblem changed!')) }} style={{ border: `3px solid ${c.emblema === k ? GOLD : 'transparent'}`, borderRadius: 10, background: c.emblema === k ? '#FFF3C4' : 'transparent', padding: 2, cursor: 'pointer' }}><EmblemaCla emblema={k} size={34} /></button> })}
-        </div>
-        <p style={{ fontSize: 10.5, fontWeight: 700, color: '#666', margin: '6px 0 0' }}>{tr('Quer um escudo desenhado à mão, só do seu clã? É na 🛒 Loja (R$ 9,90).', 'Want a hand-drawn crest just for your clan? It is in the 🛒 Shop (R$ 9.90).')}</p>
-      </div>}
+      {trocaEmb && souLider(c) && <EditorEmblema c={c} ocupado={ocupado} onEscolher={k => { setTrocaEmb(false); void faz('esc_cla_emblema', { p_emblema: k, p_cla: c.id }, tr('🎨 Emblema trocado!', '🎨 Emblem changed!')) }} />}
       {semPlano && !p.pode_criar && <CriarSemPlano onProcurar={() => { setSemPlano(false); setTela('procurar') }} onLiberou={() => { setSemPlano(false); setTela('criar'); carrega() }} />}
       {!ehExtra && <EscudoClaLoja />}
       <p style={{ fontSize: 11, color: INK, fontWeight: 800, margin: '10px 2px 0', lineHeight: 1.4, background: '#FFF3C4', border: `2px solid ${INK}`, borderRadius: 9, padding: '6px 8px' }}>{tr(REGRA_DOIS[0], REGRA_DOIS[1])}</p>
@@ -399,6 +430,44 @@ function CriarSemPlano({ onProcurar, onLiberou }: { onProcurar: () => void; onLi
     </div>
   )
 }
+// 🎨 04/12: editor do emblema (só o líder). Escudo do batismo/pago (sempre dele) · prontos · monte o seu.
+export function EditorEmblema({ c, ocupado, onEscolher }: { c: ClaJson; ocupado: boolean; onEscolher: (k: string) => void }) {
+  const [fixo, setFixo] = useState<string | null>(c.emblema.startsWith('escudo:') ? c.emblema : null)
+  useEffect(() => { supabase.rpc('esc_cla_emblema_fixo', { p_cla: c.id }).then(({ data }) => { if (typeof data === 'string' && data.startsWith('escudo:')) setFixo(data) }, () => {}) }, [c.id])
+  const [m, setM] = useState<MontaEmb>(() => lerMontado(c.emblema) ?? { c1: 14, c2: 6, forma: 0, desenho: 0, emoji: 0 })
+  const k = montaEmblema(m)
+  const sel = (on: boolean): CSSProperties => ({ border: `3px solid ${on ? GOLD : 'transparent'}`, borderRadius: 10, background: on ? '#FFF3C4' : 'transparent', padding: 2, cursor: 'pointer' })
+  const sub: CSSProperties = { ...OSW, fontSize: 11, margin: '10px 0 4px', color: '#444' }
+  const cores = (campo: 'c1' | 'c2') => <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>{CORES_IDENTIDADE.map((cor, i) => <button key={cor} aria-label={cor} onClick={() => setM(v => ({ ...v, [campo]: i }))} style={{ width: 26, height: 26, borderRadius: 8, background: cor, border: `2px solid ${INK}`, boxShadow: m[campo] === i ? `0 0 0 3px ${GOLD}` : 'none', cursor: 'pointer' }} />)}</div>
+  return <div style={caixa}>
+    <p style={h3}>🎨 {tr('Emblema do clã', 'Clan emblem')}</p>
+    {fixo && <>
+      <p style={sub}>🛡️ {tr('Escudo do clube (sempre seu)', 'Club crest (always yours)')}</p>
+      <button disabled={ocupado} onClick={() => onEscolher(fixo)} style={{ ...sel(c.emblema === fixo), display: 'inline-flex', alignItems: 'center', gap: 8, padding: '4px 10px 4px 4px', ...OSW, fontSize: 12 }}><EmblemaCla emblema={fixo} size={40} />{c.emblema === fixo ? tr('Em uso', 'In use') : tr('Voltar pra ele', 'Switch back')}</button>
+      <p style={{ fontSize: 10.5, fontWeight: 700, color: '#666', margin: '4px 0 0' }}>{tr('Pode usar outro emblema à vontade: este fica guardado e você volta quando quiser.', 'Use another emblem freely: this one stays saved and you can switch back anytime.')}</p>
+    </>}
+    <p style={sub}>{tr('Prontos', 'Ready-made')}</p>
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+      {EMBLEMAS.map((_, i) => { const e = `e:${i}`; return <button key={e} disabled={ocupado} onClick={() => onEscolher(e)} style={sel(c.emblema === e)}><EmblemaCla emblema={e} size={34} /></button> })}
+    </div>
+    <p style={sub}>✨ {tr('Monte o seu', 'Make your own')}</p>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12, background: '#F4ECD6', border: `2px solid ${INK}`, borderRadius: 12, padding: 10 }}>
+      <EmblemaCla emblema={k} size={72} />
+      <div style={{ ...OSW, fontSize: 15, lineHeight: 1.1 }}>{c.nome}<div style={{ fontSize: 10.5, fontWeight: 700, textTransform: 'none', fontFamily: 'inherit', color: '#555', marginTop: 3 }}>{tr('É assim que aparece no selo de todo membro.', 'This is how it shows on every member’s badge.')}</div></div>
+    </div>
+    <p style={sub}>{tr('Cor principal', 'Main colour')}</p>{cores('c1')}
+    <p style={sub}>{tr('Cor do detalhe', 'Detail colour')}</p>{cores('c2')}
+    <p style={sub}>{tr('Formato', 'Shape')}</p>
+    <div style={{ display: 'flex', gap: 6 }}>{FORMAS.map((_, i) => <button key={i} onClick={() => setM(v => ({ ...v, forma: i }))} style={sel(m.forma === i)}><EmblemaCla emblema={montaEmblema({ ...m, forma: i })} size={34} /></button>)}</div>
+    <p style={sub}>{tr('Desenho', 'Pattern')}</p>
+    <div style={{ display: 'flex', gap: 6 }}>{[0, 1, 2, 3].map(i => <button key={i} onClick={() => setM(v => ({ ...v, desenho: i }))} style={sel(m.desenho === i)}><EmblemaCla emblema={montaEmblema({ ...m, desenho: i })} size={34} /></button>)}</div>
+    <p style={sub}>{tr('Símbolo', 'Symbol')}</p>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(36px, 1fr))', gap: 4 }}>{CLA_EMOJIS.map((em, i) => <button key={em} aria-label={em} onClick={() => setM(v => ({ ...v, emoji: i }))} style={{ ...sel(m.emoji === i), fontSize: 20, lineHeight: 1, padding: 5 }}>{em}</button>)}</div>
+    <button disabled={ocupado || c.emblema === k} style={{ ...bt(GREEN, '#fff'), width: '100%', padding: 10, marginTop: 12 }} onClick={() => onEscolher(k)}>{c.emblema === k ? tr('✅ Em uso', '✅ In use') : tr('Usar este emblema', 'Use this emblem')}</button>
+    <p style={{ fontSize: 10.5, fontWeight: 700, color: '#666', margin: '6px 0 0' }}>{tr('Quer um escudo desenhado à mão, só do seu clã? É na 🛒 Loja (R$ 9,90).', 'Want a hand-drawn crest just for your clan? It is in the 🛒 Shop (R$ 9.90).')}</p>
+  </div>
+}
+
 type TrocaInfo = { erro: 'confirmar'; atual: string; atual_emblema: string; lider: boolean; sozinho: boolean; preso?: boolean }
 // 👑 o presidente quer sair/ir pra outro clã: antes, PASSAR a presidência (lista do clã; só quem tem plano pode receber) ou FECHAR o clã
 function ResolvePresidencia({ cla, claId, destino, onFicar, onPassou, onFechou }: { cla: string; claId: number; destino?: string; onFicar: () => void; onPassou: () => void; onFechou: () => void }) {
