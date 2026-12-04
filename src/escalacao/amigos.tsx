@@ -126,8 +126,8 @@ export function PerfilPublico({ uid, onClose, onAbrirOutro }: { uid: string; onC
             <div className="social-palco-chips">
               {[
                 p.semana ? [`${p.semana.pos}º`, tr('ranking da semana', 'weekly ranking'), `${p.semana.titulos} ${p.semana.titulos === 1 ? tr('título', 'title') : tr('títulos', 'titles')}`] : null,
-                [`${p.titulos?.salas ?? 0} 🏆`, tr('títulos no online', 'online titles'), ''],
-                (p.medalhas && (p.medalhas.ouro + p.medalhas.prata + p.medalhas.bronze) > 0) ? [`🥇${p.medalhas.ouro} 🥈${p.medalhas.prata} 🥉${p.medalhas.bronze}`, tr('pódios da semana', 'weekly podiums'), ''] : null,
+                [p.sempre ? `${p.sempre.pos}º` : '—', tr('ranking do online', 'online ranking'), p.sempre ? tr(`geral · ${p.sempre.titulos} ${p.sempre.titulos === 1 ? 'título' : 'títulos'}`, `all-time · ${p.sempre.titulos} ${p.sempre.titulos === 1 ? 'title' : 'titles'}`) : tr('sem título ainda', 'no title yet')],
+                p.rank ? [`${p.rank.pos}º`, tr('ranking da carreira', 'career ranking'), tr(`temporada ${p.rank.temporada}`, `season ${p.rank.temporada}`)] : null,
               ].filter((x): x is string[] => !!x).map(([a, b, c]) => (
                 <span key={b} className="social-palco-chip"><b>{a}</b><small>{b}{c ? ` · ${c}` : ''}</small></span>
               ))}
@@ -183,20 +183,7 @@ export function PerfilPublico({ uid, onClose, onAbrirOutro }: { uid: string; onC
             </div>}
           </div>
         )}
-        {/* 📊 28/10 (mockup perfil-trofeus.png, Diego): os DOIS rankings lado a lado e discretos — carreira (o melhor save, na
-            temporada dele) e o online de TODOS OS TEMPOS ("rank do online não deixa só global e não mensal") */}
-        <div className="social-profile-ranks" style={{ display: 'flex', gap: 8, marginTop: 10 }}>
-          {([
-            [p.rank ? `${p.rank.pos}º` : '—', tr('📊 Ranking da carreira', '📊 Career ranking'), p.rank ? tr(`temporada ${p.rank.temporada}`, `season ${p.rank.temporada}`) : tr('sem carreira na nuvem', 'no cloud career')],
-            [p.sempre ? `${p.sempre.pos}º` : '—', tr('🔨 Ranking do online', '🔨 Online ranking'), p.sempre ? tr(`geral · ${p.sempre.titulos} ${p.sempre.titulos === 1 ? 'título' : 'títulos'}`, `all-time · ${p.sempre.titulos} ${p.sempre.titulos === 1 ? 'title' : 'titles'}`) : tr('sem título ainda', 'no title yet')],
-          ] as const).map(([num, rot, sub]) => (
-            <div key={rot} style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 7, background: '#FFF7DA', border: `2px solid ${INK}`, borderRadius: 12, padding: '6px 8px', color: INK }}>
-              <span style={{ ...OSW, fontSize: 21, lineHeight: 1 }}>{num}</span>
-              <span style={{ minWidth: 0, fontSize: 10.5, fontWeight: 800, color: '#555', lineHeight: 1.15 }}><b style={{ display: 'block', color: INK }}>{rot}</b>{sub}</span>
-            </div>
-          ))}
-        </div>
-
+        {/* 📊 04/12 (Diego: "não precisa ter isso aqui, se vai repetir em cima"): os dois rankings foram pros blocos do palco */}
         {/* 🏆 títulos da carreira com as TAÇAS do jogo (as da Sala de Troféus): ganhou = colorida com ×N; falta = apagadinha */}
         <div className="social-profile-career" style={caixa}>
           <p style={h3}>🏆 {tr('Títulos na carreira', 'Career titles')}</p>
