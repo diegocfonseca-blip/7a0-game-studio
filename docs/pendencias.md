@@ -1,6 +1,9 @@
 ## 🌐 04/12 — Carreira online: o reteste achou 2 coisas
 - ⚔️ Retrospecto do clássico divergia entre os dois (A: 0·0·2, B: 1·1·0) porque usava o placar da coletiva, que é de cada aparelho.
   Conserto NO BRANCH (não publicado): conta só os jogos da temporada (iguais em todo aparelho).
+- ✅ CONSERTADO NO BRANCH (04/12): a trava comparava a internacional com a temporada NOVA (na janela de contratos o seasonNo já subiu);
+  agora `CO2_FECHA`/`Co2FecharTemporada` olham `seasonNo − 1`, e o botão "Mesmo time" some na carreira online (não existe lá).
+  Conferido com o save real travado (E2E Turma): CO2_FECHA passa. Detalhe original:
 - 🌎 **FIM DA T1 TRAVADO (anterior a 03/12, desde 27/11)**: na carreira E2E Turma (792F3B) os dois apertaram "⏭️ Pular as competições",
   o passo aparece ✅ INTERNACIONAL, mas `careerInternationalHistory` não ganha a linha da temporada → "Mesmo time" não faz nada (botão
   mudo) e o Leilão diz "Falta a temporada internacional". Suspeita: `begin(null, [])` em `career-international-view.tsx` sai cedo
