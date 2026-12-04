@@ -1,3 +1,13 @@
+## 🌐 04/12 — Carreira online: o reteste achou 2 coisas
+- ⚔️ Retrospecto do clássico divergia entre os dois (A: 0·0·2, B: 1·1·0) porque usava o placar da coletiva, que é de cada aparelho.
+  Conserto NO BRANCH (não publicado): conta só os jogos da temporada (iguais em todo aparelho).
+- 🌎 **FIM DA T1 TRAVADO (anterior a 03/12, desde 27/11)**: na carreira E2E Turma (792F3B) os dois apertaram "⏭️ Pular as competições",
+  o passo aparece ✅ INTERNACIONAL, mas `careerInternationalHistory` não ganha a linha da temporada → "Mesmo time" não faz nada (botão
+  mudo) e o Leilão diz "Falta a temporada internacional". Suspeita: `begin(null, [])` em `career-international-view.tsx` sai cedo
+  quando `p.co2.amigos` ainda é falso e a campanha "pular" nunca nasce/termina. Régua do bloqueio: `CO2_FECHA` (store) e
+  `Co2FecharTemporada` (co2-telas). Nenhuma carreira real afetada em 04/12 (só as 2 de teste existiam). Investigar antes de alguém
+  chegar no fim da T1.
+
 ## 🌐 03/12 — Carreira online: controle do dono + 3 novidades — ✅ PUBLICADO 03/12 ~23h BRT (commit ec6cdb86, deploy verde; Diego: "Publique as coisas da carreira online")
 - 👑 Faixa de situação igual pra todos (rolando/⏸ pausado pelo dono/já já) + Controle do dono enxuto; ⏸ pausa só na Dinâmica.
 - ⚔️ Clássico da turma: rival de GENTE na agenda da Central fica roxo/vermelho + cartão de destaque com o retrospecto da coletiva.

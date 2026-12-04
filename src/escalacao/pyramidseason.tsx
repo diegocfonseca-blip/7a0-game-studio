@@ -14121,9 +14121,8 @@ export function PyramidSeasonScreen() {
               const gf = m.hId === youId ? m.hg : m.ag, ga = m.hId === youId ? m.ag : m.hg
               daTemporada[gf > ga ? 0 : gf === ga ? 1 : 2]++
             }
-            const daColetiva = coletivaSana(state.careerColetiva?.[youId]).h2hPor[lado.adv]
-            const soma = (x?: [number, number, number]) => x ? x[0] + x[1] + x[2] : 0
-            h2h = soma(daColetiva) > soma(daTemporada) ? daColetiva : daTemporada
+            // ⚖️ só os jogos da temporada (iguais em todo aparelho): o da coletiva é de cada aparelho e os dois lados divergiam
+            h2h = daTemporada
           }
           agenda.push({ ...(classico ? { classico, h2h } : {}), dia: diaDaRodada(sn, r), comp: ligaNome, ...lado, onde: state.oficial ? estadioDoClube(lado.casa ? euNome : lado.adv).nome : undefined }) // 🏟️ no Oficial, ONDE é o jogo (o estádio do mandante)
           n++
