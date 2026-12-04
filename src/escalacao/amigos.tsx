@@ -14,7 +14,8 @@ import { supabase } from '../lib/supabase'
 import { tr } from './lang'
 import { SocialJanela as Janela } from './social-layout'
 import { APOIO_PERKS, ApoioSheen, vesteCor, CORES_EXTRA, type ApoioTier, type CorExtra } from './apoio'
-import { PresidenteDaConta } from './presidente-avatar'
+import { PresidenteDaConta, PresidenteEmPeDaConta, usePresidenteDe } from './presidente-avatar'
+import { pedeLoja } from './loja-clube'
 import { Escudo } from './escudos'
 import type { CompId } from './competicoes-visual'
 import { TrofeuPerfil } from './trofeus-perfil' // Coleção padronizada aprovada em 08/11.
@@ -99,18 +100,21 @@ export function PerfilPublico({ uid, onClose, onAbrirOutro }: { uid: string; onC
   const abrir = (u: string) => { if (onAbrirOutro) onAbrirOutro(u); else setAtual(u) }
   const acao = async (fn: () => PromiseLike<unknown>) => { setOcupado(true); try { await fn() } finally { setOcupado(false); carrega(atual) } }
 
+  const bonecoDele = usePresidenteDe(p && p !== 'erro' ? p.uid : null) // 🧍 04/12: o próprio perfil sem boneco ganha o convite pra montar
   const perk = vesteCor(APOIO_PERKS[(p && p !== 'erro' && p.tier && APOIO_PERKS[p.tier]) ? p.tier : 'bege'], p && p !== 'erro' && p.cor && p.cor in CORES_EXTRA ? p.cor as CorExtra : null) // 🎨 02/11
   return (
     <Janela tipo="perfil" titulo={tr('👤 Perfil', '👤 Profile')} onClose={onClose}><div className="social-profile-body"><div className="social-profile-grid">
       {p === null && <p style={{ textAlign: 'center', fontWeight: 800, margin: '24px 0' }}>{tr('carregando…', 'loading…')}</p>}
       {p === 'erro' && <p style={{ textAlign: 'center', fontWeight: 800, margin: '24px 0' }}>{tr('Não consegui abrir esse perfil agora. Tenta de novo.', 'Couldn’t open this profile right now. Try again.')}</p>}
       {p && p !== 'erro' && <>
-        <div className="social-profile-identity" data-profile-tier={p.tier ?? 'bege'} style={{ position: 'relative', overflow: 'hidden', border: `3px solid ${INK}`, borderRadius: 16, boxShadow: `4px 4px 0 ${INK}`, padding: 12, marginTop: 10, background: perk.grad, display: 'flex', gap: 12, alignItems: 'center' }}>
+        {/* 🧍 04/12 (mockup scripts/mockups/perfil-tela-cheia/cla-v2.png, Diego: "Ok pode fazer"): o presidente EM PÉ, grande, num
+            palco na cor do plano; quem não montou aparece com o boneco básico (sem aviso de "sem personagem"). */}
+        <div className="social-profile-identity social-profile-palco" data-profile-tier={p.tier ?? 'bege'} style={{ position: 'relative', overflow: 'hidden', border: `3px solid ${INK}`, borderRadius: 16, boxShadow: `4px 4px 0 ${INK}`, padding: '12px 12px 0', marginTop: 10, background: perk.grad, display: 'flex', gap: 12, alignItems: 'flex-end' }}>
           {perk.holo > 0 && <ApoioSheen holo={perk.holo} dur={3} />}
-          <div style={{ position: 'relative', zIndex: 2 }}>
-            <PresidenteDaConta uid={p.uid} size={86} reserva={p.clube ? <span style={{ width: 86, height: 86, borderRadius: '50%', border: `3px solid ${INK}`, background: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><Escudo nome={p.clube} size={60} /></span> : <Bolinha nome={p.nome} size={86} />} />
+          <div className="social-profile-boneco" style={{ position: 'relative', zIndex: 2, flex: 'none', alignSelf: 'flex-end' }}>
+            <PresidenteEmPeDaConta uid={p.uid} altura={260} />
           </div>
-          <div style={{ position: 'relative', zIndex: 2, minWidth: 0 }}>
+          <div style={{ position: 'relative', zIndex: 2, minWidth: 0, alignSelf: 'flex-start', paddingBottom: 12 }}>
             <div style={{ ...OSW, fontSize: 22, lineHeight: 1, color: INK }}>{p.nome}</div>
             {p.clube && <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4, ...OSW, fontSize: 13, color: INK }}><Escudo nome={p.clube} size={22} />{p.clube}</div>}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 6 }}>
@@ -118,6 +122,8 @@ export function PerfilPublico({ uid, onClose, onAbrirOutro }: { uid: string; onC
               {p.tier === 'ouro' && <span style={{ ...OSW, fontSize: 10.5, background: INK, color: GOLD, borderRadius: 7, padding: '2px 7px' }}>👑 {tr('Lenda', 'Legend')}</span>}
               {p.tier === 'prata' && <span style={{ ...OSW, fontSize: 10.5, background: INK, color: '#E6ECF2', borderRadius: 7, padding: '2px 7px' }}>⭐ Craque</span>}
             </div>
+            {p.sou_eu && !bonecoDele && <button type="button" style={{ ...OSW, marginTop: 10, fontSize: 13, background: GOLD, color: INK, border: `2px solid ${INK}`, borderRadius: 10, boxShadow: `2px 2px 0 ${INK}`, padding: '8px 10px', cursor: 'pointer' }}
+              onClick={() => { if (pedeLoja('loja-presidente')) onClose(); else window.alert(tr('Monte o seu presidente na 🛒 Loja do Clube, na tela inicial (cartão 👤 Meu perfil).', 'Create your president in the 🛒 Club Shop, on the home screen (👤 My profile card).')) }}>🎨 {tr('Montar meu presidente', 'Create my president')}</button>}
           </div>
         </div>
 

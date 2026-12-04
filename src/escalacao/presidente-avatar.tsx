@@ -182,3 +182,32 @@ export function PresidenteNaMesa({ visual, altura = 150 }: { visual: PresidenteB
   if (!url) return null
   return <img src={url} alt="" draggable={false} style={{ height: altura, width: Math.round(altura * CORTE_MESA.w / CORTE_MESA.h), display: 'block' }} />
 }
+
+// ── 🧍 o presidente EM PÉ, de corpo inteiro (04/12) ─────────────────────────────────────────────────────────────
+// Diego (mockup scripts/mockups/perfil-tela-cheia/cla-v2.png, "Ok pode fazer"): na página do jogador o boneco aparece grande,
+// em pé, num palco na cor do plano; no pódio do clã os 3 da semana aparecem em pé. Quem não montou boneco aparece com o
+// BÁSICO de todo mundo (careca, sem barba, camiseta branca — o grátis de 10/11), nunca com um aviso de "sem personagem".
+const CORTE_CORPO: Recorte = { x: 192, y: 0, w: 640, h: 1536 }
+export const PRESIDENTE_BASICO: PresidenteBaseSave = { version: 5, name: '', outfit: 'camiseta-branca', appearance: { version: 16, hair: 'none', beard: 'none' } } as PresidenteBaseSave
+export function PresidenteEmPe({ visual, altura = 260 }: { visual: PresidenteBaseSave | null; altura?: number }) {
+  const ids = camadasDoPresidente(visual ?? PRESIDENTE_BASICO)
+  const chave = ids.join('|')
+  const [url, setUrl] = useState<string | null>(null)
+  useEffect(() => {
+    let vivo = true
+    setUrl(null)
+    if (ids.length) montaBusto(ids, CORTE_CORPO, 280, 'standing').then(u => { if (vivo) setUrl(u) })
+    return () => { vivo = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chave])
+  const largura = Math.round(altura * CORTE_CORPO.w / CORTE_CORPO.h)
+  if (!url) return <span style={{ display: 'block', width: largura, height: altura }} />
+  return <img src={url} alt="" draggable={false} style={{ height: altura, width: largura, display: 'block', filter: 'drop-shadow(3px 3px 0 rgba(0,0,0,.3))' }} />
+}
+/** atalho: o boneco em pé da conta `uid` (ou o básico, se ela não montou) */
+export function PresidenteEmPeDaConta({ uid, altura }: { uid: string | null | undefined; altura?: number }) {
+  const v = usePresidenteDe(uid)
+  const pronto = !uid || visuais.has(uid) // ainda perguntando ao banco: guarda o lugar (sem piscar o básico antes do boneco dele)
+  if (!pronto) { const a = altura ?? 260; return <span style={{ display: 'block', width: Math.round(a * CORTE_CORPO.w / CORTE_CORPO.h), height: a }} /> }
+  return <PresidenteEmPe visual={v} altura={altura} />
+}

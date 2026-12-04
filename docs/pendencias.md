@@ -10,7 +10,16 @@
 - Conserto (só aparelho): não lê com aba escondida (lê na hora ao voltar) e não lê mais depois do último passo parado. Comandos do
   dono (250 ms) intactos. Falta: os GET de game_rooms/room_players a ~1 s do convidado (outra causa, ainda a investigar).
 
-## ✏️ 04/12 — Líder troca o nome do clã — banco APLICADO, tela no branch (falta OK pra publicar)
+## ⚔️ 04/12 — Clã em página inteira + presidente em pé no perfil — PUBLICADO ("Ok pode fazer e publica")
+- Mockup `scripts/mockups/perfil-tela-cheia/cla-v2.png`. `ClaVer` (cla-ver.tsx + cla-ver.css) virou página inteira com "← Voltar":
+  cabeçalho, 🏅 pódio da semana (`PodioCla`, top 3 em pé, toque abre o perfil), Sala de Troféus de sempre e membros; no PC 3 colunas.
+- Perfil (amigos.tsx, já era tela cheia): o busto redondo virou o presidente EM PÉ (`PresidenteEmPe`/`PresidenteEmPeDaConta` em
+  presidente-avatar.tsx; corte de corpo inteiro do mesmo rig). Quem não montou aparece com o BÁSICO (`PRESIDENTE_BASICO`, careca +
+  camiseta branca), sem aviso. No próprio perfil sem boneco: "🎨 Montar meu presidente" → pede a Loja pra home (`pedeLoja`/
+  `LojaPorPedido`, porque o perfil é raiz solta sem o jogo em volta); sem home aberta, dica de onde montar.
+- Diego: *"eu gosto desses troféus aqui no usuário"* → os troféus do perfil ficaram os de sempre.
+
+## ✏️ 04/12 — Líder troca o nome do clã — PUBLICADO junto
 - Diego: *"pra quem criou sim, ele pode editar"*. Botão "✏️ nome" ao lado de 📝 descrição / 🎨 emblema (só o líder; clã com escudo
   de batismo não troca, porque o nome é o do clube). Mesmas travas de criar (3–20 letras, sem FC/EC, sem palavrão, nome livre) + 1 troca
   a cada 7 dias (`esc_clas.nome_trocado_em`). RPC `esc_cla_renomear` (`supabase/migrations/20261204010000_cla_renomear.sql`); o cache

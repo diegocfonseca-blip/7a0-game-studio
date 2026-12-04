@@ -18,7 +18,7 @@ import { useImagemBusto, usePresidenteDe } from './presidente-avatar'
 import type { PresidenteBaseSave } from './presidencia-carreira'
 import { ROUPA_GRATIS } from './presidente-avulsas'
 import { abrePerfilSolto } from './amigos'
-import { LojaButton } from './loja-clube'
+import { LojaButton, LojaPorPedido } from './loja-clube'
 
 type Resumo = {
   uid: string; nome: string; tier: ApoioTier | null; fundador_n: number | null; cor?: string | null
@@ -72,6 +72,7 @@ export function PerfilNaHome({ onAccount, onAlbum, onFriends }: { onAccount: () 
   const selo = p?.fundador_n != null ? `🖋 ${t('FUNDADOR', 'FOUNDER')} Nº ${p.fundador_n}` : p?.tier === 'ouro' ? `👑 ${t('LENDA', 'LEGEND')}` : p?.tier === 'prata' ? '⭐ CRAQUE' : null
   return (
     <div className="hv3-perfil">
+      <LojaPorPedido />
       <button type="button" className="pf-av" onClick={abrirPerfil} aria-label={t('Ver meu perfil', 'View my profile')} style={{ background: perk.grad }}>
         {perk.holo > 0 && <ApoioSheen holo={perk.holo} dur={3} />}
         {busto ? <img src={busto} alt="" draggable={false} /> : <span className="pf-vazio" aria-hidden="true">👤</span>}
