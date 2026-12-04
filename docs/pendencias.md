@@ -10,6 +10,12 @@
 - Conserto (só aparelho): não lê com aba escondida (lê na hora ao voltar) e não lê mais depois do último passo parado. Comandos do
   dono (250 ms) intactos. Falta: os GET de game_rooms/room_players a ~1 s do convidado (outra causa, ainda a investigar).
 
+## ✏️ 04/12 — Líder troca o nome do clã — banco APLICADO, tela no branch (falta OK pra publicar)
+- Diego: *"pra quem criou sim, ele pode editar"*. Botão "✏️ nome" ao lado de 📝 descrição / 🎨 emblema (só o líder; clã com escudo
+  de batismo não troca, porque o nome é o do clube). Mesmas travas de criar (3–20 letras, sem FC/EC, sem palavrão, nome livre) + 1 troca
+  a cada 7 dias (`esc_clas.nome_trocado_em`). RPC `esc_cla_renomear` (`supabase/migrations/20261204010000_cla_renomear.sql`); o cache
+  do ranking de clãs vence na hora pra mostrar o nome novo. Testado no banco (em uso · curto · ok · espera de 7 dias).
+
 ## 👑 03/12 — Ice Nugets dourado (só ele) — FEITO no banco
 - Diego: *"pro Ice Nuggets coloque dourado e como se fosse Craque Completo"*. A conta "Ice Nugets" (Craque de pagamento único, prata)
   virou ouro em `user_colors` (Manual e salas continuam). Os outros 72 compradores do Craque único ficaram PRATA (ele mandou, depois

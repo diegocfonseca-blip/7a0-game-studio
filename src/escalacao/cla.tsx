@@ -169,6 +169,10 @@ const ERRO: Record<string, [string, string]> = {
   desc_feia: ['Essa descrição não é permitida: sem palavrão e nada que ofenda alguém.', 'That description is not allowed: no swearing and nothing offensive.'],
   cheio: ['Você já está em 2 clãs, que é o máximo. Saia de um antes.', 'You are already in 2 clans, the max. Leave one first.'],
   guardar_gente: ['Só dá pra guardar o clã quando você é o único dele. Com gente, passe a presidência ou feche.', 'You can only store the clan when you are its only member. With people, hand over the presidency or close it.'],
+  nome_espera: ['O nome do clã só pode ser trocado 1 vez a cada 7 dias.', 'The clan name can only be changed once every 7 days.'],
+  nome_escudo: ['Esse clã usa o escudo do clube (batismo): o nome é o do clube e não se troca.', 'This clan uses the club crest (named club): its name is the club’s and can’t be changed.'],
+  nome_igual: ['Esse já é o nome do clã.', 'That is already the clan name.'],
+  nao_pode: ['Só o presidente do clã pode fazer isso.', 'Only the clan president can do that.'],
   emblema_fixo: ['Esse clã tem escudo próprio (batismo ou personalizado): o emblema não se troca.', 'This clan has its own crest (named club or custom): the emblem can’t be changed.'],
 }
 // 🪙 22/10 (Diego: "quem entrar no dia que o clã tá em primeiro só pra ganhar as moedas?" → prêmio só pra quem está desde
@@ -193,6 +197,7 @@ export function AbaCla({ amigos, onPerfil, querCriar }: { amigos: { uid: string;
   const [cheio, setCheio] = useState<{ destino: string; meus: ClaJson[] } | null>(null) // ⚔️⚔️ já está em 2 → "sempre são dois"
   const [sozinho, setSozinho] = useState<ClaJson | null>(null) // 📦 presidente sozinho saindo: guardar ou fechar
   const [editaDesc, setEditaDesc] = useState<string | null>(null) // 📝 o presidente escrevendo a descrição
+  const [editaNome, setEditaNome] = useState<string | null>(null) // ✏️ 04/12: o presidente trocando o nome (1 vez a cada 7 dias)
   const [trocaEmb, setTrocaEmb] = useState(false) // 🎨 21/10: o presidente troca o emblema pronto (quem não pagou o personalizado)
   const [ver2, setVer2] = useState(false) // ⚔️⚔️ olhando o 2º clã (só aparece pra quem comprou)
   const [semPlano, setSemPlano] = useState(false) // 🔒 tocou em "Criar clã" sem plano → caixa explicando + botão dos planos
@@ -321,6 +326,7 @@ export function AbaCla({ amigos, onPerfil, querCriar }: { amigos: { uid: string;
           if (souLider(c) && c.membros > 1) { setPres({ cla: c, destino: tr('seu clã novo', 'your new clan'), seguir: () => { setPres(null); setTela('criar') } }); return }
           setTroca({ info: { erro: 'confirmar', atual: c.nome, atual_emblema: c.emblema, lider: souLider(c), sozinho: c.membros <= 1 }, destino: tr('seu clã novo', 'your new clan'), destinoEmblema: 'e:0', aberto: true, criar: true, seguir: () => { setTroca(null); setTela('criar') } })
         }}>⚔️ {tr('Criar meu clã', 'Create my clan')}</button>
+        {souLider(c) && !c.emblema.startsWith('escudo:') && <button style={bt(editaNome !== null ? INK : '#fff', editaNome !== null ? GOLD : INK)} onClick={() => setEditaNome(v => v === null ? c.nome : null)}>✏️ {tr('nome', 'name')}</button>}
         {souLider(c) && <button style={bt(editaDesc !== null ? INK : '#fff', editaDesc !== null ? GOLD : INK)} onClick={() => setEditaDesc(v => v === null ? (c.descricao ?? '') : null)}>📝 {tr('descrição', 'description')}</button>}
         {souLider(c) && /^e:\d{1,2}$/.test(c.emblema) && <button style={bt(trocaEmb ? INK : '#fff', trocaEmb ? GOLD : INK)} onClick={() => setTrocaEmb(v => !v)}>🎨 {tr('emblema', 'emblem')}</button>}
         {souLider(c) && <button disabled={ocupado} style={bt('#fff', INK)} onClick={() => void faz('esc_cla_aberto', { p_aberto: !c.aberto, ...alvo })}>{c.aberto ? tr('🔒 fechar', '🔒 close') : tr('🔓 abrir', '🔓 open')}</button>}
@@ -331,6 +337,12 @@ export function AbaCla({ amigos, onPerfil, querCriar }: { amigos: { uid: string;
         }}>{tr('sair', 'leave')}</button>
         {(ehExtra ? p.trava_extra : p.trava_cla) && <p style={{ flexBasis: '100%', fontSize: 11, fontWeight: 800, color: '#7a4d00', margin: '2px 2px 0' }}>🔒 {tr(`Você entrou há menos de 7 dias: pode sair ou trocar a partir de ${dataCurta((ehExtra ? p.trava_extra : p.trava_cla)!)}.`, `You joined less than 7 days ago: you can leave or switch from ${dataCurta((ehExtra ? p.trava_extra : p.trava_cla)!)}.`)}</p>}
       </div>
+      {editaNome !== null && souLider(c) && <div style={caixa}>
+        <p style={h3}>✏️ {tr('Nome do clã', 'Clan name')}</p>
+        <input value={editaNome} maxLength={20} onChange={e => setEditaNome(e.target.value)} style={{ width: '100%', boxSizing: 'border-box', border: `2px solid ${INK}`, borderRadius: 9, padding: '8px 10px', fontSize: 15, fontWeight: 800, color: INK, background: '#fff', fontFamily: 'inherit' }} />
+        <p style={{ fontSize: 10.5, fontWeight: 700, color: '#666', margin: '3px 0 6px' }}>{editaNome.trim().length}/20 · {tr('de 3 a 20 letras · sem palavrão · dá pra trocar 1 vez a cada 7 dias', '3 to 20 letters · no swearing · can be changed once every 7 days')}</p>
+        <button disabled={ocupado || editaNome.trim().length < 3} style={{ ...bt(GREEN, '#fff'), width: '100%', padding: 9 }} onClick={() => { const t = editaNome; setEditaNome(null); void faz('esc_cla_renomear', { p_cla: c.id, p_nome: t }, tr('✏️ Nome do clã trocado!', '✏️ Clan name changed!')) }}>{tr('Salvar nome', 'Save name')}</button>
+      </div>}
       {editaDesc !== null && souLider(c) && <div style={caixa}>
         <p style={h3}>📝 {tr('Descrição do clã', 'Clan description')}</p>
         <textarea value={editaDesc} maxLength={200} rows={3} onChange={e => setEditaDesc(e.target.value)} placeholder={tr('ex.: Clã da galera do zap · jogamos toda noite às 21h', 'e.g. The WhatsApp crew · we play every night at 9pm')} style={{ width: '100%', boxSizing: 'border-box', border: `2px solid ${INK}`, borderRadius: 9, padding: '8px 10px', fontSize: 13.5, fontWeight: 700, color: INK, background: '#fff', resize: 'vertical', fontFamily: 'inherit' }} />
