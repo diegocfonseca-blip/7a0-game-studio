@@ -326,7 +326,7 @@ export function AbaCla({ amigos, onPerfil, querCriar }: { amigos: { uid: string;
           if (souLider(c) && c.membros > 1) { setPres({ cla: c, destino: tr('seu clã novo', 'your new clan'), seguir: () => { setPres(null); setTela('criar') } }); return }
           setTroca({ info: { erro: 'confirmar', atual: c.nome, atual_emblema: c.emblema, lider: souLider(c), sozinho: c.membros <= 1 }, destino: tr('seu clã novo', 'your new clan'), destinoEmblema: 'e:0', aberto: true, criar: true, seguir: () => { setTroca(null); setTela('criar') } })
         }}>⚔️ {tr('Criar meu clã', 'Create my clan')}</button>
-        {souLider(c) && !c.emblema.startsWith('escudo:') && <button style={bt(editaNome !== null ? INK : '#fff', editaNome !== null ? GOLD : INK)} onClick={() => setEditaNome(v => v === null ? c.nome : null)}>✏️ {tr('nome', 'name')}</button>}
+        {souLider(c) && <button style={bt(editaNome !== null ? INK : '#fff', editaNome !== null ? GOLD : INK)} onClick={() => setEditaNome(v => v === null ? c.nome : null)}>✏️ {tr('nome', 'name')}</button>}
         {souLider(c) && <button style={bt(editaDesc !== null ? INK : '#fff', editaDesc !== null ? GOLD : INK)} onClick={() => setEditaDesc(v => v === null ? (c.descricao ?? '') : null)}>📝 {tr('descrição', 'description')}</button>}
         {souLider(c) && /^e:\d{1,2}$/.test(c.emblema) && <button style={bt(trocaEmb ? INK : '#fff', trocaEmb ? GOLD : INK)} onClick={() => setTrocaEmb(v => !v)}>🎨 {tr('emblema', 'emblem')}</button>}
         {souLider(c) && <button disabled={ocupado} style={bt('#fff', INK)} onClick={() => void faz('esc_cla_aberto', { p_aberto: !c.aberto, ...alvo })}>{c.aberto ? tr('🔒 fechar', '🔒 close') : tr('🔓 abrir', '🔓 open')}</button>}
