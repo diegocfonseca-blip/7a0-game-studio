@@ -28,6 +28,19 @@
 - Conserto (só aparelho): não lê com aba escondida (lê na hora ao voltar) e não lê mais depois do último passo parado. Comandos do
   dono (250 ms) intactos. Falta: os GET de game_rooms/room_players a ~1 s do convidado (outra causa, ainda a investigar).
 
+## 🎨 04/12 — Personalização do clube: só com plano, na CONTA, e a sala toda vê — pronto, falta OK pra publicar
+- O que o Codex publicou de manhã (33c065b8) abria pra QUALQUER conta e guardava só no navegador: só o dono via, e perdia ao trocar de
+  aparelho. Diego escolheu a opção A. Agora:
+  · servidor (`supabase/migrations/20261204200000_clube_identidade_conta.sql`, APLICADO): tabela `esc_clube_identidade` (1 por conta),
+    `esc_identidade_minha` · `esc_identidade_salvar` (recusa sem plano, 4 KB) · `esc_identidades_sala(p_room)` (pela CONTA de quem
+    está sentado e com plano em dia — plano acabou, volta o padrão);
+  · jogo: `clube-identidade-private.ts` lê/grava na conta (cópia no navegador só pra abrir rápido); `identidadeDoMeuClube` serve o meu
+    E os clubes da sala (`registraIdentidadesDaSala`, no store junto dos mimos; dupla = dono, senão parceiro); `Escudo` se redesenha
+    quando chega. Loja: monta à vontade, Aplicar sem plano mostra os planos. Prévia antiga do Diego sobe pra conta dele.
+  · Testado no banco (plano grava · grátis recusado · sala devolve), `testa-clube-identidade.mjs` reescrito pra regra nova, ônibus ok.
+- Quem personalizou hoje SEM plano (só no navegador) perde a prévia — o editor deixa montar de novo, aplicar só com plano.
+- Depois de publicar: vídeo (reels explicativo) + stories da novidade (pedido do Diego).
+
 ## ⚔️ 04/12 — Clã em página inteira + presidente em pé no perfil — PUBLICADO ("Ok pode fazer e publica")
 - Mockup `scripts/mockups/perfil-tela-cheia/cla-v2.png`. `ClaVer` (cla-ver.tsx + cla-ver.css) virou página inteira com "← Voltar":
   cabeçalho, 🏅 pódio da semana (`PodioCla`, top 3 em pé, toque abre o perfil), Sala de Troféus de sempre e membros; no PC 3 colunas.

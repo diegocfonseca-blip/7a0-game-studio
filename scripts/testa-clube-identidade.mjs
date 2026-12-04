@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import vm from 'node:vm'
 import ts from 'typescript'
-const load=(file,requires={})=>{const out={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports:out,require:n=>{assert.ok(n in requires,`Unexpected dependency: ${n}`);return requires[n]},localStorage:storage,JSON,Set});return out}
+const load=(file,requires={})=>{const out={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports:out,require:n=>{assert.ok(n in requires,`Unexpected dependency: ${n}`);return requires[n]},localStorage:storage,JSON,Set,Promise,setTimeout});return out}
 const map=new Map(),storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)}
 const M=load('src/escalacao/clube-identidade-model.ts')
 assert.deepEqual(JSON.parse(JSON.stringify(M.identidadeValida({escudo:{modo:'custom',shape:99,c1:'red'}}))),{})
@@ -27,9 +27,21 @@ assert.ok(faixas.every(r => r.x === 0 && r.largura === 100 && r.altura < r.largu
 assert.ok(faixas.every((r, i) => i === 0 || r.y > faixas[i - 1].y))
 
 
+// 🎨 04/12 (Diego, opção A): personalização é da CONTA, só com PLANO, e a SALA vê (esc_identidade_* no servidor)
 let account = '', principal = false, meuClube = 'Meu clube'
+const servidor = { 'conta-a': { pago: true, dados: {} }, 'conta-b': { pago: false, dados: {} }, 'conta-diego': { pago: true, dados: {} } }
+const supa = {
+ auth: { onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) },
+ rpc: (fn, args) => {
+  const a = servidor[account]
+  if (fn === 'esc_identidade_minha') return Promise.resolve({ data: { pago: a?.pago ?? false, dados: a?.dados ?? {} }, error: null })
+  if (fn === 'esc_identidade_salvar') { if (!a?.pago) return Promise.resolve({ data: { erro: 'plano' }, error: null }); a.dados = args.p_dados; return Promise.resolve({ data: { ok: true }, error: null }) }
+  return Promise.resolve({ data: null, error: { message: 'rpc desconhecida' } })
+ },
+}
 const P = load('src/escalacao/clube-identidade-private.ts', {
  'react': {useSyncExternalStore:()=>0},
+ '../lib/supabase': { supabase: supa },
  './clube-identidade-conta': {
   identidadePodeLerPrevia:()=>principal,
   identidadeContaId:()=>account,
@@ -41,6 +53,7 @@ const P = load('src/escalacao/clube-identidade-private.ts', {
  },
  './clube-identidade-model':M,
 })
+const tick = () => new Promise(r => setTimeout(r, 5))
 const value = {
  escudo:{modo:'custom',shape:0,pat:1,c1:'#000000',c2:'#ffffff',simbolo:'inicial',emoji:'🦇'},
  camisa:{cores:['#000000','#ffffff'],padrao:'laterais'},
@@ -50,32 +63,44 @@ const value = {
 
 assert.equal(P.salvarIdentidadePrivada('Meu clube',value),false,'visitor cannot persist preferences')
 account = 'conta-a'
-assert.equal(P.salvarIdentidadePrivada('Meu clube',value),true,'ordinary logged-in accounts can customize')
-assert.equal(P.identidadeDoMeuClube('Outro clube').escudo,undefined,'do not repaint an opponent')
+P.lerIdentidadePrivada('Meu clube'); await tick()
+assert.equal(P.podePersonalizar(),true,'plan account can customize')
+assert.equal(P.salvarIdentidadePrivada('Meu clube',value),true)
+await tick()
+assert.equal(servidor['conta-a'].dados.escudo.simbolo,'inicial','saved to the ACCOUNT on the server')
+assert.equal(P.identidadeDoMeuClube('Outro clube').escudo,undefined,'do not repaint an opponent without room data')
 assert.equal(P.identidadeDoMeuClube('Meu clube').escudo.simbolo,'inicial')
 assert.equal(P.identidadeDoMeuClube('Meu clube').camisa.padrao,'horizontais')
 meuClube = 'Outro nome do meu clube'
-assert.equal(P.identidadeDoMeuClube(meuClube).bandeirao.padrao,'faixa')
+assert.equal(P.identidadeDoMeuClube(meuClube).bandeirao.padrao,'faixa','the identity follows the account, whatever the club name')
+
+// a sala: a personalização de quem está sentado vale pro clube daquele assento, pra todo mundo
+P.registraIdentidadesDaSala([{ clube: 'Rival FC', dados: value }, { clube: 'Lixo FC', dados: { camisa: { cores: ['x'], padrao: 'liso' } } }])
+assert.equal(P.identidadeDoMeuClube('Rival FC').onibus.padrao,'linhas','everyone in the room sees the rival club customization')
+assert.deepEqual(JSON.parse(JSON.stringify(P.identidadeDoMeuClube('Lixo FC'))),{},'invalid room data is ignored')
+P.limpaIdentidadesDaSala()
+assert.equal(P.identidadeDoMeuClube('Rival FC').onibus,undefined,'leaving the room clears other clubs')
+
+// conta grátis: monta, mas não aplica — e nunca herda o desenho de outra conta no mesmo navegador
 account = 'conta-b'
-assert.equal(P.lerIdentidadePrivada(meuClube).escudo,undefined,'same club name and browser never reuse the other account’s design')
-P.salvarIdentidadePrivada(meuClube,{camisa:{cores:['#aaaaaa','#eeeeee'],padrao:'liso'}})
+P.lerIdentidadePrivada(meuClube); await tick()
+assert.equal(P.podePersonalizar(),false,'free account cannot apply')
+assert.equal(P.lerIdentidadePrivada(meuClube).escudo,undefined,'same browser never reuses the other account’s design')
+assert.equal(P.salvarIdentidadePrivada(meuClube,{camisa:{cores:['#aaaaaa','#eeeeee'],padrao:'liso'}}),false,'free account save is refused')
 account = ''
 assert.equal(P.identidadeDoMeuClube(meuClube).camisa,undefined,'logout hides saved preferences')
 account = 'conta-a'
-assert.equal(P.identidadeDoMeuClube(meuClube).camisa.cores[0],'#000000')
-P.salvarIdentidadePrivada(meuClube,{...P.lerIdentidadePrivada(meuClube),onibus:undefined})
-assert.equal(P.lerIdentidadePrivada(meuClube).onibus,undefined)
-assert.ok(P.lerIdentidadePrivada(meuClube).bandeirao && P.lerIdentidadePrivada(meuClube).escudo)
-P.salvarIdentidadePrivada(meuClube,{})
-assert.equal(map.has('ll-clube-identidade-v1:conta-a'),false)
-assert.equal(map.has('ll-clube-identidade-v1:conta-b'),true)
+P.lerIdentidadePrivada(meuClube); await tick()
+assert.equal(P.identidadeDoMeuClube(meuClube).camisa.cores[0],'#000000','comes back from the account')
 
+// a prévia antiga do Diego (por nome de clube, no navegador) sobe pra conta dele na primeira vez
 storage.setItem('ll-clube-previa-diego-v1:clube do diego',JSON.stringify(value))
-assert.equal(P.lerIdentidadePrivada('Clube do Diego').escudo,undefined,'legacy preview belongs to Diego alone')
 account = 'conta-diego'
 principal = true
+P.lerIdentidadePrivada('Outro nome'); await tick()
 assert.equal(P.lerIdentidadePrivada('Outro nome').escudo.simbolo,'inicial','legacy saved design carries over')
-P.salvarIdentidadePrivada('Outro nome',{})
+assert.equal(servidor['conta-diego'].dados.escudo.simbolo,'inicial','and goes up to the account')
+P.salvarIdentidadePrivada('Outro nome',{}); await tick()
 assert.equal(P.lerIdentidadePrivada('Clube do Diego').escudo,undefined,'restore does not resurrect old preview')
 
 const ui=fs.readFileSync('src/escalacao/clube-identidade-preview.tsx','utf8')

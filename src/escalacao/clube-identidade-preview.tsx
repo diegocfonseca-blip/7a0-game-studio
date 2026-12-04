@@ -3,7 +3,7 @@ import { Escudo, escudoDe } from './escudos'
 import { mascoteInteiraDoTime } from './mascotes'
 import { desenharMarcadorCampo2D } from './campo2d-marcador'
 import { CORES_IDENTIDADE, EMOJIS_IDENTIDADE, faixasHorizontais, type ClubeIdentidade, type EscudoIdentidade, type PadraoIdentidade } from './clube-identidade-model'
-import { lerIdentidadePrivada, salvarIdentidadePrivada, useIdentidadeRevision } from './clube-identidade-private'
+import { lerIdentidadePrivada, salvarIdentidadePrivada, useIdentidadeRevision, usePodePersonalizar } from './clube-identidade-private'
 import { useMeuSocio, meusKits } from './manto'
 import { CLUBES_TEMA_CORACAO, temaValido } from './temas-sala'
 import { tr } from './lang'
@@ -62,8 +62,9 @@ function SalaIdentidade({nome,tema,cor,escudo,mascote}:{nome:string;tema:string;
   <h3>{nome}</h3><small>{tr('SALA DE ESPERA · PRÉVIA','WAITING ROOM · PREVIEW')}</small><div className="cip-seats"><span>👑<small>{tr('Você','You')}</small></span><span>＋<small>{tr('Convidado','Guest')}</small></span><span>＋<small>{tr('Convidado','Guest')}</small></span></div>
  </div>
 }
-export function ClubeIdentidadePreview({ nome, temasNaLoja }: { nome: string; temasNaLoja: boolean }){
+export function ClubeIdentidadePreview({ nome, temasNaLoja, onPlanos }: { nome: string; temasNaLoja: boolean; onPlanos?: () => void }){
  useMeuSocio();useIdentidadeRevision()
+ const pode = usePodePersonalizar() // 🎨 04/12: aplicar é de quem tem plano (montar e experimentar é de todo mundo)
  const kits = meusKits()
  const salvo=lerIdentidadePrivada(nome),base=escudoDe(nome)
  const inicial:EscudoIdentidade={modo:'custom',shape:base.shape,pat:base.pat,c1:base.c1,c2:base.c2,simbolo:'nome',emoji:'🦇'}
@@ -79,9 +80,10 @@ export function ClubeIdentidadePreview({ nome, temasNaLoja }: { nome: string; te
  const update=(patch:Partial<EscudoIdentidade>)=>{touched.current=true;setOrigem('custom');setDraft(v=>({...v,modo:'custom',...patch}));setMsg('')}
  const display=<Escudo nome={nome} size={132} original={origem==='original'} automatic={origem==='auto'} design={origem==='custom'?draft:undefined}/>
  const commit = (patch: Partial<ClubeIdentidade>) => {
+  if (pode === false) { setMsg(tr('🔒 Aplicar é de quem tem plano. Escolha um plano e seu clube aparece assim pra todo mundo.', '🔒 Applying needs a plan. Pick a plan and everyone will see your club like this.')); onPlanos?.(); return false }
   const ok = salvarIdentidadePrivada(nome, {...lerIdentidadePrivada(nome), ...patch})
   setMsg(ok
-    ? tr('Personalização aplicada neste aparelho.', 'Customization applied on this device.')
+    ? tr('✅ Aplicado no seu clube. Fica na sua conta e todo mundo na sala vê.', '✅ Applied to your club. Saved to your account and everyone in the room sees it.')
     : tr('Não consegui guardar. Suas escolhas continuam aqui.', 'Could not save. Your choices remain here.'))
   return ok
  }
@@ -108,5 +110,5 @@ export function ClubeIdentidadePreview({ nome, temasNaLoja }: { nome: string; te
  </>}
  {tab==='bandeirao' && <BandeiraoPersonalizacao key={nome} nome={nome}/>}
  {tab==='onibus' && <OnibusPersonalizacao key={nome} nome={nome}/>}
-  <p className="cip-message" role="status">{msg}</p><p className="cip-foot">{tr('Suas personalizações ficam neste navegador.','Your customizations stay in this browser.')}</p></section>
+  <p className="cip-message" role="status">{msg}</p><p className="cip-foot">{tr('Fica salvo na sua conta (vale em qualquer aparelho) e quem joga com você vê. Aplicar é de quem tem plano.','Saved to your account (any device) and whoever plays with you sees it. Applying needs a plan.')}</p></section>
 }
