@@ -9,9 +9,10 @@ import { useEsc, co2LeLocal, co2LeLocalInfo } from './store'
 import { unpack } from './netpack'
 import type { EscState } from './types'
 import { Co2InicioPreparacao } from './co2-inicio-tela'
+import { Co2DiaMarcado, co2MinhasSessoes, quandoTxt, type Co2Sessao } from './co2-agenda' // 🗓️ 03/12 dia marcado
 import {
   useCo2, co2InicioPersonagem, co2Abrir, co2Fechar, co2Criar, co2Entrar, co2MinhasSalas, co2Continuar, co2Mundo, co2Envia, co2PodeCriar,
-  co2PuxaSinais,co2PodeEscrever,co2VerificaAparelho,co2LeGavetasConferidas, co2Contexto, co2ProtocoloJogo, co2JogoAtivo, co2Gaveta, co2Pronto, co2Comecar, co2Apito, co2Ritmo, co2EncerrarDia, co2LePrivado, co2Agora, co2JaComecou,
+  co2PuxaSinais,co2QueroFotoInicial,co2PodeEscrever,co2VerificaAparelho,co2LeGavetasConferidas, co2Contexto, co2ProtocoloJogo, co2JogoAtivo, co2Gaveta, co2Pronto, co2Comecar, co2Apito, co2Ritmo, co2EncerrarDia, co2LePrivado, co2Agora, co2JaComecou,
   type Co2Sala, type Co2Mundo, TEMPOS_OPCOES, tempoPausa, tempoRodada,
   co2Pedidos, co2PedidoDecide, co2PedidoEntra, co2MeusPedidos, co2LeVirada, type Co2Pedido,
   co2Sair, co2Excluir, co2Saidas, co2SaidaAplicada, type Co2Saida,
@@ -273,8 +274,8 @@ export function Co2Criar({ nomeClube, Secao, Opcoes, Layout, primeiro, onAbre, o
   // chamado como FUNÇÃO (não como <Layout>): o lobby recria a função a cada render e o campo de texto perderia o foco
   if (Layout) return Layout({
     name: nomeFinal, erro, button: botaoCriar, notice: travaTxt,
-    rows: [[tr('Modo', 'Mode'), tr('🪜 Tradicional', '🪜 Classic')], [tr('Carreira', 'Career'), nomeFinal], [tr('Seu clube', 'Your club'), clube.trim() || nomeClube], [tr('Baralho', 'Deck'), chips[2]], [tr('Leilão', 'Auction'), chips[4]], [tr('Ritmo', 'Pace'), chips[5]], [tr('Clubes de gente', 'Human clubs'), tr('até 20', 'up to 20')]],
-    summaries: { [tr('O modo', 'The mode')]: tr('Tradicional', 'Classic'), [tr('A carreira', 'The career')]: `${nomeFinal} · ${clube.trim() || nomeClube}`, [tr('O baralho', 'The deck')]: chips[2], [tr('O leilão', 'The auction')]: chips[4], [tr('O ritmo', 'The pace')]: chips[5] },
+    rows: [[tr('Modo', 'Mode'), tr('🪜 Tradicional', '🪜 Classic')], [tr('Carreira', 'Career'), nomeFinal], [tr('Seu clube', 'Your club'), clube.trim() || nomeClube], [tr('Baralho', 'Deck'), chips[3]], [tr('Leilão', 'Auction'), chips[5]], [tr('Ritmo', 'Pace'), chips[6]], [tr('Clubes de gente', 'Human clubs'), tr('até 20', 'up to 20')]],
+    summaries: { [tr('O modo', 'The mode')]: tr('Tradicional', 'Classic'), [tr('A carreira', 'The career')]: `${nomeFinal} · ${clube.trim() || nomeClube}`, [tr('O baralho', 'The deck')]: chips[3], [tr('O leilão', 'The auction')]: chips[5], [tr('O ritmo', 'The pace')]: chips[6] },
     children: secoes, // 🧹 28/11 (Diego): "Suas carreiras e convites" saiu do passo a passo de CRIAR — continuar/entrar fica em Testes e ferramentas
   })
   return (
@@ -317,9 +318,11 @@ export function Co2Espera({ salaId, onSair, autoIniciar = false, voltarDireto = 
   // ficar mais de 8 s sem resposta (até 3 vezes). Vaga com outro aparelho continua esperando como antes.
   const reabre = useCallback(() => { co2Fechar(); void co2Abrir(salaId) }, [salaId])
   const tentativas = useRef(0)
+  const [desistiu, setDesistiu] = useState(false) // as 3 reaberturas automáticas não resolveram → mostra o aviso com botões
   useEffect(() => { tentativas.current = 0 }, [salaId])
   useEffect(() => {
-    if (sn.aparelho === 'ok' || sn.aparelho === 'ocupado' || tentativas.current >= 3) return
+    if (sn.aparelho === 'ok' || sn.aparelho === 'ocupado') { setDesistiu(false); return }
+    if (tentativas.current >= 3) { const t = setTimeout(() => setDesistiu(true), 8000); return () => clearTimeout(t) }
     const t = setTimeout(() => { tentativas.current++; reabre() }, 8000)
     return () => clearTimeout(t)
   }, [sn.aparelho, reabre])
@@ -369,7 +372,7 @@ export function Co2Espera({ salaId, onSair, autoIniciar = false, voltarDireto = 
     const contexto = co2Contexto()
     let cancelado = false
     void (async () => {
-      if (sala.fase === 'virada' && sala.temporada <= 1 && !local) { entrouRef.current = true; co2Envia('pedir_estado'); return }
+      if (sala.fase === 'virada' && sala.temporada <= 1 && !local) { entrouRef.current = true; co2QueroFotoInicial(); co2Envia('pedir_estado'); return }
       const sv = await lePrivado(sala.id)
       if (cancelado || contexto !== co2Contexto()) return
       if (sv) { entrouRef.current = true; dispatch({ type: 'CO2_ABRE', save: sv }); if (sala.fase === 'virada') co2Envia('pedir_estado'); return }
@@ -382,7 +385,15 @@ export function Co2Espera({ salaId, onSair, autoIniciar = false, voltarDireto = 
       }
     })().catch(() => { if (!cancelado) entrouRef.current = false })
     return () => { cancelado = true }
-  }, [sala, possoComandar, local, dispatch, sn.mundo, sn.uid])
+  }, [sala, possoComandar, local, dispatch, sn.mundo, sn.uid, sn.aparelho]) // 🔁 03/12 (teste): a vaga do aparelho liberou → tenta entrar de novo
+  // 🔁 03/12 (auditoria): o convidado pedia o estado ao dono UMA vez só — se o dono estava trocando de tela, o pedido se perdia e
+  // "entrando…" ficava pra sempre. Enquanto esta tela estiver aberta com a carreira rolando, pede de novo a cada 6 s (até 10 vezes).
+  useEffect(() => {
+    if (!sala || sala.fase === 'espera' || possoComandar) return
+    let n = 0
+    const iv = setInterval(() => { if (!entrouRef.current || !co2PodeEscrever() || ++n > 10) return; co2Envia('pedir_estado') }, 6000)
+    return () => clearInterval(iv)
+  }, [sala?.id, sala?.fase, possoComandar]) // eslint-disable-line react-hooks/exhaustive-deps
   const comecar = async (modo: 'dinamica' | 'livre' = 'livre') => {
     if (!co2PodeEscrever() || !sala || indo) return
     const contexto = co2Contexto()
@@ -402,7 +413,7 @@ export function Co2Espera({ salaId, onSair, autoIniciar = false, voltarDireto = 
       if (r !== 'ok') { setErro(tr('Não deu para continuar agora. Tente novamente.','Could not continue now. Try again.')); return }
       const sv = await lePrivado(sala.id)
       if (contexto !== co2Contexto()) return
-      if (sala.fase === 'virada' && !sv) { co2Envia('pedir_estado'); return }
+      if (sala.fase === 'virada' && !sv) { co2QueroFotoInicial(); co2Envia('pedir_estado'); return }
       if (!sv) { setErro(tr('Não achei o seu clube neste aparelho nem na nuvem do jogo.', 'Could not find your club on this device or in the game cloud.')); return }
       dispatch({ type: 'CO2_ABRE', save: { ...sv, co2: { ...sv.co2!, comanda: true } } })
     } catch {setErro(tr('A conexão falhou. Sua carreira continua guardada; tente novamente.','Connection failed. Your career remains saved; try again.'))} finally { setIndo(false) }
@@ -415,7 +426,11 @@ export function Co2Espera({ salaId, onSair, autoIniciar = false, voltarDireto = 
     if (r !== 'ok') { setErro(tr('Não deu pra sair agora. Tenta de novo.', 'Could not leave right now. Try again.')); return }
     onSair()
   }
-  if(!co2PodeEscrever())return <div style={caixa('#F4ECD6')} role="status"><p>{sn.aparelho==='ocupado'?tr('Esta carreira ficou aberta em outro aparelho ou aba. Se foi você que acabou de sair dela, espere: em até 3 minutos ela libera sozinha aqui.','This career is still open on another device or tab. If you just left it, wait: within 3 minutes it frees up here by itself.'):tr('Conferindo conexão e acesso deste aparelho…','Checking connection and device access…')}</p><button style={botao('#fff')} onClick={()=>{if(sn.aparelho==='ocupado')void co2VerificaAparelho(true);else reabre()}}>{tr('Tentar novamente','Retry')}</button><button style={botao('#fff')} onClick={onSair}>{tr('Voltar','Back')}</button></div>
+  // 🧭 03/12 (Diego: "o certo é entrar na sala igual Liga Draft"): a conferência do aparelho fica ESCONDIDA — enquanto ela roda
+  // (e nas tentativas automáticas) a pessoa vê só "Entrando na carreira…". Aviso com botões só se for outro aparelho dela, ou se
+  // as tentativas acabaram sem resposta.
+  if(!co2PodeEscrever()&&sn.aparelho!=='ocupado'&&!desistiu)return <div style={{...caixa('#F4ECD6'),textAlign:'center'}} role="status"><p style={{fontFamily:'Oswald, sans-serif',fontWeight:900,fontSize:18,textTransform:'uppercase',margin:'6px 0'}}>⏳ {tr('Entrando na carreira…','Joining the career…')}</p><p style={{fontSize:13,fontWeight:700,opacity:.7,margin:0}}>{sala?.nome??''}</p></div>
+  if(!co2PodeEscrever())return <div style={caixa('#F4ECD6')} role="status"><p>{sn.aparelho==='ocupado'?tr('Esta carreira ficou aberta em outro aparelho ou aba. Se foi você que acabou de sair dela, espere: em até 3 minutos ela libera sozinha aqui.','This career is still open on another device or tab. If you just left it, wait: within 3 minutes it frees up here by itself.'):sn.aparelho==='erro'?tr('Não consegui confirmar sua vaga nesta carreira agora. Toque em Tentar novamente; se não der, volte e entre de novo.','Could not confirm your spot in this career right now. Tap Retry; if it fails, go back and enter again.'):tr('Conferindo conexão e acesso deste aparelho…','Checking connection and device access…')}</p><button style={botao('#fff')} onClick={()=>{if(sn.aparelho==='ocupado')void co2VerificaAparelho(true);else{tentativas.current=0;setDesistiu(false);reabre()}}}>{tr('Tentar novamente','Retry')}</button><button style={botao('#fff')} onClick={onSair}>{tr('Voltar','Back')}</button></div>
   if (!sala) return <div style={{ ...caixa(CREAM), padding: 16, textAlign: 'center', fontWeight: 800 }}>{tr('Abrindo a carreira…', 'Opening the career…')}</div>
   if(sn.mundo?.inicio&&sn.mundo.inicio.etapa!=='leilao')return <><OwnerSlot name="wait-rules"><Co2Regras cfg={{bots:sn.mundo.inicio.bots,modo:sn.mundo.inicio.modo,tempos:sn.mundo.inicio.tempos,baralho:sn.mundo.inicio.baralho}}/></OwnerSlot><OwnerSlot name="wait-start"><Co2InicioPreparacao inicio={sn.mundo.inicio} onSair={onSair}/></OwnerSlot></>
   const clubes = [...sn.clubes].sort((a, b) => a.assento - b.assento)
@@ -447,7 +462,7 @@ export function Co2Espera({ salaId, onSair, autoIniciar = false, voltarDireto = 
         <button onClick={convite} className="w-full border-[2px] border-black rounded-xl py-2.5 font-black text-xs uppercase bg-white text-black active:translate-y-0.5" style={OSWALD}>{tr('📤 Compartilhar convite', '📤 Share invite')}</button>
       </div></OwnerSlot>}
       <OwnerSlot name="wait-rules"><div className="ll-wait-rules rounded-xl border-2 px-3 py-3" style={{ background: '#FFF7DB', borderColor: INK }}>
-        <Co2Regras cfg={souDono ? { bots, modo: comecou ? (sn.mundo?.modo ?? modoSel) : modoSel, tempos, baralho: cfg0?.baralho ?? 'todos' } : null} />
+        <Co2Regras cfg={souDono ? { bots, modo: comecou ? (sn.mundo?.modo ?? modoSel) : modoSel, tempos, baralho: cfg0?.baralho ?? 'todos' } : sn.mundo?.inicio ? { bots: sn.mundo.inicio.bots, modo: sn.mundo.modo ?? sn.mundo.inicio.modo, tempos: { pausa: tempoPausa(sn.mundo), rodada: tempoRodada(sn.mundo) }, baralho: sn.mundo.inicio.baralho } : null} />
       </div></OwnerSlot>
       <OwnerSlot name="wait-people"><div className="online-attendance border-[3px] border-black rounded-2xl p-4 bg-[#F4ECD6]" style={{ boxShadow: `4px 4px 0 ${INK}` }}>
         <p className="text-black/60 text-[11px] font-black uppercase tracking-widest mb-3">{tr('Técnicos', 'Managers')} ({clubes.length}/20) · {tr('Dono', 'Owner')}: {nomeDono}</p>
@@ -458,18 +473,20 @@ export function Co2Espera({ salaId, onSair, autoIniciar = false, voltarDireto = 
             return (
               <div key={c.assento} style={{ display: 'flex', alignItems: 'center', gap: 8, border: `3px solid ${INK}`, borderRadius: 14, padding: '8px 10px', background: chegou ? '#fff' : '#EDE4D0', opacity: chegou ? 1 : 0.75 }}>
                 {dv && <span style={{ ...OSWALD, fontWeight: 900, fontSize: 12, color: '#fff', background: DIV_COR[dv] ?? '#777', border: `2px solid ${INK}`, borderRadius: 8, padding: '0 7px' }}>{dv}</span>}
-                <span style={{ fontWeight: 900, fontSize: 14.5, flex: 1, color: INK }}>{c.nome}{c.user_id === sala.dono ? ' 👑' : ''}</span>
+                <span style={{ fontWeight: 900, fontSize: 14.5, flex: 1, color: INK }}>{c.nome}</span>
+                {c.user_id === sala.dono && <span style={{ ...OSWALD, fontWeight: 900, fontSize: 11, background: GOLD, border: `2px solid ${INK}`, borderRadius: 8, padding: '0 7px', color: INK }}>{tr('DONO', 'OWNER')}</span>}
                 <span style={{ fontWeight: 900, fontSize: 12, color: chegou ? GREEN : 'rgba(0,0,0,.45)' }}>{chegou ? `● ${tr('chegou', 'here')}` : `○ ${tr('ainda não', 'not yet')}`}</span>
               </div>
             )
           })}
         </div>
+        <div style={{ marginTop: 10 }}><Co2DiaMarcado salaId={sala.id} nome={sala.nome} codigo={sala.codigo} souDono={souDono} meuUid={sn.uid} dono={sala.dono} clubes={clubes.map(c => ({ user_id: c.user_id, nome: c.nome }))} /></div>
         <p style={{ fontWeight: 800, fontSize: 12, margin: '10px 0', color: 'rgba(0,0,0,.6)' }}>{tr('Quem não vier hoje joga com a última escalação. O clube continua guardado.', 'Whoever doesn\'t come today plays with their last lineup. The club stays saved.')}</p>
       </div></OwnerSlot>
       <OwnerSlot name="wait-start"><div className="co2-espera-start rounded-2xl border-[3px] border-black p-3" style={{ background: '#F4ECD6', boxShadow: `4px 4px 0 ${INK}`, color: INK }}>
         <style>{'.ov3 .co2-espera-start p,.ov3 .co2-espera-start span{color:inherit}'}</style>
         {comecou === null && possoComandar && <p style={{ fontWeight: 800, fontSize: 12, textAlign: 'center', margin: 0 }}>{tr('Conferindo a carreira…', 'Checking the career…')}</p>}
-        {comecou !== null && (sala.fase === 'espera' || estreia || souDono) && possoComandar && (
+        {comecou !== null && (sala.fase === 'espera' || estreia) && possoComandar && (
           estreia && clubes.length >= 2 ? (
             // 🔀 26/11 (Diego: "queria testar os dois"): o dono escolhe o jeito na largada; fica gravado no mundo da carreira
             <div style={{ display: 'grid', gap: 8 }}>
@@ -737,13 +754,12 @@ export function Co2Temporada({ entradasLocais, round, roundReady, seasonOver, on
       <RecadoRenovados />
       <Co2PedidosDono />
       {sala.fase === 'preparo' && dinamica && sala.rodada === 0 && (
-        <Co2Anuncio restante={restante} comanda={comanda} onSeguir={() => { void comeca() }} />
+        <Co2Anuncio restante={restante} comanda={comanda} />
       )}
       {sala.fase === 'preparo' && dinamica && sala.rodada > 0 && (
-        <div style={{ ...caixa('#FFF8DC'), padding: '10px 12px', display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span style={{ ...OSWALD, fontWeight: 900, fontSize: 14, flex: 1, textTransform: 'uppercase' }}>{sala.pausado ? `⏸ ${tr('Pausado pelo dono', 'Paused by the owner')}` : `⚡ ${tr(`Rodada ${sala.rodada + 1} já já`, `Round ${sala.rodada + 1} coming up`)}`}</span>
-          <button onClick={onEscalacao} style={{ ...botao('#fff'), width: 'auto', fontSize: 12, padding: '6px 10px' }}>🧩 {tr('Escalação', 'Lineup')}</button>
-        </div>
+        <Co2Faixa cor={sala.pausado ? GOLD : '#F4ECD6'} ic={sala.pausado ? '⏸' : '⚡'} titulo={sala.pausado ? tr('Pausado pelo dono', 'Paused by the owner') : tr(`Rodada ${sala.rodada + 1} já já`, `Round ${sala.rodada + 1} coming up`)}
+          sub={sala.pausado ? (comanda ? tr('A carreira espera você seguir.', 'The career waits for you to continue.') : tr('A carreira volta quando ele seguir. Dá pra mexer no time.', 'The career resumes when they continue. You can tweak your team.')) : tr('Dá pra mexer no time até a bola rolar.', 'You can tweak your team until kick-off.')}
+          extra={<button onClick={onEscalacao} style={{ ...botao('#fff'), width: 'auto', fontSize: 12, padding: '6px 10px' }}>🧩 {tr('Escalação', 'Lineup')}</button>} />
       )}
       {sala.fase === 'preparo' && !dinamica && (
         <div style={{ ...caixa('#FFF8DC'), padding: 14 }}>
@@ -762,26 +778,11 @@ export function Co2Temporada({ entradasLocais, round, roundReady, seasonOver, on
           </button>
         </div>
       )}
-      {sala.fase === 'jogando' && (
-        <div style={{ ...caixa('#fff'), padding: '9px 12px', textAlign: 'center' }}>
-          <p style={{ ...OSWALD, fontWeight: 900, fontSize: 14, margin: 0 }}>⚽ {tr(`Rodada ${sala.rodada + 1} rolando pra todo mundo`, `Round ${sala.rodada + 1} on for everyone`)}</p>
-        </div>
-      )}
-      {comanda && (
-        <div style={{ ...caixa('#fff'), padding: 12 }}>
-          <p style={{ ...OSWALD, fontWeight: 900, fontSize: 14, margin: '0 0 8px', textTransform: 'uppercase' }}>{tr('Só o dono vê', 'Only the owner sees')}</p>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button disabled={sala.fase !== 'preparo'} onClick={() => { void comeca() }} style={{ ...botao(sala.fase === 'preparo' ? GOLD : '#eee'), fontSize: 14, flex: 2 }}>▶️ {tr('Começar agora', 'Start now')}</button>
-            <button onClick={() => void co2Ritmo(sala.auto, sala.velocidade, !sala.pausado)} style={{ ...botao('#fff'), fontSize: 14, flex: 1 }}>{sala.pausado ? `▶️ ${tr('Seguir', 'Resume')}` : `⏸️ ${tr('Pausar', 'Pause')}`}</button>
-          </div>
-          <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-            {!dinamica && <button onClick={() => void co2Ritmo(!sala.auto, sala.velocidade, sala.pausado)} style={{ ...botao('#fff'), fontSize: 12, padding: '8px' }}>{sala.auto ? tr('Início automático: ligado', 'Automatic start: on') : tr('Início automático: desligado', 'Automatic start: off')}</button>}
-            <button onClick={() => void co2EncerrarDia()} disabled={sala.fase !== 'preparo'} style={{ ...botao('#fff'), fontSize: 12, padding: '8px' }}>🌙 {tr('Encerrar o dia', 'End the day')}</button>
-          </div>
-          <Co2TemposDono />
-          <p style={{ fontWeight: 800, fontSize: 11, margin: '6px 0 0', color: 'rgba(0,0,0,.55)' }}>{dinamica ? tr('⚡ Dinâmica · as rodadas seguem direto. Pausar segura a carreira pra todo mundo.', '⚡ Dynamic · rounds run back to back. Pause holds the career for everyone.') : sala.auto ? tr('Início automático das rodadas ligado · quem não apertar PRONTO joga com a escalação que já está.', 'Automatic round start on · whoever does not press READY plays with the current lineup.') : tr('Início automático das rodadas desligado · use Começar agora para iniciar. O salvamento continua automático.', 'Automatic round start off · use Start now to begin. Saving remains automatic.')}</p>
-        </div>
-      )}
+      {sala.fase === 'jogando' && (sala.pausado
+        ? <Co2Faixa cor={GOLD} ic="⏸" titulo={tr('Pausado pelo dono', 'Paused by the owner')} sub={comanda ? tr('Todo mundo vê esta faixa. O jogo volta quando você seguir.', 'Everyone sees this. The match resumes when you continue.') : tr('O jogo volta quando ele seguir. Dá pra mexer no time.', 'The match resumes when they continue. You can tweak your team.')} />
+        : <Co2Faixa cor={GREEN} claro ic="⚽" titulo={tr(`Rodada ${sala.rodada + 1} rolando`, `Round ${sala.rodada + 1} on`)} sub={dinamica ? tr('A próxima segue sozinha.', 'The next one follows by itself.') : tr('Pra todo mundo ao mesmo tempo.', 'For everyone at the same time.')} />)}
+      {sala.fase === 'espera' && <Co2Faixa cor="#F4ECD6" ic="🌙" titulo={tr('Dia encerrado pelo dono', 'Day ended by the owner')} sub={comanda ? tr('A carreira fica guardada. Quando a turma voltar, retome daqui.', 'The career stays saved. When the crew is back, resume from here.') : tr('A carreira fica guardada e continua de onde parou na próxima sessão.', 'The career stays saved and continues from here next session.')} />}
+      {comanda && <Co2ControleDono sala={sala} mundo={sn.mundo} dinamica={dinamica} restante={restante} onComeca={() => { void comeca() }} />}
     </div>
   )
 }
@@ -947,7 +948,60 @@ export function Co2ViradaEspera() {
 // mundo mexer no time. Troféu + nome, os clubes da turma (o seu em dourado), relógio grande, Escalação/Tática. O relógio é AVISO:
 // quem segue é o dono (pergunta se for antes do tempo). Hoje: a estreia de cada temporada (a liga).
 const NOME_DIV: Record<string, [string, string]> = { A: ['SÉRIE A', 'SERIE A'], B: ['SÉRIE B', 'SERIE B'], C: ['SÉRIE C', 'SERIE C'], D: ['SÉRIE D', 'SERIE D'], V: ['VÁRZEA', 'AMATEUR LEAGUE'] }
-export function Co2Anuncio({ restante, comanda, onSeguir }: { restante: number | null; comanda: boolean; onSeguir: () => void }) {
+// 🧭 03/12 (mockup aprovado pelo Diego, "ok pode fazer tudo"): UMA faixa de situação, igual pra todo mundo — rolando, pausado, já já.
+export function Co2Faixa({ cor, ic, titulo, sub, claro = false, extra }: { cor: string; ic: string; titulo: string; sub?: string; claro?: boolean; extra?: React.ReactNode }) {
+  return (
+    <div role="status" style={{ ...caixa(cor), color: claro ? '#fff' : INK, padding: '10px 12px', display: 'flex', alignItems: 'center', gap: 10 }}>
+      <span style={{ fontSize: 24, lineHeight: 1 }} aria-hidden>{ic}</span>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <p style={{ ...OSWALD, fontWeight: 900, fontSize: 17, margin: 0, textTransform: 'uppercase', lineHeight: 1.05 }}>{titulo}</p>
+        {sub && <p style={{ fontWeight: 700, fontSize: 12, margin: '2px 0 0' }}>{sub}</p>}
+      </div>
+      {extra}
+    </div>
+  )
+}
+
+const minTxt = (s: number) => s % 60 === 0 ? tr(`${s / 60} min`, `${s / 60} min`) : s > 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} min` : `${s} s`
+
+// 👑 03/12: o controle do dono enxuto — UM botão grande que muda com a hora (Começar → Pausar → Seguir), os tempos em português e o
+// "Encerrar o dia" pequeno, vermelho e com confirmação. ⏸ A pausa é só da Dinâmica (Diego: no Livre a rodada já espera o PRONTO).
+export function Co2ControleDono({ sala, mundo, dinamica, restante, onComeca }: { sala: Co2Sala; mundo: Co2Mundo | null; dinamica: boolean; restante: number | null; onComeca: () => void }) {
+  const [aberto, setAberto] = useState(false)
+  const [indo, setIndo] = useState(false)
+  const ritmo = async (pausar: boolean) => { if (indo) return; setIndo(true); try { await co2Ritmo(sala.auto, sala.velocidade, pausar) } finally { setIndo(false) } }
+  const comecar = () => {
+    if (restante != null && restante > 0 && !window.confirm(tr(`Ainda faltam ${restante} s pra turma mexer no time. Começar agora?`, `There are still ${restante} s for everyone to tweak their team. Start now?`))) return
+    onComeca()
+  }
+  const estreia = sala.fase === 'preparo' && sala.rodada === 0
+  let grande: React.ReactNode = null
+  const retoma = async () => { if (indo) return; setIndo(true); try { await co2Continuar(mundo ? tempoPausa(mundo) : 60) } finally { setIndo(false) } }
+  if (sala.fase === 'espera') grande = <button disabled={indo} onClick={() => void retoma()} style={{ ...botao(GREEN, '#fff'), fontSize: 18 }}>▶️ {tr('Retomar a carreira', 'Resume the career')}</button>
+  else if (sala.pausado) grande = <button disabled={indo} onClick={() => void ritmo(false)} style={{ ...botao(GOLD), fontSize: 18 }}>▶️ {tr('Seguir', 'Continue')}</button>
+  else if (sala.fase === 'preparo' && (estreia || !dinamica)) grande = <button onClick={comecar} style={{ ...botao(GREEN, '#fff'), fontSize: 18 }}>▶️ {estreia ? tr('Começar a temporada pra todos', 'Start the season for everyone') : tr(`Começar a rodada ${sala.rodada + 1}`, `Start round ${sala.rodada + 1}`)}</button>
+  else if (dinamica) grande = <button disabled={indo} onClick={() => void ritmo(true)} style={{ ...botao(GOLD), fontSize: 18 }}>⏸ {tr('Pausar pra todos', 'Pause for everyone')}</button>
+  const tempos = mundo ? `${tr('Pausa de', 'Break')} ${minTxt(tempoPausa(mundo))}${dinamica ? '' : ` · ${tr('Rodada de', 'Round')} ${minTxt(tempoRodada(mundo))}`}` : ''
+  const encerra = () => { if (window.confirm(tr('Encerrar o dia? A carreira fica guardada e continua de onde parou na próxima vez.', 'End the day? The career stays saved and continues from here next time.'))) void co2EncerrarDia() }
+  return (
+    <div style={{ ...caixa('#fff'), padding: 12 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+        <p style={{ ...OSWALD, fontWeight: 900, fontSize: 13, margin: 0, letterSpacing: '.06em', textTransform: 'uppercase' }}>👑 {tr('Controle do dono', 'Owner controls')}</p>
+        <span style={{ ...OSWALD, fontWeight: 900, fontSize: 11, background: GOLD, border: `2px solid ${INK}`, borderRadius: 8, padding: '0 6px' }}>{tr('só você vê', 'only you see')}</span>
+      </div>
+      {grande && <div style={{ marginTop: 8 }}>{grande}</div>}
+      {!dinamica && <button onClick={() => void co2Ritmo(!sala.auto, sala.velocidade, sala.pausado)} style={{ ...botao('#fff'), fontSize: 12, padding: '7px', marginTop: 8 }}>{sala.auto ? tr('Começa sozinha quando todos derem PRONTO: ligado', 'Starts by itself when everyone is READY: on') : tr('Começa sozinha quando todos derem PRONTO: desligado', 'Starts by itself when everyone is READY: off')}</button>}
+      {tempos && <div style={{ marginTop: 9, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, background: '#F4ECD6', border: `2px solid ${INK}`, borderRadius: 10, padding: '6px 10px' }}>
+        <span style={{ fontWeight: 800, fontSize: 12.5 }}>⏱ {tempos}</span>
+        <button onClick={() => setAberto(a => !a)} style={{ ...OSWALD, fontWeight: 900, fontSize: 12, border: `2px solid ${INK}`, borderRadius: 8, padding: '1px 9px', background: '#fff', color: INK, cursor: 'pointer' }}>{aberto ? tr('Fechar', 'Close') : tr('Mudar', 'Change')}</button>
+      </div>}
+      {aberto && <Co2TemposDono />}
+      {sala.fase === 'preparo' && <button onClick={encerra} style={{ display: 'block', margin: '9px auto 0', background: 'none', border: 'none', color: '#C2452F', fontWeight: 800, fontSize: 12.5, textDecoration: 'underline', cursor: 'pointer' }}>🌙 {tr('Encerrar o dia', 'End the day')}</button>}
+    </div>
+  )
+}
+
+export function Co2Anuncio({ restante, comanda }: { restante: number | null; comanda: boolean }) {
   const { state } = useEsc()
   // 27/11 (Diego: *"algo simples… pro cara ficar livre p usar as abas dele"*): o anúncio aparece UMA vez e fecha no ✕ (não volta —
   // regra dos avisos); depois fica só a faixa fininha com o relógio. Mexer no time é pelas abas de sempre.
@@ -958,19 +1012,14 @@ export function Co2Anuncio({ restante, comanda, onSeguir }: { restante: number |
   const minhaDiv = meuId != null ? divDe(meuId) : 'V'
   const gente = state.managers.filter(m => m.isHuman).sort((a, b) => (a.id === meuId ? -1 : b.id === meuId ? 1 : 'ABCDV'.indexOf(divDe(a.id)) - 'ABCDV'.indexOf(divDe(b.id))))
   const [pt, en] = NOME_DIV[minhaDiv] ?? NOME_DIV.V
-  const mm = restante != null ? `${Math.floor(restante / 60)}:${String(restante % 60).padStart(2, '0')}` : '–'
-  const seguir = () => {
-    if (restante != null && restante > 0 && !window.confirm(tr(`Ainda faltam ${restante} s pra turma mexer no time. Começar agora?`, `There are still ${restante} s for everyone to tweak their team. Start now?`))) return
-    onSeguir()
-  }
-  const botaoDono = comanda && <button onClick={seguir} style={{ ...botao(GOLD), fontSize: 14, padding: '9px 10px' }}>▶️ {tr('Começar a temporada pra todos', 'Start the season for everyone')}</button>
+  const mm = restante != null && restante > 0 ? `${Math.floor(restante / 60)}:${String(restante % 60).padStart(2, '0')}` : ''
+  // ▶️ 03/12 (mockup aprovado): o botão de começar mora SÓ no 👑 Controle do dono (era duplicado aqui)
   if (fechado) return (
     <div style={{ ...caixa(INK), color: '#fff', padding: '9px 12px', display: 'grid', gap: 8 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <span style={{ ...OSWALD, fontWeight: 900, fontSize: 20, color: GOLD, minWidth: 52 }}>{mm}</span>
+        {mm && <span style={{ ...OSWALD, fontWeight: 900, fontSize: 20, color: GOLD, minWidth: 52 }}>{mm}</span>}
         <span style={{ ...OSWALD, fontWeight: 900, fontSize: 13.5, flex: 1, textTransform: 'uppercase' }}>🏆 {tr(`Começa a ${pt}`, `${en} kicks off`)} <span style={{ fontWeight: 700, color: 'rgba(255,255,255,.65)', textTransform: 'none', fontSize: 11.5 }}>· {comanda ? tr('você começa quando quiser', 'you start whenever you want') : tr('o dono começa', 'the owner starts it')}</span></span>
       </div>
-      {botaoDono}
     </div>
   )
   return (
@@ -992,9 +1041,8 @@ export function Co2Anuncio({ restante, comanda, onSeguir }: { restante: number |
           )
         })}
       </div>
-      <div style={{ display: 'inline-block', background: '#fff', color: INK, border: `3px solid ${INK}`, borderRadius: 14, boxShadow: `3px 3px 0 ${GOLD}`, padding: '4px 18px', ...OSWALD, fontWeight: 900, fontSize: 34 }}>{mm}</div>
+      {mm && <div style={{ display: 'inline-block', background: '#fff', color: INK, border: `3px solid ${INK}`, borderRadius: 14, boxShadow: `3px 3px 0 ${GOLD}`, padding: '4px 18px', ...OSWALD, fontWeight: 900, fontSize: 34 }}>{mm}</div>}
       <p style={{ fontWeight: 800, fontSize: 12.5, margin: '10px 0 12px', color: 'rgba(255,255,255,.85)' }}>{tr('Dá tempo de arrumar o time nas abas. ', 'There\'s time to sort your team in the tabs. ')}{comanda ? tr('Você começa a temporada quando quiser.', 'You start the season whenever you want.') : tr('Quem começa é o dono.', 'The owner starts it.')}</p>
-      {botaoDono}
     </div>
   )
 }
@@ -1024,7 +1072,6 @@ export function Co2Tempos({ valor, onMuda }: { valor: { pausa: number; rodada: n
 /** O mesmo controle, dentro da carreira, pro dono mudar depois (vale da próxima pausa/rodada em diante). */
 function Co2TemposDono() {
   const sn = useCo2()
-  const [aberto, setAberto] = useState(false)
   const [msg, setMsg] = useState('')
   const sala = sn.sala, mundo = sn.mundo
   if (!sala || !mundo) return null
@@ -1039,8 +1086,7 @@ function Co2TemposDono() {
   }
   return (
     <div style={{ marginTop: 8 }}>
-      <button onClick={() => setAberto(a => !a)} style={{ ...botao('#fff'), fontSize: 12, padding: '8px' }}>⚙️ {tr('Tempos', 'Timers')} · {atual.pausa}s / {atual.rodada}s</button>
-      {aberto && <div style={{ marginTop: 8 }}><Co2Tempos valor={atual} onMuda={v => void muda(v)} />
+      {<div style={{ marginTop: 8 }}><Co2Tempos valor={atual} onMuda={v => void muda(v)} />
         {co2JogoAtivo()&&<div><p style={{...OSWALD,fontWeight:900,fontSize:12,margin:'8px 0 5px'}}>{tr('Velocidade da partida','Match speed')}</p><div style={{display:'flex',gap:6}}>{[1,2,3,4].map(v=><button key={v} data-co2-speed={v} onClick={()=>void co2Ritmo(sala.auto,v,sala.pausado).then(r=>setMsg(r==='ok'?tr('✅ Velocidade alterada para todos.','✅ Speed changed for everyone.'):tr('Não deu agora. Tenta de novo.','Could not change it. Try again.')))} style={{...botao(sala.velocidade===v?GOLD:'#fff'),fontSize:12,padding:'8px 2px'}}>{v}×</button>)}</div></div>}
         {msg && <p style={{ fontWeight: 800, fontSize: 11, margin: '4px 0 0' }}>{msg}</p>}</div>}
     </div>
@@ -1203,7 +1249,8 @@ export function Co2SuasCarreiras({ onAbre, onlineHub = false }: { onAbre: (id: s
   const [aviso, setAviso] = useState('')
   const [ocupado, setOcupado] = useState<string | null>(null)
   const [rev, setRev] = useState(0)
-  useEffect(() => { let vivo = true; void co2MinhasSalas().then(s => { if (vivo) setSalas(s) }); return () => { vivo = false } }, [rev])
+  const [sessoes, setSessoes] = useState<Co2Sessao[]>([])
+  useEffect(() => { let vivo = true; void co2MinhasSalas().then(s => { if (vivo) setSalas(s) }); void co2MinhasSessoes().then(s => { if (vivo) setSessoes(s) }); return () => { vivo = false } }, [rev])
   if (!salas?.length) return aviso ? <p className="text-sm font-bold text-center" style={{ color: '#1B7A3D' }}>{aviso}</p> : null
   const tira = async (s: { id: string; nome: string; souDono: boolean }) => {
     const ok = window.confirm(s.souDono
@@ -1216,11 +1263,11 @@ export function Co2SuasCarreiras({ onAbre, onlineHub = false }: { onAbre: (id: s
     if (r === 'ok') { setAviso(s.souDono ? tr('🗑️ Carreira excluída.', '🗑️ Career deleted.') : tr('🚪 Você saiu da carreira.', '🚪 You left the career.')); setRev(v => v + 1) }
     else setAviso(tr('Não deu certo agora. Tente de novo em instantes.', 'It did not work now. Try again in a moment.'))
   }
-  return <Co2SuasCarreirasLista salas={salas} aviso={aviso} ocupado={ocupado} onlineHub={onlineHub} onAbre={onAbre} onTira={s => { void tira(s) }} />
+  return <Co2SuasCarreirasLista sessoes={sessoes} salas={salas} aviso={aviso} ocupado={ocupado} onlineHub={onlineHub} onAbre={onAbre} onTira={s => { void tira(s) }} />
 }
 
 /** a lista em si (separada pra bancada poder desenhar com dados de exemplo) */
-export function Co2SuasCarreirasLista({ salas, aviso, ocupado, onlineHub, onAbre, onTira }: { salas: { id: string; nome: string; codigo: string; temporada: number; meuClube: string; souDono: boolean }[]; aviso: string; ocupado: string | null; onlineHub: boolean; onAbre: (id: string, voltar?: boolean) => void; onTira: (s: { id: string; nome: string; souDono: boolean }) => void }) {
+export function Co2SuasCarreirasLista({ sessoes = [], salas, aviso, ocupado, onlineHub, onAbre, onTira }: { sessoes?: Co2Sessao[]; salas: { id: string; nome: string; codigo: string; temporada: number; meuClube: string; souDono: boolean }[]; aviso: string; ocupado: string | null; onlineHub: boolean; onAbre: (id: string, voltar?: boolean) => void; onTira: (s: { id: string; nome: string; souDono: boolean }) => void }) {
   return (
     <div data-co2-suas-carreiras className="ll-hub-leagues rounded-2xl border-[3px] border-black p-3 space-y-2" style={{ background: '#E7F0FF', boxShadow: `4px 4px 0 ${INK}` }}>
       <p className="font-black text-sm" style={{ ...OSWALD, color: '#1E3A8A' }}>{tr('🌐 Suas carreiras', '🌐 Your careers')}</p>
@@ -1231,7 +1278,7 @@ export function Co2SuasCarreirasLista({ salas, aviso, ocupado, onlineHub, onAbre
             <div className="ll-hub-league-main flex-1 min-w-0">
               <p className="font-black text-black text-sm truncate" style={OSWALD}>{s.nome}</p>
               <p className="text-black/60 text-[11px] font-bold">{s.temporada > 0 ? <b>{tr('TEMPORADA', 'SEASON')} {s.temporada} · </b> : null}{s.meuClube} · {s.codigo}{s.souDono ? '' : tr(' · você é convidado', ' · you are a guest')}</p>
-              <p className="font-black text-[11.5px]" style={{ ...OSWALD, color: s.temporada > 0 ? '#1B7A3D' : '#a87b00' }}>{s.temporada > 0 ? tr('🌐 Carreira em andamento', '🌐 Career in progress') : tr('⏳ Ainda não começou', '⏳ Not started yet')}</p>
+              <p className="font-black text-[11.5px]" style={{ ...OSWALD, color: s.temporada > 0 ? '#1B7A3D' : '#a87b00' }}>{s.temporada > 0 ? tr('🌐 Carreira em andamento', '🌐 Career in progress') : tr('⏳ Ainda não começou', '⏳ Not started yet')}{(() => { const se = sessoes.find(x => x.sala === s.id); return se ? <span style={{ color: '#1E3A8A' }}> · 🗓️ {quandoTxt(se.quando, true)}</span> : null })()}</p>
             </div>
             <button type="button" onClick={() => onAbre(s.id, s.temporada > 0)} disabled={ocupado === s.id} className="border-2 border-black rounded-lg px-3 py-2 font-black text-xs uppercase shrink-0" style={{ background: GREEN, color: '#fff', ...OSWALD }}>
               {s.temporada > 0 ? tr('↩️ Voltar', '↩️ Back') : tr('▶️ Entrar', '▶️ Join')}

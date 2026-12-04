@@ -1,9 +1,27 @@
+## 🌐 03/12 — Carreira online: controle do dono + 3 novidades — NO BRANCH, NÃO PUBLICADO (mockups aprovados: "Ok pode fazer tudo")
+- 👑 Faixa de situação igual pra todos (rolando/⏸ pausado pelo dono/já já) + Controle do dono enxuto; ⏸ pausa só na Dinâmica.
+- ⚔️ Clássico da turma: rival de GENTE na agenda da Central fica roxo/vermelho + cartão de destaque com o retrospecto da coletiva.
+- 📰 Enquanto você esteve fora: alcançou 2+ rodadas de uma vez (`CO2_ALCANCA_RODADAS`) → `co2.ausencia` → jornal na Central (`co2-fora.tsx`), some no "Entendi".
+- 🗓️ Dia marcado: banco JÁ APLICADO (`docs/sql/co2-dia-marcado-20261203.sql`, só tabelas/funções novas); tela em `co2-agenda.tsx`
+  (sala de espera da carreira, "Suas carreiras" e home). Testado com as 2 contas: convidado não marca, dono marca, "vou", home lê, sem conta não lê.
+
+## 🌐 03/12 — Carreira online: teste com 2 contas — consertos NO BRANCH, NÃO PUBLICADOS
+- 🛟 **Master/caixa do convidado sumia no F5**: ao reconectar o aparelho pede o estado e o dono responde com a carreira INTEIRA dele;
+  quem acabou de recarregar aceitava como a própria (com o caixa/contratos velhos do seu clube) e gravava por cima. Agora a foto de
+  temporada do dono só é aceita por quem pediu a foto de largada sem ter clube guardado (`co2QueroFotoInicial`); o resto volta pelo save.
+- ⚠️ Aviso "A conexão falhou… pendentes" preso: lance recusado pelo banco acendia pra sempre, e as filas dividiam um interruptor só.
+  Agora cada fila marca a própria pendência (`co2AvisoSave(falhou, origem)`).
+- Sala de espera de carreira já começada sai das Salas abertas; aba 🏢 SAF some do Elenco na carreira online; resumo da tela de criar
+  (Baralho/Leilão/Ritmo mostravam a linha errada) e o texto "temporada avulsa" embaixo do cartão Carreira online.
+- Falta: rodar o teste de novo com as 2 contas; voltar à carreira depois do F5 pela home; convidado dar nome ao clube; travas
+  `aguardaPreparo`/virada sem saída; visual do PC (mockup antes); ⚠️ reverter o commit das contas de teste em `CO2_TESTERS` antes de publicar.
+
 ## 👑 03/12 — Completo vira Lenda: publicação autorizada
 - Só Craque Completo → Lenda, tier ouro e benefícios do Lenda; Craque Salas intacto. Novos R$16,90/mês; contratos existentes e permanentes preservados. Sai apenas a nova venda do Lenda vitalício.
 - Banco aplicado com comparação transacional de direitos, contratos e ACLs; checkout mantém IDs históricos e impede segunda assinatura ativa. Personalizações privadas continuam privadas.
 - Escopo, testes e reversão: `docs/auditorias/lenda-mensal-20261203.md`. Conferir o deploy antes de declarar ao vivo.
 
-## 02/12 — 📡 Relógio das copas para de martelar o servidor — PRONTO NO BRANCH, NÃO PUBLICADO (Diego: *"Ok"* pra preparar)
+## 02/12 — 📡 Relógio das copas para de martelar o servidor — ✅ PUBLICADO (commit 3455c6da, deploy verde 02/12 ~21h BRT)
 - Vigia 00:52 BRT: 2 convidados da Sala do Pio (Ozzy King, Goza Y Dorme FC) com ~10 mil pedidos/h cada (relógio regional 1.850/h,
   relógio da Copa 1.670/h, game_rooms 4.400/h, room_players 2.600/h). Os 5 relógios (Champions, Liberta, Super Mundial, regionais e
   Copa do Mundo/Euro/América) liam a cada 2 s SEM PARAR, mesmo com a aba escondida e com a copa já ACABADA.

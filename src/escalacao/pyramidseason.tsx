@@ -227,6 +227,7 @@ import { chancesDoJogo, chancesDoRelato, sementeDasChances, narraChance, quemFin
 import { radioDoJogo, radioNoMinuto, narraRadio, type CartaRadio } from './radio'
 import { craqueDoJogo, fraseCraque, fraseRetro, type Retro } from './retrospecto' // 🆚⭐ (13/10) // 📻 Rádio Legends: uma frase dentro do placar (13/10)
 import { PlacaGol } from './patrocinio-visual' // 🏟️ placas atrás dos gols (17/10)
+import { Co2ForaJornal, type ForaJogo } from './co2-fora' // 📰 03/12 carreira online: enquanto você esteve fora
 import { coletivaSana, modsDaColetiva, montaColetiva, respondeColetiva, escolheArquirrival, famaDoPresidente, fechaPromessas, melhoresFrases, retrospectoTexto, type ColetivaPronta, type Ctx as ColetivaCtx, type Estilo as ColetivaEstilo } from './coletiva' // 🎙️ coletiva de imprensa (19/10)
 import { ColetivaAviso, ColetivaPasso, SalaImprensa } from './coletiva-ui'
 import { useColetiva, useCalendarioCarreira, useRaioX, usePreviaDiego, usePreviaCentral, mapa3dLiberado, useFluxoCentral, useJanelaNova, useCentralDireta } from './sport'
@@ -5879,6 +5880,8 @@ function ElencoField({ navigationRequest, mgr, col, xiIds, xi, goals, assists, s
   const elencoNovo = useElencoNovo()
   const larga = useTelaLarga() && elencoNovo
   const [abaLista, setAbaLista] = useState<'tit' | 'res' | 'saf'>('tit')
+  // 🚫🏢 28/11 (Diego): carreira online sem SAF — nem a aba aparece
+  const semSaf = !!useEsc().state.co2
   // 🏛️🌱 AS PÍLULAS VIRARAM DESTINO (Diego 18/09, pegou AO VIVO na live do Futpoint:
   // *"hoje quando apertava nessas pílulas tava jogando pro final da tela sem nada"*).
   // Elas nasceram em 18/09 como ATALHO — só rolavam a tela até a caixa lá no pé. Num
@@ -6408,7 +6411,7 @@ function ElencoField({ navigationRequest, mgr, col, xiIds, xi, goals, assists, s
       <div id={ID_TITULARES} style={{ display: 'flex', gap: 5, marginBottom: 7 }}>
         {abaBtn('tit', `⭐ ${tr('TITULARES', 'STARTERS')} (${titulares.length})`)}
         {abaBtn('res', `🔁 ${tr('RESERVAS', 'SUBS')} (${reservasProprias}/${tetoBanco})`)}
-        {abaBtn('saf', `🏢 SAF (${emprestados})`)}
+        {!semSaf && abaBtn('saf', `🏢 SAF (${emprestados})`)}
       </div>
       <div style={{ background: '#F4ECD6', border: `3px solid ${INK}`, borderRadius: 13, padding: larga ? 9 : 6, boxShadow: `3px 3px 0 ${INK}` }}>
         {cabecalhoTabela}
@@ -10371,6 +10374,7 @@ export function PyramidSeasonScreen() {
   const fotoDoMundo = useRef<Congelado<typeof worldVivo> | null>(null)
   const worldBase = congelaNoApito(fotoDoMundo, done, state.seasonNo ?? 1, worldVivo)
   const co2SnPartida = useCo2()
+  const co2Pausado = !!state.co2 && !!co2SnPartida.sala?.pausado // ⏸ 03/12: a Central e o cabeçalho dizem a mesma coisa que a faixa de Jogos
   const co2M2 = co2SnPartida.mundo?.m2
   const co2Entradas = useMemo(() => state.co2 ? entradasJogoCo2(co2SnPartida.jogos) : undefined, [state.co2?.sala, co2SnPartida.jogos])
   const world = useMemo(() => {
@@ -13805,6 +13809,27 @@ export function PyramidSeasonScreen() {
   })()
   // 📺 22/11: os avisos de uma vez só (TV, recibos) que a fila da aba Jogos manda pra Central — preenchido no render, ANTES da Central
   const avisosCentral: React.ReactNode[] = []
+  // 📰 03/12 carreira online: "enquanto você esteve fora" — o resumo das rodadas que a turma jogou sem você (uma vez, no topo da Central)
+  const foraCo2 = state.co2?.ausencia && state.co2.ausencia.t === (state.seasonNo ?? 1) && state.co2.ausencia.ate <= round && myDiv ? state.co2.ausencia : undefined
+  let foraNode: React.ReactNode = null
+  if (foraCo2 && myDiv) {
+    try {
+      const humanos = new Set(state.managers.filter(m => m.isHuman && m.id !== youId).map(m => m.id))
+      const jogos: ForaJogo[] = []
+      const gols = new Map<string, number>()
+      for (let r = foraCo2.de + 1; r <= foraCo2.ate; r++) {
+        const m = simulaAte(r).matches[myDiv]?.find(x => x.hId === youId || x.aId === youId)
+        if (!m) continue
+        const casa = m.hId === youId
+        jogos.push({ r, adv: casa ? m.a : m.h, gf: casa ? m.hg : m.ag, ga: casa ? m.ag : m.hg, classico: humanos.has(casa ? m.aId : m.hId) })
+        for (const g of m.goals) if (g.home === casa && g.name) gols.set(g.name, (gols.get(g.name) ?? 0) + 1)
+      }
+      const posDe = (ate: number) => { if (ate <= 0) return null; const i = (simulaAte(ate).tables[myDiv] ?? []).findIndex(t => t.teamId === youId); return i >= 0 ? i + 1 : null }
+      const art = [...gols.entries()].sort((a, b) => b[1] - a[1])[0]
+      const lider = simulaAte(foraCo2.ate).tables[myDiv]?.[0]
+      if (jogos.length >= 2) foraNode = <Co2ForaJornal f={{ clube: state.managers[state.youIdx]?.teamName ?? '', de: foraCo2.de, ate: foraCo2.ate, jogos, posAntes: posDe(foraCo2.de), posDepois: posDe(foraCo2.ate), artilheiro: art ? { nome: art[0], gols: art[1] } : undefined, lider: lider && lider.teamId !== youId ? lider.name : undefined, divNome: DIV_NAME[myDiv] }} onOk={() => dispatch({ type: 'CO2_FORA_VISTO' })} />
+    } catch { foraNode = null }
+  }
   // 🚪 01/12 ANO SEM DIVISÃO (Brasil Oficial): o seu clube não renovou a vaga na D — Central própria (`central-sem-divisao.tsx`)
   const semDivisao = humanosSemDivisao.some(h => h.id === youId)
   const renderSemDivisao = () => {
@@ -13867,7 +13892,7 @@ export function PyramidSeasonScreen() {
       const g = agendaOficial?.find(x => x.r === rJ)
       const nJogo = g ? agendaOficial!.filter(x => x.fase === g.fase && x.r <= rJ).length : 0
       const rotulo = g ? (rolandoMeu ? tr(`⚽ ${nJogo}º jogo da ${DIV_NAME[myDiv]} rolando`, `⚽ ${DIV_NAME[myDiv]} match ${nJogo} live`) : tr(`⚽ Próximo jogo · ${nJogo}º da ${DIV_NAME[myDiv]}`, `⚽ Next match · ${DIV_NAME[myDiv]} game ${nJogo}`)) : undefined
-      return par ? { rodada: rJ, casa: par[0].name, fora: par[1].name, rolando: rolandoMeu, rotulo } : null
+      return par ? { rodada: rJ, casa: par[0].name, fora: par[1].name, rolando: rolandoMeu, rotulo: rolandoMeu && co2Pausado ? tr('⏸ Pausado pelo dono', '⏸ Paused by the owner') : rotulo } : null
     })()
     // 🔎 RAIO-X DO ADVERSÁRIO (31/10): só o que o jogo JÁ sabe do rival da próxima rodada da liga. O XI e o cansaço
     // saem do MESMO plano que o motor usa (`planosBots`); sem o gás ligado, cansaço fica de fora e o XI é o melhor 11.
@@ -14084,7 +14109,23 @@ export function PyramidSeasonScreen() {
           const par = parDaRodada(r)
           if (!par) continue
           const lado = advDe(par[0], par[1])
-          agenda.push({ dia: diaDaRodada(sn, r), comp: ligaNome, ...lado, onde: state.oficial ? estadioDoClube(lado.casa ? euNome : lado.adv).nome : undefined }) // 🏟️ no Oficial, ONDE é o jogo (o estádio do mandante)
+          // ⚔️ 03/12 carreira online: rival que é clube de GENTE da turma = clássico (retrospecto da coletiva)
+          const outroId = par[0].teamId === youId ? par[1].teamId : par[0].teamId
+          const classico = !!state.co2 && state.managers.some(m => m.id === outroId && m.isHuman && m.id !== youId)
+          let h2h: [number, number, number] | undefined
+          if (classico && myDiv) {
+            const daTemporada: [number, number, number] = [0, 0, 0]
+            for (let rr = 1; rr <= round; rr++) {
+              const m = simulaAte(rr).matches[myDiv]?.find(x => (x.hId === youId && x.aId === outroId) || (x.aId === youId && x.hId === outroId))
+              if (!m) continue
+              const gf = m.hId === youId ? m.hg : m.ag, ga = m.hId === youId ? m.ag : m.hg
+              daTemporada[gf > ga ? 0 : gf === ga ? 1 : 2]++
+            }
+            const daColetiva = coletivaSana(state.careerColetiva?.[youId]).h2hPor[lado.adv]
+            const soma = (x?: [number, number, number]) => x ? x[0] + x[1] + x[2] : 0
+            h2h = soma(daColetiva) > soma(daTemporada) ? daColetiva : daTemporada
+          }
+          agenda.push({ ...(classico ? { classico, h2h } : {}), dia: diaDaRodada(sn, r), comp: ligaNome, ...lado, onde: state.oficial ? estadioDoClube(lado.casa ? euNome : lado.adv).nome : undefined }) // 🏟️ no Oficial, ONDE é o jogo (o estádio do mandante)
           n++
         }
       }
@@ -14147,7 +14188,9 @@ export function PyramidSeasonScreen() {
         : { label: preparo?tr(preparo[0],preparo[1]):tr('✍️ Resolver o próximo passo →','✍️ Sort out the next step →'),sub:preparo?tr(preparo[2],preparo[3]):tr('Resolva a decisão pendente em Jogos antes da estreia.','Resolve the pending decision in Matches before kickoff.'),
             onClick: () => { escolheAba('jogos'); setTimeout(() => document.querySelector('[data-passos-virada]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350) } }
       if (!manualAllowed) return { label: tr('📺 Ver a rodada ao vivo', '📺 Watch the round live'), sub: tr('no automático a rodada anda sozinha', 'in auto mode the round runs by itself'), onClick: vai('jogos') }
+      if (co2Pausado) return { label: tr('⏸ Pausado pelo dono', '⏸ Paused by the owner'), sub: tr('A rodada volta quando o dono seguir. Dá pra mexer no time.', 'The round resumes when the owner continues. You can tweak your team.'), onClick: vai('jogos') }
       if (rolando) return { label: tr(`⏳ Rodada ${round} rolando — assistir`, `⏳ Round ${round} live — watch`), onClick: vai('jogos') }
+      if (state.co2) return { label: tr(`⏳ Rodada ${round + 1} com a turma`, `⏳ Round ${round + 1} with the crew`), sub: tr('Na carreira online as rodadas seguem o dono. Acompanhe em Jogos.', 'In the online career the rounds follow the owner. Follow along in Matches.'), onClick: vai('jogos') }
       return { label: tr(`▶ Jogar rodada ${round + 1}`, `▶ Play round ${round + 1}`), sub: tr('O calendário avança quando você jogar. Confira o elenco antes de começar.','The calendar advances when you play. Check your squad before kickoff.'), onClick: () => { avancarRodada(); escolheAba('jogos') } } // ⏸️ o jogo roda onde aparece (na Central ele fica pausado)
     })()
     // Cenas reais reveladas, priorizadas; Seguir avança sem mudar calendário ou resultado.
@@ -14196,7 +14239,7 @@ export function PyramidSeasonScreen() {
       try{localStorage.removeItem('esc-sede-fechada')}catch{}
       if(todasCenasSede[0].apresentacaoCentral)repetirCenaCentral(todasCenasSede[0].chave);else{pedeVistaDoMapa('original');prepararRepeticaoCena(todasCenasSede[0].chave)}setReverCena(true)
       requestAnimationFrame(()=>requestAnimationFrame(()=>{const el=Array.from(document.querySelectorAll('[data-neighborhood-preview]')).find(el=>el.getClientRects().length>0);el?.closest('.ll-c-sede')?.scrollIntoView({block:'center',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}))
-    }:undefined} sedeReverAtivo={reverCena} direta={centralDireta} avisos={avisosCentral.length ? avisosCentral[0] : undefined} sede={sede} sedeQuantidade={cenasSede.length} onSedeAssistiu={registrarCena} onSedeSeguir={()=>lerCena()} onSedePularTodos={()=>lerCena(true)} sedeJanela={sede?.vista && !sede.apresentacaoCentral && !chegadaGrande ? <VagaDoMapa /> : undefined} onSedeMapa={sedeNoMapa} onClubDestination={target=>{setTab('estadio');setClubeSub(target==='agencia'&&!agenciaOk?'escritorio':target)}} janela={round >= 33 && !state.co2 && !state.roomId && state.onlineMode !== 'online'} janelaNova={jnOn} coletiva={coletivaCentral} seasonNo={sn} round={round} divName={DIV_NAME[myDiv]} youId={youId} euNome={euNome} proximo={compProximo ?? (compPalco ? null : proximoCentral)} palco={compPalco} formas={centralFormas} giro={compGiro ?? giro}
+    }:undefined} sedeReverAtivo={reverCena} direta={centralDireta} avisos={foraNode ?? (avisosCentral.length ? avisosCentral[0] : undefined)} sede={sede} sedeQuantidade={cenasSede.length} onSedeAssistiu={registrarCena} onSedeSeguir={()=>lerCena()} onSedePularTodos={()=>lerCena(true)} sedeJanela={sede?.vista && !sede.apresentacaoCentral && !chegadaGrande ? <VagaDoMapa /> : undefined} onSedeMapa={sedeNoMapa} onClubDestination={target=>{setTab('estadio');setClubeSub(target==='agencia'&&!agenciaOk?'escritorio':target)}} janela={round >= 33 && !state.co2 && !state.roomId && state.onlineMode !== 'online'} janelaNova={jnOn} coletiva={coletivaCentral} seasonNo={sn} round={round} divName={DIV_NAME[myDiv]} youId={youId} euNome={euNome} proximo={compProximo ?? (compPalco ? null : proximoCentral)} palco={compPalco} formas={centralFormas} giro={compGiro ?? giro}
       preTemporada={novaCentral && round === 0 && !seasonOver && !copaPlaying ? {
         master: masterOk ? (masterBrandAtual?.name ?? tr('assinado', 'signed')) : null,
         travado: !decisoesOk,
@@ -14482,7 +14525,7 @@ export function PyramidSeasonScreen() {
             title={`${calBarra?.selo && tab === 'jogos' ? `${calBarra.selo.toUpperCase()} · ` : ''}${tr('TEMPORADA', 'SEASON')} ${state.seasonNo} · ${copaPlaying ? label : state.oficial ? 'BRASILEIRÃO' : 'LIGA LEGENDS'}`}
             phase={copaPlaying ? copaFaseName : `${me ? DIV_NAME[me.div] : tr('Liga', 'League')} · ${done ? tr('Encerrada', 'Over') : faseOficialAgora ? `${faseOficialAgora.fase} · ${tr('jogo', 'match')} ${faseOficialAgora.n}/${faseOficialAgora.total}` : tr('Rodada ', 'Round ')+round+'/38'}`}
             detail={copaPlaying ? `${copaFase?.ties.length ?? 0} ${(copaFase?.ties.length ?? 0) === 1 ? tr('confronto', 'tie') : tr('confrontos', 'ties')} · ${copaNLegs === 1 ? tr('jogo único', 'one-off') : tr('ida e volta', 'two legs')} · ${sub}` : ''}
-            status={copaPlaying ? copaPos >= copaFaseTotal ? (copaFase?.ties[0]?.liga ? tr('Rodada encerrada · confira os resultados e a tabela', 'Round over · check the results and the table') : tr('Fase encerrada · confira os resultados e os pênaltis', 'Round over · check the results and the penalties')) : tr('Bola rolando · acompanhe os confrontos', 'Ball rolling · follow the ties') : done ? tr('Confira a edição de encerramento', 'Check the closing edition') : round===0 ? tr('Tudo pronto para a primeira rodada', 'All set for the first round') : revealed >= round ? tr('Resultados revelados', 'Results revealed') : tr('Bola rolando', 'Ball rolling')}>
+            status={copaPlaying ? copaPos >= copaFaseTotal ? (copaFase?.ties[0]?.liga ? tr('Rodada encerrada · confira os resultados e a tabela', 'Round over · check the results and the table') : tr('Fase encerrada · confira os resultados e os pênaltis', 'Round over · check the results and the penalties')) : tr('Bola rolando · acompanhe os confrontos', 'Ball rolling · follow the ties') : done ? tr('Confira a edição de encerramento', 'Check the closing edition') : round===0 ? tr('Tudo pronto para a primeira rodada', 'All set for the first round') : revealed >= round ? tr('Resultados revelados', 'Results revealed') : co2Pausado ? tr('⏸ Pausado pelo dono', '⏸ Paused by the owner') : tr('Bola rolando', 'Ball rolling')}>
             <div className="ll29-summary"><span>{torcidaFace(torcidaPct)} {tr('Torcida', 'Fans')} <b>{torcidaPct}%</b><br/><small>{torcidaHist.map(h=>motivoTorcida(h.motivo)).join(' · ')}</small></span><progress max={100} value={torcidaPct}/><span>{me ? `${ordinal(me.pos)} · ${DIV_NAME[me.div]}` : ''}</span><CoinsBadge coins={state.careerCoins?.[youId] ?? 0}/></div>
             {copaPlaying && !playoffFase && !libFase && <CareerCompetitionHelp kind={supercopaFase ? 'super' : copaBrOk ? 'brasil' : 'copa'}/>}
           </CareerCompetitionStage>

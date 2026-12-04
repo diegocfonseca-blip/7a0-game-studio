@@ -1261,7 +1261,7 @@ function FichaClubeVigia() {
   useEffect(() => { const f = () => setTem(le()); window.addEventListener(FICHA_EVT, f); return () => window.removeEventListener(FICHA_EVT, f) }, [])
   return tem ? <Suspense fallback={null}><BriefingPendente /></Suspense> : null
 } // 📣 21/10: aviso de moderação pra uma conta
-import { co2Ganchos, co2Envia, co2Agora, co2SalvaVirada, co2LeVirada, useCo2 } from './co2'
+import { co2Ganchos, co2Envia, co2Agora, co2SalvaVirada, co2LeVirada, useCo2, co2AceitaFotoInicial } from './co2'
 import { coletivaSana, respondeColetiva, somaH2H, fechaPromessas, type ColetivaPronta, type Ctx as ColetivaCtx, type Estilo as ColetivaEstilo, type ResultadoTemporada as ColetivaResultado } from './coletiva' // 🎙️ coletiva de imprensa (19/10)
 import { STADIUM_STEP, STADIUM_SECTORS, STADIUM_EXTRAS, extraUnlocked, stadiumIncome, stadiumIncomeAt, emptyStadium, sectorPct, hasExtra, extraNovaOnly, empresarioIncome, agenciaRenda, AG_FOLK_BONUS, empCat, MASTER_PRAZOS, masterPorTemporada, masterAtivo, masterValor, sponsorBrandOf } from './estadiodata'
 import { supabase } from '../lib/supabase'
@@ -6678,6 +6678,7 @@ type Action =
   | { type: 'CO2_FECHA' } // 🔄 26/11 virada: este aparelho fechou o próprio clube (a tela sobe a gaveta com o `fechamento`)
   | { type: 'CO2_ABRE_VIRADA'; fechamentos: Record<number, Fechamento | undefined>; /** 🙋 27/11: amigos aceitos pelo dono que entram agora, cada um num clube da máquina */ novos?: { mgr: number; nome: string }[]; /** 🚪 27/11: quem saiu da carreira — o clube vira da máquina, com o elenco inteiro */ saidas?: number[] }
   | { type: 'CO2_NOVO'; newState: EscState; meuId: number; presidentBase?:PresidenteBaseSave } // 🙋 27/11: entrei na carreira na virada — carrego a foto do leilão de todos já com o meu clube // 🔄 26/11 virada: o DONO põe os fechamentos de todos e abre o leilão de todos
+  | { type: 'CO2_FORA_VISTO' } // 📰 03/12: fechou o resumo "enquanto você esteve fora"
   | { type: 'CO2_ALCANCA_RODADAS'; gavetas: GavetaPublica[]; ate: number } // 🔄 26/11: fiquei fora umas rodadas — jogo aqui, de uma vez, as que a turma já jogou (com as gavetas do banco)
   | {type:'CO2_RETORNO';newState:EscState;meuId:number}
   | { type: 'CO2_ALCANCA'; newState: EscState; meuId: number } // 🔄 26/11: eu faltei na virada — junto a foto do leilão de todos (do banco) com o meu clube fechado
@@ -10040,13 +10041,25 @@ function reducerBase(state: EscState, action: Action): EscState {
       if (!s.co2 || s.co2.comanda || s.co2.espelho || s.screen !== 'season') return s
       const alvo = Math.min(38, Math.max(0, Math.floor(action.ate)))
       if ((s.round ?? 0) >= alvo) return s
+      const de = s.round ?? 0
       let cur = reducer(s, { type: 'CO2_GAVETAS', gavetas: action.gavetas, ate: alvo - 1 })
       for (let i = 0; i < 40 && (cur.round ?? 0) < alvo; i++) {
         const antes = cur.round ?? 0
         cur = reducer(cur, { type: 'PLAY_ROUND' })
         if ((cur.round ?? 0) === antes) break // algo segurou a rodada (aviso pendente): para aqui, a tela mostra
       }
+      // 📰 03/12: 2+ rodadas de uma vez = a pessoa esteve fora → a Central mostra o resumo (soma com um resumo ainda não lido)
+      const ate = cur.round ?? 0
+      if (cur.co2 && ate - de >= 2) {
+        const ja = cur.co2.ausencia && cur.co2.ausencia.t === (cur.seasonNo ?? 1) ? cur.co2.ausencia : undefined
+        cur = { ...cur, co2: { ...cur.co2, ausencia: { t: cur.seasonNo ?? 1, de: ja ? Math.min(ja.de, de) : de, ate } } }
+      }
       return cur
+    }
+    case 'CO2_FORA_VISTO': {
+      if (!s.co2?.ausencia) return s
+      s.co2 = { ...s.co2, ausencia: undefined }
+      return s
     }
     // 🔄 26/11 VIRADA da carreira online: cada aparelho fecha o PRÓPRIO clube (contas do fim + janela de contratos, já
     // feitas no OPEN_RESERVE_LIST local) e trava. A tela sobe o `fechamento` na gaveta. Nada aqui mexe em outro clube.
@@ -16713,6 +16726,9 @@ export function EscProvider({ children }: { children: ReactNode }) {
       let next: EscState
       try { next = unpack<EscState>(z) } catch { return }
       if (!next?.co2 || next.co2.sala !== sn.sala?.id) return
+      // 🛟 03/12: sem estado ainda (acabei de recarregar) + foto de TEMPORADA = é a carreira do dono, não a minha. Só aceito se
+      // eu pedi a foto de largada (não tenho clube guardado); senão o meu save privado é quem me põe de volta (CO2_ABRE).
+      if (!st.co2 && next.screen === 'season' && !co2AceitaFotoInicial()) return
       rawDispatch({ type: next.screen === 'season' ? 'CO2_ASSUME' : 'CO2_ESPELHO', newState: next, meuId, presidentBase:sn.uid?sn.mundo?.inicio?.personagens?.[sn.uid]:undefined })
     },
     aoPedirEstado: () => { const st = stateRef.current; if (st.co2?.comanda) co2Envia('estado', fotoLeilaoCo2(st)) },
@@ -17107,7 +17123,8 @@ export function EscProvider({ children }: { children: ReactNode }) {
         try{
           if(co2PodeEscrever()){
             if(st.co2?.comanda&&st.screen!=='season'&&st.screen!=='reserveList')co2Envia('estado',fotoLeilaoCo2(st))
-            if(!await co2ConfirmaEnvios()||!st.co2?.espelho&&!await co2ConfirmaRef.current()){co2AvisoSave(true);return}
+            if(!await co2ConfirmaEnvios()||!st.co2?.espelho&&!await co2ConfirmaRef.current()){co2AvisoSave(true,'saida');return}
+          co2AvisoSave(false,'saida')
           }
           if(ctx!==co2Contexto())return
           co2Fechar();rawDispatch(action)

@@ -34,7 +34,14 @@ export function useCo2(): Snap {
   return snap
 }
 export const co2Agora = (): Snap => snap
-export function co2AvisoSave(falhou: boolean): void { if (!!snap.savePendente !== falhou) muda({ savePendente: falhou }) }
+// ⚠️ 03/12: cada FILA de envio marca a própria pendência (save privado, sinais do leilão, foto da virada, saída). Antes era um
+// interruptor só: o sucesso de uma apagava a falha de outra, e uma ação RECUSADA pelo banco acendia o aviso pra sempre.
+const pendencias = new Set<string>()
+export function co2AvisoSave(falhou: boolean, origem = 'save'): void {
+  if (falhou) pendencias.add(origem); else pendencias.delete(origem)
+  const p = pendencias.size > 0
+  if (!!snap.savePendente !== p) muda({ savePendente: p })
+}
 
 const COLS_SALA = 'id, codigo, nome, dono, vice, versao, temporada, rodada, fase, prazo, inicio_rodada, auto, velocidade, pausado, comandante'
 const COLS_CLUBE = 'sala, assento, user_id, nome, pronto_rodada, na_sala_em'
@@ -200,8 +207,16 @@ export function co2Fechar(): void {
   if (canalSala) void co2Rpc('esc_carr_presenca', { p_sala: canalSala, p_aqui: false }).then(() => {}, () => {})
   try { canal?.unsubscribe() } catch { /* ignora */ }
   canal = null; canalSala = null
+  pendencias.clear()
   muda({ sala: null, clubes: [], uid: null, aqui: [], mundo: null, aparelho: undefined,leilao:undefined,savePendente: false, conexaoPendente: false, jogos: [], desvioJogo: 0 })
 }
+// 🛟 03/12 (teste com duas contas: o Master do convidado sumiu depois do F5): ao reconectar, o aparelho pede o estado ao dono e o
+// dono responde com a carreira INTEIRA dele. Quem acabou de recarregar ainda não tem estado e aceitava essa cópia como a
+// própria — com o caixa/contratos do SEU clube do jeito que o dono via (velhos) — e ainda gravava por cima do save certo.
+// A foto de temporada (fim do leilão de todos) só vale pra quem PEDIU por ela sem ter clube guardado (estreia/entrou agora).
+let fotoInicialAte = 0
+export const co2QueroFotoInicial = (): void => { fotoInicialAte = Date.now() + 120_000 }
+export const co2AceitaFotoInicial = (): boolean => Date.now() < fotoInicialAte
 export function co2Envia(event: 'sala' | 'clubes' | 'acao' | 'estado' | 'pedir_estado' | 'jogo' | 'leilao', payload: unknown = {}): void {
   if(event==='acao'||event==='estado'){if(co2PodeEscrever())enfileiraSinal(event,payload);return}
   void canal?.send({ type: 'broadcast', event, payload })
@@ -237,11 +252,11 @@ function enfileiraSinal(tipo:'acao'|'estado',dados:unknown){
   if(!contextoAtual(ctx)||!co2PodeEscrever())return false
   const {data,error}=await supabase.rpc('esc_carr_sinal_envia',{p_sala:sala,p_token:token,p_pedido:p.id,p_tipo:tipo,p_dados:p.dados})
   if(error||!contextoAtual(ctx))return false
-  if(data==='invalido'||data==='sem_permissao'){muda({savePendente:true});return true}
+  if(data==='invalido'||data==='sem_permissao')return true // recusado (ex.: lance depois do martelo): não fica pendente, não há o que reenviar
   if(data!=='ok')return false
   co2Envia('leilao');if(tipo==='acao'){sinaisEnvio.delete(key)}
   return true
- },falhou=>{if(contextoAtual(ctx))co2AvisoSave(falhou)},0);sinaisEnvio.set(key,q)}
+ },falhou=>{if(contextoAtual(ctx))co2AvisoSave(falhou,'sinal:'+key)},0);sinaisEnvio.set(key,q)}
  q.atualiza(crypto.randomUUID(),{id:crypto.randomUUID(),dados:tipo==='estado'?{...(dados as object),_acoes:ultimaAcao}:dados})
 }
 export async function co2PuxaSinais():Promise<void>{
@@ -501,7 +516,7 @@ export async function co2SalvaVirada(temporada: number, z: string): Promise<stri
     if(!contextoAtual(ctx))return false
     const {data,error}=await co2Rpc('esc_carr_virada_salva',{p_sala:sala,p_temporada:temporada,p_z:foto})
     return !error&&data==='ok'&&contextoAtual(ctx)
-  },falhou=>{if(contextoAtual(ctx))co2AvisoSave(falhou)},0);sinaisEnvio.set(key,fila)}
+  },falhou=>{if(contextoAtual(ctx))co2AvisoSave(falhou,key)},0);sinaisEnvio.set(key,fila)}
   fila.atualiza(z,z)
   return await fila.confirma()?'ok':'erro'
 }
