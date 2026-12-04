@@ -1,0 +1,11 @@
+/* 📄 04/12: página inteira do clã (antes era a janelinha). Mockup scripts/mockups/perfil-tela-cheia/cla-v2.png */
+.cla-pagina{position:fixed;inset:0;z-index:99970;overflow:auto;overscroll-behavior:contain;background:#F4ECD6;color:#0C0C0C;-webkit-overflow-scrolling:touch}
+.cla-pagina-topo{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;padding:10px 14px;background:#F4ECD6;border-bottom:3px solid #0C0C0C}
+.cla-pagina-topo span{font:800 16px Oswald,sans-serif;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cla-pagina-voltar{font:800 14px Oswald,sans-serif;text-transform:uppercase;background:#fff;color:#0C0C0C;border:3px solid #0C0C0C;border-radius:10px;box-shadow:2px 2px 0 #0C0C0C;padding:7px 12px;cursor:pointer;flex:none}
+.cla-pagina-corpo{max-width:460px;margin:0 auto;padding:12px 14px 40px}
+.cla-pagina-grade{display:block}
+@media(min-width:1000px){
+  .cla-pagina-corpo{max-width:1240px;padding:16px 22px 40px}
+  .cla-pagina-grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+}

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700;800;900&family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--cr:#F4ECD6;--ink:#0C0C0C;--ou:#FFC400;--vd:#1B7A3D;--vm:#C2452F;--rx:#7C3AED}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#1a1712;font-family:Inter,sans-serif;color:var(--ink);padding:28px;width:1340px}
+h1{font:900 30px Oswald;color:var(--ou);text-transform:uppercase;letter-spacing:.5px}
+.sub{color:#cfc6ad;font:600 14px Inter;margin:4px 0 22px}
+.row{display:flex;gap:26px;align-items:flex-start}
+.col{width:410px}
+.tag{font:800 15px Oswald;color:#fff;text-transform:uppercase;margin-bottom:8px;display:flex;gap:8px;align-items:center}
+.tag b{background:var(--ou);color:var(--ink);border:2px solid #000;border-radius:8px;padding:1px 9px}
+.phone{background:var(--cr);border:4px solid #000;border-radius:26px;box-shadow:5px 5px 0 #000;padding:14px;min-height:760px}
+.head{background:linear-gradient(150deg,#262626,#0c0c0c);color:#fff;border:3px solid #000;border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:center;box-shadow:3px 3px 0 #000}
+.esc{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe27a,#b8860b);border:3px solid #000;display:grid;place-items:center;font-size:24px}
+.head h2{font:900 21px Oswald;color:var(--ou);text-transform:uppercase;line-height:1}
+.head small{font:700 11px Inter;color:#ddd}
+.box{background:#fff;border:3px solid #000;border-radius:14px;box-shadow:3px 3px 0 #000;padding:11px;margin-top:12px}
+.t{font:900 16px Oswald;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+.muted{font:600 11.5px Inter;color:#555}
+/* nível */
+.nivel{background:linear-gradient(150deg,#2b2412,#0c0c0c);color:#fff}
+.nv-big{display:flex;align-items:center;gap:12px;margin:8px 0}
+.nv-selo{width:74px;height:74px;border-radius:18px;background:linear-gradient(160deg,#ffe27a,#c99400);border:3px solid #000;display:grid;place-items:center;font:900 13px Oswald;color:#000;text-align:center;line-height:1.05;box-shadow:3px 3px 0 #000}
+.nv-selo span{font-size:26px;display:block}
+.bar{height:16px;border:3px solid #000;border-radius:10px;background:#3a3a3a;overflow:hidden}
+.bar i{display:block;height:100%;background:repeating-linear-gradient(45deg,#FFC400 0 10px,#ffd84d 10px 20px)}
+.escada{display:flex;gap:5px;margin-top:10px}
+.degrau{flex:1;border:2px solid #000;border-radius:8px;padding:5px 2px;text-align:center;font:800 10px Oswald;text-transform:uppercase;background:#2a2a2a;color:#888}
+.degrau.ok{background:var(--vd);color:#fff}.degrau.ag{background:var(--ou);color:#000;box-shadow:0 0 0 2px #fff inset}
+.lib{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:2px dashed #e2d7b8;font:700 12.5px Inter}
+.lib:last-child{border:0}
+.lib .ic{width:34px;height:34px;border:2px solid #000;border-radius:9px;display:grid;place-items:center;font-size:18px;flex:none}
+.lib .st{margin-left:auto;font:800 11px Oswald;padding:2px 8px;border-radius:7px;border:2px solid #000;text-transform:uppercase}
+.st.on{background:var(--vd);color:#fff}.st.off{background:#ddd;color:#555}.st.prox{background:var(--ou)}
+/* jornal */
+.jornal{background:#f8f3e3;border:3px solid #000;border-radius:6px;box-shadow:4px 4px 0 #000;padding:10px 12px;margin-top:12px;font-family:Georgia,serif}
+.mast{text-align:center;border-bottom:3px double #000;padding-bottom:6px}
+.mast h3{font:900 34px Oswald;letter-spacing:1px;line-height:1}
+.mast p{font:700 10px Inter;text-transform:uppercase;letter-spacing:1.5px}
+.manchete{font:900 25px Oswald;text-transform:uppercase;line-height:1.02;margin:9px 0 4px}
+.lead{font:italic 600 13px Georgia;color:#333}
+.cols{display:flex;gap:8px;margin-top:9px}
+.nota{flex:1;border:2px solid #000;border-radius:8px;padding:7px;background:#fff}
+.nota h4{font:900 12px Oswald;text-transform:uppercase}
+.nota .nm{font:900 17px Oswald;margin-top:3px}
+.nota p{font:600 11px Inter;color:#444}
+.av{width:40px;height:40px;border-radius:50%;border:2px solid #000;display:grid;place-items:center;font-size:22px;float:right;background:#ffe9a3}
+.zoa{margin-top:9px;background:var(--vm);color:#fff;border:2px solid #000;border-radius:8px;padding:7px 9px;font:800 12.5px Inter}
+.zoa b{font:900 12px Oswald;text-transform:uppercase;display:block;color:#ffe27a}
+.tab{margin-top:9px;font:700 12px Inter;border-top:2px solid #000;padding-top:6px}
+.tab div{display:flex;justify-content:space-between;padding:2px 0}
+.btn{display:block;text-align:center;margin-top:12px;background:var(--ou);border:3px solid #000;border-radius:12px;box-shadow:3px 3px 0 #000;font:900 15px Oswald;text-transform:uppercase;padding:10px}
+.btn.dk{background:var(--ink);color:#fff}
+/* cargos */
+.mb{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:2px dashed #e2d7b8}
+.mb:last-child{border:0}
+.mb .bon{width:36px;height:36px;border-radius:50%;border:2px solid #000;display:grid;place-items:center;font-size:19px;background:#fff3c4;flex:none}
+.mb .nm{font:800 14px Oswald}
+.mb .nm small{display:block;font:700 10.5px Inter;color:#666}
+.cargo{font:900 10.5px Oswald;text-transform:uppercase;border:2px solid #000;border-radius:7px;padding:2px 7px;white-space:nowrap}
+.c-lider{background:linear-gradient(160deg,#ffe27a,#c99400)}
+.c-vice{background:#c9c9d6}
+.c-olh{background:#a7e0b8}
+.c-ret{background:#fff}
+.ctt{display:flex;align-items:center;gap:6px;margin-left:auto;font:800 11px Inter;color:#333;text-align:right}
+.mini{width:70px;height:9px;border:2px solid #000;border-radius:6px;background:#eee;overflow:hidden}
+.mini i{display:block;height:100%;background:var(--vd)}
+.vira{background:#2a2a2a;color:#fff;border:3px solid #000;border-radius:12px;padding:9px;margin-top:10px;display:flex;gap:9px;align-items:center;box-shadow:3px 3px 0 #000}
+.vira .carimbo{transform:rotate(-8deg);border:3px solid var(--vm);color:#ff8a73;font:900 13px Oswald;padding:3px 7px;border-radius:6px;text-transform:uppercase;white-space:nowrap}
+.vira p{font:600 11.5px Inter;color:#ddd}
+.sig{background:#fffdf5;border:3px solid #000;border-radius:12px;padding:10px;margin-top:10px;box-shadow:3px 3px 0 #000}
+.sig .t2{font:900 15px Oswald;text-transform:uppercase}
+.opc{display:flex;gap:6px;margin-top:7px}
+.opc span{flex:1;text-align:center;border:2px solid #000;border-radius:8px;padding:6px 2px;font:800 12px Oswald;background:#fff}
+.opc span.sel{background:var(--ou)}
+.opc small{display:block;font:700 9.5px Inter;color:#444}
+</style></head><body>
+<h1>⚔️ Clãs — 3 ideias pra deixar mais vivo</h1>
+<p class="sub">Mockup pra ver a cara (exemplo com o clã Duarte). Nada disso está no jogo ainda.</p>
+<div class="row">
+
+<!-- 1 NÍVEL -->
+<div class="col">
+<div class="tag"><b>1</b> 📈 Nível do clã</div>
+<div class="phone">
+  <div class="head"><div class="esc">⚔️</div><div><h2>Duarte 🏆</h2><small>👑 São Duarte FC · 14/27 membros</small></div></div>
+  <div class="box nivel">
+    <div class="t" style="color:var(--ou)">📈 Nível do clã <span class="muted" style="color:#bbb">sobe pra sempre</span></div>
+    <div class="nv-big">
+      <div class="nv-selo"><span>🥈</span>SÉRIE B</div>
+      <div style="flex:1">
+        <div style="font:900 20px Oswald">8.420 <small style="font:700 12px Inter;color:#ccc">pontos</small></div>
+        <div class="bar" style="margin:6px 0 4px"><i style="width:68%"></i></div>
+        <div style="font:700 11.5px Inter;color:#ddd">Faltam <b style="color:var(--ou)">1.580</b> pra <b>SÉRIE A</b></div>
+      </div>
+    </div>
+    <div class="escada">
+      <div class="degrau ok">Várzea</div><div class="degrau ok">Série D</div><div class="degrau ok">Série C</div><div class="degrau ag">Série B</div><div class="degrau">Série A</div><div class="degrau">👑 Lenda</div>
+    </div>
+    <div style="font:600 11px Inter;color:#bbb;margin-top:8px">Cada título de um membro vale pontos (Copa do Mundo vale mais que Copa dos 8). O nível nunca cai.</div>
+  </div>
+  <div class="box">
+    <div class="t">🔓 O que cada nível libera</div>
+    <div class="lib"><div class="ic" style="background:#e8e0c8">🖼️</div>Moldura do clã no ranking<span class="st on">Série C ✓</span></div>
+    <div class="lib"><div class="ic" style="background:#e8e0c8">🎨</div>Cor própria do clã no nome<span class="st on">Série B ✓</span></div>
+    <div class="lib"><div class="ic" style="background:#fff3c4">➕</div>+3 vagas no clã<span class="st prox">Série A</span></div>
+    <div class="lib"><div class="ic" style="background:#fff3c4">🎺</div>Grito do clã na entrada da sala<span class="st off">👑 Lenda</span></div>
+  </div>
+  <div class="box" style="background:#fff8dc">
+    <div class="t">⚡ Quem mais subiu o clã nesta semana</div>
+    <div class="lib"><div class="ic">🥇</div>Tony FC<span style="margin-left:auto;font:900 14px Oswald">+1.340</span></div>
+    <div class="lib"><div class="ic">🥈</div>Barbeiro FC<span style="margin-left:auto;font:900 14px Oswald">+940</span></div>
+    <div class="lib"><div class="ic">🥉</div>20comer70correr FC<span style="margin-left:auto;font:900 14px Oswald">+810</span></div>
+  </div>
+</div></div>
+
+<!-- 2 JORNAL -->
+<div class="col">
+<div class="tag"><b>2</b> 🗞️ Jornal do clã (toda segunda)</div>
+<div class="phone">
+  <div class="jornal">
+    <div class="mast"><h3>O MARTELO</h3><p>Edição do clã Duarte · semana 48</p></div>
+    <div class="manchete">Duarte atropela e leva o 1º lugar pela 3ª semana seguida</div>
+    <div class="lead">568 títulos na semana. O Futpoint ficou olhando de longe, com 112.</div>
+    <div class="cols">
+      <div class="nota"><div class="av">⭐</div><h4>⭐ Craque da semana</h4><div class="nm">Tony FC</div><p>134 títulos. Ninguém segura.</p></div>
+      <div class="nota"><div class="av" style="background:#ffd1c7">🥴</div><h4>🥴 Perna de pau</h4><div class="nm">Showbol F.C</div><p>17 títulos. Tá devendo, hein?</p></div>
+    </div>
+    <div class="zoa"><b>📢 Recado pro rival</b>"Futpoint, a gente deixou a vice pra vocês não chorarem."</div>
+    <div class="tab">
+      <div><span>🏆 Ligas</span><b>212</b></div>
+      <div><span>🎱 Copa dos 8</span><b>98</b></div>
+      <div><span>🌎 Copa do Mundo</span><b>6</b></div>
+      <div><span>📈 Nível do clã</span><b>Série B → falta 1.580</b></div>
+    </div>
+  </div>
+  <div class="box" style="margin-top:14px">
+    <div class="t">Como funciona</div>
+    <p class="muted" style="margin-top:4px">Sai sozinho toda segunda, com os números da semana que fechou. Todo membro vê ao abrir o clã. A manchete e as zoeiras vêm de um acervo grande de frases (PT e EN), sempre variando.</p>
+  </div>
+  <div class="btn dk">📤 Mandar pro zap da turma</div>
+</div></div>
+
+<!-- 3 CARGOS + CONTRATO -->
+<div class="col">
+<div class="tag"><b>3</b> 🎖️ Cargos + 🧾 Contrato</div>
+<div class="phone">
+  <div class="head"><div class="esc">⚔️</div><div><h2>Duarte 🏆</h2><small>Membros · toque pra ver o perfil</small></div></div>
+  <div class="box">
+    <div class="t">👥 Elenco do clã</div>
+    <div class="mb"><div class="bon">👑</div><div class="nm">São Duarte FC<small>no clã desde 21/10</small></div><span class="cargo c-lider">👑 Líder</span></div>
+    <div class="mb"><div class="bon">🧔</div><div class="nm">Tony FC<small>contrato · 3 de 4 semanas</small></div><span class="cargo c-vice">🎖️ Vice</span><div class="ctt"><div class="mini"><i style="width:75%"></i></div></div></div>
+    <div class="mb"><div class="bon">✂️</div><div class="nm">Barbeiro FC<small>contrato · 2 de 4 semanas</small></div><span class="cargo c-olh">🔍 Olheiro</span><div class="ctt"><div class="mini"><i style="width:50%"></i></div></div></div>
+    <div class="mb"><div class="bon">🏃</div><div class="nm">20comer70correr FC<small>contrato · 4 de 4 ✓</small></div><span class="cargo c-ret">⚽ Titular</span><div class="ctt"><div class="mini"><i style="width:100%"></i></div></div></div>
+    <div class="mb"><div class="bon">🏘️</div><div class="nm">Vila Yolanda FC<small>contrato · 1 de 4 semanas</small></div><span class="cargo c-ret">🆕 Reforço</span><div class="ctt"><div class="mini"><i style="width:25%"></i></div></div></div>
+  </div>
+  <div class="box" style="background:#fff8dc">
+    <div class="t">🎖️ O que cada cargo faz</div>
+    <p class="muted" style="margin-top:4px"><b>👑 Líder</b> manda em tudo · <b>🎖️ Vice</b> aceita/convida gente · <b>🔍 Olheiro</b> aceita pedidos de entrada · <b>⚽ Titular</b> quem cumpriu um contrato · <b>🆕 Reforço</b> quem acabou de chegar. O selo do cargo aparece no nome, no ranking do clã.</p>
+  </div>
+  <div class="sig">
+    <div class="t2">🧾 Assinar com o clã Duarte</div>
+    <p class="muted">Escolha o tempo de contrato. Cumpriu até o fim? Ganha moedas pra carreira.</p>
+    <div class="opc"><span>2 semanas<small>+5 🪙</small></span><span class="sel">4 semanas<small>+15 🪙</small></span><span>8 semanas<small>+40 🪙</small></span></div>
+  </div>
+  <div class="vira"><div class="carimbo">🐍 Vira-casaca</div><p>Saiu antes do fim do contrato? Leva o carimbo no perfil por 7 dias e perde o prêmio. Só zoeira: ninguém perde nada do jogo.</p></div>
+</div></div>
+
+</div></body></html>

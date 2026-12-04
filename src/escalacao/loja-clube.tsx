@@ -83,6 +83,24 @@ export function LojaButton({ className, style, children, naCarreira = false, anc
   </>
 }
 
+// 🧍 04/12: o perfil (raiz solta, sem o jogo em volta) pede pra abrir a Loja numa seção; quem escuta é a home (`LojaPorPedido`).
+// Quem atende chama preventDefault — assim o perfil sabe se a Loja abriu ou se tem que mostrar a dica.
+export const EVENTO_ABRIR_LOJA = 'esc-abrir-loja'
+export function pedeLoja(ancora: string): boolean {
+  const e = new CustomEvent(EVENTO_ABRIR_LOJA, { detail: ancora, cancelable: true })
+  window.dispatchEvent(e)
+  return e.defaultPrevented
+}
+export function LojaPorPedido() {
+  const [ancora, setAncora] = useState<string | null>(null)
+  useEffect(() => {
+    const f = (e: Event) => { e.preventDefault(); setAncora(String((e as CustomEvent).detail ?? '')) }
+    window.addEventListener(EVENTO_ABRIR_LOJA, f)
+    return () => window.removeEventListener(EVENTO_ABRIR_LOJA, f)
+  }, [])
+  return ancora ? <Loja onClose={() => setAncora(null)} ancora={ancora || undefined} /> : null
+}
+
 /** 🏦 dentro da carreira: moedas já pagas esperando (compradas sem escolher carreira) + quem tem um CÓDIGO de ficha antigo */
 function ResgateFicha() {
   const { state, dispatch } = useEsc()

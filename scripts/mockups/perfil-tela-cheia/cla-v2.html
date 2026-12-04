@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700;800;900&family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--cr:#F4ECD6;--ink:#0C0C0C;--ou:#FFC400}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#1a1712;font-family:Inter,sans-serif;color:var(--ink);padding:28px;width:1400px}
+h1{font:900 30px Oswald;color:var(--ou);text-transform:uppercase}
+.sub{color:#cfc6ad;font:600 14px Inter;margin:4px 0 20px;max-width:1250px}
+.row{display:flex;gap:24px;align-items:flex-start}
+.tag{font:800 15px Oswald;color:#fff;text-transform:uppercase;margin-bottom:8px;display:flex;gap:8px;align-items:center}
+.tag b{background:var(--ou);color:var(--ink);border:2px solid #000;border-radius:8px;padding:1px 9px}
+.phone{width:410px;background:var(--cr);border:4px solid #000;border-radius:28px;box-shadow:5px 5px 0 #000;overflow:hidden}
+.top{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:3px solid #000}
+.back{border:3px solid #000;border-radius:10px;background:#fff;font:900 13px Oswald;padding:5px 10px;box-shadow:2px 2px 0 #000}
+.top span{font:900 15px Oswald;text-transform:uppercase}
+.body{padding:12px}
+/* cabeçalho igual ao de hoje */
+.head{background:linear-gradient(150deg,#262626,#0c0c0c);color:#fff;border:3px solid #000;border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:center;box-shadow:3px 3px 0 #000}
+.esc{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe27a,#b8860b);border:3px solid #000;display:grid;place-items:center;font-size:28px;flex:none}
+.head h2{font:900 24px Oswald;color:var(--ou);text-transform:uppercase;line-height:1}
+.head small{font:700 11.5px Inter;color:#ddd}
+.lema{font:italic 800 13px Oswald;margin:8px 2px}
+.stats{display:flex;gap:8px;margin-bottom:12px}
+.stat{flex:1;background:#fff;border:3px solid #000;border-radius:12px;text-align:center;padding:6px;box-shadow:2px 2px 0 #000}
+.stat b{display:block;font:900 22px Oswald}.stat small{font:700 11px Inter;color:#555}
+.box{background:#fff;border:3px solid #000;border-radius:14px;box-shadow:3px 3px 0 #000;padding:10px;margin-bottom:12px}
+.t{font:900 15px Oswald;text-transform:uppercase;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+/* pódio */
+.podio{display:flex;align-items:flex-end;justify-content:center;gap:4px;height:196px;margin-top:10px}
+.pd{display:flex;flex-direction:column;align-items:center;width:112px}
+.pd img{height:100px}
+.pd .base{width:100%;border:3px solid #000;border-radius:8px 8px 0 0;text-align:center;font:900 13px Oswald;padding:3px 0}
+.pd .nm{font:800 11.5px Oswald;text-transform:uppercase;white-space:nowrap}
+/* sala de troféus igual à de hoje */
+.sala{background:linear-gradient(160deg,#2b2412,#0c0c0c);border:3px solid #000;border-radius:16px;padding:10px;color:#fff;box-shadow:3px 3px 0 #000;margin-bottom:12px}
+.sala h3{font:900 16px Oswald;color:var(--ou);text-transform:uppercase}
+.sala p{font:700 11px Inter;color:#ccc;margin-bottom:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.tc{border:2px solid #c9a227;border-radius:10px;text-align:center;padding:7px 2px;background:rgba(255,255,255,.04)}
+.tc span{font-size:26px;display:block}.tc b{font:900 20px Oswald;color:var(--ou);display:block}.tc small{font:700 10.5px Inter}
+.total{grid-column:span 2;background:var(--ou);color:#000;border:2px solid #000;border-radius:10px;display:grid;place-items:center;font:900 15px Oswald;text-transform:uppercase}
+.meds{display:flex;gap:8px;justify-content:center;margin-top:9px}
+.meds span{border:2px solid #555;border-radius:14px;padding:2px 9px;font:800 13px Oswald}
+.sala .rod{text-align:center;font:700 10.5px Inter;color:#bbb;margin-top:5px}
+/* membros */
+.mb{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:2px dashed #e2d7b8;font:800 14px Oswald}
+.mb:last-child{border:0}
+.mb .pos{width:22px;text-align:center;font:900 13px Oswald}
+.mb .av{width:34px;height:34px;border-radius:50%;border:2px solid #000;overflow:hidden;background:#fff3c4;flex:none}
+.mb .av img{height:100px;margin:-2px 0 0 5px}
+.mb b{margin-left:auto}.mb i{font-style:normal;color:#999;margin-left:6px}
+.dedo{position:relative}
+.dedo:after{content:"👆";position:absolute;right:-6px;top:4px;font-size:26px}
+.btn{display:block;text-align:center;background:var(--ou);border:3px solid #000;border-radius:12px;box-shadow:3px 3px 0 #000;font:900 14px Oswald;text-transform:uppercase;padding:9px}
+/* perfil */
+.palco{position:relative;height:330px;overflow:hidden;border-bottom:4px solid #000;background:linear-gradient(140deg,#c9a7ff,#7c3aed)}
+.palco .luz{position:absolute;inset:0;background:radial-gradient(ellipse at 30% 90%,rgba(255,255,255,.55),transparent 60%)}
+.palco img{position:absolute;bottom:6px;left:38px;height:315px;filter:drop-shadow(4px 4px 0 rgba(0,0,0,.35))}
+.hero{position:absolute;right:12px;top:14px;width:190px;text-align:right}
+.hero h2{font:900 30px Oswald;text-transform:uppercase;line-height:.95;color:#fff;text-shadow:3px 3px 0 #000}
+.selo{display:inline-block;margin-top:6px;border:2px solid #000;border-radius:8px;padding:2px 8px;font:900 12px Oswald;text-transform:uppercase;box-shadow:2px 2px 0 #000}
+.chips{display:flex;flex-direction:column;gap:6px;align-items:flex-end;margin-top:10px}
+.chip{background:#fff;border:3px solid #000;border-radius:10px;padding:4px 9px;font:900 15px Oswald;box-shadow:2px 2px 0 #000;white-space:nowrap}
+.chip small{font:700 10px Inter;color:#555;margin-left:4px}
+.seta{align-self:center;font:900 40px Oswald;color:var(--ou);margin-top:260px}
+/* pc */
+.pc{width:1320px;background:var(--cr);border:4px solid #000;border-radius:18px;box-shadow:5px 5px 0 #000;overflow:hidden;margin-top:26px}
+.pc .cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;padding:14px}
+</style></head><body>
+<h1>⚔️ Página do clã em tela cheia (v2)</h1>
+<p class="sub">Sem boneco grande no clã: cabeçalho, pódio da semana, Sala de Troféus do jeito de hoje e os membros. O jogador grande, em pé, só aparece quando você toca nele (na lista, no pódio, no ranking ou na sala).</p>
+<div class="row">
+
+<div>
+<div class="tag"><b>1</b> ⚔️ Clã — celular</div>
+<div class="phone">
+  <div class="top"><span class="back">← Voltar</span><span>Clã</span></div>
+  <div class="body">
+    <div class="head"><div class="esc">⚔️</div><div><h2>Duarte 🏆</h2><small>👑 São Duarte FC · 14/27 · 🔓 aberto</small></div></div>
+    <div class="lema">"OS PAPA TROFÉU"</div>
+    <div class="stats"><div class="stat"><b>1º</b><small>na semana</small></div><div class="stat"><b>568 🏆</b><small>títulos da semana</small></div></div>
+    <div class="box"><div class="t">🏅 Pódio da semana no clã</div>
+      <div class="podio">
+        <div class="pd"><img src="basico.png"><div class="nm">Barbeiro FC</div><div class="base" style="background:#d7d7e3;height:44px">🥈 94</div></div>
+        <div class="pd"><img src="r10.png" style="height:116px"><div class="nm">Tony FC</div><div class="base" style="background:var(--ou);height:62px">🥇 134</div></div>
+        <div class="pd"><img src="lider.png" style="height:92px"><div class="nm">20comer70</div><div class="base" style="background:#e8b07a;height:32px">🥉 81</div></div>
+      </div></div>
+    <div class="sala"><h3>🏛️ Sala de troféus do clã</h3><p>Tudo que os 14 membros já ganharam no online</p>
+      <div class="grid3">
+        <div class="tc"><span>🏆</span><b>1.074</b><small>Liga</small></div><div class="tc"><span>🎱</span><b>453</b><small>Copa dos 8</small></div><div class="tc"><span>🏆</span><b>53</b><small>Libertadores</small></div>
+        <div class="tc"><span>⭐</span><b>26</b><small>Champions</small></div><div class="tc"><span>⚡</span><b>4</b><small>Relâmpago</small></div><div class="tc"><span>🌎</span><b>43</b><small>Copa do Mundo</small></div>
+        <div class="tc"><span>🏅</span><b>7</b><small>Regionais</small></div><div class="total">🏆 1.660 títulos no total</div>
+      </div>
+      <div class="meds"><span>🥇 2</span><span>🥈 0</span><span>🥉 0</span></div><div class="rod">semanas do clã no pódio do ranking de clãs</div>
+    </div>
+    <div class="box"><div class="t">👥 Membros <span style="font:700 11px Inter;color:#7a5b00;text-transform:none">toque pra ver o perfil</span></div>
+      <div class="mb dedo"><span class="pos">🥇</span><div class="av"><img src="r10.png"></div>Tony FC<b>134 🏆</b><i>›</i></div>
+      <div class="mb"><span class="pos">🥈</span><div class="av"><img src="basico.png"></div>Barbeiro FC<b>94 🏆</b><i>›</i></div>
+      <div class="mb"><span class="pos">🥉</span><div class="av"><img src="lider.png"></div>20comer70correr FC<b>81 🏆</b><i>›</i></div>
+      <div class="mb"><span class="pos">4º</span><div class="av"><img src="basico.png"></div>Vila Yolanda FC<b>80 🏆</b><i>›</i></div>
+      <div class="mb"><span class="pos">5º</span><div class="av"><img src="lider.png"></div>São Duarte FC 👑<b>80 🏆</b><i>›</i></div>
+    </div>
+    <span class="btn">🙋 Pedir pra entrar</span>
+  </div>
+</div></div>
+
+<div class="seta">➜</div>
+
+<div>
+<div class="tag"><b>2</b> 👆 Tocou no Tony FC → página dele (troféus de hoje)</div>
+<div class="phone">
+  <div class="top"><span class="back">← Voltar</span><span>Perfil</span></div>
+  <div class="palco"><div class="luz"></div><img src="r10.png">
+    <div class="hero"><h2>Tony FC</h2><span class="selo" style="background:#fff">💎 Plano roxo</span><br><span class="selo" style="background:#000;color:var(--ou)">⚔️ Clã Duarte</span>
+      <div class="chips"><span class="chip">🥇 #1<small>ranking da semana</small></span><span class="chip">🔨 #12<small>de sempre</small></span><span class="chip">📊 #48<small>carreira</small></span></div></div>
+  </div>
+  <div class="body">
+    <div class="box" style="background:#F4ECD6;padding:8px"><div class="t" style="padding:2px 4px">🏆 Títulos na carreira</div><img src="tacas-carreira.png" style="width:100%;display:block"></div>
+    <div class="box" style="background:#F4ECD6;padding:4px"><img src="tacas-online.png" style="width:100%;display:block"></div>
+    <p style="font:800 11px Inter;color:#7a5b00;margin:-4px 2px 10px">✅ Os troféus ficam iguais aos de hoje (desenho da taça, cinza quando é zero).</p>
+    <div style="display:flex;gap:8px"><span class="btn" style="flex:1">➕ Amigo</span><span class="btn" style="flex:1;background:#fff">🔥 Rival</span></div>
+  </div>
+</div></div>
+</div>
+
+<div class="tag" style="margin-top:26px"><b>3</b> 🖥️ Clã no computador: três colunas, sem rolar</div>
+<div class="pc">
+  <div class="top"><span class="back">← Voltar</span><span>Clã Duarte</span></div>
+  <div class="cols">
+    <div>
+      <div class="head"><div class="esc">⚔️</div><div><h2>Duarte 🏆</h2><small>👑 São Duarte FC · 14/27 · 🔓 aberto</small></div></div>
+      <div class="lema">"OS PAPA TROFÉU"</div>
+      <div class="stats"><div class="stat"><b>1º</b><small>na semana</small></div><div class="stat"><b>568 🏆</b><small>títulos da semana</small></div></div>
+      <div class="box"><div class="t">🏅 Pódio da semana no clã</div>
+        <div class="podio">
+          <div class="pd"><img src="basico.png"><div class="nm">Barbeiro FC</div><div class="base" style="background:#d7d7e3;height:44px">🥈 94</div></div>
+          <div class="pd"><img src="r10.png" style="height:116px"><div class="nm">Tony FC</div><div class="base" style="background:var(--ou);height:62px">🥇 134</div></div>
+          <div class="pd"><img src="lider.png" style="height:92px"><div class="nm">20comer70</div><div class="base" style="background:#e8b07a;height:32px">🥉 81</div></div>
+        </div></div>
+    </div>
+    <div>
+      <div class="sala"><h3>🏛️ Sala de troféus do clã</h3><p>Tudo que os 14 membros já ganharam no online</p>
+        <div class="grid3">
+          <div class="tc"><span>🏆</span><b>1.074</b><small>Liga</small></div><div class="tc"><span>🎱</span><b>453</b><small>Copa dos 8</small></div><div class="tc"><span>🏆</span><b>53</b><small>Libertadores</small></div>
+          <div class="tc"><span>⭐</span><b>26</b><small>Champions</small></div><div class="tc"><span>⚡</span><b>4</b><small>Relâmpago</small></div><div class="tc"><span>🌎</span><b>43</b><small>Copa do Mundo</small></div>
+          <div class="tc"><span>🏅</span><b>7</b><small>Regionais</small></div><div class="total">🏆 1.660 títulos no total</div>
+        </div>
+        <div class="meds"><span>🥇 2</span><span>🥈 0</span><span>🥉 0</span></div><div class="rod">semanas do clã no pódio do ranking de clãs</div>
+      </div>
+      <span class="btn">🙋 Pedir pra entrar</span>
+    </div>
+    <div>
+      <div class="box"><div class="t">👥 Membros <span style="font:700 11px Inter;color:#7a5b00;text-transform:none">toque pra ver o perfil</span></div>
+        <div class="mb"><span class="pos">🥇</span><div class="av"><img src="r10.png"></div>Tony FC<b>134 🏆</b><i>›</i></div>
+        <div class="mb"><span class="pos">🥈</span><div class="av"><img src="basico.png"></div>Barbeiro FC<b>94 🏆</b><i>›</i></div>
+        <div class="mb"><span class="pos">🥉</span><div class="av"><img src="lider.png"></div>20comer70correr FC<b>81 🏆</b><i>›</i></div>
+        <div class="mb"><span class="pos">4º</span><div class="av"><img src="basico.png"></div>Vila Yolanda FC<b>80 🏆</b><i>›</i></div>
+        <div class="mb"><span class="pos">5º</span><div class="av"><img src="lider.png"></div>São Duarte FC 👑<b>80 🏆</b><i>›</i></div>
+        <div class="mb"><span class="pos">6º</span><div class="av"><img src="basico.png"></div>Imperio FC<b>41 🏆</b><i>›</i></div>
+        <div class="mb"><span class="pos">7º</span><div class="av"><img src="r10.png"></div>Showbol F.C<b>17 🏆</b><i>›</i></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body></html>
