@@ -10087,7 +10087,9 @@ function reducerBase(state: EscState, action: Action): EscState {
     case 'CO2_FECHA': {
       if (!s.co2 || s.co2.espelho || s.screen !== 'reserveList') return s
       // 🌎 27/11: a temporada internacional (única, desde a T1) tem que estar encerrada neste aparelho — o prêmio dela entra no caixa que o fechamento leva
-      if (internacionalCarreiraLiberada() && !(s.careerInternationalHistory ?? []).some(e => e.season === s.seasonNo)) return s
+      // ⚠️ 04/12: na janela de contratos o seasonNo JÁ subiu (OPEN_RESERVE_LIST) — a internacional que tem que estar encerrada é a da
+      // temporada que ACABOU (seasonNo − 1). Antes comparava com a nova e travava todo mundo no fim da T1 ("Falta a temporada internacional").
+      if (internacionalCarreiraLiberada() && !(s.careerInternationalHistory ?? []).some(e => e.season === (s.seasonNo ?? 1) - 1)) return s
       s.co2 = { ...s.co2, fechou: s.seasonNo }
       return s
     }

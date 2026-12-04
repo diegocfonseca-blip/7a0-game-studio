@@ -819,7 +819,7 @@ export function useCo2FimDaVirada() {
 export function Co2FecharTemporada() {
   const { state, dispatch } = useEsc()
   // 🌎 27/11: a MESMA régua do CO2_FECHA — sem a temporada internacional encerrada aqui, o botão diz por quê (nunca botão mudo)
-  const intlFalta = internacionalCarreiraLiberada() && !(state.careerInternationalHistory ?? []).some(e => e.season === state.seasonNo)
+  const intlFalta = internacionalCarreiraLiberada() && !(state.careerInternationalHistory ?? []).some(e => e.season === (state.seasonNo ?? 1) - 1) // 04/12: a temporada que ACABOU (na janela o seasonNo já subiu)
   if (intlFalta) return <p style={{ fontWeight: 800, fontSize: 12, margin: 0, textAlign: 'center' }}>🌎 {tr('Falta a temporada internacional (Libertadores/Champions). Volte ao fim da temporada e conclua ela pra fechar.', 'The international season (Libertadores/Champions) is still open. Go back to the season wrap-up and finish it to close.')}</p>
   return (
     <div>
