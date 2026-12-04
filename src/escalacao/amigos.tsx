@@ -122,6 +122,16 @@ export function PerfilPublico({ uid, onClose, onAbrirOutro }: { uid: string; onC
               {p.tier === 'ouro' && <span style={{ ...OSW, fontSize: 10.5, background: INK, color: GOLD, borderRadius: 7, padding: '2px 7px' }}>👑 {tr('Lenda', 'Legend')}</span>}
               {p.tier === 'prata' && <span style={{ ...OSW, fontSize: 10.5, background: INK, color: '#E6ECF2', borderRadius: 7, padding: '2px 7px' }}>⭐ Craque</span>}
             </div>
+            {/* 🧍 04/12 (Diego: "só o personagem nesse pedaço gigante de fundo… meio cru"): o resumo dele em blocos do lado do boneco */}
+            <div className="social-palco-chips">
+              {[
+                p.semana ? [`${p.semana.pos}º`, tr('ranking da semana', 'weekly ranking'), `${p.semana.titulos} ${p.semana.titulos === 1 ? tr('título', 'title') : tr('títulos', 'titles')}`] : null,
+                [`${p.titulos?.salas ?? 0} 🏆`, tr('títulos no online', 'online titles'), ''],
+                (p.medalhas && (p.medalhas.ouro + p.medalhas.prata + p.medalhas.bronze) > 0) ? [`🥇${p.medalhas.ouro} 🥈${p.medalhas.prata} 🥉${p.medalhas.bronze}`, tr('pódios da semana', 'weekly podiums'), ''] : null,
+              ].filter((x): x is string[] => !!x).map(([a, b, c]) => (
+                <span key={b} className="social-palco-chip"><b>{a}</b><small>{b}{c ? ` · ${c}` : ''}</small></span>
+              ))}
+            </div>
             {p.sou_eu && !bonecoDele && <button type="button" style={{ ...OSW, marginTop: 10, fontSize: 13, background: GOLD, color: INK, border: `2px solid ${INK}`, borderRadius: 10, boxShadow: `2px 2px 0 ${INK}`, padding: '8px 10px', cursor: 'pointer' }}
               onClick={() => { if (pedeLoja('loja-presidente')) onClose(); else window.alert(tr('Monte o seu presidente na 🛒 Loja do Clube, na tela inicial (cartão 👤 Meu perfil).', 'Create your president in the 🛒 Club Shop, on the home screen (👤 My profile card).')) }}>🎨 {tr('Montar meu presidente', 'Create my president')}</button>}
           </div>
