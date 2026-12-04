@@ -1489,5 +1489,12 @@
     "year": 2022,
     "src": "/avatars/lendas-v3/thibaut-courtois-real-madrid-2022.webp",
     "transparent": true
+  },
+  {
+    "name": "Casemiro",
+    "club": "Real Madrid",
+    "year": 2017,
+    "src": "/avatars/lendas-v3/casemiro-real-madrid-2017.webp",
+    "transparent": true
   }
 ]

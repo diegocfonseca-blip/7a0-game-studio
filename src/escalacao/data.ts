@@ -1999,7 +1999,7 @@ const MEI_EU: C[] = [
   { name: "Gavi", club: "Barcelona", year: 2022, fame: 3, lo: 77, hi: 87, promessa: true },
   { name: "Martin Ødegaard", club: "Arsenal", year: 2023, fame: 4, lo: 83, hi: 89 },
   { name: "Renato Sanches", club: "Bayern", year: 2016, fame: 3, lo: 72, hi: 86, promessa: true, folk: true },
-  { name: "Casemiro", club: "Real Madrid", year: 2017, fame: 4, lo: 83, hi: 89 },
+  { name: "Casemiro", club: "Real Madrid", year: 2017, fame: 5, lo: 86, hi: 92 },
   { name: "David Silva", club: "Man City", year: 2013, fame: 4, lo: 83, hi: 89 },
   { name: "Bernardo Silva", club: "Man City", year: 2022, fame: 4, lo: 82, hi: 88 },
   { name: "Pavel Nedvěd", club: "Juventus", year: 2003, fame: 5, lo: 90, hi: 96 },
