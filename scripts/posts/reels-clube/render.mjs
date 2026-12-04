@@ -21,6 +21,6 @@ const N = Math.round(total * 30)
 for (let i = 0; i < N; i++) { await p.evaluate(t => window.render(t), i / 30); await espera(); await p.screenshot({ path: `${F}/f${String(i).padStart(4, '0')}.jpg`, type: 'jpeg', quality: 90 }) }
 await b.close()
 const audio = arg('--audio')
-execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-framerate', '30', '-i', `${F}/f%04d.jpg`, ...(audio ? ['-i', audio, '-shortest', '-c:a', 'aac'] : []), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', `${D}reels-${v}.mp4`])
+execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-framerate', '30', '-i', `${F}/f%04d.jpg`, ...(audio ? ['-i', audio, '-af', 'apad', '-shortest', '-c:a', 'aac'] : []), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', `${D}reels-${v}.mp4`])
 rmSync(F, { recursive: true, force: true })
 console.log('🎬', `reels-${v}.mp4`, total.toFixed(1) + 's')

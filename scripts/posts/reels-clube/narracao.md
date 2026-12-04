@@ -3,7 +3,7 @@
 Novidade: personalização do clube (só com plano, fica na conta e a sala inteira vê). Peças REAIS do jogo fotografadas da
 bancada (`pecas.tsx` + `fotos.mjs` → `p-*.png`, clube inventado "Trovão Azul FC" sentado na sala com personalização).
 
-- Vídeo: `node render.mjs 1` → `reels-1.mp4` (sem áudio, ~49 s). Com a narração: medir as pausas
+- Vídeo: `node render.mjs 1 --audio narra.mp3` → `reels-1.mp4` (42 s, com a narração do Diego de 04/12 já sincronizada). Com a narração: medir as pausas
   (`ffmpeg -i narra.mp3 -af silencedetect=n=-35dB:d=0.25 -f null -`), pôr os tempos em `dur` no `v1.js` e `node render.mjs 1 --audio narra.mp3`.
 - Stories: `node render.mjs 2 --so 3.5` → `story-seu-clube.png`.
 
