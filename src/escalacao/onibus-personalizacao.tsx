@@ -26,7 +26,7 @@ function VistaPlana({pintura:p,vista,img}:{pintura:OnibusIdentidade;vista:VistaO
  return <canvas ref={canvas} width={720} height={300} aria-label={tr('Prévia das cores e escudo no ônibus','Coach colours and crest preview')} style={{width:'100%',height:'auto',display:'block',borderRadius:10}}/>
 }
 
-function Vista({nome,pintura,vista}:{nome:string;pintura:OnibusIdentidade;vista:VistaOnibus}){
+export function Vista({nome,pintura,vista}:{nome:string;pintura:OnibusIdentidade;vista:VistaOnibus}){
  const escudo=useImagemDoNo(<Escudo nome={nome} size={256}/>),canvas=useRef<HTMLCanvasElement>(null)
  const rig=useRef<ReturnType<typeof import('./onibus-provador-3d')['montarProvadorOnibus']>|null>(null)
  const [erro,setErro]=useState(false)

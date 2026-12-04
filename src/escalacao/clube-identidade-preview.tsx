@@ -13,7 +13,7 @@ import { OnibusPersonalizacao } from './onibus-personalizacao'
 
 function rolar(id:string){document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'})}
 
-function CamisaIdentidade({ cores, padrao }: { cores: string[]; padrao: PadraoIdentidade }) {
+export function CamisaIdentidade({ cores, padrao }: { cores: string[]; padrao: PadraoIdentidade }) {
  const id = useId()
  const [cor, listra, filete] = cores
  const contorno = 'M36 10H44Q60 27 76 10H84L116 29L104 51L91 44V96H29V44L16 51L4 29Z'
