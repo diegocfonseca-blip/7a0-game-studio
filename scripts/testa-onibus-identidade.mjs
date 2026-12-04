@@ -15,18 +15,15 @@ for(const n of ['Flamengo do Sertão','Inter de Bailão','Palmeiras Vila Yolanda
 for(const [n,s]of Object.entries(selos.SELOS))assert.equal(reais.coresReaisConhecidas(n)[0],s.c1)
 assert.equal(model.identidadeValida({bandeirao:{cores:['#000000','#ffffff'],padrao:'linhas'}}).bandeirao.padrao,'linhas')
 assert.equal(model.identidadeValida({bandeirao:{cores:['red','#ffffff'],padrao:'linhas'}}).bandeirao,undefined)
-let dono=false
 const deps={
  'react/jsx-runtime':{},'./escudos':{nomeLimpo:n=>n,escudoDe:()=>({c1:'#888888',c2:'#eeeeee'})},
  './cores-clubes-reais':reais,'./selos-clubes':selos,'./data':{clubCanon:n=>n},
- './online-preview':{ownerPresentationEnabled:()=>dono},'./clube-identidade-private':{identidadeDoMeuClube:()=>({})},
+ './clube-identidade-private':{identidadeDoMeuClube:()=>({})},
  './clube-identidade-model':model,'./campo2d-bandeiroes.css':{},
 }
 const bandeiras=load('src/escalacao/campo2d-bandeiroes.tsx',{require:n=>{assert.ok(n in deps,n);return deps[n]}})
 const kit=['#ffffff','#123456']
-assert.equal(bandeiras.coresBandeiraoCampo2D('Palmeiras',kit),kit,'other accounts keep prior kit precedence')
-dono=true
-assert.equal(bandeiras.coresBandeiraoCampo2D('Palmeiras',kit)[0],'#006437','principal sees official colour even with away kit')
+assert.equal(bandeiras.coresBandeiraoCampo2D('Palmeiras',kit)[0],'#006437','everyone sees official colour even with away kit')
 assert.equal(bandeiras.coresBandeiraoCampo2D('Inter de Milão',kit)[0],selos.SELOS.Inter.c1)
 assert.equal(bandeiras.coresBandeiraoCampo2D('Flamengo do Sertão',kit),kit,'fictional club keeps own kit')
 assert.ok(!model.fundoBandeirao({cores:['#ffffff'],padrao:'faixa'}).includes('undefined'))

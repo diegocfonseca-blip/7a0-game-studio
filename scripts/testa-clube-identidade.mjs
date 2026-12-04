@@ -27,29 +27,62 @@ assert.ok(faixas.every(r => r.x === 0 && r.largura === 100 && r.altura < r.largu
 assert.ok(faixas.every((r, i) => i === 0 || r.y > faixas[i - 1].y))
 
 
-let owner=false,mine=false
-const P=load('src/escalacao/clube-identidade-private.ts',{'react':{useSyncExternalStore:()=>0},'./online-preview':{ownerPresentationEnabled:()=>owner},'./mimos':{chaveEscudo:n=>n.toLowerCase(),ehMeuClube:()=>mine},'./clube-identidade-model':M})
-const value={escudo:{modo:'custom',shape:0,pat:1,c1:'#000000',c2:'#ffffff',simbolo:'inicial',emoji:'🦇'},camisa:{cores:['#000000','#ffffff'],padrao:'laterais'}}
-assert.equal(P.salvarIdentidadePrivada('Meu clube',value),false,'other accounts cannot save')
-owner=true;assert.equal(P.salvarIdentidadePrivada('Meu clube',value),true)
-assert.equal(P.identidadeDoMeuClube('Outro clube').escudo,undefined,'catalog teams remain unchanged')
-mine=true;assert.equal(P.identidadeDoMeuClube('Meu clube').escudo.simbolo,'inicial')
-owner=false;assert.equal(P.lerIdentidadePrivada('Meu clube').escudo,undefined,'logout hides preferences')
-owner=true;P.salvarIdentidadePrivada('Meu clube',{...value,escudo:undefined});assert.equal(P.lerIdentidadePrivada('Meu clube').escudo,undefined,'restore removes override while keeping kit')
-assert.equal(P.lerIdentidadePrivada('Meu clube').camisa.padrao,'horizontais','saved side stripes open as horizontal stripes')
-P.salvarIdentidadePrivada('Meu clube',{});assert.equal(map.size,0,'restoring everything removes the private record')
-const comBus={...value,onibus:{cores:['#000000','#ffffff'],padrao:'linhas'},bandeirao:{cores:['#006437','#ffffff'],padrao:'faixa'}}
-P.salvarIdentidadePrivada('Meu clube',comBus)
-assert.equal(P.lerIdentidadePrivada('Meu clube').onibus.padrao,'linhas')
-mine=false;assert.equal(P.identidadeDoMeuClube('Outro clube').onibus,undefined)
-owner=false;assert.equal(P.lerIdentidadePrivada('Meu clube').onibus,undefined)
-owner=true;mine=true
-const semBus={...P.lerIdentidadePrivada('Meu clube')};delete semBus.onibus
-P.salvarIdentidadePrivada('Meu clube',semBus)
-assert.ok(P.lerIdentidadePrivada('Meu clube').bandeirao,'restoring bus keeps giant flag')
-assert.ok(P.lerIdentidadePrivada('Meu clube').camisa&&P.lerIdentidadePrivada('Meu clube').escudo,'restoring bus keeps kit and crest')
-P.salvarIdentidadePrivada('Meu clube',{})
+let account = '', principal = false, meuClube = 'Meu clube'
+const P = load('src/escalacao/clube-identidade-private.ts', {
+ 'react': {useSyncExternalStore:()=>0},
+ './clube-identidade-conta': {
+  identidadePodeLerPrevia:()=>principal,
+  identidadeContaId:()=>account,
+ },
+ './mimos': {
+  chaveEscudo:n=>n.toLowerCase(),
+  ehMeuClube:n=>n===meuClube,
+  meuEscudoBatismo:()=>principal?'Clube do Diego':null,
+ },
+ './clube-identidade-model':M,
+})
+const value = {
+ escudo:{modo:'custom',shape:0,pat:1,c1:'#000000',c2:'#ffffff',simbolo:'inicial',emoji:'🦇'},
+ camisa:{cores:['#000000','#ffffff'],padrao:'laterais'},
+ onibus:{cores:['#000000','#ffffff'],padrao:'linhas'},
+ bandeirao:{cores:['#006437','#ffffff'],padrao:'faixa'},
+}
+
+assert.equal(P.salvarIdentidadePrivada('Meu clube',value),false,'visitor cannot persist preferences')
+account = 'conta-a'
+assert.equal(P.salvarIdentidadePrivada('Meu clube',value),true,'ordinary logged-in accounts can customize')
+assert.equal(P.identidadeDoMeuClube('Outro clube').escudo,undefined,'do not repaint an opponent')
+assert.equal(P.identidadeDoMeuClube('Meu clube').escudo.simbolo,'inicial')
+assert.equal(P.identidadeDoMeuClube('Meu clube').camisa.padrao,'horizontais')
+meuClube = 'Outro nome do meu clube'
+assert.equal(P.identidadeDoMeuClube(meuClube).bandeirao.padrao,'faixa')
+account = 'conta-b'
+assert.equal(P.lerIdentidadePrivada(meuClube).escudo,undefined,'same club name and browser never reuse the other account’s design')
+P.salvarIdentidadePrivada(meuClube,{camisa:{cores:['#aaaaaa','#eeeeee'],padrao:'liso'}})
+account = ''
+assert.equal(P.identidadeDoMeuClube(meuClube).camisa,undefined,'logout hides saved preferences')
+account = 'conta-a'
+assert.equal(P.identidadeDoMeuClube(meuClube).camisa.cores[0],'#000000')
+P.salvarIdentidadePrivada(meuClube,{...P.lerIdentidadePrivada(meuClube),onibus:undefined})
+assert.equal(P.lerIdentidadePrivada(meuClube).onibus,undefined)
+assert.ok(P.lerIdentidadePrivada(meuClube).bandeirao && P.lerIdentidadePrivada(meuClube).escudo)
+P.salvarIdentidadePrivada(meuClube,{})
+assert.equal(map.has('ll-clube-identidade-v1:conta-a'),false)
+assert.equal(map.has('ll-clube-identidade-v1:conta-b'),true)
+
+storage.setItem('ll-clube-previa-diego-v1:clube do diego',JSON.stringify(value))
+assert.equal(P.lerIdentidadePrivada('Clube do Diego').escudo,undefined,'legacy preview belongs to Diego alone')
+account = 'conta-diego'
+principal = true
+assert.equal(P.lerIdentidadePrivada('Outro nome').escudo.simbolo,'inicial','legacy saved design carries over')
+P.salvarIdentidadePrivada('Outro nome',{})
+assert.equal(P.lerIdentidadePrivada('Clube do Diego').escudo,undefined,'restore does not resurrect old preview')
+
 const ui=fs.readFileSync('src/escalacao/clube-identidade-preview.tsx','utf8')
-assert.ok(!ui.includes('type="text"')&&!ui.includes('maxlength'),'no manual initials field')
-assert.ok(!ui.includes('supabase.rpc')&&!ui.includes("type: 'SET_TEMA'"),'preview never writes purchases, saves or shared themes')
-console.log('Identidade: validação, acesso privado, outros clubes intactos e restauração OK.')
+const shop=fs.readFileSync('src/escalacao/temas-loja.tsx','utf8')
+const lobby=fs.readFileSync('src/escalacao/lobby.tsx','utf8')
+assert.ok(!ui.includes('type="text"')&&!ui.includes('maxlength'),'initials come from the club name')
+assert.ok(ui.includes('Incluído em qualquer plano ativo') && lobby.includes('esc_troca_tema_espera'))
+assert.ok(!ui.includes('commit({tema')&&lobby.includes('!canLiga || nbaSala'),'theme requires the host and an active plan')
+assert.ok(shop.includes('produto="tema_clube"')&&!shop.includes('escudoIncluido'),'paid theme keeps the existing checkout')
+console.log('Identidade pública: escudo, manto, ônibus e bandeirão por conta, restauração, migração da prévia e tema por plano OK.')

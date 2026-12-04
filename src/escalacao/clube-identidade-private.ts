@@ -1,22 +1,57 @@
 import { useSyncExternalStore } from 'react'
-import { ownerPresentationEnabled } from './online-preview'
-import { chaveEscudo, ehMeuClube } from './mimos'
+import { identidadeContaId, identidadePodeLerPrevia } from './clube-identidade-conta'
+import { chaveEscudo, ehMeuClube, meuEscudoBatismo } from './mimos'
 import { identidadeValida, type ClubeIdentidade } from './clube-identidade-model'
-// Só preferências de apresentação do dono autenticado. Nunca entram no game_state,
-// no catálogo de times, no banco de compras ou nos saves de carreira.
-const PREFIX='ll-clube-previa-diego-v1:'
-const listeners=new Set<()=>void>();let revision=0
-const publish=()=>{revision++;listeners.forEach(f=>f())}
-const subscribe=(f:()=>void)=>{listeners.add(f);return()=>{listeners.delete(f)}}
-export function useIdentidadeRevision(){return useSyncExternalStore(subscribe,()=>revision,()=>0)}
-export function lerIdentidadePrivada(nome:string):ClubeIdentidade {
- if(!ownerPresentationEnabled())return {}
- try{return identidadeValida(JSON.parse(localStorage.getItem(PREFIX+chaveEscudo(nome))??'{}'))}catch{return {}}
+
+// As preferências só afetam a apresentação do próprio clube neste aparelho.
+const PREFIX = 'll-clube-identidade-v1:'
+const PREVIA = 'll-clube-previa-diego-v1:'
+const listeners = new Set<() => void>()
+let revision = 0
+
+function subscribe(listener: () => void) {
+  listeners.add(listener)
+  return () => { listeners.delete(listener) }
 }
-export function identidadeDoMeuClube(nome:string):ClubeIdentidade {
- return ehMeuClube(nome)?lerIdentidadePrivada(nome):{}
+
+export function useIdentidadeRevision() {
+  return useSyncExternalStore(subscribe, () => revision, () => 0)
 }
-export function salvarIdentidadePrivada(nome:string,valor:ClubeIdentidade):boolean {
- if(!ownerPresentationEnabled()||!nome.trim())return false
- try{const v=identidadeValida(valor);if(Object.keys(v).length)localStorage.setItem(PREFIX+chaveEscudo(nome),JSON.stringify(v));else localStorage.removeItem(PREFIX+chaveEscudo(nome));publish();return true}catch{return false}
+
+export function lerIdentidadePrivada(nome: string): ClubeIdentidade {
+  const id = identidadeContaId()
+  if (!id) return {}
+  try {
+    const atual = localStorage.getItem(PREFIX + id)
+    if (atual !== null) return identidadeValida(JSON.parse(atual))
+    if (!identidadePodeLerPrevia()) return {}
+    const nomes = [nome, meuEscudoBatismo()]
+    for (const clube of nomes) {
+      if (!clube) continue
+      const previa = localStorage.getItem(PREVIA + chaveEscudo(clube))
+      if (previa !== null) return identidadeValida(JSON.parse(previa))
+    }
+  } catch { return {} }
+  return {}
+}
+
+export function identidadeDoMeuClube(nome: string): ClubeIdentidade {
+  return ehMeuClube(nome) ? lerIdentidadePrivada(nome) : {}
+}
+
+export function salvarIdentidadePrivada(nome: string, valor: ClubeIdentidade): boolean {
+  const id = identidadeContaId()
+  if (!id || !nome.trim()) return false
+  try {
+    const atuais = identidadeValida(valor)
+    // Empty preferences also supersede Diego's older preview, so restoring is durable.
+    if (Object.keys(atuais).length || identidadePodeLerPrevia()) {
+      localStorage.setItem(PREFIX + id, JSON.stringify(atuais))
+    } else {
+      localStorage.removeItem(PREFIX + id)
+    }
+    revision++
+    listeners.forEach(listener => listener())
+    return true
+  } catch { return false }
 }
