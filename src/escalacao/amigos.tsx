@@ -128,6 +128,7 @@ export function PerfilPublico({ uid, onClose, onAbrirOutro }: { uid: string; onC
                 p.semana ? [`${p.semana.pos}º`, tr('ranking da semana', 'weekly ranking'), `${p.semana.titulos} ${p.semana.titulos === 1 ? tr('título', 'title') : tr('títulos', 'titles')}`] : null,
                 [p.sempre ? `${p.sempre.pos}º` : '—', tr('ranking do online', 'online ranking'), p.sempre ? tr(`geral · ${p.sempre.titulos} ${p.sempre.titulos === 1 ? 'título' : 'títulos'}`, `all-time · ${p.sempre.titulos} ${p.sempre.titulos === 1 ? 'title' : 'titles'}`) : tr('sem título ainda', 'no title yet')],
                 p.rank ? [`${p.rank.pos}º`, tr('ranking da carreira', 'career ranking'), tr(`temporada ${p.rank.temporada}`, `season ${p.rank.temporada}`)] : null,
+                [`🥇${p.medalhas?.ouro ?? 0} 🥈${p.medalhas?.prata ?? 0} 🥉${p.medalhas?.bronze ?? 0}`, tr('pódios da semana', 'weekly podiums'), ''],
               ].filter((x): x is string[] => !!x).map(([a, b, c]) => (
                 <span key={b} className="social-palco-chip"><b>{a}</b><small>{b}{c ? ` · ${c}` : ''}</small></span>
               ))}
@@ -206,12 +207,7 @@ export function PerfilPublico({ uid, onClose, onAbrirOutro }: { uid: string; onC
             ['riosp', tacas?.regional ?? 0, tr('Regionais', 'Regionals')],
             ['supermundial', tacas?.supermundial ?? 0, tr('Super Mundial', 'Super Club World Cup')], // 🌍 26/11
           ]} />
-          <div style={{ display: 'flex', gap: 8, justifyContent: 'center', marginTop: 8, ...OSW, fontSize: 15, color: INK }}>
-            <span title={tr('1º da semana', '1st of the week')}>🥇 {p.medalhas?.ouro ?? 0}</span>
-            <span title={tr('2º da semana', '2nd of the week')}>🥈 {p.medalhas?.prata ?? 0}</span>
-            <span title={tr('3º da semana', '3rd of the week')}>🥉 {p.medalhas?.bronze ?? 0}</span>
-          </div>
-          <p style={{ fontSize: 10, color: '#777', fontWeight: 700, margin: '4px 0 0', textAlign: 'center' }}>{tr('medalhas do pódio do ranking semanal', 'weekly ranking podium medals')}</p>
+          {/* 🥇 04/12 (Diego: "deixe as medalhas em cima e não embaixo"): as medalhas do pódio semanal moram no palco do perfil */}
         </div>
 
         {/* 🔥 o rival que ESTA pessoa marcou, com o placar de títulos do online desde o dia em que marcou */}
