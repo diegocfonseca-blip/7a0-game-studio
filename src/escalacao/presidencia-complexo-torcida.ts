@@ -120,7 +120,9 @@ function pixelGeometry(seatHeight:number):Record<Part,THREE.BufferGeometry>{
  return{skin:part(.26,.26,seatHeight+.78),shirt:part(.48,.46,seatHeight+.36),lower:part(.34,.16,seatHeight+.08)}
 }
 /** teto da torcida DISTANTE (baixo-polígono), além dos `LIMITE_TORCIDA_COMPLEXO` detalhados */
-export const LIMITE_TORCIDA_LONGE = 7000
+// 🪶 05/12 (Diego: *"coloque menos torcida desenhada… mais fake… que fique mais leve"*): 7000 → 3500. Com o estádio pronto do Brasil
+// Oficial o mapa 3D caía pela metade na bancada; menos gente distante e mais dela como 'pontinho' (ver o corte de pixels abaixo).
+export const LIMITE_TORCIDA_LONGE = 3500
 /** ⚡ 25/10: com a câmera conhecida, só os N torcedores MAIS PERTO dela usam o boneco detalhado (os outros, o simples — de longe é igual) */
 export const PERTO_DA_CAMERA = 260
 
@@ -273,7 +275,7 @@ export function criarTorcidaComplexo(scene: THREE.Scene, seats: readonly Assento
         selected = todos.filter(p => perto.has(p.id)); selectedLonge = todos.filter(p => !perto.has(p.id))
       }
     }
-    if(changedSelection){const previousPixels=new Set(selectedPixels.map(p=>p.id));selectedPixels=selectedLonge.filter(p=>watchingField||screenPixels(p)<(previousPixels.has(p.id)?24:20));pixelActive=selectedPixels.length>0}
+    if(changedSelection){const previousPixels=new Set(selectedPixels.map(p=>p.id));selectedPixels=selectedLonge.filter(p=>watchingField||screenPixels(p)<(previousPixels.has(p.id)?42:36)) /* 🪶 05/12: era 24/20 — mais torcedor vira o boneco simples ('pontinho'), que é o mais leve */;pixelActive=selectedPixels.length>0}
     const chosenPixels=changedSelection?new Set(selectedPixels.map(p=>p.id)):undefined
     const chosen = changedSelection ? new Set(selected.map(p => p.id)) : undefined
     const chosenLonge = changedSelection ? new Set(selectedLonge.map(p => p.id)) : undefined

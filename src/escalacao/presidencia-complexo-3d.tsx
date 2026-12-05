@@ -420,7 +420,7 @@ export default function PresidenciaComplexo3D({focusSession,museumStage,cidadeVi
   }
   const lighting=criarIluminacaoComplexo({scene,state,sun,hemisphere,solids:surround.solids})
   lighting.setPeriod(journeyRef.current?.period??'day');if(compactMap){const color=journeyRef.current?.period==='night'?'#0d1c16':'#eee7d3';scene.background=new THREE.Color(color);if(scene.fog)scene.fog.color.set(color)}
-  const crowd=criarTorcidaComplexo(scene,architecture.seats,populationRef.current.crowdPopulation,{detailedDistance:mobileGraphics?80:120,pixelDistance:240,detailLimit:mobileGraphics?40:100})
+  const crowd=criarTorcidaComplexo(scene,architecture.seats,populationRef.current.crowdPopulation,{detailedDistance:mobileGraphics?60:100,pixelDistance:240,detailLimit:mobileGraphics?16:40}/* 🪶 05/12: menos boneco detalhado perto da câmera (era 40 no celular, 100 no PC) */)
   const releaseCrowdMaterials=mobileGraphics?simplificarMateriaisCampo(crowd.root):()=>{}
   // ✨ 07/11: efeitos de lance no estádio (trave · chapéu · onde a bola cai · fogos/sinalizador no seu gol · replay no telão). Só
   // desenho, lido da superfície do campinho 2D — só aparece quando a conta tem os efeitos ligados (o campinho manda `efeitos`).
