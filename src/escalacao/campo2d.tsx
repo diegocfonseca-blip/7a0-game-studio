@@ -33,6 +33,7 @@ import { useCampo2DLiberado, useCampo2DTester } from './sport'
 import { pousoDaBola, velocidadeBola, ehBomba, golDeLonge, balancoRede, tremorTrave, vitimaDoChapeu, alturaQuique, QUIQUE_DUR, esticaGoleiro, riscoCarrinho, casaAtacando, type BolaVista } from './campo2d-efeitos'
 import { playTrave, criarClimaSonoroCampo2D } from './sound'
 import { criarTorcidaCampo2D, reacaoTorcida2D } from './campo2d-torcida'
+import { desenharTecnicoNaLateral, desgasteDaPequenaArea, malhaDaRede } from './campo2d-estadio'
 import { BandeiroesCampo2D, coresBandeiraoCampo2D } from './campo2d-bandeiroes'
 import { emCampoKings, placarParaKTela as placarParaK, type Kings2D } from './kings-liga' // 👑 quantos em campo a cada minuto da Kings (a MESMA conta da regra)
 import { MIN_BOLA, MIN_MATCHBALL } from './kings'
@@ -156,6 +157,7 @@ function juntaBonusKings<G extends { min: number; home: boolean; name: string }>
   return out
 }
 export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, pausado, tatica, semNarra, motorExperimental, climaForcado, noiteForcada, estadio, replay: replay0, onSimulationMinute, mapMatchId, mapOnly, simular=true, disputaPenaltis, kings, aoVivo }: Campo2DProps) {
+  const estadioDetalhado = !mapOnly && !kings
   const replay = replay0 && !kings // 👑 a Kings muda quem está em campo no meio do jogo: a fita (que guarda por posição na lista) não serve
   const t = useT()
   useEffect(() => { if(mapOnly)return;campoNaTela(1); return () => campoNaTela(-1) }, [mapOnly]) // 📢 o telão da página se esconde: o deste campinho fica embaixo dele
@@ -329,7 +331,7 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
       const w = (PADX - 3.5) * S
       return [{ x: 0, y: 0, w, h: CH }, { x: CW - w, y: 0, w, h: CH }]
     })()
-    const torcida = mapOnly ? null : criarTorcidaCampo2D(faixaTorcida, deitado, S, lotacao, [torcidaCasaK.split(','), torcidaForaK.split(',')], dpr)
+    const torcida = mapOnly ? null : criarTorcidaCampo2D(faixaTorcida, deitado, S, lotacao, [torcidaCasaK.split(','), torcidaForaK.split(',')], dpr, estadioDetalhado)
     const climaSonoro = criarClimaSonoroCampo2D()
     const reduzMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches
     const mudouVisibilidade = () => { if(document.hidden)climaSonoro.update(null) }
@@ -341,6 +343,11 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
       const [, yTop] = tr(0, 0), [, yBot] = tr(W, 0), alt = 2.4 * S, [x0] = tr(0, 0), [x1] = tr(0, L), n = 5, w = (x1 - x0) / n
       for (const yy of [yTop - alt - 0.8 * S, yBot + 0.8 * S]) {
         for (let i = 0; i < n; i++) {
+          if (estadioDetalhado && yy > yTop && i > 0 && i < n - 1) {
+            g.fillStyle = '#5a6653'
+            g.fillRect(x0 + i * w, yy, w + .5, alt)
+            continue
+          }
           const p: PlacaCampo = placas[(slot + i + (yy > yTop ? 1 : 0)) % placas.length]
           const fundo = p.fundo.startsWith('linear') ? GOLD : p.fundo
           g.fillStyle = fundo; g.fillRect(x0 + i * w + 1, yy, w - 2, alt)
@@ -351,6 +358,14 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
           } else {
             g.fillStyle = claro(fundo) ? INK : '#fff'; g.font = fonte(alt * 0.55); g.textAlign = 'center'; g.fillText(p.nome.toUpperCase(), x0 + i * w + w / 2, yy + alt * 0.7)
           }
+        }
+        if (estadioDetalhado && yy > yTop) {
+          g.save()
+          g.setLineDash([S * .44, S * .36])
+          g.strokeStyle = 'rgba(240,236,204,.55)'
+          g.lineWidth = Math.max(1, S * .15)
+          for (const inicio of [L * .24, L * .61]) g.strokeRect(...rect(W + .45, inicio, 2.35, L * .15))
+          g.restore()
         }
       }
     }
@@ -406,6 +421,7 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
         rg.addColorStop(0, '#1a1630'); rg.addColorStop(1, '#08080e'); g.fillStyle = rg
         g.fillRect(Math.min(ax0, ax1), Math.min(ay0, ay1), Math.abs(ax1 - ax0), Math.abs(ay1 - ay0))
       }
+      if (estadioDetalhado && gramaPct >= .65) desgasteDaPequenaArea(g, W, L, S, tr)
       // linhas (na várzea a cal é mais fraquinha)
       g.strokeStyle = `rgba(255,255,255,${(0.62 + gramaPct * 0.28).toFixed(2)})`; g.lineWidth = Math.max(1.5, S * 0.35)
       g.strokeRect(...rect(0, 0, W, L))
@@ -424,6 +440,16 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
           : (s > 0 ? [a, Math.PI - a] : [Math.PI + a, Math.PI * 2 - a])
         g.beginPath(); g.arc(mx, my, 9.15 * S, ang[0], ang[1]); g.stroke()
         for (const cxm of [0, W]) { const [ex, ey] = tr(cxm, y0); g.beginPath(); g.arc(ex, ey, 1 * S, 0, 7); g.stroke() } // escanteios
+      }
+      if (estadioDetalhado && !deitado) {
+        g.save()
+        g.setLineDash([S * .44, S * .36])
+        g.strokeStyle = 'rgba(240,236,204,.55)'
+        g.lineWidth = Math.max(1, S * .15)
+        for (const inicio of [L * .24, L * .61]) {
+          g.strokeRect(...rect(-2.8, inicio, 2.35, L * .15))
+        }
+        g.restore()
       }
       // 👑 o círculo do meio em NEON: azul (casa) e rosa (visitante), cada um na sua metade
       if (kings) {
@@ -641,10 +667,11 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
         const g = cena.rede && cena.rede.y0 === y0 ? (fxOn ? balancoRede(cena.t - cena.rede.t0, fx.redeLonge) : Math.sin((cena.t - cena.rede.t0) * 30) * 0.9 * Math.max(0, 1 - (cena.t - cena.rede.t0))) : 0
         const tr0 = fxOn && fx.trave && fx.trave.y0 === y0 ? tremorTrave(cena.t - fx.trave.t0) : 0 // 🔔 a trave tremendo
         const [x, y, w, h] = rect(30.34 + tr0, s > 0 ? -2.2 - g : L, 7.32, 2.2 + g)
-        cx.fillStyle = 'rgba(255,255,255,.35)'; cx.fillRect(x, y, w, h)
+        cx.fillStyle = estadioDetalhado ? 'rgba(14,25,19,.42)' : 'rgba(255,255,255,.35)'; cx.fillRect(x, y, w, h)
         cx.lineWidth = Math.max(2, S * 0.5); cx.strokeStyle = '#fff'; cx.strokeRect(x, y, w, h)
         cx.strokeStyle = 'rgba(255,255,255,.4)'; cx.lineWidth = 1
-        for (let i = 1; i < 4; i++) { cx.beginPath(); if (deitado) { cx.moveTo(x + (w * i) / 4, y); cx.lineTo(x + (w * i) / 4, y + h) } else { cx.moveTo(x, y + (h * i) / 4); cx.lineTo(x + w, y + (h * i) / 4) } cx.stroke() }
+        if (estadioDetalhado) malhaDaRede(cx, x, y, w, h, deitado)
+        else for (let i = 1; i < 4; i++) { cx.beginPath(); if (deitado) { cx.moveTo(x + (w * i) / 4, y); cx.lineTo(x + (w * i) / 4, y + h) } else { cx.moveTo(x, y + (h * i) / 4); cx.lineTo(x + w, y + (h * i) / 4) } cx.stroke() }
       }
       // 📸 os fotógrafos atrás dos gols (flash no gol)
       if (!penalti) desenhaFotografos(cx, tr, R, cena as unknown as CenaArredores)
@@ -668,12 +695,17 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
         else { cx.save(); cx.translate(X, Y + RP + 4); cx.rotate(-Math.PI / 2); cx.font = fonte(Math.max(7, S * 1.0)); cx.textAlign = 'right'; cx.fillStyle = GOLD; cx.fillText(rot, 0, 4); cx.restore() }
       }
       for (const [lado, tec, yy] of [[0, casa.tecnico, L * 0.72], [1, fora.tecnico, L * 0.28]] as const) {
-        if (!tec) continue
         const RR = Math.max(7, S * 1.5), camisa = lado === 0 ? corCasa : corFora
-        const [X, Y] = deitado ? tr(W + PADT * 0.55, yy) : tr(-PADX * 0.42, yy)
-        cx.fillStyle = 'rgba(0,0,0,.55)'; cx.fillRect(X - RR - 3, Y - RR - 3, (RR + 3) * 2, (RR + 3) * 2) // a área técnica
-        cx.beginPath(); cx.arc(X, Y, RR, 0, 7); cx.fillStyle = '#1b1b1b'; cx.fill(); cx.lineWidth = 2.5; cx.strokeStyle = camisa; cx.stroke()
-        cx.font = `${Math.round(RR * 1.1)}px sans-serif`; cx.textAlign = 'center'; cx.fillText('🧢', X, Y + RR * 0.4)
+        const [X, Y] = estadioDetalhado
+          ? tr(deitado ? W + PADT * .60 : -PADX * .50, lado === 0 ? L * .64 : L * .36)
+          : deitado ? tr(W + PADT * .55, yy) : tr(-PADX * .42, yy)
+        if (estadioDetalhado) desenharTecnicoNaLateral(cx, X, Y, Math.max(4, S * 1.7), deitado, camisa)
+        if (!tec) continue
+        if (!estadioDetalhado) {
+          cx.fillStyle = 'rgba(0,0,0,.55)'; cx.fillRect(X - RR - 3, Y - RR - 3, (RR + 3) * 2, (RR + 3) * 2)
+          cx.beginPath(); cx.arc(X, Y, RR, 0, 7); cx.fillStyle = '#1b1b1b'; cx.fill(); cx.lineWidth = 2.5; cx.strokeStyle = camisa; cx.stroke()
+          cx.font = `${Math.round(RR * 1.1)}px sans-serif`; cx.textAlign = 'center'; cx.fillText('🧢', X, Y + RR * 0.4)
+        }
         const nm = nomeLimpo(tec).split(' ').slice(-1)[0].toUpperCase()
         if (deitado) { cx.font = fonte(Math.max(8, S * 0.95)); cx.fillStyle = '#fff'; cx.textAlign = 'center'; cx.fillText(nm, X, Y + RR + S * 1.1) }
         else { cx.save(); cx.translate(X, Y + RR + 4); cx.rotate(-Math.PI / 2); cx.font = fonte(Math.max(8, S * 1.25)); cx.textAlign = 'right'; cx.fillStyle = '#fff'; cx.fillText(nm, 0, 4); cx.restore() }
@@ -919,7 +951,7 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
     }
     raf = requestAnimationFrame(quadro)
     return () => {cancelAnimationFrame(raf); climaSonoro.dispose();document.removeEventListener('visibilitychange',mudouVisibilidade);if(mapMatchId)soltarSuperficieCampo2D(mapMatchId,surfaceOwner)}
-  }, [jogo, larg, deitado, corCasa, corFora, torcidaCasaK, torcidaForaK, listrasK, deitCasa, deitFora, patternCasa, patternFora, noite, gramaPct, lotacao, mapMatchId, mapOnly, simular])
+  }, [jogo, larg, deitado, corCasa, corFora, torcidaCasaK, torcidaForaK, listrasK, deitCasa, deitFora, patternCasa, patternFora, noite, gramaPct, lotacao, mapMatchId, mapOnly, simular, estadioDetalhado])
 
   const time = festa ? (festa.lado === 0 ? casa : fora) : null
   // 📺 07/11: o TELÃO do estádio — quando a festa do gol termina, ele fica ~10 s com o escudo e o nome de quem fez
