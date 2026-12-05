@@ -1,0 +1,74 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;800&family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#2a2a2a;font-family:Inter,system-ui,sans-serif;color:#0C0C0C}
+#m{display:flex;gap:26px;padding:26px;width:max-content}
+.col{width:390px}.cap{font-family:Oswald;font-weight:800;color:#FFC400;font-size:20px;text-transform:uppercase;margin:0 0 10px}
+.tel{background:#F4ECD6;border:4px solid #000;border-radius:26px;padding:14px;height:800px;display:flex;flex-direction:column;overflow:hidden}
+.top{display:flex;align-items:center;gap:8px;font-family:Oswald;font-weight:800;font-size:13px;text-transform:uppercase}
+.x{margin-left:auto;border:2px solid #000;border-radius:9px;padding:2px 8px;background:#fff}
+.bar{display:flex;gap:5px;margin:10px 0 12px}.bar i{flex:1;height:9px;border:2px solid #000;border-radius:6px;background:#fff}.bar i.on{background:#1B7A3D}.bar i.now{background:#FFC400}
+h2{font-family:Oswald;font-weight:800;font-size:25px;text-transform:uppercase;margin:0;line-height:1.05}
+.sub{font-size:12.5px;font-weight:700;color:#555;margin:4px 0 12px}
+.card{background:#fff;border:3px solid #000;border-radius:14px;box-shadow:3px 3px 0 #000;padding:10px 12px;margin-bottom:9px;display:flex;gap:10px;align-items:center;position:relative}
+.card.sel{background:#FFF3C4;border-color:#000;box-shadow:3px 3px 0 #000,0 0 0 3px #FFC400 inset}
+.em{font-size:27px;width:34px;text-align:center}.card b{font-family:Oswald;font-weight:800;font-size:16px;text-transform:uppercase;display:block}
+.card span{font-size:11.5px;font-weight:700;color:#444;line-height:1.3;display:block}
+.tag{position:absolute;top:-9px;right:10px;background:#1B7A3D;color:#fff;font-family:Oswald;font-weight:800;font-size:10px;padding:2px 8px;border:2px solid #000;border-radius:8px;text-transform:uppercase}
+.tag.t{background:#7C3AED}.ok{margin-left:auto;font-size:18px}
+.mais{font-size:12px;font-weight:800;text-align:center;color:#444;margin:4px 0}
+.pe{margin-top:auto;display:flex;gap:8px}.bt{font-family:Oswald;font-weight:800;text-transform:uppercase;border:3px solid #000;border-radius:12px;box-shadow:3px 3px 0 #000;padding:12px;font-size:16px;text-align:center}
+.v{background:#fff;width:92px}.c{background:#1B7A3D;color:#fff;flex:1}.g{background:#FFC400;flex:1}
+.pula{font-size:11.5px;font-weight:800;text-align:center;margin:9px 0 0;text-decoration:underline;color:#333}
+.res{background:#0C0C0C;color:#fff;border-radius:14px;padding:12px;margin-bottom:10px}.res p{margin:0 0 7px;font-size:13px;font-weight:700;display:flex;gap:8px}.res p u{margin-left:auto;color:#FFC400;font-size:11px;text-decoration:underline}
+.res h3{font-family:Oswald;font-size:13px;color:#FFC400;margin:0 0 8px;text-transform:uppercase}
+.dica{background:#fff;border:2px dashed #000;border-radius:11px;padding:8px 10px;font-size:11.5px;font-weight:700;margin-bottom:9px}
+</style></head><body><div id="m">
+<div class="col"><p class="cap">Passo 1 · o que jogar</p><div class="tel">
+<div class="top">🚪 Criar sala<span class="x">✕</span></div><div class="bar"><i class="now"></i><i></i><i></i><i></i></div>
+<h2>O que vocês querem jogar?</h2><p class="sub">Escolha um. Dá pra mudar depois.</p>
+<div class="card sel"><div class="tag">Comece por aqui</div><div class="em">⚡</div><div><b>Sala rápida</b><span>Leilão + uma liga. Acaba em ~25 min.</span></div><div class="ok">✅</div></div>
+<div class="card"><div class="em">🏆</div><div><b>Liga da Turma</b><span>Liga só dos seus amigos, que continua por várias temporadas.</span></div></div>
+<div class="card"><div class="em">📋</div><div><b>Liga Draft</b><span>Todo mundo começa fraco e melhora o time no draft.</span></div></div>
+<div class="card"><div class="tag t">Novo</div><div class="em">🌴</div><div><b>Vice City</b><span>Leilão com cartas de golpe pra atrapalhar os rivais.</span></div></div>
+<div class="card"><div class="em">👑</div><div><b>Kings League</b><span>Times de 7, regras da Kings. Partidas mais longas.</span></div></div>
+<p class="mais">▾ ver mais modos (Bafo · Relâmpago · Champions · Copas)</p>
+<div class="pe"><div class="bt c">Continuar ▸</div></div>
+</div></div>
+
+<div class="col"><p class="cap">Passo 2 · o leilão</p><div class="tel">
+<div class="top">⚡ Sala rápida<span class="x">✕</span></div><div class="bar"><i class="on"></i><i class="now"></i><i></i><i></i></div>
+<h2>Como vai ser o leilão?</h2><p class="sub">É o jeito de comprar os jogadores.</p>
+<div class="card sel"><div class="tag">Mais usado</div><div class="em">✉️</div><div><b>Envelope cego</b><span>Cada um dá o lance escondido. Quem pagar mais, leva.</span></div><div class="ok">✅</div></div>
+<div class="card"><div class="em">🔨</div><div><b>Pregão aberto</b><span>Uma carta por vez, lance na frente de todos.</span></div></div>
+<div class="card"><div class="em">🐊</div><div><b>Tocaia</b><span>O preço vai caindo. Quem apertar primeiro, leva.</span></div></div>
+<div class="card"><div class="em">⚡</div><div><b>Envelope único</b><span>Um envelope só pras 5 posições. O mais rápido.</span></div></div>
+<div class="dica">🃏 Cartas: <b>Todos os baralhos</b> · Formação: <b>4-3-3</b> &nbsp;<u>mudar</u></div>
+<div class="pe"><div class="bt v">◂ Voltar</div><div class="bt c">Continuar ▸</div></div>
+<p class="pula">Não sei · usar o padrão e pular</p>
+</div></div>
+
+<div class="col"><p class="cap">Passo 3 · o campeonato</p><div class="tel">
+<div class="top">⚡ Sala rápida<span class="x">✕</span></div><div class="bar"><i class="on"></i><i class="on"></i><i class="now"></i><i></i></div>
+<h2>E depois do leilão?</h2><p class="sub">O campeonato que vocês vão disputar.</p>
+<div class="card sel"><div class="tag">Mais rápido</div><div class="em">📊</div><div><b>Só a liga</b><span>Todos contra todos. Quem somar mais pontos é campeão.</span></div><div class="ok">✅</div></div>
+<div class="card"><div class="em">🏆</div><div><b>Liga + Copa dos 8</b><span>Os 8 melhores jogam um mata-mata no fim.</span></div></div>
+<div class="card"><div class="em">🌐</div><div><b>Liga + Copa do Mundo</b><span>No fim, cada um convoca uma seleção.</span></div></div>
+<div class="card"><div class="em">🏟️</div><div><b>Liga + Libertadores / Champions</b><span>No fim, cada um convoca um clube de verdade.</span></div></div>
+<div class="dica">📺 Jogo: <b>Placar rápido</b> · 🤖 <b>Com bots até 20</b> &nbsp;<u>mudar</u></div>
+<div class="pe"><div class="bt v">◂ Voltar</div><div class="bt c">Continuar ▸</div></div>
+<p class="pula">Não sei · usar o padrão e pular</p>
+</div></div>
+
+<div class="col"><p class="cap">Passo 4 · confere e cria</p><div class="tel">
+<div class="top">⚡ Sala rápida<span class="x">✕</span></div><div class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="now"></i></div>
+<h2>Tudo certo?</h2><p class="sub">Toque numa linha pra mudar.</p>
+<div class="res"><h3>A sua sala</h3>
+<p>⚡ Sala rápida <u>mudar</u></p><p>✉️ Envelope cego <u>mudar</u></p><p>🃏 Todos os baralhos · 4-3-3 <u>mudar</u></p><p>📊 Só a liga · com bots <u>mudar</u></p><p>📺 Placar rápido <u>mudar</u></p><p style="margin:0">⏱️ Dura uns 25 minutos</p></div>
+<div class="card sel"><div class="em">🔓</div><div><b>Sala aberta</b><span>Qualquer um entra. Aparece nas salas abertas.</span></div><div class="ok">✅</div></div>
+<div class="card"><div class="em">🔒</div><div><b>Com senha</b><span>Só entra quem você mandar a senha.</span></div></div>
+<div class="dica">👥 Depois de criar, você recebe o link pra chamar a turma. Precisa de pelo menos 2 pessoas.</div>
+<div class="pe"><div class="bt v">◂ Voltar</div><div class="bt g">🚪 Criar sala</div></div>
+<p class="pula">⚙️ Abrir todas as opções (tela completa de hoje)</p>
+</div></div>
+</div></body></html>
