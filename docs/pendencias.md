@@ -1,3 +1,7 @@
+## 👑 05/12 — David Villa (Barcelona 2010) vira Lenda
+- Baralho Europa, ATA, over 86–92, abaixo dos demais atacantes Lenda dos baralhos BR/Europa/Mundo. O ano de cadastro 2010 mantém a identidade da carta em saves e coleções; o currículo do story cobre a temporada 2010/11 e a seleção espanhola.
+- Avatar da prévia, recortado em WebP transparente. Vissel Kobe 2019 segue na ficha original. Story destaca o recorde de 59 gols em 98 jogos pela Espanha, Euro 2008, Copa de 2010 e Champions de 2011.
+
 ## 🔎 05/12 (manhã) — 3ª leva da auditoria · NO BRANCH, NÃO PUBLICADO
 - Conferências com prints: Oficial/tradicional 11 de 11 e carreira online 5 de 5 passaram (leva 1, 2 e os consertos da online).
 - Brasil Oficial (Diego: *"clube real começa com estádio pronto"*): carreira NOVA nasce com os setores 100% (melhorias de fora seguem obra;

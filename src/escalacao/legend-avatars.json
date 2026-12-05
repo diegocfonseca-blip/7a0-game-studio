@@ -1496,5 +1496,12 @@
     "year": 2017,
     "src": "/avatars/lendas-v3/casemiro-real-madrid-2017.webp",
     "transparent": true
+  },
+  {
+    "name": "David Villa",
+    "club": "Barcelona",
+    "year": 2010,
+    "src": "/avatars/lendas-v3/david-villa-barcelona-2010.webp",
+    "transparent": true
   }
 ]
