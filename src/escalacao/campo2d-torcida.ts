@@ -127,7 +127,7 @@ export function criarTorcidaCampo2D(faixas: Faixa[], horizontal: boolean, escala
         }
         c.globalAlpha = 1
         // Grade conserva a separação 70% casa / 30% visitante.
-        if (horizontal ? fi === 0 : fi === 1) {
+        if (horizontal ? fi === 0 : fi === 1 && !estadioDetalhado) {
           const comprimento = horizontal ? f.w : f.h, corte = comprimento * divisaDaTorcida(horizontal, estadioDetalhado), largura = escala * 2.56
           c.fillStyle = '#060b0a'
           if (horizontal) c.fillRect(corte - largura / 2, 0, largura, f.h); else c.fillRect(0, corte - largura / 2, f.w, largura)

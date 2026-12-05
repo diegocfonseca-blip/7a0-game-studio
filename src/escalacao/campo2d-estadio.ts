@@ -35,7 +35,7 @@ export function desenharArquibancada(g: CanvasRenderingContext2D, horizontal: bo
     bloco(0, topo, comprimento, Math.max(1, escala * 0.21), '#585c59')
     bloco(0, topo + Math.max(1, escala * 0.21), comprimento, 1, '#191e20')
   }
-  for (const posicao of posicoesDasEscadas(setorDividido, horizontal)) {
+  for (const posicao of horizontal ? posicoesDasEscadas(setorDividido, horizontal) : []) {
     const centro = posicao * comprimento
     const larguraEscada = escala * 2.56
     bloco(centro - larguraEscada / 2, 0, larguraEscada, profundidade, '#464a47')
@@ -136,4 +136,44 @@ export function malhaDaRede(g: CanvasRenderingContext2D, x: number, y: number, w
   for (let i = 1; i < colunas; i++) { g.moveTo(x + w * i / colunas, y); g.lineTo(x + w * i / colunas, y + h) }
   for (let i = 1; i < filas; i++) { g.moveTo(x, y + h * i / filas); g.lineTo(x + w, y + h * i / filas) }
   g.stroke()
+}
+
+/** Faixa fixa diante e atrás do gramado. Só repinta ao mudar de tamanho, lotação ou cores. */
+export function pintarCabeceira(canvas: HTMLCanvasElement, w: number, h: number, cores: string[], porTras: boolean, lotacao: number) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2)
+  canvas.width = Math.round(w * dpr)
+  canvas.height = Math.round(h * dpr)
+  const g = canvas.getContext('2d')
+  if (!g) return
+  g.scale(canvas.width / w, canvas.height / h)
+  g.fillStyle = '#292e30'; g.fillRect(0, 0, w, h)
+  const peles = ['#d9a47d', '#a86d52', '#eac3a0', '#80503b']
+  const cabelos = ['#211a18', '#483329', '#171919', '#734e31']
+  const n = Math.ceil(w / 6.8)
+  for (let fila = 0; fila < 4; fila++) {
+    const y = (fila + .5) * (h - 4) / 4
+    g.fillStyle = fila % 2 ? '#444648' : '#393d3e'
+    g.fillRect(0, y + 2, w, 1.5)
+    for (let i = 0; i < n; i++) {
+      const semente = (Math.imul(i + 17, 13907809) ^ Math.imul(fila + 31, 2654435761)) >>> 0
+      const x = (i + .48 + ((semente >>> 8) % 9 - 4) * .055) * w / n
+      const altura = 4.7 + ((semente >>> 12) % 5) * .31
+      const tom = semente % 4
+      if ((semente >>> 10) % 100 >= lotacao * 100) {
+        g.fillStyle = '#202526'; g.fillRect(x - 2.6, y, 4.8, 3.1)
+        continue
+      }
+      g.fillStyle = '#14171a'; g.fillRect(x - 3.15, y + .6, 6.5, altura)
+      g.fillStyle = cores[(semente >>> 15) % Math.max(1, cores.length)] ?? '#e6dfcc'
+      g.beginPath(); g.roundRect(x - 2.8, y + .7, 5.6, altura - .45, 1.1); g.fill()
+      g.fillStyle = porTras ? cabelos[tom] : peles[tom]
+      g.beginPath(); g.ellipse(x, y, 1.49, 1.75, 0, 0, Math.PI * 2); g.fill()
+      g.fillStyle = porTras ? peles[tom] : cabelos[tom]
+      g.fillRect(x - 1.02, y + (porTras ? 1.05 : -1.35), 2.05, .87)
+    }
+  }
+  const rail = porTras ? 2 : h - 3
+  g.fillStyle = '#121719'; g.fillRect(0, rail - 1.7, w, 3.6)
+  g.fillStyle = '#89918c'; g.fillRect(0, rail, w, .85)
+  for (let x = 7; x < w; x += 21) g.fillRect(x, rail - 1, .75, 3)
 }

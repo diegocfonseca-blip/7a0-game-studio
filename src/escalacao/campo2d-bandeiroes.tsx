@@ -16,8 +16,8 @@ export function coresBandeiraoCampo2D(nome: string, kitOriginal: string[]): stri
   return [escudo.c1, escudo.c2]
 }
 /** Escudo existente e cores do clube original, nunca o uniforme alternativo do confronto. */
-export function BandeiroesCampo2D({ clubes, horizontal, parado }: { clubes: [ClubeBandeirao, ClubeBandeirao]; horizontal: boolean; parado: boolean }) {
-  return <div className={`c2d-bandeiroes${horizontal ? ' c2d-bandeiroes-horizontal' : ''}`} style={{ '--c2d-bandeira-play': parado ? 'paused' : 'running' } as CSSProperties} aria-hidden="true">
+export function BandeiroesCampo2D({ clubes, horizontal, parado, cabeceiras = false }: { clubes: [ClubeBandeirao, ClubeBandeirao]; horizontal: boolean; parado: boolean; cabeceiras?: boolean }) {
+  return <div className={`c2d-bandeiroes${horizontal ? ' c2d-bandeiroes-horizontal' : ''}${cabeceiras ? ' c2d-bandeiroes-cabeceiras' : ''}`} style={{ '--c2d-bandeira-play': parado ? 'paused' : 'running' } as CSSProperties} aria-hidden="true">
     {clubes.map((clube, lado) => {
       const p=identidadeDoMeuClube(clube.nome).bandeirao??{cores:clube.cores,padrao:'faixa' as const}
       return <div key={lado} data-bandeirao-clube={clube.nome} data-bandeirao-cor={p.cores[0]} className={`c2d-bandeirao c2d-bandeirao-${lado}`} title={clube.nome} style={{ background: fundoBandeirao(p) }}>
