@@ -1,24 +1,16 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { Escudo, nomeLimpo, escudoDe } from './escudos'
 import { coresReaisConhecidas } from './cores-clubes-reais'
-import { SELOS } from './selos-clubes'
-import { CORES_CLUBES_REAIS } from './cores-clubes-reais'
-import { clubCanon } from './data'
-import { ownerPresentationEnabled } from './online-preview'
 import { identidadeDoMeuClube } from './clube-identidade-private'
 import { fundoBandeirao } from './clube-identidade-model'
 import './campo2d-bandeiroes.css'
 
 type ClubeBandeirao = { nome: string; escudo?: ReactNode; cores: string[] }
 export function coresBandeiraoCampo2D(nome: string, kitOriginal: string[]): string[] {
-  const realDaPrevia=ownerPresentationEnabled()?coresReaisConhecidas(nomeLimpo(nome)):null;if(realDaPrevia)return realDaPrevia
+  const real = coresReaisConhecidas(nomeLimpo(nome))
+  if (real) return real
   // O manto registrado (batismo/sala) é a identidade daquele clube.
   if (kitOriginal.length > 1) return kitOriginal
-  const nomeClube = nomeLimpo(nome), canon = clubCanon(nomeClube)
-  const selo = SELOS[canon] ?? SELOS[nomeClube]
-  if (selo) return [selo.c1, selo.c2]
-  const real = CORES_CLUBES_REAIS[canon] ?? CORES_CLUBES_REAIS[nomeClube]
-  if (real) return real
   // Clube genérico usa as mesmas cores do seu escudo já existente.
   const escudo = escudoDe(nome)
   return [escudo.c1, escudo.c2]

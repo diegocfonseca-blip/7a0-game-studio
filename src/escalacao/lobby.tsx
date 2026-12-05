@@ -1,6 +1,3 @@
-import { useOwnerPresentation as useIdentityOwner } from './online-preview'
-import { SalaIdentidadePrivada } from './clube-identidade-preview'
-import { useMeuSocio as useIdentitySocio } from './manto'
 import { NBA_MUNDO_TOTAL } from './data-basquete-mundo'
 import { LinhaComunidadeChat } from './links-comunidade' // 📲🎮 23/11: WhatsApp + Discord no chat
 import {CriacaoSala,ErroPrazoCriacao,leCriacaoPendente,gravaCriacaoPendente,limpaCriacaoPendente,novoIdCriacao} from './criacao-sala'
@@ -71,7 +68,7 @@ const DUPLA_BB_ICON: Record<string, string> = { GOL: '🧠', LAT: '🎯', ZAG: '
 import { DUPLA_CONVOCA } from './dupla-copa'
 import { createPortal } from 'react-dom'
 import { ApoieButton } from './screens'
-import { planoAtual, limiteCriarLigas } from './planos-regras'
+import { limiteCriarLigas } from './planos-regras'
 import { ConfigLigaDraft } from './liga-draft-config'
 import type { RegrasDraft } from './liga-draft'
 /** 📋 05/11: o aviso de sim/não ("sair da 1ª liga e entrar nesta?") pro grátis. DESLIGADO a pedido do Diego (*"não faz o aviso ainda
@@ -85,6 +82,7 @@ import { Co2Painel, Co2Criar, Co2Espera, Co2Regras, Co2SuasCarreiras, type Co2La
 import { co2Fechar, co2DaSala, co2PodeEntrar, co2Sair, co2Excluir } from './co2'
 import { montaCarry, type EntradaLiga } from './liga-draft' // 📋 Liga Draft (19/10)
 import { PerfilPublico, contaValida, ComPerfil, MeusAmigos, marcaSalaEspera, useMeuRival, EVENTO_ENTRAR_SALA, EVENTO_PERFIL_ABERTO } from './amigos'
+import { TemaEscudoSala, temaEscudoDaSala, temaEscudoDoAnfitriao } from './tema-escudo-sala'
 import { TemaFundo, MiniTemaSala, temaValido, useTemasDaConta, releMeusTemas, type TemaSalaId } from './temas-sala' // 🎨 18/10: tema do clube na sala de espera // 👥 18/10: amigos + perfil (só a conta do Diego por enquanto) // 🏀 qual esporte a pessoa está jogando (separa as salas)
 import { COMUNIDADE_LINK } from './comunidade' // 📲 comunidade do WhatsApp (11/10)
 import { ConfirmaEmail } from './confirma-email' // 📱✉️ 30/10
@@ -679,7 +677,6 @@ export function plataformaDaLive(url: string | undefined | null): string | null 
 }
 
 export function EscLobby() {
-  const identityOwner=useIdentityOwner(),identitySocio=useIdentitySocio()
   const ownerAccount=useOwnerPresentation()
   const privateOnline = ONLINE_VISUAL_RELEASED
   const { state: escState, dispatch, addEmote } = useEsc()
@@ -1380,7 +1377,14 @@ export function EscLobby() {
       .on('broadcast', { event: 'co2_comecou' }, ({ payload }: { payload: { sala?: string } }) => { if (payload?.sala) { setCo2Auto(false); setCo2Espera(payload.sala) } })
       // 🎨 o dono trocou o tema da sala (só o visual da espera)
       .on('broadcast', { event: 'tema' }, ({ payload }: { payload: { tema: string | null } }) => {
-        setRoom(prev => prev && prev.id === room.id ? { ...prev, game_state: { ...(prev.game_state as GS), tema: payload?.tema ?? undefined } as GS } : prev)
+        const tema = payload?.tema ?? undefined
+        const aplicar = () => setRoom(prev => prev?.id === room.id
+          ? { ...prev, game_state: { ...(prev.game_state as GS), tema } as GS }
+          : prev)
+        if (temaEscudoDaSala(tema)) {
+          void supabase.from('game_rooms').select('tema:game_state->>tema').eq('id', room.id).maybeSingle()
+            .then(({ data, error }) => { if (!error && data?.tema === tema) aplicar() })
+        } else aplicar()
       })
       // 🔁 o dono trocou o modo da liga: só os 4 campos do modo (o resto da sala não muda)
       .on('broadcast', { event: 'liga_modo' }, ({ payload }: { payload: { holandes: boolean; pregaoAberto: boolean; clubes: boolean; deckSala: string; copaMode?: string; mundoNaLiga?: boolean | null; euroNaLiga?: number | null; regionalNaLiga?: string | null; antes: string; depois: string } }) => {
@@ -2038,13 +2042,18 @@ export function EscLobby() {
   // senha"): a carreira online espera numa SALA NORMAL do jogo — a mesma sala de espera de sempre (nomes com a cor de cada um,
   // provocações, áudios, chat, tema). A sala leva a marca `mode: 'carreira2'` + o id da carreira; na largada, quem estiver nela vira
   // clube da carreira (`esc_carr_da_sala`) e todo mundo é levado pra carreira. A senha é a MESMA da carreira.
+  function temaInicialDaSala() {
+    const pronto = meusTemas.find(id => !id.startsWith('c:') && temaValido(id))
+    return pronto ?? (getSport() === 'futebol' && canLiga ? temaEscudoDoAnfitriao(nameOf()) : null)
+  }
+
   async function criaSalaCo2(c: Co2Criada) {
     if (!user) return
     setLoading(true); setRoomError('')
     try {
       let code = randCode()
       for (let i = 0; i < 5; i++) { const { data } = await supabase.from('game_rooms').select('id').eq('code', code).maybeSingle(); if (!data) break; code = randCode() }
-      const gs = { __game: tagAtual(), mode: 'carreira2', roomName: cutName(c.nome), formation: '4-3-3', locked: true, pwHash: hashPw(c.senha.trim().toLowerCase()), co2Sala: c.id, co2Codigo: c.codigo, co2Cfg: c.cfg }
+      const gs = { __game: tagAtual(), mode: 'carreira2', roomName: cutName(c.nome), formation: '4-3-3', locked: true, pwHash: hashPw(c.senha.trim().toLowerCase()), tema: temaInicialDaSala() ?? undefined, co2Sala: c.id, co2Codigo: c.codigo, co2Cfg: c.cfg }
       await registraAparelho().catch(() => {})
       const { data: rd, error } = await supabase.rpc('esc_criar_sala_segura', { p_id: novoIdCriacao(), p_code: code, p_max_players: 20, p_game_state: gs, p_nome: nameOf() })
       if (error || !rd) { setRoomError(tr('A carreira foi criada, mas a sala de espera não abriu. Tente de novo em Testes e ferramentas (código ', 'The career was created, but the waiting room did not open. Try again in Tests and tools (code ') + c.codigo + ').'); setCo2Espera(c.id); return }
@@ -2259,7 +2268,8 @@ export function EscLobby() {
     // 🎨 29/10 (Diego: *"já deixe no automático… todos que já têm tema do fundador mascote, cria sala e já vem com tema"*): quem tem
     // tema de CLUBE/MASCOTE na conta cria a sala já vestida com o 1º dele (o dono troca ou tira na sala de espera). Tema de time de
     // coração não entra sozinho — é escolha do dono.
-    { const auto = meusTemas.find(id => !id.startsWith('c:')); if (auto && temaValido(auto)) (gs as Record<string, unknown>).tema = auto }
+    const temaInicial = temaInicialDaSala()
+    if (temaInicial) (gs as Record<string, unknown>).tema = temaInicial
     await operacao.passo('identificar-aparelho',signal=>registraAparelho(signal))
     const tentativa={v:1 as const,id:pendente?.id??novoIdCriacao(),code,at:pendente?.at??Date.now()}
     if(!gravaCriacaoPendente(user.id,game,tentativa))throw new Error('CRIACAO_SEM_ARMAZENAMENTO')
@@ -2751,16 +2761,19 @@ export function EscLobby() {
     } catch { setRoomError(tr('Não deu pra trocar agora — tente de novo.', 'Couldn\'t switch right now — try again.')) }
   }
   // 🎨 o dono escolhe o tema da sala (só os da conta dele). Lê o game_state na hora pra não pisar em nada da sala.
-  async function salvaTema(id: TemaSalaId | null) {
-    if (!room) return
+  async function salvaTema(id: TemaSalaId | 'escudo-plano' | null) {
+    if (!room || !isHost || !user) return
+    if (id === 'escudo-plano' && (!canLiga || nbaSala)) return
+    const novo = id === 'escudo-plano' ? temaEscudoDoAnfitriao(nameOf()) : id
+    if (id && !novo) return
     try {
-      const { data } = await supabase.from('game_rooms').select('game_state').eq('id', room.id).maybeSingle()
-      const gs = { ...((data?.game_state ?? {}) as Record<string, unknown>) }
-      if (id) gs.tema = id; else delete gs.tema
-      const { error } = await supabase.from('game_rooms').update({ game_state: gs }).eq('id', room.id)
-      if (error) { setRoomError(tr('Não deu pra trocar o tema agora — tente de novo.', 'Couldn\'t change the theme right now — try again.')); return }
-      setRoom(r => (r ? { ...r, game_state: { ...(r.game_state as GS), tema: id ?? undefined } as GS } : r))
-      lobbyChanRef.current?.send({ type: 'broadcast', event: 'tema', payload: { tema: id } })
+      const { data, error } = await supabase.rpc('esc_troca_tema_espera', { p_sala: room.id, p_tema: novo })
+      if (error || data !== true) {
+        setRoomError(tr('Não deu pra trocar o tema agora — tente de novo.', 'Couldn\'t change the theme right now — try again.'))
+        return
+      }
+      setRoom(r => r?.id === room.id ? { ...r, game_state: { ...(r.game_state as GS), tema: novo ?? undefined } as GS } : r)
+      lobbyChanRef.current?.send({ type: 'broadcast', event: 'tema', payload: { tema: novo } })
     } catch { setRoomError(tr('Não deu pra trocar o tema agora — tente de novo.', 'Couldn\'t change the theme right now — try again.')) }
   }
   function nomeCopaLiga(c: CopaLiga): string {
@@ -3581,7 +3594,11 @@ export function EscLobby() {
   // no monitor ela abre pra 900px junto com o jogo todo. Formulário NÃO: campo
   // de senha com 900px de largura fica ridículo e ainda dificulta a leitura.
   // 🎨 tema do clube (18/10): só na sala de espera, escolhido pelo dono — ver temas-sala.tsx
-  const temaSala = phase === 'waiting' && room ? temaValido((room.game_state as GS & { tema?: string })?.tema) : null
+  const temaSalvo = phase === 'waiting' ? (room?.game_state as (GS & { tema?: string }) | undefined)?.tema : undefined
+  const temaSala = temaSalvo ? temaValido(temaSalvo) : null
+  const temaEscudoAtivo = temaEscudoDaSala(temaSalvo)
+  const temaEscudoDisponivel = isHost && canLiga && !nbaSala && phase === 'waiting'
+    ? temaEscudoDaSala(temaEscudoDoAnfitriao(nameOf())) : null
   const meusTemas = useTemasDaConta(user?.email) // 🎨 os temas que ESTA conta pode pôr na sala (código + Loja)
   useEffect(() => { if (phase === 'waiting' && user?.email) releMeusTemas(user.email) }, [phase, user?.email]) // comprou agora na Loja → já aparece
   // 👀 VISITANTE (28/10): olhar pode; qualquer botão que não seja só de OLHAR (aba Salas abertas/Entrar, filtros,
@@ -3599,7 +3616,8 @@ export function EscLobby() {
   const wrap = (children: React.ReactNode, onBack?: () => void, estreito = false) => (
     <OwnerOnlineProvider enabled={ownerAccount&&!nbaSala&&phase==='waiting'} state={escState} accountName={nameOf()}><div className={`${ownerAccount&&!nbaSala&&phase==='waiting'?'ov3 ov3-waiting ':''}tela-cheia flex flex-col justify-center px-5 py-10 relative ${!estreito && !recovering && (phase === 'menu' || phase === 'waiting') ? `online-room-art${!nbaSala?' ll-desktop-approved':''}` : ''}${onlineHub && phase === 'menu' && !estreito && !recovering ? ' ll-online-hub' : ''}${temaSala ? ` tema-sala tema-${temaSala.coracao ? 'coracao' : temaSala.id}` : ''}`} data-online-phase={phase} data-online-tab={tab} data-room-mode={room?.game_state?.mode} data-desk-criar={desk && phase === 'menu' && tab === 'create' ? '1' : undefined} style={{ backgroundColor: INK }}>
       {ownerAccount&&!nbaSala&&phase==='waiting'&&<OwnerOnlineHeader name={nameOf()} online onHome={onBack??(()=>dispatch({type:'GO_LOBBY'}))} onRooms={()=>{setTab('open');setPhase('menu')}}/>}
-      {temaSala && <TemaFundo tema={temaSala} />}{identityOwner&&isHost&&!nbaSala&&phase==='waiting'&&<SalaIdentidadePrivada nome={identitySocio?.escudoTime??nameOf()} plano={planoAtual(direitosLiga,myApoioPerk()?.tier)}/> }
+      {temaSala && <TemaFundo tema={temaSala} />}
+      {temaEscudoAtivo && <TemaEscudoSala tema={temaEscudoAtivo} />}
       {!(ownerAccount&&phase==='waiting')&&!nbaSala&&!estreito&&!recovering&&!(onlineHub&&phase==='menu')&&(phase==='menu'||phase==='waiting')&&<DesktopHeader onClickCapture={travaVisitante} name={user?.user_metadata?.display_name||undefined} links={phase==='menu'?[
         {label:tr('Salas abertas','Open rooms'),active:tab==='open'&&!showLeagues,onClick:()=>{setRoomError('');setShowLeagues(false);setTab('open')}},
         {label:tr('Criar sala','Create room'),free:false,active:tab==='create',onClick:()=>{setRoomError('');setShowLeagues(false);setTab('create')}},
@@ -3612,7 +3630,7 @@ export function EscLobby() {
           <span className="text-xl leading-none">←</span> Home
         </button>
       )}
-      <div className={`${estreito ? 'col-tela col-form' : 'col-tela'} space-y-5`} onClickCapture={travaVisitante}>{ownerAccount&&!nbaSala&&phase==='waiting'?<><OwnerWaitingLayout hasRules={room?.game_state?.mode!=='mundo'&&room?.game_state?.mode!=='elenco'} canTheme={isHost&&meusTemas.length>0} chatEnabled={!room?.game_state?.chatOff} room={room?.id}>{children}</OwnerWaitingLayout><div className="ow-shop"><OnlineLobbyFooter enabled><button type="button" onClick={()=>dispatch({type:'GO_LOBBY'})}>{tr('← Menu inicial','← Main menu')}</button></OnlineLobbyFooter></div></>:children}</div>
+      <div className={`${estreito ? 'col-tela col-form' : 'col-tela'} space-y-5`} onClickCapture={travaVisitante}>{ownerAccount&&!nbaSala&&phase==='waiting'?<><OwnerWaitingLayout hasRules={room?.game_state?.mode!=='mundo'&&room?.game_state?.mode!=='elenco'} canTheme={isHost && (meusTemas.length > 0 || !!temaEscudoDisponivel)} chatEnabled={!room?.game_state?.chatOff} room={room?.id}>{children}</OwnerWaitingLayout><div className="ow-shop"><OnlineLobbyFooter enabled><button type="button" onClick={()=>dispatch({type:'GO_LOBBY'})}>{tr('← Menu inicial','← Main menu')}</button></OnlineLobbyFooter></div></>:children}</div>
     </div></OwnerOnlineProvider>
   )
 
@@ -5893,13 +5911,14 @@ export function EscLobby() {
       {/* 🎨 TEMA DO CLUBE (18/10): só o dono, e só se a conta dele tiver tema (batismo).
           🖼️ 29/10 (mockup `tema-sala-achar.png`): em DOURADO, com a miniatura de cada tema e o "✓ NA SALA" — o dono não percebia que
           tinha tema. Até 3 temas cabem numa linha; com mais, quebra (o "Sem tema" vai por último). */}
-      {isHost && meusTemas.length > 0 && (
+      {isHost && (meusTemas.length > 0 || temaEscudoDisponivel) && (
         <OwnerSlot name="wait-themes"><div className="ll-room-themes rounded-2xl border-[3px] border-black p-2.5" style={{ background: 'linear-gradient(135deg,#FFE79A,#FFC400)', boxShadow: `4px 4px 0 ${INK}`, color: INK }}>
-          <p className="font-black text-[14px] uppercase leading-tight" style={OSWALD}>{meusTemas.length === 1 ? tr('🎨 Você tem 1 tema · vista a sala', '🎨 You have 1 theme · dress the room') : tr(`🎨 Você tem ${meusTemas.length} temas · vista a sala`, `🎨 You have ${meusTemas.length} themes · dress the room`)}</p>
+          <p className="font-black text-[14px] uppercase leading-tight" style={OSWALD}>{tr('🎨 Tema da sala', '🎨 Room theme')}</p>
           <p className="text-[11px] font-bold mb-2" style={{ color: 'rgba(12,12,12,.75)' }}>{tr('Toque num tema. Todo mundo que entrar vê a sala com ele.', 'Tap a theme. Everyone who joins sees the room with it.')}</p>
           <div className="flex flex-wrap gap-1.5">
+            {temaEscudoDisponivel && <TemaEscudoSala tema={temaEscudoDisponivel} ativo={!!temaEscudoAtivo} aoEscolher={() => void salvaTema('escudo-plano')} />}
             {meusTemas.map(id => <div key={id} style={{ flex: '1 1 30%', minWidth: 96, display: 'flex' }}><MiniTemaSala tema={temaValido(id)} ativo={temaSala?.id === id} onClick={() => void salvaTema(id)} /></div>)}
-            <div style={{ flex: '1 1 30%', minWidth: 96, display: 'flex' }}><MiniTemaSala tema={null} ativo={!temaSala} onClick={() => void salvaTema(null)} /></div>
+            <div style={{ flex: '1 1 30%', minWidth: 96, display: 'flex' }}><MiniTemaSala tema={null} ativo={!temaSala && !temaEscudoAtivo} onClick={() => void salvaTema(null)} /></div>
           </div>
         </div></OwnerSlot>
       )}

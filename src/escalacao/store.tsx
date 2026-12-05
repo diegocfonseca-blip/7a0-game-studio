@@ -78,6 +78,7 @@ import type { DivTecnico } from './tecnicos'
 import { formacaoAtual, formacaoPorRotulo } from './formacoes'
 import { souBarao } from './manto'
 import { registraMeusNomes, registraMimosDaSala, limpaMimosDaSala, marcaSalaDosMimos, marcaSalaDoCanto } from './mimos'
+import { registraIdentidadesDaSala, limpaIdentidadesDaSala } from './clube-identidade-private'
 import { buildNbaCatalog, NBA_CLUBS } from './basquete-deck'
 import { GRUPOS_2026, sorteiaGrupos, parCup, gruposCompletos, classificadosCup } from './eua-cup' // 🏀🏆 NBA Cup real do EUA Oficial
 import { sorteiaLoteria, entraNoDraft, escolhaDoBot, forcaDraft } from './eua-draft' // 🏀🎓 Draft do EUA Oficial
@@ -18029,6 +18030,38 @@ export function EscProvider({ children }: { children: ReactNode }) {
       }
       registraMimosDaSala(linhas)
     }, () => { /* sem rede: fica sem os mimos dos outros, nada quebra */ })
+    return () => { vivo = false }
+  }, [salaDosMimos, assentosDaSala])
+
+  // 🎨 04/12 (Diego, opção A): a PERSONALIZAÇÃO do clube (escudo, manto, ônibus, bandeirão) de quem tem plano — a sala inteira vê.
+  // Mesmo caminho dos mimos: o servidor diz pela CONTA de quem está sentado (`esc_identidades_sala`), aqui vira o NOME do clube
+  // daquele assento. Dupla: vale a do dono do assento; sem a dele, a do parceiro. Fora de sala: zera.
+  useEffect(() => {
+    if (!salaDosMimos) { limpaIdentidadesDaSala(); return }
+    let vivo = true
+    const nomePorAssento = new Map(stateRef.current.managers.map(m => [m.id, m.teamName]))
+    const crachas = stateRef.current.seatUids
+    const pedeContas = crachas?.length
+      ? supabase.from('room_players').select('user_id, player_index, dupla_partner_of').eq('room_id', salaDosMimos)
+      : Promise.resolve({ data: null })
+    Promise.all([supabase.rpc('esc_identidades_sala', { p_room: salaDosMimos }), pedeContas]).then(([{ data }, { data: contas }]) => {
+      if (!vivo || !Array.isArray(data)) return
+      type Conta = { user_id: string; player_index: number; dupla_partner_of?: string | null }
+      const contaDoAssento = Array.isArray(contas) ? new Map((contas as Conta[]).map(c => [c.player_index, c])) : null
+      const doDono = new Map<number, unknown>(), doParceiro = new Map<number, unknown>()
+      for (const r of data as { player_index: number; dados: unknown }[]) {
+        if (!crachas?.length) { doDono.set(r.player_index, r.dados); continue }
+        const c = contaDoAssento?.get(r.player_index)
+        if (!c) continue
+        const dono = crachas.indexOf(c.user_id)
+        if (dono >= 0) { doDono.set(dono, r.dados); continue }
+        const doTime = c.dupla_partner_of ? crachas.indexOf(c.dupla_partner_of) : -1
+        if (doTime >= 0) doParceiro.set(doTime, r.dados)
+      }
+      const linhas: { clube: string; dados: unknown }[] = []
+      for (const [time, dados] of [...doParceiro, ...doDono]) { const clube = nomePorAssento.get(time); if (clube) linhas.push({ clube, dados }) }
+      registraIdentidadesDaSala(linhas)
+    }, () => { /* sem rede: os clubes dos outros ficam no visual padrão */ })
     return () => { vivo = false }
   }, [salaDosMimos, assentosDaSala])
 

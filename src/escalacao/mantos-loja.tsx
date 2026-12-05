@@ -6,7 +6,6 @@
 //  · MASCOTE R$ 29,90 · ESCUDO R$ 19,90 · ENTRADA DE GALA R$ 49,90 — a arte é feita pelo Diego (igual ao Fundador: paga,
 //    escreve a ideia, ele faz). 🔒 GALA SÓ COM MASCOTE (*"não dá nem pra pagar quem não tem mascote ainda"*).
 // 🔒 Quem decide preço e dono é o banco (`esc_mp_preco_ref`, `esc_kit_salvar`, `esc_kit_trocar`); aqui só se mostra.
-import { useOwnerPresentation } from './online-preview'
 import { useState } from 'react'
 import { tr } from './lang'
 import { PixMP, type ProdutoMp } from './pix-mp'
@@ -110,7 +109,6 @@ function Editor({ inicial, slot, aoFechar }: { inicial: string[]; slot: 1 | 2; a
 type Compra = { produto: ProdutoMp; valor: number; ref?: string; rotulo: string }
 
 export function MantosNaLoja({ h2, sub, card, preco, reais }: { h2: React.CSSProperties; sub: React.CSSProperties; card: React.CSSProperties; preco: React.CSSProperties; reais: (v: number) => string }) {
-  const identityOwner=useOwnerPresentation()
   useMeuSocio() // re-renderiza quando as camisas chegam/mudam
   const k = meusKits()
   const [editando, setEditando] = useState<1 | 2 | null>(null)
@@ -129,7 +127,7 @@ export function MantosNaLoja({ h2, sub, card, preco, reais }: { h2: React.CSSPro
     setMsg('')
     setMsg(await trocaKits(k1, k2) ? tr('✅ Trocado! Vale no próximo jogo.', '✅ Swapped! Applies from the next match.') : tr('⚠️ Não deu agora. Tenta de novo.', '⚠️ Couldn’t do it now. Try again.'))
   }
-  const botaoPreco = (c: Compra, cinza = false) => <button onClick={() => compra(c)} style={{ ...preco, ...(cinza ? { background: '#e6dfc8', color: INK } : {}) }}>{identityOwner?`${tr('Comprar','Buy')} · ${reais(c.valor)}`:reais(c.valor)}</button>
+  const botaoPreco = (c: Compra, cinza = false) => <button onClick={() => compra(c)} style={{ ...preco, ...(cinza ? { background: '#e6dfc8', color: INK } : {}) }}>{`${tr('Comprar','Buy')} · ${reais(c.valor)}`}</button>
   const ok = (t: string) => <span style={{ ...OSW, fontSize: 12, background: GREEN, color: '#fff', borderRadius: 6, padding: '3px 7px', border: `2px solid ${INK}`, whiteSpace: 'nowrap' }}>{t}</span>
   const slot = (n: 1 | 2, cores: string[] | null, titulo: string, linha: string, dir: React.ReactNode) => {
     const mostra = cores ?? (n === 1 ? ['#C2452F', '#FFFFFF'] : ['#FFFFFF', '#C2452F'])
@@ -211,7 +209,6 @@ function ArteBox({ titulo, subt, icone, nome, texto, tem, producao, trava = null
   card: React.CSSProperties; h2: React.CSSProperties; sub: React.CSSProperties; preco: React.CSSProperties; reais: (v: number) => string
   comprando: Compra | null; aoComprar: (c: Compra) => void; pago: () => void
 }) {
-  const identityOwner=useOwnerPresentation()
   const aqui = comprando?.produto === item.produto
   return <>
     <h2 id={`loja-${item.produto.replaceAll('_','-')}`} style={{ ...h2, marginTop: 18 }}>{titulo} <span style={sub}>{subt}</span></h2>
@@ -221,7 +218,7 @@ function ArteBox({ titulo, subt, icone, nome, texto, tem, producao, trava = null
         <div style={{ flex: 1 }}><b style={{ ...OSW, fontSize: 16, textTransform: 'uppercase' }}>{nome}</b><p style={{ margin: '2px 0 0', fontSize: 11.5, fontWeight: 700, color: '#3a372e', lineHeight: 1.35 }}>{texto}</p></div>
         {producao ? <span style={{ ...OSW, fontSize: 12, color: '#7C3AED', textAlign: 'center' }}>{tr('🎨 EM PRODUÇÃO', '🎨 IN PROGRESS')}</span>
           : tem ? <span style={{ ...OSW, fontSize: 12, color: GREEN, whiteSpace: 'nowrap' }}>{tr('✓ JÁ É SEU', '✓ YOURS')}</span>
-          : <button disabled={!!trava} onClick={() => aoComprar(item)} style={{ ...preco, opacity: trava ? .5 : 1, cursor: trava ? 'not-allowed' : 'pointer' }}>{identityOwner?`${tr('Comprar','Buy')} · ${reais(item.valor)}`:reais(item.valor)}</button>}
+          : <button disabled={!!trava} onClick={() => aoComprar(item)} style={{ ...preco, opacity: trava ? .5 : 1, cursor: trava ? 'not-allowed' : 'pointer' }}>{`${tr('Comprar','Buy')} · ${reais(item.valor)}`}</button>}
       </div>
       {trava && !tem && <p style={{ fontSize: 11.5, fontWeight: 800, margin: '8px 2px 0', color: '#C2452F', lineHeight: 1.35 }}>{trava}</p>}
       {producao && <p style={{ fontSize: 11.5, fontWeight: 700, margin: '8px 2px 0', color: '#55594c', lineHeight: 1.35 }}>{tr('O Diego está fazendo a sua arte. Quando ficar pronta, ela aparece no jogo sozinha.', 'Diego is making your art. When it’s ready, it shows up in the game by itself.')}</p>}

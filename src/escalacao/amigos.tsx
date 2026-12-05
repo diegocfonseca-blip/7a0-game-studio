@@ -122,6 +122,17 @@ export function PerfilPublico({ uid, onClose, onAbrirOutro }: { uid: string; onC
               {p.tier === 'ouro' && <span style={{ ...OSW, fontSize: 10.5, background: INK, color: GOLD, borderRadius: 7, padding: '2px 7px' }}>👑 {tr('Lenda', 'Legend')}</span>}
               {p.tier === 'prata' && <span style={{ ...OSW, fontSize: 10.5, background: INK, color: '#E6ECF2', borderRadius: 7, padding: '2px 7px' }}>⭐ Craque</span>}
             </div>
+            {/* 🧍 04/12 (Diego: "só o personagem nesse pedaço gigante de fundo… meio cru"): o resumo dele em blocos do lado do boneco */}
+            <div className="social-palco-chips">
+              {[
+                p.semana ? [`${p.semana.pos}º`, tr('ranking da semana', 'weekly ranking'), `${p.semana.titulos} ${p.semana.titulos === 1 ? tr('título', 'title') : tr('títulos', 'titles')}`] : null,
+                [p.sempre ? `${p.sempre.pos}º` : '—', tr('ranking do online', 'online ranking'), p.sempre ? tr(`geral · ${p.sempre.titulos} ${p.sempre.titulos === 1 ? 'título' : 'títulos'}`, `all-time · ${p.sempre.titulos} ${p.sempre.titulos === 1 ? 'title' : 'titles'}`) : tr('sem título ainda', 'no title yet')],
+                p.rank ? [`${p.rank.pos}º`, tr('ranking da carreira', 'career ranking'), tr(`temporada ${p.rank.temporada}`, `season ${p.rank.temporada}`)] : null,
+                [`🥇${p.medalhas?.ouro ?? 0} 🥈${p.medalhas?.prata ?? 0} 🥉${p.medalhas?.bronze ?? 0}`, tr('pódios da semana', 'weekly podiums'), ''],
+              ].filter((x): x is string[] => !!x).map(([a, b, c]) => (
+                <span key={b} className="social-palco-chip"><b>{a}</b><small>{b}{c ? ` · ${c}` : ''}</small></span>
+              ))}
+            </div>
             {p.sou_eu && !bonecoDele && <button type="button" style={{ ...OSW, marginTop: 10, fontSize: 13, background: GOLD, color: INK, border: `2px solid ${INK}`, borderRadius: 10, boxShadow: `2px 2px 0 ${INK}`, padding: '8px 10px', cursor: 'pointer' }}
               onClick={() => { if (pedeLoja('loja-presidente')) onClose(); else window.alert(tr('Monte o seu presidente na 🛒 Loja do Clube, na tela inicial (cartão 👤 Meu perfil).', 'Create your president in the 🛒 Club Shop, on the home screen (👤 My profile card).')) }}>🎨 {tr('Montar meu presidente', 'Create my president')}</button>}
           </div>
@@ -173,20 +184,7 @@ export function PerfilPublico({ uid, onClose, onAbrirOutro }: { uid: string; onC
             </div>}
           </div>
         )}
-        {/* 📊 28/10 (mockup perfil-trofeus.png, Diego): os DOIS rankings lado a lado e discretos — carreira (o melhor save, na
-            temporada dele) e o online de TODOS OS TEMPOS ("rank do online não deixa só global e não mensal") */}
-        <div className="social-profile-ranks" style={{ display: 'flex', gap: 8, marginTop: 10 }}>
-          {([
-            [p.rank ? `${p.rank.pos}º` : '—', tr('📊 Ranking da carreira', '📊 Career ranking'), p.rank ? tr(`temporada ${p.rank.temporada}`, `season ${p.rank.temporada}`) : tr('sem carreira na nuvem', 'no cloud career')],
-            [p.sempre ? `${p.sempre.pos}º` : '—', tr('🔨 Ranking do online', '🔨 Online ranking'), p.sempre ? tr(`geral · ${p.sempre.titulos} ${p.sempre.titulos === 1 ? 'título' : 'títulos'}`, `all-time · ${p.sempre.titulos} ${p.sempre.titulos === 1 ? 'title' : 'titles'}`) : tr('sem título ainda', 'no title yet')],
-          ] as const).map(([num, rot, sub]) => (
-            <div key={rot} style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 7, background: '#FFF7DA', border: `2px solid ${INK}`, borderRadius: 12, padding: '6px 8px', color: INK }}>
-              <span style={{ ...OSW, fontSize: 21, lineHeight: 1 }}>{num}</span>
-              <span style={{ minWidth: 0, fontSize: 10.5, fontWeight: 800, color: '#555', lineHeight: 1.15 }}><b style={{ display: 'block', color: INK }}>{rot}</b>{sub}</span>
-            </div>
-          ))}
-        </div>
-
+        {/* 📊 04/12 (Diego: "não precisa ter isso aqui, se vai repetir em cima"): os dois rankings foram pros blocos do palco */}
         {/* 🏆 títulos da carreira com as TAÇAS do jogo (as da Sala de Troféus): ganhou = colorida com ×N; falta = apagadinha */}
         <div className="social-profile-career" style={caixa}>
           <p style={h3}>🏆 {tr('Títulos na carreira', 'Career titles')}</p>
@@ -209,12 +207,7 @@ export function PerfilPublico({ uid, onClose, onAbrirOutro }: { uid: string; onC
             ['riosp', tacas?.regional ?? 0, tr('Regionais', 'Regionals')],
             ['supermundial', tacas?.supermundial ?? 0, tr('Super Mundial', 'Super Club World Cup')], // 🌍 26/11
           ]} />
-          <div style={{ display: 'flex', gap: 8, justifyContent: 'center', marginTop: 8, ...OSW, fontSize: 15, color: INK }}>
-            <span title={tr('1º da semana', '1st of the week')}>🥇 {p.medalhas?.ouro ?? 0}</span>
-            <span title={tr('2º da semana', '2nd of the week')}>🥈 {p.medalhas?.prata ?? 0}</span>
-            <span title={tr('3º da semana', '3rd of the week')}>🥉 {p.medalhas?.bronze ?? 0}</span>
-          </div>
-          <p style={{ fontSize: 10, color: '#777', fontWeight: 700, margin: '4px 0 0', textAlign: 'center' }}>{tr('medalhas do pódio do ranking semanal', 'weekly ranking podium medals')}</p>
+          {/* 🥇 04/12 (Diego: "deixe as medalhas em cima e não embaixo"): as medalhas do pódio semanal moram no palco do perfil */}
         </div>
 
         {/* 🔥 o rival que ESTA pessoa marcou, com o placar de títulos do online desde o dia em que marcou */}

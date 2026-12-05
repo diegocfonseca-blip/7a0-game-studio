@@ -1,0 +1,96 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700;800;900&family=Inter:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#1a1712;font-family:Inter,sans-serif;color:#0C0C0C;padding:28px;width:1000px}
+h1{font:900 28px Oswald;color:#FFC400;text-transform:uppercase}
+.sub{color:#cfc6ad;font:600 14px Inter;margin:4px 0 18px}
+.row{display:flex;gap:28px;align-items:flex-start}
+.tag{font:800 15px Oswald;color:#fff;text-transform:uppercase;margin-bottom:8px}.tag b{background:#FFC400;color:#000;border:2px solid #000;border-radius:8px;padding:1px 9px;margin-right:6px}
+.phone{width:410px;background:#F4ECD6;border:4px solid #000;border-radius:28px;box-shadow:5px 5px 0 #000;overflow:hidden;position:relative}
+.top{padding:12px 14px;border-bottom:3px solid #000;font:900 16px Oswald;text-transform:uppercase;display:flex;gap:8px;align-items:center}
+.body{padding:12px}
+.hero{background:linear-gradient(150deg,#262626,#0c0c0c);border:3px solid #000;border-radius:16px;color:#fff;padding:12px;display:flex;gap:12px;align-items:center;box-shadow:3px 3px 0 #000}
+.hero img{width:86px}
+.hero h2{font:900 20px Oswald;color:#FFC400;text-transform:uppercase;line-height:1}
+.hero small{font:700 11.5px Inter;color:#ddd;display:block;margin-top:4px}
+.auto{display:inline-block;margin-top:6px;background:#3a3a3a;border-radius:7px;padding:2px 8px;font:800 10.5px Oswald;color:#ddd;text-transform:uppercase}
+.tabs{display:flex;gap:5px;margin:12px 0 8px;flex-wrap:wrap}
+.tabs span{border:2px solid #000;border-radius:9px;padding:5px 9px;font:800 12px Oswald;text-transform:uppercase;background:#fff}
+.tabs span.on{background:#0C0C0C;color:#FFC400}
+.box{background:#fff;border:3px solid #000;border-radius:14px;box-shadow:3px 3px 0 #000;padding:10px;margin-bottom:12px;position:relative}
+.t{font:900 14px Oswald;text-transform:uppercase;margin-bottom:6px}
+.opts{display:flex;gap:8px}
+.opt{flex:1;border:2px solid #000;border-radius:10px;background:#f3eedf;height:92px;display:grid;place-items:center;position:relative;overflow:hidden}
+.opt img{height:70px;filter:grayscale(.15)}
+.opt.lock img{opacity:.55}
+.cad{position:absolute;right:5px;top:5px;background:#0C0C0C;color:#FFC400;border-radius:7px;font-size:13px;padding:1px 5px;border:2px solid #FFC400}
+.opt.atual{background:#fff8dc;outline:3px solid #1B7A3D}
+.opt.atual:after{content:"✓ ATUAL";position:absolute;bottom:3px;font:800 10px Oswald;color:#1B7A3D}
+.cores{display:flex;gap:6px;flex-wrap:wrap}
+.cores i{width:28px;height:28px;border-radius:8px;border:2px solid #000;opacity:.45;position:relative}
+.vitrine{display:flex;gap:8px}
+.vit{flex:1;border:2px solid #000;border-radius:10px;overflow:hidden;position:relative;background:#13261b;height:84px}
+.vit img{width:100%;height:100%;object-fit:cover;opacity:.6}
+.vit b{position:absolute;left:6px;bottom:4px;color:#fff;font:800 12px Oswald;text-shadow:2px 2px 0 #000;text-transform:uppercase}
+.btn{display:block;text-align:center;background:#FFC400;border:3px solid #000;border-radius:12px;box-shadow:3px 3px 0 #000;font:900 15px Oswald;text-transform:uppercase;padding:11px}
+.faixa{background:#0C0C0C;color:#fff;border:3px solid #000;border-radius:14px;padding:10px 12px;margin-bottom:12px;display:flex;gap:10px;align-items:center;box-shadow:3px 3px 0 #000}
+.faixa b{font:900 15px Oswald;color:#FFC400;text-transform:uppercase;display:block}
+.faixa small{font:700 11.5px Inter;color:#ddd}
+.velo{position:absolute;inset:0;background:rgba(12,12,12,.55)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#F4ECD6;border-top:4px solid #000;border-radius:22px 22px 0 0;padding:14px 12px 16px}
+.sheet h3{font:900 20px Oswald;text-transform:uppercase;line-height:1.05}
+.sheet p{font:700 12px Inter;color:#444;margin:4px 0 10px}
+.plano{display:flex;align-items:center;gap:10px;background:#fff;border:3px solid #000;border-radius:12px;box-shadow:2px 2px 0 #000;padding:9px 10px;margin-bottom:8px}
+.plano b{font:900 15px Oswald;text-transform:uppercase}.plano small{display:block;font:700 11px Inter;color:#555}
+.plano em{margin-left:auto;font:900 16px Oswald;font-style:normal;white-space:nowrap}
+.plano.dest{background:linear-gradient(140deg,#fff1a8,#ffc400 55%,#e0a800)}
+.ganha{font:800 11.5px Inter;color:#1B7A3D;margin:2px 0 10px}
+</style></head><body>
+<h1>🔒 Personalizar o clube — quem não tem plano</h1>
+<p class="sub">Aparece pra todo mundo (logado). Sem plano: vê o escudo e o manto AUTOMÁTICOS dele e todas as opções à mostra com cadeado. Tocou em qualquer cadeado → abre a escolha de planos.</p>
+<div class="row">
+
+<div><div class="tag"><b>1</b>Loja → Seu clube (sem plano)</div>
+<div class="phone">
+ <div class="top">🛒 Loja do Clube › 🎨 Seu clube</div>
+ <div class="body">
+  <div class="hero"><img src="p-esc-padrao.png"><div><h2>Pé de Pano FC</h2><small>É assim que todo mundo vê o seu clube hoje.</small><span class="auto">⚙️ Escudo e manto automáticos</span></div></div>
+  <div class="faixa"><span style="font-size:30px">🔒</span><div><b>Deixe o clube com a sua cara</b><small>Escudo, manto, ônibus, bandeirão e sala. Com plano, a sala inteira vê.</small></div></div>
+  <div class="tabs"><span class="on">🛡️ Escudo</span><span>👕 Manto</span><span>🚌 Ônibus</span><span>🏴 Bandeirão</span><span>🏟️ Sala</span></div>
+  <div class="box"><div class="t">Escudo</div>
+   <div class="opts">
+    <div class="opt atual"><img src="p-esc-padrao.png"></div>
+    <div class="opt lock"><img src="p-esc-custom.png"><span class="cad">🔒</span></div>
+    <div class="opt lock"><img src="p-esc-2.png"><span class="cad">🔒</span></div>
+    <div class="opt lock"><img src="p-esc-3.png"><span class="cad">🔒</span></div>
+   </div>
+   <div class="t" style="margin-top:10px">Cores · formato · símbolo <span class="cad" style="position:static;margin-left:4px">🔒</span></div>
+   <div class="cores"><i style="background:#0C0C0C"></i><i style="background:#C2452F"></i><i style="background:#FFC400"></i><i style="background:#1B7A3D"></i><i style="background:#0E3E86"></i><i style="background:#7C3AED"></i><i style="background:#E84C9A"></i><i style="background:#fff"></i><i style="background:#5BC0EB"></i></div>
+  </div>
+  <div class="box"><div class="t">Também libera</div>
+   <div class="vitrine"><div class="vit"><img src="p-onibus-zoom.png"><b>🚌 Ônibus 🔒</b></div><div class="vit"><img src="p-bandeirao.png" style="object-fit:contain;background:#0E3E86"><b>🏴 Bandeirão 🔒</b></div></div>
+  </div>
+  <span class="btn">🔓 Desbloquear com um plano</span>
+ </div>
+</div></div>
+
+<div><div class="tag"><b>2</b>Tocou num cadeado</div>
+<div class="phone">
+ <div class="top">🛒 Loja do Clube › 🎨 Seu clube</div>
+ <div class="body" style="height:820px">
+  <div class="hero"><img src="p-esc-custom.png"><div><h2>Pé de Pano FC</h2><small>Assim fica com plano 👀</small></div></div>
+  <div class="tabs"><span class="on">🛡️ Escudo</span><span>👕 Manto</span><span>🚌 Ônibus</span><span>🏴 Bandeirão</span><span>🏟️ Sala</span></div>
+ </div>
+ <div class="velo"></div>
+ <div class="sheet">
+  <h3>🔓 Personalizar é de quem tem plano</h3>
+  <p>Qualquer plano libera tudo: escudo, manto, ônibus da final, bandeirão e o tema da sala. Fica na sua conta e a sala inteira vê.</p>
+  <div class="plano"><span style="font-size:26px">⭐</span><div><b>Craque Salas</b><small>salas à vontade + personalizar o clube</small></div><em>R$ 9,90/mês</em></div>
+  <div class="plano dest"><span style="font-size:26px">👑</span><div><b>Lenda</b><small>tudo do Craque + Manual, dourado e mais</small></div><em>R$ 16,90/mês</em></div>
+  <div class="plano"><span style="font-size:26px">🖋</span><div><b>Batismo · Fundador</b><small>o seu clube com arte própria, pra sempre</small></div><em>ver ›</em></div>
+  <div class="ganha">✅ Pagou, volta aqui e já aplica.</div>
+  <span class="btn" style="background:#fff">Ver todos os planos</span>
+ </div>
+</div></div>
+</div></body></html>

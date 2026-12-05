@@ -47,7 +47,7 @@ const EX_RECADO: AnuncioGiro[] = [
 ]
 import { usePixMp } from './sport'
 import { useEsc, fichasExtras, carregaFichasExtras, fichasExtrasCompraveis, FICHA_EXTRA_PRECO } from './store'
-import { useOwnerPresentation as useIdentityOwner } from './online-preview'
+import { useIdentidadeContaId } from './clube-identidade-conta'
 import { ClubeIdentidadePreview } from './clube-identidade-preview'
 import { useMeuSocio } from './manto'
 import { MeuPresidenteLoja } from './presidente-loja'
@@ -138,7 +138,8 @@ function ResgateFicha() {
 // 💳 item da Loja → produto do Pix do Mercado Pago (15/10): salas extras, canto e moedas já vão pelo Pix novo
 const produtoMp = (id: string): ProdutoMp | null => id === 'salas' ? 'salas_extras' : id === 'canto' ? 'canto' : id === 'moedas-10' ? 'moedas_10' : id === 'moedas-50' ? 'moedas_50' : id === 'moedas-100' ? 'moedas_100' : id === 'dia-marca' ? 'dia_marca' : id === 'giro-dia' ? 'giro_dia' : id === 'giro-hora' ? 'giro_hora' : id === 'recado-hora' ? 'recado_hora' : id === 'recado-dia' ? 'recado_dia' : id === 'ficha' ? 'ficha_carreira' : null
 function Loja({ onClose, naCarreira = false, ancora }: { onClose: () => void; naCarreira?: boolean; ancora?: string }) {
-  const identityOwner=useIdentityOwner(),identitySocio=useMeuSocio()
+  const identityAccount = useIdentidadeContaId()
+  const identitySocio = useMeuSocio()
   const pixMp = usePixMp()
   const t = useT()
   const [categoria, setCategoria] = useState<LojaCategoria>(() => categoriaDaAncora(ancora))
@@ -150,6 +151,9 @@ function Loja({ onClose, naCarreira = false, ancora }: { onClose: () => void; na
     return () => clearTimeout(t)
   }, [ancora])
   const { state: esc, dispatch: escDispatch } = useEsc()
+  const identityClub = (identitySocio?.ativo ? identitySocio.escudoTime : null)
+    ?? (esc.multiClubeAtivo ? esc.multiClube?.team : esc.managers[esc.youIdx]?.teamName)
+    ?? t('Meu clube', 'My club')
   const naCarr = naCarreira && !!esc.careerOnline && esc.onlineMode !== 'online'
   // 🏦 comprou de DENTRO da carreira: a ficha do Pix é resgatada sozinha e cai no caixa da carreira aberta (16/10, Diego:
   // "na loja dentro da carreira já saberia que é o save atual dele"; o Banco Legends saiu pra ser uma porta só)
@@ -220,7 +224,9 @@ function Loja({ onClose, naCarreira = false, ancora }: { onClose: () => void; na
       <ApoieButton startScreen="choice" trigger={open => <button type="button" className="ls1-full-benefits" onClick={() => { logApoio('🛒 loja → ver todos os planos'); open() }}>{t('Comparar todos os benefícios e conferir meu plano →', 'Compare all benefits and review my plan →')}</button>} />
       <div className="ls1-bottom-links"><button type="button" className="ls1-shortcut" onClick={() => ir('carreira', 'loja-moedas')}><LojaIcone tipo="carreira" /><span><strong>{t('MOEDAS E FICHAS DE CARREIRA', 'CAREER COINS AND SLOTS')}</strong><small>{t('Pacotes de moedas e mais espaços para salvar.', 'Coin packs and more save slots.')}</small></span>→</button><button type="button" className="ls1-shortcut" onClick={() => ir('salas', 'loja-presentes')}><LojaIcone tipo="gift" /><span><strong>{t('PRESENTEIE UM AMIGO', 'GIVE A FRIEND A GIFT')}</strong><small>{t('Planos de presente e combos para dois.', 'Plan gifts and bundles for two.')}</small></span>→</button></div>
     </>,
-    clube: <><div className="ls1-section-heading"><h2>{t('SEU CLUBE COM A SUA CARA.', 'YOUR CLUB, YOUR STYLE.')}</h2><p>{t('Personalização e identidade, num lugar só.', 'Customization and identity, in one place.')}</p></div><div className="ls1-products-grid ls1-legacy"><div className="ls1-item ls1-wide" id="loja-presidente"><MeuPresidenteLoja /></div>{identityOwner && esc.sport!=='basquete' && <div className="ls1-item ls1-wide"><ClubeIdentidadePreview key={identitySocio?.escudoTime??esc.managers[esc.youIdx]?.teamName??'clube'} nome={identitySocio?.escudoTime??esc.managers[esc.youIdx]?.teamName??'Meu clube'} plano={atual} onPlans={()=>ir('planos')} /></div>}{pixMp && email && <div className="ls1-item ls1-wide">{/* 🎽🐾🛡️🎬 09/11: mantos (1ª/2ª camisa), mascote, escudo e gala */}<MantosNaLoja h2={h2} sub={sub} card={card} preco={preco} reais={reais} /></div>}<div className="ls1-item">        {/* 🎤 DO CLUBE BATIZADO — 14/10 (Diego): a gala avulsa SAIU (custava o mesmo que subir pro Fundador, que traz tudo).
+    clube: <><div className="ls1-section-heading"><h2>{t('SEU CLUBE COM A SUA CARA.', 'YOUR CLUB, YOUR STYLE.')}</h2><p>{t('Personalização e identidade, num lugar só.', 'Customization and identity, in one place.')}</p></div><div className="ls1-products-grid ls1-legacy"><div className="ls1-item ls1-wide" id="loja-presidente"><MeuPresidenteLoja /></div>{esc.sport !== 'basquete' && <div className="ls1-item ls1-wide">{identityAccount
+      ? <ClubeIdentidadePreview key={identityAccount + ':' + identityClub} nome={identityClub} temasNaLoja={pixMp} onPlanos={() => ir('planos')} />
+      : <button type="button" className="ls1-shortcut" onClick={() => setContaAberta(true)}><span><strong>{t('PERSONALIZE SEU CLUBE', 'CUSTOMIZE YOUR CLUB')}</strong><small>{t('Entre na sua conta para personalizar escudo, manto, ônibus e bandeirão.', 'Sign in to customize your crest, kit, coach and giant flag.')}</small></span>→</button>}</div>}{pixMp && email && <div className="ls1-item ls1-wide">{/* 🎽🐾🛡️🎬 09/11: mantos (1ª/2ª camisa), mascote, escudo e gala */}<MantosNaLoja h2={h2} sub={sub} card={card} preco={preco} reais={reais} /></div>}<div className="ls1-item">        {/* 🎤 DO CLUBE BATIZADO — 14/10 (Diego): a gala avulsa SAIU (custava o mesmo que subir pro Fundador, que traz tudo).
             Fica só o 📣 canto avulso, o pedacinho barato; a gala única vem no 🖋 Fundador. */}
         <h2 id="loja-canto" style={h2}>{tr('📣 Canto da torcida', '📣 Crowd chant')} <span style={sub}>{tr('pro seu clube batizado', 'for your named club')}</span></h2>
         <div style={{ ...card, display: 'flex', gap: 10, alignItems: 'center', opacity: temBatismo ? 1 : .6 }}>
@@ -237,7 +243,7 @@ function Loja({ onClose, naCarreira = false, ancora }: { onClose: () => void; na
         {pixMp && email && <div id="loja-cores"><CoresNaLoja h2={h2} sub={sub} card={card} reais={reais} /></div>}
 
 </div><div className="ls1-item ls1-wide">        {/* 🎨 TEMA DA SALA (18/10, Diego): ❤️ time de coração pra qualquer um · 🛡️ do clube só Batismo/Fundador · Fundador ganha 1 */}
-        {pixMp && <div id="loja-temas"><TemasNaLoja escudoIncluido={identityOwner&&!!atual} temBatismo={temBatismo} fundador={atual === 'fundador'} h2={h2} sub={sub} card={card} preco={preco} reais={reais} /></div>}
+        {pixMp && <div><TemasNaLoja temBatismo={temBatismo} fundador={atual === 'fundador'} h2={h2} sub={sub} card={card} preco={preco} reais={reais} /></div>}
 
 </div></div></>,
     carreira: <><div className="ls1-section-heading"><h2>{t('UM REFORÇO PRO SEU CLUBE.', 'A BOOST FOR YOUR CLUB.')}</h2><p>{t('Moedas e fichas, no lugar certo.', 'Coins and slots, in the right place.')}</p></div><div className="ls1-legacy"><div className="ls1-item">        {/* 🪙 MOEDAS */}

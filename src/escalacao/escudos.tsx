@@ -15,7 +15,7 @@
 // 🖼️ EXCEÇÃO APROVADA (Diego, 10/08): batismo pode usar ARTE PRÓPRIA em imagem
 // quando o dono manda o arquivo (caso Tôka10). Regra prática: webp comprimido,
 // kit inteiro ≤ ~40 KB (o site tem ~3 MB, então isso é ~1% — irrelevante).
-import { identidadeDoMeuClube } from './clube-identidade-private'
+import { identidadeDoMeuClube, useIdentidadeRevision } from './clube-identidade-private'
 import type { EscudoIdentidade } from './clube-identidade-model'
 import { ESCUDOS_NBA } from './escudos-nba'
 import { getSport } from './sport'
@@ -2122,6 +2122,7 @@ const logoPronta = (n: string) => {
 // modo nada muda.
 export { ligaEscudosOficiais } from './escudo-oficial-chave'
 export function Escudo({ nome: nomeCru, size = 30, title, automatic=false, original=false, design }: { nome: string; size?: number; title?: string; automatic?:boolean; original?:boolean; design?:EscudoIdentidade }) {
+  useIdentidadeRevision() // 🎨 04/12: a personalização dos clubes da sala chega depois — o escudo se redesenha quando chega
   const personalizado=design ?? (!automatic && !original ? identidadeDoMeuClube(nomeCru).escudo : undefined)
   const gerado=automatic || !!personalizado
   const nome = nomeLimpo(nomeCru) || nomeCru // 🧼 mesmo escudo com ou sem o selo do tier
