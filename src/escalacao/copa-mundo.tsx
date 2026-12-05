@@ -942,7 +942,7 @@ export function ConvocacaoScreen({ pais, onBack, onDone, prazoSeg, aoEstourar, p
             const secs: Sec[] = row === 'DEF' ? (alas ? ['ZAG'] : ['LAT', 'ZAG']) : row === 'MEI' && alas ? ['LAT', 'MEI'] : [row]
             let slots: { sec: Sec; c: PoolCard | null }[] = []
             for (const s of secs) { const picked = bySec(s); for (let i = 0; i < need[s]; i++) slots.push({ sec: s, c: picked[i] ?? null }) }
-            if ((row === 'DEF' && !alas) || (row === 'MEI' && alas)) { const lat = slots.filter(x => x.sec === 'LAT'), resto = slots.filter(x => x.sec !== 'LAT'); slots = [lat[0], ...resto, lat[1]] }
+            if ((row === 'DEF' && !alas) || (row === 'MEI' && alas)) { const lat = slots.filter(x => x.sec === 'LAT'), resto = slots.filter(x => x.sec !== 'LAT'); slots = [...lat.slice(0, 1), ...resto, ...lat.slice(1)] } // 🛡️ 05/12: o 3-4-3 (e o 3-5-2) não têm lateral — antes entrava `undefined` e a convocação da Copa caía
             return (
               <div key={String(row)} style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-end', gap: 4 }}>
                 {/* 🧍 30/09 (Diego, na live: "nessa tela do campinho onde seleciona jogadores da
