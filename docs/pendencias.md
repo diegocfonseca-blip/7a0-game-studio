@@ -1,3 +1,7 @@
+## 👑 05/12 — David Villa (Barcelona 2010) vira Lenda
+- Baralho Europa, ATA, over 86–92, abaixo dos demais atacantes Lenda dos baralhos BR/Europa/Mundo. O ano de cadastro 2010 mantém a identidade da carta em saves e coleções; o currículo do story cobre a temporada 2010/11 e a seleção espanhola.
+- Avatar da prévia, recortado em WebP transparente. Vissel Kobe 2019 segue na ficha original. Story destaca o recorde de 59 gols em 98 jogos pela Espanha, Euro 2008, Copa de 2010 e Champions de 2011.
+
 ## 🔎 05/12 (manhã) — 3ª leva da auditoria · NO BRANCH, NÃO PUBLICADO
 - Conferências com prints: Oficial/tradicional 11 de 11 e carreira online 5 de 5 passaram (leva 1, 2 e os consertos da online).
 - Brasil Oficial (Diego: *"clube real começa com estádio pronto"*): carreira NOVA nasce com os setores 100% (melhorias de fora seguem obra;
@@ -16385,3 +16389,12 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
   18 cores do escudo do clube, 4 formatos, 4 desenhos, 48 símbolos próprios do clã). Banco já no ar (`20261204233000_cla_emblema_montado.sql`);
   a tela (`EditorEmblema` em cla.tsx) está no branch esperando o OK do Diego (print `scripts/mockups/cla-emblema/editor.png`).
   Reverter: tela = reverter o commit; banco aceita os dois formatos sem quebrar ninguém.
+
+## 🌍 05/12 — Só Super Mundial alinhado com a Só Champions (análise pedida pelo Diego)
+- Sem liga = sem "campeão da liga" fantasma: `FINISH_SEASON` (store) e o `RankResultWriter` (screens) agora pulam o Só Super Mundial, igual à Só
+  Champions/Relâmpago (antes o 1º de uma tabela zerada, normalmente o dono, ganhava título de liga no ranking).
+- Jornal O MARTELO: usa a edição do mata-mata (`montaEdicaoRelampago` com `soSuperMundial`), manchete/faixa "Super Mundial".
+- Tela final: "CAMPEÃO DO SUPER MUNDIAL 🌍" com a taça certa; quadro "Fim do Super Mundial · caiu na fase de grupos".
+- Partida Rápida: a tela 'liberta' do Só Super Mundial agora é guardada (fechar o app não perde o torneio).
+- Sala: o botão 38×19 rodadas some no Só Super Mundial (não tem liga). Liga + Super Mundial (convocando) conferida: igual à Champions convocada.
+- Trava: `npm run super-mundial` (+ FINISH_SEASON e jornal). ⚠️ `npm run relampago` já tinha 4 falhas antes (manchete lida em EN no teste) — não é deste conserto.

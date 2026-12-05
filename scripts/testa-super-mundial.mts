@@ -8,6 +8,7 @@ import { libertaGrupo } from '../src/escalacao/store'
 import { confedDoClube, MUNDIAL_CLUBES } from '../src/escalacao/mundial-sala'
 import { poolDoClube } from '../src/escalacao/copa-regional'
 import type { EscState } from '../src/escalacao/types'
+import { montaEdicao } from '../src/escalacao/jornal-sala'
 let falhas = 0
 const ok = (c: boolean, m: string) => { console.log(c ? '✅' : '❌', m); if (!c) falhas++ }
 
@@ -83,6 +84,11 @@ function roda(pessoas: number) {
   const camp = s.quickCopa?.champion
   ok(!!camp && s.screen === 'end', `${nome}: campeão ${camp?.name} e fim`)
   ok(/SUPER MUNDIAL|SUPER CLUB WORLD CUP/.test(s.news[0] ?? ''), `${nome}: a manchete fala do Super Mundial ("${(s.news[0] ?? '').slice(0, 60)}")`)
+  // 🌍 05/12: sem liga = sem campeão de liga fantasma; o jornal é a edição do Super Mundial
+  const fim2 = reducer(s, { type: 'FINISH_SEASON' })
+  ok(fim2.champion === s.champion, `${nome}: FINISH_SEASON não coroa campeão de liga`)
+  const ed = montaEdicao(s, 8, 18)
+  ok(ed.soSuperMundial === true && ed.campeaoLiga?.nome === camp?.name, `${nome}: jornal = edição do Super Mundial (campeão ${ed.campeaoLiga?.nome})`)
   console.log(`   ↳ ${empates} empate(s) nos pênaltis · ${daSala.length} times da sala`)
   s = reducer(s, { type: 'REPLAY_SEASON' })
   ok(s.screen === 'liberta' && s.liberta?.superMundial === true && s.liberta.rodada === 0, `${nome}: "mesmo time" monta o Super Mundial de novo`)

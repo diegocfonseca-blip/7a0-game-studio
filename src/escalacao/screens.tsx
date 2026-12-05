@@ -12403,7 +12403,7 @@ function RankResultWriter() {
         // ⭐ Só Champions: a liga NÃO foi jogada (tabela toda zerada). Gravar aqui daria um
         // "campeão da liga" de mentira pra quem aparecesse em 1º na tabela vazia. O título
         // da Champions entra pela chave `:copa`, logo abaixo, como o de qualquer mata-mata.
-        if (state.copaMode === 'champions' || state.copaMode === 'relampago') return // ⚡ Relâmpago também não joga liga
+        if (state.copaMode === 'champions' || state.copaMode === 'relampago' || state.copaMode === 'supermundial') return // ⚡ Relâmpago e 🌍 Só Super Mundial (05/12) também não jogam liga
         const table = sortedTable(state.league)
         if (!you || table.length === 0) return
         const champ = table[0]
@@ -14314,9 +14314,9 @@ export function EscEnd() {
           // 🏀 final dos playoffs é SÉRIE: o placar é de JOGOS ganhos (2×1), não a soma dos pontos
           : bbEnd && fin.legs.length > 1 ? `${LE('final', 'final')}: ${fin.aName} ${fin.legs.filter(g => g[0] > g[1]).length} × ${fin.legs.filter(g => g[1] > g[0]).length} ${fin.bName} (${LE('jogos na série', 'games in the series')})`
           : `${LE('final', 'final')}: ${fin.aName} ${fin.legs.reduce((a, g) => a + g[0], 0)} × ${fin.legs.reduce((a, g) => a + g[1], 0)} ${fin.bName}${fin.pens ? ` (${LE('pên.', 'pens')} ${fin.pens[0]}×${fin.pens[1]})` : ''}`
-        return <CampeaoCopaCard titulo={libEnd ? LE('CAMPEÃO DA LIBERTADORES', 'LIBERTADORES CHAMPION') : chEnd ? LE('CAMPEÃO DA CHAMPIONS', 'CHAMPIONS LEAGUE WINNER') : relEnd ? LE('CAMPEÃO DO RELÂMPAGO ⚡', 'LIGHTNING KNOCKOUT CHAMPION ⚡') : kEnd ? LE('CAMPEÃO DA KINGS LEAGUE', 'KINGS LEAGUE CHAMPION') : bbEnd ? LE('💍 CAMPEÃO DOS PLAYOFFS', '💍 PLAYOFF CHAMPION') : LE('CAMPEÃO DA COPA DOS 8', 'CUP OF 8 CHAMPION')}
+        return <CampeaoCopaCard titulo={libEnd ? LE('CAMPEÃO DA LIBERTADORES', 'LIBERTADORES CHAMPION') : chEnd ? LE('CAMPEÃO DA CHAMPIONS', 'CHAMPIONS LEAGUE WINNER') : relEnd ? LE('CAMPEÃO DO RELÂMPAGO ⚡', 'LIGHTNING KNOCKOUT CHAMPION ⚡') : supEnd ? LE('CAMPEÃO DO SUPER MUNDIAL 🌍', 'SUPER CLUB WORLD CUP WINNER 🌍') : kEnd ? LE('CAMPEÃO DA KINGS LEAGUE', 'KINGS LEAGUE CHAMPION') : bbEnd ? LE('💍 CAMPEÃO DOS PLAYOFFS', '💍 PLAYOFF CHAMPION') : LE('CAMPEÃO DA COPA DOS 8', 'CUP OF 8 CHAMPION')}
           nome={ch.name} crest={<Escudo nome={ch.name} size={64} />} meu={ch.id === you.id}
-          trofeu={kEnd || bbEnd ? undefined : <Trofeu comp={libEnd ? 'liberta' : chEnd ? 'champions' : relEnd ? 'relampago' : 'copa8'} size={64} />}
+          trofeu={kEnd || bbEnd ? undefined : <Trofeu comp={libEnd ? 'liberta' : chEnd ? 'champions' : relEnd ? 'relampago' : supEnd ? 'supermundial' : 'copa8'} size={64} />}
           sub={ch.id === you.id ? (bbEnd ? LE('🎉 É VOCÊ! O anel é seu.', '🎉 IT’S YOU! The ring is yours.') : LE('🎉 É VOCÊ! A taça é sua.', '🎉 IT’S YOU! The trophy is yours.')) : dono?.isHuman ? `${LE('Técnico', 'Manager')}: ${dono.name}` : LE('Título da máquina 🤖', 'Won by the machine 🤖')} final={finalTxt} />
       })()}
       {copaChampIsYou && (
@@ -14372,12 +14372,12 @@ export function EscEnd() {
         // sua campanha, o campeão, a carta de quem ganhou e a artilharia dela).
         <>
           <div className="pt-6">
-            <p className="text-center text-xs font-black uppercase tracking-widest text-black/45 mb-1" style={OSWALD}>{soRelampago ? LE('🏁 Fim do Relâmpago', '🏁 End of the Lightning Knockout') : LE('🏁 Fim da Champions', '🏁 End of the Champions')}</p>
+            <p className="text-center text-xs font-black uppercase tracking-widest text-black/45 mb-1" style={OSWALD}>{soRelampago ? LE('🏁 Fim do Relâmpago', '🏁 End of the Lightning Knockout') : soSuperMundial ? LE('🏁 Fim do Super Mundial', '🏁 End of the Super Club World Cup') : LE('🏁 Fim da Champions', '🏁 End of the Champions')}</p>
             <Box bg={INK} className="p-4 text-center" shadow={6}>
               <p className="font-black text-2xl truncate" style={{ ...OSWALD, color: '#fff' }}>{you.teamName}</p>
               <div className="mt-2 rounded-xl border-2 py-2.5 px-2" style={{ borderColor: 'rgba(255,255,255,.18)', background: 'rgba(255,255,255,.06)' }}>
-                <p className="text-[10px] font-black uppercase tracking-wide" style={{ color: GOLD }}>{soRelampago ? LE('⚡ Mata-mata Relâmpago', '⚡ Lightning Knockout') : '⭐ Champions League'}</p>
-                <p className="font-black text-xl" style={{ ...OSWALD, color: '#fff' }}>{myCopaRun || (soRelampago ? LE('Caiu na estreia', 'Out in the first round') : LE('Caiu antes das oitavas', 'Out before the round of 16'))}</p>
+                <p className="text-[10px] font-black uppercase tracking-wide" style={{ color: GOLD }}>{soRelampago ? LE('⚡ Mata-mata Relâmpago', '⚡ Lightning Knockout') : soSuperMundial ? LE('🌍 Super Mundial', '🌍 Super Club World Cup') : '⭐ Champions League'}</p>
+                <p className="font-black text-xl" style={{ ...OSWALD, color: '#fff' }}>{myCopaRun || (soRelampago ? LE('Caiu na estreia', 'Out in the first round') : soSuperMundial ? LE('Caiu na fase de grupos', 'Out in the group stage') : LE('Caiu antes das oitavas', 'Out before the round of 16'))}</p>
               </div>
             </Box>
           </div>
