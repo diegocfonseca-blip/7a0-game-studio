@@ -1194,7 +1194,7 @@ export function Shell({ children, bar, presentationHeader, hideExit = false, cla
           {bar}
         </div>
       )}
-      <div className={`ll-shell-content max-w-xl mx-auto px-4 pt-5 space-y-5${wide ? ' ll-desk' : ''}${wide && desk2 ? ' ll-desk2' : ''}`}><AuctionDesktopLayout enabled={auctionDesktop} compacto={pregaoNovo&&state.phase==='pregao'} sideTitle={pregaoNovo&&state.phase==='pregao'?tr('🔨 Últimas marteladas','🔨 Latest hammers'):undefined} bar={bar} title={isReserveAuction?`${reserveLabel} · ${auctionTitle}`:auctionTitle} description={auctionDescription} playersTitle={state.screen==='monte'?tr('Monte de jogadores','Player pile'):state.screen==='cerimonia'?tr('Revelação','Reveal'):state.phase==='pregao'?tr('Jogador na mesa','Player at auction'):undefined} budget={auctionDesktop&&!(pregaoNovo&&state.phase==='pregao')?{balance:state.managers[state.youIdx].money+pendingSpend(state,state.managers[state.youIdx]),...auctionBudget}:undefined} slots={auctionDesktop&&['envelope','resq_envelope','holandes','pregao'].includes(state.phase)?ordemSetores().map(position=>({position:posTag(position),open:openSlots(state.managers[state.youIdx],position),...(state.leilaoClubes?{pacote:(()=>{const lote=state.managers[state.youIdx].squad.find(c=>c.pacote&&c.pos===position);return lote?nomePacote(lote as Card):null})()}:{})})):undefined}>{children}</AuctionDesktopLayout></div>
+      <div className={`ll-shell-content max-w-xl mx-auto px-4 pt-5 space-y-5${wide ? ' ll-desk' : ''}${wide && desk2 ? ' ll-desk2' : ''}`}><AuctionDesktopLayout enabled={auctionDesktop} compacto={pregaoNovo&&state.phase==='pregao'} sideTitle={pregaoNovo&&state.phase==='pregao'?tr('🔨 Últimas marteladas','🔨 Latest hammers'):undefined} bar={bar} title={state.screen==='cerimonia'?tr('Revelação','Reveal'):state.screen==='monte'?tr('Monte final','Final pile'):isReserveAuction?`${reserveLabel} · ${auctionTitle}`:auctionTitle} description={state.screen==='cerimonia'?tr('Quem levou quem, e por quanto.','Who got whom, and for how much.'):state.screen==='monte'?tr('As sobras do pregão: cada um pega na sua vez.','The auction leftovers: everyone picks in turn.'):auctionDescription} sideTitle2={state.screen==='monte'?tr('Meu caixa','My cash'):undefined} playersTitle={state.screen==='monte'?tr('Monte de jogadores','Player pile'):state.screen==='cerimonia'?tr('Revelação','Reveal'):state.phase==='pregao'?tr('Jogador na mesa','Player at auction'):undefined} budget={auctionDesktop&&!(pregaoNovo&&state.phase==='pregao')?{balance:state.managers[state.youIdx].money+pendingSpend(state,state.managers[state.youIdx]),...auctionBudget}:undefined} slots={auctionDesktop&&['envelope','resq_envelope','holandes','pregao'].includes(state.phase)?ordemSetores().map(position=>({position:posTag(position),open:openSlots(state.managers[state.youIdx],position),...(state.leilaoClubes?{pacote:(()=>{const lote=state.managers[state.youIdx].squad.find(c=>c.pacote&&c.pos===position);return lote?nomePacote(lote as Card):null})()}:{})})):undefined}>{children}</AuctionDesktopLayout></div>
       {inGame && !hideExit && (
         <div ref={saidaRef} className="ll-shell-exit max-w-xl mx-auto px-4 pt-6 pb-4 text-center space-y-2">
           {state.onlineMode === 'online' ? (
@@ -6540,7 +6540,7 @@ function Reveal() {
               `🔪 FACADA! ${n} separou ${who} de ${card}!`,
               `💔 Por ${n}… ${card} escapou de ${who}!`,
               `😭 ${who} sonhou com ${card} — faltou ${n}!`,
-              `🥶 Na tampa! ${who} viu ${card} ir embora por ${n}!`,
+              `🥶 Na tampa! ${who} vi${names.length > 1 ? 'ram' : 'u'} ${card} ir embora por ${n}!`,
               `🫠 Doeu: ${n} a mais e ${card} tinha outro dono…`,
               `⚰️ Enterrado por ${n}! ${who} quase leva ${card}!`,
               `🎯 Errou por ${n}! ${card} passou raspando de ${who}!`,
@@ -6776,7 +6776,7 @@ export function EscMonte() {
       {careerVisualV2(state)?<CareerAuctionHint stage="monte"/>:state.sport !== 'basquete' && <NarradorDica fase="monte" texto={tr('🃏 Sobrou jogador sem dono! Na sua vez, pega DE GRAÇA (ou paga o piso, se tiver 💰). É a hora de fechar o time sem gastar. Também pode passar a vez!', '🃏 Players left without an owner! On your turn, grab one FOR FREE (or pay the floor, if it has 💰). Time to complete the team without spending. You can also pass!')} />}
       <h2 className="font-black text-3xl pt-1" style={OSWALD}>{tr('🪣 MONTE FINAL', '🪣 FINAL PILE')}</h2>
       <p className="ov3-page-muted text-sm font-semibold text-black/70">
-        {tr('As sobras do pregão. Quem tem mais buracos escolhe primeiro, em serpente. Seus buracos:', 'The auction leftovers. Whoever has more holes picks first, snake order. Your holes:')} <b>{totalHoles(you)}</b>.
+        {tr('As sobras do pregão. Quem tem mais vagas abertas escolhe primeiro, em serpente. Suas vagas abertas:', 'The auction leftovers. Whoever has more open slots picks first, snake order. Your open slots:')} <b>{totalHoles(you)}</b>.
       </p>
       {state.careerOnline && state.monte.some(c => ((c as { paid?: number }).paid ?? 0) > 0) && (
         <p className="text-xs font-semibold text-black/60">
@@ -6814,7 +6814,7 @@ export function EscMonte() {
         )
       })()}
       {isYourTurn && monteMinhaVez ? (
-        <div className="space-y-2">
+        <div className="space-y-2 ll-monte-lista">
           <Box bg={remaining !== null && remaining <= 5 ? RED : GOLD} className="p-3">
             <p className="font-black text-center" style={{ ...OSWALD, color: remaining !== null && remaining <= 5 ? '#fff' : INK }}>
               {tr('SUA VEZ — escolha uma carta', 'YOUR TURN — pick a card')}{remaining !== null ? ` · ${remaining}s` : ''}
@@ -6829,7 +6829,7 @@ export function EscMonte() {
             const afford = bloq !== 'caixa'
             const podePegar = bloq === null
             return (
-            <Box key={c.id} className="p-3">
+            <Box key={c.id} className="p-3 ll-monte-carta">
               <div className="flex items-center justify-between gap-2">
                 <CardFace c={c} />
                 <div className="flex items-center gap-2 shrink-0">
@@ -7042,7 +7042,7 @@ export function EscCerimonia() {
               <div>
                 <p className="font-bold text-sm">{posTag(c.pos)} · {c.name} <span className="text-black/70 text-xs">({c.club} {c.year})</span></p>
                 <p className="text-[10px] font-semibold text-black/70">
-                  {c.via === 'bot' ? t('escalado direto', 'assigned directly') : c.via === 'monte' ? t('monte (grátis)', 'pile (free)') : c.via === 'repescagem' ? `${t('repescagem · pagou', 'leftovers · paid')} ${c.paid}` : `${t('leilão · pagou', 'auction · paid')} ${c.paid}`}
+                  {c.via === 'bot' ? t('escalado direto', 'assigned directly') : c.via === 'monte' ? ((c.paid ?? 0) > 0 ? `${t('monte · pagou', 'pile · paid')} ${c.paid}` : t('monte (grátis)', 'pile (free)')) : c.via === 'repescagem' ? `${t('repescagem · pagou', 'leftovers · paid')} ${c.paid}` : `${t('leilão · pagou', 'auction · paid')} ${c.paid}`}
                 </p>
               </div>
               <motion.span initial={{ rotateY: 90 }} animate={{ rotateY: 0 }} transition={{ delay: 0.15 }}

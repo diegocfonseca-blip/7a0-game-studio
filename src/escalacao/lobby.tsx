@@ -981,6 +981,18 @@ export function EscLobby() {
   // 🏟️ 28/11: sala de espera da CARREIRA ONLINE (sala normal do jogo, mode 'carreira2'). Quando o dono começa, a sala ganha
   // `co2Iniciada` e cada convidado é levado pra carreira (vale pra qualquer conta que entrou na sala, não só as de teste).
   const salaCo2Aqui = (room?.game_state?.mode as string | undefined) === 'carreira2'
+  // 🌐 05/12: quem entra pela LISTA de salas chega com um resumo da sala (só nome e modo). Na carreira online isso escondia as regras
+  // da carreira do convidado (ele via as de sala rápida) e atrasava a ida pra carreira. Uma leitura só, ao chegar na sala de espera.
+  useEffect(() => {
+    const g = room?.game_state as (GS & { co2Sala?: string }) | undefined
+    if (phase !== 'waiting' || !room?.id || !salaCo2Aqui || g?.co2Sala) return
+    let vivo = true
+    void supabase.from('game_rooms').select('game_state').eq('id', room.id).maybeSingle().then(({ data }) => {
+      const gs = (data as { game_state?: GS & { co2Sala?: string } } | null)?.game_state
+      if (vivo && gs?.co2Sala) setRoom(r => (r && r.id === room.id ? { ...r, game_state: gs } : r))
+    })
+    return () => { vivo = false }
+  }, [phase, room?.id, salaCo2Aqui]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const g = room?.game_state as (GS & { co2Sala?: string; co2Iniciada?: boolean }) | undefined
     if (phase !== 'waiting' || (room?.game_state?.mode as string | undefined) !== 'carreira2' || !g?.co2Iniciada || !g.co2Sala) return
@@ -3271,7 +3283,10 @@ export function EscLobby() {
     if (!user || !joinCode.trim()) return
     setLoading(true); setRoomError('')
     const code = joinCode.trim().toUpperCase()
-    const { data: rd, error: re } = await supabase.from('game_rooms').select('*').eq('code', code).single()
+    let { data: rd, error: re } = await supabase.from('game_rooms').select('*').eq('code', code).maybeSingle()
+    // 🌐 05/12: a carreira online mostra, depois de começar, o código DELA (não o da sala de espera) — e esse código dava
+    // "Sala não encontrada". Agora os dois códigos entram: procura também a sala cuja carreira tem esse código.
+    if (!re && !rd) { const alt = await supabase.from('game_rooms').select('*').eq('game_state->>co2Codigo', code).limit(1).maybeSingle(); rd = alt.data; re = alt.error }
     if (re || !rd) { setRoomError(tr('Sala não encontrada.', 'Room not found.')); setLoading(false); return }
     if (rd.game_state?.__game !== tagAtual()) { setRoomError(tr('Esse código é de outro jogo.', 'That code belongs to another game.')); setLoading(false); return }
     await enterRoom(rd)
@@ -6264,7 +6279,7 @@ export function EscLobby() {
             const gala = !duplasOn && getSport() !== 'basquete' ? (galaDaConta?.mapa.get(p.user_id) ?? null) : null // 📧 pela CONTA, nunca pelo nome
             return (<PodioMoldura key={p.user_id} pos={posPodio(p.user_id)}>{/* 🏆 top 3 da semana: moldura de metal POR FORA (15/10) — pela CONTA desde 19/10 */}
             <div className={duplasOn ? 'rounded-xl border-2 border-black/15 p-2' : gala ? 'gala-linha' : salasEspera && !elencoOn ? 'rounded-xl border-2 border-black px-1.5 py-1.5 bg-white h-full' : ''} style={duplasOn ? { background: '#fff' } : undefined}>
-              <div className="flex items-center gap-3" style={gala ? { position: 'relative', zIndex: 1 } : undefined}>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1" style={gala ? { position: 'relative', zIndex: 1 } : undefined}>
                 {gala ? <GalaEscudoBotao clube={gala} souEu={souEu} /> : (() => { const pkAv = pk ?? APOIO_PERKS.bege; const bolinha = (
                   <div className="w-8 h-8 rounded-full border-2 border-black flex items-center justify-center text-sm font-black"
                     style={{ background: pkAv.grad, position: 'relative', overflow: 'hidden', color: '#0C0C0C' }}>
@@ -6272,7 +6287,7 @@ export function EscLobby() {
                     {pkAv.holo > 0 && <ApoioSheen holo={pkAv.holo} dur={2.6} />}
                   </div>
                 ); return getSport() === 'basquete' ? bolinha : <PresidenteDaConta uid={p.user_id} size={40} reserva={bolinha} /> /* 🧑‍💼 16/10: a PESSOA = o presidente dela (Craque+); sem boneco, a bolinha de sempre */ })()}
-                <div className="flex-1 min-w-0 flex flex-col items-start">{/* ⚔️ 21/10: o selo do clã vai na linha de BAIXO do nome (sem tirar nada do lugar) */}
+                <div className="flex-1 min-w-[72px] flex flex-col items-start">{/* 📱 05/12: largura mínima + linha que quebra — no celular o selo DONO caía em cima do nome */}{/* ⚔️ 21/10: o selo do clã vai na linha de BAIXO do nome (sem tirar nada do lugar) */}
                 {amigosOn && !duplasOn && contaValida(p.user_id)
                   ? <button onClick={() => setPerfilUid(p.user_id)} className="font-black text-black text-sm text-left underline decoration-dotted underline-offset-2" style={pk && !gala ? { color: ownerAccount ? ({ouro:'#85620d',prata:'#58616f',roxo:'#6b30a0',verde:'#236e40',bege:'#6b6048'} as const)[pk.tier] : pk.solid } : undefined}>{meuRival?.uid === p.user_id && <span title={tr('Seu rival', 'Your rival')} className="no-underline">🔥 </span>}<NomeComFake nome={p.manager_name} /></button>/* 👥 toque no nome = perfil (adicionar amigo) */
                   : <span className="font-black text-black text-sm" style={pk && !gala ? { color: ownerAccount ? ({ouro:'#85620d',prata:'#58616f',roxo:'#6b30a0',verde:'#236e40',bege:'#6b6048'} as const)[pk.tier] : pk.solid } : undefined}>{duplasOn && par ? (p.dupla_name || nomeAutoDupla(p.manager_name, par.manager_name)) : <NomeComFake nome={p.manager_name} />}</span>}
@@ -6492,7 +6507,7 @@ export function EscLobby() {
       {!chatOff && (() => {
         const carreira = room.game_state?.mode === 'carreira'
         const hostName = players.find(p => p.player_index === 0)?.manager_name ?? 'host'
-        const abrir = carreira ? tr('começa logo a carreira!', 'start the career already!') : tr('abre o pregão!', 'open the auction!')
+        const abrir = carreira || ehCo2Sala ? tr('começa logo a carreira!', 'start the career already!') : tr('abre o pregão!', 'open the auction!')
         const jabs = isHost
           ? [
               { ic: '😏', tx: tr('Calma que já vai começar…', 'Easy, it\'s about to start…') },
@@ -6573,7 +6588,7 @@ export function EscLobby() {
         // "aguardando…" sem saber o quê.
         const ligaOnSala = room.game_state?.mode === 'liga'
         const donoNaSala = players.some(p => p.user_id === room.host_id)
-        const waitMsg = carreira ? tr('Aguardando o host começar a carreira…', 'Waiting for the host to start the career…') : elencoOn ? tr('Aguardando o host começar o Bafo…', 'Waiting for the host to start Bafo…')
+        const waitMsg = carreira || ehCo2Sala ? tr('Aguardando o dono começar a carreira…', 'Waiting for the owner to start the career…') : elencoOn ? tr('Aguardando o host começar o Bafo…', 'Waiting for the host to start Bafo…')
           : ligaOnSala ? (donoNaSala ? tr('👑 O dono da liga já está aqui — ele abre o pregão quando quiser.', '👑 The league owner is here — they open the auction whenever they want.') : tr('👑 O dono da liga ainda não chegou. Só ele abre o pregão — chame no zap!', '👑 The league owner hasn\'t arrived yet. Only they open the auction — give them a call!'))
           : tr('Aguardando o host abrir o pregão…', 'Waiting for the host to open the auction…')
         const esperaLabel = elencoOn ? (bafoConvocando ? tr('🃏 Convocação rolando…', '🃏 Call-up in progress…') : `${tr('Aguardando…', 'Waiting…')} (${bafoAptos.length}/2 ${tr('aptos', 'eligible')})`) : duplasOn ? tr('Aguardando…', 'Waiting…') : `${tr('Aguardando…', 'Waiting…')} (${players.length}/2 ${tr('mín', 'min')})`
@@ -6656,7 +6671,7 @@ export function EscLobby() {
         // nada. Mesmo desenho pra coisas opostas assusta quem tem meses de estante
         // pra perder — e medo de apertar botão é o que faz a pessoa deixar a aba
         // aberta a noite toda.
-        const rotuloSair = ehLiga ? tr('✅ Guardar e sair', '✅ Save and leave') : !souDonoAqui ? tr('🚪 Sair da sala', '🚪 Leave the room') : tr('🚪 Sair e encerrar a sala', '🚪 Leave and close the room')
+        const rotuloSair = ehLiga ? tr('✅ Guardar e sair', '✅ Save and leave') : ehCo2Sala ? (souDonoAqui ? tr('🚪 Sair (a carreira fica guardada)', '🚪 Leave (the career is kept)') : tr('🚪 Sair da carreira', '🚪 Leave the career')) : !souDonoAqui ? tr('🚪 Sair da sala', '🚪 Leave the room') : tr('🚪 Sair e encerrar a sala', '🚪 Leave and close the room')
         return (
           <div className={ownerAccount?'ow-native-exit space-y-1.5':'space-y-1.5'}>
             {ehLiga && (isHost || mandaNaLiga) ? (

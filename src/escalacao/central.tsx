@@ -230,6 +230,8 @@ export type CentralProps = {
    *  'deslogado' (só o aparelho) · 'salvando' · 'salvo' (acabou de subir, 2s). `ha` = minutos desde a
    *  última subida; `rodadas` = quantas rodadas jogou desde então. */
   salvar?: FaixaSalvarProps
+  /** 🏟️ 05/12: competição que está rolando ANTES da liga (estadual): o cartão 📊 mostra a classificação dela, só com jogo já apitado */
+  tabelaComp?: { titulo: string; linhas: { name: string; pts: number; you?: boolean }[] }
   posJogo?: { round:number; onContinue:()=>void; tabela?:CentralProps['tabela']; fase?:string }
   /** 🎙️ COLETIVA (19/10): fama do presidente, última manchete e o arquirrival; abre a Sala de imprensa */
   coletiva?: CardColetivaProps
@@ -493,13 +495,14 @@ export function CentralCarreira(p: CentralProps) {
                   </div>
                 )
               })()}
-              <button type="button" onClick={p.botao.onClick} disabled={p.botao.disabled}
+              {/* 🧹 05/12: com decisão pendente o botão e a frase já estão na caixa "Próximo passo" lá em cima — aqui não repete */}
+              {!p.pendingDecision && <><button type="button" onClick={p.botao.onClick} disabled={p.botao.disabled}
                 style={{ ...OSW, width: '100%', background: p.botao.disabled ? '#5a5a5a' : G_OURO, color: p.botao.disabled ? '#ddd' : INK, border: `3px solid ${INK}`, borderRadius: 14, padding: 12, textAlign: 'center', boxShadow: '4px 4px 0 #000', fontSize: 19, letterSpacing: '.04em', cursor: p.botao.disabled ? 'default' : 'pointer', marginTop: frase ? 0 : 10 }}>{p.botao.label}</button>
               {p.botao.alt && <button type="button" onClick={p.botao.alt.onClick}
                 style={{ ...OSW, width: '100%', marginTop: 8, background: '#7C3AED', color: '#fff', border: `3px solid ${INK}`, borderRadius: 14, padding: 12, textAlign: 'center', boxShadow: '4px 4px 0 #000', fontSize: 16, fontWeight: 900, cursor: 'pointer' }}>{p.botao.alt.label}</button>}
               {p.botao.alt2 && <button type="button" onClick={p.botao.alt2.onClick}
                 style={{ ...OSW, width: '100%', marginTop: 8, background: '#FFC400', color: INK, border: `3px solid ${INK}`, borderRadius: 14, padding: 12, textAlign: 'center', boxShadow: '4px 4px 0 #000', fontSize: 16, fontWeight: 900, cursor: 'pointer' }}>{p.botao.alt2.label}</button>}
-              {p.botao.sub && <small style={{ textAlign: 'center', fontSize: 12, lineHeight:1.4,fontWeight: 700, opacity: .9, marginTop: 8 }}>{p.botao.sub}</small>}
+              {p.botao.sub && <small style={{ textAlign: 'center', fontSize: 12, lineHeight:1.4,fontWeight: 700, opacity: .9, marginTop: 8 }}>{p.botao.sub}</small>}</>}
             </div>
           </div>}
 
@@ -523,8 +526,14 @@ export function CentralCarreira(p: CentralProps) {
           {p.raioX && <CartaoRaioX r={p.raioX} />}
           {/* 📊 TABELA → abre Tabelas. Celular: 5 linhas; desktop: a tabela inteira */}
           {!p.posJogo&&<div className="ll-central-card ll-c-tabela" style={{ background: CREME }}>
-            <Cabecalho titulo={t('📊 Tabela', '📊 Table')} sub={p.divName.toLowerCase()} link={t('abrir', 'open')} onClick={() => p.onTab('tabelas')} />
-            {p.preTemporada ? <p style={{ margin: 0, padding: '10px 13px', fontSize: 12, fontWeight: 700, color: '#5a5647' }}>{t('Ninguém jogou ainda. A tabela começa a contar no 1º jogo.', 'Nobody has played yet. The table starts counting from the first match.')}</p> :
+            <Cabecalho titulo={t('📊 Tabela', '📊 Table')} sub={(p.tabelaComp?.titulo ?? p.divName).toLowerCase()} link={t('abrir', 'open')} onClick={() => p.onTab('tabelas')} />
+            {p.tabelaComp ? <button type="button" className="ll-central-link" onClick={() => p.onTab('tabelas')} style={{ width: '100%' }}>
+              {p.tabelaComp.linhas.map((x, i) => { const eu = p.tabelaComp!.linhas.findIndex(y => y.you); const noCel = i < 4 || x.you || (eu < 4 && i === 4); return (
+                <div key={x.name} className={`ll-central-row${noCel ? '' : ' ll-central-not-desk'}`} style={{ padding: '6px 9px', gap: 6, fontSize: 11.5, background: x.you ? '#FFF3C4' : undefined, outline: x.you ? `2px solid ${GOLD}` : undefined, outlineOffset: -2 }}>
+                  <span style={{ width: 17, color: '#777' }}>{i + 1}º</span><Escudo nome={x.name} size={18} /><span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{x.name}</span><b>{x.pts}</b>
+                </div>
+              ) })}
+            </button> : p.preTemporada ? <p style={{ margin: 0, padding: '10px 13px', fontSize: 12, fontWeight: 700, color: '#5a5647' }}>{t('Ninguém jogou ainda. A tabela começa a contar no 1º jogo.', 'Nobody has played yet. The table starts counting from the first match.')}</p> :
             <button type="button" className="ll-central-link" onClick={() => p.onTab('tabelas')} style={{ width: '100%' }}>
               {tabelaCurta.map(x => { const pos = posDe(x.name) ?? 0; return (
                 <div key={x.name} className={`ll-central-row${noCelular.has(x.name) ? '' : ' ll-central-not-desk'}`} style={{ padding: '6px 9px', gap: 6, fontSize: 11.5, background: x.you ? '#FFF3C4' : undefined, outline: x.you ? `2px solid ${GOLD}` : undefined, outlineOffset: -2 }}>

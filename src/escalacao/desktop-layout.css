@@ -161,3 +161,6 @@
  .residencia-home{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,1fr);gap:20px;align-items:start}.residencia-home>div{border:3px solid #0c0c0c;border-radius:14px;padding:16px;background:#fff}
  .ll-residencia-summary{display:grid;gap:16px}.ll-residencia-summary p{font:600 13px/1.5 Arial,sans-serif;margin:0 0 12px}.ll-residencia-summary button{margin:4px 8px 0 0}
 }
+
+/* 05/12: Monte Final no PC em 2 colunas (eram 56 cartas numa fila só; o Passar a vez ficava lá no fim) */
+@media(min-width:1024px){.ll-monte-lista{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}.ll-monte-lista>*{margin-top:0!important;grid-column:1/-1}.ll-monte-lista>.ll-monte-carta{grid-column:auto}}

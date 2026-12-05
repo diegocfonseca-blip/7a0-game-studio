@@ -1,11 +1,56 @@
-## 🌐 03/12 — Carreira online: controle do dono + 3 novidades — NO BRANCH, NÃO PUBLICADO (mockups aprovados: "Ok pode fazer tudo")
+## 🔎 05/12 (manhã) — 3ª leva da auditoria · NO BRANCH, NÃO PUBLICADO
+- Conferências com prints: Oficial/tradicional 11 de 11 e carreira online 5 de 5 passaram (leva 1, 2 e os consertos da online).
+- Brasil Oficial (Diego: *"clube real começa com estádio pronto"*): carreira NOVA nasce com os setores 100% (melhorias de fora seguem obra;
+  carreira em andamento não muda) · Série A com Libertadores/Sul-Americana/Rebaixamento (1–5 · 6–11 · 17–20, aproximação: as vagas reais
+  dependem da Copa do Brasil) · Central mostra a tabela do estadual · nome real do estádio na aba Clube · estadual sem afirmar mando
+  (o confronto não guarda mandante) · 1ª rodada do Brasileirão com a mesma data na aba Jogos e na Central · Monte fala "vagas abertas".
+- Carreira online: "Dia marcado" agora aparece DENTRO da carreira (dia encerrado, pausa e antes da 1ª rodada) — na sala de espera ele
+  ficava 1 s na tela · "Entrar por código" aceita também o código da carreira (`co2Codigo`) · fila de salvamento com no máximo 1 envio a
+  cada 5 s pelo relógio (o reteste viu ~2 gravações/s por quase 3 min numa pausa; `confirma()` de quem sai continua descarregando na hora).
+- ⏳ FALTA: escudo do Guarany-SE (sem arte) · semifinal do estadual diz "ida e volta" e o teste viu jogo único (conferir) · "estádio 33%
+  pronto" com setores 100% (a conta inclui melhorias) · convidado da online não escolhe nome do clube · selo DONO sobre o nome no celular ·
+  abas da online repetem cabeçalho/Master/controle · painel antigo na tela de criar · O Martelo fica em "pré-temporada" no estadual.
+- 🧹 Carreiras de teste no banco: "Auditoria Claude" e "Reteste Claude" (além das antigas E2E Turma e teste-claude).
+
+## 🔎 05/12 — Auditoria das carreiras (tradicional, Brasil Oficial e online) · TUDO NO BRANCH, NÃO PUBLICADO
+Diego pediu analisar erros e visual feio e mandou consertar tudo. Feito no branch `claude/denis-save-file-x1osct` (4 commits de 05/12):
+- Tradicional/Oficial: faixa do Master assinado some no estadual (escondia o jogo no celular) · carimbo ASSINADO fora do valor · Monte no PC
+  (título, contraste, 2 colunas) · rodapé sem conta com 2 botões · botão da decisão pendente uma vez só na Central · toque no jogador abre
+  a ficha na T1 · cada rodada do estadual com o seu dia · aviso "fase já decidida" só depois do apito · estados nos grupos da Série D ·
+  textos (plural de gols, "viram", "monte · pagou N", formação só com técnico, Sondar no Mercado, gás no Oficial, título da cerimônia).
+- Carreira online: convidado não tem mais botão de começar antes do dono (ficava preso no 0×0 e ganhava moeda) · quem entra pela lista
+  relê a sala inteira (via as regras de sala rápida) · "Dia encerrado" ≠ "Pausado" na Central · sem a faixa "não salva na nuvem" ·
+  textos "host/sala" → "dono/carreira" · atalho "↩️ Voltar".
+- Conferido na tela (10 de 12 passaram) só a 1ª leva; 2ª leva e a carreira online compilam mas faltam prints.
+- ⏳ ESPERANDO O DIEGO: estádio do Oficial nasce "várzea nível 0" até pro Flamengo (mexe na economia) · escudo do Guarany-SE (falta arte) ·
+  legenda G4/Z4 da Série A do Oficial e resultado do estadual na Central (tela nova → mockup antes).
+- ⏳ A INVESTIGAR (carreira online): "Dia marcado" não aparece pro dono antes de começar · código muda quando a carreira começa ·
+  convidado não escolhe o nome do clube · selo DONO em cima do nome no celular · toda aba repete cabeçalho/Master/controle do dono ·
+  painel antigo "Testes e ferramentas" na tela de criar.
+- ❓ Não confirmado: lineup trocado no meio do estadual pode refazer rodadas já jogadas (o mundo é refeito do elenco de agora); pênaltis
+  do estadual lentos (pode ser a bancada).
+
+## 🌐 04/12 — Carreira online: o reteste achou 2 coisas
+- ⚔️ Retrospecto do clássico divergia entre os dois (A: 0·0·2, B: 1·1·0) porque usava o placar da coletiva, que é de cada aparelho.
+  Conserto NO BRANCH (não publicado): conta só os jogos da temporada (iguais em todo aparelho).
+- ✅ CONSERTADO NO BRANCH (04/12): a trava comparava a internacional com a temporada NOVA (na janela de contratos o seasonNo já subiu);
+  agora `CO2_FECHA`/`Co2FecharTemporada` olham `seasonNo − 1`, e o botão "Mesmo time" some na carreira online (não existe lá).
+  Conferido com o save real travado (E2E Turma): CO2_FECHA passa. Detalhe original:
+- 🌎 **FIM DA T1 TRAVADO (anterior a 03/12, desde 27/11)**: na carreira E2E Turma (792F3B) os dois apertaram "⏭️ Pular as competições",
+  o passo aparece ✅ INTERNACIONAL, mas `careerInternationalHistory` não ganha a linha da temporada → "Mesmo time" não faz nada (botão
+  mudo) e o Leilão diz "Falta a temporada internacional". Suspeita: `begin(null, [])` em `career-international-view.tsx` sai cedo
+  quando `p.co2.amigos` ainda é falso e a campanha "pular" nunca nasce/termina. Régua do bloqueio: `CO2_FECHA` (store) e
+  `Co2FecharTemporada` (co2-telas). Nenhuma carreira real afetada em 04/12 (só as 2 de teste existiam). Investigar antes de alguém
+  chegar no fim da T1.
+
+## 🌐 03/12 — Carreira online: controle do dono + 3 novidades — ✅ PUBLICADO 03/12 ~23h BRT (commit ec6cdb86, deploy verde; Diego: "Publique as coisas da carreira online")
 - 👑 Faixa de situação igual pra todos (rolando/⏸ pausado pelo dono/já já) + Controle do dono enxuto; ⏸ pausa só na Dinâmica.
 - ⚔️ Clássico da turma: rival de GENTE na agenda da Central fica roxo/vermelho + cartão de destaque com o retrospecto da coletiva.
 - 📰 Enquanto você esteve fora: alcançou 2+ rodadas de uma vez (`CO2_ALCANCA_RODADAS`) → `co2.ausencia` → jornal na Central (`co2-fora.tsx`), some no "Entendi".
 - 🗓️ Dia marcado: banco JÁ APLICADO (`docs/sql/co2-dia-marcado-20261203.sql`, só tabelas/funções novas); tela em `co2-agenda.tsx`
   (sala de espera da carreira, "Suas carreiras" e home). Testado com as 2 contas: convidado não marca, dono marca, "vou", home lê, sem conta não lê.
 
-## 🌐 03/12 — Carreira online: teste com 2 contas — consertos NO BRANCH, NÃO PUBLICADOS
+## 🌐 03/12 — Carreira online: teste com 2 contas — consertos ✅ PUBLICADOS junto (ec6cdb86; as contas de teste NÃO foram pro ar)
 - 🛟 **Master/caixa do convidado sumia no F5**: ao reconectar o aparelho pede o estado e o dono responde com a carreira INTEIRA dele;
   quem acabou de recarregar aceitava como a própria (com o caixa/contratos velhos do seu clube) e gravava por cima. Agora a foto de
   temporada do dono só é aceita por quem pediu a foto de largada sem ter clube guardado (`co2QueroFotoInicial`); o resto volta pelo save.
@@ -16340,16 +16385,3 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
   18 cores do escudo do clube, 4 formatos, 4 desenhos, 48 símbolos próprios do clã). Banco já no ar (`20261204233000_cla_emblema_montado.sql`);
   a tela (`EditorEmblema` em cla.tsx) está no branch esperando o OK do Diego (print `scripts/mockups/cla-emblema/editor.png`).
   Reverter: tela = reverter o commit; banco aceita os dois formatos sem quebrar ninguém.
-
-## 👀 05/12 — Dupla vê a convocação ao vivo (Copa do Mundo, Liberta, Champions, Mundial, regionais)
-- Diego (sala dos Gigantes): o parceiro da dupla só via "Fulano está convocando · 92s". Agora quem convoca grava o rascunho em
-  `room_players.copa_rascunho` (só a própria linha, folga de 1,2 s) e o parceiro vê o campinho enchendo (`ConvocacaoAoVivo`, copa-mundo.tsx).
-  Só leitura: nenhum botão, nenhuma ação, nenhum assento; a ficha da Copa continua saindo só de `copa.xiKeys`. Roleta pra decidir quem
-  convoca: NÃO (já decide na sala de espera e atrasaria o ritmo).
-- 🟢 LIBERADO PRA TODOS em 05/12 (`DUPLA_AO_VIVO_GERAL = true`; false volta só Diego + Futpoint). A gravação do rascunho vale pra todos (invisível). Falta: teste
-  numa dupla de verdade e liberar geral. Print: `scripts/mockups/dupla-ao-vivo/editor.png`.
-- 🛡️ 05/12 também: convocação da Copa no 3-4-3 (sem lateral) derrubava a tela (38 quedas `copa-sala`) — corrigido e publicado.
-
-## 🟢🌍 05/12 — SUPER MUNDIAL LIBERADO PRA TODOS
-- Diego: *"Quero q lance o supermundial pra todos já"*. `SUPER_MUNDIAL_GERAL = true` (sport.ts), selo NOVO nas duas opções (lobby.tsx), novidade na home.
-  Story e vídeo de 28/11 reenviados (`scripts/posts/story-super-mundial.png`, `scripts/posts/super-mundial-reels.mp4`). Reverter = `false`.

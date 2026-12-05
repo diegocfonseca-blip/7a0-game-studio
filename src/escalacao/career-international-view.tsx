@@ -1,4 +1,5 @@
 import { criteriosDaTemporada, versaoComCriterios } from './criterios-carreira'
+import { bateBusca } from './busca'
 import { ListaRolavel } from './lista-rolavel' // 📜 23/11: barra + dica de rolagem na convocação
 import { usePenaltisCampo } from './campo2d-penaltis-react'
 import {contextoPartidaCompeticao} from './presidencia-partida-competicao'
@@ -484,7 +485,7 @@ function InscricaoClube({ userTeam, clube, comp, onConfirm }: { userTeam: string
     if (bySec(c.pos as Section).length >= need[c.pos as Section]) { setAviso(tr(`${c.pos} já está completo no ${rotuloFormacao(shape)} — tire um pra convocar ${c.name}.`, `${c.pos} is already full in the ${rotuloFormacao(shape)} — remove one to call up ${c.name}.`)); return }
     setXi(ids => [...ids, c.id]); setAviso(null)
   }
-  const list = real.filter(c => c.pos === tab && c.name.toLowerCase().includes(q.toLowerCase()))
+  const list = q.trim() ? real.filter(c => bateBusca(q, c.name, c.club, c.year)) : real.filter(c => c.pos === tab) // 🔎 05/12: sem acento e em todas as posições
   const linha = (slots: { sec: Section; c: PoolCard | null }[]) => <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-end', gap: 4 }}>
     {slots.map((sl, i) => sl.c ? <JogadorNoCampo key={i} nome={sl.c.name} clube={sl.c.club} ano={sl.c.year} tag={sl.sec} alt={pc ? 64 : 52} fonteNome={pc ? 11.5 : 10} rosto={faces} /> : <VagaNoCampo key={i} tag={sl.sec} alt={pc ? 64 : 52} />)}
   </div>

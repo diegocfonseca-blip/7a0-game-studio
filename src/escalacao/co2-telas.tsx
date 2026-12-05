@@ -782,6 +782,11 @@ export function Co2Temporada({ entradasLocais, round, roundReady, seasonOver, on
         ? <Co2Faixa cor={GOLD} ic="⏸" titulo={tr('Pausado pelo dono', 'Paused by the owner')} sub={comanda ? tr('Todo mundo vê esta faixa. O jogo volta quando você seguir.', 'Everyone sees this. The match resumes when you continue.') : tr('O jogo volta quando ele seguir. Dá pra mexer no time.', 'The match resumes when they continue. You can tweak your team.')} />
         : <Co2Faixa cor={GREEN} claro ic="⚽" titulo={tr(`Rodada ${sala.rodada + 1} rolando`, `Round ${sala.rodada + 1} on`)} sub={dinamica ? tr('A próxima segue sozinha.', 'The next one follows by itself.') : tr('Pra todo mundo ao mesmo tempo.', 'For everyone at the same time.')} />)}
       {sala.fase === 'espera' && <Co2Faixa cor="#F4ECD6" ic="🌙" titulo={tr('Dia encerrado pelo dono', 'Day ended by the owner')} sub={comanda ? tr('A carreira fica guardada. Quando a turma voltar, retome daqui.', 'The career stays saved. When the crew is back, resume from here.') : tr('A carreira fica guardada e continua de onde parou na próxima sessão.', 'The career stays saved and continues from here next session.')} />}
+      {/* 🗓️ 05/12: o "Dia marcado" só existia na sala de espera, que pula sozinha pra carreira em ~1 s — ninguém conseguia marcar nem
+          dizer "Eu vou". Agora mora DENTRO da carreira, nas horas paradas: dia encerrado, pausa e antes da 1ª rodada. */}
+      {(sala.fase === 'espera' || sala.pausado || (sala.fase === 'preparo' && sala.rodada === 0)) && (
+        <Co2DiaMarcado salaId={sala.id} nome={sala.nome} codigo={sala.codigo} souDono={comanda} meuUid={sn.uid} dono={sala.dono} clubes={sn.clubes.map(c => ({ user_id: c.user_id, nome: c.nome }))} />
+      )}
       {comanda && <Co2ControleDono sala={sala} mundo={sn.mundo} dinamica={dinamica} restante={restante} onComeca={() => { void comeca() }} />}
     </div>
   )
