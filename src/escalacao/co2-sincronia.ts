@@ -11,6 +11,9 @@ export class Co2Fila<T> {
   private envia: (dados: T) => Promise<boolean>
   private erro: (falhou: boolean) => void
   private espera: number
+  /** 🛑 05/12: `confirma()` de fora (sair, voltar a conexão) descarrega tudo na hora; o envio do relógio respeita um intervalo */
+  private urgente = false
+  private ultimoEnvio = 0
   constructor(envia: (dados: T) => Promise<boolean>, erro: (falhou: boolean) => void = () => {}, espera = 800) { this.envia = envia; this.erro = erro; this.espera = espera }
   atualiza(chave: string, dados: T): void {
     if (this.fechada) return
@@ -20,16 +23,18 @@ export class Co2Fila<T> {
     if (this.timer) clearTimeout(this.timer)
     if (chave !== this.salva) {
       if (!this.pendenteDesde) this.pendenteDesde = Date.now()
-      const atraso = Math.min(this.espera, Math.max(0, 10_000 - (Date.now() - this.pendenteDesde)))
-      this.timer = setTimeout(() => { this.timer = undefined; void this.confirma() }, atraso)
+      const atraso = Math.max(Math.min(this.espera, Math.max(0, 10_000 - (Date.now() - this.pendenteDesde))), this.ultimoEnvio ? 5000 - (Date.now() - this.ultimoEnvio) : 0) // no máximo 1 envio a cada 5 s pelo relógio
+      this.timer = setTimeout(() => { this.timer = undefined; void this.roda(false) }, atraso)
     }
   }
-  async confirma(): Promise<boolean> {
+  async confirma(): Promise<boolean> { return this.roda(true) }
+  private async roda(urgente: boolean): Promise<boolean> {
     if (this.fechada) return false
+    if (urgente) this.urgente = true
     if (this.timer) { clearTimeout(this.timer); this.timer = undefined }
     if (this.enviando) { await this.enviando; return this.fechada ? false : this.atual?.chave === this.salva }
     this.enviando = this.grava()
-    try { return await this.enviando } finally { this.enviando = undefined }
+    try { return await this.enviando } finally { this.enviando = undefined; this.urgente = false }
   }
   private async grava(): Promise<boolean> {
     while (!this.fechada && this.atual && this.atual.chave !== this.salva) {
@@ -44,9 +49,18 @@ export class Co2Fila<T> {
         return false
       }
       this.salva = tentativa.chave
+      this.ultimoEnvio = Date.now()
       this.pendenteDesde = 0
       this.falhas = 0
       this.erro(false)
+      // 🛑 05/12 (reteste da carreira online: o aparelho do dono gravou ~2×/s por quase 3 min): se o estado mudou ENQUANTO o envio
+      // ia, o laço mandava outro na hora, sem respiro. Agora o próximo espera 5 s (a última versão é a que vai) — menos quando
+      // alguém pediu pra descarregar agora (sair da carreira, conexão voltou).
+      if (!this.urgente && !this.fechada && this.atual && this.atual.chave !== this.salva) {
+        if (!this.pendenteDesde) this.pendenteDesde = Date.now()
+        if (!this.timer) this.timer = setTimeout(() => { this.timer = undefined; void this.roda(false) }, Math.max(this.espera, 5000))
+        return false
+      }
     }
     return !this.fechada
   }

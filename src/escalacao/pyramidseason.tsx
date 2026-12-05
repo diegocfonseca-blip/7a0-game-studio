@@ -10148,7 +10148,7 @@ export function BbClubeOverlay({ onClose, inline }: { onClose: () => void; /** �
             <MultiClubeBuy jaTem={state.multiClube?.team} opcoes={multiOpcoes} coins={coins} preco={4000} isLenda={isLenda}
               onBuy={team => dispatch({ type: 'BUY_MULTICLUBE', team })} bb />
           ) : (
-            <StadiumTab st={state.stadiums?.[youId]} coins={coins} clubPage={pagina}
+            <StadiumTab nomeReal={state.oficial && !estadioDoClube(state.oficial.clube).inventado ? estadioDoClube(state.oficial.clube).nome : undefined} st={state.stadiums?.[youId]} coins={coins} clubPage={pagina}
               onInvest={sec => dispatch({ type: 'STADIUM_INVEST', mgrId: youId, sector: sec })}
               onBuild={e => dispatch({ type: 'STADIUM_BUILD', mgrId: youId, ext: e })} bb
               // 🏀🗺️ 16/11 (Diego: *"pq apareceu essa maquete se já tem o mapa p todos… mapa q tem q ser p basquete"*): na ABA Clube
@@ -13626,7 +13626,7 @@ export function PyramidSeasonScreen() {
     const prox = copaNaSemana && meNaFaseCopa ? { dia: diaDaRodada(calSn, round) + CAL_QUARTA * DIA_MS, hora: 21, comp: `${tr('Copa', 'Cup')} · ${copaNome(copaRound)}`, adv: advCopa(copaRound) ?? '?', casa: true }
       : pp && rProx <= 38 ? { dia: diaDaRodada(calSn, rProx), hora: horaDaRodada(rProx), comp: tr('Liga', 'League'), adv: pp.adv, casa: pp.casa } : null
     const vazios = calFase === 'dias' ? diasEntre(diaDaRodada(calSn, round), diaDaRodada(calSn, round + 1)) : []
-    const hoje = calFase === 'pre' ? (estadualPendente ? diaDoEstadual(calSn, estadualRetoma, preRounds.length) : diaPreTemporada(calSn)) : calFase === 'copa' && estadualOn ? diaDoEstadual(calSn, copaRound, preRounds.length) : calFase === 'copa' ? (copaMid && !done ? diaDaRodada(calSn, round) + CAL_QUARTA * DIA_MS : diaDaFaseCopa(calSn, copaMid ? Math.max(0, copaRound - nCopaBase) : copaRound)) : calFase === 'fim' ? diaDaRodada(calSn, 38) : calFase === 'jogo' ? diaDaRodada(calSn, round) : calI > vazios.length && vazios.length > 0 ? diaDaRodada(calSn, round + 1) : calI > 0 ? vazios[Math.min(calI, vazios.length) - 1] : diaDaRodada(calSn, round)
+    const hoje = calFase === 'pre' ? (estadualPendente ? diaDoEstadual(calSn, estadualRetoma, preRounds.length) : estadualFeito ? diaDaRodada(calSn, 1) : diaPreTemporada(calSn)) : calFase === 'copa' && estadualOn ? diaDoEstadual(calSn, copaRound, preRounds.length) : calFase === 'copa' ? (copaMid && !done ? diaDaRodada(calSn, round) + CAL_QUARTA * DIA_MS : diaDaFaseCopa(calSn, copaMid ? Math.max(0, copaRound - nCopaBase) : copaRound)) : calFase === 'fim' ? diaDaRodada(calSn, 38) : calFase === 'jogo' ? diaDaRodada(calSn, round) : calI > vazios.length && vazios.length > 0 ? diaDaRodada(calSn, round + 1) : calI > 0 ? vazios[Math.min(calI, vazios.length) - 1] : diaDaRodada(calSn, round)
     const naCentral = tab === 'central'
     const grande = naCentral || tab === 'jogos'
     const pausado = calFase === 'dias' && !calNaTela && calI < calFim
@@ -14108,7 +14108,8 @@ export function PyramidSeasonScreen() {
           const partes = est ? pg.name.slice(ESTADUAL_PREFIXO.length).split(' · ') : [pg.name]
           const nome = est ? (NOME_ESTADUAL[partes[0]] ?? partes[0]) : pg.name
           const ld = advDe(tie.a, tie.b)
-          agenda.push({ dia: diaDoEstadual(sn, preRounds.indexOf(pg), preRounds.length), comp: [nome, nome], fase: est ? partes.slice(1).join(' · ') : undefined, onde: state.oficial ? estadioDoClube(ld.casa ? euNome : ld.adv).nome : undefined, ...ld, arte: 'copaBr' })
+          // 05/12: o confronto do estadual não guarda quem é o mandante (o seu clube vem sempre primeiro) — a Central dizia 'em casa, no seu estádio' em todo jogo, até contra o rival. Sem mando conhecido, não afirma.
+          agenda.push({ dia: diaDoEstadual(sn, preRounds.indexOf(pg), preRounds.length), comp: [nome, nome], fase: est ? partes.slice(1).join(' · ') : undefined, adv: ld.adv, casa: null, arte: 'copaBr' })
         }
       }
       // ⚽ a liga: os próximos jogos da fase que está correndo
@@ -14302,7 +14303,7 @@ export function PyramidSeasonScreen() {
                 🏗️ ESTRUTURA (Agência 2.0, ordem aprovada pelo Diego): o DESENHO do
                 estádio continua a primeira coisa visível (sagrado) → patrocínio →
                 agência. Então aqui o patrocínio só aparece ANTES no jogo clássico. */}
-            <StadiumTab clubPage={mapaComoClube?(business?'business':insidePanel?'works':'map'):undefined} atalhos={mapaComoClube&&!insidePanel&&!business?(obra,pronto)=><AtalhosDoClube compact={visualV2} museum={museuDisponivel} onSelect={abrirDestinoNoMapa} obra={obra} pronto={pronto} contratos={!masterAtivo(state.careerMaster?.[youId], state.seasonNo ?? 1)}/>:undefined} initialSection={insidePanel?'extras':undefined} museumImprovement={museuDisponivel?<MuseuMelhoria state={state} mgrId={youId} onOpen={()=>setClubeSub('museu')}/>:undefined} presidencyView={insidePanel?undefined:presidentPending?<EstadioCarregando/>:stadiumMapAvailable?<VagaDoMapa/>:undefined} cinematic={privateCareer} st={state.stadiums?.[youId]} coins={state.careerCoins?.[youId] ?? 0} medicoOn={!!state.agenciaOn} divClube={(state.careerPlacements?.[`m${youId}`] ?? state.careerDivision ?? 'V') as string}
+            <StadiumTab nomeReal={state.oficial && !estadioDoClube(state.oficial.clube).inventado ? estadioDoClube(state.oficial.clube).nome : undefined} clubPage={mapaComoClube?(business?'business':insidePanel?'works':'map'):undefined} atalhos={mapaComoClube&&!insidePanel&&!business?(obra,pronto)=><AtalhosDoClube compact={visualV2} museum={museuDisponivel} onSelect={abrirDestinoNoMapa} obra={obra} pronto={pronto} contratos={!masterAtivo(state.careerMaster?.[youId], state.seasonNo ?? 1)}/>:undefined} initialSection={insidePanel?'extras':undefined} museumImprovement={museuDisponivel?<MuseuMelhoria state={state} mgrId={youId} onOpen={()=>setClubeSub('museu')}/>:undefined} presidencyView={insidePanel?undefined:presidentPending?<EstadioCarregando/>:stadiumMapAvailable?<VagaDoMapa/>:undefined} cinematic={privateCareer} st={state.stadiums?.[youId]} coins={state.careerCoins?.[youId] ?? 0} medicoOn={!!state.agenciaOn} divClube={(state.careerPlacements?.[`m${youId}`] ?? state.careerDivision ?? 'V') as string}
               onInvest={sec => dispatch({ type: 'STADIUM_INVEST', mgrId: youId, sector: sec })}
               onBuild={e => dispatch({ type: 'STADIUM_BUILD', mgrId: youId, ext: e })}
               onInvestParking={stadiumMapAvailable&&PRESIDENCY_PARKING_STAGES_RELEASED?expectedStage=>dispatch({type:'STADIUM_PARKING_INVEST',mgrId:youId,expectedStage}):undefined}
