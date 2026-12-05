@@ -42,7 +42,7 @@ import { corDoClubeReal } from './cores-clubes-reais' // 🎽 26/11: camisa do c
 import { SeloClube } from './selo-clube'
 import { clubesMundial as _clubesS, melhorClubeMundial as _melhorS, nomeClubeMundial as _nomeS, confedDoClube } from './mundial-sala'
 import { SorteioAoVivo, PalcoAntesDoSorteio, montaSorteio, urnaDeClubes, ehDadosSorteio, duracaoSorteioMs, pistaDoCraque, type DadosSorteio } from './sorteio-clubes'
-import { CMModal, ConvocacaoScreen, type Formation } from './copa-mundo'
+import { CMModal, ConvocacaoScreen, ConvocacaoAoVivo, useGravaRascunho, rascunhoValido, type Formation } from './copa-mundo'
 import { RelogioConvocacao, SEG_CONVOCA_SALA } from './relogio-convocacao'
 import { NaoSai, useChamaNaVez, CartaoSuaVez, AvisoDupla } from './proxima-competicao'
 import { quemAgePorAssento, minhaDuplaNaCopa, duplaDoAssento, quemAgePeloEstado, soQuemEstaNaSala, minhaDuplaPeloEstado, duplaDoAssentoPeloEstado, type DuplaDoEstado } from './dupla-copa'
@@ -75,7 +75,7 @@ const chaveCarta = (c: { name: string; club: string; year: number }) => `${c.nam
 
 type Fase = 'aviso' | 'sorteio' | 'bandeira' | 'banner' | 'convocacao' | 'torneio'
 interface LinhaFase { edicao: number; seed: number; fase: Fase; vez_uid: string | null; ate: string | null; times: TimeMundial[] | null; campeao: string | null }
-interface LinhaSala { user_id: string; player_index: number; manager_name: string; copa: Pick | null; dupla_partner_of?: string | null; dupla_categories?: Record<string, string> | null }
+interface LinhaSala { user_id: string; player_index: number; manager_name: string; copa: Pick | null; dupla_partner_of?: string | null; dupla_categories?: Record<string, string> | null; copa_rascunho?: unknown }
 
 const segundosAte = (ate?: string | null) => (ate ? Math.max(0, Math.ceil((new Date(ate).getTime() - agoraSala()) / 1000)) : 0)
 
@@ -227,7 +227,7 @@ export function MundialSalaGate({ roomId, souDono, meuUid, classificacao, matchS
   const ler = useCallback(async () => {
     try {
       const [{ data: pls, error: e1 }, { data: fs, error: e2 }] = await Promise.all([
-        supabase.from('room_players').select('user_id, player_index, manager_name, copa, dupla_partner_of, dupla_categories').eq('room_id', roomId),
+        supabase.from('room_players').select('user_id, player_index, manager_name, copa, dupla_partner_of, dupla_categories, copa_rascunho').eq('room_id', roomId),
         supabase.from('esc_copa_salas').select('edicao, seed, fase, vez_uid, ate, times, campeao').eq('room_id', roomId).eq('edicao', edicao).limit(1),
       ])
       if (e1 || e2 || !pls || !fs) return null
@@ -264,6 +264,9 @@ export function MundialSalaGate({ roomId, souDono, meuUid, classificacao, matchS
   }, [porEstado, assentos, duplas, linhas, meuUid, presentes])
   const euUid = dupla?.age ?? meuUid
   const soAssisto = !!dupla && dupla.age !== meuUid
+  // 👀 05/12: dupla — quem convoca grava o rascunho; o parceiro só lê e vê o campinho ao vivo
+  const gravaRascunho = useGravaRascunho(roomId, meuUid, !!dupla && !soAssisto)
+  const rascunhoDupla = soAssisto && dupla ? rascunhoValido(linhas.find(l => l.user_id === dupla.age)?.copa_rascunho) : null
   const nomeDe = useMemo(() => new Map(linhas.map(l => [l.user_id, semEmoji(l.manager_name)])), [linhas])
   const picks = useMemo(() => { const m = new Map<string, Pick>(); for (const l of linhas) if (temClube(l.copa)) m.set(l.user_id, l.copa); return m }, [linhas])
   // a FILA: TODOS os times da liga entram (32 vagas ≥ a liga), mas só GENTE escolhe na tela; o bot leva o melhor que sobrou na ficha
@@ -498,10 +501,11 @@ export function MundialSalaGate({ roomId, souDono, meuUid, classificacao, matchS
         </div>
       </CompetitionStage>
 
+      {fase?.fase === 'convocacao' && soAssisto && dupla && minha && !temTime(minha) && <ConvocacaoAoVivo pais={minha.pais} poolPronto={poolDoClube(minha.pais)} emblema={<SeloClube clube={minha.pais} size={26} />} rascunho={rascunhoDupla} nomeAge={dupla.nomeAge} seg={seg} />}
       {/* a convocação (a MESMA tela da Copa do Mundo, com o elenco do clube) abre sozinha */}
       {fase?.fase === 'convocacao' && convocaAberta && minha && !temTime(minha) && !soAssisto && (
         <CMModal>
-          <ConvocacaoScreen pais={minha.pais} poolPronto={poolDoClube(minha.pais)} emblema={<SeloClube clube={minha.pais} size={30} />} rotuloTime={tr('seu clube', 'your club')} prazoSeg={seg}
+          <ConvocacaoScreen pais={minha.pais} poolPronto={poolDoClube(minha.pais)} emblema={<SeloClube clube={minha.pais} size={30} />} rotuloTime={tr('seu clube', 'your club')} prazoSeg={seg} aoMudar={gravaRascunho}
             fecharam={{ total: picks.size, nomes: [...picks].filter(([, p]) => temTime(p)).map(([u]) => nomeDe.get(u) ?? '').filter(Boolean) }}
             onBack={() => setConvocaAberta(false)}
             aoEstourar={(parcial, f) => { setConvocaAberta(false); void gravaTime(parcial.map(chaveCarta), f, true) }}

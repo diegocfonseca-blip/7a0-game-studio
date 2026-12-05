@@ -16340,3 +16340,12 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
   18 cores do escudo do clube, 4 formatos, 4 desenhos, 48 símbolos próprios do clã). Banco já no ar (`20261204233000_cla_emblema_montado.sql`);
   a tela (`EditorEmblema` em cla.tsx) está no branch esperando o OK do Diego (print `scripts/mockups/cla-emblema/editor.png`).
   Reverter: tela = reverter o commit; banco aceita os dois formatos sem quebrar ninguém.
+
+## 👀 05/12 — Dupla vê a convocação ao vivo (Copa do Mundo, Liberta, Champions, Mundial, regionais)
+- Diego (sala dos Gigantes): o parceiro da dupla só via "Fulano está convocando · 92s". Agora quem convoca grava o rascunho em
+  `room_players.copa_rascunho` (só a própria linha, folga de 1,2 s) e o parceiro vê o campinho enchendo (`ConvocacaoAoVivo`, copa-mundo.tsx).
+  Só leitura: nenhum botão, nenhuma ação, nenhum assento; a ficha da Copa continua saindo só de `copa.xiKeys`. Roleta pra decidir quem
+  convoca: NÃO (já decide na sala de espera e atrasaria o ritmo).
+- Quem VÊ: só Diego + Futpoint (`DUPLA_AO_VIVO_GERAL = false`, sport.ts). A gravação do rascunho vale pra todos (invisível). Falta: teste
+  numa dupla de verdade e liberar geral. Print: `scripts/mockups/dupla-ao-vivo/editor.png`.
+- 🛡️ 05/12 também: convocação da Copa no 3-4-3 (sem lateral) derrubava a tela (38 quedas `copa-sala`) — corrigido e publicado.

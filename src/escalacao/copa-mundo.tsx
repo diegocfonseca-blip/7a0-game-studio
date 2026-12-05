@@ -20,7 +20,7 @@ import {MASCOTES,mascoteKeyDoTime} from './mascotes'
 // ⚠️ SEGURANÇA: tudo roda LOCAL neste arquivo. Nada entra no reducer/estado do
 // jogo — persistência própria em localStorage (llcopa:<seed>). Reverter = tirar
 // o <CopaMundoGate> do fim de temporada.
-import { useTelaPC } from './sport'
+import { useTelaPC, useDuplaAoVivo } from './sport'
 import './convocacao-pc.css' // 🖥️ 04/11: convocação no PC em 3 colunas
 import { FORMACOES_JOGO, FORMATIONS } from './types'
 import { TunelFinal, FestaCampeao, Trofeu, TemaCompCtx, FraseCopa } from './competicoes-visual' // 🎬 túnel da final e festa do campeão (23/10)
@@ -769,8 +769,10 @@ export function SelecaoScreen({ paises16, myPos, myClub, onPick, onClose,onDecli
 }
 
 // ── tela 2: CONVOCAÇÃO (mockup aprovado: listão A-Z sem categoria, 11 na veia) ──
-export function ConvocacaoScreen({ pais, onBack, onDone, prazoSeg, aoEstourar, poolPronto, emblema, rotuloTime, fecharam }: {
+export function ConvocacaoScreen({ pais, onBack, onDone, prazoSeg, aoEstourar, poolPronto, emblema, rotuloTime, fecharam, aoMudar }: {
   pais: string; onBack: () => void; onDone: (xi: PoolCard[], f: Formation) => void
+  /** 👀 05/12: na DUPLA, cada marcação vai pro parceiro ver ao vivo (`ConvocacaoAoVivo`). Só informa: não decide nada. */
+  aoMudar?: (r: RascunhoConvocacao) => void
   /** 🏟️ COPA REGIONAL (10/10): o elenco de um CLUBE em vez do de um país. Sem isto, tudo
       como sempre (a Copa do Mundo continua lendo `countryPool(pais)`). */
   poolPronto?: Record<Sec, PoolCard[]>
@@ -839,6 +841,8 @@ export function ConvocacaoScreen({ pais, onBack, onDone, prazoSeg, aoEstourar, p
   const ready = total === 11 && missing.length === 0
   const list = pool[tab].filter(c => !q || c.name.toLowerCase().includes(q.toLowerCase()))
 
+  const aoMudarRef = useRef(aoMudar); aoMudarRef.current = aoMudar
+  useEffect(() => { aoMudarRef.current?.({ keys: Object.keys(sel), form, ...(alas ? { alas: true } : {}) }) }, [sel, form, alas])
   const switchForm = (f: Formation, ala = false) => {
     if (f === form) { setAlas(ala); return } // 5-3-2 ↔ 3-5-2: mesmas vagas, a convocação fica
     setForm(f); setAlas(ala); setSel({}) // troca de esquema zera a convocação (regras de vaga mudam)
@@ -1911,3 +1915,74 @@ function AbasSeOnline({ on, children, ...rest }: { on: boolean; children: ReactN
   return on ? <AbasCopaAntiga {...rest}>{children}</AbasCopaAntiga> : <>{children}</>
 }
 const isYouE = (e: Entrant) => e.you
+
+
+// ─── 👀 DUPLA: O PARCEIRO VÊ A CONVOCAÇÃO AO VIVO (05/12) ────────────────────────────────────────────────────────────
+// Diego (sala dos Gigantes): *"a dupla deve que convoca, mas ele não consegue ver a convocação"*. Quem convoca grava o rascunho
+// em `room_players.copa_rascunho` (só a própria linha, com folga de 1,2 s); o parceiro só LÊ e desenha. Nenhum botão, nenhuma ação,
+// nenhum assento: quem convoca continua sendo o mesmo, e a ficha da Copa continua saindo só de `copa.xiKeys`.
+export type RascunhoConvocacao = { keys: string[]; form: Formation; alas?: boolean }
+export function rascunhoValido(r: unknown): RascunhoConvocacao | null {
+  if (!r || typeof r !== 'object') return null
+  const o = r as Record<string, unknown>
+  if (!Array.isArray(o.keys) || !o.keys.every(k => typeof k === 'string') || typeof o.form !== 'string' || !(o.form in NEED)) return null
+  return { keys: (o.keys as string[]).slice(0, 11), form: o.form as Formation, ...(o.alas === true ? { alas: true } : {}) }
+}
+/** quem convoca: devolve o `aoMudar` que grava o rascunho na PRÓPRIA linha da sala (null = não é dupla, não grava nada) */
+export function useGravaRascunho(roomId: string, meuUid: string | null | undefined, ehDupla: boolean): ((r: RascunhoConvocacao) => void) | undefined {
+  const t = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const ult = useRef('')
+  useEffect(() => () => { if (t.current) clearTimeout(t.current) }, [])
+  if (!ehDupla || !meuUid) return undefined
+  return (r: RascunhoConvocacao) => {
+    const k = JSON.stringify(r)
+    if (k === ult.current) return
+    if (t.current) clearTimeout(t.current)
+    t.current = setTimeout(() => { ult.current = k; void Promise.resolve(supabase.from('room_players').update({ copa_rascunho: r }).eq('room_id', roomId).eq('user_id', meuUid)).catch(() => {}) }, 1200)
+  }
+}
+/** o parceiro: o campinho de quem convoca, só pra ver */
+export function ConvocacaoAoVivo(props: { pais: string; poolPronto?: Record<Sec, PoolCard[]>; rascunho: RascunhoConvocacao | null; nomeAge: string; emblema?: ReactNode; seg?: number }) {
+  return useDuplaAoVivo() ? <ConvocacaoAoVivoTela {...props} /> : null
+}
+export function ConvocacaoAoVivoTela({ pais, poolPronto, rascunho, nomeAge, emblema, seg }: { pais: string; poolPronto?: Record<Sec, PoolCard[]>; rascunho: RascunhoConvocacao | null; nomeAge: string; emblema?: ReactNode; seg?: number }) {
+  const pool = useMemo(() => poolPronto ?? countryPool(pais), [pais, poolPronto])
+  const rostos = useLegendPresentation()
+  const pc = useTelaPC()
+  const porChave = useMemo(() => new Map(SECS.flatMap(s => pool[s]).map(c => [cardKey(c), c])), [pool])
+  const form: Formation = rascunho?.form ?? '4-3-3'
+  const alas = !!rascunho?.alas
+  const need = NEED[form]
+  const marcadas = (rascunho?.keys ?? []).map(k => porChave.get(k)).filter((c): c is PoolCard => !!c)
+  const bySec = (s: Sec) => marcadas.filter(c => c.sec === s)
+  const alt = pc ? 60 : 48
+  return (
+    <div style={{ border: `3px solid ${INK}`, borderRadius: 14, overflow: 'hidden', boxShadow: `4px 4px 0 0 ${INK}`, margin: '10px 0', background: '#fff', maxWidth: 520, marginInline: 'auto' }}>
+      <div style={{ background: INK, color: '#fff', padding: '7px 10px', display: 'flex', alignItems: 'center', gap: 8 }}>
+        {emblema ?? <span style={{ fontSize: 22 }}>{flagOf(pais)}</span>}
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <p style={{ ...OSWALD, fontWeight: 900, fontSize: 13, margin: 0, textTransform: 'uppercase' }}>👀 {tr('Ao vivo', 'Live')} · {pais}</p>
+          <p style={{ fontSize: 10, fontWeight: 700, margin: '1px 0 0', color: 'rgba(255,255,255,.7)' }}>{tr(`${nomeAge} está convocando pela dupla. Você acompanha daqui.`, `${nomeAge} is calling up for your duo. You follow from here.`)}</p>
+        </div>
+        <div style={{ background: GOLD, color: INK, border: `2px solid ${INK}`, borderRadius: 9, padding: '3px 8px', textAlign: 'center' }}>
+          <b style={{ ...OSWALD, fontSize: 14, display: 'block', lineHeight: 1 }}>{marcadas.length}/11</b>
+          <span style={{ fontSize: 7, fontWeight: 900 }}>{alas ? '3-5-2' : rotuloFormacao(form)}{seg !== undefined ? ` · ${seg}s` : ''}</span>
+        </div>
+      </div>
+      <PlacaGol lado="cima" alt={20} />
+      <div style={{ background: `repeating-linear-gradient(180deg, ${GREEN} 0 34px, #166332 34px 68px)`, padding: '8px 6px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {(['ATA', 'MEI', 'DEF', 'GOL'] as (Sec | 'DEF')[]).map(row => {
+          const secs: Sec[] = row === 'DEF' ? (alas ? ['ZAG'] : ['LAT', 'ZAG']) : row === 'MEI' && alas ? ['LAT', 'MEI'] : [row]
+          let slots: { sec: Sec; c: PoolCard | null }[] = []
+          for (const s of secs) { const picked = bySec(s); for (let i = 0; i < need[s]; i++) slots.push({ sec: s, c: picked[i] ?? null }) }
+          if ((row === 'DEF' && !alas) || (row === 'MEI' && alas)) { const lat = slots.filter(x => x.sec === 'LAT'), resto = slots.filter(x => x.sec !== 'LAT'); slots = [...lat.slice(0, 1), ...resto, ...lat.slice(1)] }
+          return <div key={String(row)} style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-end', gap: 4 }}>
+            {slots.map((sl, i) => sl.c ? <JogadorNoCampo key={i} nome={sl.c.name} clube={sl.c.club} ano={sl.c.year} tag={sl.sec} alt={alt} fonteNome={pc ? 11 : 9.5} rosto={rostos} /> : <VagaNoCampo key={i} tag={sl.sec} alt={alt} />)}
+          </div>
+        })}
+      </div>
+      <PlacaGol lado="baixo" alt={20} />
+      {!rascunho && <p style={{ fontSize: 10.5, fontWeight: 700, color: '#666', margin: 0, padding: '6px 10px', textAlign: 'center' }}>{tr('Os convocados aparecem aqui assim que ele marcar.', 'The call-ups show here as soon as they pick.')}</p>}
+    </div>
+  )
+}
