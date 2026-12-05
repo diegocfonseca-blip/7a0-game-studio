@@ -1,3 +1,6 @@
+## 👑 05/12 — Auge de David Villa no Valencia (2009)
+- O atacante Lenda do baralho Europa passa a representar o Valencia 2009, com avatar de uniforme branco e laranja e over 86–92. O avatar do Barcelona 2010 continua disponível para as cartas já guardadas em coleções e saves.
+
 ## 👑 05/12 — David Villa (Barcelona 2010) vira Lenda
 - Baralho Europa, ATA, over 86–92, abaixo dos demais atacantes Lenda dos baralhos BR/Europa/Mundo. O ano de cadastro 2010 mantém a identidade da carta em saves e coleções; o currículo do story cobre a temporada 2010/11 e a seleção espanhola.
 - Avatar da prévia, recortado em WebP transparente. Vissel Kobe 2019 segue na ficha original. Story destaca o recorde de 59 gols em 98 jogos pela Espanha, Euro 2008, Copa de 2010 e Champions de 2011.
