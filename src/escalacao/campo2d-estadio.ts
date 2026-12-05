@@ -69,8 +69,8 @@ export function desenharArquibancada(g: CanvasRenderingContext2D, horizontal: bo
   })
 }
 
-export function desenharTecnicoNaLateral(g: CanvasRenderingContext2D, x: number, y: number,
-  escala: number, horizontal: boolean, cor: string) {
+function desenharTecnico(g: CanvasRenderingContext2D, x: number, y: number,
+  escala: number, horizontal: boolean, cor: string, comemorando: boolean) {
   g.save()
   g.translate(x, y)
   if (!horizontal) g.rotate(Math.PI / 2)
@@ -84,9 +84,35 @@ export function desenharTecnicoNaLateral(g: CanvasRenderingContext2D, x: number,
   g.beginPath(); g.roundRect(-.57, -.41, 1.14, .74, .22); g.fill()
   g.fillStyle = cor
   g.fillRect(-.52, -.30, .13, .40); g.fillRect(.39, -.30, .13, .40)
+  if (comemorando) {
+    g.strokeStyle = '#252d31'
+    g.lineWidth = .27
+    g.lineCap = 'round'
+    g.beginPath(); g.moveTo(.42, -.14); g.lineTo(.70, -.50); g.lineTo(.68, -.99); g.stroke()
+    g.fillStyle = cor
+    g.fillRect(.55, -1.10, .25, .19)
+  }
   g.fillStyle = '#392e25'
   g.beginPath(); g.arc(0, -.54, .31, 0, Math.PI * 2); g.fill()
   g.restore()
+}
+
+/** Duas poses rasterizadas ao montar o campo. Cada quadro continua desenhando um só técnico por lado. */
+export function criarTecnicoNaLateral(escala: number, horizontal: boolean, cor: string, dpr: number) {
+  const raio = Math.ceil(escala * 1.32)
+  const tamanho = raio * 2
+  const poses = [false, true].map(comemorando => {
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.ceil(tamanho * dpr)
+    canvas.height = canvas.width
+    const g = canvas.getContext('2d')!
+    g.scale(canvas.width / tamanho, canvas.height / tamanho)
+    desenharTecnico(g, raio, raio, escala, horizontal, cor, comemorando)
+    return canvas
+  })
+  return (g: CanvasRenderingContext2D, x: number, y: number, comemorando: boolean) => {
+    g.drawImage(poses[comemorando ? 1 : 0], x - raio, y - raio, tamanho, tamanho)
+  }
 }
 
 export function desgasteDaPequenaArea(g: CanvasRenderingContext2D, largura: number, comprimento: number, escala: number,

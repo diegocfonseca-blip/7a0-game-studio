@@ -33,7 +33,7 @@ import { useCampo2DLiberado, useCampo2DTester } from './sport'
 import { pousoDaBola, velocidadeBola, ehBomba, golDeLonge, balancoRede, tremorTrave, vitimaDoChapeu, alturaQuique, QUIQUE_DUR, esticaGoleiro, riscoCarrinho, casaAtacando, type BolaVista } from './campo2d-efeitos'
 import { playTrave, criarClimaSonoroCampo2D } from './sound'
 import { criarTorcidaCampo2D, reacaoTorcida2D } from './campo2d-torcida'
-import { desenharTecnicoNaLateral, desgasteDaPequenaArea, malhaDaRede } from './campo2d-estadio'
+import { criarTecnicoNaLateral, desgasteDaPequenaArea, malhaDaRede } from './campo2d-estadio'
 import { BandeiroesCampo2D, coresBandeiraoCampo2D } from './campo2d-bandeiroes'
 import { emCampoKings, placarParaKTela as placarParaK, type Kings2D } from './kings-liga' // 👑 quantos em campo a cada minuto da Kings (a MESMA conta da regra)
 import { MIN_BOLA, MIN_MATCHBALL } from './kings'
@@ -337,6 +337,10 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
     const mudouVisibilidade = () => { if(document.hidden)climaSonoro.update(null) }
     document.addEventListener('visibilitychange',mudouVisibilidade)
     let tempoTorcida = 0, ultimoTempoCena = -1
+    let golVisto = '', tempoDoGol = 0
+    const tecnicosDaLateral = estadioDetalhado
+      ? [corCasa, corFora].map(cor => criarTecnicoNaLateral(Math.max(4, S * 1.7), deitado, cor, dpr))
+      : null
     // 🪧 placas de propaganda NAS LATERAIS (só deitado — em pé elas ficam atrás dos gols, em HTML, como sempre)
     const placasLaterais = (g: CanvasRenderingContext2D, slot: number) => {
       if (!deitado || !placas.length) return
@@ -609,6 +613,8 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
       cx.drawImage(fundo, 0, 0, CW, CH)
       const reacao = reacaoTorcida2D(cena, quaseVivo.current?.q)
       if (cena.t !== ultimoTempoCena) { tempoTorcida += Math.min(.05, dt / 1000); ultimoTempoCena = cena.t }
+      if (fk !== golVisto) { golVisto = fk; tempoDoGol = tempoTorcida }
+      const tecnicoComemorando = !!fk && !reduzMovimento && !rv && tempoTorcida - tempoDoGol < .55
       torcida?.desenhar(cx, reduzMovimento ? 0 : tempoTorcida, agora, reacao)
       climaSonoro.update(!escondido && !mapOnly && !document.hidden && !vivo.current.pausado && !rv && !penalti
         ? (reacao.tipo === 'quase' ? .9 : .96 + reacao.forca * .2) * Math.sqrt(lotacao) : null)
@@ -699,7 +705,7 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
         const [X, Y] = estadioDetalhado
           ? tr(deitado ? W + PADT * .60 : -PADX * .50, lado === 0 ? L * .64 : L * .36)
           : deitado ? tr(W + PADT * .55, yy) : tr(-PADX * .42, yy)
-        if (estadioDetalhado) desenharTecnicoNaLateral(cx, X, Y, Math.max(4, S * 1.7), deitado, camisa)
+        tecnicosDaLateral?.[lado](cx, X, Y, tecnicoComemorando && cena.festa?.lado === lado)
         if (!tec) continue
         if (!estadioDetalhado) {
           cx.fillStyle = 'rgba(0,0,0,.55)'; cx.fillRect(X - RR - 3, Y - RR - 3, (RR + 3) * 2, (RR + 3) * 2)
