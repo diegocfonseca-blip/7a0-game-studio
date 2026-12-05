@@ -52,7 +52,7 @@ export function AtalhosDoClube({onSelect,obra,pronto,contratos,bb=false,compact=
   ]
   return <div className="cv2-club-shortcuts"><nav aria-label={t('Atalhos do clube','Club shortcuts')}>{cards.map(([id,ic,label,detail,ponto])=><button type="button" key={id} onClick={()=>onSelect(id)}><b>{ic} {label}</b><small>{detail}</small>{ponto&&<i className="cv2-shortcut-dot" aria-label={t('Tem coisa pra fazer','Something to do')}/>}</button>)}</nav>
    <details className="cv2-club-more"><summary>{t('Mais áreas do clube','More club areas')}</summary><nav>{museum&&<button type="button" onClick={()=>onSelect('loja')}>🛍️ {t('Loja da torcida','Supporters’ store')}</button>}<button type="button" onClick={()=>onSelect('agencia')}>🕴️ {t('Agência','Agency')}</button></nav></details>
-   {pronto<100&&<button type="button" className="clube-atalhos-obra" onClick={()=>onSelect('estrutura')}>🏗️ {t(`Seu estádio está ${pronto}% pronto · toque em ESTRUTURA pra melhorar ›`,`Your stadium is ${pronto}% done · tap FACILITIES to upgrade ›`)}</button>}
+   {pronto<100&&<button type="button" className="clube-atalhos-obra" onClick={()=>onSelect('estrutura')}>🏗️ {t(`Estádio e melhorias: ${pronto}% das obras feitas · toque em ESTRUTURA ›`,`Stadium and upgrades: ${pronto}% of works done · tap FACILITIES ›`)}</button>}
   </div>
  }
  const itens:[DestinoClubeMapa,string,string,boolean][]=[
@@ -64,7 +64,7 @@ export function AtalhosDoClube({onSelect,obra,pronto,contratos,bb=false,compact=
  ]
  return <><nav className="clube-atalhos" aria-label={t('Atalhos do clube','Club shortcuts')}>{itens.map(([id,ic,label,ponto])=><button type="button" key={id} onClick={()=>onSelect(id)} aria-label={ponto?`${label} · ${t('tem coisa pra fazer','something to do')}`:label}>
   <i aria-hidden="true">{ic}</i><span>{label}</span>{ponto&&<em aria-hidden="true"/>}</button>)}</nav>
-  {pronto<100&&<button type="button" className="clube-atalhos-obra" onClick={()=>onSelect('estrutura')}>🏗️ {bb?t(`Sua arena está ${pronto}% pronta · toque em OBRAS pra melhorar ›`,`Your arena is ${pronto}% done · tap WORKS to upgrade ›`):t(`Seu estádio está ${pronto}% pronto · toque em OBRAS pra melhorar ›`,`Your stadium is ${pronto}% done · tap WORKS to upgrade ›`)}</button>}</>
+  {pronto<100&&<button type="button" className="clube-atalhos-obra" onClick={()=>onSelect('estrutura')}>🏗️ {bb?t(`Sua arena está ${pronto}% pronta · toque em OBRAS pra melhorar ›`,`Your arena is ${pronto}% done · tap WORKS to upgrade ›`):t(`Estádio e melhorias: ${pronto}% das obras feitas · toque em OBRAS ›`,`Stadium and upgrades: ${pronto}% of works done · tap WORKS ›`)}</button>}</>
 }
 
 export function ObrasDoClube({enabled,children}:{enabled:boolean;children:ReactNode}){
