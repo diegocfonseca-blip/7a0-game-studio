@@ -37,6 +37,7 @@ export class Co2Fila<T> {
     try { return await this.enviando } finally { this.enviando = undefined; this.urgente = false }
   }
   private async grava(): Promise<boolean> {
+    let voltas = 0
     while (!this.fechada && this.atual && this.atual.chave !== this.salva) {
       const tentativa = this.atual
       let ok = false
@@ -56,6 +57,15 @@ export class Co2Fila<T> {
       // 🛑 05/12 (reteste da carreira online: o aparelho do dono gravou ~2×/s por quase 3 min): se o estado mudou ENQUANTO o envio
       // ia, o laço mandava outro na hora, sem respiro. Agora o próximo espera 5 s (a última versão é a que vai) — menos quando
       // alguém pediu pra descarregar agora (sair da carreira, conexão voltou).
+      // 🛑 05/12 (conferência final): no envio URGENTE (sair da carreira) o laço perseguia uma chave que não parava de mudar —
+      // o convidado ficou preso na tela e gravou ~2×/s. Urgente agora = gravar UMA vez a versão daquele momento e liberar; o que
+      // mudar depois segue pelo relógio normal (1 a cada 5 s).
+      // (a 2ª volta continua valendo: pega o que mudou ENQUANTO o 1º envio ia; da 3ª em diante é a chave que não para)
+      if (this.urgente && ++voltas >= 2 && !this.fechada && this.atual && this.atual.chave !== this.salva) {
+        if (!this.pendenteDesde) this.pendenteDesde = Date.now()
+        if (!this.timer) this.timer = setTimeout(() => { this.timer = undefined; void this.roda(false) }, Math.max(this.espera, 5000))
+        return true
+      }
       if (!this.urgente && !this.fechada && this.atual && this.atual.chave !== this.salva) {
         if (!this.pendenteDesde) this.pendenteDesde = Date.now()
         if (!this.timer) this.timer = setTimeout(() => { this.timer = undefined; void this.roda(false) }, Math.max(this.espera, 5000))
