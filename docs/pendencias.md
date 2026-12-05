@@ -16349,3 +16349,7 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
 - 🟢 LIBERADO PRA TODOS em 05/12 (`DUPLA_AO_VIVO_GERAL = true`; false volta só Diego + Futpoint). A gravação do rascunho vale pra todos (invisível). Falta: teste
   numa dupla de verdade e liberar geral. Print: `scripts/mockups/dupla-ao-vivo/editor.png`.
 - 🛡️ 05/12 também: convocação da Copa no 3-4-3 (sem lateral) derrubava a tela (38 quedas `copa-sala`) — corrigido e publicado.
+
+## 🟢🌍 05/12 — SUPER MUNDIAL LIBERADO PRA TODOS
+- Diego: *"Quero q lance o supermundial pra todos já"*. `SUPER_MUNDIAL_GERAL = true` (sport.ts), selo NOVO nas duas opções (lobby.tsx), novidade na home.
+  Story e vídeo de 28/11 reenviados (`scripts/posts/story-super-mundial.png`, `scripts/posts/super-mundial-reels.mp4`). Reverter = `false`.
