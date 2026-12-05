@@ -493,13 +493,14 @@ export function CentralCarreira(p: CentralProps) {
                   </div>
                 )
               })()}
-              <button type="button" onClick={p.botao.onClick} disabled={p.botao.disabled}
+              {/* 🧹 05/12: com decisão pendente o botão e a frase já estão na caixa "Próximo passo" lá em cima — aqui não repete */}
+              {!p.pendingDecision && <><button type="button" onClick={p.botao.onClick} disabled={p.botao.disabled}
                 style={{ ...OSW, width: '100%', background: p.botao.disabled ? '#5a5a5a' : G_OURO, color: p.botao.disabled ? '#ddd' : INK, border: `3px solid ${INK}`, borderRadius: 14, padding: 12, textAlign: 'center', boxShadow: '4px 4px 0 #000', fontSize: 19, letterSpacing: '.04em', cursor: p.botao.disabled ? 'default' : 'pointer', marginTop: frase ? 0 : 10 }}>{p.botao.label}</button>
               {p.botao.alt && <button type="button" onClick={p.botao.alt.onClick}
                 style={{ ...OSW, width: '100%', marginTop: 8, background: '#7C3AED', color: '#fff', border: `3px solid ${INK}`, borderRadius: 14, padding: 12, textAlign: 'center', boxShadow: '4px 4px 0 #000', fontSize: 16, fontWeight: 900, cursor: 'pointer' }}>{p.botao.alt.label}</button>}
               {p.botao.alt2 && <button type="button" onClick={p.botao.alt2.onClick}
                 style={{ ...OSW, width: '100%', marginTop: 8, background: '#FFC400', color: INK, border: `3px solid ${INK}`, borderRadius: 14, padding: 12, textAlign: 'center', boxShadow: '4px 4px 0 #000', fontSize: 16, fontWeight: 900, cursor: 'pointer' }}>{p.botao.alt2.label}</button>}
-              {p.botao.sub && <small style={{ textAlign: 'center', fontSize: 12, lineHeight:1.4,fontWeight: 700, opacity: .9, marginTop: 8 }}>{p.botao.sub}</small>}
+              {p.botao.sub && <small style={{ textAlign: 'center', fontSize: 12, lineHeight:1.4,fontWeight: 700, opacity: .9, marginTop: 8 }}>{p.botao.sub}</small>}</>}
             </div>
           </div>}
 

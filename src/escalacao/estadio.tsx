@@ -300,7 +300,7 @@ export function MasterFaixa({ contrato, seasonNo, recemAssinado }: { contrato: M
   const en = getLang() === 'en'
   const valor = masterValor(contrato)
   return (
-    <div style={{ position: 'relative', background: '#160e08', color: '#f4ecd6', border: `3px solid ${INK}`, borderRadius: 16, boxShadow: `4px 4px 0 ${INK}`, padding: '12px 14px', marginBottom: 12 }}>
+    <div style={{ position: 'relative', background: '#160e08', color: '#f4ecd6', border: `3px solid ${INK}`, borderRadius: 16, boxShadow: `4px 4px 0 ${INK}`, padding: recemAssinado ? '24px 14px 12px' : '12px 14px', marginBottom: 12 }}>
       {recemAssinado && <span style={{ position: 'absolute', top: -12, right: 14, transform: 'rotate(-9deg)', ...OSW, fontWeight: 900, fontSize: 12, color: '#C2452F', border: '3px solid #C2452F', borderRadius: 8, padding: '2px 9px', background: 'rgba(255,255,255,.9)', letterSpacing: '.06em' }}>{tr('ASSINADO', 'SIGNED')}</span>}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
         <div style={{ minWidth: 0 }}>
