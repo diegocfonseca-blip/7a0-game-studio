@@ -1961,8 +1961,8 @@ export function ConvocacaoAoVivoTela({ pais, poolPronto, rascunho, nomeAge, embl
       <div style={{ background: INK, color: '#fff', padding: '7px 10px', display: 'flex', alignItems: 'center', gap: 8 }}>
         {emblema ?? <span style={{ fontSize: 22 }}>{flagOf(pais)}</span>}
         <div style={{ flex: 1, minWidth: 0 }}>
-          <p style={{ ...OSWALD, fontWeight: 900, fontSize: 13, margin: 0, textTransform: 'uppercase' }}>👀 {tr('Ao vivo', 'Live')} · {pais}</p>
-          <p style={{ fontSize: 10, fontWeight: 700, margin: '1px 0 0', color: 'rgba(255,255,255,.7)' }}>{tr(`${nomeAge} está convocando pela dupla. Você acompanha daqui.`, `${nomeAge} is calling up for your duo. You follow from here.`)}</p>
+          <p style={{ ...OSWALD, fontWeight: 900, fontSize: 13, margin: 0, textTransform: 'uppercase' }}>👀 {tr('Você só assiste', 'You are watching')} · {pais}</p>
+          <p style={{ fontSize: 10, fontWeight: 700, margin: '1px 0 0', color: 'rgba(255,255,255,.75)' }}>{tr(`Quem escolhe pela dupla é ${nomeAge}. Você não precisa fazer nada.`, `${nomeAge} picks for your duo. You don't need to do anything.`)}</p>
         </div>
         <div style={{ background: GOLD, color: INK, border: `2px solid ${INK}`, borderRadius: 9, padding: '3px 8px', textAlign: 'center' }}>
           <b style={{ ...OSWALD, fontSize: 14, display: 'block', lineHeight: 1 }}>{marcadas.length}/11</b>
@@ -1982,7 +1982,7 @@ export function ConvocacaoAoVivoTela({ pais, poolPronto, rascunho, nomeAge, embl
         })}
       </div>
       <PlacaGol lado="baixo" alt={20} />
-      {!rascunho && <p style={{ fontSize: 10.5, fontWeight: 700, color: '#666', margin: 0, padding: '6px 10px', textAlign: 'center' }}>{tr('Os convocados aparecem aqui assim que ele marcar.', 'The call-ups show here as soon as they pick.')}</p>}
+      <p style={{ fontSize: 11, fontWeight: 800, color: INK, margin: 0, padding: '7px 10px', textAlign: 'center', background: '#FFF3C4', borderTop: `2px solid ${INK}` }}>{tr(`🤝 Tá tudo certo: é ${nomeAge} quem está montando o time de vocês. Cada jogador que ele marca aparece aqui sozinho.`, `🤝 All good: ${nomeAge} is building your team. Every player they pick shows up here on its own.`)}</p>
     </div>
   )
 }
