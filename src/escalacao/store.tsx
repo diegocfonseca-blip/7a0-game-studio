@@ -9149,6 +9149,10 @@ function iniciaBrasilOficial(s: EscState, nome: string): boolean {
   // atacante"*). Cada clube da série começa com o elenco dele e pode levar UMA carta por posição (usuário e bots, igual). O baralho é
   // a SOBRA do sorteio de cada clube real (A–D): a mesma semente que monta os elencos, então quem não entrou nos 22 de ninguém.
   // Sem carta sobrando o leilão não abre e a temporada começa direto (nunca trava).
+  // 🏟️ 05/12 (Diego: *"No Oficial, clube real começa com estádio pronto"*): o Flamengo aparecia com "Campo de Várzea · nível 0" ao lado
+  // do Maracanã da Central. Carreira NOVA do modo nasce com os SETORES do estádio 100% (gramado e arquibancadas). As melhorias de
+  // fora (loja, telão, estacionamento…) continuam sendo obra a comprar. Carreira já em andamento não é mexida.
+  { const eu = s.managers[s.youIdx]; if (eu) s.stadiums = { ...(s.stadiums ?? {}), [eu.id]: { inv: Object.fromEntries(STADIUM_SECTORS.map(x => [x.k, x.cost])), ext: [] } } }
   if (abreLeilaoAberturaOficial(s, semente, cat as unknown as Record<Sector, Card[]>, rngC)) return true
   s.screen = 'season'
   return true
