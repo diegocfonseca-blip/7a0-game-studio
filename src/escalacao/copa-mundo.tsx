@@ -1,6 +1,7 @@
 import {agendaCopaCarreira,convitesSelecoes} from './copa-mundo-calendario'
 import { bateBusca } from './busca'
 import { AbasCopaAntiga } from './copa-abas-antiga'
+import { RelogioConvocacao, SEG_CONVOCA_SALA } from './relogio-convocacao'
 import './copa-lado.css'
 import {applyCupPlans,cupPlanModifiers} from './copa-planos'
 import {FootballWorldCupView,type CupPenaltyPresentation} from './football-cup-world'
@@ -853,6 +854,11 @@ export function ConvocacaoScreen({ pais, onBack, onDone, prazoSeg, aoEstourar, p
 
   return (
     <div className={pc ? 'cv-pc' : undefined}>
+      {/* ⏱️ 05/12 (Diego, na live do Super Mundial: "o tempo da convocação deveria tá em amarelo em cima e dps vermelho"): a
+          convocação abre numa janela por cima da sala e escondia o relógio amarelo da página — agora o MESMO relógio fica no
+          topo da janela (amarelo, vermelho nos últimos 15 s). O castigo continua escrito: é POR VAGA, não o time inteiro. */}
+      {prazoSeg !== undefined && <RelogioConvocacao seg={Math.max(0, prazoSeg)} total={SEG_CONVOCA_SALA}
+        texto={getLang() === 'en' ? <>Time to call up. If it runs out, <b>each empty position</b> gets the <b>WORST player</b> for that slot. What you picked stays.</> : <>Tempo pra convocar. Se acabar, <b>cada vaga vazia</b> leva o <b>PIOR jogador</b> daquela posição. O que você marcou fica.</>} />}
       <div className="cv-top">
       <div style={{ ...box('#0C0C0C'), padding: '9px 11px', display: 'flex', alignItems: 'center', gap: 9, marginBottom: 9, borderRadius: 13 }}>
         {emblema ?? <span style={{ fontSize: 28 }}>{flagOf(pais)}</span>}
@@ -972,16 +978,6 @@ export function ConvocacaoScreen({ pais, onBack, onDone, prazoSeg, aoEstourar, p
           os piores pra pessoa em cada posição que não for escolhida"*). Repare
           no "em cada posição": quem marcou 7 fica com os 7 dele e leva 4
           pernas-de-pau — o castigo é POR VAGA, não joga fora o que você fez. */}
-      {prazoSeg !== undefined && (
-        <div className="ov3-surface" style={{ border: `3px solid ${INK}`, borderRadius: 12, background: prazoSeg <= 15 ? '#FFE3DC' : '#FFF4CF', boxShadow: `3px 3px 0 0 ${INK}`, padding: '8px 10px', marginBottom: 9 }}>
-          <p style={{ ...OSWALD, fontWeight: 900, fontSize: 15, margin: 0, textAlign: 'center', color: prazoSeg <= 15 ? '#B23B2E' : INK }}>
-            ⏱️ {prazoSeg}s {tr('pra fechar a convocação', 'to close the call-up')}
-          </p>
-          <p style={{ fontSize: 10.5, fontWeight: 800, color: 'rgba(0,0,0,.65)', margin: '3px 0 0', textAlign: 'center', lineHeight: 1.4 }}>
-            {getLang() === 'en' ? <>If time runs out, <b>every position you left empty</b> gets filled by the machine with the <b>WORST player of the country</b> for that slot. What you already picked stays.</> : <>Se o tempo acabar, <b>cada posição que você deixou vazia</b> a máquina preenche com o <b>PIOR jogador do país</b> naquela vaga. O que você já marcou fica.</>}
-          </p>
-        </div>
-      )}
       {ready ? (
         <button onClick={() => onDone(Object.values(sel), form)} style={{ width: '100%', border: `3px solid ${INK}`, borderRadius: 14, padding: 12, fontWeight: 900, fontSize: 14, ...OSWALD, background: `linear-gradient(150deg,#FFE79A,${GOLD} 55%,#E8A200)`, boxShadow: `4px 4px 0 0 ${INK}`, cursor: 'pointer', textTransform: 'uppercase' }}>{tr('✅ Fechar convocação (11/11) — bora pra Copa! 🌍', '✅ Close call-up (11/11) — off to the Cup! 🌍')}</button>
       ) : (
