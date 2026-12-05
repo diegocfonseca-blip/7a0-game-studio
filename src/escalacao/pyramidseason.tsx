@@ -11689,7 +11689,7 @@ export function PyramidSeasonScreen() {
   // (copaFinished) mostra tudo. Assim ninguém lê o artilheiro antes dos jogos.
   const copaScorersShown = useMemo<SeasonScorer[]>(() => {
     if (!copa) return []
-    const upto = copaFinished ? copa.rounds.length : copaRound // fases apitadas
+    const upto = copaFinished ? copa.rounds.length : Math.min(copaRound, copa.rounds.length) // fases apitadas (🛡️ 05/12: copaRound vira 999 com a copa já fechada; sem o teto lia fase que não existe e a tela caía)
     const m = new Map<string, SeasonScorer>()
     for (let r = 0; r < upto; r++) if (!foraDaCopa(copa.rounds[r].name) || copa.rounds[r].name === 'Supercopa') for (const tie of copa.rounds[r].ties) for (const g of tie.goals) {
       const t = g.home ? tie.a : tie.b, div = g.home ? tie.aDiv : tie.bDiv
@@ -11704,7 +11704,7 @@ export function PyramidSeasonScreen() {
   const conmebolScorers = useMemo(() => {
     const out = { liberta: [] as SeasonScorer[], sula: [] as SeasonScorer[] }
     if (!state.oficial || !copa) return out
-    const upto = copaFinished ? copa.rounds.length : copaRound
+    const upto = copaFinished ? copa.rounds.length : Math.min(copaRound, copa.rounds.length)
     for (const [k, eh] of [['liberta', ehPaginaLiberta], ['sula', ehPaginaSula]] as const) {
       const m = new Map<string, SeasonScorer>()
       for (let r = 0; r < upto; r++) if (eh(copa.rounds[r].name)) for (const tie of copa.rounds[r].ties) for (const g of tie.goals) {
