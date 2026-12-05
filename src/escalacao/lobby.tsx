@@ -5375,7 +5375,14 @@ export function EscLobby() {
             // os selos de cima dizem como é o LEILÃO; a competição aparece UMA vez, nesta etiqueta da linha de baixo. Super Mundial e
             // Champions levam a cor delas aqui (era um selo dourado a mais lá em cima); as outras ficam brancas.
             const copaCor = regLbl === 'mundial' || r.game_state?.copaMode === 'supermundial' ? { background: 'linear-gradient(90deg,#FFE27A,#D4A017)', color: '#000' }
-              : regLbl === 'champions' || r.game_state?.copaMode === 'champions' || r.game_state?.copaMode === 'liga_champions' ? { background: '#1E3A8A', color: '#fff' } : { background: '#fff', color: '#000' }
+              : regLbl === 'champions' || r.game_state?.copaMode === 'champions' || r.game_state?.copaMode === 'liga_champions' ? { background: '#1E3A8A', color: '#fff' }
+              // 🎨 05/12 (Diego: *"Copa dos 8 coloque verde… Copa do Mundo coloque cor, Eurocopa também e Copa América também"*): as cores
+              // vêm do tema de cada competição (competicoes-visual.tsx)
+              : Number((r.game_state as GS & { euroNaLiga?: number })?.euroNaLiga) === 16 ? { background: '#1f7fc9', color: '#fff' } // 🌎 Copa América
+              : (r.game_state as GS & { euroNaLiga?: number })?.euroNaLiga ? { background: '#061a52', color: '#FFE14D' } // 🇪🇺 Eurocopa
+              : (r.game_state as GS & { mundoNaLiga?: boolean })?.mundoNaLiga ? { background: 'linear-gradient(90deg,#0E5B2A,#1B7A3D 55%,#c9a000)', color: '#fff' } // 🌐 Copa do Mundo
+              : !regLbl && (!r.game_state?.copaMode || r.game_state.copaMode === 'liga_copa') ? { background: '#1B7A3D', color: '#fff' } // 🏆 Copa dos 8
+              : { background: '#fff', color: '#000' }
             const copaEtq = <span className="inline-block uppercase align-middle" style={{ ...OSWALD, ...copaCor, fontSize: 10.5, fontWeight: 900, border: '2px solid #000', borderRadius: 7, padding: '1px 7px', lineHeight: 1.25 }}>{copaLbl.replace(/\bliga\+/i, m => m[0] === 'L' ? 'Liga + ' : 'liga + ').replace(/\bleague\+/i, 'league + ')}</span>
             const ligaFechadaRoom = !!(r.game_state as GS & { ligaFechada?: boolean })?.ligaFechada // 🏆 liga só com a galera
             const duplasRoom = !!(r.game_state as GS & { duplasMode?: boolean })?.duplasMode // 🤝 sala de duplas
