@@ -624,7 +624,7 @@ export function useSuperMundialLiberado(): boolean {
 }
 // 👀 DUPLA VÊ A CONVOCAÇÃO AO VIVO (05/12, Diego: *"pode fazer já"* · *"só não quero bugs"*): quem convoca SEMPRE grava o rascunho
 // (coluna própria, ninguém mais lê); quem VÊ o campinho ao vivo começa só Diego + Futpoint. Liberar geral = DUPLA_AO_VIVO_GERAL = true.
-const DUPLA_AO_VIVO_GERAL = false
+const DUPLA_AO_VIVO_GERAL = true // 🟢 05/12 (Diego: "Pode p todos já"). false = volta só Diego + Futpoint
 const DUPLA_AO_VIVO_TESTERS = new Set(['diego.c.fonseca@gmail.com', 'gfpicolo13@gmail.com'])
 let duplaAoVivoOk = DUPLA_AO_VIVO_GERAL
 function applyDuplaAoVivo(email?: string | null): void {

@@ -16346,6 +16346,6 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
   `room_players.copa_rascunho` (só a própria linha, folga de 1,2 s) e o parceiro vê o campinho enchendo (`ConvocacaoAoVivo`, copa-mundo.tsx).
   Só leitura: nenhum botão, nenhuma ação, nenhum assento; a ficha da Copa continua saindo só de `copa.xiKeys`. Roleta pra decidir quem
   convoca: NÃO (já decide na sala de espera e atrasaria o ritmo).
-- Quem VÊ: só Diego + Futpoint (`DUPLA_AO_VIVO_GERAL = false`, sport.ts). A gravação do rascunho vale pra todos (invisível). Falta: teste
+- 🟢 LIBERADO PRA TODOS em 05/12 (`DUPLA_AO_VIVO_GERAL = true`; false volta só Diego + Futpoint). A gravação do rascunho vale pra todos (invisível). Falta: teste
   numa dupla de verdade e liberar geral. Print: `scripts/mockups/dupla-ao-vivo/editor.png`.
 - 🛡️ 05/12 também: convocação da Copa no 3-4-3 (sem lateral) derrubava a tela (38 quedas `copa-sala`) — corrigido e publicado.
