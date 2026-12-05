@@ -3283,7 +3283,10 @@ export function EscLobby() {
     if (!user || !joinCode.trim()) return
     setLoading(true); setRoomError('')
     const code = joinCode.trim().toUpperCase()
-    const { data: rd, error: re } = await supabase.from('game_rooms').select('*').eq('code', code).single()
+    let { data: rd, error: re } = await supabase.from('game_rooms').select('*').eq('code', code).maybeSingle()
+    // 🌐 05/12: a carreira online mostra, depois de começar, o código DELA (não o da sala de espera) — e esse código dava
+    // "Sala não encontrada". Agora os dois códigos entram: procura também a sala cuja carreira tem esse código.
+    if (!re && !rd) { const alt = await supabase.from('game_rooms').select('*').eq('game_state->>co2Codigo', code).limit(1).maybeSingle(); rd = alt.data; re = alt.error }
     if (re || !rd) { setRoomError(tr('Sala não encontrada.', 'Room not found.')); setLoading(false); return }
     if (rd.game_state?.__game !== tagAtual()) { setRoomError(tr('Esse código é de outro jogo.', 'That code belongs to another game.')); setLoading(false); return }
     await enterRoom(rd)

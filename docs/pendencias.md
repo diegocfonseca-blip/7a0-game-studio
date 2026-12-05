@@ -1,3 +1,17 @@
+## 🔎 05/12 (manhã) — 3ª leva da auditoria · NO BRANCH, NÃO PUBLICADO
+- Conferências com prints: Oficial/tradicional 11 de 11 e carreira online 5 de 5 passaram (leva 1, 2 e os consertos da online).
+- Brasil Oficial (Diego: *"clube real começa com estádio pronto"*): carreira NOVA nasce com os setores 100% (melhorias de fora seguem obra;
+  carreira em andamento não muda) · Série A com Libertadores/Sul-Americana/Rebaixamento (1–5 · 6–11 · 17–20, aproximação: as vagas reais
+  dependem da Copa do Brasil) · Central mostra a tabela do estadual · nome real do estádio na aba Clube · estadual sem afirmar mando
+  (o confronto não guarda mandante) · 1ª rodada do Brasileirão com a mesma data na aba Jogos e na Central · Monte fala "vagas abertas".
+- Carreira online: "Dia marcado" agora aparece DENTRO da carreira (dia encerrado, pausa e antes da 1ª rodada) — na sala de espera ele
+  ficava 1 s na tela · "Entrar por código" aceita também o código da carreira (`co2Codigo`) · fila de salvamento com no máximo 1 envio a
+  cada 5 s pelo relógio (o reteste viu ~2 gravações/s por quase 3 min numa pausa; `confirma()` de quem sai continua descarregando na hora).
+- ⏳ FALTA: escudo do Guarany-SE (sem arte) · semifinal do estadual diz "ida e volta" e o teste viu jogo único (conferir) · "estádio 33%
+  pronto" com setores 100% (a conta inclui melhorias) · convidado da online não escolhe nome do clube · selo DONO sobre o nome no celular ·
+  abas da online repetem cabeçalho/Master/controle · painel antigo na tela de criar · O Martelo fica em "pré-temporada" no estadual.
+- 🧹 Carreiras de teste no banco: "Auditoria Claude" e "Reteste Claude" (além das antigas E2E Turma e teste-claude).
+
 ## 🔎 05/12 — Auditoria das carreiras (tradicional, Brasil Oficial e online) · TUDO NO BRANCH, NÃO PUBLICADO
 Diego pediu analisar erros e visual feio e mandou consertar tudo. Feito no branch `claude/denis-save-file-x1osct` (4 commits de 05/12):
 - Tradicional/Oficial: faixa do Master assinado some no estadual (escondia o jogo no celular) · carimbo ASSINADO fora do valor · Monte no PC

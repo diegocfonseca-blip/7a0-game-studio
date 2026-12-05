@@ -704,7 +704,9 @@ function StructurePreview({st,id,kind,occupancy,store}:{st?:StadiumSave;id:strin
   {STRUCTURE_VISUALS[id]&&<p><b>{tr('No mapa: ','On the map: ')}</b>{tr(...STRUCTURE_VISUALS[id])}</p>}
  </details>
 }
-export function StadiumTab({ st, coins, onInvest, onBuild, onInvestParking, medicoOn, filial, filialOptions, filialInfo, onBuyFilial, onSellFilial, filialSale, mySquad, filialSquad, loanableOutIds, loanableInIds, onLoanTo, loanContratoAviso, onLoanToRenovando, onLoanFrom, onReturnLoan, loanSlots = 1, trimNotice, onDismissTrimNotice, torcidaPct, chuvaHoje, divClube, cinematic = false, presidencyView, museumImprovement, initialSection, clubPage, saf2, bb = false, atalhos }: {
+export function StadiumTab({ st, coins, onInvest, onBuild, onInvestParking, medicoOn, filial, filialOptions, filialInfo, onBuyFilial, onSellFilial, filialSale, mySquad, filialSquad, loanableOutIds, loanableInIds, onLoanTo, loanContratoAviso, onLoanToRenovando, onLoanFrom, onReturnLoan, loanSlots = 1, trimNotice, onDismissTrimNotice, torcidaPct, chuvaHoje, divClube, cinematic = false, presidencyView, museumImprovement, initialSection, clubPage, saf2, bb = false, atalhos, nomeReal }: {
+  /** 🇧🇷 05/12 Brasil Oficial: o nome REAL do estádio do clube (a aba dizia 'Estádio Municipal' e a Central 'Maracanã') */
+  nomeReal?: string
   clubPage?: 'map' | 'works' | 'business'
   /** 🧭 22/11: atalhos logo embaixo do mapa (só na página do mapa) — recebe se dá pra pagar alguma obra e o % pronto */
   atalhos?: (obra: boolean, pronto: number) => ReactNode
@@ -811,7 +813,7 @@ export function StadiumTab({ st, coins, onInvest, onBuild, onInvestParking, medi
       <div className="ll-est-box" style={{ ...box('#FBF6E9'), padding: 12, marginBottom: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
           <span style={{ fontWeight: 900, fontSize: 15, textTransform: 'uppercase', ...OSW }}>
-            {nomeEstadio ? <>🏟️ {nomeEstadio}</> : lvl.name}
+            {nomeEstadio ? <>🏟️ {nomeEstadio}</> : nomeReal ? <>🏟️ {nomeReal}</> : lvl.name}
             {meuSocio?.ativo && (
               <button type="button" aria-label={tr('Editar nome do estádio','Edit stadium name')} onClick={() => { setNomeTmp(nomeEstadio ?? ''); setErroNome(null); setEdEstadio(v => !v) }}
                 style={{ marginLeft: 7, border: `2px solid ${INK}`, borderRadius: 8, background: '#fff', fontSize: 11, padding: '1px 6px', verticalAlign: 'middle' }}>✏️</button>
