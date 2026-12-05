@@ -2304,6 +2304,10 @@ export function computeSupercopaRei(casa: string, fora: string, world: Record<Di
   const win: 'a' | 'b' = pens ? (pens[0] > pens[1] ? 'a' : 'b') : hg > ag ? 'a' : 'b'
   return { name: SUPERCOPA_REI, slot: 0, ties: [{ a: A, b: B, aDiv: 'A', bDiv: 'A', aggA: hg, aggB: ag, pens, win, goals, legs: [[hg, ag]], legGoals: [goals], legM2: m2 ? [m2] : undefined }] }
 }
+// 📅 05/12: cada página do estadual tem o SEU dia (de 3 em 3 dias, a última cai no sábado da pré-temporada). Antes a Central
+// mostrava todas no mesmo sábado e o cabeçalho de Jogos mostrava outra data pro mesmo jogo.
+const diaDoEstadual = (sn: number, i: number, total: number): number => diaPreTemporada(sn) - Math.max(0, total - 1 - Math.max(0, i)) * 3 * 86400000
+
 export function computeEstadualCarreira(estadual: string, world: Record<Div, SimTeam[]>, seed: number, seasonNo: number, capElite = 1.2, realGoals = false, lineups: RoundLineups = {}, m2On = false, versao?: VersaoM2): { resultado: ResultadoEstadual; rounds: CopaRound[] } | null {
   return computeCompeticaoOficial({ nome: NOME_ESTADUAL[estadual] ?? estadual, prefixo: ESTADUAL_PREFIXO, tag: 'EST', sal: 0xE57AD0, slot: 0, sim: (joga, pen) => simulaEstadual(estadual, (seed ^ Math.imul(seasonNo, 0x85EBCA6B)) >>> 0, joga, pen) }, world, seed, seasonNo, capElite, realGoals, lineups, m2On, versao)
 }
@@ -13617,7 +13621,7 @@ export function PyramidSeasonScreen() {
     const prox = copaNaSemana && meNaFaseCopa ? { dia: diaDaRodada(calSn, round) + CAL_QUARTA * DIA_MS, hora: 21, comp: `${tr('Copa', 'Cup')} · ${copaNome(copaRound)}`, adv: advCopa(copaRound) ?? '?', casa: true }
       : pp && rProx <= 38 ? { dia: diaDaRodada(calSn, rProx), hora: horaDaRodada(rProx), comp: tr('Liga', 'League'), adv: pp.adv, casa: pp.casa } : null
     const vazios = calFase === 'dias' ? diasEntre(diaDaRodada(calSn, round), diaDaRodada(calSn, round + 1)) : []
-    const hoje = calFase === 'pre' ? diaPreTemporada(calSn) : calFase === 'copa' ? (copaMid && !done ? diaDaRodada(calSn, round) + CAL_QUARTA * DIA_MS : diaDaFaseCopa(calSn, copaMid ? Math.max(0, copaRound - nCopaBase) : copaRound)) : calFase === 'fim' ? diaDaRodada(calSn, 38) : calFase === 'jogo' ? diaDaRodada(calSn, round) : calI > vazios.length && vazios.length > 0 ? diaDaRodada(calSn, round + 1) : calI > 0 ? vazios[Math.min(calI, vazios.length) - 1] : diaDaRodada(calSn, round)
+    const hoje = calFase === 'pre' ? (estadualPendente ? diaDoEstadual(calSn, estadualRetoma, preRounds.length) : diaPreTemporada(calSn)) : calFase === 'copa' && estadualOn ? diaDoEstadual(calSn, copaRound, preRounds.length) : calFase === 'copa' ? (copaMid && !done ? diaDaRodada(calSn, round) + CAL_QUARTA * DIA_MS : diaDaFaseCopa(calSn, copaMid ? Math.max(0, copaRound - nCopaBase) : copaRound)) : calFase === 'fim' ? diaDaRodada(calSn, 38) : calFase === 'jogo' ? diaDaRodada(calSn, round) : calI > vazios.length && vazios.length > 0 ? diaDaRodada(calSn, round + 1) : calI > 0 ? vazios[Math.min(calI, vazios.length) - 1] : diaDaRodada(calSn, round)
     const naCentral = tab === 'central'
     const grande = naCentral || tab === 'jogos'
     const pausado = calFase === 'dias' && !calNaTela && calI < calFim
@@ -14098,7 +14102,7 @@ export function PyramidSeasonScreen() {
           const partes = est ? pg.name.slice(ESTADUAL_PREFIXO.length).split(' · ') : [pg.name]
           const nome = est ? (NOME_ESTADUAL[partes[0]] ?? partes[0]) : pg.name
           const ld = advDe(tie.a, tie.b)
-          agenda.push({ dia: diaPreTemporada(sn), comp: [nome, nome], fase: est ? partes.slice(1).join(' · ') : undefined, onde: state.oficial ? estadioDoClube(ld.casa ? euNome : ld.adv).nome : undefined, ...ld, arte: 'copaBr' })
+          agenda.push({ dia: diaDoEstadual(sn, preRounds.indexOf(pg), preRounds.length), comp: [nome, nome], fase: est ? partes.slice(1).join(' · ') : undefined, onde: state.oficial ? estadioDoClube(ld.casa ? euNome : ld.adv).nome : undefined, ...ld, arte: 'copaBr' })
         }
       }
       // ⚽ a liga: os próximos jogos da fase que está correndo
@@ -14152,7 +14156,7 @@ export function PyramidSeasonScreen() {
       agenda.splice(5)
     }
     // 🏟️ 18/11: quando o estadual abre a temporada, a ESTREIA é ele — o camarote mostra esse jogo (e não o 1º da Série, que vem depois)
-    const estreiaEstadual = round === 0 && estadualPendente && agenda[0] && agenda[0].dia === diaPreTemporada(sn) ? agenda[0] : null
+    const estreiaEstadual = round === 0 && estadualPendente && agenda[0] && agenda[0].dia <= diaPreTemporada(sn) ? agenda[0] : null
     const proximoCentral = estreiaEstadual
       ? { rodada: 0, casa: estreiaEstadual.casa === false ? estreiaEstadual.adv : euNome, fora: estreiaEstadual.casa === false ? euNome : estreiaEstadual.adv, rolando: false, rotulo: tr(`⚽ Estreia · ${estreiaEstadual.comp[0]}`, `⚽ First match · ${estreiaEstadual.comp[1]}`) }
       : proximo
@@ -16083,7 +16087,8 @@ export function PyramidSeasonScreen() {
                 campeão). A troca de agora entra na fase SEGUINTE. Sem este aviso
                 o técnico trocava, via a troca no campinho, e não entendia por que
                 em campo continuava o outro. */}
-            {mgrMe && copaPlaying && faseAtualCopa && (
+            {/* 05/12: no estadual, com o jogo ainda esperando o apito (escolha na Central), a fase NÃO está decidida — o aviso assustava antes da estreia */}
+            {mgrMe && copaPlaying && faseAtualCopa && !(estadualOn && copaSegura) && (
               <div style={{ border: `2.5px solid ${INK}`, borderRadius: 12, padding: '9px 11px', marginBottom: 10, background: '#FFF3C4', fontWeight: 800, fontSize: 11, lineHeight: 1.45 }}>
                 🏆 {getLang() === 'en'
                   ? (proxFaseCopa

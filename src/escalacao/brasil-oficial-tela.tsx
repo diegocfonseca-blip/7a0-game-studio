@@ -95,8 +95,9 @@ export function EscolhaClubeOficial({ onEscolher, onVoltar }: { onEscolher: (clu
           {div === 'D' && <>
             <p className="cse-note" style={{ marginBottom: 12 }}>🟫 <b>{tr('Série D:', 'Série D:')}</b> {tr('96 clubes em 16 grupos de 6, jogando no campo de terra. Os 4 primeiros de cada grupo vão pro mata-mata e 6 sobem pra Série C.', '96 clubs in 16 groups of 6, playing on the dirt pitch. The top 4 of each group go to the knockouts and 6 are promoted to Série C.')}</p>
             <label>{tr('Grupo', 'Group')}</label>
-            <div role="group" aria-label={tr('Grupo', 'Group')} style={{ display: 'grid', gridTemplateColumns: 'repeat(8, minmax(0, 1fr))', gap: 6 }}>
-              {Array.from({ length: 16 }, (_, i) => `A${i + 1}`).map(g => <button key={g} type="button" aria-pressed={grupo === g} style={{ ...chip(grupo === g), font: '700 13px Oswald, sans-serif', minHeight: 40 }} onClick={() => { setGrupo(g); setSel(doGrupo(g)[0]?.nome ?? '') }}>{g}</button>)}
+            <div role="group" aria-label={tr('Grupo', 'Group')} style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 6 }}>
+              {/* 05/12: cada grupo mostra os ESTADOS dos clubes dele — antes era só "A1…A16" e achar um clube era abrir grupo por grupo */}
+              {Array.from({ length: 16 }, (_, i) => `A${i + 1}`).map(g => <button key={g} type="button" aria-pressed={grupo === g} style={{ ...chip(grupo === g), font: '700 13px Oswald, sans-serif', minHeight: 44, lineHeight: 1.15 }} onClick={() => { setGrupo(g); setSel(doGrupo(g)[0]?.nome ?? '') }}>{g}<span style={{ display: 'block', font: '700 10px Inter, sans-serif', opacity: .7 }}>{[...new Set(doGrupo(g).map(c => c.uf))].join(' · ')}</span></button>)}
             </div>
           </>}
           <div className="cse-clubs" role="group" aria-label={tr('Clubes', 'Clubs')}>
