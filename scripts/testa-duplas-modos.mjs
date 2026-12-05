@@ -53,6 +53,11 @@ const r = await p.evaluate(async () => {
     // parceiro caiu → quem ficou manda em tudo
     const solo = st.reducer(s, { type: 'DUPLA_SOLO', mgrId: eu, ficouUid: outro })
     ok(st.holPodeAgora(solo, eu, c.id, outro), 'depois de assumir o time, quem ficou não conseguiu PEGAR')
+    // 🔁 05/12: quem tinha sido dado como fora VOLTOU → a divisão 3 e 3 volta (antes ficava travado pra sempre)
+    ok(JSON.stringify(st.reducer(solo, { type: 'DUPLA_VOLTA', mgrId: eu, voltouUid: outro }).duplas) === JSON.stringify(solo.duplas), 'DUPLA_VOLTA aceitou quem NÃO estava fora')
+    const volta = st.reducer(solo, { type: 'DUPLA_VOLTA', mgrId: eu, voltouUid: dono })
+    ok(!volta.duplas[eu].soloUid, 'quem voltou continuou travado (soloUid ficou)')
+    ok(st.holPodeAgora(volta, eu, c.id, dono) && !st.holPodeAgora(volta, eu, c.id, outro), 'depois de voltar, a divisão 3 e 3 não voltou')
     // sem dupla: o de sempre
     const semDupla = { ...s, duplas: undefined }
     ok(st.holPodeAgora(semDupla, eu, c.id, undefined), 'fora de dupla o PEGAR apagou')

@@ -16398,3 +16398,10 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
 - Partida Rápida: a tela 'liberta' do Só Super Mundial agora é guardada (fechar o app não perde o torneio).
 - Sala: o botão 38×19 rodadas some no Só Super Mundial (não tem liga). Liga + Super Mundial (convocando) conferida: igual à Champions convocada.
 - Trava: `npm run super-mundial` (+ FINISH_SEASON e jornal). ⚠️ `npm run relampago` já tinha 4 falhas antes (manchete lida em EN no teste) — não é deste conserto.
+
+## 🤝 05/12 — Dupla: "não lacrou" (salas 4W4348 e C9D8C6 da História dos Gigantes) — FEITO e publicado
+- Causa: o vigia do host dava a pessoa como "saiu" depois de 25s sem presença (minimizar pro zap bastava) e o parceiro assumia tudo
+  SEM VOLTA. Quem retornava nunca mais lacrava e a tela mostrava "🔒 Quem decide é <o próprio nome>" sem botão. C9D8C6: 15 duplas assim.
+- Conserto: 60s fora (não 25) · se muita gente some junta (>30% dos membros das duplas, mín. 3) é a presença piscando e ninguém perde nada ·
+  quem volta e fica 10s recupera a parte dele (`DUPLA_VOLTA`, divisão 3 e 3 volta) · texto usa quem manda de verdade (`soloUid`).
+  Trava: `npm run duplas`. Reverter = reverter o commit.
