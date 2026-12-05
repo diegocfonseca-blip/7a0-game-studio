@@ -10378,6 +10378,7 @@ export function PyramidSeasonScreen() {
   const fotoDoMundo = useRef<Congelado<typeof worldVivo> | null>(null)
   const worldBase = congelaNoApito(fotoDoMundo, done, state.seasonNo ?? 1, worldVivo)
   const co2SnPartida = useCo2()
+  const co2Encerrado = !!state.co2 && co2SnPartida.sala?.fase === 'espera' && (state.round ?? 0) > 0 // 🌙 05/12: dia encerrado ≠ pausado (a Central dizia 'pausado' até pro dono)
   const co2Pausado = !!state.co2 && !!co2SnPartida.sala?.pausado // ⏸ 03/12: a Central e o cabeçalho dizem a mesma coisa que a faixa de Jogos
   const co2M2 = co2SnPartida.mundo?.m2
   const co2Entradas = useMemo(() => state.co2 ? entradasJogoCo2(co2SnPartida.jogos) : undefined, [state.co2?.sala, co2SnPartida.jogos])
@@ -13725,8 +13726,9 @@ export function PyramidSeasonScreen() {
   const esperandoInicio = calOn && !state.co2 && (!manual || copaNaQuarta) && calFase === 'dias' && !coletivaOpen && jogoOk !== chaveJogo && (copaNaQuarta || (calDiasOk && round >= 1 && round < 38 && !chegando))
   const liberaJogo = () => setJogoOk(chaveJogo)
   // 🧭 19/11 (Diego: "faça tb"): no fluxo novo a ESTREIA da temporada também pergunta 📺 2D ou 🏟️ 3D (o resto dos jogos já pergunta na Central)
-  const estreiaEscolhe = fluxoCentral && round === 0 && decisoesOk && !estadualPendente
+  const estreiaEscolhe = fluxoCentral && round === 0 && decisoesOk && !estadualPendente && !state.co2 // 🌐 05/12: na carreira online quem começa é o DONO, pelo controle dele (o convidado apertava e ficava preso no 0×0)
   const comecaEstreia = (d3: boolean, rapido = false) => {
+    if(state.co2)return
     if(checarPreparo())return
     ligaCampo2D(!d3 && !rapido) // ⚡ 20/11: placar rápido = sem 2D, na aba Jogos
     if (!d3) { chegaNoAuto(); if (!maybeEvento()) { dispatch({ type: 'PLAY_ROUND' }); escolheAba('jogos') } return }
@@ -13896,7 +13898,7 @@ export function PyramidSeasonScreen() {
       const g = agendaOficial?.find(x => x.r === rJ)
       const nJogo = g ? agendaOficial!.filter(x => x.fase === g.fase && x.r <= rJ).length : 0
       const rotulo = g ? (rolandoMeu ? tr(`⚽ ${nJogo}º jogo da ${DIV_NAME[myDiv]} rolando`, `⚽ ${DIV_NAME[myDiv]} match ${nJogo} live`) : tr(`⚽ Próximo jogo · ${nJogo}º da ${DIV_NAME[myDiv]}`, `⚽ Next match · ${DIV_NAME[myDiv]} game ${nJogo}`)) : undefined
-      return par ? { rodada: rJ, casa: par[0].name, fora: par[1].name, rolando: rolandoMeu, rotulo: rolandoMeu && co2Pausado ? tr('⏸ Pausado pelo dono', '⏸ Paused by the owner') : rotulo } : null
+      return par ? { rodada: rJ, casa: par[0].name, fora: par[1].name, rolando: rolandoMeu, rotulo: co2Encerrado ? tr('🌙 Dia encerrado', '🌙 Day ended') : rolandoMeu && co2Pausado ? tr('⏸ Pausado pelo dono', '⏸ Paused by the owner') : rotulo } : null
     })()
     // 🔎 RAIO-X DO ADVERSÁRIO (31/10): só o que o jogo JÁ sabe do rival da próxima rodada da liga. O XI e o cansaço
     // saem do MESMO plano que o motor usa (`planosBots`); sem o gás ligado, cansaço fica de fora e o XI é o melhor 11.
@@ -14182,6 +14184,9 @@ export function PyramidSeasonScreen() {
       if (mundoPendente) return { label: tr('🌍 Jogar a Copa do Mundo', '🌍 Play the World Cup'), sub: tr('ela abre o roteiro, em Jogos', 'it opens the wrap-up, in Matches'), onClick: vai('jogos') }
       if (done) return { label: tr('🏁 Fim de temporada — ver', '🏁 Season over — see'), sub: tr('o roteiro está na aba Jogos', 'the wrap-up is in Matches'), onClick: vai('jogos') }
       if (seasonOver) return { label: tr('🏁 Liga encerrada — ver', '🏁 League over — see'), onClick: vai('jogos') }
+      if (state.co2 && round === 0 && decisoesOk) return state.co2.comanda
+        ? { label: tr('▶ Começar a temporada pra todos →', '▶ Start the season for everyone →'), sub: tr('O controle do dono fica na aba Jogos.', 'The owner controls are in the Matches tab.'), onClick: vai('jogos') }
+        : { label: tr('⏳ Esperando o dono começar', '⏳ Waiting for the owner to start'), sub: tr('Tudo pronto do seu lado. A temporada começa pra todos quando o dono apertar.', 'All set on your side. The season starts for everyone when the owner presses start.'), onClick: vai('jogos') }
       if (estreiaEscolhe) return { label: tr('📺 Começar no Campo 2D', '📺 Kick off on the 2D pitch'), sub: tr('2D e placar rápido abrem na aba Jogos · 3D abre no estádio do mapa', '2D and quick scoreboard open in Matches · 3D opens in the map stadium'), onClick: () => comecaEstreia(false),
         alt: { label: tr('🏟️ Começar no Campo 3D', '🏟️ Kick off on the 3D pitch'), onClick: () => comecaEstreia(true) },
         alt2: { label: tr('⚡ Começar no placar rápido', '⚡ Kick off on the quick scoreboard'), onClick: () => comecaEstreia(false, true) } }
@@ -14191,6 +14196,9 @@ export function PyramidSeasonScreen() {
         : { label: preparo?tr(preparo[0],preparo[1]):tr('✍️ Resolver o próximo passo →','✍️ Sort out the next step →'),sub:preparo?tr(preparo[2],preparo[3]):tr('Resolva a decisão pendente em Jogos antes da estreia.','Resolve the pending decision in Matches before kickoff.'),
             onClick: () => { escolheAba('jogos'); setTimeout(() => document.querySelector('[data-passos-virada]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350) } }
       if (!manualAllowed) return { label: tr('📺 Ver a rodada ao vivo', '📺 Watch the round live'), sub: tr('no automático a rodada anda sozinha', 'in auto mode the round runs by itself'), onClick: vai('jogos') }
+      if (co2Encerrado) return state.co2?.comanda
+        ? { label: tr('🌙 Você encerrou o dia', '🌙 You ended the day'), sub: tr('Pra voltar a jogar, use Retomar a carreira na aba Jogos.', 'To play again, use Resume career in the Matches tab.'), onClick: vai('jogos') }
+        : { label: tr('🌙 Dia encerrado pelo dono', '🌙 Day ended by the owner'), sub: tr('A carreira fica guardada e volta quando o dono retomar. Dá pra mexer no time.', 'The career is saved and resumes when the owner comes back. You can tweak your team.'), onClick: vai('jogos') }
       if (co2Pausado) return { label: tr('⏸ Pausado pelo dono', '⏸ Paused by the owner'), sub: tr('A rodada volta quando o dono seguir. Dá pra mexer no time.', 'The round resumes when the owner continues. You can tweak your team.'), onClick: vai('jogos') }
       if (rolando) return { label: tr(`⏳ Rodada ${round} rolando — assistir`, `⏳ Round ${round} live — watch`), onClick: vai('jogos') }
       if (state.co2) return { label: tr(`⏳ Rodada ${round + 1} com a turma`, `⏳ Round ${round + 1} with the crew`), sub: tr('Na carreira online as rodadas seguem o dono. Acompanhe em Jogos.', 'In the online career the rounds follow the owner. Follow along in Matches.'), onClick: vai('jogos') }
@@ -14248,7 +14256,7 @@ export function PyramidSeasonScreen() {
         travado: !decisoesOk,
       } : null}
       posJogo={posJogoPendente?{round,tabela:postTable.table.map(t=>({name:t.name,pts:t.pts,you:t.you})),fase:postTable.phase,onContinue:()=>{if(coletivaOpen){abreColetiva(()=>setPosJogoVisto(posJogoChave));return}setPosJogoVisto(posJogoChave)}}:undefined}
-      tabela={minha.map(t => ({ name: t.name, pts: t.pts, you: t.you }))} jornal={jornal} onDeal={name=>{setDealFocus(name);escolheAba('mercado')}} mercado={{ negocios, maisCaro }} onMercado={mercadoOn ? () => {setDealFocus(undefined);escolheAba('mercado')} : undefined} agenda={agenda} agendaVelha={novaCentral ? null : agendaVelha} botao={botao} onTab={escolheAba} salvar={salvarNuvem}
+      tabela={minha.map(t => ({ name: t.name, pts: t.pts, you: t.you }))} jornal={jornal} onDeal={name=>{setDealFocus(name);escolheAba('mercado')}} mercado={{ negocios, maisCaro }} onMercado={mercadoOn ? () => {setDealFocus(undefined);escolheAba('mercado')} : undefined} agenda={agenda} agendaVelha={novaCentral ? null : agendaVelha} botao={botao} onTab={escolheAba} salvar={state.co2 ? undefined : salvarNuvem /* 🌐 05/12: a carreira online salva sozinha — a faixa 'ainda não foi salva na nuvem' contradizia isso */}
       rankGlobal={null /* 26/10 (Diego: *"tire o rank global da central, deixe na aba do rank"*) */}
       copaChave={copaChaveCentral} copaArtilheiros={copaArtCentral} fotoLendas={fotoLendas}
       semana={calOn && calFase === 'dias' ? calBarra?.proxCard : undefined} raioX={compProximo&&myCopaTie?(()=>{const t=myCopaTie.a.teamId===youId?myCopaTie.b:myCopaTie.a;const f=formacaoAtual({formation:t.formation??'4-3-3'});return {nome:t.name,formacao:f.rotulo,estilo:ESTILO_ROTULO[f.estilo],historicoIndisponivel:true,top:t.xi.filter(c=>!c.fake).slice().sort((a,b)=>(b.lo+b.hi)-(a.lo+a.hi)).slice(0,3).map(c=>({nome:c.name,club:c.club,year:c.year,fame:c.fame})),cansaco:null}})():compProximo||compPalco||estreiaEstadual?null:raioX} />
@@ -16258,7 +16266,7 @@ export function PyramidSeasonScreen() {
           <button onClick={() => dispatch({ type: 'GO_LOBBY' })} className="ll-cx-sair" data-co2-sair
             style={{ width: '100%', marginTop: 16, border: `3px solid ${INK}`, borderRadius: 14, padding: '11px 13px', fontWeight: 900, fontSize: 14, background: '#fff', color: INK, boxShadow: `4px 4px 0 0 ${INK}`, cursor: 'pointer', ...OSWALD, textTransform: 'uppercase' }}>
             {tr('🚪 Sair da carreira', '🚪 Exit career')}
-            <span style={{ display: 'block', fontSize: 9.5, fontWeight: 700, color: '#5a5647', marginTop: 2, textTransform: 'none' }}>{tr('Fica tudo salvo sozinho. Pra voltar: 🌐 Suas carreiras › ▶ Continuar.', 'Everything saves by itself. To come back: 🌐 Your careers › ▶ Continue.')}</span>
+            <span style={{ display: 'block', fontSize: 9.5, fontWeight: 700, color: '#5a5647', marginTop: 2, textTransform: 'none' }}>{tr('Fica tudo salvo sozinho. Pra voltar: 🌐 Suas carreiras › ↩️ Voltar.', 'Everything saves by itself. To come back: 🌐 Your careers › ↩️ Back.')}</span>
           </button>
         ) : state.onlineMode === 'online' ? (
           <button onClick={() => dispatch({ type: 'GO_LOBBY_ONLINE' })} className="text-black/40 text-xs font-semibold underline" style={{ display: 'block', margin: '8px auto 0', background: 'none', border: 'none', cursor: 'pointer', ...OSWALD }}>sair do jogo</button>

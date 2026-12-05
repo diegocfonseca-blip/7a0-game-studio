@@ -1,3 +1,21 @@
+## 🔎 05/12 — Auditoria das carreiras (tradicional, Brasil Oficial e online) · TUDO NO BRANCH, NÃO PUBLICADO
+Diego pediu analisar erros e visual feio e mandou consertar tudo. Feito no branch `claude/denis-save-file-x1osct` (4 commits de 05/12):
+- Tradicional/Oficial: faixa do Master assinado some no estadual (escondia o jogo no celular) · carimbo ASSINADO fora do valor · Monte no PC
+  (título, contraste, 2 colunas) · rodapé sem conta com 2 botões · botão da decisão pendente uma vez só na Central · toque no jogador abre
+  a ficha na T1 · cada rodada do estadual com o seu dia · aviso "fase já decidida" só depois do apito · estados nos grupos da Série D ·
+  textos (plural de gols, "viram", "monte · pagou N", formação só com técnico, Sondar no Mercado, gás no Oficial, título da cerimônia).
+- Carreira online: convidado não tem mais botão de começar antes do dono (ficava preso no 0×0 e ganhava moeda) · quem entra pela lista
+  relê a sala inteira (via as regras de sala rápida) · "Dia encerrado" ≠ "Pausado" na Central · sem a faixa "não salva na nuvem" ·
+  textos "host/sala" → "dono/carreira" · atalho "↩️ Voltar".
+- Conferido na tela (10 de 12 passaram) só a 1ª leva; 2ª leva e a carreira online compilam mas faltam prints.
+- ⏳ ESPERANDO O DIEGO: estádio do Oficial nasce "várzea nível 0" até pro Flamengo (mexe na economia) · escudo do Guarany-SE (falta arte) ·
+  legenda G4/Z4 da Série A do Oficial e resultado do estadual na Central (tela nova → mockup antes).
+- ⏳ A INVESTIGAR (carreira online): "Dia marcado" não aparece pro dono antes de começar · código muda quando a carreira começa ·
+  convidado não escolhe o nome do clube · selo DONO em cima do nome no celular · toda aba repete cabeçalho/Master/controle do dono ·
+  painel antigo "Testes e ferramentas" na tela de criar.
+- ❓ Não confirmado: lineup trocado no meio do estadual pode refazer rodadas já jogadas (o mundo é refeito do elenco de agora); pênaltis
+  do estadual lentos (pode ser a bancada).
+
 ## 🌐 04/12 — Carreira online: o reteste achou 2 coisas
 - ⚔️ Retrospecto do clássico divergia entre os dois (A: 0·0·2, B: 1·1·0) porque usava o placar da coletiva, que é de cada aparelho.
   Conserto NO BRANCH (não publicado): conta só os jogos da temporada (iguais em todo aparelho).

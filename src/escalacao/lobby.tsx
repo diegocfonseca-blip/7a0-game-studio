@@ -981,6 +981,18 @@ export function EscLobby() {
   // 🏟️ 28/11: sala de espera da CARREIRA ONLINE (sala normal do jogo, mode 'carreira2'). Quando o dono começa, a sala ganha
   // `co2Iniciada` e cada convidado é levado pra carreira (vale pra qualquer conta que entrou na sala, não só as de teste).
   const salaCo2Aqui = (room?.game_state?.mode as string | undefined) === 'carreira2'
+  // 🌐 05/12: quem entra pela LISTA de salas chega com um resumo da sala (só nome e modo). Na carreira online isso escondia as regras
+  // da carreira do convidado (ele via as de sala rápida) e atrasava a ida pra carreira. Uma leitura só, ao chegar na sala de espera.
+  useEffect(() => {
+    const g = room?.game_state as (GS & { co2Sala?: string }) | undefined
+    if (phase !== 'waiting' || !room?.id || !salaCo2Aqui || g?.co2Sala) return
+    let vivo = true
+    void supabase.from('game_rooms').select('game_state').eq('id', room.id).maybeSingle().then(({ data }) => {
+      const gs = (data as { game_state?: GS & { co2Sala?: string } } | null)?.game_state
+      if (vivo && gs?.co2Sala) setRoom(r => (r && r.id === room.id ? { ...r, game_state: gs } : r))
+    })
+    return () => { vivo = false }
+  }, [phase, room?.id, salaCo2Aqui]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const g = room?.game_state as (GS & { co2Sala?: string; co2Iniciada?: boolean }) | undefined
     if (phase !== 'waiting' || (room?.game_state?.mode as string | undefined) !== 'carreira2' || !g?.co2Iniciada || !g.co2Sala) return
@@ -6488,7 +6500,7 @@ export function EscLobby() {
       {!chatOff && (() => {
         const carreira = room.game_state?.mode === 'carreira'
         const hostName = players.find(p => p.player_index === 0)?.manager_name ?? 'host'
-        const abrir = carreira ? tr('começa logo a carreira!', 'start the career already!') : tr('abre o pregão!', 'open the auction!')
+        const abrir = carreira || ehCo2Sala ? tr('começa logo a carreira!', 'start the career already!') : tr('abre o pregão!', 'open the auction!')
         const jabs = isHost
           ? [
               { ic: '😏', tx: tr('Calma que já vai começar…', 'Easy, it\'s about to start…') },
@@ -6569,7 +6581,7 @@ export function EscLobby() {
         // "aguardando…" sem saber o quê.
         const ligaOnSala = room.game_state?.mode === 'liga'
         const donoNaSala = players.some(p => p.user_id === room.host_id)
-        const waitMsg = carreira ? tr('Aguardando o host começar a carreira…', 'Waiting for the host to start the career…') : elencoOn ? tr('Aguardando o host começar o Bafo…', 'Waiting for the host to start Bafo…')
+        const waitMsg = carreira || ehCo2Sala ? tr('Aguardando o dono começar a carreira…', 'Waiting for the owner to start the career…') : elencoOn ? tr('Aguardando o host começar o Bafo…', 'Waiting for the host to start Bafo…')
           : ligaOnSala ? (donoNaSala ? tr('👑 O dono da liga já está aqui — ele abre o pregão quando quiser.', '👑 The league owner is here — they open the auction whenever they want.') : tr('👑 O dono da liga ainda não chegou. Só ele abre o pregão — chame no zap!', '👑 The league owner hasn\'t arrived yet. Only they open the auction — give them a call!'))
           : tr('Aguardando o host abrir o pregão…', 'Waiting for the host to open the auction…')
         const esperaLabel = elencoOn ? (bafoConvocando ? tr('🃏 Convocação rolando…', '🃏 Call-up in progress…') : `${tr('Aguardando…', 'Waiting…')} (${bafoAptos.length}/2 ${tr('aptos', 'eligible')})`) : duplasOn ? tr('Aguardando…', 'Waiting…') : `${tr('Aguardando…', 'Waiting…')} (${players.length}/2 ${tr('mín', 'min')})`
@@ -6652,7 +6664,7 @@ export function EscLobby() {
         // nada. Mesmo desenho pra coisas opostas assusta quem tem meses de estante
         // pra perder — e medo de apertar botão é o que faz a pessoa deixar a aba
         // aberta a noite toda.
-        const rotuloSair = ehLiga ? tr('✅ Guardar e sair', '✅ Save and leave') : !souDonoAqui ? tr('🚪 Sair da sala', '🚪 Leave the room') : tr('🚪 Sair e encerrar a sala', '🚪 Leave and close the room')
+        const rotuloSair = ehLiga ? tr('✅ Guardar e sair', '✅ Save and leave') : ehCo2Sala ? (souDonoAqui ? tr('🚪 Sair (a carreira fica guardada)', '🚪 Leave (the career is kept)') : tr('🚪 Sair da carreira', '🚪 Leave the career')) : !souDonoAqui ? tr('🚪 Sair da sala', '🚪 Leave the room') : tr('🚪 Sair e encerrar a sala', '🚪 Leave and close the room')
         return (
           <div className={ownerAccount?'ow-native-exit space-y-1.5':'space-y-1.5'}>
             {ehLiga && (isHost || mandaNaLiga) ? (
