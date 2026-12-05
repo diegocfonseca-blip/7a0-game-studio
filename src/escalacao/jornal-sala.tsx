@@ -302,6 +302,7 @@ function montaEdicaoChampions(state: EscState): EdicaoSala {
 function montaEdicaoRelampago(state: EscState): EdicaoSala {
   const qc = state.quickCopa!
   const en = getLang() === 'en'
+  const sm = state.copaMode === 'supermundial' // 🌍 05/12: Só Super Mundial (grupos + mata-mata em jogo único)
   const pos = posicaoNaChave(qc)
   const mgr = (id: number) => state.managers.find(m => m.id === id)
   const nomeDe = (id: number) => state.league.find(t => t.id === id)?.name ?? mgr(id)?.teamName ?? '?'
@@ -327,12 +328,12 @@ function montaEdicaoRelampago(state: EscState): EdicaoSala {
   const artilheiro = sc ? { nome: sc.name, time: sc.teamName, gols: sc.goals } : null
   const n = pos.size
   const manchete = campeaoLiga
-    ? (en ? `${campeaoLiga.nome.toUpperCase()} WINS THE LIGHTNING KNOCKOUT!` : `${campeaoLiga.nome.toUpperCase()} É O CAMPEÃO DO RELÂMPAGO!`)
-    : (en ? 'FULL TIME IN THE LIGHTNING KNOCKOUT' : 'FIM DE JOGO NO RELÂMPAGO')
+    ? (sm ? (en ? `${campeaoLiga.nome.toUpperCase()} WINS THE SUPER CLUB WORLD CUP!` : `${campeaoLiga.nome.toUpperCase()} É O CAMPEÃO DO SUPER MUNDIAL!`) : en ? `${campeaoLiga.nome.toUpperCase()} WINS THE LIGHTNING KNOCKOUT!` : `${campeaoLiga.nome.toUpperCase()} É O CAMPEÃO DO RELÂMPAGO!`)
+    : (sm ? (en ? 'FULL TIME IN THE SUPER CLUB WORLD CUP' : 'FIM DE JOGO NO SUPER MUNDIAL') : en ? 'FULL TIME IN THE LIGHTNING KNOCKOUT' : 'FIM DE JOGO NO RELÂMPAGO')
   const linhaFina = campeaoLiga
-    ? (en ? `${n} clubs, no league, two legs every round — and the final went to ${campeaoLiga.nome}${placar ? ` (${placar})` : ''}.` : `${n} clubes, sem liga, ida e volta em toda fase — e a final ficou com o ${campeaoLiga.nome}${placar ? ` (${placar})` : ''}.`)
+    ? sm ? (en ? `32 clubs in the 2025 format, groups and one-off knockouts — and the final went to ${campeaoLiga.nome}${placar ? ` (${placar})` : ''}.` : `32 clubes no formato de 2025, grupos e mata-mata em jogo único — e a final ficou com o ${campeaoLiga.nome}${placar ? ` (${placar})` : ''}.`) : (en ? `${n} clubs, no league, two legs every round — and the final went to ${campeaoLiga.nome}${placar ? ` (${placar})` : ''}.` : `${n} clubes, sem liga, ida e volta em toda fase — e a final ficou com o ${campeaoLiga.nome}${placar ? ` (${placar})` : ''}.`)
     : (en ? 'The draw is closed.' : 'A chave fechou.')
-  return { linhas, campeaoLiga, campeaoCopa: null, mesmoDono: false, artilheiro, lanterna: null, manchete, linhaFina, copaNome: en ? 'Lightning Knockout' : 'Relâmpago', nTecnicos: linhas.filter(l => l.humano).length, offline, soRelampago: true, subCampeao: placar ? `${en ? 'final' : 'final'}: ${placar}` : undefined }
+  return { linhas, campeaoLiga, campeaoCopa: null, mesmoDono: false, artilheiro, lanterna: null, manchete, linhaFina, copaNome: sm ? (en ? 'Super Club World Cup' : 'Super Mundial') : en ? 'Lightning Knockout' : 'Relâmpago', ...(sm ? { soSuperMundial: true } : {}), nTecnicos: linhas.filter(l => l.humano).length, offline, soRelampago: true, subCampeao: placar ? `${en ? 'final' : 'final'}: ${placar}` : undefined }
 }
 
 // ── monta a edição inteira a partir do estado ───────────────────────────────
@@ -376,6 +377,8 @@ export interface EdicaoSala {
   // ⚡ MATA-MATA RELÂMPAGO (28/10): também não tem liga. O destaque é o campeão do mata-mata, a "posição" é até onde cada um
   // chegou na chave e a linha de baixo do campeão é a FINAL (não pontos). Mesmo jornal, mesma cara.
   soRelampago?: boolean
+  /** 🌍 05/12: Só Super Mundial (usa a mesma edição do Relâmpago, com o nome certo) */
+  soSuperMundial?: boolean
   subCampeao?: string // texto embaixo do campeão quando não é "N pontos" (Relâmpago: o placar da final)
 }
 
@@ -390,7 +393,7 @@ export interface EdicaoSala {
 // Pedido do Diego: *"tudo deve ser igual… troféus, motor, tudo parecido c outros modos"*.
 export function montaEdicao(state: EscState, vagasCopa: number, zonaDebaixo: number, mundo?: { nome: string; pais: string; copa?: string } | null): EdicaoSala {
   if (state.copaMode === 'champions' && state.champions) return montaEdicaoChampions(state)
-  if (state.copaMode === 'relampago' && state.quickCopa) return montaEdicaoRelampago(state)
+  if ((state.copaMode === 'relampago' || state.copaMode === 'supermundial') && state.quickCopa) return montaEdicaoRelampago(state) // 🌍 05/12: Só Super Mundial também não tem liga — o mata-mata dele roda no mesmo quickCopa
   const table = sortedTable(state.league)
   const n = table.length
   // "Rio × São Paulo" vira "Copa Rio × São Paulo" (EN: "Rio × São Paulo Cup"), pra manchete fechar
@@ -518,7 +521,7 @@ export function JornalDaSala({ ed, onCompartilhar, compartilhando }: { ed: Edica
       {/* banner(s) dos campeões */}
       <div className="newspaper-champions" style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
         {ed.campeaoLiga && (
-          <Banner faixa={ed.soRelampago ? tr('MATA-MATA RELÂMPAGO', 'LIGHTNING KNOCKOUT') : ed.soChampions ? 'CHAMPIONS LEAGUE' : ed.ligaNome ?? 'LIGA LEGENDS'} tag={tr('CAMPEÃO', 'CHAMPION')} time={ed.campeaoLiga.nome}
+          <Banner faixa={ed.soSuperMundial ? tr('SUPER MUNDIAL', 'SUPER CLUB WORLD CUP') : ed.soRelampago ? tr('MATA-MATA RELÂMPAGO', 'LIGHTNING KNOCKOUT') : ed.soChampions ? 'CHAMPIONS LEAGUE' : ed.ligaNome ?? 'LIGA LEGENDS'} tag={tr('CAMPEÃO', 'CHAMPION')} time={ed.campeaoLiga.nome}
             sub={`${ed.campeaoLiga.quem ? tr(`o time do ${ed.campeaoLiga.quem} · `, `${ed.campeaoLiga.quem}'s team · `) : ''}${ed.subCampeao ?? `${ed.campeaoLiga.pts} ${tr('pontos', 'points')}`}`}
             c1="#2E9E5B" c2="#14532d" fita="#DFF3E3" />
         )}
@@ -534,7 +537,7 @@ export function JornalDaSala({ ed, onCompartilhar, compartilhando }: { ed: Edica
         <p style={{ ...COND, fontWeight: 700, fontSize: 11, background: INK, color: GOLD, padding: '7px 10px', letterSpacing: '.05em' }}>{ed.offline ? tr('🏆 OS DONOS DO TORNEIO', '🏆 OWNERS OF THE TOURNAMENT') : tr('🏆 OS DONOS DA NOITE', '🏆 OWNERS OF THE NIGHT')}</p>
         <div style={{ background: '#fff' }}>
           {([
-            ed.campeaoLiga && ['🏆', ed.soRelampago ? tr('CAMPEÃO DO RELÂMPAGO', 'LIGHTNING KNOCKOUT WINNER') : ed.soChampions ? tr('CAMPEÃO DA CHAMPIONS', 'CHAMPIONS LEAGUE WINNER') : tr('CAMPEÃO DA LIGA', 'LEAGUE CHAMPION'), ed.campeaoLiga.nome, `${ed.campeaoLiga.quem} · ${ed.subCampeao ?? `${ed.campeaoLiga.pts} ${tr('pontos', 'points')}`}`, GOLD],
+            ed.campeaoLiga && ['🏆', ed.soSuperMundial ? tr('CAMPEÃO DO SUPER MUNDIAL', 'SUPER CLUB WORLD CUP WINNER') : ed.soRelampago ? tr('CAMPEÃO DO RELÂMPAGO', 'LIGHTNING KNOCKOUT WINNER') : ed.soChampions ? tr('CAMPEÃO DA CHAMPIONS', 'CHAMPIONS LEAGUE WINNER') : tr('CAMPEÃO DA LIGA', 'LEAGUE CHAMPION'), ed.campeaoLiga.nome, `${ed.campeaoLiga.quem} · ${ed.subCampeao ?? `${ed.campeaoLiga.pts} ${tr('pontos', 'points')}`}`, GOLD],
             ed.campeaoCopa && ['🥇', tr(`CAMPEÃO DA ${ed.copaNome.toUpperCase()}`, `${ed.copaNome.toUpperCase()} CHAMPION`), ed.campeaoCopa.nome, ed.campeaoCopa.quem, ROXO],
             ed.artilheiro && (ed.bb
               ? ['🏀', ed.offline ? tr('CESTINHA DO TORNEIO', 'TOURNAMENT TOP SCORER') : tr('CESTINHA DA SALA', 'ROOM TOP SCORER'), ed.artilheiro.nome, `${ed.artilheiro.time} · ${ed.artilheiro.gols} ${tr('pontos', 'points')}`, GREEN]
@@ -685,7 +688,7 @@ export async function buildSalaBlob(ed: EdicaoSala): Promise<Blob | null> {
     x.font = `700 20px ${OSW}`; x.fillStyle = GOLD
     x.fillText(tr('🏆 CAMPEÃO', '🏆 CHAMPION'), bx + bw / 2, y + 180)
   }
-  if (ed.campeaoLiga) desenhaBanner(L, ed.soRelampago ? tr('MATA-MATA RELÂMPAGO', 'LIGHTNING KNOCKOUT') : ed.soChampions ? 'CHAMPIONS LEAGUE' : ed.ligaNome ?? 'LIGA LEGENDS', ed.campeaoLiga.nome, `${ed.campeaoLiga.quem ? tr(`o time do ${ed.campeaoLiga.quem} · `, `${ed.campeaoLiga.quem}'s team · `) : ''}${ed.subCampeao ?? `${ed.campeaoLiga.pts} ${tr('pontos', 'points')}`}`, '#2E9E5B', '#14532d')
+  if (ed.campeaoLiga) desenhaBanner(L, ed.soSuperMundial ? tr('SUPER MUNDIAL', 'SUPER CLUB WORLD CUP') : ed.soRelampago ? tr('MATA-MATA RELÂMPAGO', 'LIGHTNING KNOCKOUT') : ed.soChampions ? 'CHAMPIONS LEAGUE' : ed.ligaNome ?? 'LIGA LEGENDS', ed.campeaoLiga.nome, `${ed.campeaoLiga.quem ? tr(`o time do ${ed.campeaoLiga.quem} · `, `${ed.campeaoLiga.quem}'s team · `) : ''}${ed.subCampeao ?? `${ed.campeaoLiga.pts} ${tr('pontos', 'points')}`}`, '#2E9E5B', '#14532d')
   if (dois && ed.campeaoCopa) desenhaBanner(L + bw + 16, ed.copaNome.toUpperCase(), ed.campeaoCopa.nome, ed.campeaoCopa.quem ? tr(`o time do ${ed.campeaoCopa.quem}`, `${ed.campeaoCopa.quem}'s team`) : tr('campeão do mata-mata', 'knockout champion'), '#8B5CF6', '#4C1D95')
   y += bh + 30
 
@@ -695,7 +698,7 @@ export async function buildSalaBlob(ed: EdicaoSala): Promise<Blob | null> {
   x.fillText(ed.offline ? tr('🏆 OS DONOS DO TORNEIO', '🏆 OWNERS OF THE TOURNAMENT') : tr('🏆 OS DONOS DA NOITE', '🏆 OWNERS OF THE NIGHT'), L + 14, y + 32)
   let dy = y + 46
   const donos: [string, string, string, string, string][] = []
-  if (ed.campeaoLiga) donos.push(['🏆', ed.soRelampago ? tr('CAMPEÃO DO RELÂMPAGO', 'LIGHTNING KNOCKOUT WINNER') : ed.soChampions ? tr('CAMPEÃO DA CHAMPIONS', 'CHAMPIONS LEAGUE WINNER') : tr('CAMPEÃO DA LIGA', 'LEAGUE CHAMPION'), ed.campeaoLiga.nome, `${ed.campeaoLiga.quem} · ${ed.subCampeao ?? `${ed.campeaoLiga.pts} ${tr('pontos', 'points')}`}`, GOLD])
+  if (ed.campeaoLiga) donos.push(['🏆', ed.soSuperMundial ? tr('CAMPEÃO DO SUPER MUNDIAL', 'SUPER CLUB WORLD CUP WINNER') : ed.soRelampago ? tr('CAMPEÃO DO RELÂMPAGO', 'LIGHTNING KNOCKOUT WINNER') : ed.soChampions ? tr('CAMPEÃO DA CHAMPIONS', 'CHAMPIONS LEAGUE WINNER') : tr('CAMPEÃO DA LIGA', 'LEAGUE CHAMPION'), ed.campeaoLiga.nome, `${ed.campeaoLiga.quem} · ${ed.subCampeao ?? `${ed.campeaoLiga.pts} ${tr('pontos', 'points')}`}`, GOLD])
   if (ed.campeaoCopa) donos.push(['🥇', tr(`CAMPEÃO DA ${ed.copaNome.toUpperCase()}`, `${ed.copaNome.toUpperCase()} CHAMPION`), ed.campeaoCopa.nome, ed.campeaoCopa.quem, ROXO])
   if (ed.artilheiro) donos.push(ed.bb
     ? ['🏀', ed.offline ? tr('CESTINHA DO TORNEIO', 'TOURNAMENT TOP SCORER') : tr('CESTINHA DA SALA', 'ROOM TOP SCORER'), ed.artilheiro.nome, `${ed.artilheiro.time} · ${ed.artilheiro.gols} ${tr('pontos', 'points')}`, GREEN]

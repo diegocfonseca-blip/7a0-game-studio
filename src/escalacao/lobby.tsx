@@ -6111,7 +6111,7 @@ export function EscLobby() {
             {mandaNaLiga && !modoEdit && turnoOn && getSport() !== 'basquete' && (() => {
               // ⚡ 38 × 19 rodadas (06/11): só com liga de 20 (liga de 10 já tem as 18 dela; Relâmpago/Só Champions não têm liga)
               const gt = gs as GS & { turnoUnico?: boolean; tamanhoLiga?: number }
-              if (gt?.tamanhoLiga === 10 || gt?.copaMode === 'champions' || gt?.copaMode === 'relampago' || gt?.formation === 'kings') return null
+              if (gt?.tamanhoLiga === 10 || gt?.copaMode === 'champions' || gt?.copaMode === 'relampago' || gt?.copaMode === 'supermundial' || gt?.formation === 'kings') return null
               const agora = gt?.turnoUnico === true
               return (
                 <div className="mt-2">

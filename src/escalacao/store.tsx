@@ -13557,7 +13557,7 @@ function reducerBase(state: EscState, action: Action): EscState {
       if ((s.careerOnline && s.sport !== 'basquete') || s.round < (s.fixtures.length || TOTAL_ROUNDS) || s.screen === 'end') return s
       // ⭐ Só Champions: a liga nunca é jogada (a rodada fica no fim só de fachada) —
       // não existe campeão de liga pra coroar. Quem fecha é o mata-mata da Champions.
-      if (s.copaMode === 'champions' || s.copaMode === 'relampago') return s // ⚡ Relâmpago também não tem liga
+      if (s.copaMode === 'champions' || s.copaMode === 'relampago' || s.copaMode === 'supermundial') return s // ⚡ Relâmpago e 🌍 Só Super Mundial (05/12) também não têm liga
       finishSeason(s)
       return s
     }
@@ -15737,6 +15737,8 @@ function isSoloGameScreen(screen: string, s?: Pick<EscState, 'copaMode'>): boole
   // ⭐ Só Champions (25/09): a partida INTEIRA mora na tela da tabela de 36 — sem
   // guardá-la, fechar o app no meio voltava pra cerimônia e a Champions recomeçava.
   if (screen === 'champions' && s?.copaMode === 'champions') return true
+  // 🌍 05/12: Só Super Mundial — a fase de grupos mora na tela 'liberta'; sem guardar, fechar o app no meio perdia o torneio
+  if (screen === 'liberta' && s?.copaMode === 'supermundial') return true
   return (SOLO_GAME_SCREENS as readonly string[]).includes(screen)
 }
 // 🏛️ MULTICLUBES: qual assento está NO COMANDO num save de carreira. Sem 2º clube

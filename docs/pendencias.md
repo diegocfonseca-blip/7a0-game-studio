@@ -16385,3 +16385,12 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
   18 cores do escudo do clube, 4 formatos, 4 desenhos, 48 símbolos próprios do clã). Banco já no ar (`20261204233000_cla_emblema_montado.sql`);
   a tela (`EditorEmblema` em cla.tsx) está no branch esperando o OK do Diego (print `scripts/mockups/cla-emblema/editor.png`).
   Reverter: tela = reverter o commit; banco aceita os dois formatos sem quebrar ninguém.
+
+## 🌍 05/12 — Só Super Mundial alinhado com a Só Champions (análise pedida pelo Diego)
+- Sem liga = sem "campeão da liga" fantasma: `FINISH_SEASON` (store) e o `RankResultWriter` (screens) agora pulam o Só Super Mundial, igual à Só
+  Champions/Relâmpago (antes o 1º de uma tabela zerada, normalmente o dono, ganhava título de liga no ranking).
+- Jornal O MARTELO: usa a edição do mata-mata (`montaEdicaoRelampago` com `soSuperMundial`), manchete/faixa "Super Mundial".
+- Tela final: "CAMPEÃO DO SUPER MUNDIAL 🌍" com a taça certa; quadro "Fim do Super Mundial · caiu na fase de grupos".
+- Partida Rápida: a tela 'liberta' do Só Super Mundial agora é guardada (fechar o app não perde o torneio).
+- Sala: o botão 38×19 rodadas some no Só Super Mundial (não tem liga). Liga + Super Mundial (convocando) conferida: igual à Champions convocada.
+- Trava: `npm run super-mundial` (+ FINISH_SEASON e jornal). ⚠️ `npm run relampago` já tinha 4 falhas antes (manchete lida em EN no teste) — não é deste conserto.
