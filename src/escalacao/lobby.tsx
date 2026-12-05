@@ -5382,7 +5382,14 @@ export function EscLobby() {
               : (r.game_state as GS & { euroNaLiga?: number })?.euroNaLiga ? { background: '#061a52', color: '#FFE14D' } // 🇪🇺 Eurocopa
               : (r.game_state as GS & { mundoNaLiga?: boolean })?.mundoNaLiga ? { background: 'linear-gradient(90deg,#0E5B2A,#1B7A3D 55%,#c9a000)', color: '#fff' } // 🌐 Copa do Mundo
               : !regLbl && (!r.game_state?.copaMode || r.game_state.copaMode === 'liga_copa') ? { background: '#1B7A3D', color: '#fff' } // 🏆 Copa dos 8
-              : { background: '#fff', color: '#000' }
+              // 🎨 05/12 (Diego: *"já disse que quero todas as competições"*): toda competição com a cor do tema dela, nenhuma branca
+              : regLbl === 'liberta' || r.game_state?.copaMode === 'liga_liberta' ? { background: '#0B0B0B', color: '#C9A227' } // 🏆 Libertadores
+              : regLbl === 'riosp' ? { background: 'linear-gradient(90deg,#1E88E5,#64B5F6 48%,#5c5c5c 52%,#2B2B2B)', color: '#fff' } // 🏖️🏙️ Rio × São Paulo
+              : regLbl === 'sulminas' ? { background: '#2e7d32', color: '#FFC400' } // 🧉 Sul × Minas-Paraná
+              : regLbl === 'nordeste' ? { background: '#F08A2E', color: '#3a1a06' } // 🌵 Copa do Nordeste
+              : r.game_state?.copaMode === 'relampago' ? { background: '#5b34d6', color: '#FFE14D' } // ⚡ Mata-mata Relâmpago
+              : r.game_state?.copaMode === 'liga' ? { background: '#3a3220', color: '#F4ECD6' } // 📊 Só liga
+              : { background: '#F4ECD6', color: '#000' }
             const copaEtq = <span className="inline-block uppercase align-middle" style={{ ...OSWALD, ...copaCor, fontSize: 10.5, fontWeight: 900, border: '2px solid #000', borderRadius: 7, padding: '1px 7px', lineHeight: 1.25 }}>{copaLbl.replace(/\bliga\+/i, m => m[0] === 'L' ? 'Liga + ' : 'liga + ').replace(/\bleague\+/i, 'league + ')}</span>
             const ligaFechadaRoom = !!(r.game_state as GS & { ligaFechada?: boolean })?.ligaFechada // 🏆 liga só com a galera
             const duplasRoom = !!(r.game_state as GS & { duplasMode?: boolean })?.duplasMode // 🤝 sala de duplas
