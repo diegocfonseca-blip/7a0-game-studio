@@ -6814,7 +6814,7 @@ export function EscMonte() {
         )
       })()}
       {isYourTurn && monteMinhaVez ? (
-        <div className="space-y-2">
+        <div className="space-y-2 ll-monte-lista">
           <Box bg={remaining !== null && remaining <= 5 ? RED : GOLD} className="p-3">
             <p className="font-black text-center" style={{ ...OSWALD, color: remaining !== null && remaining <= 5 ? '#fff' : INK }}>
               {tr('SUA VEZ — escolha uma carta', 'YOUR TURN — pick a card')}{remaining !== null ? ` · ${remaining}s` : ''}
@@ -6829,7 +6829,7 @@ export function EscMonte() {
             const afford = bloq !== 'caixa'
             const podePegar = bloq === null
             return (
-            <Box key={c.id} className="p-3">
+            <Box key={c.id} className="p-3 ll-monte-carta">
               <div className="flex items-center justify-between gap-2">
                 <CardFace c={c} />
                 <div className="flex items-center gap-2 shrink-0">

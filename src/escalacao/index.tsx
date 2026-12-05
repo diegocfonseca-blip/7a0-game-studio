@@ -386,7 +386,7 @@ function SoundGate() {
   const on = !isMuted()
   return (
     <button onClick={() => { toggleMuted(); if (!isMuted()) playCoin() }} aria-label={on ? 'Desligar som' : 'Ligar som'}
-      style={{ position: 'fixed', bottom: 10, right: 10, zIndex: 99998, width: 44, height: 44, borderRadius: 999, border: '3px solid #0C0C0C', background: on ? '#F5B301' : '#fff', boxShadow: '0 3px 10px rgba(0,0,0,.3)', fontSize: 19, cursor: 'pointer', lineHeight: 1 }}>
+      style={{ position: 'fixed', bottom: 10, right: 10, zIndex: 99998, width: 38, height: 38, borderRadius: 999, border: '3px solid #0C0C0C', background: on ? '#F5B301' : '#fff', boxShadow: '0 3px 10px rgba(0,0,0,.3)', fontSize: 16, opacity: .92, /* 05/12: menor, pra cobrir menos os botões do canto */ cursor: 'pointer', lineHeight: 1 }}>
       {on ? '🔊' : '🔇'}
     </button>
   )
