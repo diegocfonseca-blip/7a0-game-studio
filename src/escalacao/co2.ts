@@ -22,7 +22,7 @@ export type Co2Clube = { sala: string; assento: number; user_id: string; nome: s
 /** O que é de todos e não muda a cada rodada: a ordem dos clubes de gente (uid por posição = id do técnico no jogo). */
 export type Co2Mundo = { ordem: string[]; inicio?: Co2Inicio; v?: number; /** 🔀 26/11 (Diego): ⚡ Dinâmica = rodadas seguem direto · 🧭 Livre = PRONTO a cada rodada (o padrão de antes) */ modo?: 'dinamica' | 'livre'; aoVivoDesde?: number; /** 🤖 26/11: quantos bots disputam o leilão (0–5, o dono escolhe na largada) */ bots?: number; /** 🌍 27/11 Copa do Mundo única: quem o dono pulou na fila dos convites (sumiu) e os campeões já decididos (pro ranking igual em todo aparelho) */ copaPula?: { season: number; ids: number[] }; copaHist?: { season: number; campeao: string; pais: string }[]; /** 🌎 27/11 Libertadores/Champions únicas: quem o dono pulou na fila dos convites e os títulos carimbados (ranking igual em todo aparelho) */ intlPula?: { season: number; ids: number[] }; intlHist?: import('./co2-internacional').Co2IntlHist[]; /** ⏱️ 27/11: o relógio da vez (o dono carimba quando a vez/fase muda) e as escolhas automáticas (o pior clube; os piores 11 saem do clube, iguais em todo aparelho) */ intlVez?: { season: number; mgrId: number; fase: 'escolha' | 'convoca'; desde: string }; intlAuto?: { season: number; por: Record<number, string | null> }; /** ⏱️ 27/11: o mesmo relógio/automático na Copa do Mundo (seleção carimbada; os piores 11 saem dela) */ copaVez?: { season: number; mgrId: number; fase: 'escolha' | 'convoca'; desde: string }; copaAuto?: { season: number; por: Record<number, string | null> }; /** ⏱️ 27/11 (Diego: *"nas configurações do host p ele escolher os tempos"*): pausa = anúncio/virada · rodada = PRONTO da 🧭 Livre (segundos) */ tempos?: { pausa: number; rodada: number }; /** 🏆 26/11: regras do fim da temporada carimbadas pelo dono (as mesmas em todo aparelho, nunca da conta de cada um) */ fim?: { copaBR: boolean }; /** 🏆 26/11: a escalação da copa do fim, congelada pelo DONO (todo aparelho usa a mesma) */ copaXi?: { season: number; xi: Record<number, string[]> }; /** ⚽🧠 temporada a partir da qual o motor novo decide os jogos de gente (a mesma pra todo aparelho; o dono grava no preparo) */ m2?: number }
 
-type Snap = { aparelho?: string; leilao?: {z:string;em?:string;secreto?:Record<string,unknown>}; conexaoPendente?: boolean; jogos: Co2Jogo[]; desvioJogo?: number; savePendente?: boolean; sala: Co2Sala | null; clubes: Co2Clube[]; uid: string | null; aqui: string[]; mundo: Co2Mundo | null }
+type Snap = { agendaRev?: number; aparelho?: string; leilao?: {z:string;em?:string;secreto?:Record<string,unknown>}; conexaoPendente?: boolean; jogos: Co2Jogo[]; desvioJogo?: number; savePendente?: boolean; sala: Co2Sala | null; clubes: Co2Clube[]; uid: string | null; aqui: string[]; mundo: Co2Mundo | null }
 let snap: Snap = { jogos: [], sala: null, clubes: [], uid: null, aqui: [], mundo: null }
 const ouvintes = new Set<() => void>()
 const avisa = () => ouvintes.forEach(f => { try { f() } catch { /* ignora */ } })
@@ -162,6 +162,7 @@ export async function co2Abrir(salaId: string): Promise<void> {
   await co2VerificaAparelho(true)
   if (!contextoAtual(ctx)) return
   const ch = supabase.channel(`co2:${salaId}`, { config: { presence: { key: uid ?? 'anon' }, broadcast: { self: false } } })
+  ch.on('broadcast', { event: 'agenda' }, () => { if (contextoAtual(ctx)) muda({ agendaRev: (snap.agendaRev ?? 0) + 1 }) }) // 🗓️ 05/12: alguém marcou dia ou disse 'Eu vou' — só o bloco da agenda relê
   ch.on('broadcast', { event: 'sala' }, () => { if (contextoAtual(ctx)) { void co2RecarregaSala().then(() => co2RecarregaJogos()); void co2LeMundo() } })
   ch.on('broadcast', { event: 'clubes' }, () => { if (contextoAtual(ctx)) void co2RecarregaClubes() })
   ch.on('broadcast', { event: 'leilao' }, () => { if (contextoAtual(ctx)) void co2PuxaSinais() })
@@ -217,7 +218,7 @@ export function co2Fechar(): void {
 let fotoInicialAte = 0
 export const co2QueroFotoInicial = (): void => { fotoInicialAte = Date.now() + 120_000 }
 export const co2AceitaFotoInicial = (): boolean => Date.now() < fotoInicialAte
-export function co2Envia(event: 'sala' | 'clubes' | 'acao' | 'estado' | 'pedir_estado' | 'jogo' | 'leilao', payload: unknown = {}): void {
+export function co2Envia(event: 'sala' | 'clubes' | 'acao' | 'estado' | 'pedir_estado' | 'jogo' | 'leilao' | 'agenda', payload: unknown = {}): void {
   if(event==='acao'||event==='estado'){if(co2PodeEscrever())enfileiraSinal(event,payload);return}
   void canal?.send({ type: 'broadcast', event, payload })
 }

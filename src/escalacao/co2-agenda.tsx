@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { getLang, tr } from './lang'
+import { co2Envia, useCo2 } from './co2'
 
 const INK = '#0C0C0C', GOLD = '#FFC400', GREEN = '#1B7A3D'
 const OSW: React.CSSProperties = { fontFamily: 'Oswald, sans-serif', fontWeight: 900, textTransform: 'uppercase' }
@@ -46,7 +47,8 @@ export function Co2DiaMarcado({ salaId, nome, codigo, souDono, meuUid, dono, clu
   const [editando, setEditando] = useState(false)
   const [msg, setMsg] = useState('')
   const [indo, setIndo] = useState(false)
-  useEffect(() => { let vivo = true; void co2AgendaLe(salaId).then(a => { if (vivo) { setAg(a); if (a?.quando) setEd(paraInput(a.quando)) } }); return () => { vivo = false } }, [salaId, rev])
+  const agendaRev = useCo2().agendaRev ?? 0 // 🗓️ 05/12: quem está dentro da carreira vê na hora o dia marcado e quem confirmou
+  useEffect(() => { let vivo = true; void co2AgendaLe(salaId).then(a => { if (vivo) { setAg(a); if (a?.quando) setEd(paraInput(a.quando)) } }); return () => { vivo = false } }, [salaId, rev, agendaRev])
   if (!ag) return null
   const quando = ag.quando
   const euVou = !!meuUid && ag.vao.includes(meuUid)
@@ -57,10 +59,10 @@ export function Co2DiaMarcado({ salaId, nome, codigo, souDono, meuUid, dono, clu
     setIndo(true); setMsg('')
     const r = await marca(salaId, d ? d.toISOString() : null)
     setIndo(false)
-    if (r === 'ok') { setEditando(false); setRev(v => v + 1) }
+    if (r === 'ok') { setEditando(false); setRev(v => v + 1); co2Envia('agenda') }
     else setMsg(r === 'invalido' ? tr('Dá pra marcar até 60 dias pra frente.', 'You can schedule up to 60 days ahead.') : tr('Não deu agora. Tenta de novo.', 'Didn\'t work. Try again.'))
   }
-  const confirma = async (vai: boolean) => { if (indo) return; setIndo(true); const r = await vou(salaId, vai); setIndo(false); if (r === 'ok') setRev(v => v + 1); else setMsg(tr('Não deu agora. Tenta de novo.', 'Didn\'t work. Try again.')) }
+  const confirma = async (vai: boolean) => { if (indo) return; setIndo(true); const r = await vou(salaId, vai); setIndo(false); if (r === 'ok') { setRev(v => v + 1); co2Envia('agenda') } else setMsg(tr('Não deu agora. Tenta de novo.', 'Didn\'t work. Try again.')) }
   const zap = () => {
     if (!quando) return
     const txt = tr(`🗓️ Carreira "${nome}" no Leilão Legends: ${quandoTxt(quando)}. Bora? Código ${codigo}. https://leilaolegends.com`, `🗓️ Career "${nome}" on Leilão Legends: ${quandoTxt(quando)}. You in? Code ${codigo}. https://leilaolegends.com`)
