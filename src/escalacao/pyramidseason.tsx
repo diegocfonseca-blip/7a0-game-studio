@@ -3820,13 +3820,15 @@ function FinancasTab({ ledger, caixa, seasonNo, squad, marketValues, club, bb = 
 // Copa Legends, não tem descompasso com "8" igual tinha no Jogo Rápido).
 const zone = (rank: number) => rank <= 4 ? '#D8F0DE' : rank >= 17 ? '#F9D8D3' : undefined
 const th: React.CSSProperties = { color: 'rgba(0,0,0,0.7)', fontWeight: 900, fontSize: 10.5 }
-function ZoneLegend() {
+function ZoneLegend({ oficialA }: { oficialA?: boolean }) {
   const chip = (bg: string, label: string, border = false) => <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}><i style={{ width: 10, height: 10, borderRadius: 3, display: 'inline-block', background: bg, border: border ? '1px solid rgba(0,0,0,0.3)' : 'none' }} />{label}</span>
+  // 🇧🇷 05/12: na Série A do Brasil Oficial as faixas são as REAIS (Libertadores · Sul-Americana · rebaixamento), não G4/Z4
+  if (oficialA) return <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 9, fontWeight: 700, color: 'rgba(0,0,0,0.6)', flexWrap: 'wrap', justifyContent: 'flex-end' }}>{chip('#BFD9F2', 'Libertadores', true)}{chip('#D8F0DE', tr('Sul-Americana', 'Sudamericana'), true)}{chip('#F9D8D3', tr('Rebaixamento', 'Relegation'), true)}</div>
   return <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 9, fontWeight: 700, color: 'rgba(0,0,0,0.6)' }}>{chip(GOLD, 'G4', true)}{chip('#fff', tr('Meio', 'Mid'), true)}{chip('#F9D8D3', 'Z4', true)}</div>
 }
 const UP_OF: Partial<Record<Div, Div>> = { B: 'A', C: 'B', D: 'C' }
 const DOWN_OF: Partial<Record<Div, Div>> = { A: 'B', B: 'C', C: 'D' }
-function DivTable({ div, teams, colors, mine, final, safTeam, safCol }: { div: Div; teams: SimTeam[]; colors: Record<number, FCol>; mine?: boolean; final?: boolean; safTeam?: string; safCol?: FCol }) {
+function DivTable({ div, teams, colors, mine, final, safTeam, safCol, oficial }: { /** 🇧🇷 Brasil Oficial: a Série A mostra as faixas reais */ oficial?: boolean; div: Div; teams: SimTeam[]; colors: Record<number, FCol>; mine?: boolean; final?: boolean; safTeam?: string; safCol?: FCol }) {
   // temporada FECHADA: setinhas animadas de acesso (▲ verde) e queda (▼ vermelha)
   // pra TODOS os times, e um banner quando é VOCÊ que sobe/cai/é campeão.
   const youPos = final && mine ? teams.findIndex(t => t.you) + 1 : 0
@@ -3845,7 +3847,7 @@ function DivTable({ div, teams, colors, mine, final, safTeam, safCol }: { div: D
   return (
     <div className="ll-division-table" style={{ ...box(mine ? '#FFFBEB' : '#fff'), padding: 12, marginBottom: 12, overflowX: 'auto' }}>
       <div className="ll-division-table-heading" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-        <p style={{ fontWeight: 900, fontSize: 13, ...OSWALD, margin: 0 }}>{DIV_LABEL[div]}{mine ? tr(' · você', ' · you') : ''}</p><ZoneLegend />
+        <p style={{ fontWeight: 900, fontSize: 13, ...OSWALD, margin: 0 }}>{DIV_LABEL[div]}{mine ? tr(' · você', ' · you') : ''}</p><ZoneLegend oficialA={!!oficial && div === 'A'} />
       </div>
       {final && <style>{'@keyframes divUp{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}@keyframes divDown{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}'}</style>}
       {banner && (
@@ -3860,15 +3862,17 @@ function DivTable({ div, teams, colors, mine, final, safTeam, safCol }: { div: D
             const colored = t.human || t.rival
             // 🏢 a SUA SAF (clube-satélite) veste a sua cor + selo 💼 pra você reconhecer
             const isSaf = !colored && !!safCol && !!safTeam && t.name === safTeam
-            const bg = colored ? (fc?.light ?? '#eee') : isSaf ? safCol!.light : zone(i + 1)
+            const ofA = !!oficial && div === 'A'
+            const bg = colored ? (fc?.light ?? '#eee') : isSaf ? safCol!.light : ofA ? (i < 5 ? '#DCEBFA' : i < 11 ? '#E3F3E7' : i >= 16 ? '#F9D8D3' : undefined) : zone(i + 1)
             const nameColor = colored ? (fc?.solid ?? INK) : isSaf ? safCol!.solid : INK
             return (
               <tr key={t.name + i} style={{ borderTop: '1px solid rgba(0,0,0,0.1)', background: bg, fontWeight: colored || isSaf ? 800 : 500 }}>
                 <td style={{ paddingRight: 4, whiteSpace: 'nowrap' }}>
                   {i + 1}
-                  {i + 1 <= 4 && <span style={{ fontSize: 7, fontWeight: 900, borderRadius: 4, padding: '1px 3px', marginLeft: 2, background: GOLD, border: '1px solid rgba(0,0,0,.4)', color: INK }}>G4</span>}
-                  {g8 && i + 1 > 4 && i + 1 <= 8 && <span title={tr('G8: convite pra Libertadores/Champions', 'Top 8: invitation to Libertadores/Champions')} style={{ fontSize: 7, fontWeight: 900, borderRadius: 4, padding: '1px 3px', marginLeft: 2, background: '#BFE6CB', border: '1px solid rgba(0,0,0,.4)', color: INK }}>G8</span>}
-                  {i + 1 >= 17 && <span style={{ fontSize: 7, fontWeight: 900, borderRadius: 4, padding: '1px 3px', marginLeft: 2, background: '#F9D8D3', border: '1px solid rgba(0,0,0,.4)', color: INK }}>Z4</span>}
+                  {ofA && i < 11 && <span style={{ fontSize: 7, fontWeight: 900, borderRadius: 4, padding: '1px 3px', marginLeft: 2, background: i < 5 ? '#BFD9F2' : '#D8F0DE', border: '1px solid rgba(0,0,0,.4)', color: INK }}>{i < 5 ? 'LIB' : 'SUL'}</span>}
+                  {!ofA && i + 1 <= 4 && <span style={{ fontSize: 7, fontWeight: 900, borderRadius: 4, padding: '1px 3px', marginLeft: 2, background: GOLD, border: '1px solid rgba(0,0,0,.4)', color: INK }}>G4</span>}
+                  {g8 && !ofA && i + 1 > 4 && i + 1 <= 8 && <span title={tr('G8: convite pra Libertadores/Champions', 'Top 8: invitation to Libertadores/Champions')} style={{ fontSize: 7, fontWeight: 900, borderRadius: 4, padding: '1px 3px', marginLeft: 2, background: '#BFE6CB', border: '1px solid rgba(0,0,0,.4)', color: INK }}>G8</span>}
+                  {i + 1 >= 17 && <span style={{ fontSize: 7, fontWeight: 900, borderRadius: 4, padding: '1px 3px', marginLeft: 2, background: '#F9D8D3', border: '1px solid rgba(0,0,0,.4)', color: INK }}>{ofA ? tr('CAI', 'DOWN') : 'Z4'}</span>}
                   {final && i < 4 && UP_OF[div] && <span style={{ display: 'inline-block', color: '#1B7A3D', fontWeight: 900, marginLeft: 2, animation: 'divUp 1.4s ease-in-out infinite' }}>▲</span>}
                   {final && i === 0 && div === 'A' && <span style={{ marginLeft: 2 }}>🏆</span>}
                   {final && i >= teams.length - 4 && DOWN_OF[div] && <span style={{ display: 'inline-block', color: '#B23B2E', fontWeight: 900, marginLeft: 2, animation: 'divDown 1.4s ease-in-out infinite' }}>▼</span>}
@@ -3992,7 +3996,7 @@ export function PyramidTables({ tables, order, colors, myDiv, final, safTeam, sa
   // a artilharia saiu daqui (foi pra aba Rank) — a aba Tabelas fica só com as 4 tabelas.
   // The match sidebar is narrower than the desktop viewport. Fit one or two
   // tables to the space actually available, keeping the original division order.
-  return <div className="desk-grid2 ll-pyramid-tables">{(order ?? DIVS).map(d => oficial && d !== 'A' ? <div key={d}><p style={{ fontWeight: 900, fontSize: 14, ...OSWALD, margin: '0 0 6px' }}>{DIV_LABEL[d]}</p><TabelaOficial div={d} tables={tables} fases={oficial} /></div> : <DivTable key={d} div={d} teams={tables[d]} colors={cols} mine={d === myDiv} final={final} safTeam={safTeam} safCol={safCol} />)}</div>
+  return <div className="desk-grid2 ll-pyramid-tables">{(order ?? DIVS).map(d => oficial && d !== 'A' ? <div key={d}><p style={{ fontWeight: 900, fontSize: 14, ...OSWALD, margin: '0 0 6px' }}>{DIV_LABEL[d]}</p><TabelaOficial div={d} tables={tables} fases={oficial} /></div> : <DivTable key={d} div={d} teams={tables[d]} colors={cols} mine={d === myDiv} final={final} safTeam={safTeam} safCol={safCol} oficial={!!oficial} />)}</div>
 }
 // caixa de artilharia reutilizável (temporada e todos os tempos) — top N já pronto.
 function ArtilhariaBox({ scorers, colors, title, sub, foot, safTeam, safCol, semDiv }: { scorers: SeasonScorer[]; colors?: Record<number, FCol>; title: string; sub?: string; foot?: string; safTeam?: string; safCol?: FCol; semDiv?: boolean }) {
@@ -14256,6 +14260,12 @@ export function PyramidSeasonScreen() {
         travado: !decisoesOk,
       } : null}
       posJogo={posJogoPendente?{round,tabela:postTable.table.map(t=>({name:t.name,pts:t.pts,you:t.you})),fase:postTable.phase,onContinue:()=>{if(coletivaOpen){abreColetiva(()=>setPosJogoVisto(posJogoChave));return}setPosJogoVisto(posJogoChave)}}:undefined}
+      tabelaComp={(() => { // 🏟️ 05/12: durante o estadual a Central mostrava a tabela do Brasileirão zerada
+        if (!(round === 0 && estadualCalc && (estadualOn || estadualRetoma > 0)) || (estadualOn && copaFase?.name === SUPERCOPA_REI)) return undefined
+        const ate = estadualOn ? copaRound - (supercopaRei ? 1 : 0) + (copaPos >= copaFaseTotal ? 1 : 0) : estadualRetoma
+        const { rows } = classificacaoGruposAoVivo(estadualCalc.rounds, Math.max(0, ate))
+        return rows.some(r => r.j > 0) ? { titulo: nomeEstadual, linhas: rows.map(r => ({ name: r.time, pts: r.pts, you: r.you })) } : undefined
+      })()}
       tabela={minha.map(t => ({ name: t.name, pts: t.pts, you: t.you }))} jornal={jornal} onDeal={name=>{setDealFocus(name);escolheAba('mercado')}} mercado={{ negocios, maisCaro }} onMercado={mercadoOn ? () => {setDealFocus(undefined);escolheAba('mercado')} : undefined} agenda={agenda} agendaVelha={novaCentral ? null : agendaVelha} botao={botao} onTab={escolheAba} salvar={state.co2 ? undefined : salvarNuvem /* 🌐 05/12: a carreira online salva sozinha — a faixa 'ainda não foi salva na nuvem' contradizia isso */}
       rankGlobal={null /* 26/10 (Diego: *"tire o rank global da central, deixe na aba do rank"*) */}
       copaChave={copaChaveCentral} copaArtilheiros={copaArtCentral} fotoLendas={fotoLendas}
@@ -16199,7 +16209,7 @@ export function PyramidSeasonScreen() {
                 {/* 🖥️ no computador a divisão vira botões (23/10); o select acima some lá e segue no celular */}
                 <div className="ll29-div-botoes" role="group" aria-label={tr('Divisão', 'Division')}>{ord.map(d=><button key={d} type="button" aria-pressed={!contOn && d===division} onClick={()=>{ setContView(null); setDivisionView(d) }}>{d===myDiv ? '⭐ ' : ''}{DIV_NAME[d]}</button>)}{(tab==='tabelas' || jogoTabela) && espectadorConmebol?.lib && <button type="button" aria-pressed={contOn==='lib'} onClick={()=>setContView('lib')}>🏆 Libertadores</button>}{(tab==='tabelas' || jogoTabela) && espectadorConmebol?.sula && <button type="button" aria-pressed={contOn==='sula'} onClick={()=>setContView('sula')}>🌎 Sul-Americana</button>}</div>
                 {contOn && espectadorConmebol && (() => { const c = contOn === 'lib' ? espectadorConmebol.lib! : espectadorConmebol.sula!; return <div id="cv2-standings"><ConmebolEspectador nome={contOn === 'lib' ? NOME_LIBERTADORES : NOME_SULA} pages={c.pages.filter(p => p.t < diaHojeCal).map(p => p.r)} grupos={c.grupos} prefixo={contOn === 'lib' ? LIBERTA_PREFIXO : SULA_PREFIXO} verdes={contOn === 'sula' ? 1 : 2} rodapeGrupos={contOn === 'sula' ? tr('Só os jogos já apitados. Verde = vai direto às oitavas; o 2º joga o playoff contra um 3º da Libertadores.', 'Only matches already played. Green = straight into the round of 16; 2nd plays the play-off against a Libertadores 3rd.') : undefined} comecaEm={c.comeca} colors={colors} safName={safTeamName} /></div> })()}
-                {!contOn && (tab==='tabelas' || jogoTabela) && <div id="cv2-standings" className="ll29-table">{oficialEfetivo && division !== 'A' ? <TabelaOficial div={division} tables={tables} fases={oficialEfetivo} /> : <DivTable div={division} teams={tables[division]} colors={colors} mine={division===myDiv} final={done} safTeam={safTeamName} safCol={safTeamName ? myCol : undefined}/>}</div>}
+                {!contOn && (tab==='tabelas' || jogoTabela) && <div id="cv2-standings" className="ll29-table">{oficialEfetivo && division !== 'A' ? <TabelaOficial div={division} tables={tables} fases={oficialEfetivo} /> : <DivTable div={division} teams={tables[division]} colors={colors} mine={division===myDiv} final={done} safTeam={safTeamName} safCol={safTeamName ? myCol : undefined} oficial={!!oficialEfetivo}/>}</div>}
                 <div id="cv2-other-games">{!contOn && tab==='jogos' && round > 0 && <CareerLeagueGames key={`${division}-${round}`} limite={3} verTodos={n => tr(`ver os ${n} jogos ›`, `see all ${n} matches ›`)} matches={matches[division] ?? []} hideId={division === myDiv ? youId : undefined} minute={minute} title={`${DIV_NAME[division]} · ${tr('OUTROS JOGOS', 'OTHER MATCHES')}`} />}</div>
               </>
             })()}
