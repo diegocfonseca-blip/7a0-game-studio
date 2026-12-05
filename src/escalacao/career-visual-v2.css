@@ -270,3 +270,6 @@ html body #root .cv2-root.cv2-career .ll-cx.ll-cx-fim>:is(.ll-cx-lado,.ll-cx-aba
   grid-column:1!important;grid-row:auto!important;min-width:0;max-width:100%;align-self:start;
  }
 }
+
+/* 05/12: legenda do Compartilhar ficava preta no fundo escuro */
+.cv2-root .ll-share-cap{color:#c9c5b8!important}

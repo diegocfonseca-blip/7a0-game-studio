@@ -6461,7 +6461,7 @@ function ElencoField({ navigationRequest, mgr, col, xiIds, xi, goals, assists, s
           <p style={{ fontSize: 13.5, fontWeight: 900, ...OSWALD, color: sel ? GREEN : INK, margin: 0, lineHeight: 1.2 }}>
             {getLang() === 'en'
               ? (sel ? <>🔁 Swap <b>{sel.name}</b> for which {POS_LABEL[sel.pos].toLowerCase().replace(/s$/, '')}? Tap a highlighted one 👇</> : <>🔁 Make your swaps here: tap one player, then the other.</>)
-              : sel ? <>🔁 Trocar <b>{sel.name}</b> por qual {POS_LABEL[sel.pos].toLowerCase()}? Toque um aceso 👇</> : <>🔁 Faça suas trocas aqui: toque num jogador e depois no outro.</>}
+              : sel ? <>🔁 Trocar <b>{sel.name}</b> por qual {({ GOL: 'goleiro', LAT: 'lateral', ZAG: 'zagueiro', MEI: 'meia', ATA: 'atacante' } as Record<string, string>)[sel.pos] ?? POS_LABEL[sel.pos].toLowerCase()}? Toque um aceso 👇</> : <>🔁 Faça suas trocas aqui: toque num jogador e depois no outro.</>}
           </p>
           {!sel && <p style={{ fontSize: 11, fontWeight: 700, color: '#5a5647', margin: '3px 0 0' }}>{tr('Vale do próximo jogo em diante.', 'Applies from the next match on.')}</p>}
         </div>
@@ -6780,7 +6780,7 @@ function ShareElencoBtn({ mgr, col, xi, xiIds, goals, divName, tablePos, seasonN
         style={{ width: '100%', border: `3px solid ${INK}`, borderRadius: 12, padding: '12px 8px', fontWeight: 900, fontSize: 15, ...OSWALD, background: 'linear-gradient(180deg,#FFE07A,#F5B301)', boxShadow: `4px 4px 0 0 ${INK}`, cursor: 'pointer', color: INK }}>
         {busy ? tr('🎨 Gerando a arte…', '🎨 Building the image…') : (moment?tr('📤 COMPARTILHAR ESTE MOMENTO','📤 SHARE THIS MOMENT'):tr('📤 COMPARTILHAR MEU ELENCO', '📤 SHARE MY SQUAD'))}
       </button>
-      <p style={{ fontFamily: 'Arial, sans-serif', fontSize: 10, fontWeight: 700, color: 'inherit', opacity: .65, textAlign: 'center', marginTop: 5 }}>
+      <p className="ll-share-cap" style={{ fontFamily: 'Arial, sans-serif', fontSize: 10, fontWeight: 700, color: 'rgba(0,0,0,0.5)', textAlign: 'center', marginTop: 5 }}>
         {shareError?tr('Não foi possível gerar a imagem. Tente novamente.','The image could not be generated. Try again.'):moment?tr(...moment.detail):tr('gera a imagem do teu time — mostra teu elenco e marca a gente! 📲 @leilaolegendscom', 'builds your team image — show off your squad and tag us! 📲 @leilaolegendscom')}
       </p>
     </div>
