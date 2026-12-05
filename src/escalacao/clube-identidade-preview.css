@@ -2,3 +2,6 @@
 @media(max-width:600px){.cip{padding:14px}.cip-palette{grid-template-columns:repeat(6,minmax(0,1fr))}.cip-palette button{min-height:44px}.cip-emojis{grid-template-columns:repeat(6,minmax(0,1fr))}.cip-crestpreview{gap:15px;padding:12px 0}.cip-crestpreview>svg{height:100px;width:84px}.cip-fields{gap:9px}.cip-themechoices{grid-template-columns:1fr}.cip-crestpreview h3{font-size:19px}.cip-tabs{gap:6px}}
 
 .cip-kit-preview{display:flex;align-items:center;justify-content:space-between;gap:12px}.cip-kit-preview svg{flex:none}
+/* 🔒 05/12: quem não tem plano monta e vê, mas o aplicar mostra o cadeado e leva aos planos */
+.cip-cadeado{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#0c0c0c;color:#f4ecd6!important;border:2px solid #0c0c0c;border-radius:12px;padding:10px 12px;margin:6px 0 10px;box-shadow:2px 3px #ffc400}.cip-cadeado>span{font-size:24px}.cip-cadeado p{flex:1;min-width:200px;margin:0!important;font-size:13px!important;color:#f4ecd6!important}.cip-cadeado b{color:#ffc400!important}.cip .cip-cadeado button{background:#ffc400;font-weight:800;min-height:40px}
+.cip-trancado .cip-apply::before{content:'🔒 '}

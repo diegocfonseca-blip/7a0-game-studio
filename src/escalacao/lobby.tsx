@@ -4588,7 +4588,7 @@ export function EscLobby() {
         <OnlineCreateLayout enabled={createV01} modes={modeChooser} rows={createRows} summaries={createSummaries}
           name={roomName.trim() || `${roomMode === 'liga' ? tr('Liga do', 'League of') : tr('Sala do', 'Room of')} ${nameOf()}`}
           button={botaoCriar} responsibility={<DonoResponsavel aberta={roomMode !== 'liga' && !roomLocked} />} errorKey={roomError}
-          error={roomError && <><p>{roomError}</p>{(roomError.includes('⭐ Craque') || roomError.includes('go ⭐ Craque')) && <button onClick={() => { window.location.href = `${window.location.origin}${window.location.pathname}?apoie=planos` }} className="underline font-black">{tr('⭐ VER OS PLANOS', '⭐ SEE THE PLANS')}</button>}</>}
+          error={roomError && <><p>{roomError}</p>{/⭐|\bplano\b|\ba plan\b/i.test(roomError) && <button onClick={() => { window.location.href = `${window.location.origin}${window.location.pathname}?apoie=planos` }} className="underline font-black">{tr('⭐ VER OS PLANOS', '⭐ SEE THE PLANS')}</button>}</>}
           notice={tr('Este modo ainda não abriu para criar sala.', 'This mode is not open for new rooms yet.')}>
         <div className={`cs-claro ${desk ? '' : 'space-y-3'}`} style={desk && !createV01 ? { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 330px', gap: 20, alignItems: 'start' } : undefined}>
         <div className="ll-create-main space-y-3">
@@ -5321,7 +5321,7 @@ export function EscLobby() {
               <div className="mt-3">{botaoCriar || (
                 <p className="text-[12px] font-bold leading-snug" style={{ color: '#5a5647' }}>{tr('🔜 Este modo ainda não abriu pra criar sala.', '🔜 This mode is not open for new rooms yet.')}</p>
               )}</div>
-              {roomError && <><p className="text-[12px] font-bold mt-2" style={{ color: '#B23B2E' }}>{roomError}</p>{(roomError.includes('⭐ Craque') || roomError.includes('go ⭐ Craque')) && <button onClick={() => { window.location.href = `${window.location.origin}${window.location.pathname}?apoie=planos` }} className="mt-1.5 w-full rounded-xl border-[3px] border-black font-black text-[14px] py-2.5 active:translate-y-0.5" style={{ background: 'linear-gradient(180deg,#FFE07A,#F5B301)', color: INK, boxShadow: `3px 3px 0 0 ${INK}`, ...OSWALD }}>{tr('⭐ VER OS PLANOS', '⭐ SEE THE PLANS')}</button>}</>}
+              {roomError && <><p className="text-[12px] font-bold mt-2" style={{ color: '#B23B2E' }}>{roomError}</p>{/⭐|\bplano\b|\ba plan\b/i.test(roomError) && <button onClick={() => { window.location.href = `${window.location.origin}${window.location.pathname}?apoie=planos` }} className="mt-1.5 w-full rounded-xl border-[3px] border-black font-black text-[14px] py-2.5 active:translate-y-0.5" style={{ background: 'linear-gradient(180deg,#FFE07A,#F5B301)', color: INK, boxShadow: `3px 3px 0 0 ${INK}`, ...OSWALD }}>{tr('⭐ VER OS PLANOS', '⭐ SEE THE PLANS')}</button>}</>}
               <p className="text-[11px] font-bold text-center mt-2" style={{ color: 'rgba(0,0,0,.5)' }}>{tr('o resumo acompanha o que você marca à esquerda', 'the summary follows what you pick on the left')}</p>
             </div>
           </aside>
@@ -5570,7 +5570,7 @@ export function EscLobby() {
         </aside>}
       </div>}
 
-      {!pwModal && roomError && !(onlineHub && criar2 && tab === 'create') && <><p className="text-red-400 text-sm font-bold">{roomError}</p>{(roomError.includes('⭐ Craque') || roomError.includes('go ⭐ Craque')) && <button onClick={() => { window.location.href = `${window.location.origin}${window.location.pathname}?apoie=planos` }} className="mt-1.5 w-full rounded-xl border-[3px] border-black font-black text-[14px] py-2.5 active:translate-y-0.5" style={{ background: 'linear-gradient(180deg,#FFE07A,#F5B301)', color: INK, boxShadow: `3px 3px 0 0 ${INK}`, ...OSWALD }}>{tr('⭐ VER OS PLANOS', '⭐ SEE THE PLANS')}</button>}</>}
+      {!pwModal && roomError && !(onlineHub && criar2 && tab === 'create') && <><p className="text-red-400 text-sm font-bold">{roomError}</p>{/⭐|\bplano\b|\ba plan\b/i.test(roomError) && <button onClick={() => { window.location.href = `${window.location.origin}${window.location.pathname}?apoie=planos` }} className="mt-1.5 w-full rounded-xl border-[3px] border-black font-black text-[14px] py-2.5 active:translate-y-0.5" style={{ background: 'linear-gradient(180deg,#FFE07A,#F5B301)', color: INK, boxShadow: `3px 3px 0 0 ${INK}`, ...OSWALD }}>{tr('⭐ VER OS PLANOS', '⭐ SEE THE PLANS')}</button>}</>}
       {confirmaEmail && <ConfirmaEmail onLiberado={() => { setConfirmaEmail(false); void createRoom() }} onVerSalas={() => { setConfirmaEmail(false); setTab('open') }} />}
       {contaNovaBox && contaNovaFim && <ContaNova24h fim={contaNovaFim} onVerSalas={() => { setContaNovaBox(false); setTab('open') }} />}
       {/* 🏟️💳 03/11 (mockup scripts/mockups/limite-sala-venda.png, Diego: "Sim pode fazer e publicar"): o limite da sala virou tela de
@@ -5613,7 +5613,7 @@ export function EscLobby() {
                 ))}
                 {humans.length === 0 && <p className="text-black/40 text-xs italic">{tr('Sem técnicos humanos salvos.', 'No human managers saved.')}</p>}
               </div>
-              {roomError && <><p className="text-red-500 text-xs font-bold mb-2">{roomError}</p>{(roomError.includes('⭐ Craque') || roomError.includes('go ⭐ Craque')) && <button onClick={() => { window.location.href = `${window.location.origin}${window.location.pathname}?apoie=planos` }} className="mt-1.5 w-full rounded-xl border-[3px] border-black font-black text-[14px] py-2.5 active:translate-y-0.5" style={{ background: 'linear-gradient(180deg,#FFE07A,#F5B301)', color: INK, boxShadow: `3px 3px 0 0 ${INK}`, ...OSWALD }}>{tr('⭐ VER OS PLANOS', '⭐ SEE THE PLANS')}</button>}</>}
+              {roomError && <><p className="text-red-500 text-xs font-bold mb-2">{roomError}</p>{/⭐|\bplano\b|\ba plan\b/i.test(roomError) && <button onClick={() => { window.location.href = `${window.location.origin}${window.location.pathname}?apoie=planos` }} className="mt-1.5 w-full rounded-xl border-[3px] border-black font-black text-[14px] py-2.5 active:translate-y-0.5" style={{ background: 'linear-gradient(180deg,#FFE07A,#F5B301)', color: INK, boxShadow: `3px 3px 0 0 ${INK}`, ...OSWALD }}>{tr('⭐ VER OS PLANOS', '⭐ SEE THE PLANS')}</button>}</>}
               {salasPresas.length > 0 && (
                 <button onClick={() => encerrarSalasPresas()} disabled={encerrando}
                   className="w-full border-[3px] border-black rounded-xl py-2.5 font-black text-xs uppercase mt-2"
@@ -5688,7 +5688,7 @@ export function EscLobby() {
             <input autoFocus type="text" value={pwEntry} onChange={e => setPwEntry(e.target.value)} maxLength={20}
               placeholder={tr('Senha', 'Password')} onKeyDown={e => e.key === 'Enter' && enterRoom(pwModal, pwEntry)}
               className="w-full border-[3px] border-black rounded-xl px-3 py-2 font-black text-black bg-white" />
-            {roomError && <><p className="text-red-500 text-xs font-bold mt-1">{roomError}</p>{(roomError.includes('⭐ Craque') || roomError.includes('go ⭐ Craque')) && <button onClick={() => { window.location.href = `${window.location.origin}${window.location.pathname}?apoie=planos` }} className="mt-1.5 w-full rounded-xl border-[3px] border-black font-black text-[14px] py-2.5 active:translate-y-0.5" style={{ background: 'linear-gradient(180deg,#FFE07A,#F5B301)', color: INK, boxShadow: `3px 3px 0 0 ${INK}`, ...OSWALD }}>{tr('⭐ VER OS PLANOS', '⭐ SEE THE PLANS')}</button>}</>}
+            {roomError && <><p className="text-red-500 text-xs font-bold mt-1">{roomError}</p>{/⭐|\bplano\b|\ba plan\b/i.test(roomError) && <button onClick={() => { window.location.href = `${window.location.origin}${window.location.pathname}?apoie=planos` }} className="mt-1.5 w-full rounded-xl border-[3px] border-black font-black text-[14px] py-2.5 active:translate-y-0.5" style={{ background: 'linear-gradient(180deg,#FFE07A,#F5B301)', color: INK, boxShadow: `3px 3px 0 0 ${INK}`, ...OSWALD }}>{tr('⭐ VER OS PLANOS', '⭐ SEE THE PLANS')}</button>}</>}
             {salasPresas.length > 0 && (
                 <button onClick={() => encerrarSalasPresas()} disabled={encerrando}
                   className="w-full border-[3px] border-black rounded-xl py-2.5 font-black text-xs uppercase mt-2"
