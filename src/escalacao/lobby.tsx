@@ -6275,7 +6275,7 @@ export function EscLobby() {
             const gala = !duplasOn && getSport() !== 'basquete' ? (galaDaConta?.mapa.get(p.user_id) ?? null) : null // 📧 pela CONTA, nunca pelo nome
             return (<PodioMoldura key={p.user_id} pos={posPodio(p.user_id)}>{/* 🏆 top 3 da semana: moldura de metal POR FORA (15/10) — pela CONTA desde 19/10 */}
             <div className={duplasOn ? 'rounded-xl border-2 border-black/15 p-2' : gala ? 'gala-linha' : salasEspera && !elencoOn ? 'rounded-xl border-2 border-black px-1.5 py-1.5 bg-white h-full' : ''} style={duplasOn ? { background: '#fff' } : undefined}>
-              <div className="flex items-center gap-3" style={gala ? { position: 'relative', zIndex: 1 } : undefined}>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1" style={gala ? { position: 'relative', zIndex: 1 } : undefined}>
                 {gala ? <GalaEscudoBotao clube={gala} souEu={souEu} /> : (() => { const pkAv = pk ?? APOIO_PERKS.bege; const bolinha = (
                   <div className="w-8 h-8 rounded-full border-2 border-black flex items-center justify-center text-sm font-black"
                     style={{ background: pkAv.grad, position: 'relative', overflow: 'hidden', color: '#0C0C0C' }}>
@@ -6283,7 +6283,7 @@ export function EscLobby() {
                     {pkAv.holo > 0 && <ApoioSheen holo={pkAv.holo} dur={2.6} />}
                   </div>
                 ); return getSport() === 'basquete' ? bolinha : <PresidenteDaConta uid={p.user_id} size={40} reserva={bolinha} /> /* 🧑‍💼 16/10: a PESSOA = o presidente dela (Craque+); sem boneco, a bolinha de sempre */ })()}
-                <div className="flex-1 min-w-0 flex flex-col items-start">{/* ⚔️ 21/10: o selo do clã vai na linha de BAIXO do nome (sem tirar nada do lugar) */}
+                <div className="flex-1 min-w-[72px] flex flex-col items-start">{/* 📱 05/12: largura mínima + linha que quebra — no celular o selo DONO caía em cima do nome */}{/* ⚔️ 21/10: o selo do clã vai na linha de BAIXO do nome (sem tirar nada do lugar) */}
                 {amigosOn && !duplasOn && contaValida(p.user_id)
                   ? <button onClick={() => setPerfilUid(p.user_id)} className="font-black text-black text-sm text-left underline decoration-dotted underline-offset-2" style={pk && !gala ? { color: ownerAccount ? ({ouro:'#85620d',prata:'#58616f',roxo:'#6b30a0',verde:'#236e40',bege:'#6b6048'} as const)[pk.tier] : pk.solid } : undefined}>{meuRival?.uid === p.user_id && <span title={tr('Seu rival', 'Your rival')} className="no-underline">🔥 </span>}<NomeComFake nome={p.manager_name} /></button>/* 👥 toque no nome = perfil (adicionar amigo) */
                   : <span className="font-black text-black text-sm" style={pk && !gala ? { color: ownerAccount ? ({ouro:'#85620d',prata:'#58616f',roxo:'#6b30a0',verde:'#236e40',bege:'#6b6048'} as const)[pk.tier] : pk.solid } : undefined}>{duplasOn && par ? (p.dupla_name || nomeAutoDupla(p.manager_name, par.manager_name)) : <NomeComFake nome={p.manager_name} />}</span>}
