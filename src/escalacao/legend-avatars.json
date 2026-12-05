@@ -1503,5 +1503,12 @@
     "year": 2010,
     "src": "/avatars/lendas-v3/david-villa-barcelona-2010.webp",
     "transparent": true
+  },
+  {
+    "name": "David Villa",
+    "club": "Valencia",
+    "year": 2009,
+    "src": "/avatars/lendas-v3/david-villa-valencia-2009.webp",
+    "transparent": true
   }
 ]

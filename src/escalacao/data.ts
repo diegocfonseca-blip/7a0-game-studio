@@ -2161,7 +2161,7 @@ const ATA_EU: C[] = [
   { name: "Arjen Robben", club: "Bayern", year: 2013, fame: 5, lo: 90, hi: 96 },
   { name: "Franck Ribéry", club: "Bayern", year: 2013, fame: 5, lo: 90, hi: 96 },
   { name: "Fernando Torres", club: "Liverpool", year: 2008, fame: 4, lo: 83, hi: 89 },
-  { name: "David Villa", club: "Barcelona", year: 2010, fame: 5, lo: 86, hi: 92 },
+  { name: "David Villa", club: "Valencia", year: 2009, fame: 5, lo: 86, hi: 92 },
   { name: "Robinho", club: "Real Madrid", year: 2007, fame: 4, lo: 80, hi: 86 },
   { name: "Hulk", club: "Porto", year: 2012, fame: 4, lo: 79, hi: 85 },
   { name: "Filippo Inzaghi", club: "Milan", year: 2003, fame: 5, lo: 88, hi: 96 },
