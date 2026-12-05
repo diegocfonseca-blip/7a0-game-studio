@@ -1,4 +1,5 @@
 import { memoizaPorRodada } from './simulacao-por-rodada'
+import { bateBusca } from './busca'
 import { entradasJogoCo2, type Co2Entrada } from './co2-jogo-model'
 import {leFotoCo2} from './co2-jogo-model'
 import { usePartidaCo2 } from './co2-jogo'
@@ -3069,7 +3070,7 @@ function ConvocacaoAgencia({ current, pool, st, hasFilial, onClose, onSave }: { 
       nx[k] = c; return nx
     })
   }
-  const list = pool.filter(c => c.pos === tab).filter(c => !q || c.name.toLowerCase().includes(q.toLowerCase()))
+  const list = q.trim() ? pool.filter(c => bateBusca(q, c.name, c.club, c.year)) : pool.filter(c => c.pos === tab) // 🔎 05/12: sem acento e em todas as posições
   const countPos = (p: Sector) => Object.values(sel).filter(c => c.pos === p).length
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,.78)', overflowY: 'auto', padding: '18px 12px 30px' }}>

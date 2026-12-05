@@ -1,4 +1,5 @@
 import {agendaCopaCarreira,convitesSelecoes} from './copa-mundo-calendario'
+import { bateBusca } from './busca'
 import { AbasCopaAntiga } from './copa-abas-antiga'
 import './copa-lado.css'
 import {applyCupPlans,cupPlanModifiers} from './copa-planos'
@@ -839,7 +840,9 @@ export function ConvocacaoScreen({ pais, onBack, onDone, prazoSeg, aoEstourar, p
   }
   const missing = SECS.filter(s => bySec(s).length < need[s]).map(s => `${need[s] - bySec(s).length} ${SEC_LABEL[s].toLowerCase()}`)
   const ready = total === 11 && missing.length === 0
-  const list = pool[tab].filter(c => !q || c.name.toLowerCase().includes(q.toLowerCase()))
+  // 🔎 05/12: busca sem acento/caixa/espaço e em TODAS as posições (antes só a aba aberta: procurar 'Neymar' na aba dos goleiros dava vazio)
+  const buscando = q.trim().length > 0
+  const list = buscando ? SECS.flatMap(s => pool[s]).filter(c => bateBusca(q, c.name, c.club, c.year)) : pool[tab]
 
   const aoMudarRef = useRef(aoMudar); aoMudarRef.current = aoMudar
   useEffect(() => { aoMudarRef.current?.({ keys: Object.keys(sel), form, ...(alas ? { alas: true } : {}) }) }, [sel, form, alas])
@@ -903,7 +906,7 @@ export function ConvocacaoScreen({ pais, onBack, onDone, prazoSeg, aoEstourar, p
         </div>
       )}
 
-      <input className="ov3-surface" value={q} onChange={e => setQ(e.target.value)} placeholder={`${tr('🔎 buscar nos', '🔎 search the')} ${pool[tab].length} ${SEC_LABEL[tab].toLowerCase()}…`}
+      <input className="ov3-surface" value={q} onChange={e => setQ(e.target.value)} placeholder={tr(`🔎 buscar jogador ou clube (${totalCards} cartas)…`, `🔎 search player or club (${totalCards} cards)…`)}
         style={{ width: '100%', border: `3px solid ${INK}`, borderRadius: 11, padding: '7px 11px', fontWeight: 800, fontSize: 12, background: '#fff', marginBottom: 8, boxSizing: 'border-box' }} />
 
       <div style={{ ...box('#fff'), borderRadius: 12, overflow: 'hidden', marginBottom: 10, boxShadow: `3px 3px 0 0 ${INK}` }}>
@@ -924,11 +927,12 @@ export function ConvocacaoScreen({ pais, onBack, onDone, prazoSeg, aoEstourar, p
                 <span style={{ ...OSWALD, fontWeight: 900, fontSize: 12.5, textTransform: 'uppercase', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</span>
                 {on && <span style={{ background: GREEN, color: '#fff', border: `2px solid ${INK}`, borderRadius: 999, fontSize: 7, fontWeight: 900, padding: '1px 5px', flexShrink: 0 }}>{tr('toque pra tirar', 'tap to remove')}</span>}
                 {versions && <span style={{ background: '#7C3AED', color: '#fff', border: `2px solid ${INK}`, borderRadius: 999, fontSize: 7, fontWeight: 900, padding: '1px 5px', flexShrink: 0 }}>{tr('versões', 'versions')}</span>}
+                {buscando && <span style={{ border: `2px solid ${INK}`, borderRadius: 999, fontSize: 7.5, fontWeight: 900, padding: '1px 5px', flexShrink: 0, background: '#F4ECD6' }}>{SEC_LABEL[c.sec]}</span>}
                 <span style={{ fontSize: 8.5, fontWeight: 700, color: 'rgba(0,0,0,.5)', whiteSpace: 'nowrap', flexShrink: 0 }}>{c.club} · {c.year}</span>
               </button>
             )
           })}
-          {list.length === 0 && <p style={{ fontSize: 11, fontWeight: 700, color: 'rgba(0,0,0,.45)', textAlign: 'center', padding: 14 }}>{tr('ninguém com esse nome aqui… 🔎', 'nobody with that name here… 🔎')}</p>}
+          {list.length === 0 && <p style={{ fontSize: 11, fontWeight: 700, color: 'rgba(0,0,0,.45)', textAlign: 'center', padding: 14 }}>{buscando ? tr('Ninguém com esse nome nesta seleção. Confira a escrita ou apague a busca pra ver todos. 🔎', 'Nobody with that name in this squad. Check the spelling or clear the search to see everyone. 🔎') : tr('ninguém aqui… 🔎', 'nobody here… 🔎')}</p>}
         </ListaRolavel>
       </div>
 
