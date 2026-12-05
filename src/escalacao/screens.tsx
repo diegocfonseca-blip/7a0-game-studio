@@ -10373,6 +10373,47 @@ function ShareResultPanel({ opts }: { opts: ShareOpts }) {
 // online, o próprio cliente no solo — pra ninguém ver rodada fora de ordem.
 const LIBERTA_RODADAS = 6
 const GRUPO_LETRA = 'ABCDEFGH'
+// 🎲 05/12 (Diego: "sim" pro sorteio dos grupos no Só Super Mundial): antes da 1ª rodada, os 32 caem nos 8 grupos um a um, na
+// tela de todo mundo (pote por pote: os 8 cabeças, depois o 2º de cada grupo…). Só apresentação: os grupos já vêm prontos do
+// motor (`seedSuperMundial`), nada é sorteado de novo aqui — o host só segura a 1ª rodada até a animação acabar.
+const SORTEIO_GRUPOS_MS = 15000
+export function SorteioGruposMundial({ times, youId }: { times: { id: number; name: string; grupo: number }[]; youId: number }) {
+  const ordem = useMemo(() => {
+    const out: { id: number; name: string; grupo: number }[] = []
+    for (let pote = 0; pote < 4; pote++) for (let g = 0; g < 8; g++) { const t = times.filter(x => x.grupo === g)[pote]; if (t) out.push(t) }
+    return out
+  }, [times])
+  const passo = Math.round((SORTEIO_GRUPOS_MS - 3200) / Math.max(1, ordem.length))
+  const [saiu, setSaiu] = useState(0)
+  useEffect(() => {
+    if (saiu >= ordem.length) return
+    const t = setTimeout(() => setSaiu(n => n + 1), saiu === 0 ? 800 : passo)
+    return () => clearTimeout(t)
+  }, [saiu, ordem.length, passo])
+  const vistos = new Set(ordem.slice(0, saiu).map(t => t.id))
+  const ultimo = saiu > 0 && saiu <= ordem.length ? ordem[saiu - 1] : null
+  const acabou = saiu >= ordem.length
+  return (
+    <Box bg={INK} className="p-3 mb-3" shadow={5}>
+      <style>{'@keyframes sgSai{from{transform:scale(1.2);opacity:0}to{transform:scale(1);opacity:1}}'}</style>
+      <p className="font-black text-center" style={{ ...OSWALD, color: '#FFC400', fontSize: 17, margin: 0 }}>🎲 {acabou ? tr('OS GRUPOS ESTÃO SORTEADOS', 'THE GROUPS ARE DRAWN') : tr('SORTEIO DOS GRUPOS', 'GROUP DRAW')} · {Math.min(saiu, ordem.length)}/{ordem.length}</p>
+      <div style={{ minHeight: 34, textAlign: 'center', margin: '6px 0 8px' }}>
+        {ultimo && !acabou && <p key={saiu} className="font-black" style={{ ...OSWALD, color: '#fff', fontSize: 18, margin: 0, animation: 'sgSai .35s ease-out' }}>{ultimo.name} <span style={{ color: '#FFC400' }}>→ {tr('GRUPO', 'GROUP')} {GRUPO_LETRA[ultimo.grupo]}</span></p>}
+        {acabou && <p className="font-black" style={{ ...OSWALD, color: '#fff', fontSize: 14, margin: 0 }}>{tr('A bola já vai rolar…', 'Kick-off is coming…')}</p>}
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 6 }}>
+        {Array.from({ length: 8 }, (_, g) => (
+          <div key={g} style={{ background: '#F4ECD6', border: `2px solid ${INK}`, borderRadius: 10, padding: '5px 7px', color: INK }}>
+            <p className="font-black" style={{ ...OSWALD, fontSize: 11, margin: '0 0 3px' }}>{tr('GRUPO', 'GROUP')} {GRUPO_LETRA[g]}</p>
+            {times.filter(t => t.grupo === g).map(t => vistos.has(t.id)
+              ? <p key={t.id} className="font-bold truncate" style={{ fontSize: 11.5, margin: '1px 0', display: 'flex', alignItems: 'center', gap: 4, fontWeight: t.id === youId ? 900 : 700, color: t.id === youId ? '#7C3AED' : INK, animation: ultimo?.id === t.id ? 'sgSai .35s ease-out' : undefined }}><Escudo nome={t.name} size={14} />{t.name}{t.id === youId ? tr(' (você)', ' (you)') : ''}</p>
+              : <p key={t.id} style={{ fontSize: 11.5, margin: '1px 0', color: 'rgba(0,0,0,.3)', fontWeight: 800 }}>?</p>)}
+          </div>
+        ))}
+      </div>
+    </Box>
+  )
+}
 
 export function EscLiberta() {
   const { state, dispatch } = useEsc()
@@ -10435,9 +10476,9 @@ export function EscLiberta() {
   // resultado já sincronizado e animam localmente).
   useEffect(() => {
     if (!canAdvance || manual || !lb || lb.fase !== 'grupos' || lb.rodada >= RODADAS_LB) return
-    const t = setTimeout(() => dispatch({ type: 'PLAY_LIBERTA_RODADA' }), lb.rodada === 0 ? Math.round(2200 / speedFactor) : groupClock?matchPresentationRemaining(groupClock):roundMs)
+    const t = setTimeout(() => dispatch({ type: 'PLAY_LIBERTA_RODADA' }), lb.rodada === 0 ? (supM ? SORTEIO_GRUPOS_MS : Math.round(2200 / speedFactor)) : groupClock?matchPresentationRemaining(groupClock):roundMs)
     return () => clearTimeout(t)
-  }, [lb?.rodada, lb?.fase, canAdvance, manual, roundMs, speedFactor, dispatch, groupClock])
+  }, [lb?.rodada, lb?.fase, canAdvance, manual, roundMs, speedFactor, dispatch, groupClock, supM])
 
   if (!lb) return null
   const meuTime = lb.times.find(t => t.id === you.id)
@@ -10515,6 +10556,7 @@ export function EscLiberta() {
 
       {/* 📢 19/10 (Diego: "deve ser em todas as competições"): o MESMO telão da liga, em cima da fase de grupos */}
       <GiroDaRodada cinema={cinemaOnline} />
+      {supM && lb.fase === 'grupos' && lb.rodada === 0 && <SorteioGruposMundial times={lb.times} youId={you.id} />}
 
       {/* 📺 O SEU jogo da rodada, com o placar subindo — igual a liga */}
       {meuJogo ? (() => {
