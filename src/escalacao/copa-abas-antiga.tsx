@@ -11,6 +11,9 @@ import { useRetrospecto } from './retrospecto'
 import { PrateleiraRivalidades } from './rivalidades-sala'
 import { tr } from './lang'
 import type { Entrant } from './copa-mundo'
+import { JogadorNoCampo } from './jogadorcampo'
+import { PlacaGol } from './patrocinio-visual'
+import { useLegendPresentation } from './presentation-release'
 import './copa-lado.css'
 
 export type JogoVisto = { h: number; a: number; ev: { name: string; home: boolean; assist?: string }[] }
@@ -60,12 +63,38 @@ export function AbasCopaAntiga({ entrants, jogosVistos, crest, chave, children }
       <div data-aba="elenco">
         <label className="copa-aba-sel">{tr('TIME DESTA COMPETIÇÃO', 'TEAM IN THIS COMPETITION')}
           <select value={time} onChange={e => setTime(Number(e.target.value))}>{entrants.map((t, i) => <option key={i} value={i}>{t.pais}{t.humano ? ` · ${t.club}` : ''}</option>)}</select></label>
-        <section className="copa-aba-card"><h3>{crest(time, 30)} {entrants[time].pais}{entrants[time].form ? ` · ${entrants[time].form}` : ''}</h3>
-          {(['GOL', 'LAT', 'ZAG', 'MEI', 'ATA'] as const).map(sec => { const cs = entrants[time].xi.filter(c => c.sec === sec); return cs.length ? <div key={sec} className="copa-aba-xi"><small>{sec}</small>{cs.map(c => <span key={`${c.name}|${c.club}|${c.year}`}><b>{c.name}</b> {c.club} {c.year}</span>)}</div> : null })}
-          <p>{tr('Escalação inscrita nesta Copa.', 'The squad registered for this Cup.')}</p>
-        </section>
+        <CampinhoInscrito t={entrants[time]} titulo={<>{crest(time, 22)} {entrants[time].pais}{entrants[time].form ? ` · ${entrants[time].form}` : ''}</>} />
       </div>
       {amigos.length > 0 && <div data-aba="rivais"><PrateleiraRivalidades amigos={amigos} mapa={mapa} proximo={null} meuTime={entrants[my]?.pais ?? ''} hideNext classico /></div>}
     </div>
+  )
+}
+
+// 🟩 05/12 (Diego, na live do Super Mundial: "visual de elencos feios… era p tá com os campinhos de sempre"): a aba Elenco das
+// copas da sala desenha o XI inscrito no MESMO campinho da convocação (bonecos na grama, rosto das lendas), não em lista de nomes.
+export function CampinhoInscrito({ t, titulo }: { t: Entrant; titulo: ReactNode }) {
+  const rostos = useLegendPresentation()
+  const de = (s: string) => t.xi.filter(c => c.sec === s)
+  const alas = t.form === '3-5-2' // o 3-5-2 antigo: laterais nas pontas do meio
+  const lat = de('LAT')
+  const linhas = [
+    de('ATA'),
+    alas ? [...lat.slice(0, 1), ...de('MEI'), ...lat.slice(1)] : de('MEI'),
+    alas ? de('ZAG') : [...lat.slice(0, 1), ...de('ZAG'), ...lat.slice(1)],
+    de('GOL'),
+  ]
+  return (
+    <section style={{ maxWidth: 560, margin: '0 auto', border: '3px solid #0C0C0C', borderRadius: 14, overflow: 'hidden', boxShadow: '4px 4px 0 0 #0C0C0C' }}>
+      <div style={{ background: '#0C0C0C', color: '#fff', minHeight: 30, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, fontFamily: 'Oswald, sans-serif', fontWeight: 900, fontSize: 13, textTransform: 'uppercase', letterSpacing: 0.5 }}>{titulo}</div>
+      <PlacaGol lado="cima" alt={24} />
+      <div style={{ background: 'repeating-linear-gradient(180deg, #1B7A3D 0 34px, #166332 34px 68px)', padding: '10px 8px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+        {linhas.map((l, i) => l.length ? (
+          <div key={i} style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-end', gap: 4 }}>
+            {l.map(c => <JogadorNoCampo key={`${c.name}|${c.club}|${c.year}`} nome={c.name} clube={c.club} ano={c.year} tag={c.sec} alt={60} fonteNome={11} rosto={rostos} />)}
+          </div>
+        ) : null)}
+      </div>
+      <PlacaGol lado="baixo" alt={24} />
+    </section>
   )
 }
