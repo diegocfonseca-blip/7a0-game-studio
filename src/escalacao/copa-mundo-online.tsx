@@ -58,7 +58,7 @@ import { RelogioConvocacao, SEG_CONVOCA_SALA } from './relogio-convocacao'
 import { NaoSai, useChamaNaVez, CartaoSuaVez, AvisoDupla } from './proxima-competicao'
 import { quemAgePorAssento, minhaDuplaNaCopa, duplaDoAssento, quemAgePeloEstado, soQuemEstaNaSala, minhaDuplaPeloEstado, duplaDoAssentoPeloEstado, type DuplaDoEstado } from './dupla-copa'
 import {
-  CMModal, ConvocacaoScreen, CupScreen, COPA_TEAMS, flagOf,
+  CMModal, ConvocacaoScreen, ConvocacaoAoVivo, useGravaRascunho, rascunhoValido, CupScreen, COPA_TEAMS, flagOf,
   countryPool, xiPorChaves, xiDaMaquina, xiStrength, completaXI,
   type Entrant, type Formation, type CopaSave,
 } from './copa-mundo'
@@ -468,7 +468,7 @@ export function useEscolhasDaCopa(roomId: string | null, versao: number): Record
 export type FaseCopa = 'sorteio' | 'bandeira' | 'banner' | 'convocacao' | 'torneio'
 export interface LugarNaLiga { id: number; nome: string; humano: boolean }
 interface LinhaFase { edicao: number; seed: number; fase: FaseCopa; vez_uid: string | null; ate: string | null; times: CopaTime[] | null; campeao: string | null; criada_em?: string | null }
-interface LinhaSala { user_id: string; player_index: number; manager_name: string; copa: CopaPick | null; dupla_partner_of?: string | null; dupla_categories?: Record<string, string> | null }
+interface LinhaSala { user_id: string; player_index: number; manager_name: string; copa: CopaPick | null; dupla_partner_of?: string | null; dupla_categories?: Record<string, string> | null; copa_rascunho?: unknown }
 
 // ⏱️ OS TRÊS RELÓGIOS, todos escolhidos pelo Diego (01/09):
 //   · 65s pra escolher a SELEÇÃO, um de cada vez, na ordem da tabela;
@@ -929,7 +929,7 @@ export function CopaDaLigaGate({ roomId, souDono, meuUid, classificacao: classif
   const ler = useCallback(async () => {
     try {
       const [{ data: pls, error: e1 }, { data: fs, error: e2 }] = await Promise.all([
-        supabase.from('room_players').select('user_id, player_index, manager_name, copa, dupla_partner_of, dupla_categories').eq('room_id', roomId),
+        supabase.from('room_players').select('user_id, player_index, manager_name, copa, dupla_partner_of, dupla_categories, copa_rascunho').eq('room_id', roomId),
         supabase.from('esc_copa_salas').select('edicao, seed, fase, vez_uid, ate, times, campeao, criada_em').eq('room_id', roomId).eq('edicao', edicaoDaTemporada).limit(1),
       ])
       if (e1 || e2 || !pls || !fs) return null
@@ -972,6 +972,9 @@ export function CopaDaLigaGate({ roomId, souDono, meuUid, classificacao: classif
   }, [porEstado, assentos, duplas, linhas, meuUid, presentes])
   const euUid = dupla?.age ?? meuUid       // o "eu" da Copa: na dupla, é quem convoca por ela
   const soAssisto = !!dupla && dupla.age !== meuUid
+  // 👀 05/12: dupla — quem convoca grava o rascunho; o parceiro só lê e vê o campinho ao vivo
+  const gravaRascunho = useGravaRascunho(roomId, meuUid, !!dupla && !soAssisto)
+  const rascunhoDupla = soAssisto && dupla ? rascunhoValido(linhas.find(l => l.user_id === dupla.age)?.copa_rascunho) : null
   const nomeDe = useMemo(() => new Map(linhas.map(l => [l.user_id, stripEmojiSimples(l.manager_name)])), [linhas])
   const picks = useMemo(() => {
     const m = new Map<string, CopaPick>()
@@ -1195,12 +1198,13 @@ export function CopaDaLigaGate({ roomId, souDono, meuUid, classificacao: classif
         aoComecar={() => { void comecar() }} aoConfirmarPais={p => { void gravaPais(p) }}
         aoConvocar={() => { convocando.current = true; setAgora(Date.now()) }} aoVoltarCopa={() => setAberta(true)} aoRemover={aoRemover} />}
 
+      {fase?.fase === 'convocacao' && soAssisto && dupla && minha && !temTime(minha) && <ConvocacaoAoVivo pais={minha.pais} rascunho={rascunhoDupla} nomeAge={dupla.nomeAge} seg={seg} />}
       {/* a tela de convocação (a MESMA da carreira) — ela ABRE SOZINHA quando o
           banner acaba: o banner acabou de avisar que são 90s, então mandar a
           pessoa procurar um botão seria queimar metade do tempo dela. */}
       {fase?.fase === 'convocacao' && (convocando.current || !convocouRef.current) && minha && !temTime(minha) && !soAssisto && (
         <CMModal>
-          <ConvocacaoScreen pais={minha.pais} prazoSeg={seg}
+          <ConvocacaoScreen pais={minha.pais} prazoSeg={seg} aoMudar={gravaRascunho}
             fecharam={{ total: picks.size, nomes: [...picks].filter(([, p]) => temTime(p)).map(([u]) => nomeDe.get(u) ?? '').filter(Boolean) }}
             onBack={() => { convocando.current = false; convocouRef.current = true; setAgora(Date.now()) }}
             aoEstourar={(parcial, f) => { convocando.current = false; void gravaTime(parcial.map(c => `${c.name}|${c.club}|${c.year}`), f, true) }}
