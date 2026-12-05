@@ -5406,6 +5406,10 @@ export function EscLobby() {
                     {((r.game_state as { vice?: boolean; viceCity?: boolean } | undefined)?.vice || (r.game_state as { viceCity?: boolean } | undefined)?.viceCity) && (
                       <span className="shrink-0 text-[9px] font-black px-1.5 py-0.5 rounded border-2 border-black leading-none" style={{ background: 'linear-gradient(90deg,#ff4fd8,#7a1d7e)', color: '#fff', boxShadow: '0 0 6px #ff4fd8, 2px 2px 0 #000', textShadow: '0 0 4px #4ff3ff', ...OSWALD }} title="Vice City">🌴 VICE CITY</span>
                     )}
+                    {/* 🌍 05/12 (Diego: "selinho nas salas abertas com nome de super mundial… dourado"): Liga + Super Mundial ou Só Super Mundial */}
+                    {((r.game_state as GS & { regionalNaLiga?: string })?.regionalNaLiga === 'mundial' || r.game_state?.copaMode === 'supermundial') && (
+                      <span className="shrink-0 text-[9px] font-black px-1.5 py-0.5 rounded border-2 border-black leading-none" style={{ background: 'linear-gradient(110deg,#B8860B 0%,#FFD54A 35%,#FFF6C8 50%,#FFD54A 65%,#B8860B 100%)', backgroundSize: '220% 100%', animation: 'llSupMunBrilho 3.2s linear infinite', color: '#000', boxShadow: '0 0 6px rgba(255,196,0,.7), 2px 2px 0 #000', ...OSWALD }} title={tr('Sala com Super Mundial', 'Super Club World Cup room')}>{tr('🌍 SUPER MUNDIAL', '🌍 SUPER CLUB WC')}<style>{'@keyframes llSupMunBrilho{0%{background-position:120% 0}100%{background-position:-120% 0}}'}</style></span>
+                    )}
                     {duplasRoom && (
                       <span className="shrink-0 text-[9px] font-black px-1.5 py-0.5 rounded border-2 border-black leading-none" style={{ background: PURPLE, color: '#fff', ...OSWALD }} title={tr('Sala de duplas: cada time é comandado por 2 pessoas', 'Duos room: each team is run by 2 people')}>{tr('🤝 DUPLAS', '🤝 DUOS')}</span>
                     )}
