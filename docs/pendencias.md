@@ -16448,3 +16448,8 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
 - Trava: `npm run futsal` (agora também Clubes, convocada pela parte pura dos clubes, pesos das formações).
 - ⏳ NÃO testado em sala de verdade: convocadas com 2 pessoas, duplas, Liga Draft, Bafo. As copas com relógio do banco não foram tocadas
   (o banco não confere formação nem quantidade). Partida Rápida offline com futsal segue sem botão.
+- 🧪 07/12 (Diego: *"então testa"*): a trava `npm run futsal` agora roda as convocadas DO COMEÇO AO FIM (Libertadores, Champions, Super Mundial
+  e regional, 40 sementes cada: 5 por time, campeão, nenhum gol de quem não está em campo) e as DUPLAS no futsal (quem manda lacra, o parceiro
+  é barrado, 3 levas, 5 por time). Na bancada do navegador: Copa do Mundo de seleções (30 copas inteiras, 32 países, todas com campeão) e a
+  tela do torneio do Super Mundial com times de 5. Liga Draft e Bafo NÃO oferecem futsal (a opção não aparece nesses modos).
+  ⏳ Continua sem teste: sala online de verdade com 2 contas (não dá pra logar daqui) — é o teste do Diego com o Futpoint.

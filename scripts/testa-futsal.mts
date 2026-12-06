@@ -86,6 +86,66 @@ for (const [nome, extra] of [['liga', {}], ['Copa dos 8', { copaMode: 'liga_copa
   const fla11 = poolDoClube('Flamengo')
   ok(tamTime() === 11 && fla11.LAT.length > 0 && fla11.MEI.length > 0 && completaXIClube('Flamengo', '4-3-3', []).length === 11, 'convocada: desligou a chave, volta a ser 11 com laterais e meias')
 }
+// 🏆 CONVOCADAS DO COMEÇO AO FIM (07/12, Diego: *"então testa"*): a ficha é montada, cada time entra com 5 (o de gente com a
+// convocação dele ou com o castigo; o de máquina com os melhores), o torneio inteiro roda e sai campeão — Libertadores, Champions,
+// Super Mundial e regional, 40 sementes cada. E todo gol é de alguém que está em campo.
+{
+  setFutsalModo(true)
+  const L: any = await import('../src/escalacao/liberta-sala'), CH: any = await import('../src/escalacao/champions-sala'), MU: any = await import('../src/escalacao/mundial-sala'), RG: any = await import('../src/escalacao/copa-regional')
+  const lugares = Array.from({ length: 20 }, (_, i) => ({ id: i, nome: `Time ${i + 1}`, humano: i < 4 }))
+  const uid = new Map(lugares.filter(l => l.humano).map(l => [l.id, `u${l.id}`]))
+  const cincoDe = (clube: string) => { const p = RG.poolDoClube(clube); return [p.GOL[0], p.ZAG[0], p.ZAG[1], p.ATA[0], p.ATA[1]].map((c: any) => `${c.name}|${c.club}|${c.year}`) }
+  const confere = (nome: string, ents: any[], gols: any[]) => {
+    const ruins = ents.filter(e => e.xi.length !== 5 || e.xi.filter((c: any) => c.sec === 'GOL').length !== 1 || e.xi.filter((c: any) => c.sec === 'ZAG').length !== 2 || e.xi.filter((c: any) => c.sec === 'ATA').length !== 2)
+    if (ruins.length) ok(false, `${nome}: time fora do 1 · 2 · 2 (${ruins.slice(0, 3).map(e => `${e.pais}:${e.xi.map((c: any) => c.sec).join('')}`).join(' · ')})`)
+    const emCampo = new Set(ents.flatMap(e => e.xi.map((c: any) => c.name)))
+    const fantasma = gols.filter(g => g && typeof g.name === 'string' && g.name && !emCampo.has(g.name))
+    if (fantasma.length) ok(false, `${nome}: gol de quem não está em campo (${fantasma.slice(0, 3).map(g => g.name).join(', ')})`)
+  }
+  const golsDe = (m: unknown): any[] => { const out: any[] = []; const anda = (v: any) => { if (!v || typeof v !== 'object') return; if (Array.isArray(v)) { v.forEach(anda); return } if (Array.isArray(v.ev)) out.push(...v.ev); Object.values(v).forEach(anda) }; anda(m); return out }
+  let n = 0
+  for (let seed = 1; seed <= 40; seed++) {
+    // Libertadores: u0 convocou os 5 dele · u1 escolheu clube e não convocou (castigo) · u2/u3 não escolheram nada
+    const pl = new Map([['u0', { pais: 'Peñarol', form: '4-3-3', xiKeys: cincoDe('Peñarol') }], ['u1', { pais: 'Universitario', form: '4-4-2', xiKeys: [] }]])
+    const fl = L.montaFichaLiberta(lugares, uid, pl, seed * 7919, 1), el = L.entrantesLiberta(fl, 'u0'), ml = L.simulaLibertaSala(el, fl.seed)
+    confere('Libertadores', el, golsDe(ml)); if (seed === 1) ok(JSON.stringify(el[0].xi.map((c: any) => `${c.name}|${c.club}|${c.year}`).sort()) === JSON.stringify(cincoDe('Peñarol').sort()), 'Libertadores: quem convocou joga com os 5 que escolheu')
+    if (!(ml.campeao >= 0 && ml.campeao < el.length)) ok(false, `Libertadores seed ${seed}: sem campeão`)
+    const pc = new Map([['u0', { pais: 'Kairat', form: '4-3-3', xiKeys: [] }]])
+    const fc = CH.montaFichaChampions(lugares, uid, pc, seed, 1), ec = CH.entrantesChampions(fc, 'u0'), mc = CH.simulaChampionsSala(ec, seed)
+    confere('Champions', ec, golsDe(mc)); if (!(mc.campeao >= 0 && mc.campeao < ec.length)) ok(false, `Champions seed ${seed}: sem campeão`)
+    const pm = new Map([['u0', { pais: 'Fluminense', form: '4-3-3', xiKeys: cincoDe('Fluminense') }]])
+    const fm = MU.montaFichaMundial(lugares, uid, pm, seed * 31, 1), em = MU.entrantesMundial(fm, 'u0'), mm = MU.simulaMundialSala(em, fm.seed)
+    confere('Super Mundial', em, golsDe(mm)); if (!(mm.campeao >= 0 && mm.campeao < em.length)) ok(false, `Super Mundial seed ${seed}: sem campeão`)
+    const er = ['Flamengo', 'Fluminense', 'Vasco', 'Botafogo', 'Palmeiras', 'Corinthians', 'São Paulo', 'Santos'].map(c => ({ club: c, you: false, pais: c, xi: RG.xiDaMaquinaClube(c).xi, str: RG.forcaDoXI(RG.xiDaMaquinaClube(c).xi) }))
+    const mr = RG.simulaRegional(er, seed)
+    confere('Regional', er, golsDe(mr)); if (!(mr.campeao >= 0 && mr.campeao < er.length)) ok(false, `Regional seed ${seed}: sem campeão`)
+    n++
+  }
+  ok(n === 40, 'convocadas do começo ao fim: Libertadores, Champions, Super Mundial e regional rodam 40 vezes com 5 por time e saem com campeão')
+  setFutsalModo(false)
+}
+// 🤝 DUPLAS no futsal: cada um lacra só a leva dele (Goleiro · Defesa · Ataque); o parceiro é recusado; o time fecha com 5
+{
+  const duplas = { 0: { ownerUid: 'a1', ownerName: 'A1', partnerUid: 'a2', partnerName: 'A2', cats: { GOL: 'a1', ZAG: 'a2', ATA: 'a1', LAT: 'a2', MEI: 'a2', MONTE: 'a1', CONV: 'a1' } }, 1: { ownerUid: 'b1', ownerName: 'B1', partnerUid: 'b2', partnerName: 'B2', cats: { GOL: 'b2', ZAG: 'b1', ATA: 'b2', LAT: 'b1', MEI: 'b1', MONTE: 'b2', CONV: 'b1' } } }
+  let s = reducer(structuredClone(INITIAL) as EscState, { type: 'START_ONLINE', roomId: 't', roomCode: 'FUTSAL', isHost: true, playerIndex: 0, playerNames: ['A1|A2', 'B1|B2'], seatUids: ['a1', 'b1'], duplasMode: true, duplas, youUid: 'a1', formation: 'fs-2-2', deck: 'todos' } as never)
+  let recusou = 0, aceitou = 0, levas = new Set<string>()
+  for (let i = 0; i < 6000 && s.screen !== 'season'; i++) {
+    if (s.screen === 'auction' && (s.phase === 'envelope' || s.phase === 'resq_envelope')) {
+      const pos = (s.currentCards?.[0] as { pos?: string } | undefined)?.pos ?? ''
+      levas.add(pos)
+      for (const m of s.managers.filter(x => x.isHuman)) {
+        const d = (s.duplas as any)?.[m.id]; const dono = d?.cats?.[pos], outro = dono === d?.ownerUid ? d?.partnerUid : d?.ownerUid
+        const mesa = (s.currentCards ?? []).slice(0, 2).map((c: any) => ({ cardId: c.id, amount: 3 + m.id }))
+        const r1 = reducer(s, { type: 'SUBMIT_ENVELOPE', mgrId: m.id, bids: mesa, by: outro } as never); if (r1 === s || !r1.submitted.includes(m.id)) recusou++; else ok(false, `dupla: o parceiro lacrou a leva ${pos} que não é dele`)
+        const antes = s; s = reducer(s, { type: 'SUBMIT_ENVELOPE', mgrId: m.id, bids: mesa, by: dono } as never); if (s !== antes) aceitou++
+      }
+      continue
+    }
+    const antes = s; s = leilaoAteTemporada(s, new Set()); if (s === antes) break
+  }
+  ok(s.screen === 'season' && recusou > 0 && aceitou > 0 && !levas.has('LAT') && !levas.has('MEI'), `dupla: quem manda lacra (${aceitou}×), o parceiro é barrado (${recusou}×), só 3 levas (${[...levas].join(' · ')})`)
+  ok(s.managers.filter(m => m.isHuman).every(m => m.squad.filter(c => !c.fake).length === 5), 'dupla: os dois times fecham com 5')
+}
 // 🧩 a formação pesa: os mesmos pesos na tela e no motor, e fechado/pra cima puxam pra lados opostos
 ok(FORMACOES_FUTSAL.every(f => !!FUTSAL_PESO[f]), 'toda formação tem peso')
 ok(FUTSAL_PESO['fs-3-1'][1] > FUTSAL_PESO['fs-2-2'][1] && FUTSAL_PESO['fs-1-3'][0] > FUTSAL_PESO['fs-2-2'][0] && FORMACOES_FUTSAL.every(f => Math.abs(FUTSAL_PESO[f][0] + FUTSAL_PESO[f][1] - 2) < 0.01), 'fechado defende mais, pra cima ataca mais, e nenhuma formação soma mais que a outra')
