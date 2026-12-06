@@ -2,6 +2,7 @@
 // Mostra a sala que ele escolheu assistir enquanto ela ainda não começou (ou entre um leilão e outro) e, quando a partida
 // está rolando, entra nela SÓ ASSISTINDO (`ASSISTIR_ONLINE`). Nunca escreve nada: só lê `game_rooms`/`room_players`.
 // 💸 Leve: confere só `status`/`host_id` a cada 4s; o estado inteiro (pesado) só é baixado quando a sala diz que começou.
+import { barradoNoChat } from './chat-filtro'
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useEsc } from './store'
@@ -32,6 +33,7 @@ export function EspectadorEspera({ sala, onSair }: { sala: SalaAssistida; onSair
     const ch = supabase.channel(`esclobby:${sala.id}`)
       .on('broadcast', { event: 'chat' }, ({ payload }: { payload: { id?: string; name?: string; text?: string } }) => {
         if (!payload?.id || !payload.text) return
+        if (barradoNoChat(String(payload.text))) return // 🚫 mesmo filtro do chat
         const m = { id: payload.id, name: payload.name ?? '—', text: String(payload.text).slice(0, 160) }
         setPapo(p => p.some(x => x.id === m.id) ? p : [...p.slice(-40), m])
       })

@@ -2,6 +2,16 @@
 - Baralho Europa, ATA, over 86–92, abaixo dos demais atacantes Lenda dos baralhos BR/Europa/Mundo. O ano de cadastro 2010 mantém a identidade da carta em saves e coleções; o currículo do story cobre a temporada 2010/11 e a seleção espanhola.
 - Avatar da prévia, recortado em WebP transparente. Vissel Kobe 2019 segue na ficha original. Story destaca o recorde de 59 gols em 98 jogos pela Espanha, Euro 2008, Copa de 2010 e Champions de 2011.
 
+## 🚫 Chat das salas sem link e sem divulgação de outro jogo (06/12)
+
+Pedido do Diego: gente divulgando o concorrente "100pracada" no chat das partidas — *"também não pode enviar link"*.
+- [x] Filtro único em `src/escalacao/chat-filtro.ts`, usado no chat da partida (`sendChat`), no da sala de espera (`sendLobbyChat`) e na leitura do espectador.
+- [x] Barra na SAÍDA (quem escreveu vê só "🚫 Não enviado…", nada vai pro canal) e na CHEGADA (mensagem de aparelho com versão antiga é descartada).
+- [x] Barra: qualquer link (http, www, site.com, "site ponto com", discord.gg…) e os nomes 100pracada / cem pra cada / thefenomeno, mesmo com espaço ou símbolo no meio. Os endereços do próprio jogo passam. "Fenômeno" sozinho passa (é o Ronaldo).
+- [x] Trava `npm run chat-filtro`.
+- [ ] Nome novo de concorrente = pôr em `CONCORRENTES` no mesmo arquivo.
+- [ ] Não cobre NOME DE TIME (alguém pode batizar o time com o nome do outro jogo) nem quem está em versão antiga falando com versão antiga.
+
 ## 🔎 05/12 (manhã) — 3ª leva da auditoria · NO BRANCH, NÃO PUBLICADO
 - Conferências com prints: Oficial/tradicional 11 de 11 e carreira online 5 de 5 passaram (leva 1, 2 e os consertos da online).
 - Brasil Oficial (Diego: *"clube real começa com estádio pronto"*): carreira NOVA nasce com os setores 100% (melhorias de fora seguem obra;
