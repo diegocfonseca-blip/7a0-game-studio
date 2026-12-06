@@ -16465,3 +16465,14 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
 ## 06/12 — Campo 2D nas salas: padrão 2,5× → 3× (30 s por jogo)
 - ✅ Publicado. Diego achou lento (*"Sim sobe"*). `VEL2D_SALA_PADRAO = 3` (sala sem Manual/stream; com Manual o dono segue escolhendo 1×–4×). As copas do relógio do BANCO (Copa do Mundo/Euro, regionais, Liberta/Mundial/Champions das salas) seguem 2,5× (`VEL2D_BANCO_PADRAO`, `DUR_2D_SALA_MS` e a função SQL de `docs/sql/campo2d-sala-2-5x.sql`): trocar exige mexer na função do banco (trava a API 1–3 min) — só quando o Diego quiser, em horário calmo. Quadra 2D do basquete continua 60 s.
 - ⏸️ Guardado no branch, NÃO publicado (Diego: "depois a gente revê"): commit ede3345f — Modo Manual lido 1× por conta e retrospecto reaproveitado 60 s (a vigia viu a Vila Yolanda FC lendo user_colors ~44×/min).
+
+## 📈 06/12 — Pixel da Meta (Leilão Legends | Site, ID 1465110659121387)
+- FEITO no branch (falta publicar com ordem do Diego): código base no `<head>` do `index.html`, só liga em leilaolegends.com
+  (localhost/prévias/bidlegendsarena.com não mandam nada). Eventos em `src/escalacao/pixel.ts`, sem dado pessoal:
+  CreateRoom (sala criada, rápida/liga/carreira online) · JoinRoom (entrou numa sala) · ShareRoom (convidar/copiar código) ·
+  StartAuction / FinishAuction (troca de tela pra leilão e pro fim; partida rápida e salas, carreira fora) · CompleteRegistration (cadastro).
+- O jogo não troca de endereço por tela (não é SPA com rotas), então só 1 PageView por abertura.
+- As 4 páginas estáticas (Como jogar/Sobre/Privacidade/Termos) ficaram SEM pixel, como foram aprovadas ("sem analytics").
+- Privacidade ganhou o parágrafo "Medição de anúncios da Meta" (data da página: 6/12).
+- Depois de publicar: Diego confere no Gerenciador de Eventos (PageView, CreateRoom/JoinRoom, StartAuction, FinishAuction).
+- Reverter: tirar o bloco do pixel do `index.html` (os eventos viram nada sozinhos).

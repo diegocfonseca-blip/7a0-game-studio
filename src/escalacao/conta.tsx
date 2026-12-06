@@ -23,6 +23,7 @@ import { emailNovoProblema } from './email-novo'
 import { nomeLivre, NOME_MSG } from './manto'
 import { tr } from './lang' // 🌐 BR/EN do site
 import { nomeDeTime } from './nome-time' // 🔤 21/10: 1ª letra maiúscula, resto minúscula, FC maiúsculo
+import { pixel } from './pixel' // 📈 pixel da Meta (06/12)
 
 // Lista curta do perfil; não altera o catálogo de cores usado em outras telas.
 const CLUBES_PRINCIPAIS = ['Atlético-MG', 'Botafogo', 'Corinthians', 'Cruzeiro', 'Flamengo', 'Fluminense', 'Grêmio', 'Internacional', 'Palmeiras', 'Santos', 'São Paulo', 'Vasco']
@@ -169,6 +170,7 @@ export function JanelaConta({ contexto, titulo, onPronto, onFechar, comecarEmCri
       })
       if (error) { setErro(erroAmigavel(error.message)); setCarregando(false); return }
       setSenha(''); setConfirmacao('')
+      pixel('CompleteRegistration') // 📈 cadastro feito (sem nenhum dado da pessoa)
       if (data.session) { onPronto(); return }
       setAba('entrar')
       setOk(tr('✉️ Confira seu e-mail para confirmar o cadastro. Depois, entre com sua senha para continuar.', '✉️ Check your e-mail to confirm registration. Then sign in with your password to continue.'))
