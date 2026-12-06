@@ -16464,3 +16464,14 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
 - 🧭 07/12 (Diego: *"tá estranho defesa… jogando no ataque"* → *"Pode"*): no futsal, defensor nunca é o mais adiantado e atacante nunca é o
   último homem (no 1-3 o 2º defensor ia de centroavante; no 3-1 o atacante ia de zagueiro central). Mexe só em `FUTSAL_VAGAS` (quadra) e
   `FUTSAL_DESENHO` (campinho); a trava `npm run futsal` confere as 6 formações nos dois.
+
+## 📈 06/12 — Pixel da Meta (Leilão Legends | Site, ID 1465110659121387)
+- FEITO no branch (falta publicar com ordem do Diego): código base no `<head>` do `index.html`, só liga em leilaolegends.com
+  (localhost/prévias/bidlegendsarena.com não mandam nada). Eventos em `src/escalacao/pixel.ts`, sem dado pessoal:
+  CreateRoom (sala criada, rápida/liga/carreira online) · JoinRoom (entrou numa sala) · ShareRoom (convidar/copiar código) ·
+  StartAuction / FinishAuction (troca de tela pra leilão e pro fim; partida rápida e salas, carreira fora) · CompleteRegistration (cadastro).
+- O jogo não troca de endereço por tela (não é SPA com rotas), então só 1 PageView por abertura.
+- As 4 páginas estáticas (Como jogar/Sobre/Privacidade/Termos) ficaram SEM pixel, como foram aprovadas ("sem analytics").
+- Privacidade ganhou o parágrafo "Medição de anúncios da Meta" (data da página: 6/12).
+- Depois de publicar: Diego confere no Gerenciador de Eventos (PageView, CreateRoom/JoinRoom, StartAuction, FinishAuction).
+- Reverter: tirar o bloco do pixel do `index.html` (os eventos viram nada sozinhos).

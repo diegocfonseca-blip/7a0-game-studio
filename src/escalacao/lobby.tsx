@@ -89,6 +89,7 @@ import { COMUNIDADE_LINK } from './comunidade' // 📲 comunidade do WhatsApp (1
 import { ConfirmaEmail } from './confirma-email' // 📱✉️ 30/10
 import { registraAparelho } from './analytics'
 import { VitrineSalas } from './vitrine-salas' // 🏆📊🖋️ embaixo do Atualizar lista (13/10)
+import { pixel } from './pixel' // 📈 pixel da Meta (06/12)
 
 // A Escalação usa as mesmas tabelas do Draft (game_rooms/room_players).
 // Marcamos a sala como nossa via game_state.__game pra não colidir com o Draft.
@@ -1981,6 +1982,7 @@ export function EscLobby() {
     // 🖥️ 08/11 (live do Reffatti): no PC o Chrome abre a janela de compartilhar do Windows, que não tem "copiar" —
     // o dono ficava sem o convite. Com mouse (PC) copia direto; o compartilhar nativo fica só no celular.
     const pc = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: fine)').matches
+    pixel('ShareRoom') // 📈 tocou em convidar (compartilhar no celular ou copiar no PC)
     if (!pc && typeof nav.share === 'function') {
       try { await nav.share(liga ? { title: 'Leilão Legends', text } : { title: 'Leilão Legends', text, url }); return } catch { /* usuário cancelou ou não suporta */ }
     }
@@ -2018,6 +2020,7 @@ export function EscLobby() {
     erro: tr('Não consegui abrir a sala agora. Tenta de novo em instantes.', 'Couldn\'t open the room right now. Try again in a moment.'),
   }
   async function copyCode(code: string) {
+    pixel('ShareRoom')
     if (await copiaTexto(code)) { setShareOk('code'); setTimeout(() => setShareOk(null), 2500) }
   }
 
@@ -2077,7 +2080,7 @@ export function EscLobby() {
       await registraAparelho().catch(() => {})
       const { data: rd, error } = await supabase.rpc('esc_criar_sala_segura', { p_id: novoIdCriacao(), p_code: code, p_max_players: 20, p_game_state: gs, p_nome: nameOf() })
       if (error || !rd) { setRoomError(tr('A carreira foi criada, mas a sala de espera não abriu. Tente de novo em Testes e ferramentas (código ', 'The career was created, but the waiting room did not open. Try again in Tests and tools (code ') + c.codigo + ').'); setCo2Espera(c.id); return }
-      saveRoom((rd as RoomInfo).id); setRoom(rd as RoomInfo); setIsHost(true); setPhase('waiting'); setCo2Aberta(false)
+      saveRoom((rd as RoomInfo).id); setRoom(rd as RoomInfo); setIsHost(true); setPhase('waiting'); setCo2Aberta(false); pixel('CreateRoom')
     } finally { setLoading(false) }
   }
   async function createRoom() {
@@ -2091,7 +2094,7 @@ export function EscLobby() {
       saveRoom(rd.id);limpaCriacaoPendente(user.id,game)
       if(rd.status==='started'){setResumeRoom(rd);return}
       if(rd.status!=='waiting')throw new Error('A tentativa anterior já foi encerrada.')
-      setRoom(rd);setIsHost(true);setPhase('waiting')
+      setRoom(rd);setIsHost(true);setPhase('waiting');pixel('CreateRoom')
     }
     // Antes de qualquer limite ou POST, recupera só o UUID desta tentativa.
     // Nunca escolhe outra sala do dono ou reinicia uma partida já iniciada.
@@ -3288,7 +3291,7 @@ export function EscLobby() {
     if (!insOk) { setRoomError(tr('Não consegui entrar: ', 'Couldn\'t join: ') + lastErr); setLoading(false); return }
     saveRoom(rd.id)
     setPwModal(null); setRoomError('')
-    setRoom(rd); setIsHost(false); setPhase('waiting'); setLoading(false)
+    setRoom(rd); setIsHost(false); setPhase('waiting'); setLoading(false); pixel('JoinRoom')
   }
 
   async function joinRoom() {
