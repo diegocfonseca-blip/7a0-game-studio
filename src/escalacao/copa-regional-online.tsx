@@ -1,4 +1,5 @@
 import {withCupPlans} from './copa-planos'
+import { tamTime } from './futsal-modo'
 import './copa-lado.css'
 import { AbasCopaAntiga } from './copa-abas-antiga'
 import { QuemEJogador } from './quem-e-jogador'
@@ -81,7 +82,7 @@ export const SEG_CONVOCA = SEG_CONVOCA_SALA // ⏱️ 16/11: 90 → 100 (Diego)
 // a escolha de UMA pessoa (mesma forma da Copa do Mundo: `pais` aqui é o CLUBE)
 interface Pick { pais: string; xiKeys: string[]; form: Formation }
 const temClube = (p?: Pick | null): p is Pick => !!p && typeof p.pais === 'string' && !!p.pais
-const temTime = (p?: Pick | null) => !!p && Array.isArray(p.xiKeys) && p.xiKeys.length === 11
+const temTime = (p?: Pick | null) => !!p && Array.isArray(p.xiKeys) && p.xiKeys.length === tamTime()
 const chaveCarta = (c: { name: string; club: string; year: number }) => `${c.name}|${c.club}|${c.year}`
 
 export interface TimeRegional { pais: string; nome: string; uid?: string; xiKeys?: string[] }
@@ -451,7 +452,7 @@ export function CopaRegionalGate({ copa, roomId, souDono, meuUid, classificacao,
   }
   async function gravaTime(xiKeys: string[], form: Formation, parcial = false) {
     if (!meuUid || !minha || soAssisto) return
-    if (!parcial && xiKeys.length !== 11) return
+    if (!parcial && xiKeys.length !== tamTime()) return
     try { await supabase.from('room_players').update({ copa: { ...minha, form, xiKeys } }).eq('room_id', roomId).eq('user_id', meuUid); await ler() } catch { /* idem */ }
   }
 

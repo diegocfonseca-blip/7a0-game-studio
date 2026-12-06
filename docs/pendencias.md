@@ -16434,3 +16434,17 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
 - ✅ Regra do Diego (vale pras duas carreiras com gestão — tradicional e Brasil Oficial): jogador e técnico que estão num clube seguem a SÉRIE DO CLUBE — da sua série pra baixo pode (qualquer categoria), de série acima = "🙅 não quer vir". Carta SEM clube (sobra, carta nova) continua com a régua de categoria da série. `clubeAoAlcance` (store) é a régua única: pregão (`lancePermitido`, inclusive a carta 'tec:'), Sondar (`ALICIAR_MARCAR` jogador e técnico), lista do Sondar (só clubes ao alcance) e Mercado (mostra todos, trava com "não quer vir").
 - 🐛 Corrigido junto: a carta de técnico no pregão tinha categoria de mentira (fame 1) e, da Série C pra cima no Brasil Oficial, TODO técnico aparecia "não quer vir". E o sondado de time de fundo agora leva `origemClube` pro lote (antes caía na régua da categoria no pregão).
 - ⚠️ `testa-tecnicos-mercado` tem 3 falhas que já existiam antes desta mudança (conferido com git stash).
+
+## ⚽🟦 06/12 (noite) — FUTSAL, 2ª entrega (Diego: *"Faça oras"*) — ainda só Diego + Futpoint
+- **Convocadas com 5**: chave única `futsal-modo.ts` (ligada pelo motor na largada/retomada e pela sala de espera, pelo `formation` da sala).
+  Com ela, toda convocação é 1 · 2 · 2 em QUALQUER formação guardada (`vagasComFutsal`), os laterais entram na Defesa e os meias no Ataque
+  (`poolComFutsal`, em `countryPool` e `poolDoClube`) e "time completo" = `tamTime()` (5). Vale pra Copa do Mundo, Euro, Copa América,
+  regionais, Liga + Liberta/Champions/Super Mundial convocando. A tela de convocação mostra só GOL · DEF · ATA na quadra azul.
+- **Campo 2D nas copas**: 5 contra 5 vira quadra azul mesmo quando a copa manda a formação de campo.
+- **Leilão de Clubes/Seleções/Décadas/Currículo com 5**: pacotes de Goleiro/Defesa/Ataque; a convocação dos pacotes fecha 5.
+- **A formação agora PESA** (`FUTSAL_PESO`, store): 3-1 defende mais, 1-3 ataca mais; a soma é igual em todas. E no futsal a Defesa/Ataque
+  fazem o papel de lateral/meia na conta do jogo (antes as vagas vazias valiam 40 pra todos e o jogo saía travado).
+  "Fora de posição rende menos" continua NÃO feito (as vagas são sempre 2 + 2).
+- Trava: `npm run futsal` (agora também Clubes, convocada pela parte pura dos clubes, pesos das formações).
+- ⏳ NÃO testado em sala de verdade: convocadas com 2 pessoas, duplas, Liga Draft, Bafo. As copas com relógio do banco não foram tocadas
+  (o banco não confere formação nem quantidade). Partida Rápida offline com futsal segue sem botão.

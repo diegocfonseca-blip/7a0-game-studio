@@ -2,7 +2,9 @@
 // (meias e atacantes juntos). Confere: 3 levas · todo time fecha com 5 · ninguém de mentira · a temporada roda e sai campeão ·
 // trocar a formação só muda o desenho · sala de futebol de 11 não mudou.
 // uso: npm run futsal
-import { reducer, INITIAL, ehSalaFutsal } from '../src/escalacao/store'
+import { reducer, INITIAL, ehSalaFutsal, FUTSAL_PESO } from '../src/escalacao/store'
+import { setFutsalModo, tamTime } from '../src/escalacao/futsal-modo'
+import { poolDoClube, completaXIClube, xiDaMaquinaClube, cabeNaFormacao } from '../src/escalacao/copa-regional'
 import { FORMATIONS, FORMACOES_FUTSAL, rotuloFormacao, type EscState } from '../src/escalacao/types'
 let falhas = 0
 const ok = (c: boolean, m: string) => { console.log(c ? '✅' : '❌', m); if (!c) falhas++ }
@@ -59,6 +61,34 @@ for (const [nome, extra] of [['liga', {}], ['Copa dos 8', { copaMode: 'liga_copa
   }
   ok(s.round > 0, `${nome}: a temporada rodou (${s.round} rodadas, campeão da liga: ${s.champion != null ? s.managers.find(m => m.id === s.champion)?.teamName : '—'})`)
 }
+// 🧱 leilão de CLUBES no futsal: pacotes de Goleiro/Defesa/Ataque e a convocação fecha 5
+{
+  let s = reducer(structuredClone(INITIAL) as EscState, { type: 'START_ONLINE', roomId: 't', roomCode: 'FUTSAL', isHost: true, playerIndex: 0, playerNames: ['A', 'B', 'C', 'D'], formation: 'fs-2-2', deck: 'todos', clubes: true } as never)
+  for (let i = 0; i < 6000 && s.screen !== 'season'; i++) {
+    if (s.screen === 'convocacao') { s = { ...s, convocacaoDeadline: 1 }; s = reducer(s, { type: 'CONVOCACAO_TIMEOUT' } as never); continue }
+    const antes = s; s = leilaoAteTemporada(s, new Set()); if (s === antes) break
+  }
+  const gente = s.managers.filter(m => m.isHuman)
+  ok(s.screen === 'season' && gente.every(m => m.squad.filter(c => !c.fake && !c.pacote).length === 5 && !m.squad.some(c => !c.pacote && (c.pos === 'LAT' || c.pos === 'MEI'))), `Clubes: da convocação saem 5 por time (tela ${s.screen} · ${gente.map(m => m.squad.filter(c => !c.pacote).map(c => c.pos).join('')).join(' ')})`)
+}
+// 🌍 competições CONVOCADAS: com a chave do futsal ligada, toda convocação é 1 · 2 · 2 (em qualquer formação guardada).
+// (a tela das seleções usa a MESMA chave e as mesmas funções de `futsal-modo.ts`; aqui confere a parte pura, a dos clubes)
+{
+  setFutsalModo(true)
+  const fla = poolDoClube('Flamengo')
+  ok(fla.LAT.length === 0 && fla.MEI.length === 0 && fla.ZAG.length >= 4 && fla.ATA.length >= 4 && fla.ZAG.every(c => c.sec === 'ZAG') && fla.ATA.every(c => c.sec === 'ATA'), `convocada: Flamengo no futsal tem Goleiros, Defesa (${fla.ZAG.length}) e Ataque (${fla.ATA.length})`)
+  for (const f of ['4-3-3', '4-4-2', '5-3-2'] as const) {
+    const xi = completaXIClube('Flamengo', f, [])
+    ok(xi.length === 5 && xi.filter(c => c.sec === 'GOL').length === 1 && xi.filter(c => c.sec === 'ZAG').length === 2 && xi.filter(c => c.sec === 'ATA').length === 2, `convocada: ${f} guardado vira 5 (1 · 2 · 2)`)
+  }
+  ok(tamTime() === 5 && cabeNaFormacao(fla, '4-3-3') && xiDaMaquinaClube('Flamengo').xi.length === 5, 'convocada: time completo = 5 (o da máquina também)')
+  setFutsalModo(false)
+  const fla11 = poolDoClube('Flamengo')
+  ok(tamTime() === 11 && fla11.LAT.length > 0 && fla11.MEI.length > 0 && completaXIClube('Flamengo', '4-3-3', []).length === 11, 'convocada: desligou a chave, volta a ser 11 com laterais e meias')
+}
+// 🧩 a formação pesa: os mesmos pesos na tela e no motor, e fechado/pra cima puxam pra lados opostos
+ok(FORMACOES_FUTSAL.every(f => !!FUTSAL_PESO[f]), 'toda formação tem peso')
+ok(FUTSAL_PESO['fs-3-1'][1] > FUTSAL_PESO['fs-2-2'][1] && FUTSAL_PESO['fs-1-3'][0] > FUTSAL_PESO['fs-2-2'][0] && FORMACOES_FUTSAL.every(f => Math.abs(FUTSAL_PESO[f][0] + FUTSAL_PESO[f][1] - 2) < 0.01), 'fechado defende mais, pra cima ataca mais, e nenhuma formação soma mais que a outra')
 // futebol de 11 continua igual
 {
   let s = reducer(structuredClone(INITIAL) as EscState, { type: 'START_ONLINE', roomId: 't', roomCode: 'ONZE11', isHost: true, playerIndex: 0, playerNames: ['A', 'B'], formation: '4-3-3', deck: 'todos' } as never)

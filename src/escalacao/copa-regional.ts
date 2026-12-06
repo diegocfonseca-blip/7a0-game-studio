@@ -1,5 +1,6 @@
 import {applyCupPlans,cupPlanModifiers} from './copa-planos'
 import { FORMACOES_JOGO, FORMATIONS } from './types'
+import { poolComFutsal, vagasComFutsal } from './futsal-modo'
 // ─── 🏟️ COPAS REGIONAIS CONVOCADAS (Diego 10/10) — o motor ────────────────────
 //
 // O que ele fechou, em ordem (mockup aprovado: *"perfeito, adorei"*):
@@ -63,7 +64,7 @@ export const MAX_POR_LADO = 8
 
 // ─── o ELENCO de um clube: o baralho inteiro + o baralho regional ──────────────
 const SECS: Sec[] = ['GOL', 'LAT', 'ZAG', 'MEI', 'ATA']
-const NEED = Object.fromEntries(FORMACOES_JOGO.map(f => [f, FORMATIONS[f]])) as Record<Formation, Record<Sec, number>> // ⚽ 04/11: as 7 formações da carreira
+const NEED = vagasComFutsal(Object.fromEntries(FORMACOES_JOGO.map(f => [f, FORMATIONS[f]])) as Record<Formation, Record<Sec, number>>) // ⚽ 04/11: as 7 formações da carreira
 type CartaCat = { name: string; club: string; year: number; fame: number; lo: number; hi: number }
 const chave = (c: { name: string; club: string; year: number }) => `${c.name}|${c.club}|${c.year}`
 const normClube = (s: string) => clubCanon(s).trim().toLowerCase()
@@ -73,7 +74,9 @@ const CLUBES_SO_MUNDIAL = new Set(CARTAS_MUNDIAL_CLUBES.map(c => normClube(c.clu
 /** ⭐ 26/11: os clubes da Champions 2025–26 que ganharam cartas SÓ da Liga + Champions da sala (`cartas-champions-clubes.ts`) */
 const CLUBES_SO_CHAMPIONS = new Set(CARTAS_CHAMPIONS_CLUBES.map(c => normClube(c.club)))
 /** todas as cartas do clube: baralhos do Brasil, Europa e Mundo + o regional. Sem repetir carta. */
-export function poolDoClube(clube: string): Record<Sec, PoolCard[]> {
+/** ⚽🟦 no futsal os laterais entram na Defesa e os meias no Ataque (`futsal-modo.ts`) */
+export function poolDoClube(clube: string): Record<Sec, PoolCard[]> { return poolComFutsal(poolDoClube11(clube)) }
+function poolDoClube11(clube: string): Record<Sec, PoolCard[]> {
   const k = normClube(clube)
   const pronto = poolCache.get(k)
   if (pronto) return pronto

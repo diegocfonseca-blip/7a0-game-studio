@@ -1,4 +1,5 @@
 import {withCupPlans} from './copa-planos'
+import { tamTime } from './futsal-modo'
 import { QuemEJogador } from './quem-e-jogador'
 import {clockMinute} from './copa-clock-preview'
 import {useOwnerFootballAvailable,OwnerOnlineProvider} from './owner-online-visual'
@@ -72,7 +73,7 @@ const box = (bg: string) => ({ border: `3px solid ${INK}`, borderRadius: 14, box
 // ── a escolha de UMA pessoa, do jeito que ela mora em `room_players.copa` ────
 export interface CopaPick { pais: string; xiKeys: string[]; form: Formation }
 export const copaPickOk = (p?: CopaPick | null): p is CopaPick =>
-  !!p && typeof p.pais === 'string' && Array.isArray(p.xiKeys) && p.xiKeys.length === 11
+  !!p && typeof p.pais === 'string' && Array.isArray(p.xiKeys) && p.xiKeys.length === tamTime()
 
 // ── a FICHA da Copa, que o host publica em `game_state.copaMundo` ────────────
 // `nome` é o nome do técnico (ou do país, no caso da máquina) — é o que aparece
@@ -491,7 +492,7 @@ interface LinhaSala { user_id: string; player_index: number; manager_name: strin
 //   · 13/10: bandeira 45 → 40s (Diego: *"baixe o tempo de escolha pra 40s"*).
 const SEG_BANDEIRA = 40, SEG_BANNER = 15, SEG_CONVOCA = SEG_CONVOCA_SALA // ⏱️ 16/11: 90 → 100 (Diego)
 const temPais = (p?: CopaPick | null): p is CopaPick => !!p && typeof p.pais === 'string' && !!p.pais
-const temTime = (p?: CopaPick | null): boolean => !!p && Array.isArray(p.xiKeys) && p.xiKeys.length === 11
+const temTime = (p?: CopaPick | null): boolean => !!p && Array.isArray(p.xiKeys) && p.xiKeys.length === tamTime()
 /** a PIOR seleção que ainda está livre — o castigo de quem deixou os 45s passarem */
 const piorLivre = (pegos: Set<string>, euro?: CopaVar): string => {
   const todas = paisesDaCopa(euro) // já vem da melhor pra pior (nº de cartas)
@@ -1133,7 +1134,7 @@ export function CopaDaLigaGate({ roomId, souDono, meuUid, classificacao: classif
   // ficha (`completaXI`), e assim ninguém perde o que já tinha escolhido.
   async function gravaTime(xiKeys: string[], form: Formation, parcial = false) {
     if (!meuUid || !minha || soAssisto) return
-    if (!parcial && xiKeys.length !== 11) return
+    if (!parcial && xiKeys.length !== tamTime()) return
     try { await supabase.from('room_players').update({ copa: { ...minha, form, xiKeys } }).eq('room_id', roomId).eq('user_id', meuUid); await ler() } catch { /* idem */ }
   }
 

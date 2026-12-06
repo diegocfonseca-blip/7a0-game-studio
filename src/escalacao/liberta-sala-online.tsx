@@ -1,4 +1,5 @@
 import {withCupPlans} from './copa-planos'
+import { tamTime } from './futsal-modo'
 import './copa-lado.css'
 import { AbasCopaAntiga } from './copa-abas-antiga'
 import {FootballLibertaCupView} from './football-cup-liberta'
@@ -78,7 +79,7 @@ const SEG_CONVOCA = SEG_CONVOCA_SALA
 
 type Pick = PickLiberta
 const temClube = (p?: Pick | null): p is Pick => !!p && typeof p.pais === 'string' && !!p.pais
-const temTime = (p?: Pick | null) => !!p && Array.isArray(p.xiKeys) && p.xiKeys.length === 11
+const temTime = (p?: Pick | null) => !!p && Array.isArray(p.xiKeys) && p.xiKeys.length === tamTime()
 const chaveCarta = (c: { name: string; club: string; year: number }) => `${c.name}|${c.club}|${c.year}`
 
 type Fase = 'aviso' | 'sorteio' | 'bandeira' | 'banner' | 'convocacao' | 'torneio'
@@ -389,7 +390,7 @@ export function LibertaSalaGate({ roomId, souDono, meuUid, classificacao, matchS
   }
   async function gravaTime(xiKeys: string[], form: Formation, parcial = false) {
     if (!meuUid || !minha || soAssisto) return
-    if (!parcial && xiKeys.length !== 11) return
+    if (!parcial && xiKeys.length !== tamTime()) return
     try { await supabase.from('room_players').update({ copa: { ...minha, form, xiKeys } }).eq('room_id', roomId).eq('user_id', meuUid); await ler() } catch { /* idem */ }
   }
 
