@@ -3192,18 +3192,35 @@ function divDoClubeOficial(s: EscState, clube: string | Manager | undefined): st
 /** 🇧🇷 29/11 (Diego): *"um time da Série A caiu pra B, C e D com a lenda… alguém pode sondar esse jogador da Série D? Pode, porque esse
  *  mesmo time está disputando a Série D"*. Jogador que JÁ é de um clube da MESMA série do comprador pode ser sondado/comprado em qualquer
  *  categoria; a régua da série vale pro resto (carta nova e clube de outra série). `clubeDono` = clube que tem o jogador hoje. */
+// 🪜 06/12 (Diego, Tricolor do Arruda): *"se eu estou na série C, eu só sondo o jogador e técnico da série C mais a série D… quando aparecer
+// no leilão algum jogador que está numa série acima de mim, aparece que ele não quer vir"*. Vale nas DUAS carreiras (tradicional com gestão
+// e Brasil Oficial). Quem JÁ está num clube segue a série do clube (a sua e as de baixo: pode · de cima: "não quer vir"); carta SEM clube
+// (sobra, carta nova) continua com a régua da categoria da série. Antes era só a MESMA série (29/11).
+const RANK_SERIE: Record<string, number> = { A: 4, B: 3, C: 2, D: 1, V: 0 }
+export function clubeAoAlcance(s: EscState, m: Manager, clubeDono: string | Manager): boolean | null {
+  const dd = divDoClubeOficial(s, clubeDono)
+  if (dd == null || RANK_SERIE[dd] == null) return null // clube fora da pirâmide: decide a categoria
+  const div = s.careerPlacements?.[m.marketTeam ?? `m${m.id}`] ?? divOficialDe(s) ?? 'D'
+  return RANK_SERIE[dd] <= (RANK_SERIE[div] ?? 1)
+}
 export function contratacaoOficialPermitida(s: EscState, m: Manager, c: Card, clubeDono?: string | Manager): boolean {
   if (!(s.oficial || gestaoAtiva(s)) || s.onlineMode === 'online' || c.seller === m.id) return true
   const div = s.careerPlacements?.[m.marketTeam ?? `m${m.id}`] ?? divOficialDe(s) ?? 'D'
-  if (s.oficial && clubeDono != null && divDoClubeOficial(s, clubeDono) === div) return true
+  if (clubeDono != null) { const ok = clubeAoAlcance(s, m, clubeDono); if (ok != null) return ok }
   return elegivelGestao(s,div,c)
 }
 /** 🔨 29/11 (Tricolor do Arruda, repescagem do Oficial): pode dar lance NESTA carta do leilão? Régua ÚNICA do motor, do bot e da tela.
  *  No Brasil Oficial, carta que um clube da série SOLTOU (tem vendedor) entra em qualquer categoria e qualquer um pode comprar — regra do
  *  Diego de 18/11 (*"se o jogador já tava na série, ele pode sim aparecer"*). Carta NOVA (sem vendedor) segue a categoria da série. */
 export function lancePermitido(s: EscState, m: Manager, c: Card): boolean {
+  // 🧢 06/12: a carta do TÉCNICO no pregão tem categoria de mentira (fame 1) — quem manda é o clube dele; sem clube = livre, pode
+  if (c.id.startsWith('tec:')) {
+    if (!(s.oficial || gestaoAtiva(s)) || s.onlineMode === 'online' || !c.club || c.club === 'Sem clube') return true
+    return clubeAoAlcance(s, m, c.club) ?? true
+  }
   const vendedor = c.seller != null ? s.managers.find(x => x.id === c.seller) : undefined
-  return contratacaoOficialPermitida(s, m, c, vendedor) // vendedor da MESMA série → pode em qualquer categoria
+  const origem = c.origemClube // sondado de time de fundo: o clube de onde veio
+  return contratacaoOficialPermitida(s, m, c, vendedor ?? origem) // clube da sua série ou de baixo → pode em qualquer categoria
 }
 /** o que a tela escreve quando a carta não serve pra este clube (lenda só na A, etc.) */
 export function motivoCategoriaOficial(s: EscState, m: Manager, c: Card): { pt: string; en: string } | null {
@@ -13966,6 +13983,8 @@ function reducerBase(state: EscState, action: Action): EscState {
         if (cur.includes(action.tec)) { s.aliciarTecnicos = cur.filter(n => n !== action.tec); return s }
         if (cur.length >= 1) return s
         const clube = Object.entries(s.careerTecnicos ?? {}).find(([, n]) => n === action.tec)?.[0]
+        // 🪜 06/12: técnico de clube de série ACIMA da sua não quer vir (a mesma régua do jogador e do pregão)
+        if (clube && (s.oficial || gestaoAtiva(s)) && clubeAoAlcance(s, s.managers[s.youIdx], clube) === false) return s
         if (clube) {
           const fim = (s.careerTecnicoContrato ?? {})[clube]
           if (fim != null && fim >= s.seasonNo) return s // sob contrato: não alicia
@@ -14000,7 +14019,7 @@ function reducerBase(state: EscState, action: Action): EscState {
         if (contratoAtletaFalta(s,alvo)>0&&!reservaTransferivelOficial(s,elencoDono,alvo,dono?.formation))return s
         const comprador = s.managers[s.youIdx]
         if ((s.oficial || gestaoAtiva(s)) && (!contratacaoOficialPermitida(s, comprador, alvo, dono ?? action.clube) || !podeRetirarOficial(s, dono?.squad ?? s.cpuSquads?.[action.clube??''] ?? action.squad ?? [], alvo.pos, dono?.formation))) {
-          s.news = ['Sondagem indisponível: categoria fora da sua divisão ou clube sem reserva para repor a posição.', ...(s.news ?? [])].slice(0, 20); return s
+          s.news = ['Sondagem indisponível: ele não tem interesse em jogar no seu clube por enquanto, ou o clube dele não tem reserva para repor a posição.', ...(s.news ?? [])].slice(0, 20); return s
         }
         if (!sondarLiberado(alvo, myApoioPerk()?.tier)) return s
         s.aliciarJogadores = [action.cardId]
@@ -14765,7 +14784,7 @@ function reducerBase(state: EscState, action: Action): EscState {
             let novoId = `sond-${s.seasonNo}-${cid}`
             for (let n = 2; usados.has(novoId); n++) novoId = `sond-${s.seasonNo}-${cid}~${n}`
             const transferencia=(s.oficial||gestaoAtiva(s))&&contratoAtletaFalta(s,alvoFundo)>0
-            listedCards.push({ ...alvoFundo, id: novoId, semContrato: transferencia?undefined:true,...(transferencia?{paid:Math.max(s.marketValues?.[ident(alvoFundo)]??0,justoDaCarta(s,alvoFundo))}:{}) })
+            listedCards.push({ ...alvoFundo, id: novoId, origemClube: f.clube, semContrato: transferencia?undefined:true,...(transferencia?{paid:Math.max(s.marketValues?.[ident(alvoFundo)]??0,justoDaCarta(s,alvoFundo))}:{}) })
             // 🎯 O CLUBE SONDADO ENTRA NO LEILÃO INTEIRO (Diego 13/09): *"esse time
             // sondado tem direito a participar da leva inteira do leilão também, seja
             // técnico a atacante, na rodada que o jogador dele for pro leilão"*.
