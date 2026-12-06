@@ -16453,3 +16453,4 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
   é barrado, 3 levas, 5 por time). Na bancada do navegador: Copa do Mundo de seleções (30 copas inteiras, 32 países, todas com campeão) e a
   tela do torneio do Super Mundial com times de 5. Liga Draft e Bafo NÃO oferecem futsal (a opção não aparece nesses modos).
   ⏳ Continua sem teste: sala online de verdade com 2 contas (não dá pra logar daqui) — é o teste do Diego com o Futpoint.
+- ✅ 06/12 (mesmo dia): carreira online também com as duas formas do 3-5-2, e Liga Draft/Bafo (salas) no desenho sutil aprovado: o botão 3-5-2 acende nas duas formas e embaixo aparece a linha "jeito: com 5 meias · com 2 laterais (alas)" (`Escolha352 sutil`, MLD_FORMACAO de sempre). Liga da Turma/sala rápida não têm troca de formação nessa tela (intervalo segue como era).

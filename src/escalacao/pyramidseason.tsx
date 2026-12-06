@@ -7805,6 +7805,41 @@ export function BaseBox({ mgr, criaNames, seed, onSubir }: { mgr: Manager; criaN
   )
 }
 
+// 🪽 06/12 (Diego, reclamação do Fabulous EC): as DUAS formas do 3-5-2 lado a lado — com 2 laterais de alas (5-3-2 + vista '3-5-2') ou com
+// 5 meias ('3-5-2z'). Trocar remonta o XI sozinho pelo CHANGE_FORMATION de sempre, que recusa se faltar jogador de verdade.
+function Escolha352({ alas, missFor, btnStyle, onSet, sutil }: { alas: boolean; missFor: (f: FormationKey) => string[]; btnStyle: (cur: boolean, can: boolean) => React.CSSProperties; onSet: (f: FormationKey, view?: string) => void; /** 🧩 salas online (mockup aprovado 06/12): só uma linha de pílulas pequenas */ sutil?: boolean }) {
+  const opcoes: { k: string; on: boolean; motor: FormationKey; view?: string; pt: string; en: string }[] = [
+    { k: 'alas', on: alas, motor: '5-3-2', view: '3-5-2', pt: 'Com 2 laterais (alas)', en: 'With 2 wing-backs' },
+    { k: 'meias', on: !alas, motor: '3-5-2z', pt: 'Com 5 meias', en: 'With 5 midfielders' },
+  ]
+  const falta = opcoes.find(o => !o.on && missFor(o.motor).length > 0)
+  if (sutil) return (
+    <div style={{ marginTop: 7 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', fontSize: 10.5, fontWeight: 800, color: 'rgba(0,0,0,.6)' }}>
+        {tr('jeito:', 'style:')}
+        {[opcoes[1], opcoes[0]].map(o => {
+          const can = o.on || missFor(o.motor).length === 0
+          return <button key={o.k} disabled={!can} onClick={() => { if (can && !o.on) onSet(o.motor, o.view) }}
+            style={{ border: `1.5px solid ${o.on ? INK : 'rgba(0,0,0,.35)'}`, borderRadius: 999, padding: '3px 9px', fontSize: 10.5, fontWeight: 800, background: o.on ? INK : '#fff', color: o.on ? '#fff' : 'rgba(0,0,0,.6)', opacity: can ? 1 : .45, cursor: can && !o.on ? 'pointer' : 'default' }}>{tr(o.pt.replace('Com', 'com'), o.en.replace('With', 'with'))}</button>
+        })}
+      </div>
+      {falta && <p style={{ fontSize: 9.5, fontWeight: 700, color: '#b23b2e', margin: '4px 0 0', lineHeight: 1.35 }}>{getLang() === 'en' ? <>⚠️ To play it <b>{falta.en.toLowerCase()}</b> you're missing <b>{missFor(falta.motor).join(', ')}</b>.</> : <>⚠️ Pra jogar <b>{falta.pt.toLowerCase()}</b> faltam <b>{missFor(falta.motor).join(', ')}</b>.</>}</p>}
+    </div>
+  )
+  return (
+    <div style={{ marginTop: 8 }}>
+      <p style={{ fontSize: 10, fontWeight: 800, color: 'rgba(0,0,0,.6)', margin: '0 0 4px' }}>{tr('3-5-2 de que jeito?', 'Which 3-5-2?')}</p>
+      <div style={{ display: 'flex', gap: 6 }}>
+        {opcoes.map(o => {
+          const can = o.on || missFor(o.motor).length === 0
+          return <button key={o.k} disabled={!can} onClick={() => { if (can && !o.on) onSet(o.motor, o.view) }}
+            style={{ ...btnStyle(o.on, can), flex: '1 1 50%', fontSize: 11 }}>{tr(o.pt, o.en)}{o.on ? ' ✓' : ''}</button>
+        })}
+      </div>
+      {falta && <p style={{ fontSize: 9.5, fontWeight: 700, color: '#b23b2e', margin: '4px 0 0', lineHeight: 1.35 }}>{getLang() === 'en' ? <>⚠️ To play it <b>{falta.en.toLowerCase()}</b> you're missing <b>{missFor(falta.motor).join(', ')}</b>.</> : <>⚠️ Pra jogar <b>{falta.pt.toLowerCase()}</b> faltam <b>{missFor(falta.motor).join(', ')}</b>.</>}</p>}
+    </div>
+  )
+}
 export function SquadTab({ tatica, mgr, col, coins, xiIds, xi, goals, assists, onSwap, list, selId = null, seasonNo, perkOverride, onSetFormation, contratosOn, olheiros, overTodos, subMode, onSetSubMode, criaDeEvento, condicao, estat, criaBase, ab }: { overTodos?: boolean; /** ⚔️ 25/10: a tática do próximo jogo, logo abaixo da formação (conta do Diego) */ tatica?: ReactNode; /** 💾 Time A/B (23/10): a 3ª pílula ao lado de Formação/Trocas + o painel/aviso que ela abre */ ab?: { rotulo: string; render: (aberto: boolean, fechar: () => void) => ReactNode }; mgr: Manager; col: FCol; coins: number; xiIds?: Set<string>; xi?: WonCard[]; goals?: Record<string, number>; assists?: Record<string, number>; onSwap?: (id: string) => void; list?: { listed: Set<string>; canList: (c: WonCard) => boolean; onList: (id: string) => void }; selId?: string | null; seasonNo?: number; perkOverride?: ApoioPerk; onSetFormation?: (f: FormationKey, view?: string) => void; contratosOn?: boolean; olheiros?: boolean; subMode?: 'dinamico' | 'intervalo'; onSetSubMode?: (m: 'dinamico' | 'intervalo') => void; criaDeEvento?: boolean; condicao?: CondicaoUI; estat?: EstatUI; criaBase?: { onSubir: (pos: Sector, nome: string, historia: number) => void } }) {
   const visualV2 = useCareerVisualV2()
   const [navigationRequest,setNavigationRequest]=useState<CareerSquadRequest>({target:'overview',revision:0})
@@ -8032,29 +8067,7 @@ export function SquadTab({ tatica, mgr, col, coins, xiIds, xi, goals, assists, o
                   )
                 })}
               </div>
-              {atual.rotulo === '3-5-2' && (() => {
-                // 🪽 06/12: as duas formas do 3-5-2, lado a lado. Trocar remonta o XI sozinho (os laterais do elenco entram no lugar
-                // de 2 meias, ou o contrário) — o mesmo CHANGE_FORMATION de sempre, que recusa se faltar jogador de verdade.
-                const alas = atual.motor === '5-3-2'
-                const opcoes: { k: string; on: boolean; motor: FormationKey; view?: string; pt: string; en: string }[] = [
-                  { k: 'alas', on: alas, motor: '5-3-2', view: '3-5-2', pt: 'Com 2 laterais (alas)', en: 'With 2 wing-backs' },
-                  { k: 'meias', on: !alas, motor: '3-5-2z', pt: 'Com 5 meias', en: 'With 5 midfielders' },
-                ]
-                const falta = opcoes.find(o => !o.on && missFor(o.motor).length > 0)
-                return (
-                  <div style={{ marginTop: 8 }}>
-                    <p style={{ fontSize: 10, fontWeight: 800, color: 'rgba(0,0,0,.6)', margin: '0 0 4px' }}>{tr('3-5-2 de que jeito?', 'Which 3-5-2?')}</p>
-                    <div style={{ display: 'flex', gap: 6 }}>
-                      {opcoes.map(o => {
-                        const can = o.on || missFor(o.motor).length === 0
-                        return <button key={o.k} disabled={!can} onClick={() => { if (can && !o.on) onSetFormation(o.motor, o.view) }}
-                          style={{ ...btnStyle(o.on, can), flex: '1 1 50%', fontSize: 11 }}>{tr(o.pt, o.en)}{o.on ? ' ✓' : ''}</button>
-                      })}
-                    </div>
-                    {falta && <p style={{ fontSize: 9.5, fontWeight: 700, color: '#b23b2e', margin: '4px 0 0', lineHeight: 1.35 }}>{getLang() === 'en' ? <>⚠️ To play it <b>{falta.en.toLowerCase()}</b> you're missing <b>{missFor(falta.motor).join(', ')}</b>.</> : <>⚠️ Pra jogar <b>{falta.pt.toLowerCase()}</b> faltam <b>{missFor(falta.motor).join(', ')}</b>.</>}</p>}
-                  </div>
-                )
-              })()}
+              {atual.rotulo === '3-5-2' && <Escolha352 alas={atual.motor === '5-3-2'} missFor={missFor} btnStyle={btnStyle} onSet={onSetFormation} />}
               {/* 🧹 (Diego 14/09): a explicação da herança só aparece quando a formação
                   herdada está APERTADA — *"escreva 'herança do técnico anterior' quando
                   apertado"*. Em vez de um parágrafo fixo, é uma linha só, contextual. */}
@@ -8083,8 +8096,8 @@ export function SquadTab({ tatica, mgr, col, coins, xiIds, xi, goals, assists, o
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               {/* 🪽 07/11: na Liga Draft entra o 3-5-2 logo depois do 5-3-2 — mesmos jogadores, os laterais sobem como alas */}
               {/* 🛡️ 23/11: o 3-5-2 de verdade ('3-5-2z') está na lista; o de alas (5-3-2 + laterais) só aparece pra quem JÁ joga nele */}
-              {listaForm.flatMap((f): [FormationKey, string | undefined][] => elenco22 && f === '5-3-2' && alasAgora ? [[f, undefined], [f, '3-5-2']] : [[f, undefined]]).filter(([f]) => !(alasAgora && f === '3-5-2z')).map(([f, vista]) => {
-                const cur = mgr.formation === f && (vista === '3-5-2' ? alasAgora : !(f === '5-3-2' && alasAgora))
+              {listaForm.map((f): [FormationKey, string | undefined] => [f, undefined]).map(([f, vista]) => {
+                const cur = f === '3-5-2z' ? mgr.formation === '3-5-2z' || alasAgora : mgr.formation === f && (vista === '3-5-2' ? alasAgora : !(f === '5-3-2' && alasAgora)) // 🪽 06/12: na carreira online o botão 3-5-2 vale pras duas formas
                 const can = cur || missFor(f).length === 0
                 return (
                   <button key={vista ?? f} disabled={!can} onClick={() => { if (can && !cur) onSetFormation(f, vista) }}
@@ -8095,6 +8108,7 @@ export function SquadTab({ tatica, mgr, col, coins, xiIds, xi, goals, assists, o
                 )
               })}
             </div>
+            {(mgr.formation === '3-5-2z' || alasAgora) && <Escolha352 alas={alasAgora} missFor={missFor} btnStyle={btnStyle} onSet={onSetFormation} sutil={elenco22} />}
             {/* 📋 21/11 (reclamação na Liga Draft: "às vezes não tá aparecendo formação"): TODAS aparecem; a apagada é a que o elenco
                 ainda não fecha — e aqui diz o que falta em CADA uma (antes só dizia da primeira e mandava "contratar no leilão ou SAF") */}
             {elenco22 && blocked.length > 0
