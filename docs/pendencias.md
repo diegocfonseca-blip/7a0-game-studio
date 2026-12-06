@@ -16427,3 +16427,5 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
 - ⏳ FALTA: Partida Rápida offline com futsal (o motor aceita, falta o botão) · Liga Draft/Bafo/duplas não testados com futsal · decidir com o
   Diego onde fica o botão na criação de sala · teste com 2 pessoas numa sala de verdade (só rodou por script e no jogo offline carregado).
 - Reverter: `FUTSAL_GERAL`/testers em sport.ts (some a opção); o resto só roda em sala criada com futsal.
+## 06/12 — 3-5-2 com duas formas na carreira (Fabulous EC)
+- ✅ Reclamação do Fabulous EC: o 3-5-2 dele era com laterais (alas). Decisão do Diego: o técnico que tem 3-5-2 escolhe a forma — embaixo dos botões de formação aparece "3-5-2 de que jeito?" com **Com 2 laterais (alas)** (5-3-2 + view '3-5-2') e **Com 5 meias** ('3-5-2z'). Ninguém é trocado sozinho; trocar remonta o XI pelo CHANGE_FORMATION de sempre. Só a carreira offline (15 formações).

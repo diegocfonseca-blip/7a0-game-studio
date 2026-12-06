@@ -8012,7 +8012,9 @@ export function SquadTab({ tatica, mgr, col, coins, xiIds, xi, goals, assists, o
               <p style={{ fontWeight: 900, fontSize: 11.5, ...OSWALD, margin: '0 0 6px', color: INK }}>{tr('🎽 Formação', '🎽 Formation')}{meuTecT ? tr(' do técnico', ' (coach\'s)') : ''}</p>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: daCasa && !doTec.has(daCasa) ? 8 : 0 }}>
                 {cardapio.map(f => {
-                  const cur = atual.rotulo === f.rotulo && atual.motor === f.motor // 🛡️ 23/11: o 3-5-2 antigo (alas) e o novo têm o mesmo nome
+                  // 🪽 06/12 (Diego, reclamação do Fabulous EC): o 3-5-2 tem DUAS formas e o técnico escolhe — o botão acende nas duas, e
+                  // a escolha "com laterais × com 5 meias" aparece logo embaixo (`tresCincoDois`).
+                  const cur = f.rotulo === '3-5-2' ? atual.rotulo === '3-5-2' : atual.rotulo === f.rotulo && atual.motor === f.motor
                   const can = cur || missFor(f.motor).length === 0
                   const heranca = !!daCasa && f.rotulo === daCasa && !doTec.has(f.rotulo)
                   return (
@@ -8028,6 +8030,29 @@ export function SquadTab({ tatica, mgr, col, coins, xiIds, xi, goals, assists, o
                   )
                 })}
               </div>
+              {atual.rotulo === '3-5-2' && (() => {
+                // 🪽 06/12: as duas formas do 3-5-2, lado a lado. Trocar remonta o XI sozinho (os laterais do elenco entram no lugar
+                // de 2 meias, ou o contrário) — o mesmo CHANGE_FORMATION de sempre, que recusa se faltar jogador de verdade.
+                const alas = atual.motor === '5-3-2'
+                const opcoes: { k: string; on: boolean; motor: FormationKey; view?: string; pt: string; en: string }[] = [
+                  { k: 'alas', on: alas, motor: '5-3-2', view: '3-5-2', pt: 'Com 2 laterais (alas)', en: 'With 2 wing-backs' },
+                  { k: 'meias', on: !alas, motor: '3-5-2z', pt: 'Com 5 meias', en: 'With 5 midfielders' },
+                ]
+                const falta = opcoes.find(o => !o.on && missFor(o.motor).length > 0)
+                return (
+                  <div style={{ marginTop: 8 }}>
+                    <p style={{ fontSize: 10, fontWeight: 800, color: 'rgba(0,0,0,.6)', margin: '0 0 4px' }}>{tr('3-5-2 de que jeito?', 'Which 3-5-2?')}</p>
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      {opcoes.map(o => {
+                        const can = o.on || missFor(o.motor).length === 0
+                        return <button key={o.k} disabled={!can} onClick={() => { if (can && !o.on) onSetFormation(o.motor, o.view) }}
+                          style={{ ...btnStyle(o.on, can), flex: '1 1 50%', fontSize: 11 }}>{tr(o.pt, o.en)}{o.on ? ' ✓' : ''}</button>
+                      })}
+                    </div>
+                    {falta && <p style={{ fontSize: 9.5, fontWeight: 700, color: '#b23b2e', margin: '4px 0 0', lineHeight: 1.35 }}>{getLang() === 'en' ? <>⚠️ To play it <b>{falta.en.toLowerCase()}</b> you're missing <b>{missFor(falta.motor).join(', ')}</b>.</> : <>⚠️ Pra jogar <b>{falta.pt.toLowerCase()}</b> faltam <b>{missFor(falta.motor).join(', ')}</b>.</>}</p>}
+                  </div>
+                )
+              })()}
               {/* 🧹 (Diego 14/09): a explicação da herança só aparece quando a formação
                   herdada está APERTADA — *"escreva 'herança do técnico anterior' quando
                   apertado"*. Em vez de um parágrafo fixo, é uma linha só, contextual. */}
