@@ -16457,3 +16457,7 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
 - 🎬 07/12: reels e story do Futsal em `scripts/posts/reels-futsal/` (`node scripts/posts/reels-futsal/grava.mjs` regrava: o campinho é o
   componente de verdade rodando; grava em câmera lenta e acelera pra sair em ~30 quadros/s). Vídeo SEM áudio. ⛔ Só postar quando o
   Futsal for liberado pra todos (hoje só Diego + Futpoint).
+- 🩹 07/12 (1º teste do Diego, Liga + Super Mundial no futsal): (1) lenda na DEFESA do futsal aparecia sem rosto na convocação (o selo "DEF"
+  não estava na lista de posições do `JogadorNoCampo`); (2) textos da espera ainda diziam "11" ("entra com os 11 piores", "com 11 no papel")
+  — agora leem `tamTime()` ou falam "o time"; (3) o quiz "Quem é esse jogador?" passou a aparecer também na espera da Liga + Libertadores,
+  Champions e Super Mundial (antes só Copa do Mundo/Euro/Copa América e regionais), com 5 ou 11.
