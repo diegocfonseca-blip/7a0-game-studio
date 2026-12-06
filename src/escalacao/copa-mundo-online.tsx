@@ -1,4 +1,5 @@
 import {withCupPlans} from './copa-planos'
+import { tamTime } from './futsal-modo'
 import { QuemEJogador } from './quem-e-jogador'
 import {clockMinute} from './copa-clock-preview'
 import {useOwnerFootballAvailable,OwnerOnlineProvider} from './owner-online-visual'
@@ -72,7 +73,7 @@ const box = (bg: string) => ({ border: `3px solid ${INK}`, borderRadius: 14, box
 // ── a escolha de UMA pessoa, do jeito que ela mora em `room_players.copa` ────
 export interface CopaPick { pais: string; xiKeys: string[]; form: Formation }
 export const copaPickOk = (p?: CopaPick | null): p is CopaPick =>
-  !!p && typeof p.pais === 'string' && Array.isArray(p.xiKeys) && p.xiKeys.length === 11
+  !!p && typeof p.pais === 'string' && Array.isArray(p.xiKeys) && p.xiKeys.length === tamTime()
 
 // ── a FICHA da Copa, que o host publica em `game_state.copaMundo` ────────────
 // `nome` é o nome do técnico (ou do país, no caso da máquina) — é o que aparece
@@ -222,7 +223,7 @@ export function EscolhaSelecao({ roomId, meuUid, minha, pegasPorOutros, aoEscolh
         <p style={{ fontSize: 10.5, fontWeight: 700, color: 'rgba(0,0,0,.6)', margin: '3px 0 0', lineHeight: 1.45 }}>
           {minha
             ? <>{tr('11 convocados no papel. Agora é esperar a turma — o dono da sala abre a Copa quando todo mundo estiver pronto.', '11 called up on paper. Now wait for the crew — the room owner opens the Cup when everyone is ready.')}</>
-            : (getLang() === 'en' ? <>Everyone picks <b>one national team</b> and calls up <b>11 players</b> from that country. No auction here: pure call-up, and the team is yours from start to finish of the Cup.</> : <>Cada um pega <b>uma seleção</b> e convoca <b>11 jogadores</b> do país. Não tem leilão aqui: é convocação pura, e o time é seu do começo ao fim da Copa.</>)}
+            : (getLang() === 'en' ? <>Everyone picks <b>one national team</b> and calls up <b>{tamTime()} players</b> from that country. No auction here: pure call-up, and the team is yours from start to finish of the Cup.</> : <>Cada um pega <b>uma seleção</b> e convoca <b>{tamTime()} jogadores</b> do país. Não tem leilão aqui: é convocação pura, e o time é seu do começo ao fim da Copa.</>)}
         </p>
         <button onClick={() => { setPais(null); setTela('pais') }}
           style={{ width: '100%', marginTop: 8, border: `2.5px solid ${INK}`, borderRadius: 11, padding: '9px 0', ...OSWALD, fontWeight: 900, fontSize: 13,
@@ -416,7 +417,7 @@ export function FaixaCopa() {
   return (
     <div style={{ ...box(`linear-gradient(150deg,#FFE79A,${GOLD} 55%,#E8A200)`), padding: '9px 12px', marginBottom: 10, textAlign: 'center' }}>
       <p style={{ ...OSWALD, fontWeight: 900, fontSize: 15, margin: 0, textTransform: 'uppercase' }}>{tr('🌐 Copa do Mundo Legends', '🌐 Legends World Cup')}</p>
-      <p style={{ fontSize: 10, fontWeight: 800, color: 'rgba(0,0,0,.6)', margin: '2px 0 0' }}>{tr('sem leilão · cada um convoca 11 do próprio país', 'no auction · everyone calls up 11 from their own country')} · {COPA_TEAMS} {tr('seleções', 'national teams')}</p>
+      <p style={{ fontSize: 10, fontWeight: 800, color: 'rgba(0,0,0,.6)', margin: '2px 0 0' }}>{tr('sem leilão · cada um convoca o time do próprio país', 'no auction · everyone calls up a team from their own country')} · {COPA_TEAMS} {tr('seleções', 'national teams')}</p>
     </div>
   )
 }
@@ -491,7 +492,7 @@ interface LinhaSala { user_id: string; player_index: number; manager_name: strin
 //   · 13/10: bandeira 45 → 40s (Diego: *"baixe o tempo de escolha pra 40s"*).
 const SEG_BANDEIRA = 40, SEG_BANNER = 15, SEG_CONVOCA = SEG_CONVOCA_SALA // ⏱️ 16/11: 90 → 100 (Diego)
 const temPais = (p?: CopaPick | null): p is CopaPick => !!p && typeof p.pais === 'string' && !!p.pais
-const temTime = (p?: CopaPick | null): boolean => !!p && Array.isArray(p.xiKeys) && p.xiKeys.length === 11
+const temTime = (p?: CopaPick | null): boolean => !!p && Array.isArray(p.xiKeys) && p.xiKeys.length === tamTime()
 /** a PIOR seleção que ainda está livre — o castigo de quem deixou os 45s passarem */
 const piorLivre = (pegos: Set<string>, euro?: CopaVar): string => {
   const todas = paisesDaCopa(euro) // já vem da melhor pra pior (nº de cartas)
@@ -665,7 +666,7 @@ function BannerDaCopa({ seg }: { seg: number }) {
       <p style={{ fontSize: 40, margin: 0, position: 'relative' }}>🌐</p>
       <p style={{ ...OSWALD, fontWeight: 900, fontSize: 19, margin: '2px 0 0', textTransform: 'uppercase', position: 'relative' }}>{tr('Todas as seleções escolhidas!', 'All national teams picked!')}</p>
       <p style={{ fontSize: 11.5, fontWeight: 800, color: 'rgba(0,0,0,.7)', margin: '5px 0 0', lineHeight: 1.4, position: 'relative' }}>
-        {getLang() === 'en' ? <>Now you have <b>{SEG_CONVOCA} seconds</b> to call up <b>11 players</b> from the country.<br />⚠️ Whoever doesn't call up enters with the <b>worst 11</b> — the machine picks, and shows no mercy.</> : <>Agora vocês têm <b>{SEG_CONVOCA} segundos</b> pra convocar <b>11 jogadores</b> do país.<br />⚠️ Quem não convocar entra com os <b>piores 11</b> — a máquina escolhe, e não tem dó.</>}
+        {getLang() === 'en' ? <>Now you have <b>{SEG_CONVOCA} seconds</b> to call up <b>{tamTime()} players</b> from the country.<br />⚠️ Whoever doesn't call up enters with the <b>worst {tamTime()}</b> — the machine picks, and shows no mercy.</> : <>Agora vocês têm <b>{SEG_CONVOCA} segundos</b> pra convocar <b>{tamTime()} jogadores</b> do país.<br />⚠️ Quem não convocar entra com os <b>piores 11</b> — a máquina escolhe, e não tem dó.</>}
       </p>
       <div style={{ position: 'relative' }}><Relogio seg={seg} total={SEG_BANNER} cor="#fff" /></div>
     </div>
@@ -718,7 +719,7 @@ export function PortaoDaCopa({ euro, euroPronto = true, nLiga, fase, lido, souDo
   const removiveis = fila.filter(f => f.uid !== meuUid && f.id !== undefined)
   const status = fase === 'bandeira' ? (souAVez ? tr('É a sua vez de escolher a seleção', 'Your turn to pick a national team') : `${daVezNome} ${tr('está escolhendo a seleção', 'is picking a national team')} · ${seg}s`)
     : fase === 'banner' ? `${tr('A convocação abre em', 'Call-up opens in')} ${seg}s`
-    : fase === 'convocacao' ? (temTime(minha) ? tr('Seu time está convocado · esperando a turma', 'Your team is called up · waiting for the crew') : dupla?.soAssisto ? `${dupla.nomeAge} ${tr('está convocando pela dupla', 'is calling up for your duo')} · ${seg}s` : `${tr('Convoque os seus 11', 'Call up your 11')} · ${seg}s`)
+    : fase === 'convocacao' ? (temTime(minha) ? tr('Seu time está convocado · esperando a turma', 'Your team is called up · waiting for the crew') : dupla?.soAssisto ? `${dupla.nomeAge} ${tr('está convocando pela dupla', 'is calling up for your duo')} · ${seg}s` : `${tr('Convoque o seu time', 'Call up your team')} · ${seg}s`)
     : fase === 'torneio' ? tr('Competição em andamento', 'Competition in progress')
     : tr('Aguardando o dono abrir a Copa', 'Waiting for the host to open the Cup')
   const detail = en ? `${nLiga} league teams become national teams. The standings set the picking order.` : `${nLiga} times da liga viram seleções. A classificação define a ordem de escolha.`
@@ -763,7 +764,7 @@ export function PortaoDaCopa({ euro, euroPronto = true, nLiga, fase, lido, souDo
           ? <>
               {botaoGrande(comecando ? tr('⏳ Começando…', '⏳ Starting…') : (euro === 16 ? tr('🌎 COMEÇAR A COPA AMÉRICA', '🌎 START THE COPA AMÉRICA') : euro ? tr('🇪🇺 COMEÇAR A EUROCOPA', '🇪🇺 START THE EURO') : tr('🌐 COMEÇAR A COPA DO MUNDO', '🌐 START THE WORLD CUP')), aoComecar, GOLD, comecando)}
               <p style={{ fontSize: 11, fontWeight: 700, color: 'rgba(0,0,0,.6)', margin: '8px 2px 0', lineHeight: 1.45 }}>
-                {en ? <>From then on the clock runs: <b>{SEG_BANDEIRA}s</b> for each one to pick a national team, in table order, and then <b>{SEG_CONVOCA}s</b> for everyone to call up their 11 together.</> : <>A partir daí o relógio corre: <b>{SEG_BANDEIRA}s</b> pra cada um escolher a seleção, na ordem da tabela, e depois <b>{SEG_CONVOCA}s</b> pra todos convocarem os 11 juntos.</>}
+                {en ? <>From then on the clock runs: <b>{SEG_BANDEIRA}s</b> for each one to pick a national team, in table order, and then <b>{SEG_CONVOCA}s</b> for everyone to call up their team together.</> : <>A partir daí o relógio corre: <b>{SEG_BANDEIRA}s</b> pra cada um escolher a seleção, na ordem da tabela, e depois <b>{SEG_CONVOCA}s</b> pra todos convocarem os 11 juntos.</>}
               </p>
             </>
           : <p className="ll27-portao-aviso">{(euro === 16 ? tr('⏳ O dono da sala abre a Copa América — segura aí.', '⏳ The room owner opens the Copa América — hang on.') : euro ? tr('⏳ O dono da sala abre a Eurocopa — segura aí.', '⏳ The room owner opens the Euro — hang on.') : tr('⏳ O dono da sala abre a Copa do Mundo — segura aí.', '⏳ The room owner opens the World Cup — hang on.'))}</p>)}
@@ -788,12 +789,12 @@ export function PortaoDaCopa({ euro, euroPronto = true, nLiga, fase, lido, souDo
         {/* fase 3 — a convocação, todo mundo junto (a tela dos 11 abre sozinha por cima) */}
         {fase === 'convocacao' && (
           <div className="ll27-convoca">
-            <h3>{temTime(minha) ? tr('✅ TIME CONVOCADO', '✅ TEAM CALLED UP') : dupla?.soAssisto ? (en ? `⏳ ${dupla.nomeAge.toUpperCase()} IS CALLING UP THE 11` : `⏳ ${dupla.nomeAge.toUpperCase()} ESTÁ CONVOCANDO OS 11`) : tr('⚽ CONVOQUE OS 11', '⚽ CALL UP THE 11')}</h3>
+            <h3>{temTime(minha) ? tr('✅ TIME CONVOCADO', '✅ TEAM CALLED UP') : dupla?.soAssisto ? (en ? `⏳ ${dupla.nomeAge.toUpperCase()} IS CALLING UP THE ${tamTime()}` : `⏳ ${dupla.nomeAge.toUpperCase()} ESTÁ CONVOCANDO OS ${tamTime()}`) : tr(`⚽ CONVOQUE OS ${tamTime()}`, `⚽ CALL UP THE ${tamTime()}`)}</h3>
             <RelogioConvocacao seg={seg} total={SEG_CONVOCA} />
             {minha && !temTime(minha) && !dupla?.soAssisto && <div style={{ marginTop: 10 }}>{botaoGrande(tr('⚽ VOLTAR PRA CONVOCAÇÃO', '⚽ BACK TO THE CALL-UP'), aoConvocar, GREEN)}</div>}
             {temTime(minha) && (
               <p className="ll27-portao-aviso" style={{ marginTop: 8 }}>
-                <NationalCrest country={minha!.pais} size={22} /> <b>{minha!.pais}</b> {tr('com 11 no papel. A Copa começa quando o tempo acabar (ou quando todo mundo terminar).', 'with 11 on paper. The Cup starts when time runs out (or when everyone finishes).')}
+                <NationalCrest country={minha!.pais} size={22} /> <b>{minha!.pais}</b> {tr(`com ${tamTime()} no papel. A Copa começa quando o tempo acabar (ou quando todo mundo terminar).`, `with ${tamTime()} on paper. The Cup starts when time runs out (or when everyone finishes).`)}
               </p>
             )}
           </div>
@@ -1133,7 +1134,7 @@ export function CopaDaLigaGate({ roomId, souDono, meuUid, classificacao: classif
   // ficha (`completaXI`), e assim ninguém perde o que já tinha escolhido.
   async function gravaTime(xiKeys: string[], form: Formation, parcial = false) {
     if (!meuUid || !minha || soAssisto) return
-    if (!parcial && xiKeys.length !== 11) return
+    if (!parcial && xiKeys.length !== tamTime()) return
     try { await supabase.from('room_players').update({ copa: { ...minha, form, xiKeys } }).eq('room_id', roomId).eq('user_id', meuUid); await ler() } catch { /* idem */ }
   }
 

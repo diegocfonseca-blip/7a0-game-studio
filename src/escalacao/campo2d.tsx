@@ -159,7 +159,10 @@ function juntaBonusKings<G extends { min: number; home: boolean; name: string }>
 }
 export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, pausado, tatica, semNarra, motorExperimental, climaForcado, noiteForcada, estadio, replay: replay0, onSimulationMinute, mapMatchId, mapOnly, simular=true, disputaPenaltis, kings, aoVivo }: Campo2DProps) {
   const estadioDetalhado = !mapOnly && !kings
-  const futsal = ehFutsal(casa.formacao) // ⚽🟦 06/12: quadra azul, 5 por time (ginásio: sem chuva, sem noite, sem terra)
+  // ⚽🟦 06/12: quadra azul, 5 por time (ginásio: sem chuva, sem noite, sem terra). As copas convocadas mandam a formação de campo
+  // guardada na convocação — 5 contra 5 é futsal de qualquer jeito.
+  const futsal = ehFutsal(casa.formacao) || ehFutsal(fora.formacao) || (!kings && casa.cartas?.length === 5 && fora.cartas?.length === 5)
+  const formFs = (f?: string) => (futsal && !ehFutsal(f) ? 'fs-2-2' : f)
   const replay = replay0 && !kings // 👑 a Kings muda quem está em campo no meio do jogo: a fita (que guarda por posição na lista) não serve
   const t = useT()
   useEffect(() => { if(mapOnly)return;campoNaTela(1); return () => campoNaTela(-1) }, [mapOnly]) // 📢 o telão da página se esconde: o deste campinho fica embaixo dele
@@ -208,7 +211,7 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
     // de verdade do mesmo minuto e o campinho sobe 2 de uma vez. Só desenho: a soma continua a mesma do placar.
     const golsK = kings ? juntaBonusKings(gols) : gols
     const evs = eventosDoJogo(golsK, chances, c => quemFinalizou(c.home ? casa.cartas : fora.cartas, { ...c, fim: 'fora' }, c.home ? casa.nome : fora.nome))
-    return new Jogo2D(seed, casa.cartas ?? [], fora.cartas ?? [], evs, t('pt', 'en') === 'en', [casa.formacao, fora.formacao], kings?.posse ?? 0)
+    return new Jogo2D(seed, casa.cartas ?? [], fora.cartas ?? [], evs, t('pt', 'en') === 'en', [formFs(casa.formacao), formFs(fora.formacao)], kings?.posse ?? 0)
     }
     return mapMatchId?motorCompartilhadoCampo2D(mapMatchId,create):create()
     // eslint-disable-next-line react-hooks/exhaustive-deps

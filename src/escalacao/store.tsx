@@ -57,6 +57,7 @@ import type {
   EventoAtivo, EventoManchete, DuplaSeat, DuplaCat, Fame, HolandesState,
 } from './types'
 import { SECTORS, FORMATIONS, FORMACOES_JOGO, DUPLA_CATS, duplaPodeAgir, duplaToggleCat, ehFutsal } from './types'
+import { setFutsalModo } from './futsal-modo'
 import type { ViceState } from './types'
 import { GOLPES, sorteiaGolpe, anuncioGolpe, VICE_BUSTED_EM, VICE_CARTAS_POR_TECNICO, VICE_SORTEIO_MS, VICE_BLITZ_MS, VICE_TIROTEIO_MS, VICE_TANQUE_MS, VICE_TANQUE_TETO, VICE_ASSALTO, VICE_MULTA, VICE_PNEU_MS, VICE_TRAPACA, VICE_MISSAO, VICE_LOJA, VICE_ESCONDERIJO_MS, VICE_FUGA_MS, type GolpeId } from './vice-city'
 import { narraGalera } from './giro-galera' // 🎤 manchetes sobre as pessoas da sala (26/09)
@@ -147,7 +148,7 @@ function setActiveCatalog(league: 'br' | 'eu' | 'both' | 'todos' | 'world' | 'to
   const base = oficial ? comCartasOficiais(base1) : base1
   ligaEscudosOficiais(oficial) // 🇧🇷 clube real com escudo oficial só dentro do Brasil Oficial
   ACTIVE_CATALOG = varzea ? filterVarzea(base) : base
-  FUTSAL_ATIVO = false
+  FUTSAL_ATIVO = false; setFutsalModo(false)
   ORDEM_ATIVA = SECTORS
 }
 // 🇧🇷 BRASIL OFICIAL (15/11, regra do Diego): as cartas novas dos clubes reais existem SÓ na carreira Brasil Oficial
@@ -195,7 +196,7 @@ let FUTSAL_ATIVO = false
 export function futsalAtivo(): boolean { return FUTSAL_ATIVO }
 function ancoraFutsal(futsal: boolean) {
   if (!futsal) return
-  FUTSAL_ATIVO = true
+  FUTSAL_ATIVO = true; setFutsalModo(true) // (as convocações leem a mesma chave: `futsal-modo.ts`)
   const c = ACTIVE_CATALOG as unknown as Record<Sector, unknown[]>
   if (!c.LAT?.length && !c.MEI?.length) return // já está juntado
   ACTIVE_CATALOG = { ...c, ZAG: [...c.ZAG, ...c.LAT], ATA: [...c.ATA, ...c.MEI], LAT: [], MEI: [] } as unknown as typeof CATALOG
@@ -205,7 +206,7 @@ export function ehSalaFutsal(s: Pick<EscState, 'managers'>): boolean { return s.
 // liga o motor no basquete: baralho NBA + vagas por posição do modo (rápido/carreira).
 function setActiveSport(sport: 'futebol' | 'basquete', mode: 'quick' | 'career' = 'quick', mundo = false) {
   ACTIVE_SPORT = sport
-  FUTSAL_ATIVO = false
+  FUTSAL_ATIVO = false; setFutsalModo(false)
   ORDEM_ATIVA = SECTORS
   setDraftBasquete(sport === 'basquete') // 📋🏀 Liga Draft: elenco de 15 e quinteto no basquete
   if (sport === 'basquete') {
@@ -3486,6 +3487,11 @@ function calendarioDaLiga(s: EscState): [number, number][][] {
 }
 
 interface TeamForm { atk: number; def: number; inspired: string | null }
+/** ⚽🟦 o que cada formação do futsal dá [ataque, defesa] — pouco, do tamanho da tática (retranca/ataque dão ±4/3). A soma é parecida
+ *  em todas: nenhuma é "a melhor", cada uma puxa pra um lado. A tela (`futsal-campinho.tsx`) mostra o MESMO número. */
+export const FUTSAL_PESO: Record<string, [number, number]> = {
+  'fs-2-2': [1, 1], 'fs-1-2-1': [1.5, 0.5], 'fs-3-1': [-2, 4], 'fs-1-3': [4, -2], 'fs-2-1-1': [0, 2], 'fs-1-1-2': [2.5, -0.5],
+}
 
 function rollManagerForm(m: Manager, tactic: Tactic, oppTactic: Tactic, rng: () => number): TeamForm {
   const rolls = m.squad.map(c => ({ c, lvl: c.lo + rng() * (c.hi - c.lo) }))
@@ -3500,9 +3506,13 @@ function rollManagerForm(m: Manager, tactic: Tactic, oppTactic: Tactic, rng: () 
     const min = Math.min(...s.map(r => r.lvl))
     return avg - (avg - min) * 0.35
   }
-  const gol = sector('GOL'), lat = sector('LAT'), zag = sector('ZAG'), mei = sector('MEI'), ata = sector('ATA')
+  const gol = sector('GOL'), zag = sector('ZAG'), ata = sector('ATA')
+  // ⚽🟦 futsal: não existe lateral nem meia — a Defesa faz o papel dos dois atrás e o Ataque na frente (sem isto as duas vagas
+  // vazias valiam 40 pra todo mundo e o jogo saía travado). E a FORMAÇÃO pesa: fechado segura mais, pra cima ataca mais.
+  const fz = ehFutsal(m.formation), lat = fz ? zag : sector('LAT'), mei = fz ? ata : sector('MEI')
   let atk = ata * 0.45 + mei * 0.35 + lat * 0.20
   let def = gol * 0.30 + zag * 0.40 + lat * 0.15 + mei * 0.15
+  if (fz) { const [fa, fd] = FUTSAL_PESO[m.formation] ?? [0, 0]; atk += fa + 2; def += fd }
   if (tactic === 'retranca') { def += 4; atk -= 3 }
   if (tactic === 'ataque') { atk += 4; def -= 3 }
   if (tactic === 'equilibrio') { atk += 1; def += 1 }
@@ -3524,7 +3534,8 @@ export function midPower(m: Manager): { atk: number; def: number } {
     const min = Math.min(...s.map(r => r.lvl))
     return avg - (avg - min) * 0.35
   }
-  const gol = sector('GOL'), lat = sector('LAT'), zag = sector('ZAG'), mei = sector('MEI'), ata = sector('ATA')
+  const gol = sector('GOL'), zag = sector('ZAG'), ata = sector('ATA')
+  const fz = ehFutsal(m.formation), lat = fz ? zag : sector('LAT'), mei = fz ? ata : sector('MEI') // ⚽🟦 futsal (ver `rollManagerForm`)
   return { atk: ata * 0.45 + mei * 0.35 + lat * 0.20, def: gol * 0.30 + zag * 0.40 + lat * 0.15 + mei * 0.15 }
 }
 
@@ -6847,7 +6858,7 @@ function pioresDoPacote(cartas: Card[], n: number): Card[] {
 }
 /** ⚽ 04/11: a formação cabe nos pacotes que o técnico ganhou? (cada setor tem gente suficiente no pacote) */
 export function formacaoCabeNosPacotes(squad: readonly WonCard[], f: FormationKey): boolean {
-  if (!FORMACOES_JOGO.includes(f)) return false
+  if (!FORMACOES_JOGO.includes(f) && !ehFutsal(f)) return false
   return SECTORS.every(pos => { const lote = squad.find(c => c.pacote && c.pos === pos); return (lote?.pacote?.cartas.length ?? 0) >= FORMATIONS[f][pos] })
 }
 function aplicaConvocacao(m: Manager, escolhidos: string[] | null, sobras: Card[], castigo = false, formacao?: FormationKey) {

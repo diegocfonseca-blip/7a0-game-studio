@@ -1,6 +1,7 @@
 // ⏱️ 16/11 (Diego: *"aumenta o tempo de convocação nas salas online… mais 10 segundos e deixe bem claro o tempo"*): o relógio da
 // convocação das Copas da sala (Copa do Mundo e Copas regionais) no MESMO formato do Leilão de Clubes — caixa grudada no topo,
 // número grande, fica vermelha nos últimos 15 s e diz o que acontece se o tempo acabar. A barra fina embaixo continua.
+import { tamTime } from './futsal-modo'
 import type React from 'react'
 import { tr } from './lang'
 
@@ -18,7 +19,7 @@ export function RelogioConvocacao({ seg, total, texto }: { seg: number; total: n
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <b style={{ ...OSW, fontSize: 30, lineHeight: 1, flex: 'none', textAlign: 'center', whiteSpace: 'nowrap' }}>⏱️ {seg}s</b>
         <p style={{ fontSize: 11.5, fontWeight: 800, margin: 0, lineHeight: 1.3 }}>
-          {texto ?? tr('Tempo pra convocar. Acabou o tempo? Entra com os 11 piores.', 'Time to call up. Run out of time? You get the worst 11.')}
+          {texto ?? tr(`Tempo pra convocar. Acabou o tempo? Entra com os ${tamTime()} piores.`, `Time to call up. Run out of time? You get the worst ${tamTime()}.`)}
         </p>
       </div>
       <div style={{ marginTop: 6, height: 8, border: `2px solid ${INK}`, borderRadius: 999, background: '#fff', overflow: 'hidden' }}>

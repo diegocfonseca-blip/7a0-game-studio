@@ -1,4 +1,5 @@
 import {withCupPlans} from './copa-planos'
+import { tamTime } from './futsal-modo'
 import './copa-lado.css'
 import { AbasCopaAntiga } from './copa-abas-antiga'
 import { QuemEJogador } from './quem-e-jogador'
@@ -81,7 +82,7 @@ export const SEG_CONVOCA = SEG_CONVOCA_SALA // ⏱️ 16/11: 90 → 100 (Diego)
 // a escolha de UMA pessoa (mesma forma da Copa do Mundo: `pais` aqui é o CLUBE)
 interface Pick { pais: string; xiKeys: string[]; form: Formation }
 const temClube = (p?: Pick | null): p is Pick => !!p && typeof p.pais === 'string' && !!p.pais
-const temTime = (p?: Pick | null) => !!p && Array.isArray(p.xiKeys) && p.xiKeys.length === 11
+const temTime = (p?: Pick | null) => !!p && Array.isArray(p.xiKeys) && p.xiKeys.length === tamTime()
 const chaveCarta = (c: { name: string; club: string; year: number }) => `${c.name}|${c.club}|${c.year}`
 
 export interface TimeRegional { pais: string; nome: string; uid?: string; xiKeys?: string[] }
@@ -451,7 +452,7 @@ export function CopaRegionalGate({ copa, roomId, souDono, meuUid, classificacao,
   }
   async function gravaTime(xiKeys: string[], form: Formation, parcial = false) {
     if (!meuUid || !minha || soAssisto) return
-    if (!parcial && xiKeys.length !== 11) return
+    if (!parcial && xiKeys.length !== tamTime()) return
     try { await supabase.from('room_players').update({ copa: { ...minha, form, xiKeys } }).eq('room_id', roomId).eq('user_id', meuUid); await ler() } catch { /* idem */ }
   }
 
@@ -475,12 +476,12 @@ export function CopaRegionalGate({ copa, roomId, souDono, meuUid, classificacao,
   const status = fase?.fase === 'sorteio' ? tr('🎲 Sorteio ao vivo dos clubes', '🎲 Live club draw') : !fase && sorteio ? tr('🎲 Esperando o dono iniciar o sorteio', '🎲 Waiting for the host to start the draw') : fase?.fase === 'aviso' ? `${tr('A escolha dos clubes começa em', 'Club picks start in')} ${seg}s`
     : fase?.fase === 'bandeira' ? (souAVez ? tr('É a sua vez de escolher o clube', 'Your turn to pick a club') : `${daVezNome} ${tr('está escolhendo o clube', 'is picking a club')} · ${seg}s`)
     : fase?.fase === 'banner' ? `${tr('A convocação abre em', 'Call-up opens in')} ${seg}s`
-    : fase?.fase === 'convocacao' ? (temTime(minha) ? tr('Seu time está convocado · esperando a turma', 'Your team is called up · waiting for the crew') : soAssisto ? `${dupla!.nomeAge} ${tr('está convocando pela dupla', 'is calling up for your duo')} · ${seg}s` : `${tr('Convoque os seus 11', 'Call up your 11')} · ${seg}s`)
+    : fase?.fase === 'convocacao' ? (temTime(minha) ? tr('Seu time está convocado · esperando a turma', 'Your team is called up · waiting for the crew') : soAssisto ? `${dupla!.nomeAge} ${tr('está convocando pela dupla', 'is calling up for your duo')} · ${seg}s` : `${tr('Convoque o seu time', 'Call up your team')} · ${seg}s`)
     : fase?.fase === 'torneio' ? tr('Competição em andamento', 'Competition in progress')
     : tr('Aguardando o dono abrir a copa', 'Waiting for the host to open the cup')
   const detalhe = en
-    ? `The top ${vagas} of the league pick a club in table order (${SEG_ESCOLHA}s each) and call up their 11. The last ones sit this one out.`
-    : `Os ${vagas} primeiros da liga escolhem um clube na ordem da tabela (${SEG_ESCOLHA}s cada) e convocam os 11. Os últimos ficam de fora.`
+    ? `The top ${vagas} of the league pick a club in table order (${SEG_ESCOLHA}s each) and call up their team. The last ones sit this one out.`
+    : `Os ${vagas} primeiros da liga escolhem um clube na ordem da tabela (${SEG_ESCOLHA}s cada) e convocam o time. Os últimos ficam de fora.`
   const removiveis = fila.filter(f => f.uid !== euUid)
   const [gerenciar, setGerenciar] = useState(false)
 
@@ -518,8 +519,8 @@ export function CopaRegionalGate({ copa, roomId, souDono, meuUid, classificacao,
             ? <>
                 <button className="ll27-portao-botao" disabled={comecando} onClick={() => { void comecar() }}>{comecando ? tr('⏳ Começando…', '⏳ Starting…') : `${tr('COMEÇAR A', 'START THE')} ${nomeCopa(copa).toUpperCase()}`}</button>
                 <p style={{ fontSize: 11, fontWeight: 700, color: 'rgba(0,0,0,.6)', margin: '8px 2px 0', lineHeight: 1.45 }}>
-                  {en ? <>From then on the clock runs: <b>{SEG_ESCOLHA}s</b> for each one to pick a club, in table order, then <b>{SEG_CONVOCA}s</b> for everyone to call up their 11 together.</>
-                    : <>A partir daí o relógio corre: <b>{SEG_ESCOLHA}s</b> pra cada um escolher o clube, na ordem da tabela, e depois <b>{SEG_CONVOCA}s</b> pra todo mundo convocar os 11 junto.</>}
+                  {en ? <>From then on the clock runs: <b>{SEG_ESCOLHA}s</b> for each one to pick a club, in table order, then <b>{SEG_CONVOCA}s</b> for everyone to call up their team together.</>
+                    : <>A partir daí o relógio corre: <b>{SEG_ESCOLHA}s</b> pra cada um escolher o clube, na ordem da tabela, e depois <b>{SEG_CONVOCA}s</b> pra todo mundo convocar o time junto.</>}
                 </p>
               </>
             : <p className="ll27-portao-aviso">{tr('⏳ O dono da sala abre a copa — segura aí.', '⏳ The room owner opens the cup — hang on.')}</p>)}
@@ -553,18 +554,18 @@ export function CopaRegionalGate({ copa, roomId, souDono, meuUid, classificacao,
               <p style={{ fontSize: 40, margin: 0 }}>{cfg.emoji}</p>
               <p style={{ ...OSWALD, fontWeight: 900, fontSize: 19, margin: '2px 0 0', textTransform: 'uppercase' }}>{tr('Todos os clubes escolhidos!', 'All clubs picked!')}</p>
               <p style={{ fontSize: 11.5, fontWeight: 800, color: 'rgba(0,0,0,.7)', margin: '5px 0 0', lineHeight: 1.4 }}>
-                {en ? <>Now you have <b>{SEG_CONVOCA} seconds</b> to call up <b>11 players</b> from your club.<br />⚠️ Whoever doesn't call up enters with the <b>worst 11</b>.</>
-                  : <>Agora você tem <b>{SEG_CONVOCA} segundos</b> pra convocar <b>11 jogadores</b> do seu clube.<br />⚠️ Quem não convocar entra com os <b>11 piores</b>.</>}
+                {en ? <>Now you have <b>{SEG_CONVOCA} seconds</b> to call up <b>{tamTime()} players</b> from your club.<br />⚠️ Whoever doesn't call up enters with the <b>worst {tamTime()}</b>.</>
+                  : <>Agora você tem <b>{SEG_CONVOCA} segundos</b> pra convocar <b>{tamTime()} jogadores</b> do seu clube.<br />⚠️ Quem não convocar entra com os <b>{tamTime()} piores</b>.</>}
               </p>
               <Barra seg={seg} total={SEG_BANNER} cor="#fff" />
             </div>
           )}
           {fase?.fase === 'convocacao' && (
             <div className="ll27-convoca">
-              <h3>{temTime(minha) ? tr('✅ TIME CONVOCADO', '✅ TEAM CALLED UP') : soAssisto ? (en ? `⏳ ${dupla!.nomeAge.toUpperCase()} IS CALLING UP THE 11` : `⏳ ${dupla!.nomeAge.toUpperCase()} ESTÁ CONVOCANDO OS 11`) : tr('⚽ CONVOQUE OS 11', '⚽ CALL UP THE 11')}</h3>
+              <h3>{temTime(minha) ? tr('✅ TIME CONVOCADO', '✅ TEAM CALLED UP') : soAssisto ? (en ? `⏳ ${dupla!.nomeAge.toUpperCase()} IS CALLING UP THE ${tamTime()}` : `⏳ ${dupla!.nomeAge.toUpperCase()} ESTÁ CONVOCANDO OS ${tamTime()}`) : tr(`⚽ CONVOQUE OS ${tamTime()}`, `⚽ CALL UP THE ${tamTime()}`)}</h3>
               <RelogioConvocacao seg={seg} total={SEG_CONVOCA} />
               {minha && !temTime(minha) && !soAssisto && <div style={{ marginTop: 10 }}><button className="ll27-portao-botao verde" onClick={() => setConvocaAberta(true)}>{tr('⚽ VOLTAR PRA CONVOCAÇÃO', '⚽ BACK TO THE CALL-UP')}</button></div>}
-              {temTime(minha) && <p className="ll27-portao-aviso" style={{ marginTop: 8 }}><SeloClube clube={minha!.pais} size={22} /> <b>{minha!.pais}</b> {tr('com 11 no papel. A copa começa quando o tempo acabar (ou quando todo mundo terminar).', 'with 11 on paper. The cup starts when time runs out (or when everyone finishes).')}</p>}
+              {temTime(minha) && <p className="ll27-portao-aviso" style={{ marginTop: 8 }}><SeloClube clube={minha!.pais} size={22} /> <b>{minha!.pais}</b> {tr(`com ${tamTime()} no papel. A copa começa quando o tempo acabar (ou quando todo mundo terminar).`, `with ${tamTime()} on paper. The cup starts when time runs out (or when everyone finishes).`)}</p>}
             </div>
           )}
           {!!erro && <p style={{ fontSize: 11, fontWeight: 800, color: '#B23B2E', margin: '8px 2px 0', lineHeight: 1.4 }}>{erro}</p>}

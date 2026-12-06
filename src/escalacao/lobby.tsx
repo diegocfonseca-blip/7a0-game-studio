@@ -1,4 +1,5 @@
 import { NBA_MUNDO_TOTAL } from './data-basquete-mundo'
+import { setFutsalModo } from './futsal-modo'
 import { LinhaComunidadeChat } from './links-comunidade' // 📲🎮 23/11: WhatsApp + Discord no chat
 import {CriacaoSala,ErroPrazoCriacao,leCriacaoPendente,gravaCriacaoPendente,limpaCriacaoPendente,novoIdCriacao} from './criacao-sala'
 import {PrivateRoomChat} from './private-room-chat'
@@ -976,6 +977,10 @@ export function EscLobby() {
   useEffect(() => { if (!co2Espera) setCo2Volta(false) }, [co2Espera]) // saiu da carreira por qualquer porta: o próximo Entrar não volta direto
   const [pwEntry, setPwEntry] = useState('')
   const [room, setRoom] = useState<RoomInfo | null>(null)
+  // ⚽🟦 06/12: a sala em que a pessoa está decide se as convocações são de futsal (5) ou de campo (11) — vale também na sala de espera
+  // e nas copas que rodam fora do motor da partida.
+  const formacaoDaSala = (room?.game_state as { formation?: string } | undefined)?.formation
+  useEffect(() => { if (room?.id) setFutsalModo(typeof formacaoDaSala === 'string' && formacaoDaSala.startsWith('fs-')) }, [room?.id, formacaoDaSala]) // (sem sala conhecida não mexe: a partida em andamento é quem manda)
   const [players, setPlayers] = useState<RoomPlayer[]>([])
   // 🚪🔊 21/11: plim quando ENTRA alguém na sala de espera (não toca na 1ª leitura nem quando alguém sai)
   const nGente = useRef(0)
@@ -2250,7 +2255,7 @@ export function EscLobby() {
     // ⚽🟦 06/12: sala de FUTSAL — a formação 'fs-2-2' liga tudo no motor (baralho Defesa/Ataque, 5 por time, quadra azul). Nesta 1ª
     // entrega: leilão de JOGADOR e competições com o time do leilão (convocadas e pacotes de clube/seleção ficam pra 2ª entrega).
     if (futsalVe && futsalSala && (roomMode === 'rapido' || roomMode === 'liga') && getSport() !== 'basquete' && (gs as { formation?: string }).formation !== 'kings' && !(gs as { ligaDraft?: boolean }).ligaDraft && !(gs as { vice?: boolean }).vice)
-      Object.assign(gs as Record<string, unknown>, { formation: 'fs-2-2', clubes: undefined, pacSelecao: undefined, pacDecada: undefined, pacConquistas: undefined, mundoNaLiga: undefined, euroNaLiga: undefined, regionalNaLiga: undefined, varzea: undefined })
+      Object.assign(gs as Record<string, unknown>, { formation: 'fs-2-2', varzea: undefined })
     // 🌴 19/11: sala Vice City — sempre Pregão aberto, sem duplas/clubes/Champions (o golpe acontece com uma carta por vez na mesa)
     if (pregaoNovoOk && (gs as GS).pregaoAberto && paUma && !tam10Sala) Object.assign(gs as Record<string, unknown>, { paUma: true }) // 🃏 26/11: uma carta na mesa mesmo em sala de 20
     if (viceVe && viceSala && roomMode === 'rapido' && getSport() !== 'basquete') Object.assign(gs as Record<string, unknown>, { vice: true, viceCartas: viceCartasSel, pregaoAberto: true, holandes: undefined, envUnico: undefined, clubes: undefined, pacSelecao: undefined, pacDecada: undefined, duplasMode: undefined, ...(rapidoCopaMode === 'champions' || rapidoCopaMode === 'relampago' ? { copaMode: 'liga', relampagoChave: undefined } : {}) })
@@ -4615,7 +4620,7 @@ export function EscLobby() {
                 <SegField label={tr('Tamanho do time', 'Team size')}>
                   <Seg options={[[false, tr('⚽ Campo · 11', '⚽ Football · 11')], [true, tr('🟦 Futsal · 5', '🟦 Futsal · 5')]] as [boolean, string][]} value={futsalSala} onSet={v => setFutsalSala(v)} />
                   {futsalSala && <p className="text-[11px] font-semibold mt-1.5 leading-snug" style={{ color: '#6b6250' }}>
-                    {tr('🟦 Goleiro + 2 da Defesa (zagueiros e laterais juntos) + 2 do Ataque (meias e atacantes juntos). Todo mundo começa no 2-2 e troca o desenho depois, na partida. Por enquanto: leilão de jogador e competições com o time do leilão (sem convocação).', '🟦 Keeper + 2 Defence (centre-backs and full-backs together) + 2 Attack (midfielders and forwards together). Everyone starts 2-2 and changes the shape later, in the match. For now: player auction and competitions with your auction team (no call-ups).')}
+                    {tr('🟦 Goleiro + 2 da Defesa (zagueiros e laterais juntos) + 2 do Ataque (meias e atacantes juntos). Todo mundo começa no 2-2 e troca a formação depois, na partida. Vale em toda competição: nas que convocam, você convoca 5.', '🟦 Keeper + 2 Defence (centre-backs and full-backs together) + 2 Attack (midfielders and forwards together). Everyone starts 2-2 and changes the shape later, in the match. Works in every competition: where you call up, you call up 5.')}
                   </p>}
                 </SegField>
               )}

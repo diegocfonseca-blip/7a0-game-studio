@@ -17,7 +17,7 @@ import { JogadorNoCampo, VagaNoCampo } from './jogadorcampo' // 🧍 a MESMA pe�
 import { useLegendPresentation } from './presentation-release'
 import { agoraSala } from './relogio' // ⏱️ no online o relógio é o do DONO da sala
 import { logTravaSalva } from './analytics'
-import { SECTORS, FORMACOES_JOGO, FORMATIONS, duplaPodeAgir, type Card, type FormationKey, type Sector, type WonCard } from './types'
+import { SECTORS, FORMACOES_JOGO, FORMATIONS, ehFutsal, duplaPodeAgir, type Card, type FormationKey, type Sector, type WonCard } from './types'
 import { QuemEJogador } from './quem-e-jogador'
 import { PlacaGol } from './patrocinio-visual' // 🏟️ placas atrás dos gols (17/10)
 import { useTelaPC } from './sport'
@@ -184,7 +184,7 @@ export function EscConvocacaoClubes() {
 
         </div>
         <div className="cv-left space-y-3">
-        {!bb && !emDupla && (
+        {!bb && !emDupla && !ehFutsal(form) /* ⚽🟦 futsal: as vagas são sempre 1·2·2 — o desenho troca depois, na partida */ && (
           <div>
             <p style={{ ...OSWALD, fontWeight: 900, fontSize: 12, margin: '0 0 4px', textTransform: 'uppercase' }}>{t('⚽ Formação', '⚽ Formation')}</p>
             <div className="cv-forms" style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
@@ -207,7 +207,7 @@ export function EscConvocacaoClubes() {
         )}
 
         <div className="cv-tabs" style={{ display: 'flex', gap: 4 }}>
-          {SECTORS.map(s => {
+          {SECTORS.filter(s => !ehFutsal(form) || vagas(s) > 0).map(s => {
             const ok = meuSetor(s) && doSetor(s).length >= precisa(s)
             return (
               <button key={s} onClick={() => { setTab(s); setAviso(null) }} style={{ flex: 1, border: `2.5px solid ${INK}`, borderRadius: 10, padding: '4px 2px', fontWeight: 900, fontSize: 11, ...OSWALD, cursor: 'pointer', background: ok ? GREEN : tab === s ? GOLD : '#fff', color: ok ? '#fff' : INK, boxShadow: tab === s ? `2px 2px 0 0 ${INK}` : 'none' }}>

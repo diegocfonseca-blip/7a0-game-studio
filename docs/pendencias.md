@@ -16434,8 +16434,30 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
 - ✅ Regra do Diego (vale pras duas carreiras com gestão — tradicional e Brasil Oficial): jogador e técnico que estão num clube seguem a SÉRIE DO CLUBE — da sua série pra baixo pode (qualquer categoria), de série acima = "🙅 não quer vir". Carta SEM clube (sobra, carta nova) continua com a régua de categoria da série. `clubeAoAlcance` (store) é a régua única: pregão (`lancePermitido`, inclusive a carta 'tec:'), Sondar (`ALICIAR_MARCAR` jogador e técnico), lista do Sondar (só clubes ao alcance) e Mercado (mostra todos, trava com "não quer vir").
 - 🐛 Corrigido junto: a carta de técnico no pregão tinha categoria de mentira (fame 1) e, da Série C pra cima no Brasil Oficial, TODO técnico aparecia "não quer vir". E o sondado de time de fundo agora leva `origemClube` pro lote (antes caía na régua da categoria no pregão).
 - ⚠️ `testa-tecnicos-mercado` tem 3 falhas que já existiam antes desta mudança (conferido com git stash).
-- ✅ 06/12 (mesmo dia): carreira online também com as duas formas do 3-5-2, e Liga Draft/Bafo (salas) no desenho sutil aprovado: o botão 3-5-2 acende nas duas formas e embaixo aparece a linha "jeito: com 5 meias · com 2 laterais (alas)" (`Escolha352 sutil`, MLD_FORMACAO de sempre). Liga da Turma/sala rápida não têm troca de formação nessa tela (intervalo segue como era).
 
-## 06/12 — Campo 2D nas salas: padrão 2,5× → 3× (30 s por jogo)
-- ✅ Diego achou lento (*"Sim sobe"*). `VEL2D_SALA_PADRAO = 3` (sala sem Manual/stream; com Manual o dono segue escolhendo 1×–4×). O relógio do BANCO (Copa do Mundo/Euro, regionais, Liberta/Mundial/Champions das salas) segue 2,5× (`VEL2D_BANCO_PADRAO`, `DUR_2D_SALA_MS` e a função SQL de `docs/sql/campo2d-sala-2-5x.sql`): trocar lá exige mexer na função do banco (trava a API 1–3 min) — fica pra quando o Diego quiser, num horário calmo. Quadra 2D do basquete continua 60 s por jogo.
-- ⏸️ Guardado no branch, NÃO publicado (ordem do Diego "depois a gente revê"): commit ede3345f — Modo Manual lido 1× por conta e retrospecto reaproveitado 60 s (a vigia viu a Vila Yolanda FC lendo user_colors ~44×/min).
+## ⚽🟦 06/12 (noite) — FUTSAL, 2ª entrega (Diego: *"Faça oras"*) — ainda só Diego + Futpoint
+- **Convocadas com 5**: chave única `futsal-modo.ts` (ligada pelo motor na largada/retomada e pela sala de espera, pelo `formation` da sala).
+  Com ela, toda convocação é 1 · 2 · 2 em QUALQUER formação guardada (`vagasComFutsal`), os laterais entram na Defesa e os meias no Ataque
+  (`poolComFutsal`, em `countryPool` e `poolDoClube`) e "time completo" = `tamTime()` (5). Vale pra Copa do Mundo, Euro, Copa América,
+  regionais, Liga + Liberta/Champions/Super Mundial convocando. A tela de convocação mostra só GOL · DEF · ATA na quadra azul.
+- **Campo 2D nas copas**: 5 contra 5 vira quadra azul mesmo quando a copa manda a formação de campo.
+- **Leilão de Clubes/Seleções/Décadas/Currículo com 5**: pacotes de Goleiro/Defesa/Ataque; a convocação dos pacotes fecha 5.
+- **A formação agora PESA** (`FUTSAL_PESO`, store): 3-1 defende mais, 1-3 ataca mais; a soma é igual em todas. E no futsal a Defesa/Ataque
+  fazem o papel de lateral/meia na conta do jogo (antes as vagas vazias valiam 40 pra todos e o jogo saía travado).
+  "Fora de posição rende menos" continua NÃO feito (as vagas são sempre 2 + 2).
+- Trava: `npm run futsal` (agora também Clubes, convocada pela parte pura dos clubes, pesos das formações).
+- ⏳ NÃO testado em sala de verdade: convocadas com 2 pessoas, duplas, Liga Draft, Bafo. As copas com relógio do banco não foram tocadas
+  (o banco não confere formação nem quantidade). Partida Rápida offline com futsal segue sem botão.
+- 🧪 07/12 (Diego: *"então testa"*): a trava `npm run futsal` agora roda as convocadas DO COMEÇO AO FIM (Libertadores, Champions, Super Mundial
+  e regional, 40 sementes cada: 5 por time, campeão, nenhum gol de quem não está em campo) e as DUPLAS no futsal (quem manda lacra, o parceiro
+  é barrado, 3 levas, 5 por time). Na bancada do navegador: Copa do Mundo de seleções (30 copas inteiras, 32 países, todas com campeão) e a
+  tela do torneio do Super Mundial com times de 5. Liga Draft e Bafo NÃO oferecem futsal (a opção não aparece nesses modos).
+  ⏳ Continua sem teste: sala online de verdade com 2 contas (não dá pra logar daqui) — é o teste do Diego com o Futpoint.
+- ✅ 06/12 (mesmo dia): carreira online também com as duas formas do 3-5-2, e Liga Draft/Bafo (salas) no desenho sutil aprovado: o botão 3-5-2 acende nas duas formas e embaixo aparece a linha "jeito: com 5 meias · com 2 laterais (alas)" (`Escolha352 sutil`, MLD_FORMACAO de sempre). Liga da Turma/sala rápida não têm troca de formação nessa tela (intervalo segue como era).
+- 🎬 07/12: reels e story do Futsal em `scripts/posts/reels-futsal/` (`node scripts/posts/reels-futsal/grava.mjs` regrava: o campinho é o
+  componente de verdade rodando; grava em câmera lenta e acelera pra sair em ~30 quadros/s). Vídeo SEM áudio. ⛔ Só postar quando o
+  Futsal for liberado pra todos (hoje só Diego + Futpoint).
+- 🩹 07/12 (1º teste do Diego, Liga + Super Mundial no futsal): (1) lenda na DEFESA do futsal aparecia sem rosto na convocação (o selo "DEF"
+  não estava na lista de posições do `JogadorNoCampo`); (2) textos da espera ainda diziam "11" ("entra com os 11 piores", "com 11 no papel")
+  — agora leem `tamTime()` ou falam "o time"; (3) o quiz "Quem é esse jogador?" passou a aparecer também na espera da Liga + Libertadores,
+  Champions e Super Mundial (antes só Copa do Mundo/Euro/Copa América e regionais), com 5 ou 11.

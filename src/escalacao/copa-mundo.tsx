@@ -25,6 +25,7 @@ import {MASCOTES,mascoteKeyDoTime} from './mascotes'
 import { useTelaPC, useDuplaAoVivo } from './sport'
 import './convocacao-pc.css' // 🖥️ 04/11: convocação no PC em 3 colunas
 import { FORMACOES_JOGO, FORMATIONS } from './types'
+import { futsalModo, poolComFutsal, tamTime, vagasComFutsal } from './futsal-modo'
 import { TunelFinal, FestaCampeao, Trofeu, TemaCompCtx, FraseCopa } from './competicoes-visual' // 🎬 túnel da final e festa do campeão (23/10)
 import { useCampo2DLigado } from './campo2d-modo'
 import { dur2DDaVel, vel2dBanco, VEL2D_SALA_OPTS } from './vel2d-regra'
@@ -121,18 +122,25 @@ const SECS: Sec[] = ['GOL', 'LAT', 'ZAG', 'MEI', 'ATA']
 export type PoolCard = { name: string; club: string; year: number; fame: number; lo: number; hi: number; sec: Sec }
 // ⚽ 04/11 (Diego): na convocação das seleções abrem as 7 formações da carreira — acende só a que o país fecha
 export type Formation = '4-3-3' | '4-4-2' | '4-5-1' | '3-4-3' | '3-4-3z' | '3-5-2z' | '5-3-2' | '4-2-4' | '5-4-1'
-const NEED = Object.fromEntries(FORMACOES_JOGO.map(f => [f, FORMATIONS[f]])) as Record<Formation, Record<Sec, number>>
+const NEED = vagasComFutsal(Object.fromEntries(FORMACOES_JOGO.map(f => [f, FORMATIONS[f]])) as Record<Formation, Record<Sec, number>>) // ⚽🟦 no futsal as vagas são 1·2·2 em toda formação
 const SEC_LABEL_PT: Record<Sec, string> = { GOL: 'Goleiros', LAT: 'Laterais', ZAG: 'Zagueiros', MEI: 'Meias', ATA: 'Atacantes' }
 const SEC_LABEL_EN: Record<Sec, string> = { GOL: 'Goalkeepers', LAT: 'Full-backs', ZAG: 'Centre-backs', MEI: 'Midfielders', ATA: 'Forwards' }
-const SEC_LABEL: Record<Sec, string> = new Proxy(SEC_LABEL_PT, { get: (_t, k: string) => (getLang() === 'en' ? SEC_LABEL_EN : SEC_LABEL_PT)[k as Sec] })
+const SEC_FUTSAL: Partial<Record<Sec, [string, string, string, string]>> = { ZAG: ['Defesa', 'Defence', 'jogador da Defesa', 'Defence player'], ATA: ['Ataque', 'Attack', 'jogador do Ataque', 'Attack player'] }
+/** ⚽🟦 o selo curto da posição: no futsal a Defesa (vaga 'ZAG') aparece como DEF */
+const tagFutsal = (s: Sec): string => (futsalModo() && s === 'ZAG' ? 'DEF' : s)
+const SEC_LABEL: Record<Sec, string> = new Proxy(SEC_LABEL_PT, { get: (_t, k: string) => { const fz = futsalModo() ? SEC_FUTSAL[k as Sec] : undefined; return fz ? fz[getLang() === 'en' ? 1 : 0] : (getLang() === 'en' ? SEC_LABEL_EN : SEC_LABEL_PT)[k as Sec] } })
 // singular pros avisos ("já convocou 1 goleiro" — 'Laterais' não vira 'lateral' sozinho)
 const SEC_UM_PT: Record<Sec, string> = { GOL: 'goleiro', LAT: 'lateral', ZAG: 'zagueiro', MEI: 'meia', ATA: 'atacante' }
 const SEC_UM_EN: Record<Sec, string> = { GOL: 'goalkeeper', LAT: 'full-back', ZAG: 'centre-back', MEI: 'midfielder', ATA: 'forward' }
-const SEC_UM: Record<Sec, string> = new Proxy(SEC_UM_PT, { get: (_t, k: string) => (getLang() === 'en' ? SEC_UM_EN : SEC_UM_PT)[k as Sec] })
+const SEC_UM: Record<Sec, string> = new Proxy(SEC_UM_PT, { get: (_t, k: string) => { const fz = futsalModo() ? SEC_FUTSAL[k as Sec] : undefined; return fz ? fz[getLang() === 'en' ? 3 : 2] : (getLang() === 'en' ? SEC_UM_EN : SEC_UM_PT)[k as Sec] } })
 
 // pool COMPLETO da seleção: TODAS as cartas do país nos 3 baralhos (regra do
 // Diego: todo mundo aparece, do craque ao perna-de-pau — e sem selo na tela).
-export function countryPool(pais: string): Record<Sec, PoolCard[]> {
+/** ⚽🟦 no futsal os laterais entram na Defesa e os meias no Ataque (`futsal-modo.ts`) */
+export function countryPool(pais: string): Record<Sec, PoolCard[]> { return poolComFutsal(countryPool11(pais)) }
+const pools11 = new Map<string, Record<Sec, PoolCard[]>>()
+function countryPool11(pais: string): Record<Sec, PoolCard[]> {
+  const pronto = pools11.get(pais); if (pronto) return pronto
   const out: Record<Sec, PoolCard[]> = { GOL: [], LAT: [], ZAG: [], MEI: [], ATA: [] }
   const decks: [Record<string, { name: string; club: string; year: number; fame: number; lo: number; hi: number }[]>, Baralho][] = [
     [CATALOG as never, 'BR'], [CATALOG_EU as never, 'EU'], [CATALOG_WORLD as never, 'WORLD'],
@@ -143,6 +151,7 @@ export function countryPool(pais: string): Record<Sec, PoolCard[]> {
   // 🌎 19/11: as cartas SÓ DE SELEÇÃO (Copa América) entram aqui e em nenhum baralho de leilão
   for (const c of CARTAS_SELECOES_EXTRA) if (c.pais === pais) out[c.pos].push({ name: c.name, club: c.club, year: c.year, fame: c.fame, lo: c.lo, hi: c.hi, sec: c.pos })
   for (const sec of SECS) out[sec].sort((a, b) => a.name.localeCompare(b.name, 'pt'))
+  pools11.set(pais, out)
   return out
 }
 const cardKey = (c: PoolCard) => `${c.name}|${c.club}|${c.year}`
@@ -483,10 +492,10 @@ export function xiPorChaves(pais: string, xiKeys: string[]): PoolCard[] {
   const xi = xiKeys.map(k => byKey.get(k)).filter((c): c is PoolCard => !!c)
   const used = new Set(xi.map(c => `${c.name}|${c.club}|${c.year}`))
   for (const c of [...all].sort((a, b) => (b.lo + b.hi) - (a.lo + a.hi))) {
-    if (xi.length >= 11) break
+    if (xi.length >= tamTime()) break
     if (!used.has(`${c.name}|${c.club}|${c.year}`)) { xi.push(c); used.add(`${c.name}|${c.club}|${c.year}`) }
   }
-  return xi.slice(0, 11)
+  return xi.slice(0, tamTime())
 }
 
 // 🌍 o time que a MÁQUINA leva: a melhor escalação possível do país.
@@ -628,13 +637,13 @@ function CopaMundo({ seasonNo, seed, top16, myPos, paises16, save, onPrize, onCa
     const all: PoolCard[] = Object.values(pool).flat()
     const byKey = new Map(all.map(c => [`${c.name}|${c.club}|${c.year}`, c]))
     const xi = carimbo.xiKeys.map(k => byKey.get(k)).filter((c): c is PoolCard => !!c)
-    if (xi.length === 11) return xi
+    if (xi.length === tamTime()) return xi
     const used = new Set(xi.map(c => `${c.name}|${c.club}|${c.year}`))
     for (const c of all.sort((a, b) => (b.lo + b.hi) - (a.lo + a.hi))) {
-      if (xi.length >= 11) break
+      if (xi.length >= tamTime()) break
       if (!used.has(`${c.name}|${c.club}|${c.year}`)) { xi.push(c); used.add(`${c.name}|${c.club}|${c.year}`) }
     }
-    return xi.length === 11 ? xi : null
+    return xi.length === tamTime() ? xi : null
   }
   const restored = carimbo ? restoreXI() : null
   const [phase, setPhase] = useState<'select' | 'convoke' | 'cup'>(restored ? 'cup' : 'select')
@@ -840,7 +849,7 @@ export function ConvocacaoScreen({ pais, onBack, onDone, prazoSeg, aoEstourar, p
     })
   }
   const missing = SECS.filter(s => bySec(s).length < need[s]).map(s => `${need[s] - bySec(s).length} ${SEC_LABEL[s].toLowerCase()}`)
-  const ready = total === 11 && missing.length === 0
+  const ready = total === tamTime() && missing.length === 0
   // 🔎 05/12: busca sem acento/caixa/espaço e em TODAS as posições (antes só a aba aberta: procurar 'Neymar' na aba dos goleiros dava vazio)
   const buscando = q.trim().length > 0
   const list = buscando ? SECS.flatMap(s => pool[s]).filter(c => bateBusca(q, c.name, c.club, c.year)) : pool[tab]
@@ -864,10 +873,10 @@ export function ConvocacaoScreen({ pais, onBack, onDone, prazoSeg, aoEstourar, p
         {emblema ?? <span style={{ fontSize: 28 }}>{flagOf(pais)}</span>}
         <div style={{ flex: 1, minWidth: 0 }}>
           <p style={{ ...OSWALD, fontWeight: 900, fontSize: 15, margin: 0, color: '#fff', textTransform: 'uppercase' }}>{tr('Convocação', 'Call-up')} · {pais}</p>
-          <p style={{ fontSize: 8.5, fontWeight: 700, color: 'rgba(255,255,255,.65)', margin: '2px 0 0' }}>{totalCards} {tr('jogadores na lista — só nome, clube e ano. Convoque 11.', 'players on the list — just name, club and year. Call up 11.')}</p>
+          <p style={{ fontSize: 8.5, fontWeight: 700, color: 'rgba(255,255,255,.65)', margin: '2px 0 0' }}>{totalCards} {tr('jogadores na lista — só nome, clube e ano.', 'players on the list — just name, club and year.')} {tr(`Convoque ${tamTime()}.`, `Call up ${tamTime()}.`)}</p>
         </div>
         <div style={{ background: GOLD, border: `2px solid ${INK}`, borderRadius: 10, padding: '4px 9px', textAlign: 'center', color: INK }}>
-          <b style={{ display: 'block', fontSize: 15, lineHeight: 1, ...OSWALD }}>{total}/11</b>
+          <b style={{ display: 'block', fontSize: 15, lineHeight: 1, ...OSWALD }}>{total}/{tamTime()}</b>
           <span style={{ fontSize: 7, fontWeight: 900, letterSpacing: 1 }}>{tr('CONVOCADOS', 'CALLED UP')}</span>
         </div>
       </div>
@@ -877,7 +886,8 @@ export function ConvocacaoScreen({ pais, onBack, onDone, prazoSeg, aoEstourar, p
       {/* formação: só esquemas que o país fecha (trava com aviso) */}
       <div className="cv-forms" style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
         {/* 🛡️ 23/11: o 3-5-2 agora é o de verdade ('3-5-2z', 3 ZAG · 5 MEI · 2 ATA) — sai o botão de alas do 5-3-2 */}
-        {(FORMACOES_JOGO as Formation[]).map((f): [Formation, boolean] => [f, false]).map(([f, ala]) => {
+        {futsalModo() && <p style={{ flex: 1, margin: 0, border: `2.5px solid ${INK}`, borderRadius: 10, padding: '6px 8px', fontWeight: 900, fontSize: 11.5, ...OSWALD, background: '#1769c2', color: '#fff', textAlign: 'center' }}>{tr('🟦 FUTSAL · goleiro + 2 da Defesa + 2 do Ataque', '🟦 FUTSAL · keeper + 2 Defence + 2 Attack')}</p>}
+        {(futsalModo() ? [] : FORMACOES_JOGO as Formation[]).map((f): [Formation, boolean] => [f, false]).map(([f, ala]) => {
           const ok = formationFits(pool, f)
           const on = form === f && alas === ala
           const nome = ala ? '3-5-2' : rotuloFormacao(f) /* 🛡️ 23/11: '3-4-3z' é a chave, a tela mostra 3-4-3 */
@@ -892,11 +902,11 @@ export function ConvocacaoScreen({ pais, onBack, onDone, prazoSeg, aoEstourar, p
       </div>
 
       <div className="cv-tabs" style={{ display: 'flex', gap: 4, marginBottom: 8 }}>
-        {SECS.map(s => {
+        {SECS.filter(s => need[s] > 0 || !futsalModo()).map(s => {
           const done = bySec(s).length >= need[s]
           return (
             <button key={s} onClick={() => setTab(s)} style={{ flex: 1, border: `2.5px solid ${INK}`, borderRadius: 10, padding: '4px 2px', fontWeight: 900, fontSize: 10.5, ...OSWALD, cursor: 'pointer', background: done ? GREEN : tab === s ? GOLD : '#fff', color: done ? '#fff' : INK, boxShadow: tab === s ? `2px 2px 0 0 ${INK}` : 'none' }}>
-              {s}{pc && <span className="cv-tab-nome">{SEC_LABEL[s]}</span>}<span style={{ display: 'block', fontSize: 7.5, fontWeight: 800, opacity: 0.8 }}>{bySec(s).length}/{need[s]}{done ? ' ✓' : ''}</span>
+              {tagFutsal(s)}{pc && <span className="cv-tab-nome">{SEC_LABEL[s]}</span>}<span style={{ display: 'block', fontSize: 7.5, fontWeight: 800, opacity: 0.8 }}>{bySec(s).length}/{need[s]}{done ? ' ✓' : ''}</span>
             </button>
           )
         })}
@@ -947,11 +957,11 @@ export function ConvocacaoScreen({ pais, onBack, onDone, prazoSeg, aoEstourar, p
       {/* campinho compacto: convocados por linha (ATA/MEI/DEF/GOL, padrão do pregão) */}
       <div style={{ border: `3px solid ${INK}`, borderRadius: 14, overflow: 'hidden', boxShadow: `4px 4px 0 0 ${INK}`, marginBottom: 10 }}>
         <div style={{ background: INK, color: '#fff', height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <span style={{ ...OSWALD, fontWeight: 900, fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.5 }}>{emblema ? '' : `${flagOf(pais)} `}{rotuloTime ?? tr('sua seleção', 'your team')} · {total}/11 · {alas ? '3-5-2' : rotuloFormacao(form)}</span>
+          <span style={{ ...OSWALD, fontWeight: 900, fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.5 }}>{emblema ? '' : `${flagOf(pais)} `}{rotuloTime ?? tr('sua seleção', 'your team')} · {total}/{tamTime()} · {futsalModo() ? 'FUTSAL' : alas ? '3-5-2' : rotuloFormacao(form)}</span>
         </div>
         <PlacaGol lado="cima" alt={24} />
-        <div style={{ background: `repeating-linear-gradient(180deg, ${GREEN} 0 34px, #166332 34px 68px)`, padding: '10px 8px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {(['ATA', 'MEI', 'DEF', 'GOL'] as (Sec | 'DEF')[]).map(row => {
+        <div style={{ background: futsalModo() ? 'linear-gradient(160deg,#1f78d6 0%,#1769c2 45%,#125aa8 100%)' : `repeating-linear-gradient(180deg, ${GREEN} 0 34px, #166332 34px 68px)`, padding: '10px 8px', display: 'flex', flexDirection: 'column', gap: futsalModo() ? 18 : 10 }}>
+          {(['ATA', 'MEI', 'DEF', 'GOL'] as (Sec | 'DEF')[]).filter(row => !futsalModo() || row !== 'MEI').map(row => {
             // 🪽 3-5-2: os laterais desenhados na linha do MEIO, nas pontas (alas); atrás ficam só os 3 zagueiros
             const secs: Sec[] = row === 'DEF' ? (alas ? ['ZAG'] : ['LAT', 'ZAG']) : row === 'MEI' && alas ? ['LAT', 'MEI'] : [row]
             let slots: { sec: Sec; c: PoolCard | null }[] = []
@@ -964,8 +974,8 @@ export function ConvocacaoScreen({ pais, onBack, onDone, prazoSeg, aoEstourar, p
                     campinho da carreira e da convocação do Leilão de Clubes — boneco solto na
                     grama, e a lenda que tem rosto no jogo aparece com o rosto. */}
                 {slots.map((sl, i) => sl.c
-                  ? <JogadorNoCampo key={i} nome={sl.c.name} clube={sl.c.club} ano={sl.c.year} tag={sl.sec} alt={pc ? 64 : 52} fonteNome={pc ? 11.5 : 10} rosto={rostosOn} />
-                  : <VagaNoCampo key={i} tag={sl.sec} alt={pc ? 64 : 52} />)}
+                  ? <JogadorNoCampo key={i} nome={sl.c.name} clube={sl.c.club} ano={sl.c.year} tag={tagFutsal(sl.sec)} alt={pc ? 64 : 52} fonteNome={pc ? 11.5 : 10} rosto={rostosOn} />
+                  : <VagaNoCampo key={i} tag={tagFutsal(sl.sec)} alt={pc ? 64 : 52} />)}
               </div>
             )
           })}
@@ -1926,7 +1936,7 @@ export function rascunhoValido(r: unknown): RascunhoConvocacao | null {
   if (!r || typeof r !== 'object') return null
   const o = r as Record<string, unknown>
   if (!Array.isArray(o.keys) || !o.keys.every(k => typeof k === 'string') || typeof o.form !== 'string' || !(o.form in NEED)) return null
-  return { keys: (o.keys as string[]).slice(0, 11), form: o.form as Formation, ...(o.alas === true ? { alas: true } : {}) }
+  return { keys: (o.keys as string[]).slice(0, tamTime()), form: o.form as Formation, ...(o.alas === true ? { alas: true } : {}) }
 }
 /** quem convoca: devolve o `aoMudar` que grava o rascunho na PRÓPRIA linha da sala (null = não é dupla, não grava nada) */
 export function useGravaRascunho(roomId: string, meuUid: string | null | undefined, ehDupla: boolean): ((r: RascunhoConvocacao) => void) | undefined {
@@ -1965,8 +1975,8 @@ export function ConvocacaoAoVivoTela({ pais, poolPronto, rascunho, nomeAge, embl
           <p style={{ fontSize: 10, fontWeight: 700, margin: '1px 0 0', color: 'rgba(255,255,255,.75)' }}>{tr(`Quem escolhe pela dupla é ${nomeAge}. Você não precisa fazer nada.`, `${nomeAge} picks for your duo. You don't need to do anything.`)}</p>
         </div>
         <div style={{ background: GOLD, color: INK, border: `2px solid ${INK}`, borderRadius: 9, padding: '3px 8px', textAlign: 'center' }}>
-          <b style={{ ...OSWALD, fontSize: 14, display: 'block', lineHeight: 1 }}>{marcadas.length}/11</b>
-          <span style={{ fontSize: 7, fontWeight: 900 }}>{alas ? '3-5-2' : rotuloFormacao(form)}{seg !== undefined ? ` · ${seg}s` : ''}</span>
+          <b style={{ ...OSWALD, fontSize: 14, display: 'block', lineHeight: 1 }}>{marcadas.length}/{tamTime()}</b>
+          <span style={{ fontSize: 7, fontWeight: 900 }}>{futsalModo() ? 'FUTSAL' : alas ? '3-5-2' : rotuloFormacao(form)}{seg !== undefined ? ` · ${seg}s` : ''}</span>
         </div>
       </div>
       <PlacaGol lado="cima" alt={20} />

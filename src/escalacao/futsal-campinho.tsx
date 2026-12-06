@@ -1,6 +1,7 @@
 // ⚽🟦 O CAMPINHO DO FUTSAL (06/12, mockup `scripts/mockups/futsal/futsal.png`) — a quadra azul com os 5 (goleiro + 2 da Defesa + 2 do
 // Ataque) no DESENHO da formação escolhida, e as formações embaixo pra trocar. Mesmo molde do campinho da Kings (`kings-campinho.tsx`):
-// arquivo pequeno, usado no leilão de sempre (`YourPitch`) e na partida. As vagas são sempre 1 · 2 · 2 — a formação só muda quem fica onde.
+// arquivo pequeno, usado no leilão de sempre (`YourPitch`) e na partida. As vagas são sempre 1 · 2 · 2 — a formação muda quem fica onde
+// e puxa um pouco o time pro ataque ou pra defesa (`FUTSAL_PESO`, store.tsx).
 import { FORMACOES_FUTSAL, rotuloFormacao, type FormationKey, type Sector } from './types'
 import { tr } from './lang'
 
@@ -18,6 +19,8 @@ export const FUTSAL_DESENHO: Record<string, [number, number][]> = {
   'fs-2-1-1': [[30, 68], [70, 68], [50, 47], [50, 24]],
   'fs-1-1-2': [[50, 70], [50, 49], [30, 26], [70, 26]],
 }
+/** o que a formação puxa no jogo — os MESMOS pesos do motor (`FUTSAL_PESO`, store.tsx; a trava `npm run futsal` confere) */
+export const FUTSAL_EFEITO: Record<string, string> = { 'fs-2-2': '⚖️ equilibrado', 'fs-1-2-1': '🔥 +ataque', 'fs-3-1': '🧱 ++defesa', 'fs-1-3': '🔥 ++ataque', 'fs-2-1-1': '🧱 +defesa', 'fs-1-1-2': '🔥 +ataque' }
 export const FUTSAL_APELIDO: Record<string, [string, string]> = {
   'fs-2-2': ['Quadrado', 'Square'], 'fs-1-2-1': ['Losango', 'Diamond'], 'fs-3-1': ['Fechado', 'Locked'],
   'fs-1-3': ['Pra cima', 'All-out'], 'fs-2-1-1': ['Dois fixos', 'Two back'], 'fs-1-1-2': ['Dupla na frente', 'Two up'],
@@ -52,13 +55,14 @@ export function CampinhoFutsal({ elenco, formacao, tier, onTrocar }: { elenco: C
       })}
     </div>
     {onTrocar && <div style={{ marginTop: 8 }}>
-      <p style={{ ...OSW, fontSize: 11, margin: '0 0 4px', textAlign: 'center' }}>{tr('🧩 Formação (muda o desenho na quadra)', '🧩 Shape (changes where they stand)')}</p>
+      <p style={{ ...OSW, fontSize: 11, margin: '0 0 4px', textAlign: 'center' }}>{tr('🧩 Formação (vale a partir do próximo jogo)', '🧩 Shape (applies from the next match)')}</p>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
         {FORMACOES_FUTSAL.map(f => { const on = f === formacao; return (
           <button key={f} type="button" onClick={() => { if (!on) onTrocar(f) }} data-futsal-formacao={f}
             style={{ ...OSW, border: `3px solid ${INK}`, borderRadius: 10, padding: '4px 2px', background: on ? GOLD : '#fff', color: INK, boxShadow: on ? `2px 2px 0 ${INK}` : 'none', cursor: on ? 'default' : 'pointer', lineHeight: 1.05 }}>
             <span style={{ fontSize: 15, display: 'block' }}>{rotuloFormacao(f)}</span>
             <span style={{ fontSize: 9, fontWeight: 700, textTransform: 'none', opacity: .7 }}>{tr(...FUTSAL_APELIDO[f])}</span>
+            <span style={{ fontSize: 8.5, fontWeight: 800, textTransform: 'none', display: 'block', marginTop: 1 }}>{FUTSAL_EFEITO[f]}</span>
           </button>) })}
       </div>
     </div>}

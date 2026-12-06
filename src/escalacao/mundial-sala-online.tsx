@@ -1,4 +1,6 @@
 import {withCupPlans} from './copa-planos'
+import { QuemEJogador } from './quem-e-jogador'
+import { tamTime } from './futsal-modo'
 import './copa-lado.css'
 import { AbasCopaAntiga } from './copa-abas-antiga'
 import {FootballMundialCupView} from './football-cup-mundial'
@@ -70,7 +72,7 @@ const SEG_CONVOCA = SEG_CONVOCA_SALA
 
 type Pick = PickMundial
 const temClube = (p?: Pick | null): p is Pick => !!p && typeof p.pais === 'string' && !!p.pais
-const temTime = (p?: Pick | null) => !!p && Array.isArray(p.xiKeys) && p.xiKeys.length === 11
+const temTime = (p?: Pick | null) => !!p && Array.isArray(p.xiKeys) && p.xiKeys.length === tamTime()
 const chaveCarta = (c: { name: string; club: string; year: number }) => `${c.name}|${c.club}|${c.year}`
 
 type Fase = 'aviso' | 'sorteio' | 'bandeira' | 'banner' | 'convocacao' | 'torneio'
@@ -381,7 +383,7 @@ export function MundialSalaGate({ roomId, souDono, meuUid, classificacao, matchS
   }
   async function gravaTime(xiKeys: string[], form: Formation, parcial = false) {
     if (!meuUid || !minha || soAssisto) return
-    if (!parcial && xiKeys.length !== 11) return
+    if (!parcial && xiKeys.length !== tamTime()) return
     try { await supabase.from('room_players').update({ copa: { ...minha, form, xiKeys } }).eq('room_id', roomId).eq('user_id', meuUid); await ler() } catch { /* idem */ }
   }
 
@@ -406,7 +408,7 @@ export function MundialSalaGate({ roomId, souDono, meuUid, classificacao, matchS
   const status = fase?.fase === 'sorteio' ? tr('🎲 Sorteio ao vivo dos clubes', '🎲 Live club draw') : !fase && sorteio ? tr('🎲 Esperando o dono iniciar o sorteio', '🎲 Waiting for the host to start the draw') : fase?.fase === 'aviso' ? `${tr('A escolha dos clubes começa em', 'Club picks start in')} ${seg}s`
     : fase?.fase === 'bandeira' ? (souAVez ? tr('É a sua vez de escolher o clube', 'Your turn to pick a club') : `${daVezNome} ${tr('está escolhendo o clube', 'is picking a club')} · ${seg}s`)
     : fase?.fase === 'banner' ? `${tr('A convocação abre em', 'Call-up opens in')} ${seg}s`
-    : fase?.fase === 'convocacao' ? (temTime(minha) ? tr('Seu time está convocado · esperando a turma', 'Your team is called up · waiting for the crew') : soAssisto ? `${dupla!.nomeAge} ${tr('está convocando pela dupla', 'is calling up for your duo')} · ${seg}s` : `${tr('Convoque os seus 11', 'Call up your 11')} · ${seg}s`)
+    : fase?.fase === 'convocacao' ? (temTime(minha) ? tr('Seu time está convocado · esperando a turma', 'Your team is called up · waiting for the crew') : soAssisto ? `${dupla!.nomeAge} ${tr('está convocando pela dupla', 'is calling up for your duo')} · ${seg}s` : `${tr('Convoque o seu time', 'Call up your team')} · ${seg}s`)
     : fase?.fase === 'torneio' ? tr('Competição em andamento', 'Competition in progress')
     : tr('Aguardando o dono abrir o Super Mundial', 'Waiting for the host to open the Super Club World Cup')
   const detalhe = tr('Os 32 do Mundial de 2025 · 8 grupos · passam 2 · mata-mata todo em jogo único', 'The 32 of the 2025 Club World Cup · 8 groups · top 2 go through · one-off knockouts')
@@ -418,6 +420,7 @@ export function MundialSalaGate({ roomId, souDono, meuUid, classificacao, matchS
       {chama.aberto?.startsWith('vez') && <CartaoSuaVez titulo={tr('Sua vez de escolher!', 'Your turn to pick!')} texto={`${NOME} · ${en ? `you have ${SEG_ESCOLHA}s to pick your club` : `você tem ${SEG_ESCOLHA}s pra pegar o clube`}`} botao={tr('Escolher meu clube', 'Pick my club')} aoFechar={chama.fechar} />}
       <CompetitionStage kind="club-world" title={tr('A LIGA TERMINOU · PRÓXIMA COMPETIÇÃO', 'THE LEAGUE IS OVER · NEXT COMPETITION')} phase={NOME} detail={detalhe} status={status}>
         <div className="ll26-cup-entry">
+        {fase?.fase === 'convocacao' && temTime(minha) && <QuemEJogador />}{/* 🃏 07/12 (Diego: "seja pra 5 ou 11… deve aparecer também aqueles quiz"): o mesmo joguinho da Copa do Mundo e das regionais, enquanto a turma convoca */}
           {soAssisto && dupla && <AvisoDupla quem={dupla.nomeAge} />}
           {mostraNaoSai && <NaoSai minhaVez={minhaFila!.vez} antes={antesDeMim} fase={fase?.fase} seg={seg} segPorVez={SEG_ESCOLHA} />}
           {!!fila.length && fase?.fase !== 'torneio' && fase?.fase !== 'convocacao' && !(sorteio && (!fase || fase.fase === 'sorteio')) && (
@@ -444,16 +447,16 @@ export function MundialSalaGate({ roomId, souDono, meuUid, classificacao, matchS
             ? <>
                 <button className="ll27-portao-botao" disabled={comecando} onClick={() => { void comecar() }}>{comecando ? tr('⏳ Começando…', '⏳ Starting…') : tr('COMEÇAR O 🌍 SUPER MUNDIAL', 'START THE 🌍 SUPER CLUB WORLD CUP')}</button>
                 <p style={{ fontSize: 11, fontWeight: 700, color: 'rgba(0,0,0,.6)', margin: '8px 2px 0', lineHeight: 1.45 }}>
-                  {en ? <>From then on the clock runs: <b>{SEG_ESCOLHA}s</b> for each one to pick a club, in table order, then <b>{SEG_CONVOCA}s</b> for everyone to call up their 11 together.</>
-                    : <>A partir daí o relógio corre: <b>{SEG_ESCOLHA}s</b> pra cada um escolher o clube, na ordem da tabela, e depois <b>{SEG_CONVOCA}s</b> pra todo mundo convocar os 11 junto.</>}
+                  {en ? <>From then on the clock runs: <b>{SEG_ESCOLHA}s</b> for each one to pick a club, in table order, then <b>{SEG_CONVOCA}s</b> for everyone to call up their team together.</>
+                    : <>A partir daí o relógio corre: <b>{SEG_ESCOLHA}s</b> pra cada um escolher o clube, na ordem da tabela, e depois <b>{SEG_CONVOCA}s</b> pra todo mundo convocar o time junto.</>}
                 </p>
               </>
             : <p className="ll27-portao-aviso">{tr('⏳ O dono da sala abre o Super Mundial — segura aí.', '⏳ The room owner opens the Super Club World Cup — hang on.')}</p>)}
           <details className="ll26-format" style={{ marginTop: fase ? 0 : 6 }}>
             <summary>{tr('REGULAMENTO', 'FORMAT')}</summary>
             <p>{en
-              ? `${MUNDIAL_VAGAS} real clubs from the 2025 Club World Cup. Every league team picks a club in table order (bots take the best one left) and calls up 11 from that club's cards; the machine fills the rest with the strongest clubs nobody picked. 8 groups of 4, one round (3 games); the top 2 go through. Round of 16 follows the 2025 bracket (A1 v B2, C1 v D2…). Every knockout game is one-off, draw = penalties. No third-place match. Tiebreak: points → wins → goal difference → goals.`
-              : `${MUNDIAL_VAGAS} clubes de verdade do Mundial de Clubes de 2025. Todo time da liga escolhe um clube na ordem da tabela (o bot leva o melhor que sobrou) e convoca 11 das cartas dele; a máquina completa com os clubes mais fortes que ninguém pegou. 8 grupos de 4, turno único (3 jogos); passam os 2 primeiros. Oitavas na chave do Mundial de 2025 (1º do A × 2º do B, 1º do C × 2º do D…). Todo o mata-mata é jogo único, empate vai pros pênaltis. Sem disputa de 3º lugar. Desempate: pontos → vitórias → saldo → gols.`}</p>
+              ? `${MUNDIAL_VAGAS} real clubs from the 2025 Club World Cup. Every league team picks a club in table order (bots take the best one left) and calls up a team from that club's cards; the machine fills the rest with the strongest clubs nobody picked. 8 groups of 4, one round (3 games); the top 2 go through. Round of 16 follows the 2025 bracket (A1 v B2, C1 v D2…). Every knockout game is one-off, draw = penalties. No third-place match. Tiebreak: points → wins → goal difference → goals.`
+              : `${MUNDIAL_VAGAS} clubes de verdade do Mundial de Clubes de 2025. Todo time da liga escolhe um clube na ordem da tabela (o bot leva o melhor que sobrou) e convoca o time com as cartas dele; a máquina completa com os clubes mais fortes que ninguém pegou. 8 grupos de 4, turno único (3 jogos); passam os 2 primeiros. Oitavas na chave do Mundial de 2025 (1º do A × 2º do B, 1º do C × 2º do D…). Todo o mata-mata é jogo único, empate vai pros pênaltis. Sem disputa de 3º lugar. Desempate: pontos → vitórias → saldo → gols.`}</p>
           </details>
           {fase?.fase === 'bandeira' && (souAVez
             ? <EscolheClubeMundial pegos={pegos} seg={seg} aoConfirmar={c => { void gravaClube(c) }} />
@@ -471,18 +474,18 @@ export function MundialSalaGate({ roomId, souDono, meuUid, classificacao, matchS
                 {fase.fase === 'aviso'
                   ? (en ? <>One at a time, in <b>league table order</b>: each one has <b>{SEG_ESCOLHA} seconds</b> to pick a club.<br />⚠️ Didn't pick in time? The system gives you the <b>worst club left</b>.</>
                     : <>Um de cada vez, na <b>ordem da tabela da liga</b>: cada um tem <b>{SEG_ESCOLHA} segundos</b> pra escolher o clube.<br />⚠️ Não escolheu no tempo? O sistema te dá o <b>pior clube que sobrou</b>.</>)
-                  : (en ? <>Now you have <b>{SEG_CONVOCA} seconds</b> to call up <b>11 players</b> from your club.<br />⚠️ Whoever doesn't call up enters with the <b>worst 11</b>.</>
-                    : <>Agora você tem <b>{SEG_CONVOCA} segundos</b> pra convocar <b>11 jogadores</b> do seu clube.<br />⚠️ Quem não convocar entra com os <b>11 piores</b>.</>)}
+                  : (en ? <>Now you have <b>{SEG_CONVOCA} seconds</b> to call up <b>{tamTime()} players</b> from your club.<br />⚠️ Whoever doesn't call up enters with the <b>worst {tamTime()}</b>.</>
+                    : <>Agora você tem <b>{SEG_CONVOCA} segundos</b> pra convocar <b>{tamTime()} jogadores</b> do seu clube.<br />⚠️ Quem não convocar entra com os <b>{tamTime()} piores</b>.</>)}
               </p>
               <Barra seg={seg} total={fase.fase === 'aviso' ? SEG_AVISO : SEG_BANNER} cor="#fff" />
             </div>
           )}
           {fase?.fase === 'convocacao' && (
             <div className="ll27-convoca">
-              <h3>{temTime(minha) ? tr('✅ TIME CONVOCADO', '✅ TEAM CALLED UP') : soAssisto ? (en ? `⏳ ${dupla!.nomeAge.toUpperCase()} IS CALLING UP THE 11` : `⏳ ${dupla!.nomeAge.toUpperCase()} ESTÁ CONVOCANDO OS 11`) : tr('⚽ CONVOQUE OS 11', '⚽ CALL UP THE 11')}</h3>
+              <h3>{temTime(minha) ? tr('✅ TIME CONVOCADO', '✅ TEAM CALLED UP') : soAssisto ? (en ? `⏳ ${dupla!.nomeAge.toUpperCase()} IS CALLING UP THE ${tamTime()}` : `⏳ ${dupla!.nomeAge.toUpperCase()} ESTÁ CONVOCANDO OS ${tamTime()}`) : tr(`⚽ CONVOQUE OS ${tamTime()}`, `⚽ CALL UP THE ${tamTime()}`)}</h3>
               <RelogioConvocacao seg={seg} total={SEG_CONVOCA} />
               {minha && !temTime(minha) && !soAssisto && <div style={{ marginTop: 10 }}><button className="ll27-portao-botao verde" onClick={() => setConvocaAberta(true)}>{tr('⚽ VOLTAR PRA CONVOCAÇÃO', '⚽ BACK TO THE CALL-UP')}</button></div>}
-              {temTime(minha) && <p className="ll27-portao-aviso" style={{ marginTop: 8 }}><SeloClube clube={minha!.pais} size={22} /> <b>{minha!.pais}</b> {tr('com 11 no papel. O Super Mundial começa quando o tempo acabar (ou quando todo mundo terminar).', 'with 11 on paper. The Super Club World Cup starts when time runs out (or when everyone finishes).')}</p>}
+              {temTime(minha) && <p className="ll27-portao-aviso" style={{ marginTop: 8 }}><SeloClube clube={minha!.pais} size={22} /> <b>{minha!.pais}</b> {tr(`com ${tamTime()} no papel. O Super Mundial começa quando o tempo acabar (ou quando todo mundo terminar).`, `with ${tamTime()} on paper. The Super Club World Cup starts when time runs out (or when everyone finishes).`)}</p>}
             </div>
           )}
           {!!erro && <p style={{ fontSize: 11, fontWeight: 800, color: '#B23B2E', margin: '8px 2px 0', lineHeight: 1.4 }}>{erro}</p>}
