@@ -65,3 +65,4 @@
 .hv3-perfil .pf-at button.pf-destaque{background:#ffc400}
 .hv3-perfil .pf-at button b{font-size:20px}
 @media(max-width:760px){.hv3-others.pf-on>*{grid-column:1/3}.hv3-perfil{grid-template-columns:auto 1fr;padding:14px}.hv3-perfil .pf-at{grid-column:1/3;grid-template-columns:1fr 1fr!important;margin-left:0}.hv3-perfil .pf-at button{flex-direction:row;justify-content:flex-start;min-height:44px;font-size:11px;text-align:left}.hv3-perfil .pf-at button b{font-size:16px}.hv3-perfil .pf-at>:nth-child(3):last-child{grid-column:1/3}}
+.hv3-foot .hv3-legal{max-width:440px;margin-top:8px;line-height:1.55;color:#a3a294}@media(max-width:760px){.hv3-foot .hv3-legal{margin:10px auto 0}}

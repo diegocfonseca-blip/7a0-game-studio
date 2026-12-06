@@ -308,6 +308,12 @@ export function JanelaConta({ contexto, titulo, onPronto, onFechar, comecarEmCri
             style={{ width: '100%', border: `3px solid ${INK}`, borderRadius: 12, padding: 12, ...OSWALD, fontWeight: 900, fontSize: 16, textTransform: 'uppercase', background: carregando ? '#CBBF9E' : aba === 'entrar' ? GOLD : GREEN, color: aba === 'entrar' ? INK : '#fff', boxShadow: `4px 4px 0 ${INK}`, cursor: carregando ? 'default' : 'pointer' }}>
             {carregando ? '…' : aba === 'entrar' ? tr('Entrar →', 'Sign in →') : tr('Criar conta →', 'Create account →')}
           </button>
+          {aba !== 'entrar' && <p style={{ margin: '9px 0 0', fontSize: 11, lineHeight: 1.4, color: 'rgba(12,12,12,.6)', textAlign: 'center' }}>
+            {tr('Ao criar a conta, você confirma ter 13 anos ou mais e concorda com os ', 'By creating an account you confirm you are 13 or older and agree to the ')}
+            <a href={`${import.meta.env.BASE_URL}termos/`} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit' }}>{tr('Termos', 'Terms')}</a>
+            {tr(' e as ', ' and the ')}
+            <a href={`${import.meta.env.BASE_URL}comunidade/`} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit' }}>{tr('regras da comunidade', 'community rules')}</a>.
+          </p>}
 
           <button onClick={onFechar} style={{ display: 'block', width: '100%', background: 'none', border: 'none', textDecoration: 'underline', fontWeight: 700, fontSize: 13, color: 'rgba(12,12,12,.45)', cursor: 'pointer', marginTop: 9 }}>
             {tr('agora não', 'not now')}

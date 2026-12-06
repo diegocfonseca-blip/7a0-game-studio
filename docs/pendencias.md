@@ -16475,3 +16475,18 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
 - Privacidade ganhou o parágrafo "Medição de anúncios da Meta" (data da página: 6/12).
 - Depois de publicar: Diego confere no Gerenciador de Eventos (PageView, CreateRoom/JoinRoom, StartAuction, FinishAuction).
 - Reverter: tirar o bloco do pixel do `index.html` (os eventos viram nada sozinhos).
+
+## 🧾 06/12 — Auditoria AdSense: correções do site (Diego: "Pode fazer tudo… mínimo de 13 anos")
+- FEITO no branch (publicar só com OK dele dos prints):
+  - Páginas públicas novas (gerador `scripts/build-site-info.mjs`, mesmo visual aprovado): **/guias/** (guia dos modos), **/ajuda/**
+    (perguntas frequentes), **/comunidade/** (regras, denúncia, punições), **/contato/**, **/creditos/** (artes, 3D, fontes). Sitemap
+    sai sozinho com todas.
+  - "Sem dinheiro real / sem apostas / sem saque" em Como jogar, Sobre, Guia, Ajuda, Termos e na home (estática e rodapé do React).
+  - "Escolha suas apostas" → "Escolha seus alvos" (home-v03).
+  - Idade mínima **13 anos** (13–17 com responsável) em Termos, Privacidade, Ajuda e no cadastro (linha embaixo de "Criar conta").
+  - "Não é oficial" na home, Como jogar, Créditos e no Salão dos Batismos.
+  - 🍪 Aviso de cookies no `index.html` (fora do React): Aceitar / Só o necessário, uma vez por aparelho (`ll_cookies`).
+    "Só o necessário" = AdSense não personalizado + pixel da Meta com `consent revoke`. Sem escolha = segue ligado (opt-out).
+- NÃO FEITO / a decidir: escudos de batismo parecidos com clubes reais (São Luiz FC ~ SPFC, Grêmio FBPA, Internacional de Madrid…)
+  podem pesar na revisão por marca. Menu "Comunidade"/"Loja" no topo funciona (Loja abre a loja), não mexi.
+- Depois de publicar: AdSense → "Confirmo que corrigi" → pedir revisão. Não liga anúncio no jogo.
