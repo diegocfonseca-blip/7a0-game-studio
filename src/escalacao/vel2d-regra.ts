@@ -13,7 +13,10 @@
 /** o jogo inteiro do 2D a 1× (o placar anima em roundMs × 0,82 = 90 s) — o mesmo `DUR_2D_MS` de campo2d-motor.ts */
 export const DUR_2D_BASE_MS = Math.round(90_000 / 0.82)
 
-export const VEL2D_SALA_PADRAO = 2.5
+// 🔁 06/12 (Diego: *"achei lento… sobe"*): sala sem Manual 2,5× → 3× (30 s por jogo). O relógio do BANCO (Copa do Mundo/Euro/
+// regionais) segue 2,5× até a função do banco ser trocada junto — `VEL2D_BANCO_PADRAO`, pra tela e relógio nunca discordarem.
+export const VEL2D_SALA_PADRAO = 3
+export const VEL2D_BANCO_PADRAO = 2.5
 export const VEL2D_SALA_VALORES: readonly number[] = [1, 1.5, 2, 2.5, 3, 3.5, 4]
 export const VEL2D_SOLO_PADRAO = 2
 /** 🏆 07/11 (Diego: *"como se fosse um padrão do modo carreira ser o modo 1,5x… se ele tiver o botão manual, aí ele consegue aumentar"*):
@@ -105,7 +108,7 @@ export const seg2DDaVel = (v: number) => Math.round(DUR_2D_BASE_MS * 0.82 / v) /
 // agora é uma opção de verdade do 2D (1×); misturar as duas faria toda sala manual cair em 1:30 sem ninguém escolher.
 /** a marcha absoluta que o banco usa no passo 2D: Manual com `vel2d` válida = ela; senão 2,5× */
 export function vel2dBanco(_manual: boolean, vel2d: number | null | undefined): number {
-  return valida(vel2d, VEL2D_SALA_VALORES) ? vel2d : VEL2D_SALA_PADRAO // 🔁 07/11: a última marcha vale no AUTO também
+  return valida(vel2d, VEL2D_SALA_VALORES) ? vel2d : VEL2D_BANCO_PADRAO // 🔁 07/11: a última marcha vale no AUTO também
 }
 /** as durações que o banco carimba no passo 2D com a régua nova (uma por opção) */
 export const PASSOS_2D_BANCO_MS = VEL2D_SALA_VALORES.map(dur2DDaVel)
