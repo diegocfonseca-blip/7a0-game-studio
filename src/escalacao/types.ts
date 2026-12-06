@@ -93,6 +93,8 @@ export interface Card {
   calibracaoCarreira?: import('./hierarquia-inicial-carreira').MarcaCalibracao
   /** Brasil Oficial: base contratual do atleta; taxa paga/buyPrice continua separada. */
   valorBaseCarreira?: number
+  /** 🪜 06/12: sondado de time de fundo que virou lote — o clube de onde veio (decide quem pode dar lance pela série do clube). */
+  origemClube?: string
   id: string
   name: string
   club: string

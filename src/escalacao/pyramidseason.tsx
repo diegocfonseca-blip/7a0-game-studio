@@ -142,7 +142,7 @@ import { simulaIntercontinental, europaDaTemporada, INTERCONTINENTAL_2026, CLUBE
 import { simulaLibertadores, ESTRANGEIROS_LIBERTA_2026, DATAS_LIBERTA, NOME_LIBERTADORES, type VagasLiberta, type ResultadoLiberta } from './libertadores-oficial'
 import { sequenciaPenaltis, sequenciaGuardada, disputaPenaltis, ordemBatedores, type CartaBatedor } from './penaltis'
 import { marcaCarreiraJogada } from './store' // 🗑️ 18/11
-import { useEsc, divOficialDe, savePyramidCloud, salvarSemConta, voltaProUltimoSalvo, ultimaSubidaNuvem, carreiraTemAlteracoes, useNuvemSoAparelho, salvarBloqueado, useSalvarBloqueado, salaryOfCard, squadPayroll, contratoAtletaFalta, clubesNacionaisDoMercado, reservaTransferivelOficial, reservaDeAmigoCo2, podeRetirarOficial, contratacaoOficialPermitida, sondarLiberado, filialSlots, filialSaleValue, ownedRealCount, vagaCheio, elencoCheio, CRIA_HISTORIAS_VAGA, isFillerClub, ehFake, valorOficial, renewOptions, renewCost, catalogTodos, agenciaEstadio, ident, previewCriaNomes, SOCIO_MENSAL, SOCIO_BOAS_VINDAS, RANKING_SEMANA_MOEDAS, CLA_SEMANA_MOEDAS, TV_EXTRA_POR_VIDEO, TV_EXTRA_ANTIGO, TV_COTA, saf2Janela, segundoClube, clubePrincipal, saf2DivDaSaf, saf2Tacas, saf2Valor2o, temSafAgencia } from './store'
+import { useEsc, clubeAoAlcance, divOficialDe, savePyramidCloud, salvarSemConta, voltaProUltimoSalvo, ultimaSubidaNuvem, carreiraTemAlteracoes, useNuvemSoAparelho, salvarBloqueado, useSalvarBloqueado, salaryOfCard, squadPayroll, contratoAtletaFalta, clubesNacionaisDoMercado, reservaTransferivelOficial, reservaDeAmigoCo2, podeRetirarOficial, contratacaoOficialPermitida, sondarLiberado, filialSlots, filialSaleValue, ownedRealCount, vagaCheio, elencoCheio, CRIA_HISTORIAS_VAGA, isFillerClub, ehFake, valorOficial, renewOptions, renewCost, catalogTodos, agenciaEstadio, ident, previewCriaNomes, SOCIO_MENSAL, SOCIO_BOAS_VINDAS, RANKING_SEMANA_MOEDAS, CLA_SEMANA_MOEDAS, TV_EXTRA_POR_VIDEO, TV_EXTRA_ANTIGO, TV_COTA, saf2Janela, segundoClube, clubePrincipal, saf2DivDaSaf, saf2Tacas, saf2Valor2o, temSafAgencia } from './store'
 import { masterIntlAberto } from './master-historia' // 🎯 metas internacionais do Master (17/10)
 import { sectorNome, extraNome, empresarioIncome, empCat, EMP_ORDER, EMP_META, empCatUnlocked, agenciaRenda, AG_VALUES, AG_FOLK_BONUS, sectorsDone, sectorPct, hasExtra, STADIUM_SECTORS, STADIUM_EXTRAS, sponsorBetHit, sponsorBetValue, stadiumOccupancy, sponsorBrandOf, masterAtivo } from './estadiodata'
 import type { EmpCat, StadiumSave, SponsorBetTier } from './estadiodata'
@@ -7277,6 +7277,7 @@ export function MercadoAba({ mgr, ordem,dealFocus,onClearDeal }: { mgr: Manager;
     </div>
   )
   const filtrando = !!q || !!posF
+  const alcanca=(nome:string)=>!(state.oficial||gestaoAtiva(state))||clubeAoAlcance(state,mgr,nome)!==false // 🪜 06/12: série do clube ≤ a sua
   const serieDe=(nome:string)=>state.careerPlacements?.[state.managers.find(m=>m.teamName===nome)?.marketTeam??('m'+state.managers.find(m=>m.teamName===nome)?.id)]??state.careerPlacements?.[nome]
   const visiveis=blocos.filter(c=>(!(state.oficial||gestaoAtiva(state))||!soSerie||serieDe(c.teamName)===divAtual)&& (c.jogs.some(j=>passa(j.card.name,j.card.pos,j.livre,c.teamName)) || !!(c.tec&&passa(c.tec.nome,'TEC',c.tec.livre,c.teamName))))
   return (
@@ -7370,10 +7371,10 @@ export function MercadoAba({ mgr, ordem,dealFocus,onClearDeal }: { mgr: Manager;
                     const on = deOlho.jog?.chave === j.chave
                     const disponivel=(j.livre||j.negociavel)&&j.podeSair&&j.categoria
                     return linha(`j:${j.chave}`, virada(j.card.pos), j.card.name, <><b style={{ color: INK }}>over {j.card.lo}–{j.card.hi}</b> · {j.livre ? ficaLivre : j.negociavel ? tr(`Reserva negociável · ${ate(j.ate)}`,`Negotiable reserve · ${ate(j.ate)}`) : ate(j.ate)}</>, disponivel, on,
-                      disponivel || on ? botao(on, () => dispatch({ type: 'DE_OLHO', jog: { chave: j.chave, nome: j.card.name, clube: c.teamName, pos: j.card.pos } })) : !j.podeSair||!j.categoria ? <span style={{fontSize:10,fontWeight:800}}>{!j.podeSair?tr('Sem reposição','No replacement'):tr('Categoria da divisão','Division category')}</span> : cadeado(j.ate))
+                      disponivel || on ? botao(on, () => dispatch({ type: 'DE_OLHO', jog: { chave: j.chave, nome: j.card.name, clube: c.teamName, pos: j.card.pos } })) : !j.podeSair||!j.categoria ? <span style={{fontSize:10,fontWeight:800}}>{!j.podeSair?tr('Sem reposição','No replacement'):tr('🙅 não quer vir','🙅 not interested')}</span> : cadeado(j.ate))
                   })}
-                  {tecOk && c.tec && linha(`t:${c.tec.nome}`, bone, c.tec.nome, c.tec.livre ? ficaLivre : ate(c.tec.ate), c.tec.livre, deOlho.tec === c.tec.nome,
-                    c.tec.livre || deOlho.tec === c.tec.nome ? botao(deOlho.tec === c.tec.nome, () => dispatch({ type: 'DE_OLHO', tec: c.tec!.nome })) : cadeado(c.tec.ate))}
+                  {tecOk && c.tec && linha(`t:${c.tec.nome}`, bone, c.tec.nome, c.tec.livre ? ficaLivre : ate(c.tec.ate), c.tec.livre && alcanca(c.teamName), deOlho.tec === c.tec.nome,
+                    !alcanca(c.teamName) && deOlho.tec !== c.tec.nome ? <span style={{fontSize:10,fontWeight:800}}>{tr('🙅 não quer vir','🙅 not interested')}</span> : c.tec.livre || deOlho.tec === c.tec.nome ? botao(deOlho.tec === c.tec.nome, () => dispatch({ type: 'DE_OLHO', tec: c.tec!.nome })) : cadeado(c.tec.ate))}
                   {!js.length && !tecOk && <p style={{ fontSize: 11.5, fontWeight: 700, color: '#6b6553', margin: '2px 0 8px' }}>{soLivres ? tr('Ninguém daqui fica livre nesta temporada.', 'Nobody here gets free this season.') : tr('Ninguém pra mostrar.', 'Nobody to show.')}</p>}
                 </div>
               )}
@@ -7484,7 +7485,8 @@ export function AliciarSection({ mgr, onPular }: { mgr: Manager; onPular?: () =>
   // 🏟️ o elenco dos TIMES DE FUNDO vem da mesma conta que monta a pirâmide na tela
   // da temporada — é receita determinística, então dá o mesmo time sempre.
   const { clubes: clubesCrus } = useClubesDaSerie(mgr) // 21/11: a conta virou `clubesDaSerie` (a mesma do Mercado e da janela nova)
-  const clubes = useMemo(() => [...clubesCrus].sort((x, y) => x.teamName.localeCompare(y.teamName)), [clubesCrus])
+  // 🪜 06/12: no Sondar só aparece quem está AO ALCANCE — clube da sua série ou de baixo (Mercado mostra o resto com "não quer vir")
+  const clubes = useMemo(() => [...clubesCrus].filter(c => !(state.oficial || gestaoAtiva(state)) || clubeAoAlcance(state, mgr, c.teamName) !== false).sort((x, y) => x.teamName.localeCompare(y.teamName)), [clubesCrus, state, mgr]) // eslint-disable-line react-hooks/exhaustive-deps
   const divRot = divAtual === 'V' ? 'Várzea' : `Série ${divAtual}`
   const totalMarcado = marcadosT.length + marcadosJ.length
   // 📰 depois de marcar, a HISTORINHA de bastidor conta por que o sondado vai
@@ -7640,7 +7642,7 @@ export function AliciarSection({ mgr, onPular }: { mgr: Manager; onPular?: () =>
                 const x = j.card, c = j.clube
                 const marcado = ehMarcado(j)
                 const dono = state.managers.find(m=>m.teamName===c.teamName)
-                const travaRegra = (state.oficial||gestaoAtiva(state)) && !contratacaoOficialPermitida(state,mgr,x,c.teamName) ? tr('Categoria da divisão','Division category') : (state.oficial||gestaoAtiva(state)) && !podeRetirarOficial(state,c.squad,x.pos,dono?.formation) ? tr('Sem reposição','No replacement') : undefined
+                const travaRegra = (state.oficial||gestaoAtiva(state)) && !contratacaoOficialPermitida(state,mgr,x,c.teamName) ? tr('🙅 Não quer vir','🙅 Not interested') : (state.oficial||gestaoAtiva(state)) && !podeRetirarOficial(state,c.squad,x.pos,dono?.formation) ? tr('Sem reposição','No replacement') : undefined
                 const trava = travaRegra ?? (j.falta > 0 && !j.negociavel ? (getLang() === 'en' ? `${j.falta} left` : `falta${j.falta > 1 ? 'm' : ''} ${j.falta}`) : (!marcado && marcadosJ.length >= 1 ? '1/1' : undefined))
                 return linha(`j:${x.id}:${c.teamName}`, marcado, trava, () => dispatch({ type: 'ALICIAR_MARCAR', cardId: x.id, ...(c.fundo ? { card: x, clube: c.teamName, squad: c.squad } : {}) }),
                   <>{x.name}</>,

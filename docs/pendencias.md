@@ -16429,3 +16429,8 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
 - Reverter: `FUTSAL_GERAL`/testers em sport.ts (some a opção); o resto só roda em sala criada com futsal.
 ## 06/12 — 3-5-2 com duas formas na carreira (Fabulous EC)
 - ✅ Reclamação do Fabulous EC: o 3-5-2 dele era com laterais (alas). Decisão do Diego: o técnico que tem 3-5-2 escolhe a forma — embaixo dos botões de formação aparece "3-5-2 de que jeito?" com **Com 2 laterais (alas)** (5-3-2 + view '3-5-2') e **Com 5 meias** ('3-5-2z'). Ninguém é trocado sozinho; trocar remonta o XI pelo CHANGE_FORMATION de sempre. Só a carreira offline (15 formações).
+
+## 06/12 — Sondar/contratar da sua série pra baixo (Tricolor do Arruda)
+- ✅ Regra do Diego (vale pras duas carreiras com gestão — tradicional e Brasil Oficial): jogador e técnico que estão num clube seguem a SÉRIE DO CLUBE — da sua série pra baixo pode (qualquer categoria), de série acima = "🙅 não quer vir". Carta SEM clube (sobra, carta nova) continua com a régua de categoria da série. `clubeAoAlcance` (store) é a régua única: pregão (`lancePermitido`, inclusive a carta 'tec:'), Sondar (`ALICIAR_MARCAR` jogador e técnico), lista do Sondar (só clubes ao alcance) e Mercado (mostra todos, trava com "não quer vir").
+- 🐛 Corrigido junto: a carta de técnico no pregão tinha categoria de mentira (fame 1) e, da Série C pra cima no Brasil Oficial, TODO técnico aparecia "não quer vir". E o sondado de time de fundo agora leva `origemClube` pro lote (antes caía na régua da categoria no pregão).
+- ⚠️ `testa-tecnicos-mercado` tem 3 falhas que já existiam antes desta mudança (conferido com git stash).
