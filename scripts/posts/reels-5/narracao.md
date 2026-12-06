@@ -71,30 +71,38 @@ explicar em passos, mostrar o jogo rolando no fim, fechar com o convite.
 | 6 | Passo cinco: começa a liga, todo mundo contra todo mundo no campo 2D. |
 | 7 | Leilão Legends. É grátis e é no celular. Cria a sala e chama a turma! |
 
-## 🎬 Reels 6 — "Não precisa baixar nada" (foco: VISITAS NO SITE) · ~39 s
+## 🎬 Reels 6 — "Um time só de lendas" (foco: VISITAS NO SITE) · ~52 s
+⚠️ Nunca falar "100 pra cada" (é o nome de um concorrente). Explica primeiro, ONDE jogar só no fim (Diego, 06/12).
 
 | Cena | Tempo | Narração |
 |---|---|---|
-| 1. Gancho | 0–4,6 s | Quer jogar com os amigos? Não precisa baixar nada. |
-| 2. Passo 1 | 4,6–9,8 s | Um: abre o navegador e digita leilão legends ponto com. Celular, computador ou tablet. |
-| 3. Passo 2 | 9,8–15 s | Dois: cria uma sala e manda o código pra turma. É só abrir o link. |
-| 4. Passo 3 | 15–20,6 s | Três: cabe até trinta e seis pessoas na mesma sala. |
-| 5. Passo 4 | 20,6–26 s | Quatro: leilão de lendas às cegas. Quem dá mais, leva. |
-| 6. Campinho | 26–32,2 s | E o seu time entra em campo, ao vivo, na sua tela. |
-| 7. Fecho | 32,2–39,2 s | Leilão Legends. De graça, no navegador. Entra agora: leilão legends ponto com. |
+| Gancho | 0–4,6 | Já pensou montar um time só de lendas? |
+| 1 | 4,6–9,6 | Um: as lendas do futebol vão a leilão. |
+| 2 | 9,6–14,4 | Dois: o lance é às cegas. Ninguém vê o lance do outro. |
+| 3 | 14,4–19,8 | Três: abriu os envelopes, quem deu mais leva. Perdeu por uma moeda? Quase! |
+| 4 | 19,8–24,2 | Quatro: com quem você comprou, monta os onze. |
+| 5 | 24,2–31,2 | Cinco: e assiste o seu time jogar no campo 2D, lance por lance. |
+| Onde | 31,2–35,6 | E pra jogar? Não precisa baixar nada. |
+| Onde | 35,6–40,4 | Abre o navegador e digita leilão legends ponto com. No celular ou no computador. |
+| Onde | 40,4–45,2 | Cria a sala e chama até trinta e cinco amigos. |
+| Fecho | 45,2–51,7 | Leilão Legends. De graça. Entra e joga agora. |
 
-Legenda do post: "Sem baixar nada 📲❌ Abre o navegador, entra em leilaolegends.com, cria a sala e chama até 35 amigos 🔨⚽ Link na bio!"
+Legenda: "Monte um time só de lendas 🔨⚽ Sem baixar nada: abre o navegador e entra em leilaolegends.com — até 36 amigos na mesma sala!"
 
-## 🎬 Reels 7 — "Você contra 35 amigos" (foco: SEGUIDORES) · ~38 s
+## 🎬 Reels 7 — "Quem leva a lenda?" (foco: SEGUIDORES) · ~55 s
 
 | Cena | Tempo | Narração |
 |---|---|---|
-| 1. Gancho | 0–5 s | Você e mais trinta e cinco amigos. Cem moedas pra cada. Só um campeão. |
-| 2. Passo 1 | 5–10,4 s | Um: cada um dá o lance no envelope. Ninguém vê o lance do outro. |
-| 3. Passo 2 | 10,4–15 s | Dois: abre os envelopes... e você perdeu por uma moeda. |
-| 4. Passo 3 | 15–19,4 s | Três: monta o seu time com quem você comprou. |
-| 5. Passo 4 | 19,4–25,8 s | Quatro: e vê ele jogar no campinho, lance por lance. |
-| 6. Zoeira | 25,8–30,8 s | E a zoeira no chat não tem fim. |
-| 7. Fecho | 30,8–37,8 s | Segue a gente pra não perder nada. Joga no navegador, sem baixar: leilão legends ponto com. |
+| Gancho | 0–4,6 | Você e seus amigos brigando pelas maiores lendas do futebol. |
+| 1 | 4,6–9,6 | Um: uma lenda aparece... Garrincha! |
+| 2 | 9,6–14,4 | Dois: cada um dá o lance escondido, num envelope. |
+| 3 | 14,4–19,4 | Três: abre os envelopes... e seu amigo levou por uma moeda. |
+| 4 | 19,4–23,8 | Quatro: monta o time com quem você comprou. |
+| 5 | 23,8–30,4 | Cinco: e o jogo roda no campo 2D, com chuva, torcida e tudo. |
+| Zoeira | 30,4–35 | E a zoeira no chat não tem fim. |
+| Onde | 35–39,4 | E pra jogar? Não precisa baixar nada. |
+| Onde | 39,4–44,2 | Abre o navegador e digita leilão legends ponto com. |
+| Onde | 44,2–49 | Cria a sala e chama até trinta e cinco amigos. |
+| Fecho | 49–55,5 | Segue a gente pra não perder nada. Leilão Legends. |
 
-Legenda do post: "Quem ganha o leilão na sua turma? 😈 Segue @leilaolegendscom e marca o amigo que perde por 1 moeda 🪙"
+Legenda: "Quem leva a lenda na sua turma? 😈 Segue @leilaolegendscom e marca o amigo que perde por 1 moeda 🪙"

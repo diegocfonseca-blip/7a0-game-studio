@@ -18,3 +18,24 @@ window.TIME433 = (top, t0, passo, nomes) => {
 }
 // 🔢 o número grande do passo (padrão explicativo)
 window.PASSO = (n, top = 110) => `<div data-in="pop" data-at="0" data-rot="-6" style="position:absolute;left:60px;top:${top}px;width:170px;height:170px;border-radius:50%;background:#FFC400;color:#0C0C0C;border:9px solid #0C0C0C;box-shadow:10px 10px 0 #0C0C0C;display:flex;align-items:center;justify-content:center;font-size:120px;text-shadow:none">${n}</div>`
+// 🌐 o "ONDE JOGAR" (sempre DEPOIS da explicação — pedido do Diego 06/12): sem baixar nada → navegador → site → até 36 amigos
+window.NAV = (top, at) => `<div data-in="sobe" data-at="${at}" style="position:absolute;left:70px;right:70px;top:${top}px;background:#F4ECD6;border:9px solid #0C0C0C;border-radius:34px;box-shadow:12px 12px 0 #0C0C0C;padding:22px 26px;text-shadow:none;color:#0C0C0C">
+ <div style="display:flex;gap:14px;margin-bottom:18px"><i style="width:30px;height:30px;border-radius:50%;background:#E8503A;border:4px solid #0C0C0C"></i><i style="width:30px;height:30px;border-radius:50%;background:#FFC400;border:4px solid #0C0C0C"></i><i style="width:30px;height:30px;border-radius:50%;background:#1B7A3D;border:4px solid #0C0C0C"></i></div>
+ <div style="background:#fff;border:6px solid #0C0C0C;border-radius:999px;padding:14px 30px;font-size:62px;font-family:Arial,'Noto Color Emoji',sans-serif;font-weight:bold">🔒 <span data-digita="leilaolegends.com" data-at="${at + 0.6}"></span><span data-pisca-cursor>|</span></div></div>`
+const AV36 = ['😎','🤠','🧔','👩','🧑‍🦱','👨‍🦰','🥸','🤓','😈','👴','👱‍♀️','🧑','😜','🤡','👲','🧕','🦁','🐯','🐸','🐵','👨‍🦲','👩‍🦰','🙋','🧑‍🎤','😤','🤩','👦','👧','🥷','🦸','🧙','🐻','🐶','🦊','🐼','🐔']
+window.SALA36 = (top, t0) => `<div style="position:absolute;left:110px;top:${top}px;width:860px;display:grid;grid-template-columns:repeat(6,1fr);gap:16px">${AV36.map((e, i) => `<div data-in="pop" data-at="${(t0 + i * 0.06).toFixed(2)}" style="height:124px;border-radius:50%;background:${i === 0 ? '#FFC400' : '#F4ECD6'};border:6px solid #0C0C0C;box-shadow:5px 5px 0 #0C0C0C;display:flex;align-items:center;justify-content:center;font-size:64px">${e}</div>`).join('')}</div>`
+window.ONDE = () => [
+ { dur: 4.4, html: `
+  <div class="big" style="top:170px;font-size:100px">E PRA JOGAR?</div>
+  <div data-in="pop" data-at="0.5" style="position:absolute;left:0;right:0;top:470px;text-align:center;font-size:300px">📲</div>
+  <div data-in="zoom" data-at="1.1" data-flash=".4" style="position:absolute;left:340px;top:470px;width:400px;height:400px;border-radius:50%;border:34px solid #E8503A"><div style="position:absolute;left:50%;top:-20px;bottom:-20px;width:34px;margin-left:-17px;background:#E8503A;transform:rotate(45deg)"></div></div>
+  <div class="big" style="top:1000px;font-size:120px"><span class="verm">NÃO PRECISA</span><br>BAIXAR NADA</div>` },
+ { dur: 4.8, html: `
+  <div class="big" style="top:200px;font-size:96px">ABRE O <span class="ouro">NAVEGADOR</span><br>E DIGITA</div>
+  ${NAV(640, 0.3)}
+  <div class="big" style="top:1180px"><span class="chip" data-in="pop" data-at="2.4">📱 celular</span><span class="chip" data-in="pop" data-at="2.7">💻 computador</span></div>` },
+ { dur: 4.8, html: `
+  <div class="big" style="top:200px;font-size:92px">CRIA A SALA E CHAMA<br>ATÉ <span class="ouro">35 AMIGOS</span></div>
+  ${SALA36(560, 0.3)}
+  <div class="big" data-in="pop" data-at="2.8" style="top:1560px"><span class="tag">👥 36 NA MESMA SALA</span></div>` },
+]
