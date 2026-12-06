@@ -38,6 +38,7 @@ export function gravaRetrospecto(roomId: string, chave: string, jogos: JogoRetro
 
 /** lê o MEU retrospecto contra cada conta da lista. `chave` muda a cada rodada → relê (poucas linhas minúsculas) */
 /** `espectadorDaSala`: quem só ASSISTE lê pela função do banco (o RLS só deixa cada conta ler os próprios pares) */
+const RETRO_CACHE = new Map<string, { t: number; p: Promise<{ data: unknown }> }>()
 export function useRetrospecto(eu: string | null | undefined, rivais: string[], chave: string, espectadorDaSala?: string | null): Record<string, Retro> {
   const [mapa, setMapa] = useState<Record<string, Retro>>({})
   const lista = rivais.filter(r => r && r !== eu).sort().join(',')
@@ -45,9 +46,15 @@ export function useRetrospecto(eu: string | null | undefined, rivais: string[], 
     if (!eu || !lista) { setMapa({}); return }
     let vivo = true
     const ids = lista.split(',')
-    const busca = espectadorDaSala
+    // 📉 06/12 (vigia: uma conta lia esc_retrospecto ~14×/min): a tela que remonta repetia a busca a cada montagem. Mesma
+    // consulta (eu + rivais + chave) dentro de 60 s reaproveita a resposta; a `chave` muda a cada rodada, então nada fica velho.
+    const ck = `${eu}|${lista}|${chave}|${espectadorDaSala ?? ''}`
+    const ja = RETRO_CACHE.get(ck)
+    const busca = ja && Date.now() - ja.t < 60_000 ? ja.p : espectadorDaSala
       ? supabase.rpc('esc_retrospecto_espectador', { p_room: espectadorDaSala, p_eu: eu, p_rivais: ids })
       : supabase.from('esc_retrospecto').select('a,b,vit_a,empates,vit_b,ultimos,ultimo,maior,artilheiros').or(`and(a.eq.${eu},b.in.(${ids.join(',')})),and(b.eq.${eu},a.in.(${ids.join(',')}))`)
+    if (!ja || Date.now() - ja.t >= 60_000) RETRO_CACHE.set(ck, { t: Date.now(), p: Promise.resolve(busca) as Promise<{ data: unknown }> })
+    if (RETRO_CACHE.size > 40) RETRO_CACHE.delete(RETRO_CACHE.keys().next().value as string)
     Promise.resolve(busca)
       .then(({ data }) => {
         if (!vivo || !Array.isArray(data)) return

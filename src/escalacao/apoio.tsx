@@ -527,6 +527,7 @@ export function myApoioPerk(): ApoioPerk | null {
 // a leitura das CORES não quebre. Enquanto o Diego não roda o SQL nem libera
 // ninguém, só o Lenda destrava — e nada afeta save antigo (isso é o grandfather,
 // tratado na carreira, não aqui).
+const manualCache = new Map<string, Promise<boolean>>()
 export function useHasManual(): boolean {
   const [manualCol, setManualCol] = useState(false)
   const [, bump] = useState(0) // re-render em troca de conta pra reler myApoioPerk()
@@ -536,10 +537,17 @@ export function useHasManual(): boolean {
       bump(n => n + 1)
       const em = (email ?? '').toLowerCase()
       if (!em) { if (alive) setManualCol(false); return }
-      try {
-        const { data } = await supabase.from('user_colors').select('manual').eq('email', em).maybeSingle()
-        if (alive) setManualCol((data as { manual?: boolean } | null)?.manual === true)
-      } catch { if (alive) setManualCol(false) } // coluna ainda não existe / rede: cai no Lenda
+      // 📉 06/12 (vigia: Vila Yolanda FC lia user_colors ~44×/min numa sala em revelação): tela que monta e desmonta toda hora
+      // repetia a leitura a cada montagem. Agora é UMA leitura por conta (guardada aqui); só relê de novo na volta de quem foi pagar.
+      if (pagando()) manualCache.delete(em)
+      let p = manualCache.get(em)
+      if (!p) {
+        p = Promise.resolve(supabase.from('user_colors').select('manual').eq('email', em).maybeSingle())
+          .then(({ data }) => (data as { manual?: boolean } | null)?.manual === true, () => { manualCache.delete(em); return false })
+        manualCache.set(em, p)
+      }
+      const v = await p
+      if (alive) setManualCol(v)
     }
     // 📉 30/10: só relê quando a conta muda (ou voltou de pagar) — antes era a cada volta pro jogo
     let visto: string | null | undefined
