@@ -18,9 +18,9 @@ const ok = (c: boolean, m: string) => { console.log(c ? '✅' : '❌', m); if (!
 const igual = (a: readonly number[], b: number[]) => a.length === b.length && a.every((v, i) => v === b[i])
 
 console.log('📋 1) as listas exatas')
-ok(igual(VEL2D_SALA_VALORES, [1, 1.5, 2, 2.5, 3, 3.5, 4]) && VEL2D_SALA_PADRAO === 2.5, 'sala: 1 · 1,5 · 2 · 2,5 (padrão) · 3 · 3,5 · 4')
+ok(igual(VEL2D_SALA_VALORES, [1, 1.5, 2, 2.5, 3, 3.5, 4]) && VEL2D_SALA_PADRAO === 3, 'sala: 1 · 1,5 · 2 · 2,5 · 3 (padrão, 06/12) · 3,5 · 4')
 ok(igual(VEL2D_SOLO_VALORES, [1, 1.5, 2, 2.5, 3, 3.5, 4]) && VEL2D_SOLO_PADRAO === 2, 'carreira/rápida: 1 · 1,5 · 2 (padrão) · 2,5 · 3 · 3,5 · 4')
-ok(VEL2D_SALA_OPTS.filter(o => /padrão/.test(o.pt)).map(o => o.v).join() === '2.5' && VEL2D_SOLO_OPTS.filter(o => /\(default\)/.test(o.en)).map(o => o.v).join() === '2', 'o rótulo "padrão"/"default" fica SÓ no valor padrão')
+ok(VEL2D_SALA_OPTS.filter(o => /padrão/.test(o.pt)).map(o => o.v).join() === '3' && VEL2D_SOLO_OPTS.filter(o => /\(default\)/.test(o.en)).map(o => o.v).join() === '2', 'o rótulo "padrão"/"default" fica SÓ no valor padrão')
 ok(VEL2D_SALA_OPTS.find(o => o.v === 1.5)?.pt === '1,5×' && VEL2D_SALA_OPTS.find(o => o.v === 1.5)?.en === '1.5×', 'rótulo PT com vírgula, EN com ponto')
 ok(DUR_2D_BASE_MS === DUR_2D_MS && dur2DDaVel(2.5) === DUR_2D_SALA_MS && DUR_2D_SALA_MS === 43902, 'a base é o mesmo 1:30 do motor; DUR_2D_SALA_MS = 2,5× (43902)')
 
@@ -33,23 +33,23 @@ const sala = (extra: Record<string, unknown> = {}) => {
 }
 {
   let s = sala()
-  ok(s.vel2d === undefined && vel2dDoContexto(s, 4) === 2.5, 'sala no AUTO começa em 2,5× (a marcha do aparelho não entra)')
+  ok(s.vel2d === undefined && vel2dDoContexto(s, 4) === 3, 'sala no AUTO começa em 3× (a marcha do aparelho não entra)')
   s = reducer(s, { type: 'SET_SIM_SPEED', speed: 3 } as never) // o caso da 4RVDD8
-  ok(vel2dDoContexto(s, 2) === 2.5 && dur2DDaVel(vel2dDoContexto(s, 2)) === DUR_2D_SALA_MS, 'simSpeed=3 velho gravado: 2,5× (36 s), não multiplica (era 9×)')
+  ok(vel2dDoContexto(s, 2) === 3 && dur2DDaVel(vel2dDoContexto(s, 2)) === dur2DDaVel(3), 'simSpeed=3 velho gravado: 3× (30 s), não multiplica (era 9×)')
   s = reducer(s, { type: 'SET_VEL_2D', vel: 4 } as never)
   ok(vel2dSala(s) === 4, '07/11: escolheu 4× no Manual e voltou pro AUTO → o auto fica em 4×')
   ok(vel2dSala(reducer(s, { type: 'SET_VEL_2D', vel: 2.5 } as never)) === 2.5, '… voltou pro 2,5× no Manual → o auto fica em 2,5×')
 }
 {
   let s = sala({ manual: true })
-  ok(s.manualRoom === true && vel2dSala(s) === 2.5, 'sala COM Manual sem escolha: 2,5×')
+  ok(s.manualRoom === true && vel2dSala(s) === 3, 'sala COM Manual sem escolha: 3×')
   s = reducer(s, { type: 'SET_SIM_SPEED', speed: 2 } as never)
-  ok(vel2dSala(s) === 2.5, 'o simSpeed (placar normal) não entra na marcha do 2D')
+  ok(vel2dSala(s) === 3, 'o simSpeed (placar normal) não entra na marcha do 2D')
   for (const v of VEL2D_SALA_VALORES) {
     const t = reducer(s, { type: 'SET_VEL_2D', vel: v } as never)
     ok(vel2dDoContexto(t, 2) === v && dur2DDaVel(vel2dDoContexto(t, 2)) === Math.round(DUR_2D_MS / v), `Manual da sala em ${v}× = ${v}× absoluto (${seg2DDaVel(v)} s)`)
   }
-  ok(vel2dSala(reducer(s, { type: 'SET_VEL_2D', vel: 0.5 } as never)) === 2.5, '½× não é opção: vale o padrão 2,5×')
+  ok(vel2dSala(reducer(s, { type: 'SET_VEL_2D', vel: 0.5 } as never)) === 3, '½× não é opção: vale o padrão 3×')
   ok(reducer(s, { type: 'SET_VEL_2D', vel: 9 } as never).vel2d === undefined, 'valor fora de toda lista: o reducer não grava')
   ok(vel2dSala({ streamMode: true, vel2d: 2.5 }) === 2.5, 'sala em stream conta como Manual')
   const nova = reducer(reducer(s, { type: 'SET_VEL_2D', vel: 4 } as never), { type: 'START_ONLINE', roomId: 'r2', roomCode: 'NOVA', isHost: true, playerIndex: 0,
@@ -94,7 +94,7 @@ ok(/Math\.round\(baseRoundMs \/ \(c2d( \|\| c2dBB)? \? 1 : speedFactor\)\)/.test
 {
   const { dur2DBBDaVel } = await import('../src/escalacao/vel2d-regra.ts')
   const seg = (v: number, s: object) => Math.round(dur2DBBDaVel(v, s) * 0.82 / 1000)
-  ok(seg(2.5, { onlineMode: 'online' }) === 60 && seg(2, {}) === 60, `quadra 2D: 60 s na marcha padrão (sala ${seg(2.5, { onlineMode: 'online' })} s · rápida ${seg(2, {})} s)`)
+  ok(seg(3, { onlineMode: 'online' }) === 60 && seg(2, {}) === 60, `quadra 2D: 60 s na marcha padrão (sala ${seg(3, { onlineMode: 'online' })} s · rápida ${seg(2, {})} s)`)
   ok(seg(4, { onlineMode: 'online' }) < 60 && seg(1, { onlineMode: 'online' }) > 60, 'quadra 2D: as outras marchas aceleram e atrasam a partir do 1 min')
 }
 ok(/const speedFactor = jogo3d \? vel3dCarr : campo2d \? vel2dCarr :/.test(pyr) && /const baseRoundMs = \(campo2d \|\| jogo3d\) \? DUR_2D_MS :/.test(pyr), 'carreira: 2D = 1:30 ÷ a marcha absoluta (não mais 2× × simSpeed)')
