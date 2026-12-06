@@ -16398,3 +16398,6 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
 - Partida Rápida: a tela 'liberta' do Só Super Mundial agora é guardada (fechar o app não perde o torneio).
 - Sala: o botão 38×19 rodadas some no Só Super Mundial (não tem liga). Liga + Super Mundial (convocando) conferida: igual à Champions convocada.
 - Trava: `npm run super-mundial` (+ FINISH_SEASON e jornal). ⚠️ `npm run relampago` já tinha 4 falhas antes (manchete lida em EN no teste) — não é deste conserto.
+
+## 06/12 — 3-5-2 com duas formas na carreira (Fabulous EC)
+- ✅ Reclamação do Fabulous EC: o 3-5-2 dele era com laterais (alas). Decisão do Diego: o técnico que tem 3-5-2 escolhe a forma — embaixo dos botões de formação aparece "3-5-2 de que jeito?" com **Com 2 laterais (alas)** (5-3-2 + view '3-5-2') e **Com 5 meias** ('3-5-2z'). Ninguém é trocado sozinho; trocar remonta o XI (laterais entram no lugar de 2 meias ou o contrário) pelo CHANGE_FORMATION de sempre. Só a carreira offline (15 formações); carreira online e Liga Draft não mudaram.
