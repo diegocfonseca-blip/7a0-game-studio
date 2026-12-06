@@ -8,16 +8,18 @@ const hash = (n: number) => (Math.imul(n + 3, 0x9e3779b1) ^ Math.imul(n + 19, 0x
 export function lugaresTorcida2D(faixas: Faixa[], horizontal: boolean, escala: number, lotacao: number, estadioDetalhado = true): LugarTorcida2D[][] {
   const lugares = faixas.map((f, fi) => {
     const profundidade = horizontal ? f.h : f.w, comprimento = horizontal ? f.w : f.h
-    const n = Math.max(12, Math.round(comprimento / (escala * 1.35))), rival = horizontal ? fi === 0 : fi === 1
+    // 06/12 (Diego: "torcida das laterais é só pontinho"): em pé, 2 fileiras de gente maior no lugar de 3 de pontinho
+    const filas = estadioDetalhado && !horizontal ? 2 : 3
+    const n = Math.max(12, Math.round(comprimento / (escala * (filas === 2 ? 1.72 : 1.35)))), rival = horizontal ? fi === 0 : fi === 1
     const corte = rival ? divisaDaTorcida(horizontal, estadioDetalhado) : -1, vao = escala * 1.6 / comprimento
     const out: LugarTorcida2D[] = []
-    for (let r = 0; r < 3; r++) for (let i = 0; i < n; i++) {
+    for (let r = 0; r < filas; r++) for (let i = 0; i < n; i++) {
       const p = (i + .5) / n
       if (corte >= 0 && Math.abs(p - corte) < vao) continue
       if (estadioDetalhado && espacoDaArquibancada(p, r, escala, comprimento, rival, horizontal, !rival)) continue
       const variacao = hash(i * 97 + r * 53 + fi * 193)
       const ao = p * comprimento + ((i * 7 + r * 3) % 5 - 2) * .6
-      const base = (r + .5) / 3 * profundidade + (estadioDetalhado ? ((variacao % 11) - 5) * escala * .042 : 0)
+      const base = (r + .5) / filas * profundidade + (estadioDetalhado ? ((variacao % 11) - 5) * escala * .042 : 0)
       const lado = rival && (horizontal ? p > corte : p < corte) ? 1 : 0
       out.push({ x: horizontal ? ao : base, y: horizontal ? base : ao, lado, grupo: fi * 1000 + Math.floor(i / 10), variante: estadioDetalhado ? variacao % 3 : (i + r * 7) % 3, ocupado: false })
     }
@@ -44,7 +46,8 @@ export function reacaoTorcida2D(cena: { festa?: { lado: 0 | 1 } | null; bola: { 
 
 export function criarTorcidaCampo2D(faixas: Faixa[], horizontal: boolean, escala: number, lotacao: number, cores: [string[], string[]], dpr: number, estadioDetalhado = true) {
   const lugares = lugaresTorcida2D(faixas, horizontal, escala, lotacao, estadioDetalhado)
-  const raio = Math.max(1.6, escala * .42), tamanho = Math.ceil(raio * 4 + 4)
+  const grande = estadioDetalhado && !horizontal
+  const raio = grande ? Math.max(2.3, escala * .6) : Math.max(1.6, escala * .42), tamanho = Math.ceil(raio * 4 + 4)
   const sprites = cores.map(paleta => [0, 1, 2].map(variacao => {
     const c = document.createElement('canvas'); c.width = c.height = tamanho * dpr
     const g = c.getContext('2d')!; g.scale(dpr, dpr)
@@ -61,8 +64,10 @@ export function criarTorcidaCampo2D(faixas: Faixa[], horizontal: boolean, escala
       g.lineTo(centro + raio * .65, centro + raio * .58)
       g.stroke()
     } else g.fillRect(centro - raio, centro - raio * .3, raio * 2, raio * 1.7)
+    if (grande) { g.fillStyle = '#14171a'; g.beginPath(); g.arc(centro, centro - raio * .8, raio * .8, 0, 7); g.fill() }
     g.fillStyle = ['#c38b5d', '#e5b88c', '#855638'][variacao]
     g.beginPath(); g.arc(centro, centro - raio * .8, raio * .65, 0, 7); g.fill()
+    if (grande) { g.fillStyle = ['#211a18', '#483329', '#171919'][variacao]; g.fillRect(centro - raio * .6, centro - raio * 1.5, raio * 1.2, raio * .42) }
     g.fillStyle = '#17201b'; g.fillRect(centro - raio, centro + raio * 1.2, raio * 2, .8)
     return c
   }))

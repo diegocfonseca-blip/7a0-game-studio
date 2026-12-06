@@ -15,7 +15,8 @@ const BANCOS = [0.29, 0.71] as const
 export function espacoDaArquibancada(posicao: number, linha: number, escala: number, comprimento: number,
   setorDividido: boolean, horizontal: boolean, ladoDosBancos: boolean) {
   const naEscada = posicoesDasEscadas(setorDividido, horizontal).some(centro => Math.abs(posicao - centro) * comprimento < escala * 1.28)
-  const naUltimaFileira = horizontal ? linha > 0 : linha < 2
+  // 06/12: o banco fica COLADO no campo (antes ficava no fundo, com torcedor na frente dele)
+  const naUltimaFileira = horizontal ? linha < 2 : linha > 0
   return naEscada || ladoDosBancos && naUltimaFileira && BANCOS.some(centro => Math.abs(posicao - centro) < 0.061)
 }
 
@@ -29,9 +30,10 @@ export function desenharArquibancada(g: CanvasRenderingContext2D, horizontal: bo
     if (horizontal) g.fillRect(longo, fundo, w, h)
     else g.fillRect(fundo, longo, h, w)
   }
-  for (let fila = 0; fila < 3; fila++) {
-    const topo = fila * profundidade / 3
-    bloco(0, topo, comprimento, profundidade / 3, fila % 2 ? '#363a3a' : '#292d2d')
+  const filas = horizontal ? 3 : 2 // em pé (celular) são 2 fileiras de gente MAIOR: 3 viravam pontinho
+  for (let fila = 0; fila < filas; fila++) {
+    const topo = fila * profundidade / filas
+    bloco(0, topo, comprimento, profundidade / filas, fila % 2 ? '#363a3a' : '#292d2d')
     bloco(0, topo, comprimento, Math.max(1, escala * 0.21), '#585c59')
     bloco(0, topo + Math.max(1, escala * 0.21), comprimento, 1, '#191e20')
   }
@@ -49,22 +51,34 @@ export function desenharArquibancada(g: CanvasRenderingContext2D, horizontal: bo
   bloco(0, juntoAoCampo, comprimento, 2, '#9b9e8e')
   if (!ladoDosBancos) return
 
-  const faixa = profundidade * .58
-  const fundo = horizontal ? profundidade - faixa : 0
-  bloco(comprimento * .20, horizontal ? 0 : profundidade - faixa, comprimento * .60, faixa, '#626862')
+  // 🪑 06/12 (Diego: "não parecem banco"): banco COBERTO colado no campo, com os reservas sentados nas cores do time
+  const faixa = profundidade * .6
+  const fundo = horizontal ? 0 : profundidade - faixa // o lado do campo
+  const bola = (longo: number, prof: number, r: number, cor: string) => {
+    g.fillStyle = cor; g.beginPath()
+    if (horizontal) g.arc(longo, prof, r, 0, 7); else g.arc(prof, longo, r, 0, 7)
+    g.fill()
+  }
   BANCOS.forEach((posicao, i) => {
-    const w = comprimento * .112
+    const w = comprimento * .125
     const longo = posicao * comprimento - w / 2
-    const costas = horizontal ? fundo + faixa * .82 : fundo
-    bloco(longo, fundo, w, faixa, '#646a65')
-    bloco(longo, costas, w, faixa * .18, '#acbab8')
-    bloco(longo, fundo, 1.5, faixa, '#adb7b2')
-    bloco(longo + w - 1.5, fundo, 1.5, faixa, '#adb7b2')
-    for (let assento = 0; assento < 6; assento++) {
-      const x = longo + (assento + .7) * w / 7
-      const y = horizontal ? fundo + faixa * .48 : fundo + faixa * .18
-      bloco(x, y, w / 11, faixa * .36, '#172024')
-      bloco(x + 1, y + 1, w / 11 - 2, faixa * .24, cores[1 - i][0] ?? '#65716b')
+    const cor = cores[1 - i][0] ?? '#65716b', cor2 = cores[1 - i][1] ?? '#f4ecd6'
+    // chão + moldura
+    bloco(longo - 1, fundo - (horizontal ? 0 : 1), w + 2, faixa + 1, '#0e1315')
+    bloco(longo, fundo, w, faixa, '#39424a')
+    // cobertura de acrílico no lado da arquibancada, com a faixa na cor do time
+    const tras = horizontal ? fundo + faixa * .58 : fundo
+    bloco(longo, tras, w, faixa * .42, 'rgba(196,226,240,.78)')
+    bloco(longo, horizontal ? fundo + faixa * .9 : fundo, w, Math.max(1.5, faixa * .12), cor)
+    for (let k = 1; k < 4; k++) bloco(longo + k * w / 4 - .4, tras, .8, faixa * .42, 'rgba(20,30,36,.55)')
+    // os reservas: ombro na cor do time + cabeça, de frente pro campo
+    const n = 6, r = Math.min(w / (n * 2.5), faixa * .2)
+    for (let k = 0; k < n; k++) {
+      const x = longo + (k + .5) * w / n
+      const y = horizontal ? fundo + faixa * .36 : fundo + faixa * .64
+      bola(x, y, r * 1.28, '#0e1315')
+      bola(x, y, r * 1.05, k % 2 ? cor2 : cor)
+      bola(x, y, r * .62, ['#d9a47d', '#a86d52', '#eac3a0', '#80503b'][(k + i) % 4])
     }
   })
 }
@@ -80,6 +94,8 @@ function desenharTecnico(g: CanvasRenderingContext2D, x: number, y: number,
   g.fillStyle = '#111618'
   g.fillRect(-.47, .12, .94, .52)
   g.fillRect(-.38, .52, .28, .33); g.fillRect(.10, .52, .28, .33)
+  g.fillStyle = '#f4ecd6'
+  g.beginPath(); g.roundRect(-.66, -.50, 1.32, .92, .26); g.fill()
   g.fillStyle = '#252d31'
   g.beginPath(); g.roundRect(-.57, -.41, 1.14, .74, .22); g.fill()
   g.fillStyle = cor
@@ -92,6 +108,8 @@ function desenharTecnico(g: CanvasRenderingContext2D, x: number, y: number,
     g.fillStyle = cor
     g.fillRect(.55, -1.10, .25, .19)
   }
+  g.fillStyle = '#f4ecd6'
+  g.beginPath(); g.arc(0, -.54, .40, 0, Math.PI * 2); g.fill()
   g.fillStyle = '#392e25'
   g.beginPath(); g.arc(0, -.54, .31, 0, Math.PI * 2); g.fill()
   g.restore()
@@ -139,7 +157,8 @@ export function malhaDaRede(g: CanvasRenderingContext2D, x: number, y: number, w
 }
 
 /** Faixa fixa diante e atrás do gramado. Só repinta ao mudar de tamanho, lotação ou cores. */
-export function pintarCabeceira(canvas: HTMLCanvasElement, w: number, h: number, cores: string[], porTras: boolean, lotacao: number) {
+/** `pulando`: 0 = parada · 1/2 = os dois quadros da festa (metade da torcida no ar, de braço pra cima, alternando) */
+export function pintarCabeceira(canvas: HTMLCanvasElement, w: number, h: number, cores: string[], porTras: boolean, lotacao: number, pulando: 0 | 1 | 2 = 0) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2)
   canvas.width = Math.round(w * dpr)
   canvas.height = Math.round(h * dpr)
@@ -151,7 +170,8 @@ export function pintarCabeceira(canvas: HTMLCanvasElement, w: number, h: number,
   const cabelos = ['#211a18', '#483329', '#171919', '#734e31']
   const n = Math.ceil(w / 6.8)
   for (let fila = 0; fila < 4; fila++) {
-    const y = (fila + .5) * (h - 4) / 4
+    const y0 = (fila + .5) * (h - 4) / 4 + 1
+    const y = y0
     g.fillStyle = fila % 2 ? '#444648' : '#393d3e'
     g.fillRect(0, y + 2, w, 1.5)
     for (let i = 0; i < n; i++) {
@@ -160,8 +180,14 @@ export function pintarCabeceira(canvas: HTMLCanvasElement, w: number, h: number,
       const altura = 4.7 + ((semente >>> 12) % 5) * .31
       const tom = semente % 4
       if ((semente >>> 10) % 100 >= lotacao * 100) {
-        g.fillStyle = '#202526'; g.fillRect(x - 2.6, y, 4.8, 3.1)
+        g.fillStyle = '#202526'; g.fillRect(x - 2.6, y0, 4.8, 3.1)
         continue
+      }
+      const noAr = pulando > 0 && ((semente >>> 5) + pulando) % 2 === 0
+      const y = noAr ? y0 - 2.6 : y0
+      if (pulando) { // braços pra cima
+        g.strokeStyle = porTras ? cores[(semente >>> 15) % Math.max(1, cores.length)] ?? '#e6dfcc' : peles[tom]; g.lineWidth = 1.1
+        g.beginPath(); g.moveTo(x - 2.4, y + 1.6); g.lineTo(x - 3.2, y - (noAr ? 2.6 : 1.4)); g.moveTo(x + 2.4, y + 1.6); g.lineTo(x + 3.2, y - (noAr ? 2.6 : 1.4)); g.stroke()
       }
       g.fillStyle = '#14171a'; g.fillRect(x - 3.15, y + .6, 6.5, altura)
       g.fillStyle = cores[(semente >>> 15) % Math.max(1, cores.length)] ?? '#e6dfcc'

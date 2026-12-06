@@ -13,9 +13,13 @@
 
 .c2d-bandeirao-escudo :is(img,svg){max-width:100%!important;max-height:100%!important;width:auto!important;height:100%!important;object-fit:contain}
 
-.c2d-bandeiroes-cabeceiras .c2d-bandeirao{left:50%;right:auto;margin-left:-17%;width:34%;height:37px;display:grid;place-items:center;padding:2px;gap:0;transform-origin:center;z-index:1}
-.c2d-bandeiroes-cabeceiras .c2d-bandeirao-0{top:auto;bottom:3px;width:48%;margin-left:-24%;height:46px}
+.c2d-bandeiroes-cabeceiras .c2d-bandeirao{left:50%;right:auto;margin-left:-24%;width:48%;height:46px;display:grid;place-items:center;padding:2px;gap:0;transform-origin:center;z-index:1}
+.c2d-bandeiroes-cabeceiras .c2d-bandeirao-0{top:auto;bottom:3px}
 .c2d-bandeiroes-cabeceiras .c2d-bandeirao-1{top:3px}
-.c2d-bandeiroes-cabeceiras .c2d-bandeirao-escudo{width:29px;height:29px}
-.c2d-bandeiroes-cabeceiras .c2d-bandeirao-0 .c2d-bandeirao-escudo{width:35px;height:35px}
+.c2d-bandeiroes-cabeceiras .c2d-bandeirao-escudo{width:35px;height:35px}
 .c2d-bandeiroes-cabeceiras .c2d-bandeirao-nome{display:none}
+
+/* 06/12: no gol (e na vitória) o bandeirão de quem marcou balança forte; o de sempre continua no balanço leve */
+.c2d-bandeirao.c2d-bandeirao-gol{animation:c2dPanoGol .46s ease-in-out infinite alternate;animation-play-state:running;z-index:2}
+@keyframes c2dPanoGol{from{transform:translateY(2px) skewY(-5deg) skewX(-7deg) scale(1.03,.94)}to{transform:translateY(-3px) skewY(5deg) skewX(7deg) scale(1.1,1.08)}}
+@media(prefers-reduced-motion:reduce){.c2d-bandeirao.c2d-bandeirao-gol{animation:none}}
