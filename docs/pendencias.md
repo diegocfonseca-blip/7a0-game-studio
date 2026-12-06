@@ -16413,3 +16413,6 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
   comemorando · cabeceiras pulando e bandeirão balançando no gol · aro dourado no artilheiro (~9 s) · bandeirão de cima = o de baixo.
 - Só desenho (placar/motor/relógio/som intactos). Mockups em `scripts/mockups/campo2d-melhorias/`. Reverter = reverter os commits do pacote.
 - Pendente: levar pro campo do MAPA onde ele ainda usar o 2D · `scripts/testa-campo2d-torcida.mts` já quebrava no trecho do bandeirão (JSX/CSS no node).
+
+## 06/12 — 3-5-2 com duas formas na carreira (Fabulous EC)
+- ✅ Reclamação do Fabulous EC: o 3-5-2 dele era com laterais (alas). Decisão do Diego: o técnico que tem 3-5-2 escolhe a forma — embaixo dos botões de formação aparece "3-5-2 de que jeito?" com **Com 2 laterais (alas)** (5-3-2 + view '3-5-2') e **Com 5 meias** ('3-5-2z'). Ninguém é trocado sozinho; trocar remonta o XI pelo CHANGE_FORMATION de sempre. Só a carreira offline (15 formações).
