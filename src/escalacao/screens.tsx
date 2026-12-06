@@ -49,12 +49,13 @@ import { SupportPlans, SupportFooter, SupportStory } from './support-plans'
 import { ApoieButtonV2 } from './apoie-v2'
 import onlinePackArt from './img/online-pacote-v20.webp'
 import type { Card, DuplaSeat, EscState, FormationKey, Manager, QuickCopaTie, Sector, Tactic, WonCard } from './types'
-import { FORMATIONS, SECTORS, rotuloFormacao, duplaPodeAgir, desfazParCruzado, type DuplaCat } from './types'
+import { FORMATIONS, SECTORS, rotuloFormacao, duplaPodeAgir, desfazParCruzado, ehFutsal, type DuplaCat } from './types'
+import { CampinhoFutsal } from './futsal-campinho'
 import { CATALOG_NBA, NBA_TOTAL } from './data-basquete'
 import { NBA_MUNDO_TOTAL, CATALOG_NBA_MUNDO } from './data-basquete-mundo'
 import { NBA_POS_ORDER } from './basquete-deck'
 import { listaNbaCarreiras, guardaAtivaNba, ativaNbaCarreira, apagaNbaCarreira, idDe as idNbaCarreira } from './nba-carreiras'
-import { copaMandoA, ordemSetores, assentoDoCracha, salaryOfCard, ehKings, ligaJogoNeutro, lanceEhGol, championsTabela, posicaoNaChave, useEsc, golsNoJogo, assistsNoJogo, openSlots, slotsCheio, totalHoles, xiHoles, sortedTable, topScorers, rivalryOf, monteMsDe, BATCH_SIZE, batchCount, DIVISION_LABEL, holPodeAgora, holPassoMs, holDono, HOL_ABERTURA, MODO_NOME, MODO_NOME_NASCEU, MODO_EMOJI, MODO_FISGOU, modoNomeDe, ENIGMA_EMOJI, ENIGMA_NOME, ENIGMA_LIGADO, dicaDoEnigma, buildCareerSave, nextDivision, monteBloqueio, motivoCategoriaOficial, mesmoDono, deletePyramidCloud, removeCareerFromCloud, listAllCareers, activateCareerSlot, deleteCareerSlot, stashActiveBeforeNew, careerSlotLimit, carregaFichasExtras, syncCareersWithCloud, carreiraAtivaPraAbrir, patchCareerCofre, fotoDaConexao, aplicaSaidasDeTroca } from './store'
+import { copaMandoA, ordemSetores, futsalAtivo, assentoDoCracha, salaryOfCard, ehKings, ligaJogoNeutro, lanceEhGol, championsTabela, posicaoNaChave, useEsc, golsNoJogo, assistsNoJogo, openSlots, slotsCheio, totalHoles, xiHoles, sortedTable, topScorers, rivalryOf, monteMsDe, BATCH_SIZE, batchCount, DIVISION_LABEL, holPodeAgora, holPassoMs, holDono, HOL_ABERTURA, MODO_NOME, MODO_NOME_NASCEU, MODO_EMOJI, MODO_FISGOU, modoNomeDe, ENIGMA_EMOJI, ENIGMA_NOME, ENIGMA_LIGADO, dicaDoEnigma, buildCareerSave, nextDivision, monteBloqueio, motivoCategoriaOficial, mesmoDono, deletePyramidCloud, removeCareerFromCloud, listAllCareers, activateCareerSlot, deleteCareerSlot, stashActiveBeforeNew, careerSlotLimit, carregaFichasExtras, syncCareersWithCloud, carreiraAtivaPraAbrir, patchCareerCofre, fotoDaConexao, aplicaSaidasDeTroca } from './store'
 import { AbaColecoes, AbaTrocas, type CartaDoAlbum } from './album-colecoes'
 import type { CareerSlot } from './store'
 import { useLimpezaCarreirasGratis, diasParaExcluir, useSalvarBloqueado, poolDraftEua, agenciaPendenteEua, trocaEua, useEscTalvez } from './store' // 🗑️ 18/11 · 🎓 Draft do EUA Oficial
@@ -184,6 +185,7 @@ import { PlacaGol, AviaoDaHome } from './patrocinio-visual' // 🏟️ placas at
 function secLabel(sport: Sport, pos: Sector, lang: 'pt' | 'en'): string {
   if (pokeModo()) return nomeDoLote(pos, lang === 'en') // ⚡ modo Pokémon: os setores viram LOTES misturados
   if (pos === 'LAT' && presModo()) return lang === 'en' ? '🎩 Presidents' : '🎩 Presidentes' // 🎩 Kings: a vaga 'LAT' é do presidente
+  if (futsalAtivo() && (pos === 'ZAG' || pos === 'ATA')) return pos === 'ZAG' ? (lang === 'en' ? '🛡️ Defence' : '🛡️ Defesa') : (lang === 'en' ? '🔥 Attack' : '🔥 Ataque') // ⚽🟦 futsal: as levas juntadas
   return POS_LABELS[sport][pos].plural[lang]
 }
 // 🎩 KINGS (12/11): a partida tem PRESIDENTES (a vaga 'LAT' é deles, e vem depois do ataque) — a MESMA régua do motor (`ordemSetores`)
@@ -193,6 +195,7 @@ const SECTOR_KEYS: Sector[] = ['GOL', 'LAT', 'ZAG', 'MEI', 'ATA']
 function posTag(pos: string): string {
   if (pokeModo() && (SECTOR_KEYS as string[]).includes(pos)) return `L${SECTOR_KEYS.indexOf(pos as Sector) + 1}` // ⚡ lote 1…5
   if (pos === 'LAT' && presModo()) return 'PRES' // 🎩 Kings
+  if (pos === 'ZAG' && futsalAtivo()) return 'DEF' // ⚽🟦 futsal
   return getSport() === 'basquete' && (SECTOR_KEYS as string[]).includes(pos)
     ? POS_LABELS.basquete[pos as Sector].tag : pos
 }
@@ -1470,7 +1473,7 @@ function NbaCourt({ m }: { m: Manager }) {
 export function YourPitch(props:{small?:boolean}){return <AuctionSlot name="team"><YourPitchBody {...props}/></AuctionSlot>}
 
 function YourPitchBody({ small = false }: { small?: boolean }) {
-  const { state } = useEsc()
+  const { state, dispatch } = useEsc()
   const you = state.managers[state.youIdx]
   // SEM SPOILER: durante a revelação, os vencedores já estão decididos por
   // dentro — mas o campinho só mostra a carta DEPOIS que o martelo dela bateu
@@ -1517,6 +1520,8 @@ function YourPitchBody({ small = false }: { small?: boolean }) {
   // 👑 Kings League: o campinho de 7 (goleiro + 6) no lugar do de 11 — mesmo leilão, mesma regra anti-spoiler acima
   if (shown.formation === 'pokemon') return <TimePokemon elenco={shown.squad.filter(c => !c.fake)} pokeDe={pokeDe} /> // ⚡ as 6 vagas do time
   if (shown.formation === 'kings') return <CampinhoKings elenco={shown.squad.filter(c => !c.fake)} tier={f => FAME_TIER[f] ?? FAME_TIER[1]} />
+  // ⚽🟦 Futsal: a quadra azul com os 5 no desenho da formação; o dono troca o desenho ali mesmo (as vagas não mudam)
+  if (ehFutsal(shown.formation)) return <CampinhoFutsal elenco={shown.squad.filter(c => !c.fake)} formacao={shown.formation} tier={f => FAME_TIER[f] ?? FAME_TIER[1]} onTrocar={state.espectador ? undefined : f => dispatch({ type: 'SET_FUTSAL_FORMACAO', mgrId: you.id, formation: f })} />
   // 🧱 leilão de clubes: no pregão você junta PACOTES (um por setor), não jogadores —
   // o campinho de 11 ficaria com um clube inteiro espremido numa bolinha. Mostra a
   // lista dos 5 setores; o campinho de verdade aparece na convocação.
@@ -4271,7 +4276,7 @@ export function AuctionBar({ vagas, ajuda }: { vagas?: number; ajuda?: boolean }
         </button>
       )}
       <div className="ll-auction-bar-row flex items-center justify-between max-w-xl mx-auto gap-2">
-        <AuctionPositions labels={ordemSetores().map(posTag)} current={secBarra}/>
+        {(() => { const barra = futsalAtivo() ? ordemSetores().filter(p => p === 'GOL' || p === 'ZAG' || p === 'ATA') : ordemSetores() /* ⚽🟦 futsal: só as 3 levas */; return <AuctionPositions labels={barra.map(posTag)} current={Math.max(0, barra.indexOf(ordemSetores()[secBarra]))}/> })()}
         <div className="ll-auction-bar-extras flex items-center gap-1.5">
           {vagas != null && vagas > 0 && (
             <span className="ll-auction-bar-slots border-2 border-black rounded-full px-2 py-0.5 text-[10px] font-black whitespace-nowrap"

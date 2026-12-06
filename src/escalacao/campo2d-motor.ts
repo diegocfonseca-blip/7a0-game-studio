@@ -13,7 +13,7 @@
 //   · 🃏 Estilo só das lendas (`campo2d-estilos.ts`); o resto joga no neutro da posição.
 import { estiloDe, golpesDe, peDe, type Estilo, type Golpe, type Pe } from './campo2d-estilos'
 import { frase, type ChaveNarra } from './campo2d-narracao'
-import { FORMATIONS, type FormationKey } from './types'
+import { FORMATIONS, ehFutsal, type FormationKey } from './types'
 
 export const W = 68, L = 105
 /** 93' em 90 s no automático do 2D (decisão do Diego: 1:30 por jogo) */
@@ -82,7 +82,17 @@ const grupoDe = (pos?: string): Grupo => pos === 'GOL' ? 'GOL' : pos === 'LAT' ?
 // dois zagueiros na zaga"*). Elenco com mais de 11 (Minhas Ligas depois do leilão de reservas) entrava pelos 11 PRIMEIROS
 // COMPRADOS — e a formação no campinho saía da ordem de compra. Agora sai a conta da formação: N por posição, os melhores.
 /** 👑 KINGS (10/11): futebol 7 (goleiro + 6). Todo o resto do jogo é 11. */
-export const tamanhoDoTime = (formacao?: FormationKey | string) => formacao === 'kings' ? 7 : 11
+export const tamanhoDoTime = (formacao?: FormationKey | string) => formacao === 'kings' ? 7 : ehFutsal(formacao) ? 5 : 11
+// ⚽🟦 FUTSAL (06/12): onde cada um dos 4 de linha fica, por formação — [largura 0–68, profundidade (1 = atrás · 0,08 = na frente), papel].
+// A ordem é a do elenco: os da Defesa primeiro, depois os do Ataque (no 3-1 um do Ataque recua; no 1-3 e no 1-2-1 um da Defesa sobe).
+const FUTSAL_VAGAS: Record<string, [number, number, Grupo][]> = {
+  'fs-2-2': [[20, 1, 'DEF'], [48, 1, 'DEF'], [20, 0.12, 'ATA'], [48, 0.12, 'ATA']],
+  'fs-1-2-1': [[34, 1, 'DEF'], [10, 0.58, 'MEI'], [58, 0.58, 'MEI'], [34, 0.08, 'ATA']],
+  'fs-3-1': [[14, 1, 'DEF'], [54, 1, 'DEF'], [34, 1, 'DEF'], [34, 0.1, 'ATA']],
+  'fs-1-3': [[34, 1, 'DEF'], [34, 0.08, 'ATA'], [10, 0.16, 'ATA'], [58, 0.16, 'ATA']],
+  'fs-2-1-1': [[20, 1, 'DEF'], [48, 1, 'DEF'], [34, 0.58, 'MEI'], [34, 0.08, 'ATA']],
+  'fs-1-1-2': [[34, 1, 'DEF'], [34, 0.6, 'MEI'], [20, 0.1, 'ATA'], [48, 0.1, 'ATA']],
+}
 export function onzeDaFormacao(cartas0: CartaCampo[], formacao?: FormationKey | string): CartaCampo[] {
   // 🌐 a Copa do Mundo e a regional guardam a posição em `sec`, não em `pos`: sem isto o time inteiro virava atacante, sem
   // goleiro, e o campinho quebrava ao montar (20/10)
@@ -105,6 +115,13 @@ function montaTime(lado: Lado, cartas: CartaCampo[], formacao?: FormationKey | s
   for (const c of lista) por[grupoDe(c.pos)].push(c)
   if (!por.GOL.length) por.GOL.push((por.DEF.pop() ?? por.MEI.pop() ?? por.LAT.pop() ?? por.ATA.pop())!)
   const out: Atleta[] = []
+  if (ehFutsal(formacao)) {
+    const novo = (c: CartaCampo, bx: number, dep: number, g: Grupo): Atleta => ({ lado, nome: c.name, carta: c, estilo: estiloDe(c.name, c.fame), golpes: golpesDe(c.name, c.fame), pe: peDe(c.name, c.fame), grupo: g, bx, dep, x: 34, y: 52, ov: null })
+    out.push(novo(por.GOL[0], 34, 0, 'GOL'))
+    const vagas = FUTSAL_VAGAS[formacao as string] ?? FUTSAL_VAGAS['fs-2-2']
+    ;[...por.DEF, ...por.LAT, ...por.MEI, ...por.ATA, ...por.GOL.slice(1)].slice(0, 4).forEach((c, i) => out.push(novo(c, ...vagas[i])))
+    return out
+  }
   const linha = (cs: CartaCampo[], dep: number, gr: (i: number, n: number) => Grupo) => cs.forEach((c, i) => {
     const n = cs.length, bx = n === 1 ? 34 : 9 + (50 * i) / (n - 1)
     const g = gr(i, n), centro = n > 1 ? Math.abs(i - (n - 1) / 2) / ((n - 1) / 2) : 0 // 0 no meio · 1 na ponta

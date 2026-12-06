@@ -56,7 +56,7 @@ import type {
   QuickCopaState, QuickCopaTie, CopaFase, LibertaState, LibertaTeam, ChampionsState, ChampionsTeam, LedgerEntry, EmpCard, AgCard, AgEvento,
   EventoAtivo, EventoManchete, DuplaSeat, DuplaCat, Fame, HolandesState,
 } from './types'
-import { SECTORS, FORMATIONS, FORMACOES_JOGO, DUPLA_CATS, duplaPodeAgir, duplaToggleCat } from './types'
+import { SECTORS, FORMATIONS, FORMACOES_JOGO, DUPLA_CATS, duplaPodeAgir, duplaToggleCat, ehFutsal } from './types'
 import type { ViceState } from './types'
 import { GOLPES, sorteiaGolpe, anuncioGolpe, VICE_BUSTED_EM, VICE_CARTAS_POR_TECNICO, VICE_SORTEIO_MS, VICE_BLITZ_MS, VICE_TIROTEIO_MS, VICE_TANQUE_MS, VICE_TANQUE_TETO, VICE_ASSALTO, VICE_MULTA, VICE_PNEU_MS, VICE_TRAPACA, VICE_MISSAO, VICE_LOJA, VICE_ESCONDERIJO_MS, VICE_FUGA_MS, type GolpeId } from './vice-city'
 import { narraGalera } from './giro-galera' // 🎤 manchetes sobre as pessoas da sala (26/09)
@@ -147,6 +147,7 @@ function setActiveCatalog(league: 'br' | 'eu' | 'both' | 'todos' | 'world' | 'to
   const base = oficial ? comCartasOficiais(base1) : base1
   ligaEscudosOficiais(oficial) // 🇧🇷 clube real com escudo oficial só dentro do Brasil Oficial
   ACTIVE_CATALOG = varzea ? filterVarzea(base) : base
+  FUTSAL_ATIVO = false
   ORDEM_ATIVA = SECTORS
 }
 // 🇧🇷 BRASIL OFICIAL (15/11, regra do Diego): as cartas novas dos clubes reais existem SÓ na carreira Brasil Oficial
@@ -186,9 +187,25 @@ function comCartasRegionais(base: typeof CATALOG, regional: string): typeof CATA
   REGIONAL_CACHE.set(k, out)
   return out
 }
+// ⚽🟦 FUTSAL (06/12): o baralho do futsal é o baralho ATIVO com duas levas juntadas — DEFESA (vaga 'ZAG') = zagueiros + laterais
+// e ATAQUE (vaga 'ATA') = atacantes + meias. As vagas 'LAT' e 'MEI' ficam vazias (ninguém usa: as formações do futsal têm 0 nelas).
+// Mesmo padrão dos presidentes da Kings: global do módulo, religada pelo ESTADO (`reancoraEsporte`) e em toda largada.
+let FUTSAL_ATIVO = false
+/** ⚽🟦 o baralho ativo é o do futsal? (a tela usa pra chamar as levas de Defesa/Ataque — a MESMA régua do motor) */
+export function futsalAtivo(): boolean { return FUTSAL_ATIVO }
+function ancoraFutsal(futsal: boolean) {
+  if (!futsal) return
+  FUTSAL_ATIVO = true
+  const c = ACTIVE_CATALOG as unknown as Record<Sector, unknown[]>
+  if (!c.LAT?.length && !c.MEI?.length) return // já está juntado
+  ACTIVE_CATALOG = { ...c, ZAG: [...c.ZAG, ...c.LAT], ATA: [...c.ATA, ...c.MEI], LAT: [], MEI: [] } as unknown as typeof CATALOG
+}
+/** ⚽🟦 a partida é de FUTSAL? (as formações 'fs-…' só nascem no START com futsal) */
+export function ehSalaFutsal(s: Pick<EscState, 'managers'>): boolean { return s.managers.some(m => ehFutsal(m.formation)) }
 // liga o motor no basquete: baralho NBA + vagas por posição do modo (rápido/carreira).
 function setActiveSport(sport: 'futebol' | 'basquete', mode: 'quick' | 'career' = 'quick', mundo = false) {
   ACTIVE_SPORT = sport
+  FUTSAL_ATIVO = false
   ORDEM_ATIVA = SECTORS
   setDraftBasquete(sport === 'basquete') // 📋🏀 Liga Draft: elenco de 15 e quinteto no basquete
   if (sport === 'basquete') {
@@ -216,6 +233,7 @@ function reancoraEsporte(s: { oficial?: EscState['oficial']; careerOnline?: bool
   else setActiveCatalog(s.deckLeague, !!s.varzea, s.regionalSala, !!s.oficial && !!s.careerOnline)
   if (s.kingsBaralho && s.sport !== 'basquete') ACTIVE_CATALOG = BARALHO_KINGS as unknown as typeof CATALOG // 👑 a partida da Kings com o baralho dela
   ancoraPresidentesKings(s.sport !== 'basquete' && !!s.managers?.some(m => m.formation === 'kings')) // 🎩 os presidentes (os dois baralhos)
+  ancoraFutsal(s.sport !== 'basquete' && !!s.managers?.some(m => ehFutsal(m.formation))) // ⚽🟦 futsal: Defesa e Ataque juntados
 }
 
 // 🏀 franquias da NBA usadas como rivais CPU do basquete (o motor lê {team,name}
@@ -6651,6 +6669,7 @@ type Action =
   | { type: 'CLEAR_FILIAL_TRIM_NOTICE' } // 🏢 dispensa o aviso de "empréstimos voltaram por rebaixamento"
   | { type: 'MONTE_PASS'; mgrId: number; by?: string } // carreira: recusa as sobras e passa a vez (o time já tem os 11). by = 🤝 crachá (duplas)
   | { type: 'SET_TACTIC'; mgrId: number; tactic: Tactic }
+  | { type: 'SET_FUTSAL_FORMACAO'; mgrId: number; formation: FormationKey } // ⚽🟦 troca o DESENHO na quadra (as vagas são as mesmas)
   | { type:'FOOTBALL_SAVE_PLAN';mgrId:number;plan:FootballPlan;by:string }
   | { type:'FOOTBALL_LIVE_PLAN';mgrId:number;plan:FootballPlan;by:string;requestId:string;round:number;cupContext?:string;localProof:symbol }
   | { type: 'SALVA_ESCALACAO'; mgrId: number; qual: 'A' | 'B'; ids: string[]; formation: FormationKey; view?: string } // 💾 guarda o time em campo como Time A/B (23/10)
@@ -10251,6 +10270,9 @@ function reducerBase(state: EscState, action: Action): EscState {
       s.kingsBaralho = !!action.kings && !!action.kingsBaralho && !action.career && !action.dinastia && !poke ? true : undefined
       if (s.kingsBaralho) ACTIVE_CATALOG = BARALHO_KINGS as unknown as typeof CATALOG
       ancoraPresidentesKings(!!action.kings && !action.career && !action.dinastia && !poke) // 🎩 12/11: os presidentes da Kings (os dois baralhos)
+      // ⚽🟦 06/12: FUTSAL no rápido — a formação 'fs-…' liga o baralho juntado (Defesa/Ataque) e todo mundo joga com 5
+      const futsalRapido = ehFutsal(action.formation) && !action.career && !action.dinastia && !action.kings && !poke
+      ancoraFutsal(futsalRapido)
       s.pokeLiga = undefined
       // carreira: começa na Série D. Partida rápida: sem divisão.
       s.careerDivision = action.career ? 'D' : null
@@ -10301,6 +10323,7 @@ function reducerBase(state: EscState, action: Action): EscState {
       const soloManagers = rapidoMontado ? rapidoMontado.managers : action.kings || poke ? soloManagers0.filter(m => m.isHuman || m.auctionRival).slice(0, 10) : soloManagers0
       if (action.kings || poke) for (const m of soloManagers) m.formation = poke ? 'pokemon' : 'kings'
       const soloPlans = rapidoMontado ? rapidoMontado.botPlans : action.kings || poke ? [] : soloPlans0
+      if (futsalRapido) { for (const m of soloManagers) m.formation = action.formation; for (const p of soloPlans) p.formation = action.formation } // ⚽🟦 os bots também jogam futsal
       s.managers = soloManagers
       s.youIdx = 0
       // modo Dinastia: mesmo leilão real da carreira, só que o orçamento é o do
@@ -11350,6 +11373,9 @@ function reducerBase(state: EscState, action: Action): EscState {
       s.kingsBaralho = kingsSala && !!action.kingsBaralho ? true : undefined
       if (s.kingsBaralho) ACTIVE_CATALOG = BARALHO_KINGS as unknown as typeof CATALOG
       ancoraPresidentesKings(kingsSala) // 🎩 12/11: os presidentes da Kings (os dois baralhos)
+      // ⚽🟦 06/12: sala de FUTSAL — a formação 'fs-…' vem da criação da sala; baralho juntado (Defesa/Ataque), 5 por time
+      const futsalSala = ehFutsal(action.formation) && !action.career && action.sport !== 'basquete' && !kingsSala
+      ancoraFutsal(futsalSala)
       // ☝️ Liga Draft: cada jogador é ÚNICO na liga desde o 1º leilão — a mesma pessoa em duas cartas (Lodeiro no
       // Botafogo e no Boca) não pode cair em dois times. Fica só UMA carta por nome no baralho desta largada.
       if (s.ligaDraft) { // 🏀 vale pro baralho da NBA também (um LeBron só por liga)
@@ -11512,6 +11538,7 @@ function reducerBase(state: EscState, action: Action): EscState {
       const { managers: onlineManagers, botPlans: onlinePlans } = makeManagers(action.playerNames, action.formation, onlineRivalCount, onlineLeagueSize, rng, namePool)
       // 👑 sala da Kings: os BOTS também jogam a Kings (formação 'kings', 7 no elenco) — sem isto nasciam com time de 11
       if (kingsSala) { for (const m of onlineManagers) m.formation = 'kings'; for (const p of onlinePlans) p.formation = 'kings' }
+      if (futsalSala) { for (const m of onlineManagers) m.formation = action.formation; for (const p of onlinePlans) p.formation = action.formation } // ⚽🟦 os bots também jogam futsal
       // ⚠️ NÃO marca os rivais como `rival` (diferente do offline): na tabela online
       // só ficam marcados os HUMANOS (👤/🔥) e as SAFs (💼). Os rivais CPU brigam no
       // leilão mas aparecem como time comum, sem selo ⚔️.
@@ -12900,6 +12927,13 @@ function reducerBase(state: EscState, action: Action): EscState {
       s.footballPlans={...s.footballPlans,[manager.id]:plan};s.tactics[manager.id]=plan.posture
       s.footballNextPlans={...s.footballNextPlans,[manager.id]:plan}
       s.news=s.news.filter(n=>!n.includes(h.name)&&!n.includes(a.name))
+      return s
+    }
+    case 'SET_FUTSAL_FORMACAO': {
+      // ⚽🟦 só entre formações do futsal, e só num time que já é de futsal: as vagas (1 · 2 · 2) não mudam, então nada de elenco muda
+      const m = s.managers.find(x => x.id === action.mgrId)
+      if (!m || !ehFutsal(m.formation) || !ehFutsal(action.formation) || m.formation === action.formation) return s
+      m.formation = action.formation
       return s
     }
     case 'SET_TACTIC': {
@@ -15853,6 +15887,7 @@ function loadSoloInProgress(): EscState | null {
       // 🏀 15/11: partida/carreira de BASQUETE que volta depois de recarregar a página: reancora o esporte (baralho da NBA + vagas do
       // quinteto). Sem isso o motor voltava no futebol — vagas 1·2·2·3·3 e Monte com carta de futebol. O futebol não passa aqui.
       if (s.sport === 'basquete') reancoraEsporte(s)
+      else if (s.managers.some(m => ehFutsal(m.formation))) reancoraEsporte(s) // ⚽🟦 futsal: o baralho juntado (Defesa/Ataque) volta com a partida
       normalizeMultiSeats(s) // 🏛️ multiclube: 1 humano ativo + dormindo certo (reancora youIdx; no-op sem 2º clube)
       // 👑 este é o save da PARTIDA EM ANDAMENTO — inclusive o pregão aberto.
       // Era o furo que sobrou do conserto de 21/08: quem estava no meio de uma

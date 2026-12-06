@@ -16413,3 +16413,17 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
   comemorando · cabeceiras pulando e bandeirão balançando no gol · aro dourado no artilheiro (~9 s) · bandeirão de cima = o de baixo.
 - Só desenho (placar/motor/relógio/som intactos). Mockups em `scripts/mockups/campo2d-melhorias/`. Reverter = reverter os commits do pacote.
 - Pendente: levar pro campo do MAPA onde ele ainda usar o 2D · `scripts/testa-campo2d-torcida.mts` já quebrava no trecho do bandeirão (JSX/CSS no node).
+
+## ⚽🟦 06/12 — FUTSAL (5 por time) — 1ª entrega, só Diego + Futpoint (`FUTSAL_GERAL = false`, sport.ts)
+- Mockup aprovado: `scripts/mockups/futsal/futsal.png` (*"ok, pode fazer"* · *"primeiro faça pra mim e pro Futpoint só"*).
+- Como entra: formações `'fs-2-2'` … `'fs-1-1-2'` (types.ts), todas com as MESMAS vagas (GOL 1 · ZAG 2 · ATA 2). A formação liga tudo, igual a
+  Kings: `ancoraFutsal` (store) junta o baralho (Defesa = ZAG+LAT, Ataque = ATA+MEI), o leilão tem 3 levas, o Campo 2D vira quadra azul
+  (`tamanhoDoTime` = 5, `FUTSAL_VAGAS`), o campinho do elenco é o `futsal-campinho.tsx` com os botões de formação (`SET_FUTSAL_FORMACAO`).
+- A formação no futsal muda só o DESENHO na quadra (quem fica onde); a força do time não muda. "Fora de posição rende menos" NÃO foi feito.
+- Criar sala: campo "Tamanho do time: ⚽ Campo · 11 / 🟦 Futsal · 5" (rápido e Liga da Turma). Selo 🟦 FUTSAL nas salas abertas.
+- Trava: `npm run futsal` (liga, Copa dos 8, Relâmpago, Só Champions, Só Super Mundial, Liga+Liberta, Liga+Champions; futebol de 11 intacto).
+- ⏳ FALTA (2ª entrega): competições CONVOCADAS (Copa do Mundo, Euro, Copa América, regionais, Liga + Super Mundial convocando) e leilão de
+  Clubes/Seleções/Décadas/Currículo com 5 — a tela de convocação usa as formações de 11 (`FORMACOES_JOGO`). Hoje a sala de futsal tira essas opções.
+- ⏳ FALTA: Partida Rápida offline com futsal (o motor aceita, falta o botão) · Liga Draft/Bafo/duplas não testados com futsal · decidir com o
+  Diego onde fica o botão na criação de sala · teste com 2 pessoas numa sala de verdade (só rodou por script e no jogo offline carregado).
+- Reverter: `FUTSAL_GERAL`/testers em sport.ts (some a opção); o resto só roda em sala criada com futsal.

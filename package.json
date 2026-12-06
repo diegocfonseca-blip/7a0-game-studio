@@ -17,6 +17,7 @@
     "paises": "node scripts/paises-check.mjs",
     "liberta-sala": "npx tsx --import ./scripts/node-stub-reg.mjs scripts/testa-liberta-sala.mts",
     "super-mundial": "npx tsx --import ./scripts/node-stub-reg.mjs scripts/testa-super-mundial.mts",
+    "futsal": "npx tsx --import ./scripts/node-stub-reg.mjs scripts/testa-futsal.mts",
     "mundial-sala": "npx tsx --import ./scripts/node-stub-reg.mjs scripts/testa-mundial-sala.mts",
     "cores-clubes": "npx tsx --import ./scripts/node-stub-reg.mjs scripts/testa-cores-clubes-reais.mts",
     "champions-sala": "npx tsx --import ./scripts/node-stub-reg.mjs scripts/testa-champions-sala.mts",

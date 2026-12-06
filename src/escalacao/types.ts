@@ -234,9 +234,16 @@ export interface EventoManchete { season: number; round: number; emoji: string; 
 // 🛡️ 23/11 (Diego: *"poderia ter 352 c 5 meias q hj só tem c dois laterais"*): mesmo caminho do 3-4-3 — o 3-5-2 de verdade é a
 // chave `'3-5-2z'` (3 ZAG · 5 MEI · 2 ATA, sem lateral). O 3-5-2 ANTIGO (5-3-2 com os laterais de alas, `formationView '3-5-2'`)
 // continua valendo pra quem já estava nele; na tela os dois se chamam "3-5-2".
-export type FormationKey = '4-3-3' | '4-4-2' | '4-5-1' | '3-4-3' | '3-4-3z' | '3-5-2z' | '5-3-2' | '4-2-4' | '5-4-1' | 'kings' | 'pokemon'
+export type FormationKey = '4-3-3' | '4-4-2' | '4-5-1' | '3-4-3' | '3-4-3z' | '3-5-2z' | '5-3-2' | '4-2-4' | '5-4-1' | 'kings' | 'pokemon' | FormacaoFutsal
+// ⚽🟦 FUTSAL (06/12, mockup `scripts/mockups/futsal/futsal.png`, Diego: *"ok, pode fazer"*): 5 por time (goleiro + 4). O baralho do
+// futsal junta zagueiros+laterais na DEFESA (vaga 'ZAG') e meias+atacantes no ATAQUE (vaga 'ATA'); o leilão tem 3 levas. Todas
+// as formações têm a MESMA conta de vagas (1 · 2 · 2) — o que muda é o DESENHO na quadra (quem fica onde). Só nasce no START com futsal.
+export type FormacaoFutsal = 'fs-2-2' | 'fs-1-2-1' | 'fs-3-1' | 'fs-1-3' | 'fs-2-1-1' | 'fs-1-1-2'
+export const FORMACOES_FUTSAL: readonly FormacaoFutsal[] = ['fs-2-2', 'fs-1-2-1', 'fs-3-1', 'fs-1-3', 'fs-2-1-1', 'fs-1-1-2']
+export const FUTSAL_INICIAL: FormacaoFutsal = 'fs-2-2'
+export const ehFutsal = (f: FormationKey | string | undefined | null): f is FormacaoFutsal => typeof f === 'string' && f.startsWith('fs-')
 /** 👑 11/11 (Diego: *"formação coloca 2 2 2"*): o NOME que aparece na tela. A chave 'kings' continua no save/motor; a pessoa lê 2-2-2. */
-export const rotuloFormacao = (f: FormationKey | string | undefined): string => f === 'kings' ? '2-2-2' : f === '3-4-3z' ? '3-4-3' : f === '3-5-2z' ? '3-5-2' : (f ?? '')
+export const rotuloFormacao = (f: FormationKey | string | undefined): string => f === 'kings' ? '2-2-2' : ehFutsal(f) ? f.slice(3) : f === '3-4-3z' ? '3-4-3' : f === '3-5-2z' ? '3-5-2' : (f ?? '')
 
 export const FORMATIONS: Record<FormationKey, Record<Sector, number>> = {
   '4-3-3': { GOL: 1, LAT: 2, ZAG: 2, MEI: 3, ATA: 3 },
@@ -253,6 +260,9 @@ export const FORMATIONS: Record<FormationKey, Record<Sector, number>> = {
   kings: { GOL: 1, LAT: 1, ZAG: 2, MEI: 2, ATA: 2 }, // 🎩 12/11: a vaga 'LAT' da Kings é o PRESIDENTE (não entra em campo)
   // ⚡ MODO POKÉMON (25/10, só a conta do Diego, em teste): 6 pokémon nos 5 setores do motor, que viram LOTES (pokemon-modo.ts)
   pokemon: { GOL: 1, LAT: 1, ZAG: 1, MEI: 1, ATA: 2 },
+  // ⚽🟦 FUTSAL: goleiro + 2 da Defesa + 2 do Ataque, em toda formação (o desenho é que muda)
+  'fs-2-2': { GOL: 1, LAT: 0, ZAG: 2, MEI: 0, ATA: 2 }, 'fs-1-2-1': { GOL: 1, LAT: 0, ZAG: 2, MEI: 0, ATA: 2 }, 'fs-3-1': { GOL: 1, LAT: 0, ZAG: 2, MEI: 0, ATA: 2 },
+  'fs-1-3': { GOL: 1, LAT: 0, ZAG: 2, MEI: 0, ATA: 2 }, 'fs-2-1-1': { GOL: 1, LAT: 0, ZAG: 2, MEI: 0, ATA: 2 }, 'fs-1-1-2': { GOL: 1, LAT: 0, ZAG: 2, MEI: 0, ATA: 2 },
 }
 
 /** ⚽ 04/11 (Diego): as formações "de verdade" que a carreira oferece — as mesmas abrem na convocação do Leilão de Clubes

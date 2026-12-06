@@ -28,6 +28,9 @@ const fora = [
   { name: 'Thierry Henry', club: 'Arsenal', year: 2004, pos: 'ATA', fame: 5 }, { name: 'Luciano', club: 'São Paulo', year: 2023, pos: 'ATA', fame: 3 }, { name: 'Lionel Messi', club: 'Barcelona', year: 2012, pos: 'ATA', fame: 5 },
 ]
 const gols = [{ name: 'Romário', min: 23, home: true, assist: 'Kaká' }, { name: 'Frank Lampard', min: 54, home: false }, { name: 'Ronaldo Fenômeno', min: 71, home: true, assist: 'Cafu' }]
+// ⚽🟦 ?form=fs-2-2: futsal — 5 por time (goleiro + 2 da defesa + 2 do ataque)
+const FS = (q.get('form') ?? '').startsWith('fs-')
+const fs = (cs: typeof casa) => [cs[0], { ...cs[2], pos: 'ZAG' }, { ...cs[1], pos: 'ZAG' }, { ...cs[6], pos: 'ATA' }, { ...cs[9], pos: 'ATA' }]
 function Bancada() {
   const [min, setMin] = useState(Number(q.get('de') ?? 0))
   useEffect(() => { const iv = setInterval(() => setMin(m => Math.min(93, m + 1)), (DUR_2D_MS * 0.82) / 93 / VEL); return () => clearInterval(iv) }, [])
@@ -36,8 +39,8 @@ function Bancada() {
     {q.get('legenda') && <p style={{ textAlign: 'center', fontFamily: 'Arial', fontSize: 13, margin: '0 0 8px', whiteSpace: 'pre-line' }}>{q.get('legenda')}</p>}
     <Campo2D climaForcado={(q.get('clima') as 'sol' | 'nublado' | 'chuva' | null) ?? undefined} noiteForcada={q.has('noite') ? q.get('noite') === '1' : undefined}
       estadio={q.has('grama') ? { grama: Number(q.get('grama')), lotacao: Number(q.get('lot') ?? 1) } : undefined} replay={q.get('replay') === '1'} roundKey={Number(q.get('rk') ?? 14)} minuto={min} roundMs={DUR_2D_MS / VEL} gols={gols} fechado={min >= 93}
-      casa={{ nome: NCASA, cor: CCASA, cartas: casa, mascote: carimboDoTime(NCASA), escudo: <Escudo nome={NCASA} size={110} />, tecnico: 'Telê Santana', presidente: q.get('pres') }}
-      fora={{ nome: NFORA, cor: CFORA, cartas: fora, mascote: carimboDoTime(NFORA), escudo: <Escudo nome={NFORA} size={110} />, tecnico: 'Mourinho' }} />
+      casa={{ nome: NCASA, cor: CCASA, cartas: casa, mascote: carimboDoTime(NCASA), escudo: <Escudo nome={NCASA} size={110} />, tecnico: 'Telê Santana', presidente: q.get('pres'), formacao: q.get('form') ?? undefined, cartas: FS ? fs(casa) : casa }}
+      fora={{ nome: NFORA, cor: CFORA, cartas: fora, mascote: carimboDoTime(NFORA), escudo: <Escudo nome={NFORA} size={110} />, tecnico: 'Mourinho', formacao: q.get('formFora') ?? q.get('form') ?? undefined, cartas: FS ? fs(fora) : fora }} />
   </>
 }
 createRoot(document.getElementById('root')!).render(<Bancada />)

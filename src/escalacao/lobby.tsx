@@ -49,7 +49,7 @@ type DeckChoice = DeckCarreira | 'world'
 import { TIMES_ELITE } from './data'
 import { lerRegras, resumoRegra, RegrasDaLiga, type LigaRegras } from './ligahub' // ⚖️🏆 regras + sala de troféus moram no LigaHub agora
 import { COPAS_REGIONAIS, clubesDaCopa, ehCopaRegional, type CopaRegionalId } from './copa-regional'
-import { useKingsLiberada, useConquistasLiberado, usePregaoNovo, useViceCity, BASQUETE_LIGAS_ONLINE, BASQUETE_CARREIRA_ONLINE, useSportUnlocked } from './sport'
+import { useFutsal, useKingsLiberada, useConquistasLiberado, usePregaoNovo, useViceCity, BASQUETE_LIGAS_ONLINE, BASQUETE_CARREIRA_ONLINE, useSportUnlocked } from './sport'
 // 👑 13/11 (Diego: *"limite a 10… se por da Kings deixe com 10 times apenas… jogadores padrão aí tudo bem"*): a sala com o BARALHO da
 // Kings tem no máximo 10 pessoas — com mais, faltava zagueiro de verdade e o jogo completava com jogador de mentira (sala FDBQPN, 16 pessoas).
 // Mais nomes da Kings no baralho = sobe este número (pra 20 faltam ~53: +4 GOL, +18 ZAG, +16 MEI, +15 ATA).
@@ -815,6 +815,9 @@ export function EscLobby() {
   // 👑 11/11 (Diego: *"sim"* pra Kings nas salas online): só no Rápido e só pras contas da Kings (`useKingsLiberada`)
   const kingsVe = useKingsLiberada()
   const [kingsSala, setKingsSala] = useState(false)
+  // ⚽🟦 06/12: FUTSAL (5 por time) — só Diego + Futpoint criam por enquanto
+  const futsalVe = useFutsal()
+  const [futsalSala, setFutsalSala] = useState(false)
   const [kingsBarSala, setKingsBarSala] = useState(true) // jogadores DA Kings League (padrão) ou os de sempre
   // 🌴 VICE CITY (19/11): sala rápida de Pregão aberto com cartas de golpe — só na conta do Diego até ele liberar (`useViceCity`)
   const viceVe = useViceCity()
@@ -2244,6 +2247,10 @@ export function EscLobby() {
       ...(getSport() === 'basquete' && roomMode === 'liga' ? { tamanhoLiga: undefined, ligaFechada: false } : {}) } // 🏀 18/11 sala NBA
     // 👑 11/11: sala da Kings — formação 'kings', a competição dela e o baralho escolhido; o que não vale na Kings sai do pacote
     if (kingsVe && kingsSala && roomMode === 'rapido' && getSport() !== 'basquete') Object.assign(gs as Record<string, unknown>, { formation: 'kings', copaMode: 'liga', kingsBaralho: kingsBarSala || undefined, clubes: undefined, pacSelecao: undefined, pacDecada: undefined, tamanhoLiga: undefined, turnoUnico: undefined, duplasMode: undefined, varzea: undefined, mundoNaLiga: undefined, euroNaLiga: undefined, regionalNaLiga: undefined, relampagoChave: undefined, ...(kingsBarSala ? {} : { deck: rapidoDeck, deckSala: rapidoDeck }) })
+    // ⚽🟦 06/12: sala de FUTSAL — a formação 'fs-2-2' liga tudo no motor (baralho Defesa/Ataque, 5 por time, quadra azul). Nesta 1ª
+    // entrega: leilão de JOGADOR e competições com o time do leilão (convocadas e pacotes de clube/seleção ficam pra 2ª entrega).
+    if (futsalVe && futsalSala && (roomMode === 'rapido' || roomMode === 'liga') && getSport() !== 'basquete' && (gs as { formation?: string }).formation !== 'kings' && !(gs as { ligaDraft?: boolean }).ligaDraft && !(gs as { vice?: boolean }).vice)
+      Object.assign(gs as Record<string, unknown>, { formation: 'fs-2-2', clubes: undefined, pacSelecao: undefined, pacDecada: undefined, pacConquistas: undefined, mundoNaLiga: undefined, euroNaLiga: undefined, regionalNaLiga: undefined, varzea: undefined })
     // 🌴 19/11: sala Vice City — sempre Pregão aberto, sem duplas/clubes/Champions (o golpe acontece com uma carta por vez na mesa)
     if (pregaoNovoOk && (gs as GS).pregaoAberto && paUma && !tam10Sala) Object.assign(gs as Record<string, unknown>, { paUma: true }) // 🃏 26/11: uma carta na mesa mesmo em sala de 20
     if (viceVe && viceSala && roomMode === 'rapido' && getSport() !== 'basquete') Object.assign(gs as Record<string, unknown>, { vice: true, viceCartas: viceCartasSel, pregaoAberto: true, holandes: undefined, envUnico: undefined, clubes: undefined, pacSelecao: undefined, pacDecada: undefined, duplasMode: undefined, ...(rapidoCopaMode === 'champions' || rapidoCopaMode === 'relampago' ? { copaMode: 'liga', relampagoChave: undefined } : {}) })
@@ -4603,6 +4610,15 @@ export function EscLobby() {
                   interruptor: desligado, a opção aparece com NOVO mas travada.
                   Mora ANTES do baralho (Diego 27/09): é o tipo que decide se o baralho pode ser escolhido.
                   🏀 19/10 (Diego: "quero da NBA"): no basquete o pacote é a POSIÇÃO de uma franquia ("Armadores dos Lakers"). */}
+              {/* ⚽🟦 06/12: FUTSAL (só Diego + Futpoint) — o mesmo leilão e as mesmas cartas, com 5 por time na quadra azul */}
+              {futsalVe && (roomMode === 'rapido' || roomMode === 'liga') && !nbaSala && !(kingsVe && kingsSala && roomMode === 'rapido') && !(viceVe && viceSala && roomMode === 'rapido') && !(ehDraft && roomMode === 'liga') && (
+                <SegField label={tr('Tamanho do time', 'Team size')}>
+                  <Seg options={[[false, tr('⚽ Campo · 11', '⚽ Football · 11')], [true, tr('🟦 Futsal · 5', '🟦 Futsal · 5')]] as [boolean, string][]} value={futsalSala} onSet={v => setFutsalSala(v)} />
+                  {futsalSala && <p className="text-[11px] font-semibold mt-1.5 leading-snug" style={{ color: '#6b6250' }}>
+                    {tr('🟦 Goleiro + 2 da Defesa (zagueiros e laterais juntos) + 2 do Ataque (meias e atacantes juntos). Todo mundo começa no 2-2 e troca o desenho depois, na partida. Por enquanto: leilão de jogador e competições com o time do leilão (sem convocação).', '🟦 Keeper + 2 Defence (centre-backs and full-backs together) + 2 Attack (midfielders and forwards together). Everyone starts 2-2 and changes the shape later, in the match. For now: player auction and competitions with your auction team (no call-ups).')}
+                  </p>}
+                </SegField>
+              )}
               {/* 👑 11/11: na Kings, no lugar de Jogador/Clubes/Seleções, a escolha dos jogadores (da Kings ou os de sempre) */}
               {kingsVe && kingsSala && roomMode === 'rapido' && !nbaSala && (
                 <SegField label={tr('Jogadores', 'Players')}>
@@ -5442,6 +5458,7 @@ export function EscLobby() {
                       <span className="shrink-0 text-[9px] font-black px-1.5 py-0.5 rounded border-2 border-black leading-none" style={{ background: 'linear-gradient(90deg,#ff4fd8,#7a1d7e)', color: '#fff', boxShadow: '0 0 6px #ff4fd8, 2px 2px 0 #000', textShadow: '0 0 4px #4ff3ff', ...OSWALD }} title="Vice City">🌴 VICE CITY</span>
                     )}
                     {/* 🌍 05/12 (Diego: "selinho nas salas abertas com nome de super mundial… dourado"): Liga + Super Mundial ou Só Super Mundial */}
+                    {String((r.game_state as { formation?: string } | undefined)?.formation ?? '').startsWith('fs-') && <span className="shrink-0 text-[9px] font-black px-1.5 py-0.5 rounded border-2 border-black leading-none" style={{ background: '#1769c2', color: '#fff', ...OSWALD }} title="Futsal">🟦 FUTSAL</span>}
                     {/* 🏷️ 05/12: o selo dourado do Super Mundial saiu daqui — a competição mora na etiqueta da linha de baixo (copaEtq) */}
                     {duplasRoom && (
                       <span className="shrink-0 text-[9px] font-black px-1.5 py-0.5 rounded border-2 border-black leading-none" style={{ background: PURPLE, color: '#fff', ...OSWALD }} title={tr('Sala de duplas: cada time é comandado por 2 pessoas', 'Duos room: each team is run by 2 people')}>{tr('🤝 DUPLAS', '🤝 DUOS')}</span>
