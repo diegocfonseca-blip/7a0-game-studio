@@ -309,7 +309,7 @@ export function JanelaConta({ contexto, titulo, onPronto, onFechar, comecarEmCri
             {carregando ? '…' : aba === 'entrar' ? tr('Entrar →', 'Sign in →') : tr('Criar conta →', 'Create account →')}
           </button>
           {aba !== 'entrar' && <p style={{ margin: '9px 0 0', fontSize: 11, lineHeight: 1.4, color: 'rgba(12,12,12,.6)', textAlign: 'center' }}>
-            {tr('Ao criar a conta, você confirma ter 13 anos ou mais e concorda com os ', 'By creating an account you confirm you are 13 or older and agree to the ')}
+            {tr('Ao criar a conta, você confirma ter 12 anos ou mais e concorda com os ', 'By creating an account you confirm you are 12 or older and agree to the ')}
             <a href={`${import.meta.env.BASE_URL}termos/`} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit' }}>{tr('Termos', 'Terms')}</a>
             {tr(' e as ', ' and the ')}
             <a href={`${import.meta.env.BASE_URL}comunidade/`} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit' }}>{tr('regras da comunidade', 'community rules')}</a>.

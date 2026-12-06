@@ -16480,7 +16480,7 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
     sai sozinho com todas.
   - "Sem dinheiro real / sem apostas / sem saque" em Como jogar, Sobre, Guia, Ajuda, Termos e na home (estática e rodapé do React).
   - "Escolha suas apostas" → "Escolha seus alvos" (home-v03).
-  - Idade mínima **13 anos** (13–17 com responsável) em Termos, Privacidade, Ajuda e no cadastro (linha embaixo de "Criar conta").
+  - Idade mínima **12 anos** (12–17 com responsável) em Termos, Privacidade, Ajuda e no cadastro (linha embaixo de "Criar conta").
   - "Não é oficial" na home, Como jogar, Créditos e no Salão dos Batismos.
   - 🍪 Aviso de cookies no `index.html` (fora do React): Aceitar / Só o necessário, uma vez por aparelho (`ll_cookies`).
     "Só o necessário" = AdSense não personalizado + pixel da Meta com `consent revoke`. Sem escolha = segue ligado (opt-out).
