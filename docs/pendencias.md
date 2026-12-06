@@ -16405,3 +16405,11 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
 - Conserto: 60s fora (não 25) · se muita gente some junta (>30% dos membros das duplas, mín. 3) é a presença piscando e ninguém perde nada ·
   quem volta e fica 10s recupera a parte dele (`DUPLA_VOLTA`, divisão 3 e 3 volta) · texto usa quem manda de verdade (`soloUid`).
   Trava: `npm run duplas`. Reverter = reverter o commit.
+
+## 📺 06/12 — Campo 2D: pacote visual (Diego: "Pode publicar") — FEITO
+- Banco coberto num vão próprio da arquibancada (sem torcida atrás), reservas nas cores do time · técnico maior na área técnica ·
+  presidente como peça de BOTÃO com o busto (quem tem presidente não ganha o bonequinho do técnico) · torcida lateral em 2 fileiras
+  de gente maior (em pé) · fotógrafos de colete azul com lente clara · "FIM DE JOGO" no campo com o vencedor/torcida/bandeirão
+  comemorando · cabeceiras pulando e bandeirão balançando no gol · aro dourado no artilheiro (~9 s) · bandeirão de cima = o de baixo.
+- Só desenho (placar/motor/relógio/som intactos). Mockups em `scripts/mockups/campo2d-melhorias/`. Reverter = reverter os commits do pacote.
+- Pendente: levar pro campo do MAPA onde ele ainda usar o 2D · `scripts/testa-campo2d-torcida.mts` já quebrava no trecho do bandeirão (JSX/CSS no node).
