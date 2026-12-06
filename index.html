@@ -22,6 +22,25 @@
     <!-- Google AdSense: carregador existente para verificação. A configuração de
          anúncios automáticos fica no painel; este código não confirma aprovação H5. -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7150600438130611" crossorigin="anonymous"></script>
+    <!-- 📈 Pixel da Meta (06/12, campanha do Diego). Só liga em leilaolegends.com: localhost, prévias e
+         bidlegendsarena.com não mandam nada. Os eventos do jogo saem de src/escalacao/pixel.ts, sem dado pessoal. -->
+    <script>
+    if (/(^|\.)leilaolegends\.com$/.test(location.hostname)) {
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '1465110659121387');
+    fbq('track', 'PageView');
+    }
+    </script>
+    <noscript><img height="1" width="1" style="display:none" alt=""
+    src="https://www.facebook.com/tr?id=1465110659121387&ev=PageView&noscript=1"
+    /></noscript>
 
   <meta name="description" content="Jogo de futebol com leilões de jogadores, partidas contra a máquina, salas online e modo carreira. Monte seu time e dispute campeonatos.">
 

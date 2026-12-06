@@ -1308,6 +1308,7 @@ import { donoSaiDoBafo } from './bafo2-sair'
 import { calendarioBafo } from './bafo2'
 import { pacotesConquistas, chaveCartaTema, type MemoriaConquistas } from './conquistas' // 🏅 Leilão de Conquistas (25/11)
 import { premioDaLiga, premiosCopaDraft, cartaPermitidaDraft, type RegrasDraft, ordemDoDraft, nomesOcupados, cartasLivres, acharCarta, chaveJogador, escolhaAutomatica, podemSair, DRAFT_ESCOLHA_MS, DRAFT_ESCOLHA_MINHA_MS, DRAFT_REVELA_MS, type DraftCarry, MLD_DRAFT_VALOR, MLD_ESCALA_MS, MLD_LEILAO_MS, MLD_IGUALAR_MS, podemSairMinha, reservaMaisBarata, podeIrProLeilao, martelo, xiPorOrdem, podeSondarCarta, botDaSobra, botPodeSoltar, ordenaBotPelaForca, podePassarDraft, type LoteDraft, setDraftBasquete, elencoMaxDraft, titularesDraft, baralhoDoDraft } from './liga-draft' // 📋 Liga Draft (19/10)
+import { pixel } from './pixel' // 📈 pixel da Meta (06/12)
 
 export const START_MONEY = 100
 // 🎮 "geração" da carreira solo: carreiras iniciadas a partir da cobrança do
@@ -16728,6 +16729,15 @@ function reducerComVigia(s: EscState, a: Action): EscState {
 
 export function EscProvider({ children }: { children: ReactNode }) {
   const [state, rawDispatch] = useReducer(reducerComVigia, INITIAL, init => loadSoloInProgress() ?? init)
+  // 📈 06/12 pixel da Meta: começou/terminou o leilão (partida rápida e salas online; carreira fica de fora).
+  // Olha só a TROCA de tela — abrir o jogo com partida salva no meio não conta de novo.
+  const telaPixel = useRef(state.screen)
+  useEffect(() => {
+    const antes = telaPixel.current; telaPixel.current = state.screen
+    if (antes === state.screen || state.careerOnline) return
+    if (state.screen === 'auction' && (antes === 'setup' || antes === 'lobby' || antes === 'intro' || antes === 'streamIntro')) pixel('StartAuction')
+    if (state.screen === 'end') pixel('FinishAuction')
+  }, [state.screen, state.careerOnline])
   if (import.meta.env.DEV && typeof window !== 'undefined') (window as unknown as Record<string, unknown>).__escState = state // 🔎 só no teste local (vite dev)
   // salva a partida solo em andamento (e limpa quando volta pra home)
   useEffect(() => {
