@@ -6561,6 +6561,7 @@ type Action =
   | { type: 'RESTORE_ONLINE'; state: EscState; roomId: string; roomCode: string; isHost: boolean; playerIndex: number; youUid?: string }
   | { type: 'ASSISTIR_ONLINE'; state: EscState; roomId: string; roomCode: string; youUid: string; hostUid: string } // 👁️ fantasma: só assiste (28/10)
   | { type: 'DUPLA_TOGGLE_CAT'; mgrId: number; cat: DuplaCat; uid: string } // 🤝 alguém tocou numa categoria na tela de dividir (primeiro que toca leva)
+  | { type: 'DUPLA_VOLTA'; mgrId: number; voltouUid: string } // 🔁 quem tinha sido dado como fora voltou: a divisão 3 e 3 volta
   | { type: 'DUPLA_SOLO'; mgrId: number; ficouUid: string } // 🤝 o parceiro SAIU de verdade da sala → quem ficou assume todas as categorias
   | { type: 'SYNC_STATE'; newState: EscState }
   | { type: 'SET_PRESENCE'; indices: number[]; uids?: string[] } // uids = 🤝 quem está online pelo crachá (numa dupla, os dois dividem o mesmo assento)
@@ -11729,6 +11730,16 @@ function reducerBase(state: EscState, action: Action): EscState {
       const m = seat >= 0 ? s.managers.find(x => x.id === seat) : undefined
       if (!m || m.isHuman) return state
       m.isHuman = true; m.auctionRival = false
+      return s
+    }
+    case 'DUPLA_VOLTA': {
+      const d = s.duplas?.[action.mgrId]
+      if (!d?.soloUid || !d.partnerUid) return s
+      const outro = d.soloUid === d.ownerUid ? d.partnerUid : d.ownerUid
+      if (action.voltouUid !== outro) return s
+      const { soloUid: _fora, ...resto } = d
+      void _fora
+      s.duplas = { ...s.duplas, [action.mgrId]: resto }
       return s
     }
     case 'DUPLA_SOLO': {
@@ -17890,7 +17901,12 @@ export function EscProvider({ children }: { children: ReactNode }) {
   // trocar de app derruba a conexão por alguns segundos o tempo todo, e o Diego
   // foi claro que perder o foco NÃO pode liberar nada. 25s é bem mais que uma
   // olhadinha no zap e bem menos que os 45s de uma leva.
+  // 🔁 05/12 (sala 4W4348 da História dos Gigantes, Diego: *"MT gente disse q N lacrou"*): o "sumiu" era SEM VOLTA. Minimizou
+  // pra ver o zap, a internet piscou → o parceiro assumia tudo e quem voltava nunca mais lacrava nada (15 duplas na C9D8C6).
+  // Agora: 60s fora (não 25); se MUITA gente some junta é a presença piscando, ninguém perde nada; e quem VOLTA (10s de novo
+  // na sala) recupera a parte dele — a divisão 3 e 3 volta sozinha (DUPLA_VOLTA).
   const sumidoDesdeRef = useRef<Record<string, number>>({})
+  const voltouDesdeRef = useRef<Record<string, number>>({})
   useEffect(() => {
     if (state.onlineMode !== 'online' || !state.isHost || !state.duplasMode) return
     const iv = setInterval(() => {
@@ -17899,13 +17915,29 @@ export function EscProvider({ children }: { children: ReactNode }) {
       if (!Array.isArray(online) || online.length === 0) return // sem leitura confiável: não mexe
       const agora = Date.now()
       const visto = sumidoDesdeRef.current
-      for (const [k, d] of Object.entries(st.duplas ?? {})) {
-        if (!d.partnerUid || d.soloUid) continue // sem dupla, ou já resolvido
-        for (const [uid, outro] of [[d.ownerUid, d.partnerUid], [d.partnerUid, d.ownerUid]] as const) {
+      const voltou = voltouDesdeRef.current
+      const duplas = Object.entries(st.duplas ?? {}).filter(([, d]) => !!d.partnerUid)
+      // 📶 presença piscando: muita gente "fora" ao mesmo tempo não é gente saindo, é a leitura do canal. Não mexe em ninguém.
+      const membros = duplas.flatMap(([, d]) => [d.ownerUid, d.partnerUid!])
+      const fora = membros.filter(u => !online.includes(u)).length
+      if (fora > Math.max(2, Math.floor(membros.length * 0.3))) { sumidoDesdeRef.current = {}; return }
+      for (const [k, d] of duplas) {
+        if (d.soloUid) {
+          // quem tinha sido dado como fora voltou e ficou 10s: devolve a parte dele
+          const outro = d.soloUid === d.ownerUid ? d.partnerUid! : d.ownerUid
+          if (!online.includes(outro)) { delete voltou[outro]; continue }
+          if (!voltou[outro]) { voltou[outro] = agora; continue }
+          if (agora - voltou[outro] < 10000) continue
+          delete voltou[outro]
+          rawDispatch({ type: 'DUPLA_VOLTA', mgrId: Number(k), voltouUid: outro })
+          continue
+        }
+        for (const [uid, outro] of [[d.ownerUid, d.partnerUid!], [d.partnerUid!, d.ownerUid]] as const) {
           if (online.includes(uid)) { delete visto[uid]; continue }
+          if (!online.includes(outro)) continue // os dois fora: não tem pra quem passar
           if (!visto[uid]) { visto[uid] = agora; continue }
-          if (agora - visto[uid] < 25000) continue
-          // sumiu de verdade: quem ficou assume o time inteiro
+          if (agora - visto[uid] < 60000) continue
+          // sumiu de verdade: quem ficou assume o time inteiro (até o outro voltar)
           delete visto[uid]
           rawDispatch({ type: 'DUPLA_SOLO', mgrId: Number(k), ficouUid: outro })
         }

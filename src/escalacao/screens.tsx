@@ -5288,7 +5288,7 @@ function Envelope() {
   // mas sem os controles. Na leva seguinte os papéis podem inverter.
   const minhaVez = duplaPodeAgir(state.duplas, you.id, pos, state.youUid)
   const duplaDaVez = state.duplas?.[you.id]
-  const donoDaVezUid = !minhaVez && duplaDaVez ? duplaDaVez.cats?.[pos] : undefined
+  const donoDaVezUid = !minhaVez && duplaDaVez ? (duplaDaVez.soloUid ?? duplaDaVez.cats?.[pos]) : undefined
   const quemDecide = !minhaVez && duplaDaVez
     ? (donoDaVezUid === duplaDaVez.ownerUid ? duplaDaVez.ownerName : duplaDaVez.partnerName)
     : null
