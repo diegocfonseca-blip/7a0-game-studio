@@ -146,6 +146,20 @@ for (const [nome, extra] of [['liga', {}], ['Copa dos 8', { copaMode: 'liga_copa
   ok(s.screen === 'season' && recusou > 0 && aceitou > 0 && !levas.has('LAT') && !levas.has('MEI'), `dupla: quem manda lacra (${aceitou}×), o parceiro é barrado (${recusou}×), só 3 levas (${[...levas].join(' · ')})`)
   ok(s.managers.filter(m => m.isHuman).every(m => m.squad.filter(c => !c.fake).length === 5), 'dupla: os dois times fecham com 5')
 }
+// 🧭 quem fica onde (07/12): os 2 primeiros da lista são da Defesa, os 2 últimos do Ataque. Defensor nunca é o mais adiantado e
+// atacante nunca é o último homem — na quadra do jogo (`FUTSAL_VAGAS`: profundidade 1 = atrás) e no campinho (lido do arquivo: y maior = atrás).
+{
+  const { FUTSAL_VAGAS } = await import('../src/escalacao/campo2d-motor')
+  const { readFileSync } = await import('node:fs')
+  const fonte = readFileSync(new URL('../src/escalacao/futsal-campinho.tsx', import.meta.url), 'utf8')
+  for (const f of FORMACOES_FUTSAL) {
+    const v = FUTSAL_VAGAS[f].map(x => x[1])
+    ok(Math.min(v[2], v[3]) < Math.min(v[0], v[1]) && Math.max(v[0], v[1]) > Math.max(v[2], v[3]), `${rotuloFormacao(f)} na quadra: o mais adiantado é do Ataque e o último homem é da Defesa`)
+    const m = fonte.match(new RegExp(`'${f}': \\[\\[(\\d+), (\\d+)\\], \\[(\\d+), (\\d+)\\], \\[(\\d+), (\\d+)\\], \\[(\\d+), (\\d+)\\]\\]`))
+    const y = m ? [m[2], m[4], m[6], m[8]].map(Number) : []
+    ok(y.length === 4 && Math.min(y[2], y[3]) < Math.min(y[0], y[1]) && Math.max(y[0], y[1]) > Math.max(y[2], y[3]), `${rotuloFormacao(f)} no campinho: idem (${y.join(' ')})`)
+  }
+}
 // 🧩 a formação pesa: os mesmos pesos na tela e no motor, e fechado/pra cima puxam pra lados opostos
 ok(FORMACOES_FUTSAL.every(f => !!FUTSAL_PESO[f]), 'toda formação tem peso')
 ok(FUTSAL_PESO['fs-3-1'][1] > FUTSAL_PESO['fs-2-2'][1] && FUTSAL_PESO['fs-1-3'][0] > FUTSAL_PESO['fs-2-2'][0] && FORMACOES_FUTSAL.every(f => Math.abs(FUTSAL_PESO[f][0] + FUTSAL_PESO[f][1] - 2) < 0.01), 'fechado defende mais, pra cima ataca mais, e nenhuma formação soma mais que a outra')

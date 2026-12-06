@@ -85,11 +85,13 @@ const grupoDe = (pos?: string): Grupo => pos === 'GOL' ? 'GOL' : pos === 'LAT' ?
 export const tamanhoDoTime = (formacao?: FormationKey | string) => formacao === 'kings' ? 7 : ehFutsal(formacao) ? 5 : 11
 // ⚽🟦 FUTSAL (06/12): onde cada um dos 4 de linha fica, por formação — [largura 0–68, profundidade (1 = atrás · 0,08 = na frente), papel].
 // A ordem é a do elenco: os da Defesa primeiro, depois os do Ataque (no 3-1 um do Ataque recua; no 1-3 e no 1-2-1 um da Defesa sobe).
-const FUTSAL_VAGAS: Record<string, [number, number, Grupo][]> = {
+// 🧭 07/12 (Diego: *"tá estranho defesa jogando no ataque"*): quem é da DEFESA nunca é o mais adiantado e quem é do ATAQUE nunca é o
+// último homem. No meio qualquer um joga. A trava `npm run futsal` confere isto aqui e no campinho (`FUTSAL_DESENHO`).
+export const FUTSAL_VAGAS: Record<string, [number, number, Grupo][]> = {
   'fs-2-2': [[20, 1, 'DEF'], [48, 1, 'DEF'], [20, 0.12, 'ATA'], [48, 0.12, 'ATA']],
   'fs-1-2-1': [[34, 1, 'DEF'], [10, 0.58, 'MEI'], [58, 0.58, 'MEI'], [34, 0.08, 'ATA']],
-  'fs-3-1': [[14, 1, 'DEF'], [54, 1, 'DEF'], [34, 1, 'DEF'], [34, 0.1, 'ATA']],
-  'fs-1-3': [[34, 1, 'DEF'], [34, 0.08, 'ATA'], [10, 0.16, 'ATA'], [58, 0.16, 'ATA']],
+  'fs-3-1': [[16, 1, 'DEF'], [36, 1, 'DEF'], [58, 0.88, 'LAT'], [34, 0.1, 'ATA']],
+  'fs-1-3': [[34, 1, 'DEF'], [10, 0.3, 'MEI'], [58, 0.16, 'ATA'], [34, 0.08, 'ATA']],
   'fs-2-1-1': [[20, 1, 'DEF'], [48, 1, 'DEF'], [34, 0.58, 'MEI'], [34, 0.08, 'ATA']],
   'fs-1-1-2': [[34, 1, 'DEF'], [34, 0.6, 'MEI'], [20, 0.1, 'ATA'], [48, 0.1, 'ATA']],
 }

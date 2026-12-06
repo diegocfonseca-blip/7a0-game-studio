@@ -16461,3 +16461,6 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
   não estava na lista de posições do `JogadorNoCampo`); (2) textos da espera ainda diziam "11" ("entra com os 11 piores", "com 11 no papel")
   — agora leem `tamTime()` ou falam "o time"; (3) o quiz "Quem é esse jogador?" passou a aparecer também na espera da Liga + Libertadores,
   Champions e Super Mundial (antes só Copa do Mundo/Euro/Copa América e regionais), com 5 ou 11.
+- 🧭 07/12 (Diego: *"tá estranho defesa… jogando no ataque"* → *"Pode"*): no futsal, defensor nunca é o mais adiantado e atacante nunca é o
+  último homem (no 1-3 o 2º defensor ia de centroavante; no 3-1 o atacante ia de zagueiro central). Mexe só em `FUTSAL_VAGAS` (quadra) e
+  `FUTSAL_DESENHO` (campinho); a trava `npm run futsal` confere as 6 formações nos dois.
