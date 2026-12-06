@@ -16461,3 +16461,7 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
   não estava na lista de posições do `JogadorNoCampo`); (2) textos da espera ainda diziam "11" ("entra com os 11 piores", "com 11 no papel")
   — agora leem `tamTime()` ou falam "o time"; (3) o quiz "Quem é esse jogador?" passou a aparecer também na espera da Liga + Libertadores,
   Champions e Super Mundial (antes só Copa do Mundo/Euro/Copa América e regionais), com 5 ou 11.
+
+## 06/12 — Campo 2D nas salas: padrão 2,5× → 3× (30 s por jogo)
+- ✅ Publicado. Diego achou lento (*"Sim sobe"*). `VEL2D_SALA_PADRAO = 3` (sala sem Manual/stream; com Manual o dono segue escolhendo 1×–4×). As copas do relógio do BANCO (Copa do Mundo/Euro, regionais, Liberta/Mundial/Champions das salas) seguem 2,5× (`VEL2D_BANCO_PADRAO`, `DUR_2D_SALA_MS` e a função SQL de `docs/sql/campo2d-sala-2-5x.sql`): trocar exige mexer na função do banco (trava a API 1–3 min) — só quando o Diego quiser, em horário calmo. Quadra 2D do basquete continua 60 s.
+- ⏸️ Guardado no branch, NÃO publicado (Diego: "depois a gente revê"): commit ede3345f — Modo Manual lido 1× por conta e retrospecto reaproveitado 60 s (a vigia viu a Vila Yolanda FC lendo user_colors ~44×/min).
