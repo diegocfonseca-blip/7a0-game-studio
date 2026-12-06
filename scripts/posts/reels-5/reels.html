@@ -104,6 +104,8 @@ window.render=t=>{
     })
     el.querySelectorAll('[data-campo]').forEach(im=>{const de=+(im.dataset.at||0);const f=quadro(+(im.dataset.de||0),Math.max(0,a-de),im.dataset.hold);const max=+(im.dataset.max||9999);im.src=`campo${im.dataset.campo==='A'?'':im.dataset.campo}/q${String(Math.min(max,f)).padStart(4,'0')}.jpg`})
     el.querySelectorAll('[data-conta]').forEach(e=>{const [de,ate,at,du]=e.dataset.conta.split(',').map(Number);const k=cl((a-at)/du);e.textContent=Math.round(de+(ate-de)*k)+(e.dataset.suf||'')})
+    el.querySelectorAll('[data-digita]').forEach(e=>{const tx=e.dataset.digita,at=+(e.dataset.at||0);e.textContent=tx.slice(0,Math.max(0,Math.floor((a-at)*12)))})
+    el.querySelectorAll('[data-pisca-cursor]').forEach(e=>{e.style.opacity=Math.floor(a*2.5)%2?0:1})
     el.querySelectorAll('[data-some]').forEach(e=>{if(a>+e.dataset.some)e.style.opacity=Math.max(0,1-(a-e.dataset.some)/0.25)})
   })
   document.getElementById('flash').style.opacity=flash

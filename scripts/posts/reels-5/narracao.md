@@ -70,3 +70,31 @@ explicar em passos, mostrar o jogo rolando no fim, fechar com o convite.
 | 5 | Passo quatro: o leilão ao vivo, com blefe… e muita zoeira no chat. |
 | 6 | Passo cinco: começa a liga, todo mundo contra todo mundo no campo 2D. |
 | 7 | Leilão Legends. É grátis e é no celular. Cria a sala e chama a turma! |
+
+## 🎬 Reels 6 — "Não precisa baixar nada" (foco: VISITAS NO SITE) · ~39 s
+
+| Cena | Tempo | Narração |
+|---|---|---|
+| 1. Gancho | 0–4,6 s | Quer jogar com os amigos? Não precisa baixar nada. |
+| 2. Passo 1 | 4,6–9,8 s | Um: abre o navegador e digita leilão legends ponto com. Celular, computador ou tablet. |
+| 3. Passo 2 | 9,8–15 s | Dois: cria uma sala e manda o código pra turma. É só abrir o link. |
+| 4. Passo 3 | 15–20,6 s | Três: cabe até trinta e seis pessoas na mesma sala. |
+| 5. Passo 4 | 20,6–26 s | Quatro: leilão de lendas às cegas. Quem dá mais, leva. |
+| 6. Campinho | 26–32,2 s | E o seu time entra em campo, ao vivo, na sua tela. |
+| 7. Fecho | 32,2–39,2 s | Leilão Legends. De graça, no navegador. Entra agora: leilão legends ponto com. |
+
+Legenda do post: "Sem baixar nada 📲❌ Abre o navegador, entra em leilaolegends.com, cria a sala e chama até 35 amigos 🔨⚽ Link na bio!"
+
+## 🎬 Reels 7 — "Você contra 35 amigos" (foco: SEGUIDORES) · ~38 s
+
+| Cena | Tempo | Narração |
+|---|---|---|
+| 1. Gancho | 0–5 s | Você e mais trinta e cinco amigos. Cem moedas pra cada. Só um campeão. |
+| 2. Passo 1 | 5–10,4 s | Um: cada um dá o lance no envelope. Ninguém vê o lance do outro. |
+| 3. Passo 2 | 10,4–15 s | Dois: abre os envelopes... e você perdeu por uma moeda. |
+| 4. Passo 3 | 15–19,4 s | Três: monta o seu time com quem você comprou. |
+| 5. Passo 4 | 19,4–25,8 s | Quatro: e vê ele jogar no campinho, lance por lance. |
+| 6. Zoeira | 25,8–30,8 s | E a zoeira no chat não tem fim. |
+| 7. Fecho | 30,8–37,8 s | Segue a gente pra não perder nada. Joga no navegador, sem baixar: leilão legends ponto com. |
+
+Legenda do post: "Quem ganha o leilão na sua turma? 😈 Segue @leilaolegendscom e marca o amigo que perde por 1 moeda 🪙"
