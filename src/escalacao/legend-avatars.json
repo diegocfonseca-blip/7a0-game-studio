@@ -1503,5 +1503,12 @@
     "year": 2010,
     "src": "/avatars/lendas-v3/david-villa-barcelona-2010.webp",
     "transparent": true
+  },
+  {
+    "name": "Gareth Bale",
+    "club": "Real Madrid",
+    "year": 2018,
+    "src": "/avatars/lendas-v3/gareth-bale-real-madrid-2018.webp",
+    "transparent": true
   }
 ]

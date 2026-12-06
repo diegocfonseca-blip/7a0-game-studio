@@ -2111,7 +2111,7 @@ const ATA_EU: C[] = [
   { name: "Martinelli", club: "Arsenal", year: 2023, fame: 3, lo: 74, hi: 82 },
   { name: "Viktor Gyökeres", club: "Sporting", year: 2024, fame: 4, lo: 82, hi: 88 },
   { name: "Nico Williams", club: "Athletic Bilbao", year: 2024, fame: 4, lo: 79, hi: 86 },
-  { name: "Gareth Bale", club: "Real Madrid", year: 2016, fame: 4, lo: 86, hi: 92 },
+  { name: "Gareth Bale", club: "Real Madrid", year: 2018, fame: 5, lo: 90, hi: 96, bio: "Cinco Champions pelo Real Madrid. Na final de 2018, saiu do banco, marcou duas vezes contra o Liverpool e foi eleito o melhor em campo. Um dos gols foi de bicicleta." },
   { name: "Eden Hazard", club: "Chelsea", year: 2015, fame: 5, lo: 90, hi: 96 },
   { name: "Son Heung-min", club: "Tottenham", year: 2020, fame: 4, lo: 83, hi: 89 },
   { name: "Ali Dia (o falso primo do Weah)", club: "Southampton", year: 1996, fame: 1, lo: 48, hi: 64, folk: true, bio: "Entrou no Southampton fingindo ser primo do George Weah. Jogou 53 minutos, foi substituído e sumiu — a maior trapaça do futebol." },
