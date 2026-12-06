@@ -17,7 +17,9 @@ export function espacoDaArquibancada(posicao: number, linha: number, escala: num
   const naEscada = posicoesDasEscadas(setorDividido, horizontal).some(centro => Math.abs(posicao - centro) * comprimento < escala * 1.28)
   // 06/12: o banco fica COLADO no campo (antes ficava no fundo, com torcedor na frente dele)
   const naUltimaFileira = horizontal ? linha < 2 : linha > 0
-  return naEscada || ladoDosBancos && naUltimaFileira && BANCOS.some(centro => Math.abs(posicao - centro) < 0.061)
+  // 06/12 (Diego: "parece que está em cima da torcida"): atrás do banco NÃO tem torcedor — o banco ocupa o vão inteiro
+  void naUltimaFileira
+  return naEscada || ladoDosBancos && BANCOS.some(centro => Math.abs(posicao - centro) < 0.078)
 }
 
 /** Desenhada no fundo em cache. As faixas mantêm as dimensões em pé e deitadas. */
@@ -63,7 +65,12 @@ export function desenharArquibancada(g: CanvasRenderingContext2D, horizontal: bo
     const w = comprimento * .125
     const longo = posicao * comprimento - w / 2
     const cor = cores[1 - i][0] ?? '#65716b', cor2 = cores[1 - i][1] ?? '#f4ecd6'
-    // chão + moldura
+    // o VÃO do banco: um recorte de concreto claro na arquibancada inteira (nenhum torcedor atrás), com mureta dos lados
+    const vao = comprimento * .156, v0 = posicao * comprimento - vao / 2
+    bloco(v0, 0, vao, profundidade, '#0e1315')
+    bloco(v0 + 1.5, 0, vao - 3, profundidade, '#7d857f')
+    bloco(v0 + 1.5, horizontal ? profundidade - 2 : 0, vao - 3, 2, '#565d58')
+    // chão + moldura do banco
     bloco(longo - 1, fundo - (horizontal ? 0 : 1), w + 2, faixa + 1, '#0e1315')
     bloco(longo, fundo, w, faixa, '#39424a')
     // cobertura de acrílico no lado da arquibancada, com a faixa na cor do time

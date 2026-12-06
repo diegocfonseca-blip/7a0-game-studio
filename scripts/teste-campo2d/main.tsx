@@ -36,7 +36,7 @@ function Bancada() {
     {q.get('legenda') && <p style={{ textAlign: 'center', fontFamily: 'Arial', fontSize: 13, margin: '0 0 8px', whiteSpace: 'pre-line' }}>{q.get('legenda')}</p>}
     <Campo2D climaForcado={(q.get('clima') as 'sol' | 'nublado' | 'chuva' | null) ?? undefined} noiteForcada={q.has('noite') ? q.get('noite') === '1' : undefined}
       estadio={q.has('grama') ? { grama: Number(q.get('grama')), lotacao: Number(q.get('lot') ?? 1) } : undefined} replay={q.get('replay') === '1'} roundKey={Number(q.get('rk') ?? 14)} minuto={min} roundMs={DUR_2D_MS / VEL} gols={gols} fechado={min >= 93}
-      casa={{ nome: NCASA, cor: CCASA, cartas: casa, mascote: carimboDoTime(NCASA), escudo: <Escudo nome={NCASA} size={110} />, tecnico: 'Telê Santana' }}
+      casa={{ nome: NCASA, cor: CCASA, cartas: casa, mascote: carimboDoTime(NCASA), escudo: <Escudo nome={NCASA} size={110} />, tecnico: 'Telê Santana', presidente: q.get('pres') }}
       fora={{ nome: NFORA, cor: CFORA, cartas: fora, mascote: carimboDoTime(NFORA), escudo: <Escudo nome={NFORA} size={110} />, tecnico: 'Mourinho' }} />
   </>
 }

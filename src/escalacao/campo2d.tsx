@@ -746,22 +746,33 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
       }
       // 🧑‍💼 O PRESIDENTE NA BEIRA DO CAMPO (21/10, Diego: *"para quem tem um personagem"*): o boneco da conta, um pouco mais
       // pra frente na lateral que o técnico; no gol do time dele, pula de alegria
+      // 🔘 06/12 (Diego: "o presidente eu prefiro com o rostinho do usuário em forma de botão também"): peça de BOTÃO igual
+      // à dos jogadores (base, sombra, aro na cor do clube), na área técnica. Quem tem presidente não ganha o bonequinho do técnico.
+      const temPres: [boolean, boolean] = [false, false]
       for (const [lado, pres, yy] of [[0, vivo.current.casa.presidente, L * 0.6], [1, vivo.current.fora.presidente, L * 0.4]] as const) {
         const foto = pres ? img(pres) : null
         if (!foto || !foto.complete || !foto.naturalWidth) continue
-        const RP = Math.max(9, S * 1.9), pula = cena.festa && cena.festa.lado === lado ? Math.abs(Math.sin(cena.t * 9)) * RP * 0.6 : 0
-        const [X, Y0] = deitado ? tr(W + PADT * 0.55, yy) : tr(-PADX * 0.42, yy), Y = Y0 - pula
-        cx.save(); cx.beginPath(); cx.arc(X, Y, RP, 0, 7); cx.fillStyle = GOLD; cx.fill(); cx.clip(); cx.drawImage(foto, X - RP, Y - RP, RP * 2, RP * 2); cx.restore()
-        cx.beginPath(); cx.arc(X, Y, RP, 0, 7); cx.lineWidth = 2.5; cx.strokeStyle = INK; cx.stroke()
+        temPres[lado] = true
+        const RP = Math.max(9, S * 1.95), comemora = (cena.festa && cena.festa.lado === lado) || fimLado === lado
+        const pula = comemora ? Math.abs(Math.sin((cena.festa ? cena.t : tempoTorcida) * 9)) * RP * 0.6 : 0
+        const [X, Y0] = estadioDetalhado ? tr(deitado ? W + PADT * .60 : -PADX * .30, lado === 0 ? L * .64 : L * .36) : deitado ? tr(W + PADT * 0.55, yy) : tr(-PADX * 0.42, yy), Y = Y0 - pula
+        const cor = lado === 0 ? corCasa : corFora
+        cx.beginPath(); cx.ellipse(X + 1, Y0 + RP * .53, RP * 1.08, RP * .62, 0, 0, 7); cx.fillStyle = 'rgba(0,0,0,.28)'; cx.fill()
+        cx.beginPath(); cx.arc(X, Y + 2, RP + 1, 0, 7); cx.fillStyle = '#111913'; cx.fill()
+        cx.save(); cx.beginPath(); cx.arc(X, Y, RP, 0, 7); cx.fillStyle = '#fff'; cx.fill(); cx.clip(); cx.drawImage(foto, X - RP, Y - RP, RP * 2, RP * 2); cx.restore()
+        cx.beginPath(); cx.arc(X, Y, RP, 0, 7); cx.lineWidth = 3.5; cx.strokeStyle = cor; cx.stroke()
+        cx.beginPath(); cx.arc(X, Y, RP + 2.2, 0, 7); cx.lineWidth = 1.5; cx.strokeStyle = GOLD; cx.stroke()
+        cx.beginPath(); cx.arc(X, Y, RP * .84, Math.PI * 1.08, Math.PI * 1.75); cx.lineWidth = Math.max(1, RP * .11); cx.strokeStyle = 'rgba(255,255,255,.55)'; cx.stroke()
         const rot = t('PRESIDENTE', 'PRESIDENT')
-        if (deitado) { cx.font = fonte(Math.max(7, S * 0.8)); cx.fillStyle = GOLD; cx.textAlign = 'center'; cx.fillText(rot, X, Y + RP + S * 1.0) }
-        else { cx.save(); cx.translate(X, Y + RP + 4); cx.rotate(-Math.PI / 2); cx.font = fonte(Math.max(7, S * 1.0)); cx.textAlign = 'right'; cx.fillStyle = GOLD; cx.fillText(rot, 0, 4); cx.restore() }
+        if (deitado) { cx.font = fonte(Math.max(7, S * 0.8)); cx.fillStyle = GOLD; cx.textAlign = 'center'; cx.fillText(rot, X, Y0 + RP + S * 1.0) }
+        else { cx.save(); cx.translate(X, Y0 + RP + 5); cx.rotate(-Math.PI / 2); cx.font = fonte(Math.max(7, S * 1.0)); cx.textAlign = 'right'; cx.fillStyle = GOLD; cx.fillText(rot, 0, 4); cx.restore() }
       }
       for (const [lado, tec, yy] of [[0, casa.tecnico, L * 0.72], [1, fora.tecnico, L * 0.28]] as const) {
         const RR = Math.max(7, S * 1.5), camisa = lado === 0 ? corCasa : corFora
         const [X, Y] = estadioDetalhado
           ? tr(deitado ? W + PADT * .60 : -PADX * .30, lado === 0 ? L * .64 : L * .36)
           : deitado ? tr(W + PADT * .55, yy) : tr(-PADX * .42, yy)
+        if (estadioDetalhado && temPres[lado]) continue // 🔘 o botão do presidente já está na área técnica
         tecnicosDaLateral?.[lado](cx, X, Y, (tecnicoComemorando && cena.festa?.lado === lado) || (fimLado === lado && Math.sin(tempoTorcida * 5) > -.3))
         if (!tec) continue
         if (!estadioDetalhado) {
