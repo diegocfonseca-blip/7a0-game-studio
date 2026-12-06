@@ -51,6 +51,13 @@ const FORM_NEED: Record<FormationKey, Record<Sector, number>> = {
   '5-4-1': { GOL: 1, LAT: 2, ZAG: 3, MEI: 4, ATA: 1 },
   kings: { GOL: 1, LAT: 0, ZAG: 2, MEI: 2, ATA: 2 }, // 👑 só existe pro tipo (a Dinastia nunca usa)
   pokemon: { GOL: 1, LAT: 1, ZAG: 1, MEI: 1, ATA: 2 }, // ⚡ idem
+  // ⚽🟦 futsal: idem (só pro tipo)
+  'fs-2-2': { GOL: 1, LAT: 0, ZAG: 2, MEI: 0, ATA: 2 },
+  'fs-1-2-1': { GOL: 1, LAT: 0, ZAG: 2, MEI: 0, ATA: 2 },
+  'fs-3-1': { GOL: 1, LAT: 0, ZAG: 2, MEI: 0, ATA: 2 },
+  'fs-1-3': { GOL: 1, LAT: 0, ZAG: 2, MEI: 0, ATA: 2 },
+  'fs-2-1-1': { GOL: 1, LAT: 0, ZAG: 2, MEI: 0, ATA: 2 },
+  'fs-1-1-2': { GOL: 1, LAT: 0, ZAG: 2, MEI: 0, ATA: 2 },
 }
 const SECTORS: Sector[] = ['GOL', 'LAT', 'ZAG', 'MEI', 'ATA']
 const SECTOR_LABEL: Record<Sector, string> = { GOL: 'Goleiros', LAT: 'Laterais', ZAG: 'Zagueiros', MEI: 'Meio-campo', ATA: 'Ataque' }
