@@ -14270,7 +14270,7 @@ export function PyramidSeasonScreen() {
     const ultimoSede=roundReady&&myMatch?{gf:myMatch.hId===youId?myMatch.hg:myMatch.ag,ga:myMatch.hId===youId?myMatch.ag:myMatch.hg,rival:(state.careerRivals??[]).some(r=>newestTeamName(r.team)===newestTeamName(myMatch.hId===youId?myMatch.a:myMatch.h))}:null
     const festaSede=carreataAtiva(state,youId)
     const fatosSede=mgrMe?fatosDoBairro(state,mgrMe,roundReady&&!!myMatch):[]
-    const chegadaIlustrada=state.sport!=='basquete'&&state.onlineMode!=='online'&&!state.co2
+    const chegadaIlustrada=state.sport!=='basquete'&&state.onlineMode!=='online'&&!state.co2?.espelho // 🌐 07/12: carreira online também (a cena é do aparelho)
     const todasCenasSede=previa&&!chegadaGrande&&(!novaCentral||round>0||festaSede||chegadaIlustrada&&fatosSede.some(f=>f.acao==='contratacao'))?cenasDoBairro({
       chegadaIlustrada,mapaDisponivel:stadiumMapAvailable,
       viagem:copaPlaying&&myCopaTie&&copaFase&&/final/i.test(copaFase.name)?{id:`${sn}:${copaRound}:${cupLiveKey}`,adversario:myCopaTie.a.teamId===youId?myCopaTie.b.name:myCopaTie.a.name,fase:copaFase.name}:undefined,fatos:fatosSede,chave:`${state.seed}:${sn}:${round}`,carreiraKey:`${state.seed}:${youId}`,tituloId:(()=>{const t=round===0?sn-1:sn,cr=state.careerCronica?.[`m${youId}`]?.find(x=>x.t===t),intl=(state.careerInternationalHistory??[]).filter(x=>x.season===t&&(x.userClubId===youId||x.userClubId===undefined&&x.userTeam===euNome));return `${t}:${cr?.campeao??0}:${cr?.copa??0}:${cr?.sup??0}:${intl.map(x=>`${x.libertadores}-${x.champions}-${x.mundial}`).join('-')}`})(),temporada:sn,rodada:round,clube:euNome,t:tr,
