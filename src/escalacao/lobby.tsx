@@ -2578,6 +2578,15 @@ export function EscLobby() {
         }
       } catch { /* a lista segue */ }
     }
+    // ⚽🟦 07/12 (Diego: "precisa de um selo simples, sem cor, de Futsal"): a lista magra não traz a formação — a mesma pergunta
+    // minúscula (só os ids) acha as salas de futsal pro selo. Sem resposta = sem selo, nada mais muda.
+    if (ids.length) {
+      try {
+        const { data: fs } = await supabase.from('game_rooms').select('id, fs:game_state->>formation').in('id', ids).like('game_state->>formation', 'fs-%')
+        const futsal = new Map((fs ?? []).map(x => [(x as { id: string }).id, (x as { fs: string }).fs]))
+        if (futsal.size) for (let i = 0; i < list.length; i++) { const f = futsal.get(list[i].id); if (f) list[i] = { ...list[i], game_state: { ...(list[i].game_state as GS), formation: f } as GS } }
+      } catch { /* a lista segue */ }
+    }
     // 🌴 19/11 (Diego: *"as salas abertas que tiver jogando tem que ter um selo de Vice City da cor temática"*): a mesma pergunta
     // minúscula (só os ids) marca a sala Vice City pro selo neon na lista.
     if (ids.length) {
@@ -5491,7 +5500,7 @@ export function EscLobby() {
                       <span className="shrink-0 text-[9px] font-black px-1.5 py-0.5 rounded border-2 border-black leading-none" style={{ background: 'linear-gradient(90deg,#ff4fd8,#7a1d7e)', color: '#fff', boxShadow: '0 0 6px #ff4fd8, 2px 2px 0 #000', textShadow: '0 0 4px #4ff3ff', ...OSWALD }} title="Vice City">🌴 VICE CITY</span>
                     )}
                     {/* 🌍 05/12 (Diego: "selinho nas salas abertas com nome de super mundial… dourado"): Liga + Super Mundial ou Só Super Mundial */}
-                    {String((r.game_state as { formation?: string } | undefined)?.formation ?? '').startsWith('fs-') && <span className="shrink-0 text-[9px] font-black px-1.5 py-0.5 rounded border-2 border-black leading-none" style={{ background: '#1769c2', color: '#fff', ...OSWALD }} title="Futsal">🟦 FUTSAL</span>}
+                    {String((r.game_state as { formation?: string } | undefined)?.formation ?? '').startsWith('fs-') && <span className="shrink-0 text-[9px] font-black px-1.5 py-0.5 rounded border-2 border-black leading-none" style={{ background: '#fff', color: '#000', ...OSWALD }} title="Futsal">FUTSAL</span>}
                     {/* 🏷️ 05/12: o selo dourado do Super Mundial saiu daqui — a competição mora na etiqueta da linha de baixo (copaEtq) */}
                     {duplasRoom && (
                       <span className="shrink-0 text-[9px] font-black px-1.5 py-0.5 rounded border-2 border-black leading-none" style={{ background: PURPLE, color: '#fff', ...OSWALD }} title={tr('Sala de duplas: cada time é comandado por 2 pessoas', 'Duos room: each team is run by 2 people')}>{tr('🤝 DUPLAS', '🤝 DUOS')}</span>
