@@ -51,7 +51,12 @@ export function criarBandeiroesComplexo(scene: THREE.Scene, seats: readonly Asse
     const rows = [...new Set(lista.map(s => s.row))].sort((a, b) => a - b)
     const alvo = rows[Math.min(rows.length - 1, 4)]
     const fila = lista.filter(s => s.row === alvo).sort((a, b) => Math.atan2(a.position.z, a.position.x) - Math.atan2(b.position.z, b.position.x))
-    for (let i = 0; i < POR_LADO && fila.length; i++) pontos[l].push(fila[Math.floor((i + .5) * fila.length / POR_LADO)])
+    // no MEIO do setor de cada torcida (antes ia pras quinas, fora do quadro das câmeras): o do centro e um de cada lado, a ~14 m
+    if (!fila.length) continue
+    const meio = Math.floor(fila.length / 2), c = fila[meio].position
+    const dist = (s: AssentoComplexo) => Math.hypot(s.position.x - c.x, s.position.z - c.z)
+    const esq = fila.slice(0, meio).reverse().find(s => dist(s) >= 14), dir = fila.slice(meio + 1).find(s => dist(s) >= 14)
+    for (const s of [esq, fila[meio], dir]) if (s && pontos[l].length < POR_LADO) pontos[l].push(s)
   }
   const geo = new THREE.PlaneGeometry(LARG, ALT)
   const meshes: THREE.Mesh[] = []
