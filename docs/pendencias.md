@@ -16490,3 +16490,6 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
 - NÃO FEITO / a decidir: escudos de batismo parecidos com clubes reais (São Luiz FC ~ SPFC, Grêmio FBPA, Internacional de Madrid…)
   podem pesar na revisão por marca. Menu "Comunidade"/"Loja" no topo funciona (Loja abre a loja), não mexi.
 - Depois de publicar: AdSense → "Confirmo que corrigi" → pedir revisão. Não liga anúncio no jogo.
+- 06/12 (2ª rodada, pedido do Diego): menu de cima "Comunidade" → /comunidade/ e "Loja do clube" → página pública /loja/ (no jogo o toque
+  continua abrindo a loja; /#loja abre a loja sozinha). Loja/Pix sem WhatsApp pessoal: tudo vai pra contato@leilaolegends.com
+  (`EMAIL_CONTATO`). "Maiores de 12" também em Como jogar e Sobre. Ficou com WhatsApp: o pedido de escudo de CLÃ (cla.tsx), fora da loja.

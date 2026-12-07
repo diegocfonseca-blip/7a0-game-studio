@@ -67,12 +67,18 @@ export function HomeV03(p: HomeProps) {
   const t = useT()
   const id = useId()
   const shortcuts = useRef<HTMLDivElement>(null)
+  // 🛒 06/12 (auditoria AdSense): a página pública /loja/ manda pra cá com #loja — abre a Loja do clube sozinha, uma vez
+  useEffect(() => {
+    if (typeof location === 'undefined' || location.hash !== '#loja') return
+    const id = window.setTimeout(() => { shortcuts.current?.querySelector<HTMLButtonElement>('button.hv3-shop')?.click(); try { history.replaceState(null, '', location.pathname + location.search) } catch { /* ok */ } }, 400)
+    return () => window.clearTimeout(id)
+  }, [])
   const howId = `${id}-how`, communityId = `${id}-community`
   const bb = !!p.bb, racing = !!p.racing
   return <><div className={`ll-home home-v03${bb ? ' hv3-bb' : ''}${racing ? ' hv3-f1' : ''}`}>
     <header className="hv3-top"><div className="hv3-wrap">
       <div className="hv3-brand"><span className="hv3-monogram" aria-hidden="true">{racing ? 'PL' : bb ? 'BL' : 'LL'}</span><span><strong>{racing ? 'PISTA LEGENDS' : bb ? 'BIDLEGENDS' : 'LEILÃO LEGENDS'}</strong><small>{racing ? t('SUA ESCUDERIA. SUA HISTÓRIA.', 'YOUR TEAM. YOUR STORY.') : bb ? t('SEU QUINTETO. SUA LENDA.', 'YOUR FIVE. YOUR LEGEND.') : t('SEU CLUBE. SUA HISTÓRIA.', 'YOUR CLUB. YOUR STORY.')}</small></span></div>
-      <nav aria-label={t('Atalhos da home', 'Home shortcuts')}><a href={`#${howId}`}>{t('Como jogar', 'How to play')}</a><a href={`#${communityId}`}>{t('Comunidade', 'Community')}</a><a href={`#${communityId}`} onClick={e => { const button = shortcuts.current?.querySelector<HTMLButtonElement>('button.hv3-shop'); if (button) { e.preventDefault(); button.click() } }}>{t('Loja do clube', 'Club shop')}</a></nav>
+      <nav aria-label={t('Atalhos da home', 'Home shortcuts')}><a href={`#${howId}`}>{t('Como jogar', 'How to play')}</a><a href={`${import.meta.env.BASE_URL}comunidade/`}>{t('Comunidade', 'Community')}</a><a href={`${import.meta.env.BASE_URL}loja/`} onClick={e => { const button = shortcuts.current?.querySelector<HTMLButtonElement>('button.hv3-shop'); if (button) { e.preventDefault(); button.click() } }}>{t('Loja do clube', 'Club shop')}</a></nav>
       <div className="hv3-account"><div className="hv3-language">{p.language}</div><HomeSound /><button type="button" onClick={p.onAccount}>{t('MINHA CONTA', 'MY ACCOUNT')} <span aria-hidden="true">→</span></button></div>
     </div></header>
     {(p.sportSwitcher || p.notifications) && <div className="hv3-utilities hv3-wrap">{p.sportSwitcher}{p.notifications}</div>}
@@ -98,7 +104,7 @@ export function HomeV03(p: HomeProps) {
     ].map(([title, text], i) => <div className="hv3-step" key={i}><b>0{i + 1}</b><div><strong>{title}</strong><p>{text}</p></div></div>)}</div></div></section></main>
     <footer className="hv3-foot"><div className="hv3-wrap"><div><strong>{racing ? 'PISTA LEGENDS' : bb ? 'BIDLEGENDS' : 'LEILÃO LEGENDS'}</strong><p>{racing ? t('Sua escuderia. Sua história. Sua próxima largada.', 'Your team. Your story. Your next start.') : bb ? t('Seu quinteto. Sua lenda. Sua próxima resenha.', 'Your five. Your legend. Your next game night.') : t('Seu clube. Sua história. Sua próxima resenha.', 'Your club. Your story. Your next match night.')}</p>{!racing && !bb && <p className="hv3-legal">{t('Jogo de entretenimento, sem dinheiro real: sem apostas, sem prêmios em dinheiro e sem saque. Para maiores de 12 anos. Não é produto oficial de atletas, clubes ou ligas.', 'Entertainment game with no real money: no betting, no cash prizes, no withdrawals. Ages 12+. Not an official product of any athlete, club or league.')}</p>}</div><div className="hv3-footer-nav"><nav aria-label={t('Contato', 'Contact')}><a href="https://instagram.com/leilaolegendscom" target="_blank" rel="noopener noreferrer">Instagram →</a><a href="mailto:contato@leilaolegends.com">{t('Fale com o Diego', 'Contact Diego')}</a>{(racing || bb) && <button type="button" className="hv3-rule-link" onClick={p.onManual}>{t('Regras', 'Rules')}</button>}</nav>{!racing && !bb && <nav className="hv3-info-links" aria-label={t('Informações do site', 'Site information')}>{[
       ['como-jogar', t('Como jogar', 'How to play')], ['guias', t('Guia dos modos', 'Game modes')], ['ajuda', t('Ajuda', 'Help')],
-      ['comunidade', t('Regras da comunidade', 'Community rules')], ['sobre', t('Sobre', 'About')], ['contato', t('Contato', 'Contact')],
+      ['comunidade', t('Regras da comunidade', 'Community rules')], ['sobre', t('Sobre', 'About')], ['contato', t('Contato', 'Contact')], ['loja', t('Loja', 'Shop')],
       ['privacidade', t('Privacidade', 'Privacy')], ['termos', t('Termos', 'Terms')], ['creditos', t('Créditos', 'Credits')],
     ].map(([slug, label], i) => <span key={slug}>{i > 0 && <span className="hv3-info-dot" aria-hidden="true">·</span>}<a href={`${import.meta.env.BASE_URL}${slug}/`} lang="pt-BR">{label}</a></span>)}</nav>}</div><div className="hv3-footer-language">{p.language}</div></div></footer>
     {p.overlays}
