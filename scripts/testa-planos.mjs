@@ -123,7 +123,7 @@ try {
   assert.equal(R.precoSubida('fundador', 'craque'), 75)
   assert.equal(R.precoSubida('fundador', 'batismo'), 29.9, 'Batismo → Fundador = 29,90 fixo (17/10)')
   assert.equal(R.PRECOS_DUPLO.lenda, 107.9, 'duplo do Lenda: 2 × 59,90 − 10%')
-  assert.equal(R.MENSAIS.craque_salas.preco, 9.9); assert.equal(R.MENSAIS.craque_completo.preco, 16.9)
+  assert.equal(R.MENSAIS.craque_salas.preco, 9.9); assert.equal(R.MENSAIS.craque_completo.preco, 15.9)
   assert.ok(R.MENSAIS.craque_salas.link.startsWith('https://app.vendria.com.br/') && R.MENSAIS.craque_completo.link === '')
   assert.equal(R.planoFixo(R.lerDireitos({ ...base, mensal_plano: 'craque_completo', tier: 'prata' }), 'prata'), null, 'quem só assina o mensal não tem plano pra sempre: paga cheio')
   assert.equal(R.planoAtual(R.lerDireitos({ ...base, mensal_plano: 'craque_completo', tier: 'prata' }), 'prata'), 'craque', 'mas GANHA como Craque (presidente, clã)')

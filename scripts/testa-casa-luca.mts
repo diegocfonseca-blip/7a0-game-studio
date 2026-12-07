@@ -15,6 +15,7 @@ assert.equal(CORACAO_DESCONTO, 0.5)
 assert.equal(precoCoracaoCentavos(990), 495)
 assert.equal(precoCoracaoCentavos(1490), 745) // conta antiga continua válida
 assert.equal(precoCoracaoCentavos(1690), 845)
+assert.equal(precoCoracaoCentavos(1590), 795)
 for (const pl of Object.keys(MENSAIS) as (keyof typeof MENSAIS)[]) {
   const cheio = precoMensal(pl, false), meio = precoMensal(pl, true)
   assert.equal(cheio, MENSAIS[pl].preco)
