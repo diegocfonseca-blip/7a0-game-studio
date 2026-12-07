@@ -7,13 +7,14 @@
 --   • o clã soma os pontos dos membros (mesma conta)
 --   • prêmio de CARTA no fim da semana: 1º individual = pacote com LENDA garantida · 2º e 3º = pacote normal ·
 --     1º clã = pacote normal pra TODOS os membros (moedas 20/10/5 do individual continuam)
--- Começa na SEMANA DE 07/12 (a de hoje, recalculada com os títulos já jogados). As semanas anteriores ficam como fecharam (títulos).
+-- 🔁 07/12 (Diego: "antes N tinha essa regra… deve fazer pro anterior a regra de 1 pra 1. Só a partir de agora"): TODO título de ANTES da
+-- publicação vale 1 pt (1 título = 1 ponto) e só os títulos DEPOIS dela valem pelo tamanho da sala. Vale pra semana, geral, mês, rival e clãs.
 -- 🃏 Com plano (`esc_direitos_de(email)->>'pago'` na hora em que a semana fecha) o prêmio vem em DOBRO: 1º = 2 lendas · 2º/3º = 2 cartas · 1º clã = 2 cartas.
 -- Reverter: trocar a data de esc_pontos_desde() pra um ano longe ('2099-01-01') — tudo volta a contar título.
 
 create or replace function public.esc_pontos_desde()
  returns timestamptz language sql immutable set search_path to 'public'
-as $$ select timestamptz '2026-12-07 00:00:00-03' $$; -- 🔁 07/12 (Diego: "atualizar o ranking atual… de títulos p pts"): já vale na semana de HOJE (recalcula o que já foi jogado)
+as $$ select timestamptz '2099-01-01 00:00:00-03' $$; -- ⚠️ TROCAR pela hora EXATA da publicação ao aplicar (antes disso tudo conta 1 título = 1 pt)
 
 -- 📋 uma linha por pessoa de cada sala encerrada: títulos (n) e pontos (pts = títulos × régua do tamanho da sala)
 create or replace function public.esc_titulos_linhas(p_de timestamptz, p_ate timestamptz)
@@ -37,16 +38,17 @@ as $function$
     from gente
   )
   select t.id, t.created_at, t.x->>'user_id', t.x->>'display_name', t.x->>'team_name', t.n::int,
-    (t.n * (case when t.h <= 3 then 1 when t.h <= 8 then 2 when t.h <= 13 then 3 else 4 end))::int
+    (case when t.created_at < esc_pontos_desde() then t.n  -- antes da régua nova: 1 título = 1 pt
+          else t.n * (case when t.h <= 3 then 1 when t.h <= 8 then 2 when t.h <= 13 then 3 else 4 end) end)::int
   from taca t where t.n > 0
 $function$;
 
--- 🔢 o que conta no ranking: pontos a partir da semana de 14/12, títulos antes
+-- 🔢 o que conta no ranking: a soma dos pontos (o título antigo já vem valendo 1)
 create or replace function public.esc_titulos_por_uid(p_de timestamp with time zone, p_ate timestamp with time zone)
  returns table(uid uuid, titulos integer)
  language sql stable security definer set search_path to 'public'
 as $function$
-  select l.uid::uuid, sum(case when p_de >= esc_pontos_desde() then l.pts else l.n end)::int
+  select l.uid::uuid, sum(l.pts)::int
   from esc_titulos_linhas(p_de, p_ate) l
   where l.uid ~ '^[0-9a-f-]{36}$'
   group by 1
@@ -91,11 +93,11 @@ begin
       if not exists (select 1 from esc_semana_fechada where semana = s) then
         ini := (s::timestamp) at time zone 'America/Sao_Paulo';
         fim := ((s + 7)::timestamp) at time zone 'America/Sao_Paulo';
-        pontos := ini >= esc_pontos_desde();
+        pontos := fim > esc_pontos_desde(); -- semana que pegou a régua nova (inteira ou em parte) dá pacote de carta
         insert into esc_premio_semana (semana, user_id, pos, moedas, nome, titulos)
         with l as (select * from esc_titulos_linhas(ini, fim) where uid is not null),
         ultimo as (select distinct on (uid) uid, nome from l order by uid, created_at desc),
-        rk as (select uid, sum(case when pontos then pts else n end)::int as titulos from l group by 1),
+        rk as (select uid, sum(pts)::int as titulos from l group by 1),
         pos as (select r.uid, u.nome, r.titulos, rank() over (order by r.titulos desc) as p from rk r left join ultimo u on u.uid = r.uid where r.titulos > 0)
         select s, uid::uuid, p, case p when 1 then 20 when 2 then 10 else 5 end, nome, titulos
         from pos where p <= 3 and uid ~ '^[0-9a-f-]{36}$'
@@ -145,7 +147,7 @@ begin
         order by p.p
         on conflict do nothing;
         -- 🃏 1º clã da semana: pacote normal pra cada membro (só na régua nova)
-        if ini >= esc_pontos_desde() then
+        if fim > esc_pontos_desde() then
           insert into esc_premio_cartas (user_id, season_key, semana, tipo, lenda)
           select p.user_id, 'premio-cla-' || s || case when k.n = 2 then '-2' else '' end, s, 'cla1', false
           from (select distinct user_id from esc_premio_cla_semana where semana = s and pos = 1) p
@@ -208,13 +210,13 @@ hoje as (
   order by t.id, x->>'team_name', t.created_at desc
 ),
 lin as (select l.* from marcos m, esc_titulos_linhas(m.semana, now() + interval '1 day') l),
-regra as (select (select semana from marcos) >= esc_pontos_desde() as pontos),
+regra as (select now() >= esc_pontos_desde() as pontos),
 ultimo as (
   select distinct on (uid) uid, nome from lin where uid is not null order by uid, created_at desc
 ),
 rk0 as (
   select l.uid, coalesce(l.uid, 'nome:' || l.nome) as k, max(l.nome) as nm,
-         sum(case when (select pontos from regra) then l.pts else l.n end)::int as titulos
+         sum(l.pts)::int as titulos
   from lin l group by 1, 2
 ),
 rk as (select r.k, coalesce(u.nome, r.nm) as nome, r.titulos from rk0 r left join ultimo u on u.uid = r.uid where r.titulos > 0),
@@ -239,6 +241,6 @@ select jsonb_build_object(
   'podio', coalesce((select jsonb_agg(jsonb_build_object('uid', k, 'pos', pos)) from pos where pos <= 3 and k not like 'nome:%'), '[]'::jsonb),
   'passada', coalesce((select jsonb_agg(jsonb_build_object('nome', p.nome, 'titulos', p.titulos, 'pos', p.pos, 'uid', p.user_id) order by p.pos, p.nome)
                        from esc_premio_semana p, fechada f where p.semana = f.semana and p.pos <= 3), '[]'::jsonb),
-  'passada_pontos', (select f.semana >= (esc_pontos_desde() at time zone 'America/Sao_Paulo')::date from fechada f)
+  'passada_pontos', (select ((f.semana + 7)::timestamp at time zone 'America/Sao_Paulo') > esc_pontos_desde() from fechada f)
 );
 $function$;
