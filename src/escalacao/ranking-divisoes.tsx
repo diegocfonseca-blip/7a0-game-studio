@@ -27,6 +27,7 @@ const DIVS = [
   { n: 5, curto: tr('VÁRZ.', 'AMAT.'), nome: tr('Várzea', 'Amateur'), cor: '#9b927c', fg: '#fff' },
   { n: 6, curto: tr('🎟️ FILA', '🎟️ QUEUE'), nome: tr('Fila de espera', 'Waiting queue'), cor: '#fff', fg: INK },
 ]
+export const IR_DIVISOES = 'esc-ir-divisoes'
 const nomeDiv = (n: number) => DIVS.find(d => d.n === n)?.nome ?? ''
 
 // 🎁 prêmio dos 4 primeiros (sem plano / ⭐ Craque / 👑 Lenda+ = Craque + 1 surpresa)
@@ -99,6 +100,12 @@ export function RankingDivisoes({ logado }: { logado: boolean }) {
     })
     return () => { vivo = false }
   }, [div])
+  // 📊 07/12: quem veio pelo banner da home ("Ver minha divisão") cai direto aqui
+  useEffect(() => {
+    if (!p) return
+    try { if (sessionStorage.getItem(IR_DIVISOES) !== '1') return; sessionStorage.removeItem(IR_DIVISOES) } catch { return }
+    setTimeout(() => document.getElementById('ranking-divisoes')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300)
+  }, [p])
   if (erro && !p) return <p style={{ fontSize: 12, fontWeight: 700 }}>{tr('Não deu pra carregar as divisões agora.', 'Could not load the divisions right now.')}</p>
   if (!p) return <p style={{ fontSize: 12, fontWeight: 700, color: '#5a5240' }}>{tr('Carregando as divisões…', 'Loading divisions…')}</p>
   const d = p.div
@@ -111,7 +118,7 @@ export function RankingDivisoes({ logado }: { logado: boolean }) {
     : p.corte != null ? tr(`Faltam ${Math.max(1, p.corte - eu.pts + 1)} pts pra zona de ${eu.div === 1 ? 'pódio' : 'subida'}.`, `${Math.max(1, p.corte - eu.pts + 1)} pts to the ${eu.div === 1 ? 'podium' : 'promotion'} zone.`) : ''
   const minhaDiv = eu ? (eu.div === 6 ? tr('FILA', 'QUEUE') : nomeDiv(eu.div).toUpperCase()) : null
   return (
-    <>
+    <div id="ranking-divisoes" style={{ scrollMarginTop: 80 }}>
       <p style={{ margin: '0 0 6px', fontSize: 10.5, fontWeight: 700, color: '#5a5240' }}>{tr('Você disputa com os 20 da sua divisão · zera segunda às 0h', 'You compete with the 20 in your division · resets Monday at midnight')}</p>
       <div style={{ display: 'flex', gap: 4, margin: '0 0 8px' }}>
         {DIVS.map(x => (
@@ -159,6 +166,6 @@ export function RankingDivisoes({ logado }: { logado: boolean }) {
       </p>
       <ApoieButton trigger={open => { abrePlanos.current = open; return null }} />
       {aberta && <PremiosDivJanela div={eu?.div ?? d} onClose={() => setAberta(false)} onPlanos={() => { setAberta(false); abrePlanos.current() }} />}
-    </>
+    </div>
   )
 }
