@@ -93,7 +93,7 @@ begin
       ini := (s::timestamp) at time zone 'America/Sao_Paulo';
       fim := ((s + 7)::timestamp) at time zone 'America/Sao_Paulo';
       create temp table if not exists _div_c (user_id uuid, div smallint, pos int, pts int, t int, nome text, time_nome text) on commit drop;
-      delete from _div_c;
+      delete from _div_c where true; -- (pg_safeupdate do PostgREST barra DELETE sem WHERE)
       insert into _div_c select * from esc_div_classif(ini, fim);
       select least(4, count(*)) into ent from _div_c where div = 6 and pos <= 4 and pts > 0;
       insert into esc_div_hist (semana, user_id, div, pos, pts, t, mov, premio, nome, time_nome)
@@ -134,7 +134,7 @@ begin
   perform esc_div_semeia();
   perform esc_div_fecha();
   create temp table if not exists _div_p (user_id uuid, div smallint, pos int, pts int, t int, nome text, time_nome text) on commit drop;
-  delete from _div_p;
+  delete from _div_p where true;
   insert into _div_p select * from esc_div_classif(ini, now() + interval '1 minute');
   select * into eu from _div_p where user_id = auth.uid();
   d := coalesce(p_div, eu.div, 6);
