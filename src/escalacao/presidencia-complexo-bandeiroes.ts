@@ -1,0 +1,84 @@
+import * as THREE from 'three'
+import type { AssentoComplexo } from './presidencia-complexo-arquitetura'
+import { coresReaisConhecidas } from './cores-clubes-reais'
+import { escudoDe, nomeLimpo } from './escudos'
+import { identidadeDoMeuClube } from './clube-identidade-private'
+
+// 🚩 07/12 (Diego: "pode fazer tudo"): os BANDEIRÕES do Campo 2D também na arquibancada do jogo 3D do mapa.
+// Mesma régua do 2D (campo2d-bandeiroes.tsx): sempre as CORES ORIGINAIS do clube (nunca o uniforme alternativo do confronto),
+// com o nome do clube. Só desenho: 3 faixas por torcida, penduradas na frente da arquibancada de baixo.
+
+type Lado = 'home' | 'away'
+const POR_LADO = 3
+const LARG = 9, ALT = 3.2
+
+function coresDoClube(nome: string): string[] {
+  const proprio = identidadeDoMeuClube(nome).bandeirao?.cores
+  if (proprio?.length) return proprio
+  const real = coresReaisConhecidas(nomeLimpo(nome))
+  if (real) return real
+  const e = escudoDe(nome)
+  return [e.c1, e.c2]
+}
+
+function textura(nome: string, cores: string[]): THREE.CanvasTexture {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 182
+  const g = c.getContext('2d')!
+  const cs = cores.length ? cores : ['#1B7A3D', '#F4ECD6']
+  const faixa = c.height / Math.max(3, cs.length * 2 - 1)
+  for (let i = 0, y = 0; y < c.height; i++, y += faixa) { g.fillStyle = cs[i % cs.length]; g.fillRect(0, y, c.width, faixa + 1) }
+  g.lineWidth = 12; g.strokeStyle = '#0C0C0C'; g.strokeRect(6, 6, c.width - 12, c.height - 12)
+  const txt = nomeLimpo(nome).toUpperCase()
+  let px = 74; g.font = `900 ${px}px Oswald, Arial, sans-serif`
+  while (px > 28 && g.measureText(txt).width > c.width - 60) { px -= 4; g.font = `900 ${px}px Oswald, Arial, sans-serif` }
+  g.textAlign = 'center'; g.textBaseline = 'middle'
+  g.lineWidth = Math.max(6, px / 6); g.strokeStyle = '#0C0C0C'; g.strokeText(txt, c.width / 2, c.height / 2 + 4)
+  g.fillStyle = '#FFFFFF'; g.fillText(txt, c.width / 2, c.height / 2 + 4)
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4
+  return t
+}
+
+export function criarBandeiroesComplexo(scene: THREE.Scene, seats: readonly AssentoComplexo[]) {
+  const root = new THREE.Group(); root.name = 'bandeiroes-torcida'; root.visible = false; scene.add(root)
+  const lado = (s: AssentoComplexo): Lado => s.supporterSide ?? (s.sector === 'visitante' ? 'away' : 'home')
+  // a 1ª fileira da arquibancada de baixo, espalhada em 3 pontos por torcida
+  const frente: Record<Lado, AssentoComplexo[]> = { home: [], away: [] }
+  for (const s of seats) if (s.tier === 'lower' && s.sector !== 'camarote') frente[lado(s)].push(s)
+  const pontos: Record<Lado, AssentoComplexo[]> = { home: [], away: [] }
+  for (const l of ['home', 'away'] as const) {
+    const lista = frente[l]; if (!lista.length) continue
+    const minRow = Math.min(...lista.map(s => s.row))
+    const fila = lista.filter(s => s.row === minRow).sort((a, b) => Math.atan2(a.position.z, a.position.x) - Math.atan2(b.position.z, b.position.x))
+    for (let i = 0; i < POR_LADO && fila.length; i++) pontos[l].push(fila[Math.floor((i + .5) * fila.length / POR_LADO)])
+  }
+  const geo = new THREE.PlaneGeometry(LARG, ALT)
+  const meshes: THREE.Mesh[] = []
+  const mats: Record<Lado, THREE.MeshBasicMaterial | null> = { home: null, away: null }
+  let chave = ''
+  function configure(nomes: readonly [string, string] | undefined, ativo: boolean) {
+    root.visible = !!nomes && ativo
+    if (!nomes || !ativo) return
+    const k = nomes.join('|'); if (k === chave) return
+    chave = k
+    for (const m of meshes) root.remove(m)
+    meshes.length = 0
+    for (const [i, l] of (['home', 'away'] as const).entries()) {
+      mats[l]?.map?.dispose(); mats[l]?.dispose()
+      const mat = new THREE.MeshBasicMaterial({ map: textura(nomes[i], coresDoClube(nomes[i])), side: THREE.DoubleSide, toneMapped: false })
+      mats[l] = mat
+      for (const s of pontos[l]) {
+        const m = new THREE.Mesh(geo, mat)
+        // pendurada na mureta da frente: um pouco abaixo do degrau e virada pro campo (+Z local do assento aponta pro campo)
+        const dir = new THREE.Vector3(Math.sin(s.heading), 0, Math.cos(s.heading))
+        m.position.set(s.position.x + dir.x * 1.2, s.position.y - ALT / 2 + .4, s.position.z + dir.z * 1.2)
+        m.rotation.y = s.heading
+        m.rotation.x = -.12
+        meshes.push(m); root.add(m)
+      }
+    }
+  }
+  return {
+    root, configure,
+    dispose() { root.removeFromParent(); geo.dispose(); for (const l of ['home', 'away'] as const) { mats[l]?.map?.dispose(); mats[l]?.dispose() } },
+  }
+}

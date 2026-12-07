@@ -672,7 +672,7 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
       // continua andando o relógio e o motor (acima) — mas não DESENHA nada: ninguém está vendo, e o desenho disputava o celular
       // com o mapa 3D. Ao aparecer, o próximo quadro já desenha no tamanho real (o efeito reinicia quando a largura muda).
       const mapFPS=mapMatchId?demandaSuperficieCampo2D(mapMatchId):0
-      if (escondido&&(!mapFPS||agora-lastMapPaint<1000/mapFPS-.5)) { climaSonoro.update(null); raf = requestAnimationFrame(quadro); return }
+      if (escondido&&(!mapFPS||agora-lastMapPaint<1000/mapFPS-.5)) { if (!(mapOnly && mapFPS)) climaSonoro.update(null); raf = requestAnimationFrame(quadro); return } // 🔊 07/12: no jogo 3D (mapOnly) a torcida segue tocando entre um quadro e outro
       lastMapPaint=agora
       const R = penalti ? Math.max(6, S * 1.25) : futsal ? Math.max(10, S * 2.6) : Math.max(8, S * 1.95)
       const e = cena.entre, mis = (a: number | undefined, b: number) => a == null ? b : a + (b - a) * e
@@ -694,7 +694,8 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
       }
       const tecnicoComemorando = !!fk && !reduzMovimento && !rv && tempoTorcida - tempoDoGol < .55
       torcida?.desenhar(cx, reduzMovimento ? 0 : tempoTorcida, agora, fimLado != null ? { tipo: 'gol', lado: fimLado, forca: 1 } : reacao)
-      climaSonoro.update(!escondido && !mapOnly && !document.hidden && !vivo.current.pausado && !rv && !penalti
+      // 🔊 07/12 (Diego): o som da torcida do 2D (grito, "uhh" no quase) também toca no jogo 3D do mapa — a fonte é este campinho escondido
+      climaSonoro.update((!escondido || (!!mapOnly && mapFPS > 0)) && !document.hidden && !vivo.current.pausado && !rv && !penalti
         ? (reacao.tipo === 'quase' ? .9 : .96 + reacao.forca * .2) * Math.sqrt(lotacao) : null)
       const placaSlot = Math.floor(Date.now() / PLACA_MS)
       placasLaterais(cx, placaSlot)
