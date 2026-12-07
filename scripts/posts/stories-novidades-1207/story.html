@@ -1,0 +1,75 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Osw;src:url(file:///home/user/7a0-game-studio/scripts/fonts/oswald-latin-700-normal.woff2)}
+@font-face{font-family:Osw5;src:url(file:///home/user/7a0-game-studio/scripts/fonts/oswald-latin-500-normal.woff2)}
+*{box-sizing:border-box;margin:0}
+body{width:1080px;height:1920px;overflow:hidden;font-family:Inter,Arial,sans-serif;color:#F4ECD6;
+background:radial-gradient(ellipse at 50% -10%,#3a2a08 0%,#16110a 45%,#0c0c0c 75%)}
+.luz{position:absolute;top:-200px;width:520px;height:1100px;background:linear-gradient(180deg,#FFC40055,transparent);filter:blur(30px);transform-origin:top}
+.o{font-family:Osw;text-transform:uppercase;letter-spacing:.01em}
+.top{position:relative;padding:56px 64px 0;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:16px}.ll{width:78px;height:78px;border:5px solid #FFC400;border-radius:16px;display:flex;align-items:center;justify-content:center;font:700 40px Osw;color:#FFC400}
+.marca{font:700 44px Osw;line-height:1}.marca span{color:#FFC400}
+.selo{font:700 28px Osw;background:#7C3AED;color:#fff;border:4px solid #000;border-radius:14px;padding:8px 18px;box-shadow:5px 5px 0 #000;letter-spacing:.08em}
+h1{position:relative;font:700 124px/0.9 Osw;text-transform:uppercase;margin:30px 64px 0;color:#FFC400;text-shadow:7px 7px 0 #000}
+.sub{position:relative;margin:14px 64px 0;font:500 34px Osw5;color:#d9cfb5;letter-spacing:.04em}
+.card{position:relative;margin:38px 54px 0;background:#F4ECD6;color:#0C0C0C;border:6px solid #000;border-radius:38px;box-shadow:12px 12px 0 #000;padding:34px 38px 36px}
+.tag{position:absolute;top:-30px;left:34px;font:700 34px Osw;border:5px solid #000;border-radius:16px;padding:6px 20px;box-shadow:5px 5px 0 #000;text-transform:uppercase}
+.ct{font:700 66px/1 Osw;text-transform:uppercase;margin-top:14px}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}
+.chip{border:4px solid #000;border-radius:18px;background:#fff;text-align:center;padding:12px 4px 10px;box-shadow:4px 4px 0 #000}
+.chip b{display:block;font:700 54px/1 Osw;color:#7C3AED}.chip span{font:700 24px Osw;color:#5a5240}
+.pr{display:flex;gap:14px;margin-top:22px}
+.pz{flex:1;border:4px solid #000;border-radius:20px;padding:14px 12px;text-align:center;box-shadow:4px 4px 0 #000}
+.pz .m{font-size:50px;line-height:1}.pz b{display:block;font:700 34px/1.05 Osw;text-transform:uppercase;margin-top:6px}.pz span{display:block;font:700 22px Osw5;margin-top:6px}
+.dobro{margin-top:20px;background:#0C0C0C;color:#FFC400;border-radius:18px;padding:14px 20px;font:700 34px Osw;text-align:center;letter-spacing:.02em}
+.quadra{margin-top:16px;height:240px;border:5px solid #000;border-radius:22px;background:#1769c2;position:relative;overflow:hidden;box-shadow:4px 4px 0 #000}
+.quadra:before{content:'';position:absolute;inset:16px;border:4px solid #ffffffcc;border-radius:10px}
+.quadra:after{content:'';position:absolute;left:50%;top:16px;bottom:16px;border-left:4px solid #ffffffcc}
+.circ{position:absolute;left:50%;top:50%;width:110px;height:110px;margin:-55px;border:4px solid #ffffffcc;border-radius:50%}
+.lendas{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;gap:16px;padding-bottom:6px;z-index:2}
+.ln{width:200px;text-align:center}
+.ln .im{height:200px;background:linear-gradient(160deg,#FFE79A,#FFC400 60%,#B8860B);border:4px solid #000;border-radius:16px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;box-shadow:4px 4px 0 #000}
+.ln img{height:190px}
+.ln b{display:block;margin-top:-6px;position:relative;font:700 26px Osw;background:#0C0C0C;color:#FFC400;border-radius:10px;padding:3px 6px;text-transform:uppercase}
+.txt{font:600 30px/1.3 Inter,Arial;margin-top:18px}.txt b{font-weight:800}
+.fim{margin:44px 54px 0;background:#1B7A3D;border:6px solid #000;border-radius:30px;box-shadow:10px 10px 0 #000;padding:26px 34px;display:flex;align-items:center;justify-content:space-between}
+.fim b{font:700 52px/1 Osw;text-transform:uppercase;color:#fff}.fim span{font:700 40px Osw;color:#FFC400}
+</style></head><body>
+<div class="luz" style="left:-60px;transform:rotate(-18deg)"></div><div class="luz" style="right:-60px;transform:rotate(18deg)"></div>
+<div class="top"><div class="logo"><div class="ll">LL</div><div class="marca">LEILÃO <span>LEGENDS</span></div></div><div class="selo">🔨 NOVIDADES</div></div>
+<h1>Bateu o<br>martelo!</h1>
+<p class="sub">O QUE CHEGOU NO JOGO</p>
+
+<div class="card" style="margin-top:50px">
+  <span class="tag" style="background:#FFC400">🏆 Ranking novo</span>
+  <p class="ct">Sala maior vale mais</p>
+  <div class="chips">
+    <div class="chip"><b>1</b><span>2–3 PESSOAS</span></div>
+    <div class="chip"><b>2</b><span>4–8 PESSOAS</span></div>
+    <div class="chip"><b>3</b><span>9–13 PESSOAS</span></div>
+    <div class="chip"><b>4</b><span>14+ PESSOAS</span></div>
+  </div>
+  <p style="font:700 24px Osw;color:#5a5240;margin-top:10px;text-align:center;letter-spacing:.06em">PONTOS POR TÍTULO · O CLÃ SOMA OS PONTOS DOS MEMBROS</p>
+  <div class="pr">
+    <div class="pz" style="background:linear-gradient(160deg,#FFE79A,#FFC400)"><div class="m">🥇</div><b>Carta<br>lenda</b><span>1º da semana</span></div>
+    <div class="pz" style="background:#fff"><div class="m">🥈🥉</div><b>Carta<br>surpresa</b><span>2º e 3º</span></div>
+    <div class="pz" style="background:#E9DCFF"><div class="m">⚔️</div><b>Carta pra<br>cada um</b><span>1º clã</span></div>
+  </div>
+  <div class="dobro">⭐ COM PLANO, AS CARTAS VÊM EM DOBRO</div>
+</div>
+
+<div class="card" style="margin-top:54px">
+  <span class="tag" style="background:#1769c2;color:#fff">🟦 Futsal 5×5</span>
+  <p class="ct">Lendas só da quadra</p>
+  <div class="quadra"><div class="circ"></div>
+    <div class="lendas">
+      <div class="ln"><div class="im"><img src="file:///home/user/7a0-game-studio/public/avatars/lendas-v3/falcao-malwee-jaragua-2004.webp"></div><b>Falcão</b></div>
+      <div class="ln"><div class="im"><img src="file:///home/user/7a0-game-studio/public/avatars/lendas-v3/manoel-tobias-vasco-2000.webp"></div><b>Manoel Tobias</b></div>
+      <div class="ln"><div class="im"><img src="file:///home/user/7a0-game-studio/public/avatars/lendas-v3/ricardinho-inter-movistar-2017.webp"></div><b>Ricardinho</b></div>
+    </div>
+  </div>
+  <p class="txt">Goleiro + 4 na linha. <b>Falcão, Manoel Tobias e Ricardinho</b> (lendas) e Leozinho (craque) <b>só aparecem no Futsal</b>.</p>
+</div>
+
+<div class="fim"><b>Cria tua sala!</b><span>leilaolegends.com</span></div>
+</body></html>
