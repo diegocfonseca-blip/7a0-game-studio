@@ -831,7 +831,7 @@ function applyLojaIncome(s: EscState, finalPos?: Record<number, number>, placeme
       s.careerCoins = { ...(s.careerCoins ?? {}), [id]: (s.careerCoins?.[id] ?? 0) + r.moedas }
       logFin(s, 'reward', `🛍️ Loja · ${r.camisas.toLocaleString('pt-BR')} camisas`, r.moedas, undefined, id, true)
     }
-    if(s.sport!=='basquete'&&s.onlineMode!=='online'&&!s.co2)s.careerNeighborhood={...s.careerNeighborhood,[id]:registrarVendas(s.careerNeighborhood?.[id],[lj.balanco,{season,camisas:r.camisas}])}
+    if(s.sport!=='basquete'&&s.onlineMode!=='online'&&!s.co2?.espelho)s.careerNeighborhood={...s.careerNeighborhood,[id]:registrarVendas(s.careerNeighborhood?.[id],[lj.balanco,{season,camisas:r.camisas}])}
     s.careerLoja = { ...(s.careerLoja ?? {}), [id]: { ...lj,
       balanco: { season, camisas: r.camisas, moedas: r.moedas, pos, preco, torcida: r.torcida } } }
   }
@@ -9711,8 +9711,9 @@ function reducerBase(state: EscState, action: Action): EscState {
     if (mesmasCadeiras && mesmosCrachas) return state
   }
   if(action.type==='MARK_NEIGHBORHOOD_SCENE'){
-    if(!state.careerOnline||state.onlineMode==='online'||state.co2||state.sport==='basquete')return state
-    const m=state.managers.find(m=>m.id===action.mgrId&&m.isHuman)
+    // 🌐 07/12: a carreira online também tem o diário do bairro — é do aparelho (só o MEU clube, nunca dinheiro/resultado); o espelho do leilão não grava
+    if(!state.careerOnline||state.onlineMode==='online'||state.co2?.espelho||state.sport==='basquete')return state
+    const m=state.managers.find(m=>m.id===action.mgrId&&m.isHuman&&(!state.co2||m.id===state.managers[state.youIdx]?.id))
     if(!m||action.key.length>500||!action.key.startsWith(`${state.seed}:${m.id}:`)||action.group.length>500)return state
     const old=state.careerNeighborhood?.[m.id],next=marcarCena(old,{id:action.key,kind:action.kind,group:action.group,season:state.seasonNo??1,round:state.round??0})
     return next===old?state:{...state,careerNeighborhood:{...state.careerNeighborhood,[m.id]:next}}
@@ -19055,4 +19056,4 @@ export function useEsc() {
 export type { Action as EscAction }
 
 function privadoCo2(s:EscState):EscState{return {...sanitize(s),pendingEnvelopes:s.pendingEnvelopes,tiebreakPending:s.tiebreakPending,convocacaoEscolhas:s.convocacaoEscolhas}}
-function fotoLeilaoCo2(s:EscState){return {z:pack(sanitize(s)),secreto:{pendingEnvelopes:s.pendingEnvelopes,tiebreakPending:s.tiebreakPending,...(s.convocacaoEscolhas?{convocacaoEscolhas:s.convocacaoEscolhas}:{})}}}
+function fotoLeilaoCo2(s:EscState){return {z:pack({...sanitize(s),careerNeighborhood:undefined}),/* 🏘️ o diário do bairro é do aparelho de cada um: não viaja na foto do dono */secreto:{pendingEnvelopes:s.pendingEnvelopes,tiebreakPending:s.tiebreakPending,...(s.convocacaoEscolhas?{convocacaoEscolhas:s.convocacaoEscolhas}:{})}}}
