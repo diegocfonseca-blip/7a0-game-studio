@@ -2,6 +2,16 @@
 - Baralho Europa, ATA, over 86–92, abaixo dos demais atacantes Lenda dos baralhos BR/Europa/Mundo. O ano de cadastro 2010 mantém a identidade da carta em saves e coleções; o currículo do story cobre a temporada 2010/11 e a seleção espanhola.
 - Avatar da prévia, recortado em WebP transparente. Vissel Kobe 2019 segue na ficha original. Story destaca o recorde de 59 gols em 98 jogos pela Espanha, Euro 2008, Copa de 2010 e Champions de 2011.
 
+## 🎮 Painel MANUAL/AUTO pra todo dono de sala (07/12) — no branch, aguardando publicar
+
+Diego: *"todo mundo que cria sala deveria ter aquele visual… sem botão de pular; só quando clicar em modo manual ou stream"* e, sobre o plano, *"vai dizer no plano que é botão manual da carreira"*.
+- [x] Toda sala online (liga, Copa dos 8, Liberta, Champions) mostra ao DONO o painel MANUAL/AUTO + troca Campo 2D/placar. Sala comum começa no AUTO, sem Próxima/Pular; apertou MANUAL, aparecem (`useSalaManualLivre`, screens.tsx).
+- [x] Sala criada no Manual ou Stream continua igual (começa no manual). Kings, carreira online e Pokémon ficam de fora (ritmo próprio).
+- [x] Criar sala: a opção 🎮 Manual não pede mais plano (`manualSalaOk`, lobby.tsx).
+- [x] Textos dos planos: "Modo Manual da carreira" (Loja, vitrine e regras). O Manual PAGO é o da carreira e da Partida Rápida offline.
+- [ ] Copa do Mundo/regionais da sala (relógio do banco) têm controle próprio: não mexi.
+- [ ] Não testado em sala de verdade com duas contas.
+
 ## 💰 Lenda mensal R$ 15,90 + Loja de planos nova (07/12)
 
 Diego: *"quero 15,90 já… não quero mais 16,90"*. Quem já assina mantém o valor.
