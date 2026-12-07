@@ -3,7 +3,7 @@ import type {Object3D,Scene} from 'three'
 // A cidade permanece montada para a volta ao mapa, fora da árvore percorrida
 // pelo renderizador durante a partida. `visible=false` sozinho ainda atualiza
 // esqueletos e matrizes de todos os descendentes no Three.js.
-const CAMPO=new Set(['campo-fundo-leve','estadio-arquitetura-volumetrica','complexo-campo','complexo-partida','placas-estadio','complexo-torcida-sentada','complexo-torcida-sombra','stadium-operations','stadium-technical-benches','complexo-dia-final','efeitos-lance-mapa','complexo-iluminacao','civilian-fanzone-eu'])
+const CAMPO=new Set(['campo-fundo-leve','bandeiroes-torcida','estadio-arquitetura-volumetrica','complexo-campo','complexo-partida','placas-estadio','complexo-torcida-sentada','complexo-torcida-sombra','stadium-operations','stadium-technical-benches','complexo-dia-final','efeitos-lance-mapa','complexo-iluminacao','civilian-fanzone-eu'])
 export function criarCenaFocadaPartida(scene:Scene){
  const retidos=new Set<Object3D>()
  let focused=false,disposed=false
