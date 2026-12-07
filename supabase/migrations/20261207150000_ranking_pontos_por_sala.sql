@@ -57,7 +57,10 @@ create or replace function public.esc_rank_online(p_desde timestamp with time zo
  language sql stable security definer set search_path to 'public'
 as $function$
   with t as (
-    select l.uid, sum(case when p_desde >= esc_pontos_desde() then l.pts else l.n end)::int as n
+    -- 🔁 07/12 (Diego: "trabalhar a pontuação antiga de títulos por pts um por um… no ranking online"): este é o ranking do PERFIL
+    -- (semana, mês, geral desde 02/09 e o rival) — ele refaz TUDO em pontos, inclusive os títulos antigos. Prêmios de semanas
+    -- já fechadas (`esc_premio_semana`) NÃO mudam.
+    select l.uid, sum(l.pts)::int as n
     from esc_titulos_linhas(p_desde, now() + interval '1 day') l where l.uid is not null group by 1
   )
   select uid, n, (rank() over (order by n desc))::int from t where n > 0
