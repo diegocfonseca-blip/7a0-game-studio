@@ -8,7 +8,7 @@
 // a semana tem ~900 linhas de campeão e baixar isso no celular a cada lista seria tráfego à toa.
 // Banco sem resposta = a vitrine simplesmente não aparece (nunca trava a lista de salas).
 import { EmblemaCla, clasLiberado } from './cla' // ⚔️ 21/10: ranking dos clãs da semana
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { avisoFechado, fechaAviso } from './avisos-fechados'
 import { OnlineCommunity, OnlineCommunityPanel } from './online-lobby-layout'
@@ -52,7 +52,7 @@ export const PONTOS_DESDE = Date.parse('2026-12-07T03:00:00Z')
 const emPontos = () => Date.now() >= PONTOS_DESDE
 const unidade = (n: number, pontos: boolean) => pontos ? (n === 1 ? 'pt' : 'pts') : (n === 1 ? tr('título', 'title') : tr('títulos', 'titles'))
 const AVISO_PONTOS = 'ranking-pontos-20261207'
-function PremiosPontosJanela({ onClose }: { onClose: () => void }) {
+function PremiosPontosJanela({ onClose, onPlanos }: { onClose: () => void; onPlanos: () => void }) {
   const cel = (txt: string, plano = false, bold = false) => <div style={{ padding: '4px 7px', borderTop: '1.5px solid #0C0C0C22', textAlign: 'center', background: plano ? '#FFF4CC' : undefined, fontWeight: bold ? 800 : 700 }}>{txt}</div>
   const hd = (txt: string) => <div style={{ padding: '4px 7px', background: INK, color: GOLD, ...OSW, textAlign: 'center' }}>{txt}</div>
   const chip = (a: string, b: string) => <span key={a} style={{ ...OSW, fontSize: 12, border: `2px solid ${INK}`, borderRadius: 8, padding: '2px 7px', background: CREME }}>{a} <span style={{ color: '#7C3AED' }}>{b}</span></span>
@@ -76,10 +76,32 @@ function PremiosPontosJanela({ onClose }: { onClose: () => void }) {
           {cel('🥉 3º')}{cel(tr('1 carta', '1 card'))}{cel(tr('2 cartas', '2 cards'), true, true)}
           {cel(tr('⚔️ 1º clã', '⚔️ #1 clan'))}{cel(tr('1 carta', '1 card'))}{cel(tr('2 cartas', '2 cards'), true, true)}
         </div>
-        <p style={{ margin: '7px 0 0', fontSize: 11.5, fontWeight: 700, color: '#5a5240' }}>{tr(`🪙 + moedas pra carreira: ${RANKING_SEMANA_MOEDAS[1]} · ${RANKING_SEMANA_MOEDAS[2]} · ${RANKING_SEMANA_MOEDAS[3]} · 🏅 medalha no nome por 30 dias · zera segunda às 0h. No clã, a carta é pra cada membro.`, `🪙 + career coins: ${RANKING_SEMANA_MOEDAS[1]} · ${RANKING_SEMANA_MOEDAS[2]} · ${RANKING_SEMANA_MOEDAS[3]} · 🏅 medal on your name for 30 days · resets Monday at midnight. In a clan, every member gets the card.`)}</p>
-        <ApoieButton trigger={open => (
-          <button onClick={open} style={{ ...OSW, display: 'block', width: '100%', marginTop: 12, fontSize: 15, background: GOLD, color: INK, border: `3px solid ${INK}`, borderRadius: 12, boxShadow: `3px 3px 0 ${INK}`, padding: '10px', cursor: 'pointer' }}>⭐ {tr('VER OS PLANOS', 'SEE THE PLANS')}</button>
-        )} />
+        <p style={{ margin: '6px 0 0', fontSize: 11.5, fontWeight: 700, color: '#5a5240' }}>{tr('No clã, a carta é pra cada membro. Zera toda segunda às 0h.', 'In a clan, every member gets the card. Resets every Monday at midnight.')}</p>
+        {lab(tr('🏅 E O PÓDIO AINDA LEVA', '🏅 THE PODIUM ALSO GETS'))}
+        {/* 🏅 07/12 (Diego: "pouco destaque pras medalhas, moedas pra carreira e o contorno que os campeões têm"): a MESMA moldura do ranking/sala. */}
+        {([1, 2, 3] as const).map(pos => (
+          <PodioMoldura key={pos} pos={pos}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 6px', borderRadius: 9, ...(pos === 1 ? { background: `linear-gradient(90deg,#FFE79A,${GOLD})`, border: `2px solid ${INK}` } : {}) }}>
+              <span style={{ ...OSW, fontSize: 15, width: 26, textAlign: 'center' }}>{medalha(pos)}</span>
+              <b style={{ ...OSW, flex: 1, fontSize: 14 }}>{tr('Seu time', 'Your team')}</b>
+              <span style={{ ...OSW, fontSize: 14, background: INK, color: GOLD, borderRadius: 8, padding: '2px 8px' }}>+{RANKING_SEMANA_MOEDAS[pos]} 🪙</span>
+            </div>
+          </PodioMoldura>
+        ))}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 6, marginTop: 8 }}>
+          {[
+            ['🖼️', tr('Moldura de metal', 'Metal frame'), tr('nas salas e no chat, a semana toda', 'in rooms and chat, all week')],
+            ['🏅', tr('Medalha no nome', 'Medal on your name'), tr('fica 30 dias', 'stays 30 days')],
+            ['🪙', tr('Moedas', 'Coins'), tr('caem na sua carreira', 'go to your career')],
+          ].map(([ic, t1, t2]) => (
+            <div key={t1} style={{ border: `2px solid ${INK}`, borderRadius: 10, background: '#fff', boxShadow: `2px 2px 0 ${INK}`, padding: '6px 4px', textAlign: 'center' }}>
+              <div style={{ fontSize: 20 }}>{ic}</div>
+              <b style={{ ...OSW, display: 'block', fontSize: 12, textTransform: 'uppercase', lineHeight: 1.1 }}>{t1}</b>
+              <span style={{ display: 'block', fontSize: 10, fontWeight: 700, color: '#5a5240', marginTop: 2 }}>{t2}</span>
+            </div>
+          ))}
+        </div>
+        <button onClick={onPlanos} style={{ ...OSW, display: 'block', width: '100%', marginTop: 12, fontSize: 15, background: GOLD, color: INK, border: `3px solid ${INK}`, borderRadius: 12, boxShadow: `3px 3px 0 ${INK}`, padding: '10px', cursor: 'pointer' }}>⭐ {tr('VER OS PLANOS', 'SEE THE PLANS')}</button>
       </div>
     </div>,
     document.body,
@@ -89,6 +111,8 @@ function FaixaPontos({ cla = false }: { cla?: boolean }) {
   const [aberta, setAberta] = useState(() => emPontos() && !cla && !avisoFechado(AVISO_PONTOS))
   if (!emPontos()) return null
   const fecha = () => { fechaAviso(AVISO_PONTOS); setAberta(false) }
+  // 🛒 07/12 (Diego: "aperto X pra fechar e ver os planos fecha tudo"): os planos moram FORA da janela — o VER OS PLANOS fecha a janela e abre os planos.
+  const abrePlanos = useRef<() => void>(() => {})
   return (
     <>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: INK, color: CREME, border: `2.5px solid ${INK}`, borderRadius: 12, boxShadow: '3px 3px 0 #7C3AED', padding: '7px 9px', margin: '2px 0 8px' }}>
@@ -100,7 +124,8 @@ function FaixaPontos({ cla = false }: { cla?: boolean }) {
         </span>
         <button onClick={() => setAberta(true)} style={{ ...OSW, fontSize: 11.5, background: GOLD, color: INK, border: '2px solid #fff', borderRadius: 999, padding: '3px 9px', whiteSpace: 'nowrap', cursor: 'pointer' }}>🎁 {tr('PRÊMIOS E PONTOS', 'PRIZES & POINTS')}</button>
       </div>
-      {aberta && <PremiosPontosJanela onClose={fecha} />}
+      <ApoieButton trigger={open => { abrePlanos.current = open; return null }} />
+      {aberta && <PremiosPontosJanela onClose={fecha} onPlanos={() => { fecha(); abrePlanos.current() }} />}
     </>
   )
 }
