@@ -149,3 +149,11 @@ begin
   return r;
 end $$;
 grant execute on function public.esc_div_painel(int) to authenticated;
+
+-- 🟢 07/12 (liberado pra todos): a classificação da semana fica num cache de 2 min (`esc_div_cache`), refeito por UMA
+-- chamada só (pg_try_advisory_xact_lock); as outras leem o cache. A versão aplicada no banco do `esc_div_painel` é a
+-- da migration `ranking_divisoes_cache` (lê `esc_div_cache` em vez da tabela temporária).
+create table if not exists public.esc_div_cache (user_id uuid primary key, div smallint, pos int, pts int, t int, nome text, time_nome text);
+create table if not exists public.esc_div_cache_meta (id int primary key default 1, calc_em timestamptz not null, semana date not null);
+alter table public.esc_div_cache enable row level security;
+alter table public.esc_div_cache_meta enable row level security;
