@@ -224,6 +224,8 @@ const DO_LEILAO = [
   'screen', 'phase', 'deck', 'sectorIdx', 'surpriseId', 'mudoId', 'currentCards', 'revealQueue', 'resenha', 'revealIdx', 'stock', 'sectorCursor',
   'sectorUnsoldAccum', 'roundIdx', 'monte', 'monteOrder', 'monteIdx', 'submitted', 'pendingEnvelopes', 'tiebreaks', 'tiebreakIdx', 'tiebreakPending',
   'phaseDeadline', 'monteDeadline', 'cerimoniaDeadline', 'copaRound','seasonNo', 'round', 'champion', 'simV',
+  // 🌐 07/12: o carimbo da gestão e a marca do mercado dos bots são do DONO (ele é o único que roda o mercado) — todo aparelho igual
+  'careerManagementSince', 'oficialMercadoBotsSeason',
 ] as const satisfies readonly (keyof EscState)[]
 
 /**

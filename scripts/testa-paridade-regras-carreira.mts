@@ -43,7 +43,10 @@ assert.equal(JSON.stringify({managers:legacy.managers,coins:legacy.careerCoins,m
 const resumed=reducer(structuredClone(INITIAL),{type:'RESUME_CAREER_SOLO',saved:JSON.parse(JSON.stringify(sanitize(legacy)))})
 assert.equal(resumed.careerManagementSince,7)
 assert.equal(sanitize({...s,onlineMode:'online'}).careerManagementSince,undefined)
-for(const bad of [{...s,sport:'basquete' as const},{...s,onlineMode:'online' as const},{...s,co2:{sala:'qa'} as EscState['co2']}])assert(!gestaoAtiva(bad))
+for(const bad of [{...s,sport:'basquete' as const},{...s,onlineMode:'online' as const},{...s,co2:{sala:'qa'} as EscState['co2'],careerManagementSince:undefined}])assert(!gestaoAtiva(bad))
+// 🌐 07/12: carreira online só liga com o carimbo do dono (preparaGestaoCarreira nunca carimba nela) e vale da temporada carimbada
+{const co2={...structuredClone(s),co2:{sala:'qa',assento:0,gavetas:[],comanda:false} as EscState['co2'],careerManagementSince:undefined};assert(!preparaGestaoCarreira(co2));assert.equal(co2.careerManagementSince,undefined)
+ assert(gestaoAtiva({...co2,careerManagementSince:6}));assert(!gestaoAtiva({...co2,careerManagementSince:7}))}
 console.log('PASS migração prospectiva, dinheiro/notas/passado, retomada e isolamento')
 // Every division buys using its own allowed categories, with real budget and no human sales.
 s=structuredClone(s);s.oficialMercadoBotsSeason=undefined;s.cpuSquads={};s.clubCash={};s.marketValues={}

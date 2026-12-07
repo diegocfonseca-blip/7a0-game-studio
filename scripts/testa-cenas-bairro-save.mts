@@ -10,6 +10,14 @@ assert.equal(next.careerLoja,s.careerLoja,'não inventa vendas de camisa')
 assert.equal(reducer(next,action),next,'marca duplicada não renderiza de novo')
 assert.equal(reducer({...s,onlineMode:'online'},action).careerNeighborhood,undefined,'não interfere em sala online')
 assert.equal(reducer({...s,sport:'basquete'},action).careerNeighborhood,undefined)
+// 🌐 07/12: carreira online (co2) também tem o diário — só do MEU clube, nunca no espelho do leilão
+{const co2={sala:'x',gavetas:[],comanda:false,espelho:false},c2={...s,co2,managers:[s.managers[0],{...s.managers[0],id:1,teamName:'Amigo'}]} as typeof INITIAL
+ const n2=reducer(c2,action)
+ assert.equal(n2.careerNeighborhood?.[0].seen.length,1,'co2: marca a cena do meu clube')
+ assert.equal(n2.careerCoins,c2.careerCoins,'co2: sem dinheiro')
+ assert.equal(reducer(c2,{...action,mgrId:1,key:`${s.seed}:1:classico:2:8`}),c2,'co2: nunca marca no clube do amigo')
+ const esp={...c2,co2:{...co2,espelho:true}} as typeof INITIAL
+ assert.equal(reducer(esp,action),esp,'co2: espelho do leilão não grava')}
 assert.equal(reducer(s,{...action,key:'outra-carreira:0:x'}),s)
 assert.equal(reducer(s,{...action,mgrId:999}),s)
 assert.equal(sanitize(next).careerNeighborhood,next.careerNeighborhood,'save offline mantém histórico')

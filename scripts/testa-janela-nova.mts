@@ -72,7 +72,8 @@ console.log('3) marcar no Mercado: só com a chave, só carreira solo, nunca mex
   ok(janelaNovaVale(estado(tecnico())) === true, 'chave ligada + carreira solo → vale')
   ok(janelaNovaVale(estado(tecnico(), { onlineMode: 'online' } as Partial<EscState>)) === false, 'sala online → não vale')
   ok(janelaNovaVale(estado(tecnico(), { roomId: 'abc' } as Partial<EscState>)) === false, 'carreira em sala (roomId) → não vale')
-  ok(janelaNovaVale(estado(tecnico(), { co2: {} } as unknown as Partial<EscState>)) === false, 'carreira online v2 (co2) → não vale')
+  ok(janelaNovaVale(estado(tecnico(), { co2: { sala: 's', gavetas: [], comanda: false, espelho: false } } as unknown as Partial<EscState>)) === true, 'carreira online v2 (co2) → vale (07/12: a janela é de cada aparelho; o fechamento leva a lista pro dono)')
+  ok(janelaNovaVale(estado(tecnico(), { co2: { sala: 's', gavetas: [], comanda: false, espelho: true } } as unknown as Partial<EscState>)) === false, 'espelho do leilão da carreira online → não vale')
   ok(janelaNovaVale(estado(tecnico(), { careerOnline: false } as Partial<EscState>)) === false, 'fora da carreira → não vale')
   const s1 = reducer(estado(tecnico(), { seasonNo: 4 } as Partial<EscState>), { type: 'A_VENDA_MERCADO', cardId: 'a3' })
   ok((s1.aVendaMercado ?? []).join() === 'a3', 'marca o atacante de sobra')
@@ -130,6 +131,21 @@ console.log('4) a virada: marca → lista do leilão, pela mesma regra, e o camp
   const s = estado(tecnico(), { seasonNo: 5 } as Partial<EscState>)
   aplicaAVendaMercado(s)
   ok(Object.keys(s.reserveListed ?? {}).length === 0, 'save antigo, sem o campo: não muda nada')
+}
+
+console.log('5) carreira online (co2, 07/12): a marca do Mercado vira a lista do MEU fechamento — e é ele que o dono recebe')
+{
+  const { co2Fechamento } = await vite.ssrLoadModule('/src/escalacao/carreira-online-v2.ts') as typeof import('../src/escalacao/carreira-online-v2')
+  const co2 = { sala: 's', gavetas: [], comanda: false, espelho: false }
+  const s1 = reducer(estado(tecnico(), { seasonNo: 4, co2 } as unknown as Partial<EscState>), { type: 'A_VENDA_MERCADO', cardId: 'a3' })
+  ok((s1.aVendaMercado ?? []).join() === 'a3', 'co2: marca no Mercado (só no meu aparelho)')
+  ok(s1.managers[0].squad.length === 13, 'co2: ninguém sai do elenco ao marcar')
+  const s2 = { ...s1, seasonNo: 5 } as EscState
+  aplicaAVendaMercado(s2)
+  ok((s2.reserveListed?.[7] ?? []).join() === 'a3' && s2.aVendaMercado === undefined, 'co2: na virada a marca vira a minha lista')
+  ok((co2Fechamento(s2)?.listados ?? []).join() === 'a3', 'co2: o fechamento que sobe pro dono leva a lista')
+  const esp = reducer(estado(tecnico(), { seasonNo: 4, co2: { ...co2, espelho: true } } as unknown as Partial<EscState>), { type: 'A_VENDA_MERCADO', cardId: 'a3' })
+  ok(esp.aVendaMercado === undefined, 'co2: no espelho do leilão a ação não faz nada')
 }
 
 _forcaJanelaNovaParaTeste(false)

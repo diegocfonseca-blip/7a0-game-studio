@@ -447,7 +447,10 @@ export interface PlanoClubeOficial { fisicaAtiva?: boolean; taticas: Record<numb
 /** Contexto explícito: copas consomem as mesmas escolhas do clube que a liga. */
 const contextosOficiais=new WeakMap<object,{elencos?:Record<string,Card[]>}>()
 export function vinculaPlanosOficiais(world: Record<Div, SimTeam[]>, state: EscState): Record<Div, SimTeam[]> {
-  if (!(state.oficial || gestaoAtiva(state)) || state.onlineMode === 'online') return world
+  // 🌐 07/12: carreira online fica FORA do plano físico/tático por clube — ele lê tática/escalação/gás do PRÓPRIO save pra todos os
+  // clubes de gente, e no aparelho de cada um só existe o próprio (os dos amigos chegam pelas gavetas). Ligar aqui faria cada aparelho
+  // ver um placar diferente. O desgaste do MEU clube (copas contando na liga) segue pelos `mods` da gaveta.
+  if (!(state.oficial || gestaoAtiva(state)) || state.onlineMode === 'online' || state.co2) return world
   const fisicaAtiva=gestaoAtiva(state)&&(!!state.oficial||condicaoAtiva(state))
   const jogosFisicos=state.oficialFisica?.season === state.seasonNo ? Object.keys(state.oficialFisica.copas??{}) : []
   const out=Object.fromEntries(DIVS.map(d => [d, world[d].map(t => {
@@ -7083,7 +7086,7 @@ function alvosDeOlho(state: EscState, clubes: ClubeSerie[], divAtual: DivTec, ol
     if (noClube || semClube) out.tec = d.tec
   }
   if (d.jog && jogadorOn) for (const c of clubes) {
-    const x = c.squad.find(k => !ehFake(k) && !k.cria && !k.emprestado && `${k.name}|${k.club}|${k.year}` === d.jog!.chave && (contratoAtletaFalta({...state,seasonNo:sn},k) <= 0 || reservaTransferivelOficial(state,c.squad,k,state.managers.find(m=>m.teamName===c.teamName)?.formation)) && sondarLiberado(k, olheiroTier))
+    const x = c.squad.find(k => !ehFake(k) && !k.cria && !k.emprestado && `${k.name}|${k.club}|${k.year}` === d.jog!.chave && (contratoAtletaFalta({...state,seasonNo:sn},k) <= 0 || reservaTransferivelOficial(state,c.squad,k,state.managers.find(m=>m.teamName===c.teamName)?.formation) || (!!c.amigo && !!reservaDeAmigoCo2(state, k.id))) && sondarLiberado(k, olheiroTier))
     if (x) { out.jog = { card: x, clube: c }; break }
   }
   return out
@@ -7142,7 +7145,7 @@ export function ConfirmaLeilao({ mgr, onIr, onMercado }: { mgr: Manager; onIr: (
       {vao.map(c => item(`v:${c.id}`, c.pos, c.name, tr('✔ vai a leilão — você pode recomprar', '✔ goes to auction — you can buy back'), true))}
       {ficam.map(f => item(`f:${f.card.id}`, f.card.pos, f.card.name, `🔒 ${tr('não vai', 'stays')}: ${motivoNaoListarTxt(f.motivo)}`, false))}
       {!vao.length && !ficam.length && vazio(sn + 1 < 3 ? tr('Ninguém — a venda libera na 3ª temporada.', 'Nobody — selling unlocks in season 3.') : tr('Ninguém. Seu elenco segue inteiro.', 'Nobody. Your squad stays whole.'))}
-      <p style={{ fontSize: 10.5, fontWeight: 700, color: '#5a5647', margin: '8px 0 10px', lineHeight: 1.4 }}>{tr('As cartas novas do leilão vêm como sempre. Se tiver contrato vencendo, a tela de 📝 Contratos abre antes do pregão.', 'The new auction cards come as always. If a contract is ending, the 📝 Contracts screen opens before the auction.')}</p>
+      <p style={{ fontSize: 10.5, fontWeight: 700, color: '#5a5647', margin: '8px 0 10px', lineHeight: 1.4 }}>{state.co2 ? tr('Na carreira online: você resolve os 📝 Contratos, fecha a sua temporada e o dono abre o leilão de todos.', 'In the online career: you sort your 📝 Contracts, close your season and the owner opens everyone’s auction.') : tr('As cartas novas do leilão vêm como sempre. Se tiver contrato vencendo, a tela de 📝 Contratos abre antes do pregão.', 'The new auction cards come as always. If a contract is ending, the 📝 Contracts screen opens before the auction.')}</p>
       <button onClick={onIr} style={{ width: '100%', border: `3px solid ${INK}`, borderRadius: 14, padding: 13, fontWeight: 900, fontSize: 15, background: GOLD, color: INK, boxShadow: `4px 4px 0 0 ${INK}`, cursor: 'pointer', ...OSWALD, marginBottom: onMercado ? 9 : 0 }}>{tr('🔨 Ir pro leilão agora', '🔨 Go to the auction now')}</button>
       {onMercado && <button onClick={onMercado} style={{ width: '100%', border: `3px solid ${INK}`, borderRadius: 14, padding: 11, fontWeight: 900, fontSize: 14, background: '#fff', color: INK, boxShadow: `3px 3px 0 0 ${INK}`, cursor: 'pointer', ...OSWALD }}>{tr('🛒 Voltar pro Mercado e mexer', '🛒 Back to the Market to change')}</button>}
     </div>
@@ -7208,7 +7211,7 @@ export function MercadoAba({ mgr, ordem,dealFocus,onClearDeal }: { mgr: Manager;
   const norm = (x: string) => x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
   const q = norm(busca.trim())
   // 📝 contrato: a janela roda DEPOIS do seasonNo++ (store, virada), então "fica livre na janela" = falta 1 hoje
-  const contratoJog = (c: WonCard) => { const f = contratoAtletaFalta(state,c); return { livre: state.oficial || carreiraSoloFutebol(state) ? f <= 1 : f === 1, ate: (state.oficial || carreiraSoloFutebol(state)) && c.contratoAte != null ? c.contratoAte : f === 0 ? sn + 4 : sn + f - 1 } }
+  const contratoJog = (c: WonCard) => { const f = contratoAtletaFalta(state,c), reg = !!state.oficial || carreiraSoloFutebol(state) || gestaoAtiva(state); return { livre: reg ? f <= 1 : f === 1, ate: reg && c.contratoAte != null ? c.contratoAte : f === 0 ? sn + 4 : sn + f - 1 } } // 🌐 a mesma régua do contratoAtletaFalta
   const contratoTec = (clube: string) => { const fim = state.careerTecnicoContrato?.[clube]; return { livre: fim == null || fim <= sn, ate: fim ?? sn } }
   let escondidos = 0
   type Jog = { card: WonCard; livre: boolean; ate: number; chave: string; negociavel:boolean; podeSair:boolean; categoria:boolean }
@@ -7277,7 +7280,7 @@ export function MercadoAba({ mgr, ordem,dealFocus,onClearDeal }: { mgr: Manager;
     </div>
   )
   const filtrando = !!q || !!posF
-  const alcanca=(nome:string)=>!(state.oficial||gestaoAtiva(state))||clubeAoAlcance(state,mgr,nome)!==false // 🪜 06/12: série do clube ≤ a sua
+  const alcanca=(nome:string)=>!(state.oficial||gestaoAtiva(state)||state.co2)||clubeAoAlcance(state,mgr,nome)!==false // 🪜 06/12: série do clube ≤ a sua
   const serieDe=(nome:string)=>state.careerPlacements?.[state.managers.find(m=>m.teamName===nome)?.marketTeam??('m'+state.managers.find(m=>m.teamName===nome)?.id)]??state.careerPlacements?.[nome]
   const visiveis=blocos.filter(c=>(!(state.oficial||gestaoAtiva(state))||!soSerie||serieDe(c.teamName)===divAtual)&& (c.jogs.some(j=>passa(j.card.name,j.card.pos,j.livre,c.teamName)) || !!(c.tec&&passa(c.tec.nome,'TEC',c.tec.livre,c.teamName))))
   return (
@@ -7486,7 +7489,7 @@ export function AliciarSection({ mgr, onPular }: { mgr: Manager; onPular?: () =>
   // da temporada — é receita determinística, então dá o mesmo time sempre.
   const { clubes: clubesCrus } = useClubesDaSerie(mgr) // 21/11: a conta virou `clubesDaSerie` (a mesma do Mercado e da janela nova)
   // 🪜 06/12: no Sondar só aparece quem está AO ALCANCE — clube da sua série ou de baixo (Mercado mostra o resto com "não quer vir")
-  const clubes = useMemo(() => [...clubesCrus].filter(c => !(state.oficial || gestaoAtiva(state)) || clubeAoAlcance(state, mgr, c.teamName) !== false).sort((x, y) => x.teamName.localeCompare(y.teamName)), [clubesCrus, state, mgr]) // eslint-disable-line react-hooks/exhaustive-deps
+  const clubes = useMemo(() => [...clubesCrus].filter(c => !(state.oficial || gestaoAtiva(state) || state.co2) || clubeAoAlcance(state, mgr, c.teamName) !== false).sort((x, y) => x.teamName.localeCompare(y.teamName)), [clubesCrus, state, mgr]) // eslint-disable-line react-hooks/exhaustive-deps
   const divRot = divAtual === 'V' ? 'Várzea' : `Série ${divAtual}`
   const totalMarcado = marcadosT.length + marcadosJ.length
   // 📰 depois de marcar, a HISTORINHA de bastidor conta por que o sondado vai
@@ -7642,7 +7645,7 @@ export function AliciarSection({ mgr, onPular }: { mgr: Manager; onPular?: () =>
                 const x = j.card, c = j.clube
                 const marcado = ehMarcado(j)
                 const dono = state.managers.find(m=>m.teamName===c.teamName)
-                const travaRegra = (state.oficial||gestaoAtiva(state)) && !contratacaoOficialPermitida(state,mgr,x,c.teamName) ? tr('🙅 Não quer vir','🙅 Not interested') : (state.oficial||gestaoAtiva(state)) && !podeRetirarOficial(state,c.squad,x.pos,dono?.formation) ? tr('Sem reposição','No replacement') : undefined
+                const travaRegra = (state.oficial||gestaoAtiva(state)||state.co2) && !contratacaoOficialPermitida(state,mgr,x,c.teamName) ? tr('🙅 Não quer vir','🙅 Not interested') : (state.oficial||gestaoAtiva(state)) && !podeRetirarOficial(state,c.squad,x.pos,dono?.formation) ? tr('Sem reposição','No replacement') : undefined
                 const trava = travaRegra ?? (j.falta > 0 && !j.negociavel ? (getLang() === 'en' ? `${j.falta} left` : `falta${j.falta > 1 ? 'm' : ''} ${j.falta}`) : (!marcado && marcadosJ.length >= 1 ? '1/1' : undefined))
                 return linha(`j:${x.id}:${c.teamName}`, marcado, trava, () => dispatch({ type: 'ALICIAR_MARCAR', cardId: x.id, ...(c.fundo ? { card: x, clube: c.teamName, squad: c.squad } : {}) }),
                   <>{x.name}</>,
@@ -12817,7 +12820,8 @@ export function PyramidSeasonScreen() {
   const roundReady=onlinePartida.active ? onlinePartida.ready : calOn&&state.oficial&&!myMatch?true:privateLeagueClock&&stadiumMatch?privateLeagueFinished:timedRoundReady
   // Record only completed and revealed matches. This log has no economic or simulation effects.
   useEffect(()=>{
-    if(!mgrMe||!myDiv||!state.careerOnline||state.onlineMode==='online'||state.co2||state.sport==='basquete')return
+    // 🌐 07/12: a carreira online também guarda a memória de clássicos/recordes do SEU clube (cada aparelho o seu; sem efeito em dinheiro/resultado)
+    if(!mgrMe||!myDiv||!state.careerOnline||state.onlineMode==='online'||state.sport==='basquete')return
     const record=(id:string,competition:string,home:boolean,opponent:string,gf:number,ga:number,goals:Goal[],entry?:EntradaM2)=>{
       if(state.careerMemory?.[youId]?.season===(state.seasonNo??1)&&state.careerMemory[youId].seen.includes(id))return
       const base=entry?liveInitialIds(entry,mgrMe):undefined
@@ -12885,7 +12889,10 @@ export function PyramidSeasonScreen() {
   // Post-match review is local presentation state; advancing it never plays a round.
   const [posJogoVisto,setPosJogoVisto]=useState('')
   const posJogoChave=`${state.seed}:${calSn}:${round}`
-  const posJogoPendente=visualV2&&!!state.careerOnline&&fluxoCentral&&calOn&&!state.co2&&state.onlineMode!=='online'&&state.sport!=='basquete'&&!seasonOver&&!copaPlaying&&!!myMatch&&round>0
+  // 🌐 07/12: a carreira online também mostra o pós-jogo na Central — sem calendário (as rodadas seguem o dono), só leitura: nunca segura
+  // nem joga rodada (a próxima rodada do dono troca a chave e o resumo some sozinho); o espelho do leilão fica de fora
+  const posJogoCo2=!!state.co2&&!state.co2.espelho // (a carreira online não usa o visual v2 — `careerVisualV2` — então não depende dele)
+  const posJogoPendente=(visualV2&&calOn||posJogoCo2)&&!!state.careerOnline&&fluxoCentral&&state.onlineMode!=='online'&&state.sport!=='basquete'&&!seasonOver&&!copaPlaying&&!!myMatch&&round>0
     &&((calApitado.r===round&&calApitado.s===calSn)||(roundReady&&revealed>=round))&&(!halfMode||halftimeDone)&&(!penMode||penaltyDone)&&posJogoVisto!==posJogoChave
   const calJogoRolando = round > 0 && !(calApitado.r === round && calApitado.s === calSn) && (revealed < round || !roundReady)
   const calFase: FaseCal = copaPlaying ? 'copa' : seasonOver ? 'fim' : round === 0 ? 'pre' : calJogoRolando ? 'jogo' : 'dias'
@@ -14266,7 +14273,7 @@ export function PyramidSeasonScreen() {
     const ultimoSede=roundReady&&myMatch?{gf:myMatch.hId===youId?myMatch.hg:myMatch.ag,ga:myMatch.hId===youId?myMatch.ag:myMatch.hg,rival:(state.careerRivals??[]).some(r=>newestTeamName(r.team)===newestTeamName(myMatch.hId===youId?myMatch.a:myMatch.h))}:null
     const festaSede=carreataAtiva(state,youId)
     const fatosSede=mgrMe?fatosDoBairro(state,mgrMe,roundReady&&!!myMatch):[]
-    const chegadaIlustrada=state.sport!=='basquete'&&state.onlineMode!=='online'&&!state.co2
+    const chegadaIlustrada=state.sport!=='basquete'&&state.onlineMode!=='online'&&!state.co2?.espelho // 🌐 07/12: carreira online também (a cena é do aparelho)
     const todasCenasSede=previa&&!chegadaGrande&&(!novaCentral||round>0||festaSede||chegadaIlustrada&&fatosSede.some(f=>f.acao==='contratacao'))?cenasDoBairro({
       chegadaIlustrada,mapaDisponivel:stadiumMapAvailable,
       viagem:copaPlaying&&myCopaTie&&copaFase&&/final/i.test(copaFase.name)?{id:`${sn}:${copaRound}:${cupLiveKey}`,adversario:myCopaTie.a.teamId===youId?myCopaTie.b.name:myCopaTie.a.name,fase:copaFase.name}:undefined,fatos:fatosSede,chave:`${state.seed}:${sn}:${round}`,carreiraKey:`${state.seed}:${youId}`,tituloId:(()=>{const t=round===0?sn-1:sn,cr=state.careerCronica?.[`m${youId}`]?.find(x=>x.t===t),intl=(state.careerInternationalHistory??[]).filter(x=>x.season===t&&(x.userClubId===youId||x.userClubId===undefined&&x.userTeam===euNome));return `${t}:${cr?.campeao??0}:${cr?.copa??0}:${cr?.sup??0}:${intl.map(x=>`${x.libertadores}-${x.champions}-${x.mundial}`).join('-')}`})(),temporada:sn,rodada:round,clube:euNome,t:tr,
@@ -14312,7 +14319,7 @@ export function PyramidSeasonScreen() {
         master: masterOk ? (masterBrandAtual?.name ?? tr('assinado', 'signed')) : null,
         travado: !decisoesOk,
       } : null}
-      posJogo={posJogoPendente?{round,tabela:postTable.table.map(t=>({name:t.name,pts:t.pts,you:t.you})),fase:postTable.phase,onContinue:()=>{if(coletivaOpen){abreColetiva(()=>setPosJogoVisto(posJogoChave));return}setPosJogoVisto(posJogoChave)}}:undefined}
+      posJogo={posJogoPendente?{round,tabela:postTable.table.map(t=>({name:t.name,pts:t.pts,you:t.you})),fase:postTable.phase,onContinue:()=>{if(coletivaOpen){abreColetiva(()=>setPosJogoVisto(posJogoChave));return}setPosJogoVisto(posJogoChave);if(state.co2)escolheAba('jogos')/* 🌐 na carreira online o próximo passo (PRONTO/rodada da turma) mora em Jogos */}}:undefined}
       tabelaComp={(() => { // 🏟️ 05/12: durante o estadual a Central mostrava a tabela do Brasileirão zerada
         if (!(round === 0 && estadualCalc && (estadualOn || estadualRetoma > 0)) || (estadualOn && copaFase?.name === SUPERCOPA_REI)) return undefined
         const ate = estadualOn ? copaRound - (supercopaRei ? 1 : 0) + (copaPos >= copaFaseTotal ? 1 : 0) : estadualRetoma
@@ -16538,7 +16545,7 @@ export function ReserveListScreen() {
   const mesa = contratosNaMesa(state, quinzeRL)
   const [classico, setClassico] = useState(false) // a janela de sempre (Sondar · Vender), aberta pelo link ou como rede de segurança
   const modoJN = useRef<'contratos' | 'direto' | null>(null)
-  if (jn && modoJN.current === null) modoJN.current = mesa.decidir + mesa.soltos > 0 ? 'contratos' : 'direto' // 22/11 (Diego: *"o que não tem contrato pra renovar nem deveria ter aparecido"*): "mesmo time" sem contrato na mesa também segue direto
+  if (jn && modoJN.current === null) modoJN.current = state.co2 || mesa.decidir + mesa.soltos > 0 ? 'contratos' : 'direto' // 🌐 07/12: na carreira online nunca 'direto' — o leilão é de todos e quem abre é o DONO; aqui só se fecha a temporada // 22/11 (Diego: *"o que não tem contrato pra renovar nem deveria ter aparecido"*): "mesmo time" sem contrato na mesa também segue direto
   const deOlhoPronto = useAplicaDeOlho(mgr, jn && !state.reserveListMesmo)
   const disparou = useRef(false)
   useEffect(() => {
@@ -16608,11 +16615,11 @@ export function ReserveListScreen() {
           {!mesmo && (sondados.length > 0 || nListed > 0) && (
             <p style={{ fontSize: 11.5, fontWeight: 700, color: '#5a5647', margin: '0 0 10px', lineHeight: 1.45, overflow: 'hidden', textOverflow: 'ellipsis' }}>{sondados.length > 0 && <>🕵️ {tr('Sondado', 'Scouted')}: <b style={{ color: INK }}>{sondados.join(' · ')}</b>{nListed > 0 ? ' · ' : ''}</>}{nListed > 0 && <>📋 <b style={{ color: INK }}>{nListed}</b> {tr('à venda', 'for sale')}</>}</p>
           )}
-          <button data-contratos-ok disabled={!deOlhoPronto} onClick={() => dispatch({ type: mesmo ? 'CONFIRM_MESMO_TIME' : 'RESERVE_AUCTION_ONLINE' })}
+          {state.co2 ? (deOlhoPronto ? <Co2FecharTemporada /> : null) /* 🌐 07/12: carreira online — o MESMO botão de sempre (CO2_FECHA): o fechamento sobe pro dono, que abre o leilão de todos */ : <button data-contratos-ok disabled={!deOlhoPronto} onClick={() => dispatch({ type: mesmo ? 'CONFIRM_MESMO_TIME' : 'RESERVE_AUCTION_ONLINE' })}
             style={{ width: '100%', border: `3px solid ${INK}`, borderRadius: 14, padding: 14, fontWeight: 900, fontSize: 15.5, background: GREEN, color: '#fff', boxShadow: `4px 4px 0 0 ${INK}`, cursor: 'pointer', ...OSWALD }}>
             {mesmo ? tr('▶️ Continuar (mesmo time)', '▶️ Continue (same team)') : tr('✅ Contratos resolvidos — ir pro leilão', '✅ Contracts sorted — go to the auction')}
-          </button>
-          {mesa.decidir > 0 && <p style={{ fontSize: 10.5, fontWeight: 700, color: '#5a5647', margin: '7px 2px 0', lineHeight: 1.4, textAlign: 'center' }}>{tr('Quem ficar sem decisão renova sozinho por 5 anos.', 'Anyone left undecided renews by himself for 5 years.')} {state.reserveListMesmo ? tr('Quem você liberar sai sem venda.', 'Released players leave with no sale.') : tr('Quem você liberar vai pro leilão.', 'Released players go to the auction.')}</p>}
+          </button>}
+          {mesa.decidir > 0 && !state.co2 && <p style={{ fontSize: 10.5, fontWeight: 700, color: '#5a5647', margin: '7px 2px 0', lineHeight: 1.4, textAlign: 'center' }}>{tr('Quem ficar sem decisão renova sozinho por 5 anos.', 'Anyone left undecided renews by himself for 5 years.')} {state.reserveListMesmo ? tr('Quem você liberar sai sem venda.', 'Released players leave with no sale.') : tr('Quem você liberar vai pro leilão.', 'Released players go to the auction.')}</p>}
           {!mesmo && <button data-abre-classico onClick={() => setClassico(true)} style={{ display: 'block', margin: '14px auto 0', background: 'none', border: 'none', ...OSWALD, fontWeight: 800, fontSize: 12, textTransform: 'uppercase', textDecoration: 'underline', cursor: 'pointer', color: INK }}>{tr('🛒 abrir Sondar e Vender', '🛒 open Scout and Sell')}</button>}
         </div>
       </div></CareerVisualProvider>

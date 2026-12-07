@@ -11,7 +11,7 @@ import {resolveLots,fitEnvelope,rebidWinner,openMinimum,registerOpenBid,dutchSte
 import * as careerSave from './salvamento/service'
 import {eventosFisicos} from './carreira-fisica'
 import { referenciaAtleta, salarioReferencia, faixaCampanha } from './carreira-economia'
-import {carreiraSoloFutebol,gestaoAtiva,preparaGestaoCarreira,carreiraSemLimite} from './carreira-regras'
+import {carreiraSoloFutebol,carreiraOnlineFutebol,gestaoAtiva,preparaGestaoCarreira,preparaGestaoCo2,carreiraSemLimite} from './carreira-regras'
 import { mercadoAnualOficial, MERCADO_BOTS_OFICIAL_GLOBAL, TRANSFERENCIAS_OFICIAIS, reservaNegociavel, type ClubeMercado } from './mercado-bots-oficial'
 import {pedidoVeiculoLiberado} from './presidencia-veiculos-liberacao'
 import {FOOTBALL_LOCAL_ORDER,footballClockContext,quickFootballMatch,footballTestRoom,footballPlanHost,footballPlanActor,promoteFootballPlans,validFootballPlan,footballPlanQuick,planFor,footballPlanModifiers,mergeFootballFuture,footballContributions,footballClock,type FootballPlan} from './football-live-tactics'
@@ -57,6 +57,7 @@ import type {
   EventoAtivo, EventoManchete, DuplaSeat, DuplaCat, Fame, HolandesState,
 } from './types'
 import { SECTORS, FORMATIONS, FORMACOES_JOGO, DUPLA_CATS, duplaPodeAgir, duplaToggleCat, ehFutsal } from './types'
+import { cartasFutsalDoBaralho } from './futsal-baralho'
 import { setFutsalModo } from './futsal-modo'
 import type { ViceState } from './types'
 import { GOLPES, sorteiaGolpe, anuncioGolpe, VICE_BUSTED_EM, VICE_CARTAS_POR_TECNICO, VICE_SORTEIO_MS, VICE_BLITZ_MS, VICE_TIROTEIO_MS, VICE_TANQUE_MS, VICE_TANQUE_TETO, VICE_ASSALTO, VICE_MULTA, VICE_PNEU_MS, VICE_TRAPACA, VICE_MISSAO, VICE_LOJA, VICE_ESCONDERIJO_MS, VICE_FUGA_MS, type GolpeId } from './vice-city'
@@ -140,6 +141,7 @@ export function catalogTodos(): typeof CATALOG {
   }
   return CATALOG_TODOS_CACHE
 }
+let LIGA_DO_BARALHO: string | null | undefined = undefined // o baralho que o `setActiveCatalog` montou por último (null = nenhuma carta do futsal)
 function setActiveCatalog(league: 'br' | 'eu' | 'both' | 'todos' | 'world' | 'todos' | undefined, varzea = false, regional?: string, oficial = false) {
   ACTIVE_SPORT = 'futebol'
   setDraftBasquete(false) // 📋 Liga Draft: régua do futebol (22 · XI da formação)
@@ -148,6 +150,7 @@ function setActiveCatalog(league: 'br' | 'eu' | 'both' | 'todos' | 'world' | 'to
   const base = oficial ? comCartasOficiais(base1) : base1
   ligaEscudosOficiais(oficial) // 🇧🇷 clube real com escudo oficial só dentro do Brasil Oficial
   ACTIVE_CATALOG = varzea ? filterVarzea(base) : base
+  LIGA_DO_BARALHO = varzea || regional || oficial ? null : league // ⚽🟦 07/12: as cartas só do futsal entram pelo baralho escolhido (nunca na Várzea/regional/Oficial)
   FUTSAL_ATIVO = false; setFutsalModo(false)
   ORDEM_ATIVA = SECTORS
 }
@@ -192,6 +195,8 @@ function comCartasRegionais(base: typeof CATALOG, regional: string): typeof CATA
 // e ATAQUE (vaga 'ATA') = atacantes + meias. As vagas 'LAT' e 'MEI' ficam vazias (ninguém usa: as formações do futsal têm 0 nelas).
 // Mesmo padrão dos presidentes da Kings: global do módulo, religada pelo ESTADO (`reancoraEsporte`) e em toda largada.
 let FUTSAL_ATIVO = false
+/** 🧪 trava `npm run futsal`: as cartas (nome|clube) do baralho ativo, pra conferir que as cartas só do futsal não vazam */
+export function chavesDoBaralhoAtivo(): Set<string> { return new Set(SECTORS.flatMap(p => ((ACTIVE_CATALOG as unknown as Record<Sector, { name: string; club: string }[]>)[p] ?? []).map(c => `${c.name}|${c.club}`))) }
 /** ⚽🟦 o baralho ativo é o do futsal? (a tela usa pra chamar as levas de Defesa/Ataque — a MESMA régua do motor) */
 export function futsalAtivo(): boolean { return FUTSAL_ATIVO }
 function ancoraFutsal(futsal: boolean) {
@@ -199,7 +204,9 @@ function ancoraFutsal(futsal: boolean) {
   FUTSAL_ATIVO = true; setFutsalModo(true) // (as convocações leem a mesma chave: `futsal-modo.ts`)
   const c = ACTIVE_CATALOG as unknown as Record<Sector, unknown[]>
   if (!c.LAT?.length && !c.MEI?.length) return // já está juntado
-  ACTIVE_CATALOG = { ...c, ZAG: [...c.ZAG, ...c.LAT], ATA: [...c.ATA, ...c.MEI], LAT: [], MEI: [] } as unknown as typeof CATALOG
+  // ⚽🟦 07/12 (Diego): as cartas SÓ DO FUTSAL (Falcão, Manoel Tobias, Ricardinho, Leozinho) entram aqui e em nenhum outro lugar
+  const fz = (pos: Sector) => (LIGA_DO_BARALHO === null ? [] : cartasFutsalDoBaralho(LIGA_DO_BARALHO, pos))
+  ACTIVE_CATALOG = { ...c, GOL: [...(c.GOL ?? []), ...fz('GOL')], ZAG: [...c.ZAG, ...c.LAT, ...fz('ZAG')], ATA: [...c.ATA, ...c.MEI, ...fz('ATA')], LAT: [], MEI: [] } as unknown as typeof CATALOG
 }
 /** ⚽🟦 a partida é de FUTSAL? (as formações 'fs-…' só nascem no START com futsal) */
 export function ehSalaFutsal(s: Pick<EscState, 'managers'>): boolean { return s.managers.some(m => ehFutsal(m.formation)) }
@@ -403,9 +410,10 @@ export function motivoNaoListar(contratosOn: boolean | undefined, mgr: Pick<Mana
   if (filledPos - listedInPos - 1 < FORMATIONS[mgr.formation][pos]) return 'posicao' // deixaria a posição abaixo da formação
   return null
 }
-/** 📋 a janela nova vale AQUI? Só carreira solo de aparelho (nunca sala, nunca carreira online v2) e só com a chave ligada. */
+/** 📋 a janela nova vale AQUI? Carreira de aparelho (nunca sala) e só com a chave ligada. 🌐 07/12: a carreira online v2 também — lá a
+ *  janela é de cada aparelho (o "pôr à venda" vira `reserveListed` no MEU estado e sobe no `fechamento` pro dono); o espelho do leilão não. */
 export function janelaNovaVale(s: Pick<EscState, 'careerOnline' | 'onlineMode' | 'co2' | 'roomId'>): boolean {
-  return janelaNovaLiberada() && !!s.careerOnline && s.onlineMode !== 'online' && !s.co2 && !s.roomId
+  return janelaNovaLiberada() && !!s.careerOnline && s.onlineMode !== 'online' && !s.co2?.espelho && !s.roomId
 }
 /** 📋 virada (21/11): as marcas "pôr à venda" do Mercado viram `reserveListed` pela MESMA regra do listar — quem deixou de poder
  *  (contrato venceu, posição ficaria curta, saiu do elenco) é pulado calado. Consome o campo. Não mexe em dinheiro nem em elenco. */
@@ -824,7 +832,7 @@ function applyLojaIncome(s: EscState, finalPos?: Record<number, number>, placeme
       s.careerCoins = { ...(s.careerCoins ?? {}), [id]: (s.careerCoins?.[id] ?? 0) + r.moedas }
       logFin(s, 'reward', `🛍️ Loja · ${r.camisas.toLocaleString('pt-BR')} camisas`, r.moedas, undefined, id, true)
     }
-    if(s.sport!=='basquete'&&s.onlineMode!=='online'&&!s.co2)s.careerNeighborhood={...s.careerNeighborhood,[id]:registrarVendas(s.careerNeighborhood?.[id],[lj.balanco,{season,camisas:r.camisas}])}
+    if(s.sport!=='basquete'&&s.onlineMode!=='online'&&!s.co2?.espelho)s.careerNeighborhood={...s.careerNeighborhood,[id]:registrarVendas(s.careerNeighborhood?.[id],[lj.balanco,{season,camisas:r.camisas}])}
     s.careerLoja = { ...(s.careerLoja ?? {}), [id]: { ...lj,
       balanco: { season, camisas: r.camisas, moedas: r.moedas, pos, preco, torcida: r.torcida } } }
   }
@@ -1518,7 +1526,8 @@ export function podeLiberarContratoOficial(s: EscState, m: Manager, cardId: stri
 /** As carreiras solo consultam o contrato salvo; o ciclo só supre prazo ausente. */
 export function contratoAtletaFalta(s: EscState, c: Card): number {
   const fim=(c as WonCard).contratoAte
-  return (s.oficial || carreiraSoloFutebol(s)) && fim != null ? Math.max(0,fim-s.seasonNo+1) : contratoCpuFalta(c.id,s.seed,s.seasonNo)
+  // 🌐 07/12: na carreira online o contrato registrado vale quando a gestão está ligada (antes dela, o ciclo de sempre)
+  return (s.oficial || carreiraSoloFutebol(s) || gestaoAtiva(s)) && fim != null ? Math.max(0,fim-s.seasonNo+1) : contratoCpuFalta(c.id,s.seed,s.seasonNo)
 }
 /** Disponibilidade do vendedor, comum à sondagem humana e ao mercado dos bots. */
 export function reservaTransferivelOficial(s: EscState, squad: readonly Card[], c: Card, formation: FormationKey = '4-3-3'): boolean {
@@ -2325,7 +2334,7 @@ function semeiaTecnicos(s: EscState, largadaOficial = false): void {
     const tt = tecnicoPorNome(n)
     // Brasil Oficial: categoria é da pessoa, não da divisão real do clube.
     // Um acesso/queda não desfaz contrato nem troca técnico já contratado.
-    if (!s.oficial && !carreiraSoloFutebol(s) && tt && tt.div !== div) { delete map[nomeClube]; curou = true }
+    if (!s.oficial && !carreiraSoloFutebol(s) && !gestaoAtiva(s) && tt && tt.div !== div) { delete map[nomeClube]; curou = true } // 🌐 07/12: gestão da carreira online também conserva
   }
   // 🕵️ OS CLUBES QUE GANHAM TÉCNICO = OS DA SUA DIVISÃO DE VERDADE (13/09).
   // Palavras do Diego: *"eu subi pra série D e depois pra série C e continuou os
@@ -2359,7 +2368,7 @@ function semeiaTecnicos(s: EscState, largadaOficial = false): void {
   const gente = new Set(s.managers.filter(m => m.isHuman).map(m => m.teamName))
   let soltou = false
   for (const nomeClube of Object.keys(map)) {
-    if (s.oficial || carreiraSoloFutebol(s) || gente.has(nomeClube) || naMinhaDiv.has(nomeClube)) continue
+    if (s.oficial || carreiraSoloFutebol(s) || gestaoAtiva(s) || gente.has(nomeClube) || naMinhaDiv.has(nomeClube)) continue
     delete map[nomeClube]; delete desde[nomeClube]; delete ctAll[nomeClube]; soltou = true
   }
   const usados = new Set(Object.values(map).filter((x): x is string => !!x))
@@ -3225,6 +3234,9 @@ export function clubeAoAlcance(s: EscState, m: Manager, clubeDono: string | Mana
   return RANK_SERIE[dd] <= (RANK_SERIE[div] ?? 1)
 }
 export function contratacaoOficialPermitida(s: EscState, m: Manager, c: Card, clubeDono?: string | Manager): boolean {
+  // 🌐 07/12 (Diego: "tudo que fizemos pro carreira… Tb pro carreira online"): na carreira online vale a régua da SÉRIE —
+  // clube de série acima da sua "não quer vir". (A categoria por série da gestão segue fora da online por enquanto.)
+  if (s.co2 && !gestaoAtiva(s)) { if (c.seller === m.id || clubeDono == null) return true; return clubeAoAlcance(s, m, clubeDono) ?? true }
   if (!(s.oficial || gestaoAtiva(s)) || s.onlineMode === 'online' || c.seller === m.id) return true
   const div = s.careerPlacements?.[m.marketTeam ?? `m${m.id}`] ?? divOficialDe(s) ?? 'D'
   if (clubeDono != null) { const ok = clubeAoAlcance(s, m, clubeDono); if (ok != null) return ok }
@@ -3236,7 +3248,7 @@ export function contratacaoOficialPermitida(s: EscState, m: Manager, c: Card, cl
 export function lancePermitido(s: EscState, m: Manager, c: Card): boolean {
   // 🧢 06/12: a carta do TÉCNICO no pregão tem categoria de mentira (fame 1) — quem manda é o clube dele; sem clube = livre, pode
   if (c.id.startsWith('tec:')) {
-    if (!(s.oficial || gestaoAtiva(s)) || s.onlineMode === 'online' || !c.club || c.club === 'Sem clube') return true
+    if (!(s.oficial || gestaoAtiva(s) || s.co2) || s.onlineMode === 'online' || !c.club || c.club === 'Sem clube') return true
     return clubeAoAlcance(s, m, c.club) ?? true
   }
   const vendedor = c.seller != null ? s.managers.find(x => x.id === c.seller) : undefined
@@ -3254,8 +3266,12 @@ function elegivelGestao(s:EscState,div:string,c:Pick<Card,'fame'|'promessa'|'clu
 }
 /** Stored contracts for background clubs, preserving traditional signing prices. */
 function garanteContratosGestao(s:EscState):void{
- if(!gestaoAtiva(s)||s.oficial||!s.contratosOn)return
- const completa=(c:Card)=>{const w=c as WonCard;if(ehFake(c)||w.cria||w.emprestado||w.contratoAte!=null)return;let h=s.seed>>>0;for(const ch of ident(c))h=Math.imul(h^ch.charCodeAt(0),31)>>>0;w.contratoAte=s.seasonNo+4+h%5}
+ // 🌐 07/12 carreira online: o DONO já registra os contratos ao abrir a virada que carimbou a gestão (base = temporada em que ela
+ // liga). Assim as cartas chegam nos outros aparelhos com o MESMO contrato pela foto da virada — ninguém sorteia por conta própria.
+ const co2Antes=!gestaoAtiva(s)&&carreiraOnlineFutebol(s)&&!!s.co2?.comanda&&!s.co2.espelho&&s.careerManagementSince!=null
+ if((!gestaoAtiva(s)&&!co2Antes)||s.oficial||!s.contratosOn)return
+ const base=co2Antes?s.careerManagementSince!:s.seasonNo
+ const completa=(c:Card)=>{const w=c as WonCard;if(ehFake(c)||w.cria||w.emprestado||w.contratoAte!=null)return;let h=s.seed>>>0;for(const ch of ident(c))h=Math.imul(h^ch.charCodeAt(0),31)>>>0;w.contratoAte=base+4+h%5}
  for(const m of s.managers)for(const c of m.squad)completa(c)
  for(const sq of Object.values(s.cpuSquads??{}))for(const c of sq)completa(c)
 }
@@ -9696,15 +9712,16 @@ function reducerBase(state: EscState, action: Action): EscState {
     if (mesmasCadeiras && mesmosCrachas) return state
   }
   if(action.type==='MARK_NEIGHBORHOOD_SCENE'){
-    if(!state.careerOnline||state.onlineMode==='online'||state.co2||state.sport==='basquete')return state
-    const m=state.managers.find(m=>m.id===action.mgrId&&m.isHuman)
+    // 🌐 07/12: a carreira online também tem o diário do bairro — é do aparelho (só o MEU clube, nunca dinheiro/resultado); o espelho do leilão não grava
+    if(!state.careerOnline||state.onlineMode==='online'||state.co2?.espelho||state.sport==='basquete')return state
+    const m=state.managers.find(m=>m.id===action.mgrId&&m.isHuman&&(!state.co2||m.id===state.managers[state.youIdx]?.id))
     if(!m||action.key.length>500||!action.key.startsWith(`${state.seed}:${m.id}:`)||action.group.length>500)return state
     const old=state.careerNeighborhood?.[m.id],next=marcarCena(old,{id:action.key,kind:action.kind,group:action.group,season:state.seasonNo??1,round:state.round??0})
     return next===old?state:{...state,careerNeighborhood:{...state.careerNeighborhood,[m.id]:next}}
   }
   // Recording a revealed match must not clone the whole career or invalidate simulation inputs.
   if(action.type==='RECORD_CAREER_GAME'){
-      if(!state.careerOnline||state.onlineMode==='online'||state.co2||state.sport==='basquete'||action.game.season!==state.seasonNo)return state
+      if(!state.careerOnline||state.onlineMode==='online'||state.sport==='basquete'||action.game.season!==state.seasonNo)return state // 🌐 07/12: vale na carreira online também
       const m=state.managers.find(x=>x.id===action.mgrId&&x.isHuman)
       if(!m||action.game.players.some(p=>!m.squad.some(c=>c.id===p.id&&!c.fake)))return state
       const game={...action.game,players:action.game.players.map(p=>({...p,id:ident(m.squad.find(c=>c.id===p.id)!)}))}
@@ -10179,6 +10196,9 @@ function reducerBase(state: EscState, action: Action): EscState {
         chegadas.push(`🚪 ${m.teamName} agora é da máquina (o técnico saiu da carreira)`)
       }
       s.humanCount = s.managers.filter(m => m.isHuman).length
+      // 🌐 07/12: gestão da carreira (contratos registrados, mercado dos bots, mínimo por posição, régua por série…) carimbada pelo
+      // DONO, valendo da PRÓXIMA temporada. Os outros aparelhos recebem o carimbo pela foto da virada (`DO_LEILAO`).
+      preparaGestaoCo2(s)
       const f = aplicaFechamentos(s, action.fechamentos ?? {})
       s.managers = f.managers; s.careerCoins = f.careerCoins; s.reserveListed = f.reserveListed
       s.contratoRelease = f.contratoRelease; s.aliciarJogadores = f.aliciarJogadores
@@ -11018,7 +11038,7 @@ function reducerBase(state: EscState, action: Action): EscState {
       // criada DAQUI PRA FRENTE — carreira antiga não ganha a flag e continua
       // fora dos rankings (global e da home). Ver sport.ts.
       s.agenciaOn = agenciaLiberada() || undefined
-      s.careerManagementSince = s.sport !== 'basquete' && !action.co2 ? 1 : undefined
+      s.careerManagementSince = s.sport !== 'basquete' && !action.co2 ? 1 : undefined // 🌐 co2: o DONO carimba na 1ª virada (`preparaGestaoCo2`)
       s.botComissao = previaCentral() || undefined // 🤖 18/11: carreira nova — bots com preparador e pagando a comissão (só na conta do Diego até ele liberar)
       s.agenciados = []; s.agenciaEventos = undefined; s.agenciaFatura = undefined; s.agenciaHist = {}
       // 🪜 ESCADA DE CATEGORIAS: SÓ carreira NOVA (de qualquer conta, desde 03/08).
@@ -14034,7 +14054,7 @@ function reducerBase(state: EscState, action: Action): EscState {
         if (cur.length >= 1) return s
         const clube = Object.entries(s.careerTecnicos ?? {}).find(([, n]) => n === action.tec)?.[0]
         // 🪜 06/12: técnico de clube de série ACIMA da sua não quer vir (a mesma régua do jogador e do pregão)
-        if (clube && (s.oficial || gestaoAtiva(s)) && clubeAoAlcance(s, s.managers[s.youIdx], clube) === false) return s
+        if (clube && (s.oficial || gestaoAtiva(s) || s.co2) && clubeAoAlcance(s, s.managers[s.youIdx], clube) === false) return s
         if (clube) {
           const fim = (s.careerTecnicoContrato ?? {})[clube]
           if (fim != null && fim >= s.seasonNo) return s // sob contrato: não alicia
@@ -14068,6 +14088,7 @@ function reducerBase(state: EscState, action: Action): EscState {
         if (!alvo || ehFake(alvo) || alvo.cria || (alvo as WonCard).emprestado) return s
         if (contratoAtletaFalta(s,alvo)>0&&!reservaTransferivelOficial(s,elencoDono,alvo,dono?.formation))return s
         const comprador = s.managers[s.youIdx]
+        if (s.co2 && !gestaoAtiva(s) && !contratacaoOficialPermitida(s, comprador, alvo, dono ?? action.clube)) { s.news = ['Sondagem indisponível: ele não tem interesse em jogar no seu clube por enquanto.', ...(s.news ?? [])].slice(0, 20); return s }
         if ((s.oficial || gestaoAtiva(s)) && (!contratacaoOficialPermitida(s, comprador, alvo, dono ?? action.clube) || !podeRetirarOficial(s, dono?.squad ?? s.cpuSquads?.[action.clube??''] ?? action.squad ?? [], alvo.pos, dono?.formation))) {
           s.news = ['Sondagem indisponível: ele não tem interesse em jogar no seu clube por enquanto, ou o clube dele não tem reserva para repor a posição.', ...(s.news ?? [])].slice(0, 20); return s
         }
@@ -14414,7 +14435,8 @@ function reducerBase(state: EscState, action: Action): EscState {
       s.cpuSquads = action.squads
       healCpuSquads(s)
       reparaMinimoOficial(s) // só reais livres, preservando a economia de cada modo
-      if(gestaoAtiva(s)&&!s.oficial)completaBancoDosBots(s)
+      // 🌐 carreira online: o mercado dos bots gasta o sorteio — só o aparelho que comanda roda (os outros recebem pela foto da virada)
+      if(gestaoAtiva(s)&&!s.oficial&&(!s.co2||(s.co2.comanda&&!s.co2.espelho)))completaBancoDosBots(s)
       // 🔒 a ficha veio pré-calculada pelo cliente — se ela pegou o elenco de
       // alguém desatualizado (arremate ainda não aplicado), tira o jogador que já tem dono
       return s
@@ -16429,7 +16451,7 @@ function saveAtualizado(save: EscState): EscState {
   const s = sincronizaNiveis(faxinaCaixa(save))
   try {
     const antes = { d: s.condicaoDesde, r: s.condicaoDesdeR }
-    const copia: EscState = { ...s, ...(s.oficial || carreiraSoloFutebol(s) ? {...(s.oficial?{oficial:{...s.oficial}}:{}), cpuSquads:s.cpuSquads ? Object.fromEntries(Object.entries(s.cpuSquads).map(([name,cs]) => [name, cs.map(c => ({...c}))])) : undefined} : {}), managers: s.managers?.map(m => ({ ...m, ...(s.oficial || carreiraSoloFutebol(s) ? {squad:m.squad.map(c=>({...c}))} : {}) })) ?? s.managers }
+    const copia: EscState = { ...s, ...(s.oficial || carreiraSoloFutebol(s) || gestaoAtiva(s) ? {...(s.oficial?{oficial:{...s.oficial}}:{}), cpuSquads:s.cpuSquads ? Object.fromEntries(Object.entries(s.cpuSquads).map(([name,cs]) => [name, cs.map(c => ({...c}))])) : undefined} : {}), managers: s.managers?.map(m => ({ ...m, ...(s.oficial || carreiraSoloFutebol(s) || gestaoAtiva(s) ? {squad:m.squad.map(c=>({...c}))} : {}) })) ?? s.managers }
     const mexeuGestao=preparaGestaoCarreira(copia)
     garanteContratosGestao(copia)
     ligaCondicaoSeCabe(copia)
@@ -19035,4 +19057,4 @@ export function useEsc() {
 export type { Action as EscAction }
 
 function privadoCo2(s:EscState):EscState{return {...sanitize(s),pendingEnvelopes:s.pendingEnvelopes,tiebreakPending:s.tiebreakPending,convocacaoEscolhas:s.convocacaoEscolhas}}
-function fotoLeilaoCo2(s:EscState){return {z:pack(sanitize(s)),secreto:{pendingEnvelopes:s.pendingEnvelopes,tiebreakPending:s.tiebreakPending,...(s.convocacaoEscolhas?{convocacaoEscolhas:s.convocacaoEscolhas}:{})}}}
+function fotoLeilaoCo2(s:EscState){return {z:pack({...sanitize(s),careerNeighborhood:undefined}),/* 🏘️ o diário do bairro é do aparelho de cada um: não viaja na foto do dono */secreto:{pendingEnvelopes:s.pendingEnvelopes,tiebreakPending:s.tiebreakPending,...(s.convocacaoEscolhas?{convocacaoEscolhas:s.convocacaoEscolhas}:{})}}}
