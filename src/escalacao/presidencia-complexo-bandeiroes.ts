@@ -10,7 +10,7 @@ import { identidadeDoMeuClube } from './clube-identidade-private'
 
 type Lado = 'home' | 'away'
 const POR_LADO = 3
-const LARG = 9, ALT = 3.2
+const LARG = 10, ALT = 4
 
 function coresDoClube(nome: string): string[] {
   const proprio = identidadeDoMeuClube(nome).bandeirao?.cores
@@ -47,8 +47,10 @@ export function criarBandeiroesComplexo(scene: THREE.Scene, seats: readonly Asse
   const pontos: Record<Lado, AssentoComplexo[]> = { home: [], away: [] }
   for (const l of ['home', 'away'] as const) {
     const lista = frente[l]; if (!lista.length) continue
-    const minRow = Math.min(...lista.map(s => s.row))
-    const fila = lista.filter(s => s.row === minRow).sort((a, b) => Math.atan2(a.position.z, a.position.x) - Math.atan2(b.position.z, b.position.x))
+    // (a 1ª fileira fica atrás das placas de publicidade: o bandeirão vai estendido por cima da torcida, umas fileiras acima)
+    const rows = [...new Set(lista.map(s => s.row))].sort((a, b) => a - b)
+    const alvo = rows[Math.min(rows.length - 1, 4)]
+    const fila = lista.filter(s => s.row === alvo).sort((a, b) => Math.atan2(a.position.z, a.position.x) - Math.atan2(b.position.z, b.position.x))
     for (let i = 0; i < POR_LADO && fila.length; i++) pontos[l].push(fila[Math.floor((i + .5) * fila.length / POR_LADO)])
   }
   const geo = new THREE.PlaneGeometry(LARG, ALT)
@@ -70,13 +72,14 @@ export function criarBandeiroesComplexo(scene: THREE.Scene, seats: readonly Asse
         const m = new THREE.Mesh(geo, mat)
         // pendurada na mureta da frente: um pouco abaixo do degrau e virada pro campo (+Z local do assento aponta pro campo)
         const dir = new THREE.Vector3(Math.sin(s.heading), 0, Math.cos(s.heading))
-        m.position.set(s.position.x + dir.x * 1.2, s.position.y - ALT / 2 + .4, s.position.z + dir.z * 1.2)
-        m.rotation.y = s.heading
-        m.rotation.x = -.12
+        m.position.set(s.position.x + dir.x * .4, s.position.y + 1.6, s.position.z + dir.z * .4)
+        m.rotation.order = 'YXZ'; m.rotation.y = s.heading
+        m.rotation.x = -.55 // deitado na inclinação da arquibancada, como bandeirão estendido sobre a torcida
         meshes.push(m); root.add(m)
       }
     }
   }
+  if (import.meta.env.DEV) (window as unknown as { __bandeiroes?: unknown }).__bandeiroes = { root, pontos }
   return {
     root, configure,
     dispose() { root.removeFromParent(); geo.dispose(); for (const l of ['home', 'away'] as const) { mats[l]?.map?.dispose(); mats[l]?.dispose() } },
