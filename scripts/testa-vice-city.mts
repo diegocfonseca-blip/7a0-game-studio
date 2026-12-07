@@ -17,8 +17,11 @@ const nowRef = { t: 1_800_000_000_000 }
 Date.now = () => nowRef.t
 const avanca = (ms: number) => { nowRef.t += ms }
 
+// ⚽🟦 07/12: a MESMA trava roda com a sala de futsal (`npm run vice-futsal`) — 5 por time, e a pena do BUSTED troca 2 em vez de 5
+const FUTSAL = process.env.VICE_FUTSAL === '1'
+const FORM = FUTSAL ? 'fs-2-2' : '4-3-3'
 let s = reducer({} as EscState, { type: 'NEW_GAME' } as never)
-s = reducer(s, { type: 'START', teamName: 'Testador FC', formation: '4-3-3', rivals: 9, career: false, league: 'both', copaMode: 'liga', intro: true, pregaoAberto: true, vice: true } as never)
+s = reducer(s, { type: 'START', teamName: 'Testador FC', formation: FORM, rivals: 9, career: false, league: 'both', copaMode: 'liga', intro: true, pregaoAberto: true, vice: true } as never)
 assert.equal(s.viceCity, true, 'Vice City ligado')
 s = reducer(s, { type: 'START_STREAM_AUCTION' } as never)
 assert.equal(s.phase, 'pregao', 'abriu no pregão')
@@ -116,12 +119,12 @@ console.log(`✅ Vice City: ${golpes} golpes no pregão, fechou na fase ${s.phas
 
 // 🚨 BUSTED: monta uma sala nova e bate 5 vezes no mesmo robô
 let b = reducer({} as EscState, { type: 'NEW_GAME' } as never)
-b = reducer(b, { type: 'START', teamName: 'Testador FC', formation: '4-3-3', rivals: 9, career: false, league: 'both', copaMode: 'liga', intro: true, pregaoAberto: true, vice: true } as never)
+b = reducer(b, { type: 'START', teamName: 'Testador FC', formation: FORM, rivals: 9, career: false, league: 'both', copaMode: 'liga', intro: true, pregaoAberto: true, vice: true } as never)
 b = reducer(b, { type: 'START_STREAM_AUCTION' } as never)
 // deixa o robô com elenco: roda o pregão até ele ter uns jogadores
 let g2 = 0
 const alvoId = b.managers.find(m => !m.isHuman)!.id
-while (b.phase === 'pregao' && b.pa && (b.managers.find(m => m.id === alvoId)!.squad.length < 6) && g2++ < 20000) { avanca(PA_TICK_MS); b = reducer(b, { type: 'PREGAO_ABERTO_TICK' } as never) }
+while (b.phase === 'pregao' && b.pa && (b.managers.find(m => m.id === alvoId)!.squad.length < (FUTSAL ? 2 : 6)) && g2++ < 20000) { avanca(PA_TICK_MS); b = reducer(b, { type: 'PREGAO_ABERTO_TICK' } as never) }
 const eu = b.managers[b.youIdx]
 for (let i = 0; i < VICE_BUSTED_EM; i++) { b = structuredClone(b); da(b, eu.id, ['delacao']); b = usa(b, 'delacao', alvoId) }
 // 🚨 03/12: no 5º golpe a polícia ESTÁ CHEGANDO (10 s pra fugir) — o robô não tem carta de fuga, então vira BUSTED no tique
@@ -150,7 +153,7 @@ while (b.phase === 'pregao' && b.pa && g9++ < 40000) { avanca(PA_TICK_MS); b = r
 assert.ok(!b.pa, 'o pregão do BUSTED fechou')
 const alvoDepois = b.managers.find(m => m.id === alvoId)!
 const pena = alvoDepois.squad.filter(c => c.id.startsWith('vice-busted-'))
-assert.ok(pena.length >= 1 && pena.length <= 5, `BUSTED troca até 5 no fim (${pena.length})`)
+assert.ok(pena.length >= 1 && pena.length <= (FUTSAL ? 2 : 5), `BUSTED troca até ${FUTSAL ? 2 : 5} no fim (${pena.length})`)
 for (const c of pena) assert.equal(c.fame ?? 1, 1, 'quem entra é Profissional')
 for (const c of alvoDepois.squad) assert.ok(!c.fake, 'nunca jogador de mentira no BUSTED')
 const sairam = pena.map(c => c.name)
@@ -159,7 +162,7 @@ console.log(`✅ BUSTED: ${alvoDepois.teamName} ganhou no fim ${sairam.length} P
 
 // 🚗 Roubo de carro: leva o último jogador do rival, de graça
 let r = reducer({} as EscState, { type: 'NEW_GAME' } as never)
-r = reducer(r, { type: 'START', teamName: 'Testador FC', formation: '4-3-3', rivals: 9, career: false, league: 'both', copaMode: 'liga', intro: true, pregaoAberto: true, vice: true } as never)
+r = reducer(r, { type: 'START', teamName: 'Testador FC', formation: FORM, rivals: 9, career: false, league: 'both', copaMode: 'liga', intro: true, pregaoAberto: true, vice: true } as never)
 r = reducer(r, { type: 'START_STREAM_AUCTION' } as never)
 let g3 = 0
 while (r.phase === 'pregao' && r.pa && g3++ < 20000) {
@@ -185,7 +188,7 @@ while (r.phase === 'pregao' && r.pa && g3++ < 20000) {
 // 🆕 21/11: as 8 cartas novas (Pneu furado, Jacaré, NPC, Código de trapaça, Missão cumprida, Paraquedas, Loja de armas, Contrabando)
 {
   let n = reducer({} as EscState, { type: 'NEW_GAME' } as never)
-  n = reducer(n, { type: 'START', teamName: 'Testador FC', formation: '4-3-3', rivals: 9, career: false, league: 'both', copaMode: 'liga', intro: true, pregaoAberto: true, vice: true } as never)
+  n = reducer(n, { type: 'START', teamName: 'Testador FC', formation: FORM, rivals: 9, career: false, league: 'both', copaMode: 'liga', intro: true, pregaoAberto: true, vice: true } as never)
   n = reducer(n, { type: 'START_STREAM_AUCTION' } as never)
   avanca(8000); n = reducer(n, { type: 'PREGAO_ABERTO_TICK' } as never)
   const eu2 = () => n.managers[n.youIdx]

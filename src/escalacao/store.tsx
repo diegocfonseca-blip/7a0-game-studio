@@ -7577,9 +7577,11 @@ function viceBusted(state: EscState, alvo: number) {
   if (!v || !m || v.busted !== undefined) return
   v.busted = alvo
   ;(v.mao[alvo] = v.mao[alvo] ?? []).push('roubo')
-  viceFeed(state, [`🚨 BUSTED! A polícia pegou ${m.teamName}: foi o 1º a levar ${VICE_BUSTED_EM} estrelas. No fim do pregão os 5 melhores dele viram 5 Profissionais. Agora ninguém mais leva estrela.`, `🚨 BUSTED! The police caught ${m.teamName}: first to take ${VICE_BUSTED_EM} stars. When the auction ends, their 5 best become 5 Pros. Nobody else gets stars now.`], true)
+  viceFeed(state, [`🚨 BUSTED! A polícia pegou ${m.teamName}: foi o 1º a levar ${VICE_BUSTED_EM} estrelas. No fim do pregão os ${vicePenaN(m.formation)} melhores dele viram ${vicePenaN(m.formation)} Profissionais. Agora ninguém mais leva estrela.`, `🚨 BUSTED! The police caught ${m.teamName}: first to take ${VICE_BUSTED_EM} stars. When the auction ends, their ${vicePenaN(m.formation)} best become ${vicePenaN(m.formation)} Pros. Nobody else gets stars now.`], true)
   ;(state.marketLog = state.marketLog ?? []).push(`🚨 BUSTED: ${m.teamName} foi o 1º a levar 5 estrelas na sala Vice City.`)
 }
+/** 🚨 quantos jogadores a pena do BUSTED troca: 5 no campo (de 11) · 2 no ⚽🟦 futsal (de 5) — a mesma fatia do time (07/12) */
+export const vicePenaN = (formacao?: string): number => (ehFutsal(formacao as FormationKey) ? 2 : 5)
 function viceBustedPena(state: EscState) {
   const v = state.pa?.vice
   if (!v || v.busted === undefined || v.bustedFeito) return
@@ -7590,7 +7592,7 @@ function viceBustedPena(state: EscState) {
   const rng = viceRng(state)
   const nomes = new Set<string>(state.managers.flatMap(x => x.squad.map(c => c.name)))
   if (state.pa) for (const c of state.pa.fila) nomes.add(c.name)
-  const melhores = m.squad.filter(c => !c.fake && (c.fame ?? 1) > 1).sort((a, b) => viceForca(b) - viceForca(a)).slice(0, 5)
+  const melhores = m.squad.filter(c => !c.fake && (c.fame ?? 1) > 1).sort((a, b) => viceForca(b) - viceForca(a)).slice(0, vicePenaN(m.formation))
   const trocas: string[] = []
   for (const c of melhores) {
     const cands = ((ACTIVE_CATALOG[c.pos] ?? []) as Card[]).filter(x => (x.fame ?? 1) === 1 && !x.fake && !x.promessa && !nomes.has(x.name))

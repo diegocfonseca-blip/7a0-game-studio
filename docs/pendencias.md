@@ -2,6 +2,14 @@
 - Baralho Europa, ATA, over 86–92, abaixo dos demais atacantes Lenda dos baralhos BR/Europa/Mundo. O ano de cadastro 2010 mantém a identidade da carta em saves e coleções; o currículo do story cobre a temporada 2010/11 e a seleção espanhola.
 - Avatar da prévia, recortado em WebP transparente. Vissel Kobe 2019 segue na ficha original. Story destaca o recorde de 59 gols em 98 jogos pela Espanha, Euro 2008, Copa de 2010 e Champions de 2011.
 
+## 🌴🟦 Vice City com Futsal (07/12)
+
+Diego: *"tem modo GTA pra futsal?… pode fazer também então"*. Só Diego + Futpoint, como o resto do futsal.
+- [x] Criar sala Vice City mostra "Tamanho do time: Campo · 11 / Futsal · 5" (antes a opção sumia).
+- [x] As cartas de golpe rodam iguais com 3 posições (a trava inteira do Vice City passa em futsal: `npm run vice-futsal`).
+- [x] BUSTED no futsal troca os **2** melhores (no campo são 5 de 11; 5 de 5 seria o time inteiro). Régua `vicePenaN` (store.tsx).
+- [ ] Não testado em sala de verdade com duas contas.
+
 ## ⚽🟦 Futsal: quadra azul em todo campinho (07/12)
 
 Print do Diego da sala do Futpoint: a convocação de clubes ainda mostrava gramado verde, e ele pediu a quadra nas abas de elenco de todos.

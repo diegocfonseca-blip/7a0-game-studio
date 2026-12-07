@@ -123,6 +123,7 @@
     "kings": "npx tsx --import ./scripts/node-stub-reg.mjs scripts/testa-kings.mjs && npx tsx scripts/testa-kings-leilao.mts",
     "pregao-aberto": "npx tsx --import ./scripts/node-stub-reg.mjs scripts/testa-pregao-aberto.mts",
     "vice-city": "npx tsx --import ./scripts/node-stub-reg.mjs scripts/testa-vice-city.mts",
+    "vice-futsal": "VICE_FUTSAL=1 npx tsx --import ./scripts/node-stub-reg.mjs scripts/testa-vice-city.mts",
     "liga-draft": "npx tsx --import ./scripts/node-stub-reg.mjs scripts/testa-liga-draft.mts",
     "minha-liga-draft": "npx tsx --import ./scripts/node-stub-reg.mjs scripts/testa-minha-liga-draft.mts",
     "liga-draft-nba": "npx tsx --import ./scripts/node-stub-reg.mjs scripts/testa-liga-draft-nba.mts",
