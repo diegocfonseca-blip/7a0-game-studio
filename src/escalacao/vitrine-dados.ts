@@ -11,6 +11,8 @@ export interface Vitrine {
   // 🏅 19/10 (pódio da semana, mockup `podio-30d.png`) — campos novos, todos opcionais (banco velho não manda)
   podio?: { uid: string; pos: number }[]                      // quem está no TOP 3 AGORA (por id da conta)
   passada?: { nome: string; titulos: number; pos: number; uid?: string | null }[]  // o pódio da última semana FECHADA
+  pontos?: boolean          // 🏆 07/12: a semana já conta PONTOS (régua por tamanho de sala), não títulos
+  passada_pontos?: boolean  // e a semana passada fechou em pontos
   ganhas?: string                                             // minhas medalhas dos últimos 30 dias ('🥇🥉'), mais nova primeiro
 }
 

@@ -43,6 +43,20 @@ const haQuanto = (iso: string) => {
 // batismo… vou fazer uns rodízios"). Quem escolhe o clube é o Diego: pra trocar, é só mudar esta linha (clube + data
 // em que ele chegou no jogo). Não depende mais do banco.
 const DESTAQUE = { clube: 'dSouza FC', desde: '2026-10-28' } // 🔁 30/10: dSouza FC (Diego: "troque o batismo da semana e bote do dsouza fc") · antes: Labubu FC (21/10) · K9 FC (16/10)
+// 🏆 07/12 (Diego): o ranking (técnicos e clãs) passa a contar PONTOS a partir da semana de 14/12. A régua mora no banco
+// (`esc_titulos_linhas`): título vale 2–3 pessoas 1 · 4–8 2 · 9–13 3 · 14+ 4, e contra as mesmas pessoas só 3 salas por dia contam.
+export const PONTOS_DESDE = Date.parse('2026-12-14T03:00:00Z')
+const emPontos = () => Date.now() >= PONTOS_DESDE
+const unidade = (n: number, pontos: boolean) => pontos ? (n === 1 ? tr('pt', 'pt') : tr('pts', 'pts')) : (n === 1 ? tr('título', 'title') : tr('títulos', 'titles'))
+function RegraPontos() {
+  return emPontos()
+    ? <p style={{ margin: '0 0 8px', fontSize: 11, fontWeight: 800, color: INK, background: '#fff', border: `2px solid ${INK}`, borderRadius: 10, padding: '5px 9px', lineHeight: 1.35 }}>
+        {tr('🏆 Cada título vale pelo tamanho da sala: 2–3 pessoas 1 pt · 4–8 2 pts · 9–13 3 pts · 14+ 4 pts. Contra as mesmas pessoas, só 3 títulos por dia contam.', '🏆 Each title is worth the room size: 2–3 people 1 pt · 4–8 2 pts · 9–13 3 pts · 14+ 4 pts. Against the same people, only 3 titles a day count.')}
+      </p>
+    : <p style={{ margin: '0 0 8px', fontSize: 11, fontWeight: 800, color: '#fff', background: '#7C3AED', border: `2px solid ${INK}`, borderRadius: 10, padding: '5px 9px', lineHeight: 1.35 }}>
+        {tr('📢 A partir de segunda (14/12) o ranking vira por PONTOS: título em sala maior vale mais (2–3 pessoas 1 · 4–8 2 · 9–13 3 · 14+ 4) e o 1º da semana ganha pacote com LENDA garantida.', '📢 From Monday (Dec 14) the ranking goes by POINTS: a title in a bigger room is worth more (2–3 people 1 · 4–8 2 · 9–13 3 · 14+ 4) and the week’s #1 gets a pack with a guaranteed LEGEND.')}
+      </p>
+}
 const medalha = (p: number) => (p === 1 ? '🥇' : p === 2 ? '🥈' : p === 3 ? '🥉' : `${p}º`)
 
 // ⚔️ RANKING DOS CLÃS DA SEMANA (21/10, Diego: "o ranking da semana também terá de clãs agora"): os 5 clãs com mais títulos
@@ -54,7 +68,8 @@ export function RankingClasCaixa() {
   useEffect(() => { let vivo = true; supabase.rpc('esc_cla_ranking').then(({ data }) => { if (vivo) setL(((data ?? []) as ClaRank[]).slice(0, 20)) }, () => {}); return () => { vivo = false } }, [])
   if (!l) return null // 🔁 21/10 (Diego): a caixa aparece SEMPRE, mesmo sem clã nenhum — vazia, ela chama a galera pra criar o primeiro
   return (
-    <Caixa cincoMin titulo={tr('⚔️ Clãs da semana', '⚔️ Clans of the week')} sub={tr('Todo título online de cada membro soma pro clã. Zera segunda.', 'Every member’s online title adds to the clan. Resets Monday.')}>
+    <Caixa cincoMin titulo={tr('⚔️ Clãs da semana', '⚔️ Clans of the week')} sub={emPontos() ? tr('Todo ponto online de cada membro soma pro clã. Zera segunda.', 'Every member’s online point adds to the clan. Resets Monday.') : tr('Todo título online de cada membro soma pro clã. Zera segunda.', 'Every member’s online title adds to the clan. Resets Monday.')}>
+      <RegraPontos />
       {/* ⭐ 02/11 (Diego: "no ranking da semana coloque algum texto dourado sobre isso de usuário com plano dobra as vagas") */}
       <p style={{ ...OSW, margin: '0 0 8px', fontSize: 12.5, letterSpacing: '.03em', color: GOLD, background: 'linear-gradient(150deg,#262626,#0c0c0c)', border: `2px solid ${INK}`, borderRadius: 10, padding: '5px 9px', lineHeight: 1.25 }}>
         ⭐ {tr('Todo clã tem 22 vagas. Depois disso, cada membro com plano abre +1 vaga!', 'Every clan has 22 slots. After that, each member with a plan opens +1 slot!')}
@@ -68,7 +83,7 @@ export function RankingClasCaixa() {
           <span style={{ ...OSW, fontSize: 15, width: 26, textAlign: 'center' }}>{c.titulos > 0 ? medalha(c.pos) : `${c.pos}º`}</span>
           <EmblemaCla emblema={c.emblema} size={24} />
           <b style={{ ...OSW, flex: 1, fontSize: 14, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.nome}</b>
-          <span style={{ ...OSW, fontSize: 15 }}>{c.titulos} <span style={{ fontSize: 10, fontWeight: 600 }}>{c.titulos === 1 ? tr('título', 'title') : tr('títulos', 'titles')}</span></span>
+          <span style={{ ...OSW, fontSize: 15 }}>{c.titulos} <span style={{ fontSize: 10, fontWeight: 600 }}>{unidade(c.titulos, emPontos())}</span></span>
           <span style={{ ...OSW, fontSize: 16, color: '#0006' }}>›</span>
         </div>
       ))}
@@ -92,6 +107,7 @@ export function RankingClasCaixa() {
       {l.length > 0 && <p style={{ margin: '5px 0 0', fontSize: 10.5, fontWeight: 800, color: '#7C3AED', textAlign: 'center' }}>👆 {tr('Toque num clã da lista pra ver os membros.', 'Tap a clan in the list to see its members.')}</p>}
       {ver !== null && <ClaVer id={ver} onClose={() => setVer(null)} />}
       <p style={{ margin: '7px 0 0', fontSize: 11, fontWeight: 800, color: INK }}>{tr('🎁 Prêmio pra CADA membro que está no clã desde segunda: 🥇 30 · 🥈 20 · 🥉 10 🪙 pra carreira.', '🎁 Prize for EVERY member in the clan since Monday: 🥇 30 · 🥈 20 · 🥉 10 🪙 for career.')}</p>
+      {emPontos() && <p style={{ margin: '4px 0 0', fontSize: 10.5, fontWeight: 800, color: GREEN }}>{tr('🃏 E o 1º clã da semana: cada membro ganha um pacote com uma carta aleatória.', '🃏 And the week’s #1 clan: every member gets a pack with a random card.')}</p>}
       <p style={{ margin: '4px 0 0', fontSize: 10.5, fontWeight: 700, color: '#5a5240' }}>{tr('O clã campeão joga a semana seguinte com 🏆 no selo de cada membro. Entre num clã em 👥 Amigos → ⚔️ Clã.', 'The champion clan plays the next week with 🏆 on every member’s badge. Join a clan in 👥 Friends → ⚔️ Clan.')}</p>
     </Caixa>
   )
@@ -148,7 +164,8 @@ export function VitrineSalas({ logado, compact = false }: { logado: boolean; com
 
       </OnlineCommunityPanel>
       <OnlineCommunityPanel name="ranking">{(compact || v.semana.length > 0 || (v.passada?.length ?? 0) > 0) && (
-        <Caixa cincoMin titulo={tr('📊 Ranking da semana', '📊 Ranking of the week')} sub={tr('Os técnicos com mais títulos online nesta semana.', 'The managers with the most online titles this week.')}>
+        <Caixa cincoMin titulo={tr('📊 Ranking da semana', '📊 Ranking of the week')} sub={v.pontos ? tr('Os técnicos com mais pontos online nesta semana.', 'The managers with the most online points this week.') : tr('Os técnicos com mais títulos online nesta semana.', 'The managers with the most online titles this week.')}>
+          <RegraPontos />
           {v.semana.length === 0 && <p style={{ margin: '0 0 6px', fontSize: 12, fontWeight: 800 }}>{tr('Semana nova, ranking zerado. O primeiro título é seu? ⚽', 'New week, fresh ranking. Will the first title be yours? ⚽')}</p>}
           {/* 🏆 16/10 (Diego: "no ranking coloque a moldura que falamos"): o top 3 aparece aqui com a MESMA moldura de
               metal + fita que ele já leva na lista de técnicos da sala (`podio-semana.tsx`). A posição vem do ranking. */}
@@ -157,7 +174,7 @@ export function VitrineSalas({ logado, compact = false }: { logado: boolean; com
               <div role={contaValida(s.uid) ? 'button' : undefined} tabIndex={contaValida(s.uid) ? 0 : undefined} onKeyDown={e => { if (contaValida(s.uid) && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); abrePerfilSolto(s.uid) } }} onClick={() => { if (contaValida(s.uid)) abrePerfilSolto(s.uid) }} style={{ cursor: contaValida(s.uid) ? 'pointer' : 'default', display: 'flex', alignItems: 'center', gap: 8, padding: '6px 6px', borderRadius: 9, ...(i === 0 ? { background: `linear-gradient(90deg,#FFE79A,${GOLD})`, border: `2px solid ${INK}` } : s.pos > 3 ? { borderTop: '1.5px solid #0001' } : {}) }}>
                 <span style={{ ...OSW, fontSize: 15, width: 26, textAlign: 'center' }}>{medalha(s.pos)}</span>
                 <b style={{ ...OSW, flex: 1, fontSize: 14, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{s.nome}</b>
-                <span style={{ ...OSW, fontSize: 15 }}>{s.titulos} <span style={{ fontSize: 10, fontWeight: 600 }}>{s.titulos === 1 ? tr('título', 'title') : tr('títulos', 'titles')}</span></span>
+                <span style={{ ...OSW, fontSize: 15 }}>{s.titulos} <span style={{ fontSize: 10, fontWeight: 600 }}>{unidade(s.titulos, !!v.pontos)}</span></span>
                 {contaValida(s.uid) && <span style={{ ...OSW, fontSize: 16, color: '#0006' }}>›</span>}
               </div>
             </PodioMoldura>
@@ -166,7 +183,7 @@ export function VitrineSalas({ logado, compact = false }: { logado: boolean; com
           {logado && !euNoTop && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 6px', marginTop: 6, border: `2px dashed ${INK}`, borderRadius: 9, background: '#fff' }}>
               {v.eu
-                ? <><span style={{ ...OSW, fontSize: 13, width: 26, textAlign: 'center' }}>{v.eu.pos}º</span><b style={{ ...OSW, flex: 1, fontSize: 13 }}>{tr('Você', 'You')} · {v.eu.nome}</b><span style={{ ...OSW, fontSize: 13 }}>{v.eu.titulos} {v.eu.titulos === 1 ? tr('título', 'title') : tr('títulos', 'titles')}</span></>
+                ? <><span style={{ ...OSW, fontSize: 13, width: 26, textAlign: 'center' }}>{v.eu.pos}º</span><b style={{ ...OSW, flex: 1, fontSize: 13 }}>{tr('Você', 'You')} · {v.eu.nome}</b><span style={{ ...OSW, fontSize: 13 }}>{v.eu.titulos} {unidade(v.eu.titulos, !!v.pontos)}</span></>
                 : <b style={{ ...OSW, flex: 1, fontSize: 12.5 }}>{tr('Você ainda não tem título nesta semana — bora pra uma sala! ⚽', 'No title for you this week yet — jump into a room! ⚽')}</b>}
             </div>
           )}
@@ -180,7 +197,7 @@ export function VitrineSalas({ logado, compact = false }: { logado: boolean; com
                 <div key={i} onClick={() => { if (contaValida(p.uid)) abrePerfilSolto(p.uid) }} style={{ cursor: contaValida(p.uid) ? 'pointer' : 'default', display: 'flex', alignItems: 'center', gap: 6, lineHeight: 1.45 }}>
                   <span style={{ fontSize: 13 }}>{medalha(p.pos)}</span>
                   <b style={{ ...OSW, flex: 1, fontSize: 13.5, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{stripEmoji(p.nome).trim()}</b>
-                  <span style={{ ...OSW, fontSize: 12 }}>{p.titulos} {p.titulos === 1 ? tr('título', 'title') : tr('títulos', 'titles')}</span>
+                  <span style={{ ...OSW, fontSize: 12 }}>{p.titulos} {unidade(p.titulos, !!v.passada_pontos)}</span>
                 </div>
               ))}
             </div>
@@ -188,6 +205,7 @@ export function VitrineSalas({ logado, compact = false }: { logado: boolean; com
           <p style={{ margin: '7px 0 0', fontSize: 10.5, fontWeight: 700, color: '#5a5240' }}>{tr('⏳ Zera toda segunda às 0h. Os 3 primeiros jogam a semana com a medalha 🥇🥈🥉 ao lado do nome, a moldura de metal e a fita "1º DA SEMANA" nas salas e no chat. Quem fecha a semana no pódio fica com a medalha no nome por 30 dias.', '⏳ Resets every Monday at midnight. The top 3 play the week with the 🥇🥈🥉 medal next to their name, the metal frame and the "#1 OF THE WEEK" ribbon in the rooms and the chat. Whoever closes the week on the podium keeps the medal on their name for 30 days.')}</p>
           </RankingRules>
           {/* 🪙 17/10 (Diego: "encaixa sutilmente aí… 1º 20 · 2º 10 · 3º 5") — o mesmo número de RANKING_SEMANA_MOEDAS */}
+          {v.pontos && <p style={{ margin: '4px 0 0', fontSize: 10.5, fontWeight: 800, color: GREEN }}>{tr('🃏 Pacote de carta quando a semana fecha: 1º com LENDA garantida · 2º e 3º carta aleatória.', '🃏 Card pack when the week closes: #1 with a guaranteed LEGEND · #2 and #3 a random card.')}</p>}
           <p style={{ margin: '4px 0 0', fontSize: 10.5, fontWeight: 800, color: GREEN }}>{tr(`🪙 E leva moedas pra carreira quando a semana fecha: 1º ${RANKING_SEMANA_MOEDAS[1]} · 2º ${RANKING_SEMANA_MOEDAS[2]} · 3º ${RANKING_SEMANA_MOEDAS[3]}.`, `🪙 Plus career coins when the week closes: #1 ${RANKING_SEMANA_MOEDAS[1]} · #2 ${RANKING_SEMANA_MOEDAS[2]} · #3 ${RANKING_SEMANA_MOEDAS[3]}.`)}</p>
         </Caixa>
       )}
