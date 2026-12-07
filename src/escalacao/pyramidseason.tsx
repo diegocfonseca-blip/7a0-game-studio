@@ -8225,12 +8225,15 @@ export function SquadTab({ tatica, mgr, col, coins, xiIds, xi, goals, assists, o
 // TÍTULOS (Série A → B → C → D) e depois DINHEIRO, com desempate em cascata. ──
 type Honors = { A: number; B: number; C: number; D: number; V?: number }
 const EMPTY_HONORS: Honors = { A: 0, B: 0, C: 0, D: 0, V: 0 }
-function RankingTab({ tables, honors, copaHonors, supercopaHonors, coins, clubCash, colors, youId, seasonNo, myDiv, safTeam, seed, brasil, intlHistory = [], oficialCampeoes, oficialEstaduais }: { tables: Record<Div, SimTeam[]>; honors: Record<string, Honors>; copaHonors: Record<string, number>; supercopaHonors?: Record<string, number>; coins: Record<number, number>; clubCash: Record<string, number>; colors: Record<number, FCol>; youId: number; seasonNo?: number; myDiv?: Div | null; safTeam?: string; seed?: number; brasil?: boolean; intlHistory?: InternationalHistoryEntry[]; oficialCampeoes?: { liberta?: string; sula?: string; intercontinental?: string }[]; oficialEstaduais?: { nome: string; campeao: string }[] }) {
+function RankingTab({ tables, honors, copaHonors, supercopaHonors, coins, clubCash, colors, youId, seasonNo, myDiv, safTeam, seed, brasil, intlHistory = [], oficialCampeoes, oficialEstaduais }: { tables: Record<Div, SimTeam[]>; honors: Record<string, Honors>; copaHonors: Record<string, number>; supercopaHonors?: Record<string, number>; coins: Record<number, number>; clubCash: Record<string, number>; colors: Record<number, FCol>; youId: number; seasonNo?: number; myDiv?: Div | null; safTeam?: string; seed?: number; brasil?: boolean; intlHistory?: InternationalHistoryEntry[]; oficialCampeoes?: { liberta?: string; sula?: string; intercontinental?: string }[]; oficialEstaduais?: { nome: string; campeao: string; nordeste?: { campeao: string }; supercopaRei?: { campeao: string } }[] }) {
   // 🇧🇷 Brasil Oficial (16/11): Libertadores e Sul-Americana REAIS gravam o campeão pelo NOME em `oficialCampeoes`.
   const libOf: Record<string, number> = {}, sulaOf: Record<string, number> = {}, interOf: Record<string, number> = {} // 🌐 Intercontinental conta como Mundial
   for (const e of oficialCampeoes ?? []) { if (e.liberta) libOf[e.liberta] = (libOf[e.liberta] ?? 0) + 1; if (e.sula) sulaOf[e.sula] = (sulaOf[e.sula] ?? 0) + 1; if (e.intercontinental) interOf[e.intercontinental] = (interOf[e.intercontinental] ?? 0) + 1 }
   const estOf: Record<string, number> = {} // 🏟️ estadual: 5 pts (Diego 17/11, "ok" — igual à Série C)
   for (const e of oficialEstaduais ?? []) estOf[e.campeao] = (estOf[e.campeao] ?? 0) + 1
+  // 🌵🏆 07/12 (Tricolor do Arruda): Copa do Nordeste vale 5 (= estadual) e a Supercopa Rei 15 (= Supercopa) — Diego
+  const neOf: Record<string, number> = {}, srOf: Record<string, number> = {}
+  for (const e of oficialEstaduais ?? []) { if (e.nordeste?.campeao) neOf[e.nordeste.campeao] = (neOf[e.nordeste.campeao] ?? 0) + 1; if (e.supercopaRei?.campeao) srOf[e.supercopaRei.campeao] = (srOf[e.supercopaRei.campeao] ?? 0) + 1 }
   // 🏆 o nome exibido do troféu de Copa troca conforme a conta é tester ou
   // não (mesmo contador careerCopaHonors serve pras duas — Diego 16/08:
   // "não são coisas novas, só alterou o nome e o formato", ninguém perde
@@ -8252,7 +8255,7 @@ function RankingTab({ tables, honors, copaHonors, supercopaHonors, coins, clubCa
     // campeão pelo NOME, então a ponte tem que ser pela corrente de NOMES
     // (oldChain do NOME) — antes usava só oldChain(key)='m{id}' (vazio p/ humano),
     // e o 🌍 sumia da linha ao renomear (bug 10/08).
-    return { t, key, h: pick(honors) ?? EMPTY_HONORS, copas: pick(copaHonors) ?? 0, supercopa: pick(supercopaHonors ?? {}) ?? 0, money, wc: [...new Set([t.name, key, ...olds, ...oldChain(t.name)])].reduce((n, o) => n + (cmTitles[o] ?? 0), 0), intl: t.teamId === youId ? intlHistory : [], libOf: libOf[t.name] ?? 0, sulaOf: sulaOf[t.name] ?? 0, interOf: interOf[t.name] ?? 0, estOf: estOf[t.name] ?? 0 }
+    return { t, key, h: pick(honors) ?? EMPTY_HONORS, copas: pick(copaHonors) ?? 0, supercopa: pick(supercopaHonors ?? {}) ?? 0, money, wc: [...new Set([t.name, key, ...olds, ...oldChain(t.name)])].reduce((n, o) => n + (cmTitles[o] ?? 0), 0), intl: t.teamId === youId ? intlHistory : [], libOf: libOf[t.name] ?? 0, sulaOf: sulaOf[t.name] ?? 0, interOf: interOf[t.name] ?? 0, estOf: estOf[t.name] ?? 0, neOf: neOf[t.name] ?? 0, srOf: srOf[t.name] ?? 0 }
   })
   // ordem (docs/conceito-copa-brasil.md §7.3, FECHADO — Supercopa é o único
   // critério NOVO, logo depois da Copa; a Copa em si NÃO trocou de posição
@@ -8266,8 +8269,8 @@ function RankingTab({ tables, honors, copaHonors, supercopaHonors, coins, clubCa
   const ptsLinha = (x: typeof rows[number]) => {
     const intl = internationalTitleCounts(x.intl, seasonNo ?? Infinity)
     return pontosDeTitulos({
-      world: x.wc, copa: x.copas, supercopa: x.supercopa,
-      mundial: intl.mundial_titles + x.interOf, libertadores: intl.libertadores_titles + x.libOf, champions: intl.champions_titles, sula: x.sulaOf, estadual: x.estOf,
+      world: x.wc, copa: x.copas, supercopa: x.supercopa + x.srOf,
+      mundial: intl.mundial_titles + x.interOf, libertadores: intl.libertadores_titles + x.libOf, champions: intl.champions_titles, sula: x.sulaOf, estadual: x.estOf + x.neOf,
       A: x.h.A, B: x.h.B, C: x.h.C, D: x.h.D, V: x.h.V ?? 0,
     })
   }
@@ -8290,16 +8293,19 @@ function RankingTab({ tables, honors, copaHonors, supercopaHonors, coins, clubCa
   // 🏟️ estaduais ganhos (Brasil Oficial): só na estante, sem ponto no ranking até o Diego dizer quanto vale
   const myEst = (oficialEstaduais ?? []).filter(e => e.campeao === meuNome).length
   const nomeEst = (oficialEstaduais ?? []).find(e => e.campeao === meuNome)?.nome ?? ''
+  const myNe = neOf[meuNome] ?? 0, mySr = srOf[meuNome] ?? 0
   const myIntl = { lib: myIntlCounts.libertadores_titles + (libOf[meuNome] ?? 0), champ: myIntlCounts.champions_titles, mundial: myIntlCounts.mundial_titles + (interOf[meuNome] ?? 0) }
   // ⚠️ o total TEM que somar a VÁRZEA também (faltava — o título de Várzea
   // aparecia na fileira de troféus embaixo mas NÃO entrava no "Total: X 🏆",
   // então quem começou a carreira na Várzea via um troféu a menos na conta).
-  const totalT = myH.A + myH.B + myH.C + myH.D + (myH.V ?? 0) + myCopas + mySupercopa + myWorld + myIntl.lib + myIntl.champ + myIntl.mundial + mySula + myEst
+  const totalT = myH.A + myH.B + myH.C + myH.D + (myH.V ?? 0) + myCopas + mySupercopa + myWorld + myIntl.lib + myIntl.champ + myIntl.mundial + mySula + myEst + myNe + mySr
   const trofeus = [
     ...(myWorld > 0 ? [{ key: 'mundo', label: tr('Copa do Mundo', 'World Cup'), n: myWorld, bg: INK, c: GOLD }] : []),
     ...(myIntl.mundial > 0 ? [{ key: 'mundial', label: oficialCampeoes ? 'Intercontinental' : 'Mundial de Clubes', n: myIntl.mundial, bg: '#7C3AED', c: '#fff' }] : []),
     ...(myIntl.lib > 0 ? [{ key: 'libertadores', label: 'Libertadores', n: myIntl.lib, bg: '#1B7A3D', c: '#fff' }] : []),
     ...(myEst > 0 ? [{ key: 'estadual', label: (NOME_ESTADUAL[nomeEst] ?? nomeEst) || tr('Estadual', 'State league'), n: myEst, bg: '#E8503A', c: '#fff' }] : []),
+    ...(myNe > 0 ? [{ key: 'nordeste', label: 'Copa do Nordeste', n: myNe, bg: '#F2A900', c: INK }] : []),
+    ...(mySr > 0 ? [{ key: 'supercopa-rei', label: 'Supercopa Rei', n: mySr, bg: '#0D4FCC', c: '#fff' }] : []),
     ...(mySula > 0 ? [{ key: 'sula', label: 'Sul-Americana', n: mySula, bg: '#2B3038', c: '#C9A227' /* cores da taça real (Diego 17/11: ok) */ }] : []),
     ...(myIntl.champ > 0 ? [{ key: 'champions', label: 'Champions League', n: myIntl.champ, bg: '#0D4FCC', c: '#fff' }] : []),
     ...(myCopas > 0 ? [{ key: 'copa', label: copaLabel, n: myCopas, bg: brasil ? '#0EA658' : GOLD, c: brasil ? '#fff' : INK }] : []),
@@ -8312,7 +8318,7 @@ function RankingTab({ tables, honors, copaHonors, supercopaHonors, coins, clubCa
       <p style={{ fontWeight: 900, fontSize: 13, ...OSWALD, margin: '0 0 2px' }}>{tr('🏆 RANKING GERAL', '🏆 OVERALL RANKING')}</p>
       <p style={{ fontSize: 9.5, fontWeight: 700, color: 'rgba(0,0,0,0.5)', margin: '0 0 8px' }}>{getLang() === 'en' ? <>Every title is worth points and the rank ADDS them up: 🌍 <b>{PTS_TITULO.mundo}</b> · 🏆 Cup <b>{PTS_TITULO.copa}</b> · 🏆 A <b>{PTS_TITULO.A}</b> · 🏆🔵 Supercopa <b>{PTS_TITULO.supercopa}</b> · B <b>{PTS_TITULO.B}</b> · C <b>{PTS_TITULO.C}</b> · D <b>{PTS_TITULO.D}</b> · 🌱 <b>{PTS_TITULO.V}</b>. Tied? 💰 breaks it. The <b>top {VAGAS_MUNDO}</b> qualify for the 🌍 World Cup.</> : <>Cada título vale ponto e o rank SOMA: 🌍 <b>{PTS_TITULO.mundo}</b> · 🏆 Copa <b>{PTS_TITULO.copa}</b> · 🏆 A <b>{PTS_TITULO.A}</b> · 🏆🔵 Supercopa <b>{PTS_TITULO.supercopa}</b> · B <b>{PTS_TITULO.B}</b> · C <b>{PTS_TITULO.C}</b> · D <b>{PTS_TITULO.D}</b> · 🌱 <b>{PTS_TITULO.V}</b>. Empatou, o 💰 desempata. Os <b>{VAGAS_MUNDO} primeiros</b> pegam vaga na 🌍 Copa do Mundo.</>}</p>
       {intlHistory.length > 0 && <p style={{ fontSize: 10, fontWeight: 800, color: '#1B7A3D', margin: '0 0 8px' }}>🌍 Copa do Mundo +{PTS_TITULO.mundo} · 🌐 Mundial de Clubes +{PTS_TITULO.mundial} · 🌎 Libertadores +{PTS_TITULO.libertadores} · 🌍 Champions +{PTS_TITULO.champions} · 🇧🇷 Copa do Brasil +{PTS_TITULO.copa}</p>}
-      {oficialCampeoes && <p style={{ fontSize: 10, fontWeight: 800, color: '#1B7A3D', margin: '0 0 8px' }}>🌎 Libertadores +{PTS_TITULO.libertadores} · 🌎 {tr('Sul-Americana', 'Sudamericana')} +{PTS_TITULO.sula} · 🏟️ {tr('Estadual', 'State league')} +{PTS_TITULO.estadual}</p>}
+      {oficialCampeoes && <p style={{ fontSize: 10, fontWeight: 800, color: '#1B7A3D', margin: '0 0 8px' }}>🌎 Libertadores +{PTS_TITULO.libertadores} · 🌎 {tr('Sul-Americana', 'Sudamericana')} +{PTS_TITULO.sula} · 🏟️ {tr('Estadual', 'State league')} +{PTS_TITULO.estadual} · 🌵 Copa do Nordeste +{PTS_TITULO.estadual} · 🏆 Supercopa Rei +{PTS_TITULO.supercopa}</p>}
       <table style={{ width: '100%', fontSize: 12, borderCollapse: 'collapse' }}>
         <thead><tr style={{ textAlign: 'left' }}><th style={{ ...th, paddingRight: 4 }}>#</th><th style={th}>{tr('Time', 'Team')}</th><th style={{ ...th, textAlign: 'center' }}>{tr('Títulos', 'Titles')}</th><th style={{ ...th, textAlign: 'right' }}>PTS</th><th style={{ ...th, textAlign: 'right' }}>💰</th></tr></thead>
         <tbody>
@@ -8344,12 +8350,14 @@ function RankingTab({ tables, honors, copaHonors, supercopaHonors, coins, clubCa
                 </td>
                 <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
                   {/* 🌱 o V entra na conta (07/09): clube que só tem título de Várzea aparecia "—", como se nunca tivesse ganhado nada */}
-                  {(r.h.A + r.h.B + r.h.C + r.h.D + (r.h.V ?? 0) + r.copas + r.supercopa + r.wc + intlMundial + intlLibertadores + intlChampions + r.sulaOf + r.estOf) === 0 ? <span style={{ opacity: 0.3 }}>—</span> : <>
+                  {(r.h.A + r.h.B + r.h.C + r.h.D + (r.h.V ?? 0) + r.copas + r.supercopa + r.wc + intlMundial + intlLibertadores + intlChampions + r.sulaOf + r.estOf + r.neOf + r.srOf) === 0 ? <span style={{ opacity: 0.3 }}>—</span> : <>
                     {/* ordem dos selos = ordem de peso no desempate (Mundo › A › Copa › Supercopa › B › C › D), pra bater com o que decide quem fica na frente */}
                     {r.wc > 0 && <span style={{ display: 'inline-block', fontSize: 9, fontWeight: 900, color: GOLD, background: INK, borderRadius: 4, padding: '0 4px', marginLeft: 2 }}>{tr('🌍Mundo', '🌍World')}{r.wc > 1 ? r.wc : ''}</span>}
                     {intlMundial > 0 && <span style={{ display: 'inline-block', fontSize: 9, fontWeight: 900, color: GOLD, background: INK, borderRadius: 4, padding: '0 4px', marginLeft: 2 }}>🌐Mundial{intlMundial > 1 ? intlMundial : ''}</span>}
                     {intlLibertadores > 0 && <span style={{ display: 'inline-block', fontSize: 9, fontWeight: 900, color: '#fff', background: '#1B7A3D', borderRadius: 4, padding: '0 4px', marginLeft: 2 }}>🌎Libertadores{intlLibertadores > 1 ? intlLibertadores : ''}</span>}
                     {r.estOf > 0 && <span style={{ display: 'inline-block', fontSize: 9, fontWeight: 900, color: '#fff', background: '#E8503A', borderRadius: 4, padding: '0 4px', marginLeft: 2 }}>🏟️{r.estOf > 1 ? r.estOf : ''}</span>}
+                    {r.neOf > 0 && <span style={{ display: 'inline-block', fontSize: 9, fontWeight: 900, color: INK, background: '#F2A900', borderRadius: 4, padding: '0 4px', marginLeft: 2 }}>🌵Nordeste{r.neOf > 1 ? r.neOf : ''}</span>}
+                    {r.srOf > 0 && <span style={{ display: 'inline-block', fontSize: 9, fontWeight: 900, color: '#fff', background: '#0D4FCC', borderRadius: 4, padding: '0 4px', marginLeft: 2 }}>🏆Supercopa Rei{r.srOf > 1 ? r.srOf : ''}</span>}
                     {r.sulaOf > 0 && <span style={{ display: 'inline-block', fontSize: 9, fontWeight: 900, color: '#C9A227', background: '#2B3038', borderRadius: 4, padding: '0 4px', marginLeft: 2 }}>🌎Sul-Americana{r.sulaOf > 1 ? r.sulaOf : ''}</span>}
                     {intlChampions > 0 && <span style={{ display: 'inline-block', fontSize: 9, fontWeight: 900, color: '#fff', background: '#0D4FCC', borderRadius: 4, padding: '0 4px', marginLeft: 2 }}>🌍Champions{intlChampions > 1 ? intlChampions : ''}</span>}
                     {(r.h.A ?? 0) > 0 && <span style={{ display: 'inline-block', fontSize: 9, fontWeight: 900, color: '#fff', background: DIV_TAG.A.bg, borderRadius: 4, padding: '0 4px', marginLeft: 2 }}>🏆{DIV_TAG.A.l}{r.h.A}</span>}
@@ -11399,7 +11407,7 @@ export function PyramidSeasonScreen() {
     const pn = ne && nordesteMinha ? premioNordesteDet(ne, eu) : null
     if (pn) premios.push({ coins: pn.v, txt: `🌵 ${NOME_NORDESTE} · ${en ? pn.fase[1] : pn.fase[0]}` })
     // (sem estadual no modo, a marca vale pra pré-temporada: a Supercopa já foi jogada)
-    dispatch({ type: 'ESTADUAL_FEITO', premios, estadual: { temporada: state.seasonNo ?? 1, nome: r ? estadualNome! : '', campeao: r?.campeao ?? '', vice: r?.vice ?? '', caem: r?.caem ?? [], classificacao: r?.classificacao ?? [], ...(ne ? { nordeste: { campeao: ne.campeao, vice: ne.vice } } : {}) } })
+    dispatch({ type: 'ESTADUAL_FEITO', premios, estadual: { temporada: state.seasonNo ?? 1, nome: r ? estadualNome! : '', campeao: r?.campeao ?? '', vice: r?.vice ?? '', caem: r?.caem ?? [], classificacao: r?.classificacao ?? [], ...(ne ? { nordeste: { campeao: ne.campeao, vice: ne.vice } } : {}), ...(sr?.win ? { supercopaRei: { campeao: (sr.win === 'a' ? sr.a : sr.b).name, vice: (sr.win === 'a' ? sr.b : sr.a).name } } : {}) } })
     setEstadualOn(false); setCopaRound(0)
   }, [estadualOn, preRounds, copaRound]) // eslint-disable-line react-hooks/exhaustive-deps
   const copaFinished = done && copaCo2Pronta && (!copa || nCopaRounds === 0 || copaRound >= nCopaRounds) // 🌐 carreira online: sem a copa do dono, a temporada não fecha
@@ -12246,6 +12254,8 @@ export function PyramidSeasonScreen() {
     if (state.oficial) for (const e of state.oficialCampeoes ?? []) { if (e.liberta) libOfG[e.liberta] = (libOfG[e.liberta] ?? 0) + 1; if (e.sula) sulaOfG[e.sula] = (sulaOfG[e.sula] ?? 0) + 1; if (e.intercontinental) interOfG[e.intercontinental] = (interOfG[e.intercontinental] ?? 0) + 1 }
     const estOfG: Record<string, number> = {}
     if (state.oficial) for (const e of state.oficialEstaduais ?? []) estOfG[e.campeao] = (estOfG[e.campeao] ?? 0) + 1
+    const neOfG: Record<string, number> = {}, srOfG: Record<string, number> = {} // 🌵🏆 07/12: a MESMA conta do Rank
+    if (state.oficial) for (const e of state.oficialEstaduais ?? []) { if (e.nordeste?.campeao) neOfG[e.nordeste.campeao] = (neOfG[e.nordeste.campeao] ?? 0) + 1; if (e.supercopaRei?.campeao) srOfG[e.supercopaRei.campeao] = (srOfG[e.supercopaRei.campeao] ?? 0) + 1 }
     let ordemTab = 0
     const rws = DIVS.flatMap(d => tables[d]).map(t => {
       const key = teamKey(t)
@@ -12256,7 +12266,7 @@ export function PyramidSeasonScreen() {
       const caixaAmigo = state.co2 && t.human && t.teamId !== youId ? state.co2.gavetas.find(g => g.mgrId === t.teamId)?.caixa : undefined
       const money = t.human ? (caixaAmigo ?? (t.teamId === youId || !state.co2 ? (state.careerCoins?.[t.teamId] ?? 0) : 0)) : Math.round(pick(cc) ?? 0)
       const wc = [...new Set([t.name, key, ...olds, ...oldChain(t.name)])].reduce((n, o) => n + ((state.co2 ? cmTitlesCo2 : cmTitlesG)[o] ?? 0), 0)
-      return { t, h: pick(hn) ?? EMPTY_HONORS, copas: pick(ch) ?? 0, supercopa: pick(chSC) ?? 0, money, wc, intl: t.teamId === youId && !state.co2 ? intlHistory : [], ordem: ordemTab++, libOf: libOfG[t.name] ?? 0, sulaOf: sulaOfG[t.name] ?? 0, interOf: interOfG[t.name] ?? 0, estOf: estOfG[t.name] ?? 0 }
+      return { t, h: pick(hn) ?? EMPTY_HONORS, copas: pick(ch) ?? 0, supercopa: pick(chSC) ?? 0, money, wc, intl: t.teamId === youId && !state.co2 ? intlHistory : [], ordem: ordemTab++, libOf: libOfG[t.name] ?? 0, sulaOf: sulaOfG[t.name] ?? 0, interOf: interOfG[t.name] ?? 0, estOf: estOfG[t.name] ?? 0, neOf: neOfG[t.name] ?? 0, srOf: srOfG[t.name] ?? 0 }
     })
     // 🏅 MESMA CONTA DE PONTOS do Rank (Diego 17/08) — e isto aqui não é
     // detalhe: é este sort que escolhe o TOP 32 que entra na Copa do
@@ -12266,8 +12276,8 @@ export function PyramidSeasonScreen() {
       // 🌎 27/11 carreira online: os internacionais são únicos — títulos carimbados pelo dono, só de temporadas já fechadas
       const intl = state.co2 ? (x.t.human && x.t.teamId >= 0 ? contaTitulosIntl(mundoCo2?.intlHist, x.t.teamId, state.seasonNo ?? 1) : { mundial_titles: 0, libertadores_titles: 0, champions_titles: 0 }) : internationalTitleCounts(x.intl, state.seasonNo)
       return pontosDeTitulos({
-        world: x.wc, copa: x.copas, supercopa: x.supercopa,
-        mundial: intl.mundial_titles + x.interOf, libertadores: intl.libertadores_titles + x.libOf, champions: intl.champions_titles, sula: x.sulaOf, estadual: x.estOf,
+        world: x.wc, copa: x.copas, supercopa: x.supercopa + x.srOf,
+        mundial: intl.mundial_titles + x.interOf, libertadores: intl.libertadores_titles + x.libOf, champions: intl.champions_titles, sula: x.sulaOf, estadual: x.estOf + x.neOf,
         A: x.h.A, B: x.h.B, C: x.h.C, D: x.h.D, V: x.h.V ?? 0,
       })
     }
@@ -14130,7 +14140,7 @@ export function PyramidSeasonScreen() {
     const agendaVelha: CentralAgendaVelha[] = []
     if (!state.oficial) agendaVelha.push({ arte: copaBrOk ? 'copaBr' : 'copaLeg', titulo: copaBrOk ? ['Copa do Brasil', 'Copa do Brasil'] : ['Copa Legends', 'Legends Cup'],
       sub: !seasonOver ? ['depois da rodada 38', 'after round 38'] : copaPlaying ? ['rolando agora', 'live now'] : copaFinished ? ['encerrada', 'over'] : ['começa em seguida', 'up next'] })
-    if (intlEnabled) agendaVelha.push({ arte: 'liberta', titulo: ['Libertadores', 'Libertadores'],
+    if (intlEnabled && !state.oficial) agendaVelha.push({ arte: 'liberta', titulo: ['Libertadores', 'Libertadores'],
       sub: sn < intlDesde ? [`abre na temporada ${intlDesde} (faltam ${intlDesde - sn})`, `opens in season ${intlDesde} (${intlDesde - sn} to go)`] : myDiv !== 'A' ? ['vaga: G8 da Série A ou campeão da Copa', 'spot: Serie A top 8 or Cup winner'] : minhaPos > 0 && minhaPos <= 8 ? ['você está no G8 ✓', 'you are in the top 8 ✓'] : [`G8: faltam ${g8Faltam} ponto${g8Faltam === 1 ? '' : 's'}`, `top 8: ${g8Faltam} point${g8Faltam === 1 ? '' : 's'} short`] })
     const proxMundo = sn <= 100 ? 100 : 100 + Math.ceil((sn - 100) / 10) * 10
     agendaVelha.push({ arte: 'mundo', titulo: ['Copa do Mundo', 'World Cup'],
