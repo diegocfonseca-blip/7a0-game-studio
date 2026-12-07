@@ -1510,5 +1510,26 @@
     "year": 2018,
     "src": "/avatars/lendas-v3/gareth-bale-real-madrid-2018.webp",
     "transparent": true
+  },
+  {
+    "name": "Falcão",
+    "club": "Malwee/Jaraguá",
+    "year": 2004,
+    "src": "/avatars/lendas-v3/falcao-malwee-jaragua-2004.webp",
+    "transparent": true
+  },
+  {
+    "name": "Manoel Tobias",
+    "club": "Vasco",
+    "year": 2000,
+    "src": "/avatars/lendas-v3/manoel-tobias-vasco-2000.webp",
+    "transparent": true
+  },
+  {
+    "name": "Ricardinho",
+    "club": "Inter Movistar",
+    "year": 2017,
+    "src": "/avatars/lendas-v3/ricardinho-inter-movistar-2017.webp",
+    "transparent": true
   }
 ]

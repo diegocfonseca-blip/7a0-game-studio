@@ -1,0 +1,44 @@
+{
+  "data": "7 de dezembro de 2026",
+  "titulo": "Ranking novo: agora é por pontos",
+  "destaque": {
+    "passos": [
+      {
+        "emoji": "👥",
+        "titulo": "Sala maior vale +",
+        "sub": "de 1 a 4 pts por título"
+      },
+      {
+        "emoji": "⚔️",
+        "titulo": "Clã soma tudo",
+        "sub": "pontos de todos os membros"
+      },
+      {
+        "emoji": "🥇",
+        "titulo": "1º ganha LENDA",
+        "sub": "com plano: 2 lendas"
+      }
+    ]
+  },
+  "itens": [
+    {
+      "tag": "regra",
+      "texto": "Cada **título** (liga ou copa) vale pelo **tamanho da sala**: 2–3 pessoas **1 pt** · 4–8 **2 pts** · 9–13 **3 pts** · 14 ou mais **4 pts**."
+    },
+    {
+      "tag": "premio",
+      "texto": "Quando a semana fecha: **1º ganha pacote com LENDA garantida** · 2º e 3º ganham carta · moedas e medalha continuam."
+    },
+    {
+      "tag": "plano",
+      "texto": "**Com plano, o prêmio vem em DOBRO**: 1º leva **2 lendas**, 2º e 3º levam 2 cartas."
+    },
+    {
+      "tag": "novidade",
+      "texto": "**Clãs** também por pontos: o 1º clã da semana dá **carta pra cada membro** (com plano, 2)."
+    }
+  ],
+  "rodape": "Sala cheia vale mais. Chama a galera!",
+  "rodapeSub": "Digite leilaolegends.com e crie sua sala.",
+  "saida": "scripts/posts/aviso-2026-12-07-ranking-pontos.png"
+}
