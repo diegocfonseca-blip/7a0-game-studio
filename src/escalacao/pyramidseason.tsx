@@ -7277,7 +7277,7 @@ export function MercadoAba({ mgr, ordem,dealFocus,onClearDeal }: { mgr: Manager;
     </div>
   )
   const filtrando = !!q || !!posF
-  const alcanca=(nome:string)=>!(state.oficial||gestaoAtiva(state))||clubeAoAlcance(state,mgr,nome)!==false // 🪜 06/12: série do clube ≤ a sua
+  const alcanca=(nome:string)=>!(state.oficial||gestaoAtiva(state)||state.co2)||clubeAoAlcance(state,mgr,nome)!==false // 🪜 06/12: série do clube ≤ a sua
   const serieDe=(nome:string)=>state.careerPlacements?.[state.managers.find(m=>m.teamName===nome)?.marketTeam??('m'+state.managers.find(m=>m.teamName===nome)?.id)]??state.careerPlacements?.[nome]
   const visiveis=blocos.filter(c=>(!(state.oficial||gestaoAtiva(state))||!soSerie||serieDe(c.teamName)===divAtual)&& (c.jogs.some(j=>passa(j.card.name,j.card.pos,j.livre,c.teamName)) || !!(c.tec&&passa(c.tec.nome,'TEC',c.tec.livre,c.teamName))))
   return (
@@ -7486,7 +7486,7 @@ export function AliciarSection({ mgr, onPular }: { mgr: Manager; onPular?: () =>
   // da temporada — é receita determinística, então dá o mesmo time sempre.
   const { clubes: clubesCrus } = useClubesDaSerie(mgr) // 21/11: a conta virou `clubesDaSerie` (a mesma do Mercado e da janela nova)
   // 🪜 06/12: no Sondar só aparece quem está AO ALCANCE — clube da sua série ou de baixo (Mercado mostra o resto com "não quer vir")
-  const clubes = useMemo(() => [...clubesCrus].filter(c => !(state.oficial || gestaoAtiva(state)) || clubeAoAlcance(state, mgr, c.teamName) !== false).sort((x, y) => x.teamName.localeCompare(y.teamName)), [clubesCrus, state, mgr]) // eslint-disable-line react-hooks/exhaustive-deps
+  const clubes = useMemo(() => [...clubesCrus].filter(c => !(state.oficial || gestaoAtiva(state) || state.co2) || clubeAoAlcance(state, mgr, c.teamName) !== false).sort((x, y) => x.teamName.localeCompare(y.teamName)), [clubesCrus, state, mgr]) // eslint-disable-line react-hooks/exhaustive-deps
   const divRot = divAtual === 'V' ? 'Várzea' : `Série ${divAtual}`
   const totalMarcado = marcadosT.length + marcadosJ.length
   // 📰 depois de marcar, a HISTORINHA de bastidor conta por que o sondado vai
@@ -7642,7 +7642,7 @@ export function AliciarSection({ mgr, onPular }: { mgr: Manager; onPular?: () =>
                 const x = j.card, c = j.clube
                 const marcado = ehMarcado(j)
                 const dono = state.managers.find(m=>m.teamName===c.teamName)
-                const travaRegra = (state.oficial||gestaoAtiva(state)) && !contratacaoOficialPermitida(state,mgr,x,c.teamName) ? tr('🙅 Não quer vir','🙅 Not interested') : (state.oficial||gestaoAtiva(state)) && !podeRetirarOficial(state,c.squad,x.pos,dono?.formation) ? tr('Sem reposição','No replacement') : undefined
+                const travaRegra = (state.oficial||gestaoAtiva(state)||state.co2) && !contratacaoOficialPermitida(state,mgr,x,c.teamName) ? tr('🙅 Não quer vir','🙅 Not interested') : (state.oficial||gestaoAtiva(state)) && !podeRetirarOficial(state,c.squad,x.pos,dono?.formation) ? tr('Sem reposição','No replacement') : undefined
                 const trava = travaRegra ?? (j.falta > 0 && !j.negociavel ? (getLang() === 'en' ? `${j.falta} left` : `falta${j.falta > 1 ? 'm' : ''} ${j.falta}`) : (!marcado && marcadosJ.length >= 1 ? '1/1' : undefined))
                 return linha(`j:${x.id}:${c.teamName}`, marcado, trava, () => dispatch({ type: 'ALICIAR_MARCAR', cardId: x.id, ...(c.fundo ? { card: x, clube: c.teamName, squad: c.squad } : {}) }),
                   <>{x.name}</>,
@@ -12817,7 +12817,8 @@ export function PyramidSeasonScreen() {
   const roundReady=onlinePartida.active ? onlinePartida.ready : calOn&&state.oficial&&!myMatch?true:privateLeagueClock&&stadiumMatch?privateLeagueFinished:timedRoundReady
   // Record only completed and revealed matches. This log has no economic or simulation effects.
   useEffect(()=>{
-    if(!mgrMe||!myDiv||!state.careerOnline||state.onlineMode==='online'||state.co2||state.sport==='basquete')return
+    // 🌐 07/12: a carreira online também guarda a memória de clássicos/recordes do SEU clube (cada aparelho o seu; sem efeito em dinheiro/resultado)
+    if(!mgrMe||!myDiv||!state.careerOnline||state.onlineMode==='online'||state.sport==='basquete')return
     const record=(id:string,competition:string,home:boolean,opponent:string,gf:number,ga:number,goals:Goal[],entry?:EntradaM2)=>{
       if(state.careerMemory?.[youId]?.season===(state.seasonNo??1)&&state.careerMemory[youId].seen.includes(id))return
       const base=entry?liveInitialIds(entry,mgrMe):undefined

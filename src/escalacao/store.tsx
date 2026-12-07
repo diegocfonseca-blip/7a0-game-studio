@@ -3232,6 +3232,9 @@ export function clubeAoAlcance(s: EscState, m: Manager, clubeDono: string | Mana
   return RANK_SERIE[dd] <= (RANK_SERIE[div] ?? 1)
 }
 export function contratacaoOficialPermitida(s: EscState, m: Manager, c: Card, clubeDono?: string | Manager): boolean {
+  // 🌐 07/12 (Diego: "tudo que fizemos pro carreira… Tb pro carreira online"): na carreira online vale a régua da SÉRIE —
+  // clube de série acima da sua "não quer vir". (A categoria por série da gestão segue fora da online por enquanto.)
+  if (s.co2 && !gestaoAtiva(s)) { if (c.seller === m.id || clubeDono == null) return true; return clubeAoAlcance(s, m, clubeDono) ?? true }
   if (!(s.oficial || gestaoAtiva(s)) || s.onlineMode === 'online' || c.seller === m.id) return true
   const div = s.careerPlacements?.[m.marketTeam ?? `m${m.id}`] ?? divOficialDe(s) ?? 'D'
   if (clubeDono != null) { const ok = clubeAoAlcance(s, m, clubeDono); if (ok != null) return ok }
@@ -3243,7 +3246,7 @@ export function contratacaoOficialPermitida(s: EscState, m: Manager, c: Card, cl
 export function lancePermitido(s: EscState, m: Manager, c: Card): boolean {
   // 🧢 06/12: a carta do TÉCNICO no pregão tem categoria de mentira (fame 1) — quem manda é o clube dele; sem clube = livre, pode
   if (c.id.startsWith('tec:')) {
-    if (!(s.oficial || gestaoAtiva(s)) || s.onlineMode === 'online' || !c.club || c.club === 'Sem clube') return true
+    if (!(s.oficial || gestaoAtiva(s) || s.co2) || s.onlineMode === 'online' || !c.club || c.club === 'Sem clube') return true
     return clubeAoAlcance(s, m, c.club) ?? true
   }
   const vendedor = c.seller != null ? s.managers.find(x => x.id === c.seller) : undefined
@@ -9711,7 +9714,7 @@ function reducerBase(state: EscState, action: Action): EscState {
   }
   // Recording a revealed match must not clone the whole career or invalidate simulation inputs.
   if(action.type==='RECORD_CAREER_GAME'){
-      if(!state.careerOnline||state.onlineMode==='online'||state.co2||state.sport==='basquete'||action.game.season!==state.seasonNo)return state
+      if(!state.careerOnline||state.onlineMode==='online'||state.sport==='basquete'||action.game.season!==state.seasonNo)return state // 🌐 07/12: vale na carreira online também
       const m=state.managers.find(x=>x.id===action.mgrId&&x.isHuman)
       if(!m||action.game.players.some(p=>!m.squad.some(c=>c.id===p.id&&!c.fake)))return state
       const game={...action.game,players:action.game.players.map(p=>({...p,id:ident(m.squad.find(c=>c.id===p.id)!)}))}
@@ -14041,7 +14044,7 @@ function reducerBase(state: EscState, action: Action): EscState {
         if (cur.length >= 1) return s
         const clube = Object.entries(s.careerTecnicos ?? {}).find(([, n]) => n === action.tec)?.[0]
         // 🪜 06/12: técnico de clube de série ACIMA da sua não quer vir (a mesma régua do jogador e do pregão)
-        if (clube && (s.oficial || gestaoAtiva(s)) && clubeAoAlcance(s, s.managers[s.youIdx], clube) === false) return s
+        if (clube && (s.oficial || gestaoAtiva(s) || s.co2) && clubeAoAlcance(s, s.managers[s.youIdx], clube) === false) return s
         if (clube) {
           const fim = (s.careerTecnicoContrato ?? {})[clube]
           if (fim != null && fim >= s.seasonNo) return s // sob contrato: não alicia
@@ -14075,6 +14078,7 @@ function reducerBase(state: EscState, action: Action): EscState {
         if (!alvo || ehFake(alvo) || alvo.cria || (alvo as WonCard).emprestado) return s
         if (contratoAtletaFalta(s,alvo)>0&&!reservaTransferivelOficial(s,elencoDono,alvo,dono?.formation))return s
         const comprador = s.managers[s.youIdx]
+        if (s.co2 && !gestaoAtiva(s) && !contratacaoOficialPermitida(s, comprador, alvo, dono ?? action.clube)) { s.news = ['Sondagem indisponível: ele não tem interesse em jogar no seu clube por enquanto.', ...(s.news ?? [])].slice(0, 20); return s }
         if ((s.oficial || gestaoAtiva(s)) && (!contratacaoOficialPermitida(s, comprador, alvo, dono ?? action.clube) || !podeRetirarOficial(s, dono?.squad ?? s.cpuSquads?.[action.clube??''] ?? action.squad ?? [], alvo.pos, dono?.formation))) {
           s.news = ['Sondagem indisponível: ele não tem interesse em jogar no seu clube por enquanto, ou o clube dele não tem reserva para repor a posição.', ...(s.news ?? [])].slice(0, 20); return s
         }
