@@ -13,7 +13,7 @@
     { "tag": "premio", "texto": "Quando a semana fecha: **1º ganha pacote com LENDA garantida** · 2º e 3º ganham carta · moedas e medalha continuam." },
     { "tag": "plano", "texto": "**Com plano, o prêmio vem em DOBRO**: 1º leva **2 lendas**, 2º e 3º levam 2 cartas." },
     { "tag": "novidade", "texto": "**Clãs** também por pontos: o 1º clã da semana dá **carta pra cada membro** (com plano, 2)." },
-    { "tag": "melhoria", "texto": "Já vale **nesta semana**: o ranking de hoje foi recalculado em pontos. Toque em **🎁 Prêmios e pontos** no ranking pra ver tudo." }
+    { "tag": "melhoria", "texto": "Vale **a partir de agora**: todo título que você já ganhou continua valendo **1 ponto**; daqui pra frente, sala maior vale mais. Toque em **🎁 Prêmios e pontos** no ranking pra ver tudo." }
   ],
   "rodape": "Sala cheia vale mais. Chama a galera!",
   "rodapeSub": "Digite leilaolegends.com e crie sua sala.",
