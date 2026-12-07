@@ -6,7 +6,12 @@ import { createServer } from 'vite'
 const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'silent' })
 const { reducer, INITIAL, sanitizeParaSala, openSlots, co2SaveVersion } = await vite.ssrLoadModule('/src/escalacao/store.tsx')
 const { pack, unpack } = await vite.ssrLoadModule('/src/escalacao/netpack.ts')
-const { buildPyramid, simulatePyramid, computePromotions } = await vite.ssrLoadModule('/src/escalacao/pyramidseason.tsx')
+const { buildPyramid, simulatePyramid, computePromotions, seedCpuSquads } = await vite.ssrLoadModule('/src/escalacao/pyramidseason.tsx')
+const { gestaoAtiva } = await vite.ssrLoadModule('/src/escalacao/carreira-regras.ts')
+// 🌐 07/12: GESTAO=1 liga a gestão da carreira (carimbo do dono valendo na T2) com o mundo inteiro materializado — prova que o
+// mercado dos bots roda SÓ no dono e que todo aparelho termina a virada com os MESMOS elencos/caixas dos bots.
+const GESTAO = !!process.env.GESTAO
+if (GESTAO) (await vite.ssrLoadModule('/src/escalacao/sport.ts')).botBancoParaTeste?.(true)
 const { minhaGaveta, mesclaEntradas, congelaMeu, co2Fechamento } = await vite.ssrLoadModule('/src/escalacao/carreira-online-v2.ts')
 const { computeCopaBrasil, computeSupercopa } = await vite.ssrLoadModule('/src/escalacao/copa-brasil.ts')
 const { lineupAt } = await vite.ssrLoadModule('/src/escalacao/pyramidseason.tsx')
@@ -79,6 +84,11 @@ ok(co2SaveVersion(mudaMeuClube) > versaoSave, 'mudança do meu clube gera salvam
 const humanos = host.managers.filter(m => m.isHuman)
 ok(humanos.every(m => m.squad.length >= 11), `os 3 clubes de gente saem do leilão com time (${humanos.map(m => m.squad.length + (m.squad.some(c => c.fake) ? '*' : '')).join(', ')})`)
 
+if (GESTAO) {
+  host = reducer(host, { type: 'SEED_CPU_SQUADS', squads: seedCpuSquads(host.managers, host.seed, host.deckLeague, !!host.escadaOn) })
+  ok(Object.keys(host.cpuSquads ?? {}).length > 20 && host.oficialMercadoBotsSeason == null, 'gestão: mundo materializado, sem mercado antes do carimbo')
+}
+ok(host.careerManagementSince == null && !gestaoAtiva(host), 'carreira online nasce sem gestão (o dono carimba na virada)')
 // 📦 a última foto que o dono manda
 const foto = pack(sanitizeParaSala(host))
 const aparelhos = [host]
@@ -159,6 +169,8 @@ const pl0 = JSON.stringify(argsFim(aparelhos[0]).placements)
 ok(aparelhos.every(s => JSON.stringify(argsFim(s).placements) === pl0), 'virada: as divisões da T2 saem iguais em todo aparelho')
 // marca de "estádio" do aparelho 1 (o que é do clube dele e o leilão não pode apagar)
 aparelhos[1] = { ...aparelhos[1], careerTorcida: { ...(aparelhos[1].careerTorcida ?? {}), marca1: 77 } }
+// GESTAO: o carimbo da virada ANTERIOR (T1→T2) já chegou em todo aparelho — a gestão vale a partir da janela da T2
+if (GESTAO) for (let k = 0; k < 3; k++) aparelhos[k] = { ...aparelhos[k], careerManagementSince: 2 }
 for (const k of [0, 1]) {
   let s = reducer(aparelhos[k], { type: 'OPEN_RESERVE_LIST', ...argsFim(aparelhos[k]) })
   ok(s.screen === 'reserveList' && s.seasonNo === 2, `aparelho ${k}: fecha as contas e abre a janela da T2 (${s.screen}, T${s.seasonNo})`)
@@ -199,7 +211,11 @@ const caixaBot = aparelhos[0].careerCoins?.[botNovo?.id] ?? botNovo?.money
   ok(hs.managers.find(m => m.id === 0)?.isHuman, 'o MEU clube nunca vira da máquina, mesmo se vier na lista')
   ok((hs.marketLog ?? []).some(l => l.includes('agora é da máquina')), 'a notícia conta que o clube virou da máquina')
 }
+// convidado nunca carimba a gestão sozinho (só o dono, ao abrir a virada)
+ok(reducer(aparelhos[1], { type: 'CO2_ABRE_VIRADA', fechamentos: {} }).careerManagementSince === aparelhos[1].careerManagementSince, 'convidado não carimba a gestão')
 let h = reducer(aparelhos[0], { type: 'CO2_ABRE_VIRADA', fechamentos: { 1: fech1 }, novos: botNovo ? [{ mgr: botNovo.id, nome: 'Amigo Novo' }] : [] })
+ok(h.careerManagementSince === (GESTAO ? 2 : 3), `o dono carimba a gestão pra PRÓXIMA temporada (T${h.careerManagementSince}) e nunca mexe num carimbo existente`)
+ok(GESTAO ? gestaoAtiva(h) : !gestaoAtiva(h), GESTAO ? 'gestão ligada no leilão da T2' : 'a temporada que começa segue a regra antiga (prospectivo)')
 ok(!!botNovo && h.managers.find(m => m.id === botNovo.id)?.isHuman && h.managers.find(m => m.id === botNovo.id)?.teamName === 'Amigo Novo', `o amigo novo assume o clube da máquina na virada (${botNovo?.teamName} → Amigo Novo)`)
 ok(!!botNovo && (h.co2?.fora ?? []).includes(botNovo.id), 'o amigo novo fica de fora do leilão da virada (não fechou nada)')
 ok((h.marketLog ?? []).some(l => l.includes('Amigo Novo chegou na carreira no lugar do')), 'a notícia diz no lugar de qual clube ele entrou')
@@ -253,6 +269,24 @@ ok(a2.careerCoins?.[2] === caixa2 + mov2, `caixa de quem faltou = o dele + o que
 aparelhos[0] = h; aparelhos[1] = a1; aparelhos[2] = a2
 ok(aparelhos.every(s => JSON.stringify(s.careerPlacements) === JSON.stringify(h.careerPlacements)), 'T2: mesma pirâmide nos 3')
 ok(aparelhos.every(s => JSON.stringify(s.cpuSquads) === JSON.stringify(h.cpuSquads)), 'T2: mesmos elencos dos bots nos 3')
+{
+  const bots = (s) => JSON.stringify(s.managers.filter(m => !m.isHuman).map(m => [m.id, m.teamName, m.squad.map(c => [c.id, c.name, c.contratoAte ?? null, c.paid])]))
+  ok(aparelhos.every(s => bots(s) === bots(h)), 'T2: mesmos elencos (e contratos) dos bots da liga nos 3')
+  ok(aparelhos.every(s => JSON.stringify(s.clubCash) === JSON.stringify(h.clubCash)), 'T2: mesmo caixa dos clubes da máquina nos 3')
+  ok(aparelhos.every(s => s.careerManagementSince === h.careerManagementSince), `T2: o carimbo da gestão chega em todo aparelho (T${h.careerManagementSince})`)
+  if (GESTAO) {
+    ok(aparelhos.every(s => s.oficialMercadoBotsSeason === 2), 'gestão: o mercado dos bots rodou UMA vez na T2 (no dono) e a marca chegou em todos')
+    const mov = (h.marketLog ?? []).length
+    console.log('   mercado dos bots:', (h.marketLog ?? []).slice(-3).join(' | '))
+    ok(mov > 0, `gestão: o mercado dos bots mexeu no mundo (${mov} linhas)`)
+    ok(h.managers.every(m => m.isHuman || !m.squad.some(c => c.fake)) && Object.values(h.cpuSquads ?? {}).every(sq => sq.every(c => !c.fake)), 'gestão: nenhum jogador fake entrou por regra nova')
+    const comContrato = Object.values(h.cpuSquads ?? {}).flat().filter(c => !c.cria && !c.emprestado)
+    ok(comContrato.length > 0 && comContrato.every(c => c.contratoAte != null), 'gestão: todo atleta dos clubes de fundo tem contrato registrado')
+    // o convidado reabrindo a carreira (SEED/RESUME) não roda mercado por conta própria
+    const g = reducer({ ...aparelhos[1], cpuSquads: undefined, oficialMercadoBotsSeason: undefined }, { type: 'SEED_CPU_SQUADS', squads: seedCpuSquads(aparelhos[1].managers, aparelhos[1].seed, aparelhos[1].deckLeague, !!aparelhos[1].escadaOn) })
+    ok(g.oficialMercadoBotsSeason == null, 'convidado: semear o mundo não dispara o mercado dos bots no aparelho dele')
+  }
+}
 // ⚽ 5 rodadas da T2 iguais
 for (let r = 0; r < 5; r++) {
   for (let k = 0; k < 3; k++) { const s = aparelhos[k]; aparelhos[k] = reducer(s, { type: 'SET_TACTIC', mgrId: s.managers[s.youIdx].id, tactic: TACS[(r + k) % 3] }) }
