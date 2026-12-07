@@ -46,8 +46,7 @@ const haQuanto = (iso: string) => {
 // em que ele chegou no jogo). Não depende mais do banco.
 const DESTAQUE = { clube: 'dSouza FC', desde: '2026-10-28' } // 🔁 30/10: dSouza FC (Diego: "troque o batismo da semana e bote do dsouza fc") · antes: Labubu FC (21/10) · K9 FC (16/10)
 // 🏆 07/12 (Diego): o ranking (técnicos e clãs) conta PONTOS desde a semana de 07/12 (a de hoje foi recalculada). A régua mora no
-// banco (`esc_titulos_linhas`): título vale 2–3 pessoas 1 · 4–8 2 · 9–13 3 · 14+ 4, e contra as mesmas pessoas só 3 títulos por dia
-// contam. Na tela: uma FAIXA curta no topo + o botão "🎁 PRÊMIOS E PONTOS", que abre a janela com tudo (mockup
+// banco (`esc_titulos_linhas`): título vale 2–3 pessoas 1 · 4–8 2 · 9–13 3 · 14+ 4 (sem trava de "mesmas pessoas": Diego não quis). Na tela: uma FAIXA curta no topo + o botão "🎁 PRÊMIOS E PONTOS", que abre a janela com tudo (mockup
 // `scripts/mockups/ranking-pontos-faixa.png`). A janela abre sozinha UMA vez por aparelho; fechou, não volta.
 export const PONTOS_DESDE = Date.parse('2026-12-07T03:00:00Z')
 const emPontos = () => Date.now() >= PONTOS_DESDE
@@ -68,7 +67,7 @@ function PremiosPontosJanela({ onClose }: { onClose: () => void }) {
         {lab(tr('📏 COMO GANHA PONTO', '📏 HOW YOU SCORE'))}
         <p style={{ margin: '0 0 5px', fontSize: 12.5, fontWeight: 700 }}>{tr('Cada título (liga ou copa) vale pelo tamanho da sala:', 'Each title (league or cup) is worth the room size:')}</p>
         <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>{chip(tr('2–3 pessoas', '2–3 people'), '1 pt')}{chip('4–8', '2 pts')}{chip('9–13', '3 pts')}{chip('14+', '4 pts')}</div>
-        <p style={{ margin: '6px 0 0', fontSize: 12.5, fontWeight: 700 }}>{tr('🔁 Contra as mesmas pessoas, só 3 títulos por dia contam. O clã soma os pontos dos membros.', '🔁 Against the same people, only 3 titles a day count. A clan adds up its members’ points.')}</p>
+        <p style={{ margin: '6px 0 0', fontSize: 12.5, fontWeight: 700 }}>{tr('⚔️ O clã soma os pontos dos membros.', '⚔️ A clan adds up its members’ points.')}</p>
         {lab(tr('🎁 PRÊMIO QUANDO A SEMANA FECHA', '🎁 PRIZE WHEN THE WEEK CLOSES'))}
         <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr 1fr', border: `2px solid ${INK}`, borderRadius: 9, overflow: 'hidden', fontSize: 12.5 }}>
           {hd('')}{hd(tr('Sem plano', 'No plan'))}{hd(tr('Com plano ⭐', 'With plan ⭐'))}

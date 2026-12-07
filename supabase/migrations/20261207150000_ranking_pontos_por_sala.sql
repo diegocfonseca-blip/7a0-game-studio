@@ -3,7 +3,7 @@
 -- Régua aprovada por ele (a "última sua"):
 --   • cada título (liga ou cada copa) vale pelo tamanho da sala (pessoas de verdade):
 --       2–3 = 1 · 4–8 = 2 · 9–13 = 3 · 14+ = 4
---   • contra as MESMAS pessoas, só as 3 primeiras salas com título no dia (Brasília) contam — a 4ª em diante vale 0
+--   • (a trava "só 3 títulos por dia contra as mesmas pessoas" chegou a ser feita e SAIU no mesmo dia, Diego: "não importa… não quero")
 --   • o clã soma os pontos dos membros (mesma conta)
 --   • prêmio de CARTA no fim da semana: 1º individual = pacote com LENDA garantida · 2º e 3º = pacote normal ·
 --     1º clã = pacote normal pra TODOS os membros (moedas 20/10/5 do individual continuam)
@@ -15,7 +15,7 @@ create or replace function public.esc_pontos_desde()
  returns timestamptz language sql immutable set search_path to 'public'
 as $$ select timestamptz '2026-12-07 00:00:00-03' $$; -- 🔁 07/12 (Diego: "atualizar o ranking atual… de títulos p pts"): já vale na semana de HOJE (recalcula o que já foi jogado)
 
--- 📋 uma linha por pessoa de cada sala encerrada: títulos (n) e pontos (pts, já com a trava das mesmas pessoas)
+-- 📋 uma linha por pessoa de cada sala encerrada: títulos (n) e pontos (pts = títulos × régua do tamanho da sala)
 create or replace function public.esc_titulos_linhas(p_de timestamptz, p_ate timestamptz)
  returns table(id uuid, created_at timestamptz, uid text, nome text, time text, n integer, pts integer)
  language sql stable security definer set search_path to 'public'
@@ -35,24 +35,10 @@ as $function$
       (case when coalesce((x->>'league_champion')::boolean, false) then 1 else 0 end)
         + coalesce(jsonb_array_length(case when jsonb_typeof(x->'cup_titles') = 'array' then x->'cup_titles' end), 0) as n
     from gente
-  ), comp as (
-    -- quem estava na sala além de mim (conta, ou nome pra quem joga sem conta), em ordem: é a "turma" daquele título
-    select t.*,
-      coalesce((select string_agg(coalesce(o->>'user_id', 'n:' || coalesce(o->>'display_name', '?')), ',' order by coalesce(o->>'user_id', 'n:' || coalesce(o->>'display_name', '?')))
-                from jsonb_array_elements(t.human_results) o
-                where coalesce(o->>'user_id', 'n:' || coalesce(o->>'display_name', '?')) is distinct from coalesce(t.x->>'user_id', 'n:' || coalesce(t.x->>'display_name', '?'))), '') as turma
-    from taca t where t.n > 0
-  ), ordem as (
-    select c.*, row_number() over (
-      partition by coalesce(c.x->>'user_id', 'n:' || coalesce(c.x->>'display_name', '?')),
-                   (c.created_at at time zone 'America/Sao_Paulo')::date, c.turma
-      order by c.created_at, c.id) as rn
-    from comp c
   )
-  select o.id, o.created_at, o.x->>'user_id', o.x->>'display_name', o.x->>'team_name', o.n::int,
-    case when o.rn > 3 then 0
-         else o.n * (case when o.h <= 3 then 1 when o.h <= 8 then 2 when o.h <= 13 then 3 else 4 end) end::int
-  from ordem o
+  select t.id, t.created_at, t.x->>'user_id', t.x->>'display_name', t.x->>'team_name', t.n::int,
+    (t.n * (case when t.h <= 3 then 1 when t.h <= 8 then 2 when t.h <= 13 then 3 else 4 end))::int
+  from taca t where t.n > 0
 $function$;
 
 -- 🔢 o que conta no ranking: pontos a partir da semana de 14/12, títulos antes
