@@ -1,3 +1,4 @@
+import { cartasFutsalDoBaralho } from '../src/escalacao/futsal-baralho'
 // 🧪 ⚽🟦 FUTSAL (06/12) — o leilão de sempre com 5 por time: goleiro + 2 da Defesa (zagueiros e laterais juntos) + 2 do Ataque
 // (meias e atacantes juntos). Confere: 3 levas · todo time fecha com 5 · ninguém de mentira · a temporada roda e sai campeão ·
 // trocar a formação só muda o desenho · sala de futebol de 11 não mudou.
@@ -69,6 +70,9 @@ for (const [nome, extra] of [['liga', {}], ['Copa dos 8', { copaMode: 'liga_copa
   ok(JSON.stringify(tem('br', 'fs-2-2')) === JSON.stringify(['Falcão|Malwee/Jaraguá', 'Manoel Tobias|Vasco', 'Leozinho|Magnus']), 'cartas do futsal: baralho Brasil leva só as de clube brasileiro')
   ok(JSON.stringify(tem('eu', 'fs-2-2')) === JSON.stringify(['Ricardinho|Inter Movistar']), 'cartas do futsal: baralho Europa leva só o Ricardinho')
   ok(tem('todos', '4-3-3').length === 0 && tem('br', '4-4-2').length === 0, 'cartas do futsal: NENHUMA no leilão de 11')
+  const isTobias = (c: { name: string; club: string; year: number }) => c.name === 'Manoel Tobias' && c.club === 'Vasco' && c.year === 2000
+  const tobias = cartasFutsalDoBaralho('br', 'ATA').find(isTobias)
+  ok(tobias?.fame === 5 && tobias.lo === 94 && tobias.hi === 99 && !cartasFutsalDoBaralho('br', 'ZAG').some(isTobias), 'Manoel Tobias: Lenda do Ataque 94–99, ausente da Defesa')
 }
 // 🧱 leilão de CLUBES no futsal: pacotes de Goleiro/Defesa/Ataque e a convocação fecha 5
 {
