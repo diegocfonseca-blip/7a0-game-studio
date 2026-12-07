@@ -1374,7 +1374,7 @@ export interface EscState {
    *  muda depois, mesmo que a escalação mude. */
   /** 🏆 Brasil Oficial: os campeões de cada temporada (Série A e Copa do Brasil) — é deles a Supercopa Rei da temporada seguinte */
   oficialCampeoes?: { temporada: number; serieA: string; serieAVice: string; copa: string; copaVice: string; serieATop?: string[]; liberta?: string; libertaVice?: string; sula?: string; intercontinental?: string; /** 17/11: campeões da C e da D (vaga na 3ª fase da Copa do Brasil seguinte) */ campeaoC?: string; campeaoD?: string }[]
-  oficialEstaduais?: { temporada: number; nome: string; campeao: string; vice: string; caem: string[]; classificacao: string[]; /** 🌵 29/11 */ nordeste?: { campeao: string; vice: string } }[]
+  oficialEstaduais?: { temporada: number; nome: string; campeao: string; vice: string; caem: string[]; classificacao: string[]; /** 🌵 29/11 */ nordeste?: { campeao: string; vice: string }; /** 🏆 07/12: campeão da Supercopa Rei (antes não era guardado) */ supercopaRei?: { campeao: string; vice: string } }[]
   // 🎭 Identidade visual do presidente. Campo opcional para saves antigos e
   // puramente cosmético: não interfere em leilão, nível, dinheiro ou partidas.
   careerPresident?: {

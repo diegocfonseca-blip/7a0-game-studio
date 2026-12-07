@@ -7,7 +7,9 @@ export const INTERNATIONAL_UNLOCK_SEASON = 1
 export const INTERNATIONAL_UNLOCK_OFICIAL = 40
 /** a temporada em que a carreira passa a ter a campanha internacional de clubes */
 /** `t1` = a conta tem a liberação desde a T1 na tradicional (`intlT1Liberado`, só Diego/Futpoint por enquanto); carreira online é sempre T1 */
-export const intlDesdeDe = (s: { oficial?: unknown; co2?: unknown }, t1 = false): number => (s.co2 ? INTERNATIONAL_UNLOCK_SEASON : s.oficial ? INTERNATIONAL_UNLOCK_OFICIAL : t1 ? INTERNATIONAL_UNLOCK_SEASON : INTERNATIONAL_UNLOCK_OFICIAL)
+// 🇧🇷 07/12 (Diego, caso do Tricolor do Arruda/Santa Cruz): no Brasil Oficial NÃO existe técnico convidado — lá a Libertadores,
+// a Sul-Americana e o Intercontinental são os reais, jogados só pelo próprio clube. Infinity = a campanha de convite nunca abre.
+export const intlDesdeDe = (s: { oficial?: unknown; co2?: unknown }, t1 = false): number => (s.co2 ? INTERNATIONAL_UNLOCK_SEASON : s.oficial ? Number.POSITIVE_INFINITY : t1 ? INTERNATIONAL_UNLOCK_SEASON : INTERNATIONAL_UNLOCK_OFICIAL)
 export const INTERNATIONAL_CAREER_TESTERS: readonly string[] = ['diego.c.fonseca@gmail.com']
 // 🟢 02/10 (Diego: "pode publicar… liberar pra todos"): toda conta logada. Voltar a
 // `false` fecha de novo só na conta dele (e o banco: `esc_private_international_rank_allowed`).
