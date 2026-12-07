@@ -97,6 +97,7 @@ export default function Salao({ voltar }: { voltar?: () => void }) {
       <small>{detalhe ? tr('IDENTIDADE DO CLUBE', 'CLUB IDENTITY') : tr('A COMUNIDADE TEM ESCUDO', 'A COMMUNITY WITH ITS OWN CRESTS')}</small>
       <h1>{detalhe ? detalhe.clube : tr('SALÃO DOS BATISMOS', 'HALL OF NAMED CLUBS')}</h1>
       <p>{detalhe ? tr('Escudo, mascote e camisa. Uma história com a sua marca.', 'Crest, mascot and shirt. A story with your own mark.') : tr('Conheça os clubes de quem faz parte dessa história. Toque num escudo e entre.', 'Meet the clubs that are part of this story. Tap a crest to step inside.')}</p>
+      {!detalhe && <p style={{ fontSize: 11, opacity: .7, marginTop: 4 }}>{tr('Clubes criados pelos jogadores dentro do jogo. Não são clubes oficiais e não têm ligação com clubes reais.', 'Clubs created by players inside the game. They are not official clubs and have no link to real clubs.')}</p>}
     </header>
     {detalhe ? <>
       <div className="sb-tabs" aria-label={tr('Peças da identidade', 'Identity pieces')}>{pecas().map((p,i) => <button key={i} aria-pressed={i===peca} onClick={() => moverPeca(i)}>{p}</button>)}</div>
