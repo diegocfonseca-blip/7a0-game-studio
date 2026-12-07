@@ -125,7 +125,7 @@ export function PerfilPublico({ uid, onClose, onAbrirOutro }: { uid: string; onC
             {/* 🧍 04/12 (Diego: "só o personagem nesse pedaço gigante de fundo… meio cru"): o resumo dele em blocos do lado do boneco */}
             <div className="social-palco-chips">
               {[
-                p.semana ? [`${p.semana.pos}º`, tr('ranking da semana', 'weekly ranking'), `${p.semana.titulos} ${p.semana.titulos === 1 ? tr('título', 'title') : tr('títulos', 'titles')}`] : null,
+                p.semana ? [`${p.semana.pos}º`, tr('ranking da semana', 'weekly ranking'), `${p.semana.titulos} ${Date.now() >= Date.parse('2026-12-14T03:00:00Z') ? 'pts' : p.semana.titulos === 1 ? tr('título', 'title') : tr('títulos', 'titles')}`] : null, // 🏆 07/12: semana em pontos desde 14/12
                 [p.sempre ? `${p.sempre.pos}º` : '—', tr('ranking do online', 'online ranking'), p.sempre ? tr(`geral · ${p.sempre.titulos} ${p.sempre.titulos === 1 ? 'título' : 'títulos'}`, `all-time · ${p.sempre.titulos} ${p.sempre.titulos === 1 ? 'title' : 'titles'}`) : tr('sem título ainda', 'no title yet')],
                 p.rank ? [`${p.rank.pos}º`, tr('ranking da carreira', 'career ranking'), tr(`temporada ${p.rank.temporada}`, `season ${p.rank.temporada}`)] : null,
                 [`🥇${p.medalhas?.ouro ?? 0} 🥈${p.medalhas?.prata ?? 0} 🥉${p.medalhas?.bronze ?? 0}`, tr('pódios da semana', 'weekly podiums'), ''],
