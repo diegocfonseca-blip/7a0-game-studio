@@ -8865,6 +8865,7 @@ export function sorteiaCategoriasFaltantes(s: EscState, rng: () => number) {
 // (regra de ouro contra botão mudo, 19/09). Devolve null quando a campanha pode começar.
 export function motivoRecusaInternacional(s: EscState, c: InternationalCampaign): string | null {
   if (!internacionalCarreiraLiberada()) return 'liberacao'
+  if (s.oficial && !s.co2) return 'modo' // 🇧🇷 07/12: Brasil Oficial não tem técnico convidado (só o próprio clube nas copas reais)
   if (!s.careerOnline || s.onlineMode === 'online' || s.seasonNo < intlDesdeDe(s, intlT1Liberado())) return 'modo' // 🔓 27/11: desde a T1 (Brasil Oficial: 40)
   if (s.copaDoneSeason !== s.seasonNo) return 'copa'
   if (s.careerInternational?.season === s.seasonNo) return 'ja-comecou'

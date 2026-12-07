@@ -16503,3 +16503,12 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
 - 06/12 (2ª rodada, pedido do Diego): menu de cima "Comunidade" → /comunidade/ e "Loja do clube" → página pública /loja/ (no jogo o toque
   continua abrindo a loja; /#loja abre a loja sozinha). Loja/Pix sem WhatsApp pessoal: tudo vai pra contato@leilaolegends.com
   (`EMAIL_CONTATO`). "Maiores de 12" também em Como jogar e Sobre. Ficou com WhatsApp: o pedido de escudo de CLÃ (cla.tsx), fora da loja.
+
+## 🇧🇷 07/12 — Brasil Oficial: convite internacional e títulos (caso Tricolor do Arruda / Santa Cruz)
+- FEITO no branch: `intlDesdeDe` devolve Infinity no Oficial → a campanha de técnico convidado (Liberta/Champions/Mundial da
+  tradicional) NUNCA abre no Brasil Oficial (tela e motor; `motivoRecusaInternacional` também recusa). Campanha pela metade some, sem prêmio.
+- Copa do Nordeste (5 pts, = estadual) e Supercopa Rei (15, = Supercopa) contam no Ranking Geral do save, no Top 32 da Copa do Mundo e
+  na Sala de Troféus da Presidência (que ganhou também o Estadual). O campeão da Supercopa Rei passa a ser gravado em
+  `oficialEstaduais[].supercopaRei` (antes nem era guardado: títulos antigos dela não voltam). Nordeste antigo volta a contar.
+- NÃO FEITO (opcional, precisa SQL num horário calmo): ranking GLOBAL não conta Estadual, Sul-Americana, Nordeste nem Supercopa Rei do Oficial.
+- Testes que já falhavam antes (conferido com stash): brasil-oficial, libertadores, testa-carreira-internacional.

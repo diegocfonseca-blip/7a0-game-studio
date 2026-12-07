@@ -9,6 +9,8 @@ export type ConquistasCarreira={
  /** 🇧🇷 Brasil Oficial: Libertadores, Sul-Americana e Intercontinental REAIS gravam o campeão pelo NOME do clube */
  oficial?:unknown;
  oficialCampeoes?:readonly {liberta?:string;sula?:string;intercontinental?:string}[];
+ /** 🌵🏆 07/12: estadual, Copa do Nordeste e Supercopa Rei do Brasil Oficial (pelo nome do clube) */
+ oficialEstaduais?:readonly {nome?:string;campeao:string;nordeste?:{campeao:string};supercopaRei?:{campeao:string}}[];
 }
 /** Lê somente contadores do clube selecionado. Repetições viram quantidade,
  * não novos modelos de troféu; jamais reconstrói títulos por temporada/divisão. */
@@ -29,5 +31,9 @@ export function conquistasDaCarreira(state:ConquistasCarreira,mgrId:number,engli
   raw.push({id,competition:id,label:state.oficial&&id==='mundial'?(english?'Intercontinental Cup':'Copa Intercontinental'):label,count})
  }
  if(state.oficial&&club?.teamName){const nome=club.teamName;raw.push({id:'sula',competition:'sula',label:english?'Copa Sudamericana':'Sul-Americana',count:(state.oficialCampeoes??[]).filter(e=>e.sula===nome).length})}
+ if(state.oficial&&club?.teamName){const nome=club.teamName,est=state.oficialEstaduais??[]
+  raw.push({id:'estadual',competition:'estadual',label:english?'State league':'Estadual',count:est.filter(e=>e.campeao===nome).length})
+  raw.push({id:'nordeste',competition:'nordeste',label:'Copa do Nordeste',count:est.filter(e=>e.nordeste?.campeao===nome).length})
+  raw.push({id:'supercopa-rei',competition:'supercopa-rei',label:'Supercopa Rei',count:est.filter(e=>e.supercopaRei?.campeao===nome).length})}
  return agruparTrofeus(raw)
 }
