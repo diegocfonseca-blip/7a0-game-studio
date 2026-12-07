@@ -10,7 +10,7 @@
 import { EmblemaCla, clasLiberado } from './cla' // ⚔️ 21/10: ranking dos clãs da semana
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { avisoFechado, fechaAviso } from './avisos-fechados'
+import { fechaAviso } from './avisos-fechados'
 import { OnlineCommunity, OnlineCommunityPanel } from './online-lobby-layout'
 import { supabase } from '../lib/supabase'
 import { buscaVitrine, type Vitrine } from './vitrine-dados'
@@ -47,7 +47,7 @@ const haQuanto = (iso: string) => {
 const DESTAQUE = { clube: 'dSouza FC', desde: '2026-10-28' } // 🔁 30/10: dSouza FC (Diego: "troque o batismo da semana e bote do dsouza fc") · antes: Labubu FC (21/10) · K9 FC (16/10)
 // 🏆 07/12 (Diego): o ranking (técnicos e clãs) conta PONTOS. Título de ANTES da publicação vale 1 pt (1 = 1); só os de depois valem pelo tamanho da sala. A régua mora no
 // banco (`esc_titulos_linhas`): título vale 2–3 pessoas 1 · 4–8 2 · 9–13 3 · 14+ 4 (sem trava de "mesmas pessoas": Diego não quis). Na tela: uma FAIXA curta no topo + o botão "🎁 PRÊMIOS E PONTOS", que abre a janela com tudo (mockup
-// `scripts/mockups/ranking-pontos-faixa.png`). A janela abre sozinha UMA vez por aparelho; fechou, não volta.
+// `scripts/mockups/ranking-pontos-faixa.png`). A janela só abre no botão (07/12: abrir sozinha foi reprovado).
 export const PONTOS_DESDE = Date.parse('2026-12-07T03:00:00Z')
 const emPontos = () => Date.now() >= PONTOS_DESDE
 const unidade = (n: number, pontos: boolean) => pontos ? (n === 1 ? 'pt' : 'pts') : (n === 1 ? tr('título', 'title') : tr('títulos', 'titles'))
@@ -108,7 +108,8 @@ function PremiosPontosJanela({ onClose, onPlanos }: { onClose: () => void; onPla
   )
 }
 function FaixaPontos({ cla = false }: { cla?: boolean }) {
-  const [aberta, setAberta] = useState(() => emPontos() && !cla && !avisoFechado(AVISO_PONTOS))
+  // 🚫 07/12 (Diego: "ao apertar em salas abertas automaticamente já abriu esse banner"): a janela NÃO abre sozinha; só no botão.
+  const [aberta, setAberta] = useState(false)
   if (!emPontos()) return null
   const fecha = () => { fechaAviso(AVISO_PONTOS); setAberta(false) }
   // 🛒 07/12 (Diego: "aperto X pra fechar e ver os planos fecha tudo"): os planos moram FORA da janela — o VER OS PLANOS fecha a janela e abre os planos.
