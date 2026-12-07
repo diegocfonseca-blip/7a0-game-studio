@@ -7303,6 +7303,12 @@ export function Botao2D({ soComDireito = false }: { soComDireito?: boolean } = {
 // Só o dono vê. Pra LIGAR o 2D vale a mesma régua da criação (`pode2d` do lobby: 2D liberado + plano); pra DESLIGAR qualquer
 // dono de sala 2D pode. A troca é só MARCADA (`SET_CAMPO2D` → `campo2dProximo`) e entra no próximo jogo (`viraCampo2D`), pra
 // ninguém da sala ver a partida mudar de relógio no meio. Apertar de novo desmarca.
+/** 🎮 07/12 (Diego: "não quero mais aquele botão de pular… só quando clicar em modo manual ou stream"): embrulha os botões
+ *  Próxima/Pular das copas da sala — aparecem só com o MANUAL ligado ou em sala Stream. */
+export function SoNoManual({ manual, children }: { manual: boolean; children: React.ReactNode }) {
+  const stream = !!useEscTalvez()?.state.streamMode
+  return manual || stream ? <>{children}</> : null
+}
 export function TrocaCampo2DSala() {
   const { state, dispatch } = useEsc()
   const liberado = useCampo2DLiberado()

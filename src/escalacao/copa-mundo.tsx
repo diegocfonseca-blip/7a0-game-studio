@@ -59,7 +59,7 @@ import { fatoresTatica, temTatica, dadoDaTatica, type QualTatica } from './copa-
 import { RODADAS_GRUPO, PASSO_COPA, passoRodaBola, respiroAntes, passoComResumo } from './copa-passos'
 // controles de ritmo OFICIAIS (mesmos da liga/copa): auto por padrão, Manual
 // (🐢/⚡ + pular + próxima fase) pra quem tem o tier — cadeado do APOIE pro resto.
-import { SimControls, SpeedControls, useSimMode, QuickManualLock, CardCollectPrompt, GiroDaRodada, TrocaCampo2DSala } from './screens'
+import { SoNoManual, SimControls, SpeedControls, useSimMode, QuickManualLock, CardCollectPrompt, GiroDaRodada, TrocaCampo2DSala } from './screens'
 import { useHasManual, stripEmoji } from './apoio'
 import { resilientWrite } from './pending'
 import { supabase } from '../lib/supabase'
@@ -1514,10 +1514,11 @@ export function CupScreen({ entrants, seasonNo, seed, save, passoInicial, potes,
             </select>
           </div>
           <p>{tr('A velocidade pode mudar entre os jogos. Todos acompanham o ritmo do host.', 'Speed can change between games. Everyone follows the host\'s pace.')}</p>
-          <div className="ll27-world-rhythm ll31-tournament-actions">
+          {/* 🎮 07/12 (Diego): Próxima/Pular só no MANUAL (ou sala Stream) — no automático o painel não tem botão de pular */}
+          <SoNoManual manual={!!synced.row.manual}><div className="ll27-world-rhythm ll31-tournament-actions">
             <button className="primary" disabled={synced.busy || !liveDone} onClick={next}>{nextLabel}</button>
             <button disabled={synced.busy} onClick={skip}>{tr('PULAR', 'SKIP')}</button>
-          </div>
+          </div></SoNoManual>
         </> : <p>{tr('Ritmo da sala', 'Room pace')}: {manual ? 'manual' : tr('automático', 'auto')} · {c2d ? vel2dBanco(manual, synced.row.vel2d) : synced.row.speed}× · {tr('controlado pelo host', 'controlled by the host')}</p>}
       </>}
       {synced?.row && <TrocaCampo2DSala />}{/* 📺⚡ o dono troca 2D ↔ rápido: vale do próximo passo da Copa (só aparece pro dono) */}

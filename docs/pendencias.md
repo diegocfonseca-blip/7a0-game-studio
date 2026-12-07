@@ -9,7 +9,7 @@ Diego: *"todo mundo que cria sala deveria ter aquele visual… sem botão de pul
 - [x] Sala criada no Manual ou Stream continua igual (começa no manual). Kings, carreira online e Pokémon ficam de fora (ritmo próprio).
 - [x] Criar sala: a opção 🎮 Manual não pede mais plano (`manualSalaOk`, lobby.tsx).
 - [x] Textos dos planos: "Modo Manual da carreira" (Loja, vitrine e regras). O Manual PAGO é o da carreira e da Partida Rápida offline.
-- [ ] Copa do Mundo/regionais da sala (relógio do banco) têm controle próprio: não mexi.
+- [x] Copa do Mundo, Eurocopa, Copa América, regionais e Liga + Liberta/Champions/Super Mundial convocadas: o painel MANUAL/AUTO do dono já existia; agora Próxima/Pular só aparecem no MANUAL ou em sala Stream (`SoNoManual`, screens.tsx). Diego: *"todas competições devem ser parecidas"*.
 - [ ] Não testado em sala de verdade com duas contas.
 
 ## 💰 Lenda mensal R$ 15,90 + Loja de planos nova (07/12)
