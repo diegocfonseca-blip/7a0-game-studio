@@ -1,3 +1,10 @@
+## 🌐🏘️ Carreira online ganha 3 coisas da solo (07/12) — branch, NÃO publicado
+*"tudo que fizemos pro modo carreira deve ser feito tb pro carreira online"*. Um commit por item (revertível):
+- **Cenas/diário do bairro**: o diário é do aparelho (só o MEU clube, sem dinheiro/placar); espelho do leilão não grava; a foto do dono sai sem o diário. Trava: `scripts/testa-cenas-bairro-save.mts`.
+- **Janela nova do fim de temporada**: Leilão com confirmação, vender/sondar no Mercado, tela grande de Contratos. Na online a tela de Contratos termina no **Fechar minha temporada** (CO2_FECHA) — nunca abre leilão sozinha; a lista/sondado sobem no fechamento pro dono. Trava: `npm run janela-nova` (bloco 5).
+- **Pós-jogo da liga na Central**: resumo da classificação + agenda depois de cada rodada, sem calendário; só leitura (nunca segura nem joga rodada). "Avançar" leva pra Jogos (PRONTO/rodada da turma). O aviso "🕵️ A janela vai abrir" da Central segue fora na online (o texto fala em "leilão direto").
+- Falta: OK visual do Diego nas capturas e ordem de publicar.
+
 ## 🌐📋 Carreira online com a gestão da carreira (07/12) — branch, NÃO publicado
 
 Diego: *"tudo que fizemos pro modo carreira deve ser feito tb pro carreira online… faça tudo"*.

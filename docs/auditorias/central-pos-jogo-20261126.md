@@ -25,3 +25,7 @@ Não troca de aba de quem estava administrando outra área. Não modifica format
 - Relatórios e capturas reais da bancada em `/workspace/shared/central-pos-jogo-20261126/`. Sem contas reais ou pedidos externos; build completo e recarga obrigatórios antes do commit.
 
 Publicar em commit isolado e reversível após as verificações. Nenhuma migração/SQL ou recarga automática.
+
+## Carreira online (07/12)
+
+Aberto também na carreira online (CO2) sem o calendário: a revisão aparece depois do apito da rodada da turma, é só leitura (não pausa nem dispara rodada; a rodada seguinte do dono troca a chave e o resumo some) e o Avançar leva à aba Jogos, onde ficam PRONTO e o andamento da turma. Espelho do leilão fica de fora.
