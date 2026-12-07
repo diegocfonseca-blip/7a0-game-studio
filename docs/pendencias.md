@@ -5,6 +5,13 @@
 - **Pós-jogo da liga na Central**: resumo da classificação + agenda depois de cada rodada, sem calendário; só leitura (nunca segura nem joga rodada). "Avançar" leva pra Jogos (PRONTO/rodada da turma). O aviso "🕵️ A janela vai abrir" da Central segue fora na online (o texto fala em "leilão direto").
 - Falta: OK visual do Diego nas capturas e ordem de publicar.
 
+## 🔒 Avisos de cadeado dos planos (07/12) — no branch, aguardando publicar
+
+Números de 30 dias (`apoio_intents`): limite de sala do dia = 1.806 pessoas (~7 vezes cada), 38 assinaram (2%); Manual trancado da carreira = 711 pessoas, 16 assinaram. Diego: *"pode fazer o que sugeriu já"* e *"não precisa plano coração nesse momento"*.
+- [x] Sala do dia: o aviso aparece ANTES de montar a sala (ao abrir "Criar sala"), não só no fim. Banco: `esc_sala_dia_status()` (só leitura, mesma régua do gatilho `esc_sala_por_dia`; migration `20261207200000`, aplicada). Erro = não avisa. Link "ver as opções de sala mesmo assim". Medição: `🏟️ sala do dia já usada (aviso antes de montar)`.
+- [x] Manual trancado (carreira): 👑 Lenda em cima, dourado, com 3 linhas do que traz e "Assinar por R$ 15,90/mês"; o avulso de 24 h desceu, menor ("Só hoje"). Bancada `scripts/teste-cadeados/`.
+- [ ] Daqui a 2 semanas: comparar as assinaturas vindas desses dois avisos com os números acima.
+
 ## 🌐📋 Carreira online com a gestão da carreira (07/12) — branch, NÃO publicado
 
 Diego: *"tudo que fizemos pro modo carreira deve ser feito tb pro carreira online… faça tudo"*.
@@ -19,6 +26,16 @@ Diego: *"tudo que fizemos pro modo carreira deve ser feito tb pro carreira onlin
 ## 👑 05/12 — David Villa (Barcelona 2010) vira Lenda
 - Baralho Europa, ATA, over 86–92, abaixo dos demais atacantes Lenda dos baralhos BR/Europa/Mundo. O ano de cadastro 2010 mantém a identidade da carta em saves e coleções; o currículo do story cobre a temporada 2010/11 e a seleção espanhola.
 - Avatar da prévia, recortado em WebP transparente. Vissel Kobe 2019 segue na ficha original. Story destaca o recorde de 59 gols em 98 jogos pela Espanha, Euro 2008, Copa de 2010 e Champions de 2011.
+
+## 🎮 Painel MANUAL/AUTO pra todo dono de sala (07/12) — no branch, aguardando publicar
+
+Diego: *"todo mundo que cria sala deveria ter aquele visual… sem botão de pular; só quando clicar em modo manual ou stream"* e, sobre o plano, *"vai dizer no plano que é botão manual da carreira"*.
+- [x] Toda sala online (liga, Copa dos 8, Liberta, Champions) mostra ao DONO o painel MANUAL/AUTO + troca Campo 2D/placar. Sala comum começa no AUTO, sem Próxima/Pular; apertou MANUAL, aparecem (`useSalaManualLivre`, screens.tsx).
+- [x] Sala criada no Manual ou Stream continua igual (começa no manual). Kings, carreira online e Pokémon ficam de fora (ritmo próprio).
+- [x] Criar sala: a opção 🎮 Manual não pede mais plano (`manualSalaOk`, lobby.tsx).
+- [x] Textos dos planos: "Modo Manual da carreira" (Loja, vitrine e regras). O Manual PAGO é o da carreira e da Partida Rápida offline.
+- [x] Copa do Mundo, Eurocopa, Copa América, regionais e Liga + Liberta/Champions/Super Mundial convocadas: o painel MANUAL/AUTO do dono já existia; agora Próxima/Pular só aparecem no MANUAL ou em sala Stream (`SoNoManual`, screens.tsx). Diego: *"todas competições devem ser parecidas"*.
+- [ ] Não testado em sala de verdade com duas contas.
 
 ## 💰 Lenda mensal R$ 15,90 + Loja de planos nova (07/12)
 

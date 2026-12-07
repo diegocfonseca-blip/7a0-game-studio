@@ -217,11 +217,11 @@ export function PlanosMensais({ name, tier }: { name?: string; tier?: string }) 
       </SupportPlanCard>
 
       <SupportPlanCard id="support-completo" title={tr('👑 Lenda', '👑 Legend')} price={direitos?.mensalPlano === 'craque_completo' ? tr('Valor atual mantido', 'Current price kept') : reais(MENSAIS.craque_completo.preco)} cadence={tr('por mês', 'per month')} tone="ouro">
-        <h3>{tr('Tudo do Craque Salas + manda no ritmo do jogo com o Modo Manual, o Campo 2D e vê o nível dos jogadores até Lenda.', 'Everything in Star Rooms + run the pace of the game with Manual Mode, the 2D Pitch and see player levels up to Legend.')}</h3>
+        <h3>{tr('Tudo do Craque Salas + manda no ritmo da carreira com o Modo Manual, o Campo 2D e vê o nível dos jogadores até Lenda.', 'Everything in Star Rooms + run the pace of the game with Manual Mode, the 2D Pitch and see player levels up to Legend.')}</h3>
         <Vitrine titulo={tr('o que muda na sua tela', 'what changes on your screen')}>
           <LinhaSala tier="ouro" nome={meu} />
           <div className="ll-vit-grid">
-            <Mini rot={tr('🎮 Modo Manual: pausa, acelera 2×/4×, pula rodada', '🎮 Manual Mode: pause, speed up 2×/4×, skip the round')}><Controles /></Mini>
+            <Mini rot={tr('🎮 Modo Manual da carreira: pausa, acelera 2×/4×, pula rodada', '🎮 Career Manual Mode: pause, speed up 2×/4×, skip the round')}><Controles /></Mini>
             <Mini rot={tr('🔎 vê o NÍVEL do jogador: até Lenda', '🔎 see the player’s LEVEL: up to Legend')}><CartaNivel tier="ouro" nome="Pelé" nivel={96} /></Mini>
           </div>
         </Vitrine>

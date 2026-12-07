@@ -2322,14 +2322,14 @@ function Duvidas() {
       {planos2Liberado() ? <>
       There are <b>4</b>, and all the details are in the <b>💛 Support</b> button:<br /><br />
       ⚽ <b>Free — R$ 0.</b> Career, Quick Play, public rooms and your friends\' rooms and leagues.<br />
-      👑 <b>Legend — R$ 15.90 a month for new subscriptions; existing prices kept.</b> Manual Mode, levels and scout up to Legend, premium look, 4 careers, create rooms and My Leagues, VIP group.<br />
+      👑 <b>Legend — R$ 15.90 a month for new subscriptions; existing prices kept.</b> Career Manual Mode, levels and scout up to Legend, premium look, 4 careers, create rooms and My Leagues, VIP group.<br />
       🖋️ <b>Club Naming — R$ 79.90, one time.</b> <b>Everything in Member, forever</b>, plus your club (crest, mascot, kit, stadium) in Série A.<br />
       🖋️✨ <b>Legend Naming — R$ 89.90, one time.</b> Everything in Club Naming + a unique grand entrance + a crowd chant in Career.<br /><br />
       Already bought Star, Legend, Membership or a Naming before? <b>You keep all of it, forever.</b><br /><br />
       </> : <>
       All the details are in the <b>💛 Support</b> button:<br /><br />
       ⭐ <b>Craque Salas (Star Rooms) — R$ 9.90 a month.</b> Unlimited rooms, 2D Pitch, Crew League and Draft League, your president, your clan and a silver name.<br />
-      👑 <b>Lenda (Legend) — R$ 15.90 a month for new subscriptions.</b> Everything in Star Rooms + gold name, Manual Mode, levels and scout up to Legend, and 4 saved careers. Existing subscribers keep their price.<br />
+      👑 <b>Lenda (Legend) — R$ 15.90 a month for new subscriptions.</b> Everything in Star Rooms + gold name, Career Manual Mode, levels and scout up to Legend, and 4 saved careers. Existing subscribers keep their price.<br />
       👑 <b>Lifetime Legend:</b> no longer sold. Existing owners keep every benefit, with no monthly fee.<br />
       🖋️ <b>Batismo (Club Naming) — R$ 79.90, one time.</b> Gets <b>everything from Legend</b>, plus the club with crest, mascot, kit and stadium.<br />
       🖋️ <b>Fundador (Founder) — R$ 99.90, one time.</b> Everything in Club Naming, with the club in <b>Série A</b> + an exclusive grand entrance + a crowd chant in Career + a Founder number.<br /><br />
@@ -2390,14 +2390,14 @@ function Duvidas() {
       {planos2Liberado() ? <>
       São <b>4</b>, e todos os detalhes estão no botão <b>💛 Apoiar</b>:<br /><br />
       ⚽ <b>Gratuito — R$ 0.</b> Carreira, Jogo Rápido, salas públicas e as salas e ligas dos amigos.<br />
-      👑 <b>Lenda — R$ 15,90 por mês para novos assinantes; valores atuais mantidos.</b> Modo Manual, nível e olheiro até Lenda, visual premium, 4 carreiras, cria salas e Minhas Ligas, grupo VIP.<br />
+      👑 <b>Lenda — R$ 15,90 por mês para novos assinantes; valores atuais mantidos.</b> Modo Manual da carreira, nível e olheiro até Lenda, visual premium, 4 carreiras, cria salas e Minhas Ligas, grupo VIP.<br />
       🖋️ <b>Batismo — R$ 79,90, uma vez só.</b> <b>Tudo do Sócio, pra sempre</b>, mais o seu clube (escudo, mascote, manto, estádio) na Série A.<br />
       🖋️✨ <b>Batismo Lenda — R$ 89,90, uma vez só.</b> Tudo do Batismo + entrada de gala única + canto de torcida na Carreira.<br /><br />
       Já comprou Craque, Lenda, Sócio ou Batismo antes? <b>Continua tudo seu, pra sempre.</b><br /><br />
       </> : <>
       Os detalhes estão no botão <b>💛 Apoiar</b>:<br /><br />
       ⭐ <b>Craque Salas — R$ 9,90 por mês.</b> Salas à vontade, Campo 2D, Liga da Turma e Liga Draft, seu presidente, seu clã e nome prata.<br />
-      👑 <b>Lenda — R$ 15,90 por mês para novas assinaturas.</b> Tudo do Craque Salas + nome dourado, Modo Manual, nível e olheiro até Lenda e 4 carreiras salvas. Quem já assina mantém o valor.<br />
+      👑 <b>Lenda — R$ 15,90 por mês para novas assinaturas.</b> Tudo do Craque Salas + nome dourado, Modo Manual da carreira, nível e olheiro até Lenda e 4 carreiras salvas. Quem já assina mantém o valor.<br />
       👑 <b>Lenda vitalício:</b> saiu de venda. Quem já tem mantém todos os benefícios, sem mensalidade.<br />
       🖋️ <b>Batismo — R$ 79,90, uma vez só.</b> Ganha <b>tudo do Lenda</b>, mais o clube com escudo, mascote, manto e estádio.<br />
       🖋️ <b>Fundador — R$ 99,90, uma vez só.</b> Tudo do Batismo, com o clube na <b>Série A</b> + entrada de gala exclusiva + canto da torcida (na Carreira, nos jogos, e no online, junto com a gala) + número de Fundador.<br /><br />
@@ -7230,6 +7230,18 @@ export function useStreamSimMode(): [boolean, () => void] {
   const toggle = () => setManual(m => { const v = !m; try { localStorage.setItem('esc-stream-auto', v ? '0' : '1') } catch { /* ignora */ } return v })
   return [manual, toggle]
 }
+// 🎮 07/12 (Diego: "todo mundo que cria sala deveria ter aquele visual… sem botão de pular; só quando clicar em modo manual ou
+// stream"): TODA sala online dá ao DONO o painel MANUAL/AUTO. Sala comum (nem Manual nem Stream) começa no AUTO, sem Próxima nem
+// Pular; apertou MANUAL, viram os botões. A escolha vale pra sala em que ele está (liga → copa → Liberta/Champions) e some na próxima.
+let salaManualLivre: { sala: string; on: boolean } = { sala: '', on: false }
+const salaManualOuvintes = new Set<() => void>()
+export function useSalaManualLivre(sala: string): [boolean, () => void] {
+  const [, forca] = useState(0)
+  useEffect(() => { const f = () => forca(n => n + 1); salaManualOuvintes.add(f); return () => { salaManualOuvintes.delete(f) } }, [])
+  const on = salaManualLivre.sala === sala && salaManualLivre.on
+  const toggle = () => { salaManualLivre = { sala, on: !(salaManualLivre.sala === sala && salaManualLivre.on) }; salaManualOuvintes.forEach(f => f()) }
+  return [on, toggle]
+}
 // 🔒 cadeado do Modo Manual no jogo rápido offline: quem não apoia vê isto no
 // lugar do toggle Auto/Manual — leva pra tela de Apoie (igual à carreira).
 export function QuickManualLock() {
@@ -7291,6 +7303,12 @@ export function Botao2D({ soComDireito = false }: { soComDireito?: boolean } = {
 // Só o dono vê. Pra LIGAR o 2D vale a mesma régua da criação (`pode2d` do lobby: 2D liberado + plano); pra DESLIGAR qualquer
 // dono de sala 2D pode. A troca é só MARCADA (`SET_CAMPO2D` → `campo2dProximo`) e entra no próximo jogo (`viraCampo2D`), pra
 // ninguém da sala ver a partida mudar de relógio no meio. Apertar de novo desmarca.
+/** 🎮 07/12 (Diego: "não quero mais aquele botão de pular… só quando clicar em modo manual ou stream"): embrulha os botões
+ *  Próxima/Pular das copas da sala — aparecem só com o MANUAL ligado ou em sala Stream. */
+export function SoNoManual({ manual, children }: { manual: boolean; children: React.ReactNode }) {
+  const stream = !!useEscTalvez()?.state.streamMode
+  return manual || stream ? <>{children}</> : null
+}
 export function TrocaCampo2DSala() {
   const { state, dispatch } = useEsc()
   const liberado = useCampo2DLiberado()
@@ -7974,7 +7992,10 @@ export function EscSeason() {
   // ritmo manual: nos modos solo (rápido offline, carreira, dinastia) E quando o
   // HOST controla o passo online — sala em STREAM ou sala criada no modo MANUAL.
   // Nos dois o host ganha o botão manual/auto (começa no manual).
-  const streamHost = online && state.isHost && (state.streamMode || !!state.manualRoom)
+  // 🎮 07/12: o painel é de TODO dono de sala (a Kings segue com o relógio dela). `salaPaced` = sala criada no Manual ou Stream (começa no manual)
+  const salaPaced = state.streamMode || !!state.manualRoom
+  const streamHost = online && state.isHost && (salaPaced || (!ehKings(state) && !state.co2 && !state.careerOnline && !state.pokeLiga)) // (carreira online e Pokémon têm ritmo próprio: nada muda lá)
+  const [livreManual, toggleLivre] = useSalaManualLivre(state.roomId ?? '')
   const [manualPref, toggleSim] = useSimMode()
   const [streamManual, toggleStream] = useStreamSimMode()
   // 🔒 no rápido OFFLINE o Modo Manual agora é apoiado (pago pra todos, sem
@@ -7982,12 +8003,12 @@ export function EscSeason() {
   const hasManual = useHasManual()
   const r2d = useRitmo2D() // ⏩📺 05/11: teste do ritmo do 2D na Partida Rápida (só com o 2D ligado — conta do Diego)
   useVel2D() // ⏩ re-renderiza quando a marcha guardada muda
-  const manual = streamHost ? streamManual : (manualPref && !online && hasManual && !r2d.semManual)
+  const manual = streamHost ? (salaPaced ? streamManual : livreManual) : (manualPref && !online && hasManual && !r2d.semManual)
   const manualLocked = !online && !hasManual // rápido offline sem apoio: mostra o cadeado
   // ⏩ AUTO é SEMPRE o ritmo padrão: ao voltar pro auto, zera a velocidade (Normal).
   // Assim a marcha escolhida vale só dentro do manual, e o manual sempre COMEÇA no
   // Normal (o do meio) — igual ao auto. (Sincroniza via estado, então bate pra sala.)
-  const rawToggle = streamHost ? toggleStream : toggleSim
+  const rawToggle = streamHost ? (salaPaced ? toggleStream : toggleLivre) : toggleSim
   const toggleManual = () => {
     rawToggle()
     if (r2d.teste) return // ⏩📺 2D offline: a marcha é a guardada (auto e Manual iguais) — trocar de modo não mexe nela
@@ -10418,15 +10439,18 @@ export function EscLiberta() {
   const online = state.onlineMode === 'online'
   const cinemaOnline = online && !state.careerOnline && state.sport !== 'basquete'
   const canAdvance = !online || state.isHost
-  const streamHost = online && state.isHost && (state.streamMode || !!state.manualRoom)
+  // 🎮 07/12: o painel é de TODO dono de sala (a Kings segue com o relógio dela). `salaPaced` = sala criada no Manual ou Stream (começa no manual)
+  const salaPaced = state.streamMode || !!state.manualRoom
+  const streamHost = online && state.isHost && (salaPaced || (!ehKings(state) && !state.co2 && !state.careerOnline && !state.pokeLiga)) // (carreira online e Pokémon têm ritmo próprio: nada muda lá)
+  const [livreManual, toggleLivre] = useSalaManualLivre(state.roomId ?? '')
   const [manualPref, toggleSim] = useSimMode()
   const [streamManual, toggleStream] = useStreamSimMode()
   const hasManual = useHasManual()
   const r2d = useRitmo2D() // ⏩📺 05/11: teste do ritmo do 2D na Partida Rápida
   useVel2D() // ⏩ re-renderiza quando a marcha guardada muda
-  const manual = streamHost ? streamManual : (manualPref && !online && hasManual && !r2d.semManual)
+  const manual = streamHost ? (salaPaced ? streamManual : livreManual) : (manualPref && !online && hasManual && !r2d.semManual)
   const manualLocked = !online && !hasManual
-  const rawToggle = streamHost ? toggleStream : toggleSim
+  const rawToggle = streamHost ? (salaPaced ? toggleStream : toggleLivre) : toggleSim
   const toggleManual = () => {
     rawToggle()
     if (r2d.teste) return // ⏩📺 2D offline: a marcha guardada vale
@@ -10728,16 +10752,19 @@ export function EscChampions() {
   const online = state.onlineMode === 'online'
   const cinemaOnline = online && !state.careerOnline && state.sport !== 'basquete'
   const canAdvance = !online || state.isHost
-  const streamHost = online && state.isHost && (state.streamMode || !!state.manualRoom)
+  // 🎮 07/12: o painel é de TODO dono de sala (a Kings segue com o relógio dela). `salaPaced` = sala criada no Manual ou Stream (começa no manual)
+  const salaPaced = state.streamMode || !!state.manualRoom
+  const streamHost = online && state.isHost && (salaPaced || (!ehKings(state) && !state.co2 && !state.careerOnline && !state.pokeLiga)) // (carreira online e Pokémon têm ritmo próprio: nada muda lá)
+  const [livreManual, toggleLivre] = useSalaManualLivre(state.roomId ?? '')
   const [manualPref, toggleSim] = useSimMode()
   const [streamManual, toggleStream] = useStreamSimMode()
   const hasManual = useHasManual()
   const r2d = useRitmo2D() // ⏩📺 05/11: teste do ritmo do 2D na Partida Rápida
   useVel2D() // ⏩ re-renderiza quando a marcha guardada muda
-  const manual = streamHost ? streamManual : (manualPref && !online && hasManual && !r2d.semManual)
+  const manual = streamHost ? (salaPaced ? streamManual : livreManual) : (manualPref && !online && hasManual && !r2d.semManual)
   const manualLocked = !online && !hasManual
   const toggleManual = () => {
-    ;(streamHost ? toggleStream : toggleSim)()
+    ;(streamHost ? (salaPaced ? toggleStream : toggleLivre) : toggleSim)()
     if (r2d.teste) return // ⏩📺 2D offline: a marcha guardada vale
     /* ⏩ 06/11 (Diego): voltar pro AUTO mantém a velocidade escolhida no Manual */
   }
