@@ -1294,7 +1294,17 @@ function useNumerosAntes(chave: string): Map<string, [number, number]> | null {
   return ref.current.antes
 }
 
-export function Campinho({ m, small = false, bench = false, title, manto, mantoDir = 90, mantoC3 = null, mantoC3Buf = false }: { m: Manager; small?: boolean; bench?: boolean; title?: string; manto?: [string, string] | null; mantoDir?: number; mantoC3?: string | null; mantoC3Buf?: boolean }) {
+type CampinhoProps = { m: Manager; small?: boolean; bench?: boolean; title?: string; manto?: [string, string] | null; mantoDir?: number; mantoC3?: string | null; mantoC3Buf?: boolean }
+/** ⚽🟦 FUTSAL (07/12, Diego: "abas de elenco, todos devem ter o campo de futsal também"): todo campinho de time que joga com 5
+ *  vira a quadra azul — o seu, o dos rivais na aba Elenco, o do pregão. Futsal não tem banco (são só os 5). */
+export function Campinho(props: CampinhoProps) {
+  if (ehFutsal(props.m.formation)) return props.bench ? null : (<div>
+    {props.title && <p style={{ margin: '0 0 4px', fontFamily: 'Oswald, sans-serif', fontWeight: 900, fontSize: 12, textTransform: 'uppercase', textAlign: 'center' }}>{props.title}</p>}
+    <CampinhoFutsal elenco={props.m.squad.filter(c => !c.fake)} formacao={props.m.formation} tier={f => FAME_TIER[f] ?? FAME_TIER[1]} />
+  </div>)
+  return <CampinhoOnze {...props} />
+}
+function CampinhoOnze({ m, small = false, bench = false, title, manto, mantoDir = 90, mantoC3 = null, mantoC3Buf = false }: { m: Manager; small?: boolean; bench?: boolean; title?: string; manto?: [string, string] | null; mantoDir?: number; mantoC3?: string | null; mantoC3Buf?: boolean }) {
   const { state } = useEsc()
   const [g1, g2] = turfColors(state)
   // ⚽🅰️ SELOS NO CAMPINHO DO RÁPIDO (Diego 24/08: *"o campinho de gols coloque

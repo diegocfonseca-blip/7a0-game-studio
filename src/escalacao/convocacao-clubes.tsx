@@ -279,11 +279,12 @@ export function EscConvocacaoClubes() {
         ) : (
         <div style={{ border: `3px solid ${INK}`, borderRadius: 14, overflow: 'hidden', boxShadow: `4px 4px 0 0 ${INK}` }}>
           <div style={{ background: INK, color: '#fff', height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <span style={{ ...OSWALD, fontWeight: 900, fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.5 }}>{me.teamName} · {alas ? '3-5-2' : rotuloFormacao(form)}</span>
+            <span style={{ ...OSWALD, fontWeight: 900, fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.5 }}>{me.teamName} · {ehFutsal(form) ? 'FUTSAL' : alas ? '3-5-2' : rotuloFormacao(form)}</span>
           </div>
           <PlacaGol lado="cima" alt={24} />
-          <div style={{ background: `repeating-linear-gradient(180deg, ${GREEN} 0 34px, #166332 34px 68px)`, padding: '10px 8px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {(['ATA', 'MEI', 'DEF', 'GOL'] as const).map(row => {
+          {/* ⚽🟦 futsal: a quadra azul, sem a linha do meio (07/12, Diego: "não apareceu o de futsal") */}
+          <div style={{ background: ehFutsal(form) ? 'linear-gradient(160deg,#1f78d6 0%,#1769c2 45%,#125aa8 100%)' : `repeating-linear-gradient(180deg, ${GREEN} 0 34px, #166332 34px 68px)`, padding: '10px 8px', display: 'flex', flexDirection: 'column', gap: ehFutsal(form) ? 18 : 10 }}>
+            {(['ATA', 'MEI', 'DEF', 'GOL'] as const).filter(row => !ehFutsal(form) || row !== 'MEI').map(row => {
               // 🪽 3-5-2: laterais nas pontas da linha do meio (alas); atrás só os 3 zagueiros
               const secs: Sector[] = row === 'DEF' ? (alas ? ['ZAG'] : ['LAT', 'ZAG']) : row === 'MEI' && alas ? ['LAT', 'MEI'] : [row]
               let slots: { s: Sector; c: Card | null }[] = []
@@ -294,8 +295,8 @@ export function EscConvocacaoClubes() {
                   {/* 🧍 igual ao campinho da carreira (Diego 27/09: "da mesma forma que do carreira, sem
                       fundo"): boneco solto na grama; a lenda que tem rosto no jogo aparece com o rosto */}
                   {slots.map((sl, i) => sl.c
-                    ? <JogadorNoCampo key={i} nome={sl.c.name} clube={sl.c.club} ano={sl.c.year} tag={sl.s} alt={pc ? 64 : 52} fonteNome={pc ? 11.5 : 10} rosto={rostosOn} />
-                    : <VagaNoCampo key={i} tag={sl.s} alt={pc ? 64 : 52} />)}
+                    ? <JogadorNoCampo key={i} nome={sl.c.name} clube={sl.c.club} ano={sl.c.year} tag={ehFutsal(form) && sl.s === 'ZAG' ? 'DEF' : sl.s} alt={pc ? 64 : 52} fonteNome={pc ? 11.5 : 10} rosto={rostosOn} />
+                    : <VagaNoCampo key={i} tag={ehFutsal(form) && sl.s === 'ZAG' ? 'DEF' : sl.s} alt={pc ? 64 : 52} />)}
                 </div>
               )
             })}

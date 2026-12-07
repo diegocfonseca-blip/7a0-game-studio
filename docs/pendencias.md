@@ -2,6 +2,13 @@
 - Baralho Europa, ATA, over 86–92, abaixo dos demais atacantes Lenda dos baralhos BR/Europa/Mundo. O ano de cadastro 2010 mantém a identidade da carta em saves e coleções; o currículo do story cobre a temporada 2010/11 e a seleção espanhola.
 - Avatar da prévia, recortado em WebP transparente. Vissel Kobe 2019 segue na ficha original. Story destaca o recorde de 59 gols em 98 jogos pela Espanha, Euro 2008, Copa de 2010 e Champions de 2011.
 
+## ⚽🟦 Futsal: quadra azul em todo campinho (07/12)
+
+Print do Diego da sala do Futpoint: a convocação de clubes ainda mostrava gramado verde, e ele pediu a quadra nas abas de elenco de todos.
+- [x] `convocacao-clubes.tsx`: quadra azul, sem a linha do meio, selo DEF e título FUTSAL.
+- [x] `Campinho` (screens.tsx) vira `CampinhoFutsal` sozinho quando o time joga com 5: vale pro seu time, pros rivais na aba Elenco e pro pregão. Sem banco.
+- [ ] Não conferido em sala de verdade (só build + `npm run futsal`).
+
 ## 🚫 Chat das salas sem link e sem divulgação de outro jogo (06/12)
 
 Pedido do Diego: gente divulgando o concorrente "100pracada" no chat das partidas — *"também não pode enviar link"*.
