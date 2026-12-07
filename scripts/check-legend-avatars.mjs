@@ -5,7 +5,7 @@ import ts from 'typescript'
 const catalog=JSON.parse(fs.readFileSync('src/escalacao/legend-avatars.json','utf8'))
 const exports={}
 vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/escalacao/legend-avatars.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText,{exports,require:path=>path==='./basketball-avatars.json'?JSON.parse(fs.readFileSync('src/escalacao/basketball-avatars.json','utf8')):catalog})
-assert.equal(catalog.length,216)
+assert.equal(catalog.length,219)
 const paths=new Set()
 for(const p of catalog){
  assert.equal(exports.legendAvatar(p.name,p.club,p.year)?.src,p.src)
@@ -24,10 +24,14 @@ for(const [name,club,year] of [
  ['Casemiro','Real Madrid',2017],['David Villa','Barcelona',2010],['Gareth Bale','Real Madrid',2018],
  ['Filippo Inzaghi','Milan',2003],['Sergio Agüero','Man City',2015],
  ['Lipão','Furia',2025],
+ ['Falcão','Malwee/Jaraguá',2004],['Manoel Tobias','Vasco',2000],
+ ['Ricardinho','Inter Movistar',2017],
  ['Mohamed Salah','Liverpool',2019],['Sepp Maier','Bayern',1974],
  ['Giacinto Facchetti','Inter',1965],['Francisco Gento','Real Madrid',1960],
  ['Giuseppe Meazza','Inter',1934],['Raymond Kopa','Real Madrid',1958],
 ])assert.ok(exports.legendAvatar(name,club,year),name)
 assert.equal(exports.legendAvatar('Pessoa sem arte','Palmeiras',1972),undefined)
 assert.equal(exports.legendAvatar('David Beckham'),undefined)
+assert.equal(exports.legendAvatar('Leozinho','Magnus',2019),undefined)
+assert.notEqual(exports.legendAvatar('Falcão','Internacional',1979)?.src,exports.legendAvatar('Falcão','Malwee/Jaraguá',2004)?.src)
 console.log(`PASS ${catalog.length} identities, exact seasons, aliases, real assets, <=60KB and legacy fallback`)

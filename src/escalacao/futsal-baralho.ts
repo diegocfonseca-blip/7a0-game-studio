@@ -2,7 +2,7 @@
 // Arquivo SEPARADO de propósito, igual ao baralho da Kings: `setActiveCatalog` NUNCA olha pra cá — quem junta estas cartas é só o
 // `ancoraFutsal` (store.tsx), e só quando a partida é de futsal (5 por time). Fora do 5 contra 5 elas não existem: nem no leilão de
 // 11, nem na carreira, nem no pacote do campeão, nem no álbum.
-// Cada carta é o jogador no clube e no ano do AUGE dele no futsal (fontes na linha). Sem rosto desenhado (não inventar rosto de gente real).
+// Cada carta é o jogador no clube e no ano do AUGE dele no futsal (fontes na linha). Os avatares são ilustrações sem rosto e usam a identidade exata da carta.
 // Força (07/12, Diego): Falcão, Manoel Tobias e Ricardinho no nível do Pelé (95–99), nessa ordem; Leozinho com o maior over de craque (86–92).
 // Baralho: clube brasileiro = Brasil · clube europeu = Europa (a mesma régua das outras cartas).
 // ⚠️ O Falcão daqui é o do FUTSAL (Malwee/Jaraguá), não o Falcão do Internacional 1979 — xarás, chave diferente (nome|clube|ano).
@@ -12,11 +12,9 @@ import type { Sector } from './types'
 export type CartaFutsal = { name: string; club: string; year: number; fame: 4 | 5; lo: number; hi: number; bio: string; baralho: 'br' | 'eu' }
 
 export const CARTAS_FUTSAL: Partial<Record<Sector, CartaFutsal[]>> = {
-  ZAG: [
+  ATA: [
     // https://en.wikipedia.org/wiki/Manoel_Tobias — eleito melhor do mundo 2000–2002; Vasco campeão da Liga Futsal com ele
     { name: 'Manoel Tobias', club: 'Vasco', year: 2000, fame: 5, lo: 94, hi: 99, baralho: 'br', bio: 'Do sertão de Pernambuco pro mundo: três vezes eleito o melhor do planeta, bicampeão mundial e artilheiro das duas Copas com a Seleção. Jura até hoje que é o maior da história.' },
-  ],
-  ATA: [
     // https://en.wikipedia.org/wiki/Falc%C3%A3o_(futsal_player) — Malwee/Jaraguá 2003–2010, melhor do mundo em 2004
     { name: 'Falcão', club: 'Malwee/Jaraguá', year: 2004, fame: 5, lo: 95, hi: 99, baralho: 'br', bio: 'O Rei do Futsal. Camisa 12, drible que humilha e gol de todo jeito: no Malwee/Jaraguá virou o melhor do mundo e o nome que todo moleque de quadra quer imitar.' },
     // https://en.wikipedia.org/wiki/Ricardinho_(futsal_player,_born_1985) — Inter Movistar 2013–2020, Champions 2016-17 e 2017-18, melhor do mundo seis vezes
