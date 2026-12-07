@@ -57,6 +57,7 @@ import type {
   EventoAtivo, EventoManchete, DuplaSeat, DuplaCat, Fame, HolandesState,
 } from './types'
 import { SECTORS, FORMATIONS, FORMACOES_JOGO, DUPLA_CATS, duplaPodeAgir, duplaToggleCat, ehFutsal } from './types'
+import { cartasFutsalDoBaralho } from './futsal-baralho'
 import { setFutsalModo } from './futsal-modo'
 import type { ViceState } from './types'
 import { GOLPES, sorteiaGolpe, anuncioGolpe, VICE_BUSTED_EM, VICE_CARTAS_POR_TECNICO, VICE_SORTEIO_MS, VICE_BLITZ_MS, VICE_TIROTEIO_MS, VICE_TANQUE_MS, VICE_TANQUE_TETO, VICE_ASSALTO, VICE_MULTA, VICE_PNEU_MS, VICE_TRAPACA, VICE_MISSAO, VICE_LOJA, VICE_ESCONDERIJO_MS, VICE_FUGA_MS, type GolpeId } from './vice-city'
@@ -140,6 +141,7 @@ export function catalogTodos(): typeof CATALOG {
   }
   return CATALOG_TODOS_CACHE
 }
+let LIGA_DO_BARALHO: string | null | undefined = undefined // o baralho que o `setActiveCatalog` montou por último (null = nenhuma carta do futsal)
 function setActiveCatalog(league: 'br' | 'eu' | 'both' | 'todos' | 'world' | 'todos' | undefined, varzea = false, regional?: string, oficial = false) {
   ACTIVE_SPORT = 'futebol'
   setDraftBasquete(false) // 📋 Liga Draft: régua do futebol (22 · XI da formação)
@@ -148,6 +150,7 @@ function setActiveCatalog(league: 'br' | 'eu' | 'both' | 'todos' | 'world' | 'to
   const base = oficial ? comCartasOficiais(base1) : base1
   ligaEscudosOficiais(oficial) // 🇧🇷 clube real com escudo oficial só dentro do Brasil Oficial
   ACTIVE_CATALOG = varzea ? filterVarzea(base) : base
+  LIGA_DO_BARALHO = varzea || regional || oficial ? null : league // ⚽🟦 07/12: as cartas só do futsal entram pelo baralho escolhido (nunca na Várzea/regional/Oficial)
   FUTSAL_ATIVO = false; setFutsalModo(false)
   ORDEM_ATIVA = SECTORS
 }
@@ -192,6 +195,8 @@ function comCartasRegionais(base: typeof CATALOG, regional: string): typeof CATA
 // e ATAQUE (vaga 'ATA') = atacantes + meias. As vagas 'LAT' e 'MEI' ficam vazias (ninguém usa: as formações do futsal têm 0 nelas).
 // Mesmo padrão dos presidentes da Kings: global do módulo, religada pelo ESTADO (`reancoraEsporte`) e em toda largada.
 let FUTSAL_ATIVO = false
+/** 🧪 trava `npm run futsal`: as cartas (nome|clube) do baralho ativo, pra conferir que as cartas só do futsal não vazam */
+export function chavesDoBaralhoAtivo(): Set<string> { return new Set(SECTORS.flatMap(p => ((ACTIVE_CATALOG as unknown as Record<Sector, { name: string; club: string }[]>)[p] ?? []).map(c => `${c.name}|${c.club}`))) }
 /** ⚽🟦 o baralho ativo é o do futsal? (a tela usa pra chamar as levas de Defesa/Ataque — a MESMA régua do motor) */
 export function futsalAtivo(): boolean { return FUTSAL_ATIVO }
 function ancoraFutsal(futsal: boolean) {
@@ -199,7 +204,9 @@ function ancoraFutsal(futsal: boolean) {
   FUTSAL_ATIVO = true; setFutsalModo(true) // (as convocações leem a mesma chave: `futsal-modo.ts`)
   const c = ACTIVE_CATALOG as unknown as Record<Sector, unknown[]>
   if (!c.LAT?.length && !c.MEI?.length) return // já está juntado
-  ACTIVE_CATALOG = { ...c, ZAG: [...c.ZAG, ...c.LAT], ATA: [...c.ATA, ...c.MEI], LAT: [], MEI: [] } as unknown as typeof CATALOG
+  // ⚽🟦 07/12 (Diego): as cartas SÓ DO FUTSAL (Falcão, Manoel Tobias, Ricardinho, Leozinho) entram aqui e em nenhum outro lugar
+  const fz = (pos: Sector) => (LIGA_DO_BARALHO === null ? [] : cartasFutsalDoBaralho(LIGA_DO_BARALHO, pos))
+  ACTIVE_CATALOG = { ...c, GOL: [...(c.GOL ?? []), ...fz('GOL')], ZAG: [...c.ZAG, ...c.LAT, ...fz('ZAG')], ATA: [...c.ATA, ...c.MEI, ...fz('ATA')], LAT: [], MEI: [] } as unknown as typeof CATALOG
 }
 /** ⚽🟦 a partida é de FUTSAL? (as formações 'fs-…' só nascem no START com futsal) */
 export function ehSalaFutsal(s: Pick<EscState, 'managers'>): boolean { return s.managers.some(m => ehFutsal(m.formation)) }

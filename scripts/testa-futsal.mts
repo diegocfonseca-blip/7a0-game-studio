@@ -2,7 +2,7 @@
 // (meias e atacantes juntos). Confere: 3 levas · todo time fecha com 5 · ninguém de mentira · a temporada roda e sai campeão ·
 // trocar a formação só muda o desenho · sala de futebol de 11 não mudou.
 // uso: npm run futsal
-import { reducer, INITIAL, ehSalaFutsal, FUTSAL_PESO } from '../src/escalacao/store'
+import { reducer, INITIAL, ehSalaFutsal, FUTSAL_PESO, chavesDoBaralhoAtivo } from '../src/escalacao/store'
 import { setFutsalModo, tamTime } from '../src/escalacao/futsal-modo'
 import { poolDoClube, completaXIClube, xiDaMaquinaClube, cabeNaFormacao } from '../src/escalacao/copa-regional'
 import { FORMATIONS, FORMACOES_FUTSAL, rotuloFormacao, type EscState } from '../src/escalacao/types'
@@ -60,6 +60,15 @@ for (const [nome, extra] of [['liga', {}], ['Copa dos 8', { copaMode: 'liga_copa
     if (s === antes) break
   }
   ok(s.round > 0, `${nome}: a temporada rodou (${s.round} rodadas, campeão da liga: ${s.champion != null ? s.managers.find(m => m.id === s.champion)?.teamName : '—'})`)
+}
+// 🃏 07/12 (Diego): as cartas SÓ DO FUTSAL (Falcão, Manoel Tobias, Ricardinho, Leozinho) entram no 5 contra 5 e em mais nenhum leilão
+{
+  const so = ['Falcão|Malwee/Jaraguá', 'Manoel Tobias|Vasco', 'Ricardinho|Inter Movistar', 'Leozinho|Magnus']
+  const tem = (deck: string, formation: string) => { reducer(structuredClone(INITIAL) as EscState, { type: 'START_ONLINE', roomId: 't', roomCode: 'FZ', isHost: true, playerIndex: 0, playerNames: ['A', 'B'], formation, deck } as never); const k = chavesDoBaralhoAtivo(); return so.filter(c => k.has(c)) }
+  ok(tem('todos', 'fs-2-2').length === 4, `cartas do futsal: as 4 no futsal com o baralho Todos (${tem('todos', 'fs-2-2').join(', ')})`)
+  ok(JSON.stringify(tem('br', 'fs-2-2')) === JSON.stringify(['Falcão|Malwee/Jaraguá', 'Manoel Tobias|Vasco', 'Leozinho|Magnus']), 'cartas do futsal: baralho Brasil leva só as de clube brasileiro')
+  ok(JSON.stringify(tem('eu', 'fs-2-2')) === JSON.stringify(['Ricardinho|Inter Movistar']), 'cartas do futsal: baralho Europa leva só o Ricardinho')
+  ok(tem('todos', '4-3-3').length === 0 && tem('br', '4-4-2').length === 0, 'cartas do futsal: NENHUMA no leilão de 11')
 }
 // 🧱 leilão de CLUBES no futsal: pacotes de Goleiro/Defesa/Ataque e a convocação fecha 5
 {
