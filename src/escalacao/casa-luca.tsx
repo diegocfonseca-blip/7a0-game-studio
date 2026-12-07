@@ -424,12 +424,8 @@ export function CasaLucaNaLoja({ h2, sub, titulo }: { h2: React.CSSProperties; s
   if (!ok) return null
   const cartao: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 10, width: '100%', textAlign: 'left', background: AZUL_CLARO, border: `3px solid ${INK}`, borderRadius: 14, boxShadow: `3px 3px 0 ${INK}`, padding: 10, cursor: 'pointer', marginBottom: 10 }
   return <>
-    <h2 id="loja-casa-luca" style={h2}>{titulo ?? '💙 Casa Luca'} <span style={sub}>{tr('ajudar e ser ajudado', 'help and be helped')}</span></h2>
-    <button onClick={() => abrirDoacaoLuca()} style={cartao}>
-      <span style={{ fontSize: 30 }}>💙</span>
-      <span style={{ flex: 1 }}><b style={{ ...OSW, fontSize: 16, textTransform: 'uppercase', display: 'block' }}>{tr('Ajudar o Luca', 'Help Luca')}</b><span style={{ fontSize: 12, fontWeight: 700, color: 'rgba(12,12,12,.65)' }}>{tr('Pix de qualquer valor. Não dá nada no jogo: é só carinho.', 'A Pix of any amount. Gives nothing in the game: just kindness.')}</span></span>
-      <span style={{ ...OSW, fontSize: 14, background: AZUL, color: '#fff', border: `2px solid ${INK}`, borderRadius: 9, padding: '5px 9px' }}>{tr('Doar', 'Give')}</span>
-    </button>
+    <h2 id="loja-casa-luca" style={h2}>{titulo ?? '💙 Casa Luca'} <span style={sub}>{tr('metade do preço nos mensais', 'half price on monthly plans')}</span></h2>
+    {/* 💙 07/12 (Diego: "doar pro Luca também [pode tirar], já basta o Plano Coração ali"): nos planos fica só o Plano Coração; a doação segue na Casa Luca do mapa */}
     <button onClick={() => abrirPlanoCoracao()} style={cartao}>
       <span style={{ fontSize: 30 }}>♿</span>
       <span style={{ flex: 1 }}><b style={{ ...OSW, fontSize: 16, textTransform: 'uppercase', display: 'block' }}>{tr('Plano Coração · 50% OFF', 'Heart Plan · 50% OFF')}</b><span style={{ fontSize: 12, fontWeight: 700, color: 'rgba(12,12,12,.65)' }}>{tr('Pra PcD e pais/responsáveis de criança especial, nos planos mensais.', 'For people with disabilities and parents/caregivers of children with special needs, on monthly plans.')}</span></span>
