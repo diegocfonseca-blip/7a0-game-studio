@@ -1,3 +1,14 @@
+## 🌐📋 Carreira online com a gestão da carreira (07/12) — branch, NÃO publicado
+
+Diego: *"tudo que fizemos pro modo carreira deve ser feito tb pro carreira online… faça tudo"*.
+- [x] `gestaoAtiva` vale na carreira online (`carreiraOnlineFutebol`), mas só com o CARIMBO do dono: `preparaGestaoCo2` no `CO2_ABRE_VIRADA`, valendo da PRÓXIMA temporada (prospectivo; carreira existente nunca liga no meio). Convidado nunca carimba; o carimbo e a marca do mercado chegam pela foto da virada (`DO_LEILAO`).
+- [x] Mercado dos bots (1×/temporada), renovação paga dos clubes de fundo, contrato registrado, mínimo por posição, categoria por série e "Minha série" passam a valer. Mercado e renovações rodam SÓ no dono (virada); `SEED_CPU_SQUADS` no convidado não roda mercado.
+- [x] O dono registra os contratos dos bots já na virada do carimbo (base = temporada que liga), pra todo aparelho receber o MESMO contrato.
+- [x] Trava: `GESTAO=1 node scripts/carreira-online/testa-fluxo.mjs` (3 aparelhos: mesmos elencos/contratos/caixa dos bots, mesmas tabelas) + o fluxo normal confere o carimbo T3.
+- [ ] FORA de propósito: o plano físico/tático por clube (`vinculaPlanosOficiais`: técnico com faixa, gás dos bots, copas no gás de todos) — ele lê tática/escalação/gás do próprio save pra todos os clubes de gente e daria placar diferente em cada aparelho. Na online o desgaste do SEU clube (com as copas) segue pelos `mods` da gaveta.
+- [ ] Carreira online NOVA também só liga na T3 (carimbo na 1ª virada). Se o Diego quiser desde a T1/T2, precisa carimbar na largada (`START` do dono) e conferir a foto inicial.
+- [ ] Aparelho com versão velha não roda gestão nenhuma (se for o DONO, ninguém liga; se for convidado, recebe os bots do dono igual). Novidade em `novidades.ts` só quando publicar.
+
 ## 👑 05/12 — David Villa (Barcelona 2010) vira Lenda
 - Baralho Europa, ATA, over 86–92, abaixo dos demais atacantes Lenda dos baralhos BR/Europa/Mundo. O ano de cadastro 2010 mantém a identidade da carta em saves e coleções; o currículo do story cobre a temporada 2010/11 e a seleção espanhola.
 - Avatar da prévia, recortado em WebP transparente. Vissel Kobe 2019 segue na ficha original. Story destaca o recorde de 59 gols em 98 jogos pela Espanha, Euro 2008, Copa de 2010 e Champions de 2011.

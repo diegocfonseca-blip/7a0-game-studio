@@ -11,7 +11,7 @@ import {resolveLots,fitEnvelope,rebidWinner,openMinimum,registerOpenBid,dutchSte
 import * as careerSave from './salvamento/service'
 import {eventosFisicos} from './carreira-fisica'
 import { referenciaAtleta, salarioReferencia, faixaCampanha } from './carreira-economia'
-import {carreiraSoloFutebol,gestaoAtiva,preparaGestaoCarreira,carreiraSemLimite} from './carreira-regras'
+import {carreiraSoloFutebol,carreiraOnlineFutebol,gestaoAtiva,preparaGestaoCarreira,preparaGestaoCo2,carreiraSemLimite} from './carreira-regras'
 import { mercadoAnualOficial, MERCADO_BOTS_OFICIAL_GLOBAL, TRANSFERENCIAS_OFICIAIS, reservaNegociavel, type ClubeMercado } from './mercado-bots-oficial'
 import {pedidoVeiculoLiberado} from './presidencia-veiculos-liberacao'
 import {FOOTBALL_LOCAL_ORDER,footballClockContext,quickFootballMatch,footballTestRoom,footballPlanHost,footballPlanActor,promoteFootballPlans,validFootballPlan,footballPlanQuick,planFor,footballPlanModifiers,mergeFootballFuture,footballContributions,footballClock,type FootballPlan} from './football-live-tactics'
@@ -1525,7 +1525,8 @@ export function podeLiberarContratoOficial(s: EscState, m: Manager, cardId: stri
 /** As carreiras solo consultam o contrato salvo; o ciclo só supre prazo ausente. */
 export function contratoAtletaFalta(s: EscState, c: Card): number {
   const fim=(c as WonCard).contratoAte
-  return (s.oficial || carreiraSoloFutebol(s)) && fim != null ? Math.max(0,fim-s.seasonNo+1) : contratoCpuFalta(c.id,s.seed,s.seasonNo)
+  // 🌐 07/12: na carreira online o contrato registrado vale quando a gestão está ligada (antes dela, o ciclo de sempre)
+  return (s.oficial || carreiraSoloFutebol(s) || gestaoAtiva(s)) && fim != null ? Math.max(0,fim-s.seasonNo+1) : contratoCpuFalta(c.id,s.seed,s.seasonNo)
 }
 /** Disponibilidade do vendedor, comum à sondagem humana e ao mercado dos bots. */
 export function reservaTransferivelOficial(s: EscState, squad: readonly Card[], c: Card, formation: FormationKey = '4-3-3'): boolean {
@@ -2332,7 +2333,7 @@ function semeiaTecnicos(s: EscState, largadaOficial = false): void {
     const tt = tecnicoPorNome(n)
     // Brasil Oficial: categoria é da pessoa, não da divisão real do clube.
     // Um acesso/queda não desfaz contrato nem troca técnico já contratado.
-    if (!s.oficial && !carreiraSoloFutebol(s) && tt && tt.div !== div) { delete map[nomeClube]; curou = true }
+    if (!s.oficial && !carreiraSoloFutebol(s) && !gestaoAtiva(s) && tt && tt.div !== div) { delete map[nomeClube]; curou = true } // 🌐 07/12: gestão da carreira online também conserva
   }
   // 🕵️ OS CLUBES QUE GANHAM TÉCNICO = OS DA SUA DIVISÃO DE VERDADE (13/09).
   // Palavras do Diego: *"eu subi pra série D e depois pra série C e continuou os
@@ -2366,7 +2367,7 @@ function semeiaTecnicos(s: EscState, largadaOficial = false): void {
   const gente = new Set(s.managers.filter(m => m.isHuman).map(m => m.teamName))
   let soltou = false
   for (const nomeClube of Object.keys(map)) {
-    if (s.oficial || carreiraSoloFutebol(s) || gente.has(nomeClube) || naMinhaDiv.has(nomeClube)) continue
+    if (s.oficial || carreiraSoloFutebol(s) || gestaoAtiva(s) || gente.has(nomeClube) || naMinhaDiv.has(nomeClube)) continue
     delete map[nomeClube]; delete desde[nomeClube]; delete ctAll[nomeClube]; soltou = true
   }
   const usados = new Set(Object.values(map).filter((x): x is string => !!x))
@@ -3264,8 +3265,12 @@ function elegivelGestao(s:EscState,div:string,c:Pick<Card,'fame'|'promessa'|'clu
 }
 /** Stored contracts for background clubs, preserving traditional signing prices. */
 function garanteContratosGestao(s:EscState):void{
- if(!gestaoAtiva(s)||s.oficial||!s.contratosOn)return
- const completa=(c:Card)=>{const w=c as WonCard;if(ehFake(c)||w.cria||w.emprestado||w.contratoAte!=null)return;let h=s.seed>>>0;for(const ch of ident(c))h=Math.imul(h^ch.charCodeAt(0),31)>>>0;w.contratoAte=s.seasonNo+4+h%5}
+ // 🌐 07/12 carreira online: o DONO já registra os contratos ao abrir a virada que carimbou a gestão (base = temporada em que ela
+ // liga). Assim as cartas chegam nos outros aparelhos com o MESMO contrato pela foto da virada — ninguém sorteia por conta própria.
+ const co2Antes=!gestaoAtiva(s)&&carreiraOnlineFutebol(s)&&!!s.co2?.comanda&&!s.co2.espelho&&s.careerManagementSince!=null
+ if((!gestaoAtiva(s)&&!co2Antes)||s.oficial||!s.contratosOn)return
+ const base=co2Antes?s.careerManagementSince!:s.seasonNo
+ const completa=(c:Card)=>{const w=c as WonCard;if(ehFake(c)||w.cria||w.emprestado||w.contratoAte!=null)return;let h=s.seed>>>0;for(const ch of ident(c))h=Math.imul(h^ch.charCodeAt(0),31)>>>0;w.contratoAte=base+4+h%5}
  for(const m of s.managers)for(const c of m.squad)completa(c)
  for(const sq of Object.values(s.cpuSquads??{}))for(const c of sq)completa(c)
 }
@@ -10189,6 +10194,9 @@ function reducerBase(state: EscState, action: Action): EscState {
         chegadas.push(`🚪 ${m.teamName} agora é da máquina (o técnico saiu da carreira)`)
       }
       s.humanCount = s.managers.filter(m => m.isHuman).length
+      // 🌐 07/12: gestão da carreira (contratos registrados, mercado dos bots, mínimo por posição, régua por série…) carimbada pelo
+      // DONO, valendo da PRÓXIMA temporada. Os outros aparelhos recebem o carimbo pela foto da virada (`DO_LEILAO`).
+      preparaGestaoCo2(s)
       const f = aplicaFechamentos(s, action.fechamentos ?? {})
       s.managers = f.managers; s.careerCoins = f.careerCoins; s.reserveListed = f.reserveListed
       s.contratoRelease = f.contratoRelease; s.aliciarJogadores = f.aliciarJogadores
@@ -11028,7 +11036,7 @@ function reducerBase(state: EscState, action: Action): EscState {
       // criada DAQUI PRA FRENTE — carreira antiga não ganha a flag e continua
       // fora dos rankings (global e da home). Ver sport.ts.
       s.agenciaOn = agenciaLiberada() || undefined
-      s.careerManagementSince = s.sport !== 'basquete' && !action.co2 ? 1 : undefined
+      s.careerManagementSince = s.sport !== 'basquete' && !action.co2 ? 1 : undefined // 🌐 co2: o DONO carimba na 1ª virada (`preparaGestaoCo2`)
       s.botComissao = previaCentral() || undefined // 🤖 18/11: carreira nova — bots com preparador e pagando a comissão (só na conta do Diego até ele liberar)
       s.agenciados = []; s.agenciaEventos = undefined; s.agenciaFatura = undefined; s.agenciaHist = {}
       // 🪜 ESCADA DE CATEGORIAS: SÓ carreira NOVA (de qualquer conta, desde 03/08).
@@ -14425,7 +14433,8 @@ function reducerBase(state: EscState, action: Action): EscState {
       s.cpuSquads = action.squads
       healCpuSquads(s)
       reparaMinimoOficial(s) // só reais livres, preservando a economia de cada modo
-      if(gestaoAtiva(s)&&!s.oficial)completaBancoDosBots(s)
+      // 🌐 carreira online: o mercado dos bots gasta o sorteio — só o aparelho que comanda roda (os outros recebem pela foto da virada)
+      if(gestaoAtiva(s)&&!s.oficial&&(!s.co2||(s.co2.comanda&&!s.co2.espelho)))completaBancoDosBots(s)
       // 🔒 a ficha veio pré-calculada pelo cliente — se ela pegou o elenco de
       // alguém desatualizado (arremate ainda não aplicado), tira o jogador que já tem dono
       return s
@@ -16440,7 +16449,7 @@ function saveAtualizado(save: EscState): EscState {
   const s = sincronizaNiveis(faxinaCaixa(save))
   try {
     const antes = { d: s.condicaoDesde, r: s.condicaoDesdeR }
-    const copia: EscState = { ...s, ...(s.oficial || carreiraSoloFutebol(s) ? {...(s.oficial?{oficial:{...s.oficial}}:{}), cpuSquads:s.cpuSquads ? Object.fromEntries(Object.entries(s.cpuSquads).map(([name,cs]) => [name, cs.map(c => ({...c}))])) : undefined} : {}), managers: s.managers?.map(m => ({ ...m, ...(s.oficial || carreiraSoloFutebol(s) ? {squad:m.squad.map(c=>({...c}))} : {}) })) ?? s.managers }
+    const copia: EscState = { ...s, ...(s.oficial || carreiraSoloFutebol(s) || gestaoAtiva(s) ? {...(s.oficial?{oficial:{...s.oficial}}:{}), cpuSquads:s.cpuSquads ? Object.fromEntries(Object.entries(s.cpuSquads).map(([name,cs]) => [name, cs.map(c => ({...c}))])) : undefined} : {}), managers: s.managers?.map(m => ({ ...m, ...(s.oficial || carreiraSoloFutebol(s) || gestaoAtiva(s) ? {squad:m.squad.map(c=>({...c}))} : {}) })) ?? s.managers }
     const mexeuGestao=preparaGestaoCarreira(copia)
     garanteContratosGestao(copia)
     ligaCondicaoSeCabe(copia)

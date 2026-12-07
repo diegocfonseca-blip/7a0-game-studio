@@ -447,7 +447,10 @@ export interface PlanoClubeOficial { fisicaAtiva?: boolean; taticas: Record<numb
 /** Contexto explícito: copas consomem as mesmas escolhas do clube que a liga. */
 const contextosOficiais=new WeakMap<object,{elencos?:Record<string,Card[]>}>()
 export function vinculaPlanosOficiais(world: Record<Div, SimTeam[]>, state: EscState): Record<Div, SimTeam[]> {
-  if (!(state.oficial || gestaoAtiva(state)) || state.onlineMode === 'online') return world
+  // 🌐 07/12: carreira online fica FORA do plano físico/tático por clube — ele lê tática/escalação/gás do PRÓPRIO save pra todos os
+  // clubes de gente, e no aparelho de cada um só existe o próprio (os dos amigos chegam pelas gavetas). Ligar aqui faria cada aparelho
+  // ver um placar diferente. O desgaste do MEU clube (copas contando na liga) segue pelos `mods` da gaveta.
+  if (!(state.oficial || gestaoAtiva(state)) || state.onlineMode === 'online' || state.co2) return world
   const fisicaAtiva=gestaoAtiva(state)&&(!!state.oficial||condicaoAtiva(state))
   const jogosFisicos=state.oficialFisica?.season === state.seasonNo ? Object.keys(state.oficialFisica.copas??{}) : []
   const out=Object.fromEntries(DIVS.map(d => [d, world[d].map(t => {
@@ -7208,7 +7211,7 @@ export function MercadoAba({ mgr, ordem,dealFocus,onClearDeal }: { mgr: Manager;
   const norm = (x: string) => x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
   const q = norm(busca.trim())
   // 📝 contrato: a janela roda DEPOIS do seasonNo++ (store, virada), então "fica livre na janela" = falta 1 hoje
-  const contratoJog = (c: WonCard) => { const f = contratoAtletaFalta(state,c); return { livre: state.oficial || carreiraSoloFutebol(state) ? f <= 1 : f === 1, ate: (state.oficial || carreiraSoloFutebol(state)) && c.contratoAte != null ? c.contratoAte : f === 0 ? sn + 4 : sn + f - 1 } }
+  const contratoJog = (c: WonCard) => { const f = contratoAtletaFalta(state,c), reg = !!state.oficial || carreiraSoloFutebol(state) || gestaoAtiva(state); return { livre: reg ? f <= 1 : f === 1, ate: reg && c.contratoAte != null ? c.contratoAte : f === 0 ? sn + 4 : sn + f - 1 } } // 🌐 a mesma régua do contratoAtletaFalta
   const contratoTec = (clube: string) => { const fim = state.careerTecnicoContrato?.[clube]; return { livre: fim == null || fim <= sn, ate: fim ?? sn } }
   let escondidos = 0
   type Jog = { card: WonCard; livre: boolean; ate: number; chave: string; negociavel:boolean; podeSair:boolean; categoria:boolean }
