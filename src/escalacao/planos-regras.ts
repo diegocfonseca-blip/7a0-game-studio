@@ -34,7 +34,7 @@ export const LENDA_PRECO_ANTIGO = 44.9
 /** ⭐📅 26/10: os DOIS Craques mensais, no Pix recorrente da Vendria. Quem libera é o webhook (`esc_vendria_aplica`), pelo VALOR. */
 export const MENSAIS = {
   craque_salas: { preco: 9.9, link: 'https://app.vendria.com.br/c/5NdmF6I4FEuAFrhelEWUS0Ttft_aMNbG' },
-  craque_completo: { preco: 16.9, link: '' },
+  craque_completo: { preco: 15.9, link: '' }, // 💰 07/12 (Diego: "coloque o plano mensal do Lenda pra 15,90"). Era 16,90 desde 03/12; quem já assina mantém o valor.
 } as const
 export type PlanoUnico = keyof typeof PRECOS_UNICO
 /** 💛 PLANO DUPLO (16/10, Diego): 2 do MESMO plano — um pra quem paga, outro de presente — num Pix só, com 10% a menos

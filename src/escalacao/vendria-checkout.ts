@@ -14,7 +14,7 @@ export async function assinarMensal(plano: PlanoMensal, tr: Tr): Promise<void> {
   foiPagar() // 💳 30/10: na volta pro jogo, relê o plano (sem precisar atualizar a página)
   const aba = window.open('', '_blank')
   try { aba?.document.write(`<p style="font:16px sans-serif;padding:24px">${tr('Abrindo o pagamento…', 'Opening the payment…')}</p>`) } catch { /* aba de outro domínio */ }
-  const { data, error } = await supabase.functions.invoke('vendria-checkout', { body: { plano, oferta: 'lenda-1690' } })
+  const { data, error } = await supabase.functions.invoke('vendria-checkout', { body: { plano, oferta: 'lenda-1590' } })
   const url = (data as { url?: string } | null)?.url
   if (!error && url) {
     if (aba && !aba.closed) aba.location.href = url

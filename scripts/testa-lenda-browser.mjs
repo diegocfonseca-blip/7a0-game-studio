@@ -18,7 +18,7 @@ try {
   assert.match(await cards.nth(0).innerText(),/CRAQUE SALAS/)
   assert.match(await cards.nth(0).innerText(),/9,90/)
   assert.match(await cards.nth(1).innerText(),/LENDA/)
-  assert.match(await cards.nth(1).innerText(),/16,90/)
+  assert.match(await cards.nth(1).innerText(),/15,90/)
   assert.match(await cards.nth(1).innerText(),/dourado/)
   assert.match(await cards.nth(1).innerText(),/4 carreiras/)
   assert.equal(await cards.nth(1).evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(246, 233, 192)')
@@ -27,7 +27,7 @@ try {
   await cards.nth(1).scrollIntoViewIfNeeded()
   await page.screenshot({path:`${out}/planos-${width}.png`})
   assert.deepEqual(errors,[])
-  console.log('✅ vitrine real '+width+'px: Salas 9,90; Lenda 16,90 dourado; sem vitalício e sem overflow')
+  console.log('✅ vitrine real '+width+'px: Salas 9,90; Lenda 15,90 dourado; sem vitalício e sem overflow')
   await page.close()
  }
 } finally {await browser.close()}

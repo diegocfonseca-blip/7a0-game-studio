@@ -1,6 +1,6 @@
 // ⭐📅 VENDRIA · cria a ASSINATURA mensal do Craque pra quem está logado (27/10).
 // Diego: "o jogo precisa liberar o e-mail de quem paga na hora". Igual ao `mp-criar-pix`: o cliente só diz QUAL plano quer;
-// quem é a pessoa sai do LOGIN (JWT) e o preço sai daqui (9,90 · 16,90 para novos, a mesma régua de `MENSAIS`). O pedido nasce pela API
+// quem é a pessoa sai do LOGIN (JWT) e o preço sai daqui (9,90 · 15,90 para novos, a mesma régua de `MENSAIS`). O pedido nasce pela API
 // da Vendria com o e-mail da conta + `reference` nossa, e fica anotado em `esc_vendria_pedidos` — é por ele que o
 // `vendria-webhook` acha de quem é o pagamento. A chave mora só nas Secrets (`VENDRIA_API_KEY`).
 // 🛡️ Criar o pedido não libera nada: só o aviso `order.paid` assinado pela Vendria + a conferência na API.
@@ -15,9 +15,9 @@ const CORS = {
 }
 const PLANOS: Record<string, { centavos: number; nome: string }> = {
   craque_salas: { centavos: 990, nome: '⭐ Craque Salas · Leilão Legends' },
-  craque_completo: { centavos: 1690, nome: '👑 Lenda · Leilão Legends' },
+  craque_completo: { centavos: 1590, nome: '👑 Lenda · Leilão Legends' },
 }
-/** 💙 metade do preço, em centavos (990 → 495 · 1690 → 845; contratos antigos preservados). A MESMA conta de `precoCoracaoCentavos` em casa-luca-regras.ts. */
+/** 💙 metade do preço, em centavos (990 → 495 · 1590 → 795; contratos antigos preservados). A MESMA conta de `precoCoracaoCentavos` em casa-luca-regras.ts. */
 const precoCoracaoCentavos = (c: number) => Math.round(c / 2)
 const resp = (status: number, corpo: unknown) => new Response(JSON.stringify(corpo), { status, headers: { ...CORS, 'Content-Type': 'application/json' } })
 
@@ -35,8 +35,9 @@ Deno.serve(async (req) => {
   try { const corpo = await req.json(); plano = String(corpo?.plano ?? ''); oferta = String(corpo?.oferta ?? '') } catch { /* corpo vazio */ }
   const p = PLANOS[plano]
   if (!p) return resp(400, { erro: 'plano' })
-  // Não cobrar o preço novo de uma tela antiga que ainda anuncia 14,90.
-  if (plano === 'craque_completo' && oferta !== 'lenda-1690') return resp(409, { erro: 'oferta_atualizada' })
+  // Não cobrar o preço novo de uma tela antiga que ainda anuncia 14,90. 💰 07/12: o preço BAIXOU pra 15,90 — a tela que ainda mostra
+  // 16,90 ('lenda-1690') passa e paga os 15,90 (cobrar menos que o anunciado nunca prejudica quem compra).
+  if (plano === 'craque_completo' && oferta !== 'lenda-1590' && oferta !== 'lenda-1690') return resp(409, { erro: 'oferta_atualizada' })
 
   const adm = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
   // já assina este (ou o Completo, que tem tudo do Salas) e está em dia → não cobra de novo

@@ -625,7 +625,7 @@ export function useSuperMundialLiberado(): boolean {
 // ⚽🟦 FUTSAL (06/12, mockup `scripts/mockups/futsal/futsal.png`, Diego: *"pode fazer… primeiro faça pra mim e pro Futpoint só"*):
 // a opção "Futsal (5 por time)" na criação de sala. Quem ENTRA numa sala de futsal joga normalmente (a trava é só de quem cria).
 // Liberar geral = FUTSAL_GERAL = true.
-const FUTSAL_GERAL = false
+const FUTSAL_GERAL = true // 🟢 07/12 (Diego: "Pode" — liberar pra todos antes do post). false = volta só Diego + Futpoint
 const FUTSAL_TESTERS = new Set(['diego.c.fonseca@gmail.com', 'gfpicolo13@gmail.com'])
 let futsalOk = FUTSAL_GERAL
 function applyFutsal(email?: string | null): void {

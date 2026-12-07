@@ -6,7 +6,7 @@ import { webcrypto } from 'node:crypto'
 import ts from 'typescript'
 const source = readFileSync('supabase/functions/vendria-checkout/index.ts', 'utf8').replace(/^import .*\n/gm, '')
 const compiled = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None } }).outputText
-async function checkout({ plano = 'craque_completo', subscription = null, coracao = false, loggedIn = true, oferta = 'lenda-1690', dbError = null, count = 0 } = {}) {
+async function checkout({ plano = 'craque_completo', subscription = null, coracao = false, loggedIn = true, oferta = 'lenda-1590', dbError = null, count = 0 } = {}) {
   let handler; const orders = []; const inserted = []
   const db = {
     auth: { getUser: async () => ({ data: { user: loggedIn ? { email: 'teste@example.invalid' } : null } }) },
@@ -28,7 +28,7 @@ async function checkout({ plano = 'craque_completo', subscription = null, coraca
   const response = await handler(new Request('https://example.invalid', { method: 'POST', headers: { Authorization: 'Bearer fixture', 'Content-Type': 'application/json' }, body: JSON.stringify({ plano, oferta }) }))
   return { status: response.status, body: await response.json(), orders, inserted }
 }
-for (const [plano, coracao, expected] of [['craque_completo', false, 1690], ['craque_completo', true, 845], ['craque_salas', false, 990], ['craque_salas', true, 495]]) {
+for (const [plano, coracao, expected] of [['craque_completo', false, 1590], ['craque_completo', true, 795], ['craque_salas', false, 990], ['craque_salas', true, 495]]) {
  const r = await checkout({ plano, coracao }); assert.equal(r.status, 200); assert.equal(r.orders.length, 1)
  assert.equal(r.orders[0].body.totalInCents, expected)
  assert.equal(r.orders[0].body.billing.type, 'SUBSCRIPTION')
