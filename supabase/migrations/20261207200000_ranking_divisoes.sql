@@ -40,20 +40,19 @@ as $$
   from l group by uid
 $$;
 
--- 🌱 largada: os 100 primeiros pelos pontos das 4 semanas antes da semana atual (título antigo = 1 pt)
+-- 🌱 largada: os 100 primeiros pelos pontos desde 12/10 (início do ranking semanal) até a hora da largada (título antigo = 1 pt)
 create or replace function public.esc_div_semeia()
  returns void language plpgsql security definer set search_path to 'public'
 as $$
 declare sem date := (date_trunc('week', now() at time zone 'America/Sao_Paulo'))::date;
-  ini timestamptz := ((sem - 28)::timestamp) at time zone 'America/Sao_Paulo';
-  fim timestamptz := (sem::timestamp) at time zone 'America/Sao_Paulo';
+  ini timestamptz := (timestamp '2026-10-12 00:00') at time zone 'America/Sao_Paulo'; -- 07/12 (Diego): desde que o ranking semanal começou
 begin
   perform pg_advisory_xact_lock(hashtext('esc_div_semeia'));
   if exists (select 1 from esc_div_membros) then return; end if;
   insert into esc_div_membros (user_id, div, nome, time_nome, desde)
   select user_id, ((rn - 1) / 20 + 1)::smallint, nome, time_nome, sem
   from (select p.*, row_number() over (order by p.pts desc, p.t desc, p.ultimo asc, p.user_id) rn
-        from esc_div_pontos(ini, fim) p) x
+        from esc_div_pontos(ini, now()) p) x
   where rn <= 100;
   -- a semana da largada é a primeira que vai fechar; as anteriores ficam marcadas como fechadas
   insert into esc_div_semanas (semana) values (sem - 7) on conflict do nothing;

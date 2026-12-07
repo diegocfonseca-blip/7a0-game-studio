@@ -16578,6 +16578,6 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
 
 ## 🏆📊 07/12 — Ranking por divisões (SÓ conta do Diego, em teste)
 - Série A–D + Várzea (20 cada) + Fila; sobe 4 / cai 4 toda segunda 0h; Fila: os 4 que mais pontuarem entram na Várzea (precisa de ponto).
-- Ordem: PTS → T (títulos) → quem chegou primeiro. Largada semeada com as 4 semanas antes de 07/12 (`esc_div_semeia`).
+- Ordem: PTS → T (títulos) → quem chegou primeiro. Largada semeada com os pontos desde 12/10, início do ranking semanal (`esc_div_semeia`, refeita em 07/12 a pedido do Diego).
 - Prêmio top 4 por divisão: sem plano / ⭐ Craque (dobro) / 👑 Lenda+ (Craque + 1 surpresa). Tabela em `ranking-divisoes.tsx` (`PREMIO`).
 - ⏳ FALTA: entregar os prêmios (hoje `esc_div_premios_ligado()` = false: a virada só anota em `esc_div_hist`); tela do prêmio na segunda (mockup `ranking-divisoes-premio-tela.png`); liberar geral (`DIVISOES_GERAL`); decidir se o ranking antigo/prêmios atuais saem quando liberar.
