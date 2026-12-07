@@ -5,6 +5,13 @@
 - **Pós-jogo da liga na Central**: resumo da classificação + agenda depois de cada rodada, sem calendário; só leitura (nunca segura nem joga rodada). "Avançar" leva pra Jogos (PRONTO/rodada da turma). O aviso "🕵️ A janela vai abrir" da Central segue fora na online (o texto fala em "leilão direto").
 - Falta: OK visual do Diego nas capturas e ordem de publicar.
 
+## 🔒 Avisos de cadeado dos planos (07/12) — no branch, aguardando publicar
+
+Números de 30 dias (`apoio_intents`): limite de sala do dia = 1.806 pessoas (~7 vezes cada), 38 assinaram (2%); Manual trancado da carreira = 711 pessoas, 16 assinaram. Diego: *"pode fazer o que sugeriu já"* e *"não precisa plano coração nesse momento"*.
+- [x] Sala do dia: o aviso aparece ANTES de montar a sala (ao abrir "Criar sala"), não só no fim. Banco: `esc_sala_dia_status()` (só leitura, mesma régua do gatilho `esc_sala_por_dia`; migration `20261207200000`, aplicada). Erro = não avisa. Link "ver as opções de sala mesmo assim". Medição: `🏟️ sala do dia já usada (aviso antes de montar)`.
+- [x] Manual trancado (carreira): 👑 Lenda em cima, dourado, com 3 linhas do que traz e "Assinar por R$ 15,90/mês"; o avulso de 24 h desceu, menor ("Só hoje"). Bancada `scripts/teste-cadeados/`.
+- [ ] Daqui a 2 semanas: comparar as assinaturas vindas desses dois avisos com os números acima.
+
 ## 🌐📋 Carreira online com a gestão da carreira (07/12) — branch, NÃO publicado
 
 Diego: *"tudo que fizemos pro modo carreira deve ser feito tb pro carreira online… faça tudo"*.

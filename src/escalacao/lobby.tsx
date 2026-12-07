@@ -1014,6 +1014,10 @@ export function EscLobby() {
   const [roomError, setRoomError] = useState('')
   const [bafoBarrado, setBafoBarrado] = useState<'entrar' | 'criar' | null>(null) // 🃏 21/11: sem cartas que fechem um time = não entra nem cria sala de Bafo (abre o banner explicando)
   const [limiteDia, setLimiteDia] = useState(false) // 🏟️ grátis já criou a sala do dia (14/10)
+  // 🏟️⏱️ 07/12 (Diego aprovou): avisa ANTES de montar a sala que a sala grátis do dia já foi usada (antes só aparecia no fim, depois de
+  // escolher tudo — a mesma pessoa batia ~7 vezes). Só LEITURA (`esc_sala_dia_status`); quem decide ainda é o gatilho do banco. Erro = não avisa.
+  const [salaDiaUsada, setSalaDiaUsada] = useState(false)
+  const [verCriarMesmoAssim, setVerCriarMesmoAssim] = useState(false)
   // 🕐 03/11: conta nova REPETIDA no mesmo aparelho espera 24 h pra criar sala (o banco decide: `esc_conta_nova_espera`).
   // contaNovaFim = quando libera (ms); null = sem espera. A 1ª conta do aparelho nunca vê isso.
   const [contaNovaFim, setContaNovaFim] = useState<number | null>(null)
@@ -1086,6 +1090,17 @@ export function EscLobby() {
     lobbyOpenRef.current = open; setLobbyChatOpen(open)
     if (open) setLobbyUnread(0)
   }
+  useEffect(() => {
+    if (tab !== 'create' || !user?.id || limiteDia) return
+    let vivo = true
+    supabase.rpc('esc_sala_dia_status').then(({ data, error }) => {
+      if (!vivo || error) return
+      const usada = !!(data as { usada?: boolean } | null)?.usada
+      setSalaDiaUsada(usada)
+      if (usada) logApoio('🏟️ sala do dia já usada (aviso antes de montar)')
+    }, () => {})
+    return () => { vivo = false }
+  }, [tab, user?.id, limiteDia])
   const sendLobbyChat = (text: string, re?: ChatRe) => {
     const t = cutName(text.trim(), 160) // corte seguro (não parte emoji → nada de json inválido)
     if (!t) return
@@ -4218,7 +4233,11 @@ export function EscLobby() {
       </nav>
 
       {tab === 'create' && contaNovaFim && contaNovaFim > Date.now() && <ContaNovaLegenda fim={contaNovaFim} />}
-      {tab === 'create' && (() => {
+      {tab === 'create' && salaDiaUsada && !verCriarMesmoAssim && !limiteDia && <>
+        <LimiteSalaVenda onPagou={() => { setSalaDiaUsada(false); setVerCriarMesmoAssim(true) }} />
+        <button type="button" onClick={() => setVerCriarMesmoAssim(true)} style={{ display: 'block', margin: '4px auto 10px', background: 'none', border: 'none', color: 'rgba(255,255,255,.7)', fontSize: 12.5, fontWeight: 800, textDecoration: 'underline', cursor: 'pointer' }}>{tr('ver as opções de sala mesmo assim', 'see the room options anyway')}</button>
+      </>}
+      {tab === 'create' && !(salaDiaUsada && !verCriarMesmoAssim && !limiteDia) && (() => {
         const createV01 = onlineHub && criar2
         const isCareer = canCareer && roomMode === 'carreira'
         const isElenco = salaElenco && roomMode === 'elenco'
