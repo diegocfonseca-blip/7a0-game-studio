@@ -14,11 +14,11 @@
 
 create or replace function public.esc_pontos_desde()
  returns timestamptz language sql immutable set search_path to 'public'
-as $$ select timestamptz '2099-01-01 00:00:00-03' $$; -- ⚠️ TROCAR pela hora EXATA da publicação ao aplicar (antes disso tudo conta 1 título = 1 pt)
+as $$ select timestamptz '2026-12-07 16:47:00+00' $$; -- hora em que foi publicado (07/12): antes disso, 1 título = 1 pt
 
 -- 📋 uma linha por pessoa de cada sala encerrada: títulos (n) e pontos (pts = títulos × régua do tamanho da sala)
 create or replace function public.esc_titulos_linhas(p_de timestamptz, p_ate timestamptz)
- returns table(id uuid, created_at timestamptz, uid text, nome text, time text, n integer, pts integer)
+ returns table(id uuid, created_at timestamptz, uid text, nome text, time_nome text, n integer, pts integer)
  language sql stable security definer set search_path to 'public'
 as $function$
   with g as (
