@@ -22,6 +22,8 @@ import { mascoteInteiraDoTime } from './mascotes'
 import { MascoteMini } from './mascote-atravessa'
 import { ApoieButton } from './screens'
 import { RANKING_SEMANA_MOEDAS } from './store'
+import { RankingDivisoes } from './ranking-divisoes'
+import { useDivisoesLiberado } from './sport'
 import { ClaVer } from './cla-ver' // 👆 21/10: tocar no clã abre a janela com os membros e o entrar/pedir
 import { abreAmigosSolto, abrePerfilSolto, contaValida } from './amigos' // 👆 21/10: tocar no técnico abre o perfil (amigo, clã)
 
@@ -202,6 +204,7 @@ function RankingRules({ compact, children }: { compact: boolean; children: React
 }
 
 export function VitrineSalas({ logado, compact = false }: { logado: boolean; compact?: boolean }) {
+  const divisoes = useDivisoesLiberado() // 🏆📊 07/12: ranking por divisões (só a conta do Diego, por enquanto)
   const [v, setV] = useState<Vitrine | null>(null)
   useEffect(() => {
     let vivo = true
@@ -237,6 +240,7 @@ export function VitrineSalas({ logado, compact = false }: { logado: boolean; com
       </OnlineCommunityPanel>
       <OnlineCommunityPanel name="ranking">{(compact || v.semana.length > 0 || (v.passada?.length ?? 0) > 0) && (
         <Caixa cincoMin titulo={tr('📊 Ranking da semana', '📊 Ranking of the week')} sub={v.pontos ? tr('Os técnicos com mais pontos online nesta semana.', 'The managers with the most online points this week.') : tr('Os técnicos com mais títulos online nesta semana.', 'The managers with the most online titles this week.')}>
+          {divisoes ? <RankingDivisoes logado={logado} /> : <>
           <FaixaPontos />
           {v.semana.length === 0 && <p style={{ margin: '0 0 6px', fontSize: 12, fontWeight: 800 }}>{tr('Semana nova, ranking zerado. O primeiro título é seu? ⚽', 'New week, fresh ranking. Will the first title be yours? ⚽')}</p>}
           {/* 🏆 16/10 (Diego: "no ranking coloque a moldura que falamos"): o top 3 aparece aqui com a MESMA moldura de
@@ -259,6 +263,7 @@ export function VitrineSalas({ logado, compact = false }: { logado: boolean; com
                 : <b style={{ ...OSW, flex: 1, fontSize: 12.5 }}>{tr('Você ainda não tem título nesta semana — bora pra uma sala! ⚽', 'No title for you this week yet — jump into a room! ⚽')}</b>}
             </div>
           )}
+          </>}
           {/* 🏆 19/10 (Diego: "embaixo do ranking fica em uma linha listado os 3 primeiros da semana"): o pódio da última semana FECHADA,
               fixo a semana inteira; na outra segunda troca sozinho. Mockup `scripts/mockups/podio-30d.png`. */}
           <RankingRules compact={compact}>
