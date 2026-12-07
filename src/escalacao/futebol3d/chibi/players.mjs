@@ -467,7 +467,11 @@ export async function loadPlayersNovo(scene,state,frame,{onPrepared,onWhistle}={
      }
      else if(e.tipo==='gol'&&e.a&&String(e.a).startsWith(nomeP)&&(e.lado===0)===(p.side==='home')){a.lances.add(id)
       let h=0;for(const ch of String(e.a))h=(h*31+ch.charCodeAt(0))|0;const n='comemora'+(1+Math.abs(h+Math.floor(e.t*10))%3)
-      if(asset.clips.has(n))dispara(a,n,{inicio:0,agora})}}
+      if(asset.clips.has(n))dispara(a,n,{inicio:0,agora})}
+     // 🏆 07/12 (Diego): no apito final quem GANHOU comemora (mesmos clipes do gol, cada um o seu); quem perdeu e empate ficam no idle
+     else if(e.tipo==='fim'){a.lances.add(id);const sc=frame.official?.score;if(Array.isArray(sc)&&sc[0]!==sc[1]&&((sc[0]>sc[1])===(p.side==='home'))&&!p.mergulho){
+      let h=0;for(const ch of String(p.key))h=(h*31+ch.charCodeAt(0))|0;const n='comemora'+(1+Math.abs(h)%3)
+      if(asset.clips.has(n))dispara(a,n,{inicio:0,agora})}}}
     if(p.mergulho&&agenda.some(it=>it.key===p.key&&!it.disabled&&(it.save||it.goleiro)&&agora>=it.start&&agora<=it.t+.35))a.mergulhou=true;
     if(p.mergulho&&!a.mergulhou){a.mergulhou=true;const m=p.mergulho,mx=m.x-(m.ax??p.mx),mz=m.z-(m.az??p.mz),len=Math.hypot(mx,mz)
      const collection=agenda.find(it=>it.key===p.key&&it.goleiro&&it.t>agora-1.2&&it.t-agora<1);

@@ -177,6 +177,8 @@ export class Motor2 {
   rede: { y0: number; t0: number } | null = null
   parada: Parada | null = null
   fim = false
+  /** 🤝 07/12: pra onde cada um anda depois do apito final (calculado uma vez) */
+  private fimAlvo?: { x: number; y: number }[]
   posseLado: Lado = 0
   /** ⏱️ quando a posse virou pela última vez (os primeiros segundos são TRANSIÇÃO: jogo direto; depois, posse montada: a bola roda) */
   posseDesde = 0
@@ -505,12 +507,22 @@ export class Motor2 {
     this.t += dt
     this.passo++
     if (this.fim) {
-      // 🤝 APITO FINAL (25/10, filmado no 3D: todo mundo parava onde estava e ficava plantado): os 22 vão ANDANDO pro meio-campo se
-      // cumprimentar — passo de quem acabou de jogar (1,5 m/s), cada um pro seu lugar num bolo largo em volta do círculo central
+      // 🤝 APITO FINAL. 25/10: todo mundo ficava plantado onde estava → ia todo mundo pro meio-campo num bolo.
+      // 07/12 (Diego: *"os jogadores irem pro meio do campo tudo junto… parecendo guerra"*): cada um PARA perto de onde estava e
+      // anda devagar uns metros pro SEU lado do campo; o goleiro fica no gol dele. Só posição depois do apito: placar/eventos já fecharam.
+      if (!this.fimAlvo) {
+        const golDe = (lado: Lado) => this.atl.find(q => q.lado === lado && q.grupo === 'GOL')
+        this.fimAlvo = this.atl.map((p, i) => {
+          const gk = golDe(p.lado), dir = gk ? Math.sign(gk.y - L / 2) || (p.lado === 0 ? 1 : -1) : (p.lado === 0 ? 1 : -1)
+          if (p.grupo === 'GOL') return { x: clamp(p.x, W / 2 - 6, W / 2 + 6), y: dir > 0 ? L - 4 : 4 }
+          const jit = ((i * 37) % 11) / 10 - 0.5 // (espalha sem sorteio: não mexe no dado do jogo)
+          return { x: clamp(p.x + jit * 4, 3, W - 3), y: clamp(p.y + dir * (5 + ((i * 13) % 4)), 6, L - 6) }
+        })
+      }
       this.atl.forEach((p, i) => {
-        const ax = 34 + ((i % 6) - 2.5) * 2.6, ay = 52.5 + (Math.floor(i / 6) - 1.5) * 2.6 // (filmado: a 1,7 m virava bolo; 2,6 m é gente conversando)
+        const { x: ax, y: ay } = this.fimAlvo![i]
         const dx = ax - p.x, dy = ay - p.y, d = len(dx, dy)
-        const v = d > 1.2 ? 1.5 : 0
+        const v = d > 0.8 ? 1.0 : 0
         p.vx += ((dx / (d || 1)) * v - p.vx) * Math.min(1, dt * 4); p.vy += ((dy / (d || 1)) * v - p.vy) * Math.min(1, dt * 4)
         p.x = clamp(p.x + p.vx * dt, -1.5, W + 1.5); p.y = clamp(p.y + p.vy * dt, -2, L + 2)
         if (v > 0) { p.fx = dx / d; p.fy = dy / d }
