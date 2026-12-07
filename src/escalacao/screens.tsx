@@ -11649,7 +11649,7 @@ export function CardCollectPrompt({ seasonKey, origin = 'online', onClaimed, onG
 const PACOTES_DEVIDOS_K = 'esc-pacotes-devidos-em'
 // 🏆🃏 PACOTES DO RANKING DA SEMANA (07/12, Diego: "ganha pacote lenda o primeiro do individual garantido · o segundo e terceiro
 // ganham aleatórias · e o clã vencedor ganha cartas aleatórias também individualmente"). O banco fecha a semana e grava 1 linha por
-// pacote (`esc_premio_cartas`); aqui, na tela inicial, ele aparece pra abrir com a chave do prêmio (nunca paga 2×). Só da semana de 14/12 em diante.
+// pacote (`esc_premio_cartas`); aqui, na tela inicial, ele aparece pra abrir com a chave do prêmio (nunca paga 2×). Só da semana de 07/12 em diante. Com plano vêm 2 pacotes (o banco grava as duas linhas).
 const PREMIO_CARTAS_K = 'esc-premio-cartas-em'
 export function PacotesPremioSemana() {
   const [lista, setLista] = useState<{ season_key: string; tipo: string; lenda: boolean }[]>([])
@@ -11657,7 +11657,7 @@ export function PacotesPremioSemana() {
     let vivo = true
     ;(async () => {
       try {
-        if (Date.now() < Date.parse('2026-12-21T03:00:00Z')) return // a 1ª semana em pontos fecha em 21/12
+        if (Date.now() < Date.parse('2026-12-14T03:00:00Z')) return // a 1ª semana em pontos (07–13/12) fecha na segunda 14/12
         const ult = Number(localStorage.getItem(PREMIO_CARTAS_K) || 0)
         if (Date.now() - ult < 6 * 3600_000) return
         const { data: { session } } = await supabase.auth.getSession()

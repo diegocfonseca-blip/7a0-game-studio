@@ -7,12 +7,13 @@
 --   • o clã soma os pontos dos membros (mesma conta)
 --   • prêmio de CARTA no fim da semana: 1º individual = pacote com LENDA garantida · 2º e 3º = pacote normal ·
 --     1º clã = pacote normal pra TODOS os membros (moedas 20/10/5 do individual continuam)
--- Começa na SEMANA DE 14/12 (segunda, Brasília). Semana anterior fecha com a regra antiga (1 título = 1).
+-- Começa na SEMANA DE 07/12 (a de hoje, recalculada com os títulos já jogados). As semanas anteriores ficam como fecharam (títulos).
+-- 🃏 Com plano (`esc_direitos_de(email)->>'pago'` na hora em que a semana fecha) o prêmio vem em DOBRO: 1º = 2 lendas · 2º/3º = 2 cartas · 1º clã = 2 cartas.
 -- Reverter: trocar a data de esc_pontos_desde() pra um ano longe ('2099-01-01') — tudo volta a contar título.
 
 create or replace function public.esc_pontos_desde()
  returns timestamptz language sql immutable set search_path to 'public'
-as $$ select timestamptz '2026-12-14 00:00:00-03' $$;
+as $$ select timestamptz '2026-12-07 00:00:00-03' $$; -- 🔁 07/12 (Diego: "atualizar o ranking atual… de títulos p pts"): já vale na semana de HOJE (recalcula o que já foi jogado)
 
 -- 📋 uma linha por pessoa de cada sala encerrada: títulos (n) e pontos (pts, já com a trava das mesmas pessoas)
 create or replace function public.esc_titulos_linhas(p_de timestamptz, p_ate timestamptz)
@@ -113,9 +114,12 @@ begin
         -- 🃏 cartas do prêmio (só na régua nova)
         if pontos then
           insert into esc_premio_cartas (user_id, season_key, semana, tipo, lenda)
-          select p.user_id, 'premio-semana-' || s || '-' || case when p.pos = 1 then 'ind1' else 'ind23' end, s,
+          select p.user_id, 'premio-semana-' || s || '-' || case when p.pos = 1 then 'ind1' else 'ind23' end || case when k.n = 2 then '-2' else '' end, s,
                  case when p.pos = 1 then 'ind1' else 'ind23' end, p.pos = 1
-          from esc_premio_semana p where p.semana = s and p.pos <= 3
+          from esc_premio_semana p
+          join auth.users u on u.id = p.user_id
+          cross join lateral (select generate_series(1, case when coalesce((esc_direitos_de(u.email)->>'pago')::boolean, false) then 2 else 1 end) as n) k
+          where p.semana = s and p.pos <= 3
           on conflict do nothing;
         end if;
         insert into esc_semana_fechada (semana) values (s) on conflict do nothing;
@@ -154,8 +158,10 @@ begin
         -- 🃏 1º clã da semana: pacote normal pra cada membro (só na régua nova)
         if ini >= esc_pontos_desde() then
           insert into esc_premio_cartas (user_id, season_key, semana, tipo, lenda)
-          select distinct p.user_id, 'premio-cla-' || s, s, 'cla1', false
-          from esc_premio_cla_semana p where p.semana = s and p.pos = 1
+          select p.user_id, 'premio-cla-' || s || case when k.n = 2 then '-2' else '' end, s, 'cla1', false
+          from (select distinct user_id from esc_premio_cla_semana where semana = s and pos = 1) p
+          join auth.users u on u.id = p.user_id
+          cross join lateral (select generate_series(1, case when coalesce((esc_direitos_de(u.email)->>'pago')::boolean, false) then 2 else 1 end) as n) k
           on conflict do nothing;
         end if;
         insert into esc_semana_cla_fechada (semana) values (s) on conflict do nothing;
