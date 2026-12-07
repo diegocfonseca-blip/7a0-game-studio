@@ -12889,7 +12889,10 @@ export function PyramidSeasonScreen() {
   // Post-match review is local presentation state; advancing it never plays a round.
   const [posJogoVisto,setPosJogoVisto]=useState('')
   const posJogoChave=`${state.seed}:${calSn}:${round}`
-  const posJogoPendente=visualV2&&!!state.careerOnline&&fluxoCentral&&calOn&&!state.co2&&state.onlineMode!=='online'&&state.sport!=='basquete'&&!seasonOver&&!copaPlaying&&!!myMatch&&round>0
+  // 🌐 07/12: a carreira online também mostra o pós-jogo na Central — sem calendário (as rodadas seguem o dono), só leitura: nunca segura
+  // nem joga rodada (a próxima rodada do dono troca a chave e o resumo some sozinho); o espelho do leilão fica de fora
+  const posJogoCo2=!!state.co2&&!state.co2.espelho // (a carreira online não usa o visual v2 — `careerVisualV2` — então não depende dele)
+  const posJogoPendente=(visualV2&&calOn||posJogoCo2)&&!!state.careerOnline&&fluxoCentral&&state.onlineMode!=='online'&&state.sport!=='basquete'&&!seasonOver&&!copaPlaying&&!!myMatch&&round>0
     &&((calApitado.r===round&&calApitado.s===calSn)||(roundReady&&revealed>=round))&&(!halfMode||halftimeDone)&&(!penMode||penaltyDone)&&posJogoVisto!==posJogoChave
   const calJogoRolando = round > 0 && !(calApitado.r === round && calApitado.s === calSn) && (revealed < round || !roundReady)
   const calFase: FaseCal = copaPlaying ? 'copa' : seasonOver ? 'fim' : round === 0 ? 'pre' : calJogoRolando ? 'jogo' : 'dias'
@@ -14316,7 +14319,7 @@ export function PyramidSeasonScreen() {
         master: masterOk ? (masterBrandAtual?.name ?? tr('assinado', 'signed')) : null,
         travado: !decisoesOk,
       } : null}
-      posJogo={posJogoPendente?{round,tabela:postTable.table.map(t=>({name:t.name,pts:t.pts,you:t.you})),fase:postTable.phase,onContinue:()=>{if(coletivaOpen){abreColetiva(()=>setPosJogoVisto(posJogoChave));return}setPosJogoVisto(posJogoChave)}}:undefined}
+      posJogo={posJogoPendente?{round,tabela:postTable.table.map(t=>({name:t.name,pts:t.pts,you:t.you})),fase:postTable.phase,onContinue:()=>{if(coletivaOpen){abreColetiva(()=>setPosJogoVisto(posJogoChave));return}setPosJogoVisto(posJogoChave);if(state.co2)escolheAba('jogos')/* 🌐 na carreira online o próximo passo (PRONTO/rodada da turma) mora em Jogos */}}:undefined}
       tabelaComp={(() => { // 🏟️ 05/12: durante o estadual a Central mostrava a tabela do Brasileirão zerada
         if (!(round === 0 && estadualCalc && (estadualOn || estadualRetoma > 0)) || (estadualOn && copaFase?.name === SUPERCOPA_REI)) return undefined
         const ate = estadualOn ? copaRound - (supercopaRei ? 1 : 0) + (copaPos >= copaFaseTotal ? 1 : 0) : estadualRetoma
