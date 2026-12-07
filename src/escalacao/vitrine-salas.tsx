@@ -9,6 +9,8 @@
 // Banco sem resposta = a vitrine simplesmente não aparece (nunca trava a lista de salas).
 import { EmblemaCla, clasLiberado } from './cla' // ⚔️ 21/10: ranking dos clãs da semana
 import { useEffect, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
+import { avisoFechado, fechaAviso } from './avisos-fechados'
 import { OnlineCommunity, OnlineCommunityPanel } from './online-lobby-layout'
 import { supabase } from '../lib/supabase'
 import { buscaVitrine, type Vitrine } from './vitrine-dados'
@@ -43,19 +45,65 @@ const haQuanto = (iso: string) => {
 // batismo… vou fazer uns rodízios"). Quem escolhe o clube é o Diego: pra trocar, é só mudar esta linha (clube + data
 // em que ele chegou no jogo). Não depende mais do banco.
 const DESTAQUE = { clube: 'dSouza FC', desde: '2026-10-28' } // 🔁 30/10: dSouza FC (Diego: "troque o batismo da semana e bote do dsouza fc") · antes: Labubu FC (21/10) · K9 FC (16/10)
-// 🏆 07/12 (Diego): o ranking (técnicos e clãs) passa a contar PONTOS a partir da semana de 14/12. A régua mora no banco
-// (`esc_titulos_linhas`): título vale 2–3 pessoas 1 · 4–8 2 · 9–13 3 · 14+ 4, e contra as mesmas pessoas só 3 salas por dia contam.
-export const PONTOS_DESDE = Date.parse('2026-12-14T03:00:00Z')
+// 🏆 07/12 (Diego): o ranking (técnicos e clãs) conta PONTOS desde a semana de 07/12 (a de hoje foi recalculada). A régua mora no
+// banco (`esc_titulos_linhas`): título vale 2–3 pessoas 1 · 4–8 2 · 9–13 3 · 14+ 4, e contra as mesmas pessoas só 3 títulos por dia
+// contam. Na tela: uma FAIXA curta no topo + o botão "🎁 PRÊMIOS E PONTOS", que abre a janela com tudo (mockup
+// `scripts/mockups/ranking-pontos-faixa.png`). A janela abre sozinha UMA vez por aparelho; fechou, não volta.
+export const PONTOS_DESDE = Date.parse('2026-12-07T03:00:00Z')
 const emPontos = () => Date.now() >= PONTOS_DESDE
-const unidade = (n: number, pontos: boolean) => pontos ? (n === 1 ? tr('pt', 'pt') : tr('pts', 'pts')) : (n === 1 ? tr('título', 'title') : tr('títulos', 'titles'))
-function RegraPontos() {
-  return emPontos()
-    ? <p style={{ margin: '0 0 8px', fontSize: 11, fontWeight: 800, color: INK, background: '#fff', border: `2px solid ${INK}`, borderRadius: 10, padding: '5px 9px', lineHeight: 1.35 }}>
-        {tr('🏆 Cada título vale pelo tamanho da sala: 2–3 pessoas 1 pt · 4–8 2 pts · 9–13 3 pts · 14+ 4 pts. Contra as mesmas pessoas, só 3 títulos por dia contam.', '🏆 Each title is worth the room size: 2–3 people 1 pt · 4–8 2 pts · 9–13 3 pts · 14+ 4 pts. Against the same people, only 3 titles a day count.')}
-      </p>
-    : <p style={{ margin: '0 0 8px', fontSize: 11, fontWeight: 800, color: '#fff', background: '#7C3AED', border: `2px solid ${INK}`, borderRadius: 10, padding: '5px 9px', lineHeight: 1.35 }}>
-        {tr('📢 A partir de segunda (14/12) o ranking vira por PONTOS: título em sala maior vale mais (2–3 pessoas 1 · 4–8 2 · 9–13 3 · 14+ 4) e o 1º da semana ganha pacote com LENDA garantida.', '📢 From Monday (Dec 14) the ranking goes by POINTS: a title in a bigger room is worth more (2–3 people 1 · 4–8 2 · 9–13 3 · 14+ 4) and the week’s #1 gets a pack with a guaranteed LEGEND.')}
-      </p>
+const unidade = (n: number, pontos: boolean) => pontos ? (n === 1 ? 'pt' : 'pts') : (n === 1 ? tr('título', 'title') : tr('títulos', 'titles'))
+const AVISO_PONTOS = 'ranking-pontos-20261207'
+function PremiosPontosJanela({ onClose }: { onClose: () => void }) {
+  const cel = (txt: string, plano = false, bold = false) => <div style={{ padding: '4px 7px', borderTop: '1.5px solid #0C0C0C22', textAlign: 'center', background: plano ? '#FFF4CC' : undefined, fontWeight: bold ? 800 : 700 }}>{txt}</div>
+  const hd = (txt: string) => <div style={{ padding: '4px 7px', background: INK, color: GOLD, ...OSW, textAlign: 'center' }}>{txt}</div>
+  const chip = (a: string, b: string) => <span key={a} style={{ ...OSW, fontSize: 12, border: `2px solid ${INK}`, borderRadius: 8, padding: '2px 7px', background: CREME }}>{a} <span style={{ color: '#7C3AED' }}>{b}</span></span>
+  const lab = (t: string) => <p style={{ ...OSW, margin: '10px 0 4px', fontSize: 11, letterSpacing: '.14em', color: '#7C3AED' }}>{t}</p>
+  return createPortal(
+    <div role="dialog" aria-modal="true" onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 100020, background: 'rgba(8,6,3,.6)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
+      <div onClick={e => e.stopPropagation()} style={{ width: '100%', maxWidth: 440, maxHeight: '88vh', overflowY: 'auto', background: '#FBF6E8', color: INK, border: `3px solid ${INK}`, borderRadius: '18px 18px 0 0', padding: '14px 14px 18px', boxSizing: 'border-box' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <span style={{ ...OSW, fontSize: 19, textTransform: 'uppercase' }}>🎁 {tr('Prêmios e pontos', 'Prizes and points')}</span>
+          <button onClick={onClose} aria-label="Fechar" style={{ ...OSW, width: 34, height: 34, borderRadius: 999, border: `3px solid ${INK}`, background: '#fff', cursor: 'pointer' }}>✕</button>
+        </div>
+        {lab(tr('📏 COMO GANHA PONTO', '📏 HOW YOU SCORE'))}
+        <p style={{ margin: '0 0 5px', fontSize: 12.5, fontWeight: 700 }}>{tr('Cada título (liga ou copa) vale pelo tamanho da sala:', 'Each title (league or cup) is worth the room size:')}</p>
+        <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>{chip(tr('2–3 pessoas', '2–3 people'), '1 pt')}{chip('4–8', '2 pts')}{chip('9–13', '3 pts')}{chip('14+', '4 pts')}</div>
+        <p style={{ margin: '6px 0 0', fontSize: 12.5, fontWeight: 700 }}>{tr('🔁 Contra as mesmas pessoas, só 3 títulos por dia contam. O clã soma os pontos dos membros.', '🔁 Against the same people, only 3 titles a day count. A clan adds up its members’ points.')}</p>
+        {lab(tr('🎁 PRÊMIO QUANDO A SEMANA FECHA', '🎁 PRIZE WHEN THE WEEK CLOSES'))}
+        <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr 1fr', border: `2px solid ${INK}`, borderRadius: 9, overflow: 'hidden', fontSize: 12.5 }}>
+          {hd('')}{hd(tr('Sem plano', 'No plan'))}{hd(tr('Com plano ⭐', 'With plan ⭐'))}
+          {cel('🥇 1º')}{cel(tr('1 lenda', '1 legend'))}{cel(tr('2 lendas', '2 legends'), true, true)}
+          {cel('🥈 2º')}{cel(tr('1 carta', '1 card'))}{cel(tr('2 cartas', '2 cards'), true, true)}
+          {cel('🥉 3º')}{cel(tr('1 carta', '1 card'))}{cel(tr('2 cartas', '2 cards'), true, true)}
+          {cel(tr('⚔️ 1º clã', '⚔️ #1 clan'))}{cel(tr('1 carta', '1 card'))}{cel(tr('2 cartas', '2 cards'), true, true)}
+        </div>
+        <p style={{ margin: '7px 0 0', fontSize: 11.5, fontWeight: 700, color: '#5a5240' }}>{tr(`🪙 + moedas pra carreira: ${RANKING_SEMANA_MOEDAS[1]} · ${RANKING_SEMANA_MOEDAS[2]} · ${RANKING_SEMANA_MOEDAS[3]} · 🏅 medalha no nome por 30 dias · zera segunda às 0h. No clã, a carta é pra cada membro.`, `🪙 + career coins: ${RANKING_SEMANA_MOEDAS[1]} · ${RANKING_SEMANA_MOEDAS[2]} · ${RANKING_SEMANA_MOEDAS[3]} · 🏅 medal on your name for 30 days · resets Monday at midnight. In a clan, every member gets the card.`)}</p>
+        <ApoieButton trigger={open => (
+          <button onClick={open} style={{ ...OSW, display: 'block', width: '100%', marginTop: 12, fontSize: 15, background: GOLD, color: INK, border: `3px solid ${INK}`, borderRadius: 12, boxShadow: `3px 3px 0 ${INK}`, padding: '10px', cursor: 'pointer' }}>⭐ {tr('VER OS PLANOS', 'SEE THE PLANS')}</button>
+        )} />
+      </div>
+    </div>,
+    document.body,
+  )
+}
+function FaixaPontos({ cla = false }: { cla?: boolean }) {
+  const [aberta, setAberta] = useState(() => emPontos() && !cla && !avisoFechado(AVISO_PONTOS))
+  if (!emPontos()) return null
+  const fecha = () => { fechaAviso(AVISO_PONTOS); setAberta(false) }
+  return (
+    <>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: INK, color: CREME, border: `2.5px solid ${INK}`, borderRadius: 12, boxShadow: '3px 3px 0 #7C3AED', padding: '7px 9px', margin: '2px 0 8px' }}>
+        <span style={{ fontSize: 19 }}>{cla ? '⚔️' : '🏆'}</span>
+        <span style={{ flex: 1, fontSize: 11.5, fontWeight: 700, lineHeight: 1.35 }}>
+          {cla
+            ? <>{tr('O clã soma os pontos dos membros. ', 'A clan adds up its members’ points. ')}<b style={{ color: GOLD }}>{tr('1º clã: carta pra cada um', '#1 clan: a card for each member')}</b>{tr(' · com plano 2.', ' · with a plan, 2.')}</>
+            : <>{tr('Sala maior vale mais ponto.', 'Bigger rooms are worth more points.')}<br /><b style={{ color: GOLD }}>{tr('1º ganha LENDA', '#1 gets a LEGEND')}</b>{tr(' · com plano ganha 2.', ' · with a plan, 2.')}</>}
+        </span>
+        <button onClick={() => setAberta(true)} style={{ ...OSW, fontSize: 11.5, background: GOLD, color: INK, border: '2px solid #fff', borderRadius: 999, padding: '3px 9px', whiteSpace: 'nowrap', cursor: 'pointer' }}>🎁 {tr('PRÊMIOS E PONTOS', 'PRIZES & POINTS')}</button>
+      </div>
+      {aberta && <PremiosPontosJanela onClose={fecha} />}
+    </>
+  )
 }
 const medalha = (p: number) => (p === 1 ? '🥇' : p === 2 ? '🥈' : p === 3 ? '🥉' : `${p}º`)
 
@@ -69,7 +117,7 @@ export function RankingClasCaixa() {
   if (!l) return null // 🔁 21/10 (Diego): a caixa aparece SEMPRE, mesmo sem clã nenhum — vazia, ela chama a galera pra criar o primeiro
   return (
     <Caixa cincoMin titulo={tr('⚔️ Clãs da semana', '⚔️ Clans of the week')} sub={emPontos() ? tr('Todo ponto online de cada membro soma pro clã. Zera segunda.', 'Every member’s online point adds to the clan. Resets Monday.') : tr('Todo título online de cada membro soma pro clã. Zera segunda.', 'Every member’s online title adds to the clan. Resets Monday.')}>
-      <RegraPontos />
+      <FaixaPontos cla />
       {/* ⭐ 02/11 (Diego: "no ranking da semana coloque algum texto dourado sobre isso de usuário com plano dobra as vagas") */}
       <p style={{ ...OSW, margin: '0 0 8px', fontSize: 12.5, letterSpacing: '.03em', color: GOLD, background: 'linear-gradient(150deg,#262626,#0c0c0c)', border: `2px solid ${INK}`, borderRadius: 10, padding: '5px 9px', lineHeight: 1.25 }}>
         ⭐ {tr('Todo clã tem 22 vagas. Depois disso, cada membro com plano abre +1 vaga!', 'Every clan has 22 slots. After that, each member with a plan opens +1 slot!')}
@@ -107,7 +155,6 @@ export function RankingClasCaixa() {
       {l.length > 0 && <p style={{ margin: '5px 0 0', fontSize: 10.5, fontWeight: 800, color: '#7C3AED', textAlign: 'center' }}>👆 {tr('Toque num clã da lista pra ver os membros.', 'Tap a clan in the list to see its members.')}</p>}
       {ver !== null && <ClaVer id={ver} onClose={() => setVer(null)} />}
       <p style={{ margin: '7px 0 0', fontSize: 11, fontWeight: 800, color: INK }}>{tr('🎁 Prêmio pra CADA membro que está no clã desde segunda: 🥇 30 · 🥈 20 · 🥉 10 🪙 pra carreira.', '🎁 Prize for EVERY member in the clan since Monday: 🥇 30 · 🥈 20 · 🥉 10 🪙 for career.')}</p>
-      {emPontos() && <p style={{ margin: '4px 0 0', fontSize: 10.5, fontWeight: 800, color: GREEN }}>{tr('🃏 E o 1º clã da semana: cada membro ganha um pacote com uma carta aleatória.', '🃏 And the week’s #1 clan: every member gets a pack with a random card.')}</p>}
       <p style={{ margin: '4px 0 0', fontSize: 10.5, fontWeight: 700, color: '#5a5240' }}>{tr('O clã campeão joga a semana seguinte com 🏆 no selo de cada membro. Entre num clã em 👥 Amigos → ⚔️ Clã.', 'The champion clan plays the next week with 🏆 on every member’s badge. Join a clan in 👥 Friends → ⚔️ Clan.')}</p>
     </Caixa>
   )
@@ -165,7 +212,7 @@ export function VitrineSalas({ logado, compact = false }: { logado: boolean; com
       </OnlineCommunityPanel>
       <OnlineCommunityPanel name="ranking">{(compact || v.semana.length > 0 || (v.passada?.length ?? 0) > 0) && (
         <Caixa cincoMin titulo={tr('📊 Ranking da semana', '📊 Ranking of the week')} sub={v.pontos ? tr('Os técnicos com mais pontos online nesta semana.', 'The managers with the most online points this week.') : tr('Os técnicos com mais títulos online nesta semana.', 'The managers with the most online titles this week.')}>
-          <RegraPontos />
+          <FaixaPontos />
           {v.semana.length === 0 && <p style={{ margin: '0 0 6px', fontSize: 12, fontWeight: 800 }}>{tr('Semana nova, ranking zerado. O primeiro título é seu? ⚽', 'New week, fresh ranking. Will the first title be yours? ⚽')}</p>}
           {/* 🏆 16/10 (Diego: "no ranking coloque a moldura que falamos"): o top 3 aparece aqui com a MESMA moldura de
               metal + fita que ele já leva na lista de técnicos da sala (`podio-semana.tsx`). A posição vem do ranking. */}
@@ -205,7 +252,6 @@ export function VitrineSalas({ logado, compact = false }: { logado: boolean; com
           <p style={{ margin: '7px 0 0', fontSize: 10.5, fontWeight: 700, color: '#5a5240' }}>{tr('⏳ Zera toda segunda às 0h. Os 3 primeiros jogam a semana com a medalha 🥇🥈🥉 ao lado do nome, a moldura de metal e a fita "1º DA SEMANA" nas salas e no chat. Quem fecha a semana no pódio fica com a medalha no nome por 30 dias.', '⏳ Resets every Monday at midnight. The top 3 play the week with the 🥇🥈🥉 medal next to their name, the metal frame and the "#1 OF THE WEEK" ribbon in the rooms and the chat. Whoever closes the week on the podium keeps the medal on their name for 30 days.')}</p>
           </RankingRules>
           {/* 🪙 17/10 (Diego: "encaixa sutilmente aí… 1º 20 · 2º 10 · 3º 5") — o mesmo número de RANKING_SEMANA_MOEDAS */}
-          {v.pontos && <p style={{ margin: '4px 0 0', fontSize: 10.5, fontWeight: 800, color: GREEN }}>{tr('🃏 Pacote de carta quando a semana fecha: 1º com LENDA garantida · 2º e 3º carta aleatória.', '🃏 Card pack when the week closes: #1 with a guaranteed LEGEND · #2 and #3 a random card.')}</p>}
           <p style={{ margin: '4px 0 0', fontSize: 10.5, fontWeight: 800, color: GREEN }}>{tr(`🪙 E leva moedas pra carreira quando a semana fecha: 1º ${RANKING_SEMANA_MOEDAS[1]} · 2º ${RANKING_SEMANA_MOEDAS[2]} · 3º ${RANKING_SEMANA_MOEDAS[3]}.`, `🪙 Plus career coins when the week closes: #1 ${RANKING_SEMANA_MOEDAS[1]} · #2 ${RANKING_SEMANA_MOEDAS[2]} · #3 ${RANKING_SEMANA_MOEDAS[3]}.`)}</p>
         </Caixa>
       )}
