@@ -403,9 +403,10 @@ export function motivoNaoListar(contratosOn: boolean | undefined, mgr: Pick<Mana
   if (filledPos - listedInPos - 1 < FORMATIONS[mgr.formation][pos]) return 'posicao' // deixaria a posição abaixo da formação
   return null
 }
-/** 📋 a janela nova vale AQUI? Só carreira solo de aparelho (nunca sala, nunca carreira online v2) e só com a chave ligada. */
+/** 📋 a janela nova vale AQUI? Carreira de aparelho (nunca sala) e só com a chave ligada. 🌐 07/12: a carreira online v2 também — lá a
+ *  janela é de cada aparelho (o "pôr à venda" vira `reserveListed` no MEU estado e sobe no `fechamento` pro dono); o espelho do leilão não. */
 export function janelaNovaVale(s: Pick<EscState, 'careerOnline' | 'onlineMode' | 'co2' | 'roomId'>): boolean {
-  return janelaNovaLiberada() && !!s.careerOnline && s.onlineMode !== 'online' && !s.co2 && !s.roomId
+  return janelaNovaLiberada() && !!s.careerOnline && s.onlineMode !== 'online' && !s.co2?.espelho && !s.roomId
 }
 /** 📋 virada (21/11): as marcas "pôr à venda" do Mercado viram `reserveListed` pela MESMA regra do listar — quem deixou de poder
  *  (contrato venceu, posição ficaria curta, saiu do elenco) é pulado calado. Consome o campo. Não mexe em dinheiro nem em elenco. */

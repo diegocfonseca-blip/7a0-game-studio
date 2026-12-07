@@ -7086,7 +7086,7 @@ function alvosDeOlho(state: EscState, clubes: ClubeSerie[], divAtual: DivTec, ol
     if (noClube || semClube) out.tec = d.tec
   }
   if (d.jog && jogadorOn) for (const c of clubes) {
-    const x = c.squad.find(k => !ehFake(k) && !k.cria && !k.emprestado && `${k.name}|${k.club}|${k.year}` === d.jog!.chave && (contratoAtletaFalta({...state,seasonNo:sn},k) <= 0 || reservaTransferivelOficial(state,c.squad,k,state.managers.find(m=>m.teamName===c.teamName)?.formation)) && sondarLiberado(k, olheiroTier))
+    const x = c.squad.find(k => !ehFake(k) && !k.cria && !k.emprestado && `${k.name}|${k.club}|${k.year}` === d.jog!.chave && (contratoAtletaFalta({...state,seasonNo:sn},k) <= 0 || reservaTransferivelOficial(state,c.squad,k,state.managers.find(m=>m.teamName===c.teamName)?.formation) || (!!c.amigo && !!reservaDeAmigoCo2(state, k.id))) && sondarLiberado(k, olheiroTier))
     if (x) { out.jog = { card: x, clube: c }; break }
   }
   return out
@@ -7145,7 +7145,7 @@ export function ConfirmaLeilao({ mgr, onIr, onMercado }: { mgr: Manager; onIr: (
       {vao.map(c => item(`v:${c.id}`, c.pos, c.name, tr('✔ vai a leilão — você pode recomprar', '✔ goes to auction — you can buy back'), true))}
       {ficam.map(f => item(`f:${f.card.id}`, f.card.pos, f.card.name, `🔒 ${tr('não vai', 'stays')}: ${motivoNaoListarTxt(f.motivo)}`, false))}
       {!vao.length && !ficam.length && vazio(sn + 1 < 3 ? tr('Ninguém — a venda libera na 3ª temporada.', 'Nobody — selling unlocks in season 3.') : tr('Ninguém. Seu elenco segue inteiro.', 'Nobody. Your squad stays whole.'))}
-      <p style={{ fontSize: 10.5, fontWeight: 700, color: '#5a5647', margin: '8px 0 10px', lineHeight: 1.4 }}>{tr('As cartas novas do leilão vêm como sempre. Se tiver contrato vencendo, a tela de 📝 Contratos abre antes do pregão.', 'The new auction cards come as always. If a contract is ending, the 📝 Contracts screen opens before the auction.')}</p>
+      <p style={{ fontSize: 10.5, fontWeight: 700, color: '#5a5647', margin: '8px 0 10px', lineHeight: 1.4 }}>{state.co2 ? tr('Na carreira online: você resolve os 📝 Contratos, fecha a sua temporada e o dono abre o leilão de todos.', 'In the online career: you sort your 📝 Contracts, close your season and the owner opens everyone’s auction.') : tr('As cartas novas do leilão vêm como sempre. Se tiver contrato vencendo, a tela de 📝 Contratos abre antes do pregão.', 'The new auction cards come as always. If a contract is ending, the 📝 Contracts screen opens before the auction.')}</p>
       <button onClick={onIr} style={{ width: '100%', border: `3px solid ${INK}`, borderRadius: 14, padding: 13, fontWeight: 900, fontSize: 15, background: GOLD, color: INK, boxShadow: `4px 4px 0 0 ${INK}`, cursor: 'pointer', ...OSWALD, marginBottom: onMercado ? 9 : 0 }}>{tr('🔨 Ir pro leilão agora', '🔨 Go to the auction now')}</button>
       {onMercado && <button onClick={onMercado} style={{ width: '100%', border: `3px solid ${INK}`, borderRadius: 14, padding: 11, fontWeight: 900, fontSize: 14, background: '#fff', color: INK, boxShadow: `3px 3px 0 0 ${INK}`, cursor: 'pointer', ...OSWALD }}>{tr('🛒 Voltar pro Mercado e mexer', '🛒 Back to the Market to change')}</button>}
     </div>
@@ -16542,7 +16542,7 @@ export function ReserveListScreen() {
   const mesa = contratosNaMesa(state, quinzeRL)
   const [classico, setClassico] = useState(false) // a janela de sempre (Sondar · Vender), aberta pelo link ou como rede de segurança
   const modoJN = useRef<'contratos' | 'direto' | null>(null)
-  if (jn && modoJN.current === null) modoJN.current = mesa.decidir + mesa.soltos > 0 ? 'contratos' : 'direto' // 22/11 (Diego: *"o que não tem contrato pra renovar nem deveria ter aparecido"*): "mesmo time" sem contrato na mesa também segue direto
+  if (jn && modoJN.current === null) modoJN.current = state.co2 || mesa.decidir + mesa.soltos > 0 ? 'contratos' : 'direto' // 🌐 07/12: na carreira online nunca 'direto' — o leilão é de todos e quem abre é o DONO; aqui só se fecha a temporada // 22/11 (Diego: *"o que não tem contrato pra renovar nem deveria ter aparecido"*): "mesmo time" sem contrato na mesa também segue direto
   const deOlhoPronto = useAplicaDeOlho(mgr, jn && !state.reserveListMesmo)
   const disparou = useRef(false)
   useEffect(() => {
@@ -16612,11 +16612,11 @@ export function ReserveListScreen() {
           {!mesmo && (sondados.length > 0 || nListed > 0) && (
             <p style={{ fontSize: 11.5, fontWeight: 700, color: '#5a5647', margin: '0 0 10px', lineHeight: 1.45, overflow: 'hidden', textOverflow: 'ellipsis' }}>{sondados.length > 0 && <>🕵️ {tr('Sondado', 'Scouted')}: <b style={{ color: INK }}>{sondados.join(' · ')}</b>{nListed > 0 ? ' · ' : ''}</>}{nListed > 0 && <>📋 <b style={{ color: INK }}>{nListed}</b> {tr('à venda', 'for sale')}</>}</p>
           )}
-          <button data-contratos-ok disabled={!deOlhoPronto} onClick={() => dispatch({ type: mesmo ? 'CONFIRM_MESMO_TIME' : 'RESERVE_AUCTION_ONLINE' })}
+          {state.co2 ? (deOlhoPronto ? <Co2FecharTemporada /> : null) /* 🌐 07/12: carreira online — o MESMO botão de sempre (CO2_FECHA): o fechamento sobe pro dono, que abre o leilão de todos */ : <button data-contratos-ok disabled={!deOlhoPronto} onClick={() => dispatch({ type: mesmo ? 'CONFIRM_MESMO_TIME' : 'RESERVE_AUCTION_ONLINE' })}
             style={{ width: '100%', border: `3px solid ${INK}`, borderRadius: 14, padding: 14, fontWeight: 900, fontSize: 15.5, background: GREEN, color: '#fff', boxShadow: `4px 4px 0 0 ${INK}`, cursor: 'pointer', ...OSWALD }}>
             {mesmo ? tr('▶️ Continuar (mesmo time)', '▶️ Continue (same team)') : tr('✅ Contratos resolvidos — ir pro leilão', '✅ Contracts sorted — go to the auction')}
-          </button>
-          {mesa.decidir > 0 && <p style={{ fontSize: 10.5, fontWeight: 700, color: '#5a5647', margin: '7px 2px 0', lineHeight: 1.4, textAlign: 'center' }}>{tr('Quem ficar sem decisão renova sozinho por 5 anos.', 'Anyone left undecided renews by himself for 5 years.')} {state.reserveListMesmo ? tr('Quem você liberar sai sem venda.', 'Released players leave with no sale.') : tr('Quem você liberar vai pro leilão.', 'Released players go to the auction.')}</p>}
+          </button>}
+          {mesa.decidir > 0 && !state.co2 && <p style={{ fontSize: 10.5, fontWeight: 700, color: '#5a5647', margin: '7px 2px 0', lineHeight: 1.4, textAlign: 'center' }}>{tr('Quem ficar sem decisão renova sozinho por 5 anos.', 'Anyone left undecided renews by himself for 5 years.')} {state.reserveListMesmo ? tr('Quem você liberar sai sem venda.', 'Released players leave with no sale.') : tr('Quem você liberar vai pro leilão.', 'Released players go to the auction.')}</p>}
           {!mesmo && <button data-abre-classico onClick={() => setClassico(true)} style={{ display: 'block', margin: '14px auto 0', background: 'none', border: 'none', ...OSWALD, fontWeight: 800, fontSize: 12, textTransform: 'uppercase', textDecoration: 'underline', cursor: 'pointer', color: INK }}>{tr('🛒 abrir Sondar e Vender', '🛒 open Scout and Sell')}</button>}
         </div>
       </div></CareerVisualProvider>
