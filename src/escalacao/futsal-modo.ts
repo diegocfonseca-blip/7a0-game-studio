@@ -12,7 +12,7 @@ export function tamTime(): number { return ligado ? 5 : 11 }
 export const VAGAS_FUTSAL: Record<Sec, number> = { GOL: 1, LAT: 0, ZAG: 2, MEI: 0, ATA: 2 }
 /** as vagas de uma formação: no futsal são sempre as do futsal (a formação guardada só muda o desenho) */
 export function vagasComFutsal<F extends string>(base: Record<F, Record<Sec, number>>): Record<F, Record<Sec, number>> {
-  return new Proxy(base, { get: (t, k: string) => (ligado ? VAGAS_FUTSAL : (t as Record<string, Record<Sec, number>>)[k]) }) as Record<F, Record<Sec, number>>
+  return new Proxy(base, { get: (t, k: string) => (ligado ? VAGAS_FUTSAL : (t as Record<string, Record<Sec, number>>)[k]), has: (t, k) => (ligado && typeof k === 'string' && k.startsWith('fs-')) || k in t /* o desenho do futsal ('fs-2-2'…) também é formação válida aqui */ }) as Record<F, Record<Sec, number>>
 }
 const prontos = new WeakMap<object, unknown>()
 /** o elenco pra convocar, no futsal: laterais viram Defesa, meias viram Ataque (em ordem de nome). Fora do futsal, devolve o mesmo. */

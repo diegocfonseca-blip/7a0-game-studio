@@ -2262,7 +2262,7 @@ export function EscLobby() {
     if (kingsVe && kingsSala && roomMode === 'rapido' && getSport() !== 'basquete') Object.assign(gs as Record<string, unknown>, { formation: 'kings', copaMode: 'liga', kingsBaralho: kingsBarSala || undefined, clubes: undefined, pacSelecao: undefined, pacDecada: undefined, tamanhoLiga: undefined, turnoUnico: undefined, duplasMode: undefined, varzea: undefined, mundoNaLiga: undefined, euroNaLiga: undefined, regionalNaLiga: undefined, relampagoChave: undefined, ...(kingsBarSala ? {} : { deck: rapidoDeck, deckSala: rapidoDeck }) })
     // ⚽🟦 06/12: sala de FUTSAL — a formação 'fs-2-2' liga tudo no motor (baralho Defesa/Ataque, 5 por time, quadra azul). Nesta 1ª
     // entrega: leilão de JOGADOR e competições com o time do leilão (convocadas e pacotes de clube/seleção ficam pra 2ª entrega).
-    if (futsalVe && futsalSala && (roomMode === 'rapido' || roomMode === 'liga') && getSport() !== 'basquete' && (gs as { formation?: string }).formation !== 'kings' && !(gs as { ligaDraft?: boolean }).ligaDraft && !(gs as { vice?: boolean }).vice)
+    if (futsalVe && futsalSala && (roomMode === 'rapido' || roomMode === 'liga') && getSport() !== 'basquete' && (gs as { formation?: string }).formation !== 'kings' && !(gs as { ligaDraft?: boolean }).ligaDraft) // 🌴 07/12: Vice City também pode ser futsal (Diego: "pode fazer também")
       Object.assign(gs as Record<string, unknown>, { formation: 'fs-2-2', varzea: undefined })
     // 🌴 19/11: sala Vice City — sempre Pregão aberto, sem duplas/clubes/Champions (o golpe acontece com uma carta por vez na mesa)
     if (pregaoNovoOk && (gs as GS).pregaoAberto && paUma && !tam10Sala) Object.assign(gs as Record<string, unknown>, { paUma: true }) // 🃏 26/11: uma carta na mesa mesmo em sala de 20
@@ -4624,7 +4624,7 @@ export function EscLobby() {
                   Mora ANTES do baralho (Diego 27/09): é o tipo que decide se o baralho pode ser escolhido.
                   🏀 19/10 (Diego: "quero da NBA"): no basquete o pacote é a POSIÇÃO de uma franquia ("Armadores dos Lakers"). */}
               {/* ⚽🟦 06/12: FUTSAL (só Diego + Futpoint) — o mesmo leilão e as mesmas cartas, com 5 por time na quadra azul */}
-              {futsalVe && (roomMode === 'rapido' || roomMode === 'liga') && !nbaSala && !(kingsVe && kingsSala && roomMode === 'rapido') && !(viceVe && viceSala && roomMode === 'rapido') && !(ehDraft && roomMode === 'liga') && (
+              {futsalVe && (roomMode === 'rapido' || roomMode === 'liga') && !nbaSala && !(kingsVe && kingsSala && roomMode === 'rapido') && !(ehDraft && roomMode === 'liga') && (
                 <SegField label={tr('Tamanho do time', 'Team size')}>
                   <Seg options={[[false, tr('⚽ Campo · 11', '⚽ Football · 11')], [true, tr('🟦 Futsal · 5', '🟦 Futsal · 5')]] as [boolean, string][]} value={futsalSala} onSet={v => setFutsalSala(v)} />
                   {futsalSala && <p className="text-[11px] font-semibold mt-1.5 leading-snug" style={{ color: '#6b6250' }}>

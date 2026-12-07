@@ -4,7 +4,7 @@
 // motor (`viceAlvoServe`, `viceTravaLance`) — nada de regra própria na tela (regra de ouro contra botão mudo).
 import { useEffect, useRef, useState } from 'react'
 import { playSireneCurta, playEstrela, playGolpe } from './sound'
-import { useEsc, viceAlvoServe, viceTravaLance, vicePodeUsar } from './store'
+import { useEsc, viceAlvoServe, viceTravaLance, vicePodeUsar, vicePenaN } from './store'
 import { useT } from './lang'
 import { agoraSala } from './relogio'
 import { playSirene } from './sound'
@@ -337,7 +337,7 @@ export function ViceOverlays() {
           <div className="vice-sirene" style={{ position: 'absolute', inset: 0, border: '10px solid #ff2b2b' }} />
           <div style={{ position: 'absolute', left: 12, right: 12, top: 118, maxWidth: 460, margin: '0 auto', background: INK, border: `4px solid ${OURO}`, borderRadius: 16, padding: '10px 12px', textAlign: 'center' }}>
             <p style={{ ...OSW, margin: 0, fontSize: 22, color: OURO }}>{t('🚨 Você está sendo procurado', '🚨 You are wanted')}</p>
-            <p style={{ margin: '3px 0 0', fontSize: 13, fontWeight: 700, color: '#fff' }}>{minhas >= VICE_BUSTED_EM ? t('5 estrelas: a polícia te pegou! No fim do pregão seus 5 melhores viram Profissionais.', '5 stars: the police got you! When the auction ends your 5 best become Pros.') : t(`Levou o ${minhas}º golpe. Com ${VICE_BUSTED_EM} ⭐ vem o BUSTED.`, `Hit #${minhas}. At ${VICE_BUSTED_EM} ⭐ you get BUSTED.`)}</p>
+            <p style={{ margin: '3px 0 0', fontSize: 13, fontWeight: 700, color: '#fff' }}>{minhas >= VICE_BUSTED_EM ? t(`5 estrelas: a polícia te pegou! No fim do pregão seus ${vicePenaN(you.formation)} melhores viram Profissionais.`, `5 stars: the police got you! When the auction ends your ${vicePenaN(you.formation)} best become Pros.`) : t(`Levou o ${minhas}º golpe. Com ${VICE_BUSTED_EM} ⭐ vem o BUSTED.`, `Hit #${minhas}. At ${VICE_BUSTED_EM} ⭐ you get BUSTED.`)}</p>
           </div>
         </div>
       )}
