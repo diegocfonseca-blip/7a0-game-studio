@@ -7,6 +7,9 @@
 Print do Diego da sala do Futpoint: a convocação de clubes ainda mostrava gramado verde, e ele pediu a quadra nas abas de elenco de todos.
 - [x] `convocacao-clubes.tsx`: quadra azul, sem a linha do meio, selo DEF e título FUTSAL.
 - [x] `Campinho` (screens.tsx) vira `CampinhoFutsal` sozinho quando o time joga com 5: vale pro seu time, pros rivais na aba Elenco e pro pregão. Sem banco.
+- [x] Convocação (seleções e clubes) no futsal ganhou os 6 botões de formação (2-2 · 1-2-1 · 3-1 · 1-3 · 2-1-1 · 1-1-2); trocar não zera a convocação. Antes o seletor ficava escondido e na copa não havia onde trocar.
+- [ ] Na copa de SELEÇÕES a formação do futsal muda só o desenho na quadra (lá a força é a soma dos 5, como já era no 11). Na liga/copas com o seu time a formação pesa (`FUTSAL_PESO`).
+- [ ] Trocar a formação NO MEIO da copa convocada (depois de fechar a convocação) ainda não existe no futsal.
 - [ ] Não conferido em sala de verdade (só build + `npm run futsal`).
 
 ## 🚫 Chat das salas sem link e sem divulgação de outro jogo (06/12)

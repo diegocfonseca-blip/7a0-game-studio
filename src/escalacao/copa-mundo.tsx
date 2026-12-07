@@ -24,7 +24,7 @@ import {MASCOTES,mascoteKeyDoTime} from './mascotes'
 // o <CopaMundoGate> do fim de temporada.
 import { useTelaPC, useDuplaAoVivo } from './sport'
 import './convocacao-pc.css' // 🖥️ 04/11: convocação no PC em 3 colunas
-import { FORMACOES_JOGO, FORMATIONS } from './types'
+import { FORMACOES_JOGO, FORMACOES_FUTSAL, FORMATIONS, ehFutsal } from './types'
 import { futsalModo, poolComFutsal, tamTime, vagasComFutsal } from './futsal-modo'
 import { TunelFinal, FestaCampeao, Trofeu, TemaCompCtx, FraseCopa } from './competicoes-visual' // 🎬 túnel da final e festa do campeão (23/10)
 import { useCampo2DLigado } from './campo2d-modo'
@@ -887,6 +887,11 @@ export function ConvocacaoScreen({ pais, onBack, onDone, prazoSeg, aoEstourar, p
       <div className="cv-forms" style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
         {/* 🛡️ 23/11: o 3-5-2 agora é o de verdade ('3-5-2z', 3 ZAG · 5 MEI · 2 ATA) — sai o botão de alas do 5-3-2 */}
         {futsalModo() && <p style={{ flex: 1, margin: 0, border: `2.5px solid ${INK}`, borderRadius: 10, padding: '6px 8px', fontWeight: 900, fontSize: 11.5, ...OSWALD, background: '#1769c2', color: '#fff', textAlign: 'center' }}>{tr('🟦 FUTSAL · goleiro + 2 da Defesa + 2 do Ataque', '🟦 FUTSAL · keeper + 2 Defence + 2 Attack')}</p>}
+        {/* ⚽🟦 07/12 (Diego: "na copa não apareceu pra mudar formação"): o DESENHO do futsal se escolhe aqui também; as vagas são as mesmas, então trocar não zera a convocação */}
+        {futsalModo() && <div style={{ flex: '1 0 100%', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }} data-futsal-formacoes>
+          {FORMACOES_FUTSAL.map(f => { const on = ehFutsal(form) ? form === f : f === 'fs-2-2'; return (
+            <button className="ov3-surface" key={f} onClick={() => setForm(f as unknown as Formation)} style={{ border: `2.5px solid ${INK}`, borderRadius: 10, padding: '6px 4px', fontWeight: 900, fontSize: 13, ...OSWALD, cursor: 'pointer', background: on ? GOLD : '#fff', boxShadow: on ? `2px 2px 0 0 ${INK}` : 'none' }}>{rotuloFormacao(f)}</button>) })}
+        </div>}
         {(futsalModo() ? [] : FORMACOES_JOGO as Formation[]).map((f): [Formation, boolean] => [f, false]).map(([f, ala]) => {
           const ok = formationFits(pool, f)
           const on = form === f && alas === ala
@@ -957,7 +962,7 @@ export function ConvocacaoScreen({ pais, onBack, onDone, prazoSeg, aoEstourar, p
       {/* campinho compacto: convocados por linha (ATA/MEI/DEF/GOL, padrão do pregão) */}
       <div style={{ border: `3px solid ${INK}`, borderRadius: 14, overflow: 'hidden', boxShadow: `4px 4px 0 0 ${INK}`, marginBottom: 10 }}>
         <div style={{ background: INK, color: '#fff', height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <span style={{ ...OSWALD, fontWeight: 900, fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.5 }}>{emblema ? '' : `${flagOf(pais)} `}{rotuloTime ?? tr('sua seleção', 'your team')} · {total}/{tamTime()} · {futsalModo() ? 'FUTSAL' : alas ? '3-5-2' : rotuloFormacao(form)}</span>
+          <span style={{ ...OSWALD, fontWeight: 900, fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.5 }}>{emblema ? '' : `${flagOf(pais)} `}{rotuloTime ?? tr('sua seleção', 'your team')} · {total}/{tamTime()} · {futsalModo() ? `FUTSAL ${ehFutsal(form) ? rotuloFormacao(form) : '2-2'}` : alas ? '3-5-2' : rotuloFormacao(form)}</span>
         </div>
         <PlacaGol lado="cima" alt={24} />
         <div style={{ background: futsalModo() ? 'linear-gradient(160deg,#1f78d6 0%,#1769c2 45%,#125aa8 100%)' : `repeating-linear-gradient(180deg, ${GREEN} 0 34px, #166332 34px 68px)`, padding: '10px 8px', display: 'flex', flexDirection: 'column', gap: futsalModo() ? 18 : 10 }}>
@@ -1976,7 +1981,7 @@ export function ConvocacaoAoVivoTela({ pais, poolPronto, rascunho, nomeAge, embl
         </div>
         <div style={{ background: GOLD, color: INK, border: `2px solid ${INK}`, borderRadius: 9, padding: '3px 8px', textAlign: 'center' }}>
           <b style={{ ...OSWALD, fontSize: 14, display: 'block', lineHeight: 1 }}>{marcadas.length}/{tamTime()}</b>
-          <span style={{ fontSize: 7, fontWeight: 900 }}>{futsalModo() ? 'FUTSAL' : alas ? '3-5-2' : rotuloFormacao(form)}{seg !== undefined ? ` · ${seg}s` : ''}</span>
+          <span style={{ fontSize: 7, fontWeight: 900 }}>{futsalModo() ? `FUTSAL ${ehFutsal(form) ? rotuloFormacao(form) : '2-2'}` : alas ? '3-5-2' : rotuloFormacao(form)}{seg !== undefined ? ` · ${seg}s` : ''}</span>
         </div>
       </div>
       <PlacaGol lado="cima" alt={20} />

@@ -17,7 +17,7 @@ import { JogadorNoCampo, VagaNoCampo } from './jogadorcampo' // 🧍 a MESMA pe�
 import { useLegendPresentation } from './presentation-release'
 import { agoraSala } from './relogio' // ⏱️ no online o relógio é o do DONO da sala
 import { logTravaSalva } from './analytics'
-import { SECTORS, FORMACOES_JOGO, FORMATIONS, ehFutsal, duplaPodeAgir, type Card, type FormationKey, type Sector, type WonCard } from './types'
+import { SECTORS, FORMACOES_JOGO, FORMACOES_FUTSAL, FORMATIONS, ehFutsal, duplaPodeAgir, type Card, type FormationKey, type Sector, type WonCard } from './types'
 import { QuemEJogador } from './quem-e-jogador'
 import { PlacaGol } from './patrocinio-visual' // 🏟️ placas atrás dos gols (17/10)
 import { useTelaPC } from './sport'
@@ -184,6 +184,16 @@ export function EscConvocacaoClubes() {
 
         </div>
         <div className="cv-left space-y-3">
+        {/* ⚽🟦 07/12: no futsal escolhe o DESENHO aqui (as vagas não mudam, a convocação fica) */}
+        {!bb && !emDupla && ehFutsal(form) && (
+          <div data-futsal-formacoes>
+            <p style={{ ...OSWALD, fontWeight: 900, fontSize: 12, margin: '0 0 4px', textTransform: 'uppercase' }}>{t('🟦 Formação', '🟦 Formation')}</p>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 5 }}>
+              {FORMACOES_FUTSAL.map(f => { const on = form === f; return (
+                <button className="ov3-surface" key={f} onClick={() => { setForm(f); setAviso(null) }} style={{ border: `2.5px solid ${INK}`, borderRadius: 9, padding: '6px 4px', ...OSWALD, fontWeight: 900, fontSize: 13, cursor: 'pointer', background: on ? GOLD : '#fff', boxShadow: on ? `2px 2px 0 0 ${INK}` : 'none' }}>{rotuloFormacao(f)}</button>) })}
+            </div>
+          </div>
+        )}
         {!bb && !emDupla && !ehFutsal(form) /* ⚽🟦 futsal: as vagas são sempre 1·2·2 — o desenho troca depois, na partida */ && (
           <div>
             <p style={{ ...OSWALD, fontWeight: 900, fontSize: 12, margin: '0 0 4px', textTransform: 'uppercase' }}>{t('⚽ Formação', '⚽ Formation')}</p>
@@ -279,7 +289,7 @@ export function EscConvocacaoClubes() {
         ) : (
         <div style={{ border: `3px solid ${INK}`, borderRadius: 14, overflow: 'hidden', boxShadow: `4px 4px 0 0 ${INK}` }}>
           <div style={{ background: INK, color: '#fff', height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <span style={{ ...OSWALD, fontWeight: 900, fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.5 }}>{me.teamName} · {ehFutsal(form) ? 'FUTSAL' : alas ? '3-5-2' : rotuloFormacao(form)}</span>
+            <span style={{ ...OSWALD, fontWeight: 900, fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.5 }}>{me.teamName} · {ehFutsal(form) ? `FUTSAL ${rotuloFormacao(form)}` : alas ? '3-5-2' : rotuloFormacao(form)}</span>
           </div>
           <PlacaGol lado="cima" alt={24} />
           {/* ⚽🟦 futsal: a quadra azul, sem a linha do meio (07/12, Diego: "não apareceu o de futsal") */}
