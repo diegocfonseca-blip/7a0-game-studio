@@ -406,6 +406,18 @@ async function reduzFoto(f: File): Promise<Blob> {
   } finally { URL.revokeObjectURL(url) }
 }
 
+/** 💙 07/12 (Diego: "o Plano Coração deveria aparecer também e não vejo ele em Planos"): a faixa do Plano Coração logo abaixo dos
+ *  planos mensais da Loja — metade do preço pra PcD e pais/responsáveis de criança especial. Só com a trava da Casa Luca aberta. */
+export function PlanoCoracaoNosPlanos() {
+  const ok = useCasaLucaLiberada()
+  if (!ok) return null
+  return <button type="button" data-plano-coracao onClick={() => abrirPlanoCoracao()} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', textAlign: 'left', background: AZUL_CLARO, color: INK, border: `3px solid ${INK}`, borderRadius: 14, boxShadow: `3px 4px 0 ${INK}`, padding: '12px 14px', cursor: 'pointer', margin: '14px 0 6px' }}>
+    <span style={{ fontSize: 30 }}>💙</span>
+    <span style={{ flex: 1, minWidth: 0 }}><b style={{ ...OSW, fontSize: 17, textTransform: 'uppercase', display: 'block' }}>{tr('Plano Coração · metade do preço', 'Heart Plan · half price')}</b><span style={{ fontSize: 12.5, fontWeight: 700, color: 'rgba(12,12,12,.7)', lineHeight: 1.35, display: 'block' }}>{tr('Pra PcD e pais/responsáveis de criança especial: 50% em qualquer plano mensal, enquanto assinar. Discreto: só você sabe.', 'For people with disabilities and parents/caregivers of children with special needs: 50% off any monthly plan while subscribed. Discreet: only you know.')}</span></span>
+    <span style={{ ...OSW, fontSize: 14, background: AZUL, color: '#fff', border: `2px solid ${INK}`, borderRadius: 9, padding: '7px 11px', whiteSpace: 'nowrap' }}>{tr('Pedir', 'Request')}</span>
+  </button>
+}
+
 /** 🛒 a seção da Loja do Clube (só com a trava aberta) */
 export function CasaLucaNaLoja({ h2, sub, titulo }: { h2: React.CSSProperties; sub: React.CSSProperties; titulo?: string }) {
   const ok = useCasaLucaLiberada()
