@@ -34,7 +34,7 @@ import { PresenteBox } from './presente'
 import { TemasNaLoja } from './temas-loja' // 🎨 18/10: tema da sala (time de coração + clube batizado)
 import { MarcaMensal } from './marca-mensal' // 📅 18/10: patrocínio mensal com números e fotos
 import { EscudoClaLoja } from './cla' // 🛡️ escudo de clã personalizado (21/10)
-import { PixMP, AnunciosPendentes, WHATSAPP_CONTATO, WHATSAPP_TXT, EMAIL_CONTATO, type ProdutoMp } from './pix-mp'
+import { PixMP, AnunciosPendentes, EMAIL_CONTATO, type ProdutoMp } from './pix-mp'
 import { patrocinioLojaOk, type AnuncioGiro } from './patrocinio'
 // 📺 18/10 (Diego): "um telão pro da galera e um telão pro da empresa… passando": exemplos FIXOS que rodam na Loja
 const EX_EMPRESA: AnuncioGiro[] = [
@@ -217,8 +217,8 @@ function Loja({ onClose, naCarreira = false, ancora }: { onClose: () => void; na
           <button type="button" className="ls1-cta" onClick={() => { logApoio(`🛒 loja → ver plano ${pl}`); open() }}>{t('VER BENEFÍCIOS', 'SEE BENEFITS')}<span aria-hidden="true">→</span></button>
         </article>} />)}</div>
             {/* 📲 16/10 (Diego: "coloque meu telefone também pra quem faz batismo e fundador caso queira tirar dúvidas") */}
-            {acima.some(pl => pl === 'batismo' || pl === 'fundador') && <a href={`https://wa.me/${WHATSAPP_CONTATO}?text=${encodeURIComponent(tr('Oi Diego! Tenho uma dúvida sobre o batismo/Fundador do Leilão Legends.', 'Hi Diego! I have a question about the Leilão Legends Club Naming/Founder.'))}`} target="_blank" rel="noreferrer"
-              className="ls1-plan-contact">{tr(`💬 Dúvida sobre Batismo ou Fundador? WhatsApp do Diego: ${WHATSAPP_TXT}`, `💬 Questions about Club Naming or Founder? Diego’s WhatsApp: ${WHATSAPP_TXT}`)}</a>}
+            {acima.some(pl => pl === 'batismo' || pl === 'fundador') && <a href={`mailto:${EMAIL_CONTATO}?subject=${encodeURIComponent(tr('Dúvida sobre Batismo/Fundador', 'Question about Club Naming/Founder'))}`}
+              className="ls1-plan-contact">{tr(`💬 Dúvida sobre Batismo ou Fundador? Escreva para ${EMAIL_CONTATO}`, `💬 Questions about Club Naming or Founder? Write to ${EMAIL_CONTATO}`)}</a>}
 
       </> : <div className="ls1-owned-note">{t('Seu plano já está no topo desta vitrine. Você pode conferir os benefícios e explorar os itens nas outras categorias.', 'Your plan is already at the top of this range. Review your benefits and explore the other categories.')}</div>}
       <ApoieButton startScreen="choice" trigger={open => <button type="button" className="ls1-full-benefits" onClick={() => { logApoio('🛒 loja → ver todos os planos'); open() }}>{t('Comparar todos os benefícios e conferir meu plano →', 'Compare all benefits and review my plan →')}</button>} />
