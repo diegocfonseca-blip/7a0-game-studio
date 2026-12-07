@@ -2,13 +2,15 @@
 - Baralho Europa, ATA, over 86–92, abaixo dos demais atacantes Lenda dos baralhos BR/Europa/Mundo. O ano de cadastro 2010 mantém a identidade da carta em saves e coleções; o currículo do story cobre a temporada 2010/11 e a seleção espanhola.
 - Avatar da prévia, recortado em WebP transparente. Vissel Kobe 2019 segue na ficha original. Story destaca o recorde de 59 gols em 98 jogos pela Espanha, Euro 2008, Copa de 2010 e Champions de 2011.
 
-## 💰 Lenda mensal R$ 15,90 (07/12) — AGUARDANDO banco + função de pagamento
+## 💰 Lenda mensal R$ 15,90 + Loja de planos nova (07/12)
 
-Diego: *"coloque o plano mensal do Lenda pra 15,90"* (era 16,90 desde 03/12). Quem já assina mantém o valor.
-- [x] Código (só no branch): `MENSAIS.craque_completo = 15.9`, oferta `lenda-1590`, textos das regras, testes.
-- [ ] **Banco**: aplicar `supabase/migrations/20261207030000_lenda_mensal_1590.sql` (o aviso de pagamento passa a reconhecer 1590/1789/795/994 como Lenda). TEM QUE IR PRIMEIRO: sem isso quem pagar 15,90 não recebe o plano. ⚠️ Conferir antes que a função no banco é igual à do arquivo de 03/12 (a leitura foi negada nesta sessão).
-- [ ] **Função `vendria-checkout`**: publicar a versão do repo (cobra 1590; aceita a tela velha `lenda-1690` cobrando 15,90).
-- [ ] Só depois: publicar o código na main.
+Diego: *"quero 15,90 já… não quero mais 16,90"*. Quem já assina mantém o valor.
+- [x] Banco: `esc_vendria_aplica` reconhece 1590/1789/795/994 como Lenda (migration `20261207030000_lenda_mensal_1590.sql`, aplicada).
+- [x] Função `vendria-checkout` v4 publicada: cobra 1590; a tela velha (`lenda-1690`) passa e paga 15,90.
+- [x] Jogo: `MENSAIS.craque_completo = 15.9`, oferta `lenda-1590`, textos e testes.
+- [x] Loja, aba Planos (aprovada: *"Perfeito"*): planos no topo, botão "Assinar por R$ X/mês", selo Recomendado no Lenda, 💙 Plano Coração logo abaixo dos mensais (`PlanoCoracaoNosPlanos`); história do Luca e meta descem pro fim.
+- [ ] Revisar os avisos de cadeado (Manual, criar sala, nuvem): é por onde a maioria chega nos planos. Cliques em assinar caíram de ~100 pessoas/semana (02/11) pra ~24 (30/11); quem clica fecha na mesma proporção (~1 em 3).
+- [ ] Não foi feito um pagamento de teste de verdade a 15,90.
 
 ## 🌴🟦 Vice City com Futsal (07/12)
 
