@@ -10,7 +10,7 @@ background:radial-gradient(ellipse at 50% -10%,#3a2a08 0%,#16110a 45%,#0c0c0c 75
 .logo{display:flex;align-items:center;gap:16px}.ll{width:78px;height:78px;border:5px solid #FFC400;border-radius:16px;display:flex;align-items:center;justify-content:center;font:700 40px Osw;color:#FFC400}
 .marca{font:700 44px Osw;line-height:1}.marca span{color:#FFC400}
 .selo{font:700 28px Osw;background:#7C3AED;color:#fff;border:4px solid #000;border-radius:14px;padding:8px 18px;box-shadow:5px 5px 0 #000;letter-spacing:.08em}
-h1{position:relative;font:700 112px/0.9 Osw;text-transform:uppercase;margin:30px 64px 0;color:#FFC400;text-shadow:7px 7px 0 #000}
+h1{position:relative;font:700 100px/0.9 Osw;text-transform:uppercase;margin:30px 64px 0;color:#FFC400;text-shadow:7px 7px 0 #000}
 .sub{position:relative;margin:14px 64px 0;font:500 34px Osw5;color:#d9cfb5;letter-spacing:.04em}
 .card{position:relative;margin:38px 54px 0;background:#F4ECD6;color:#0C0C0C;border:6px solid #000;border-radius:38px;box-shadow:12px 12px 0 #000;padding:30px 38px 30px}
 .tag{position:absolute;top:-30px;left:34px;font:700 34px Osw;border:5px solid #000;border-radius:16px;padding:6px 20px;box-shadow:5px 5px 0 #000;text-transform:uppercase}
@@ -40,22 +40,26 @@ h1{position:relative;font:700 112px/0.9 Osw;text-transform:uppercase;margin:30px
 .tc{border:4px solid #000;border-radius:16px;background:#fff;text-align:center;font:700 38px/1.05 Osw;text-transform:uppercase;padding:12px 4px;box-shadow:4px 4px 0 #000}
 .tc.ouro{background:linear-gradient(160deg,#FFE79A,#FFC400)}.tc small{display:block;font:500 20px Osw5;text-transform:none}
 .btn{display:inline-block;margin-top:18px;font:700 58px Osw;text-transform:uppercase;background:#FFC400;color:#0C0C0C;border:5px solid #F4ECD6;border-radius:20px;padding:12px 34px;box-shadow:7px 7px 0 #7C3AED}
+.antes,.agora{display:flex;align-items:center;gap:16px;border:4px solid #000;border-radius:16px;padding:10px 16px;margin-top:14px;font:600 30px/1.15 Inter,Arial}
+.antes{background:#e4dcc6;color:#6b6352;margin-top:22px}.agora{background:#0C0C0C;color:#F4ECD6}.agora b{color:#FFC400}
+.lb{font:700 28px Osw;border-radius:10px;padding:4px 12px;flex:none}.antes .lb{background:#9b927c;color:#fff}.agora .lb{background:#FFC400;color:#000}
+.lin{display:flex;justify-content:space-between;align-items:center;background:#fff;border:4px solid #000;border-radius:16px;padding:8px 18px;margin-top:10px;box-shadow:4px 4px 0 #000;font:600 32px Inter,Arial}
+.lin em{font:700 40px Osw;font-style:normal;color:#7C3AED}
 </style></head><body>
 <div class="luz" style="left:-60px;transform:rotate(-18deg)"></div><div class="luz" style="right:-60px;transform:rotate(18deg)"></div>
 <div class="top"><div class="logo"><div class="ll">LL</div><div class="marca">LEILÃO <span>LEGENDS</span></div></div><div class="selo">🔨 NOVIDADES</div></div>
 <h1>Ranking<br>novo!</h1>
-<p class="sub">SALA GRANDE VALE MAIS · E TEM CARTA DE PRÊMIO</p>
+<p class="sub">AGORA SALA CHEIA VALE MAIS · E TEM CARTA DE PRÊMIO</p>
 
 <div class="card" style="margin-top:44px">
-  <span class="tag" style="background:#FFC400">🏆 Ranking por pontos</span>
-  <p class="ct">Cada título vale pontos</p>
-  <div class="chips">
-    <div class="chip"><b>1</b><span>2–3 PESSOAS</span></div>
-    <div class="chip"><b>2</b><span>4–8 PESSOAS</span></div>
-    <div class="chip"><b>3</b><span>9–13 PESSOAS</span></div>
-    <div class="chip"><b>4</b><span>14+ PESSOAS</span></div>
-  </div>
-  <p style="font:700 26px Osw;color:#5a5240;margin-top:12px;text-align:center;letter-spacing:.06em">PONTOS POR TÍTULO · LIGA OU COPA</p>
+  <span class="tag" style="background:#FFC400">🏆 Como pontua</span>
+  <div class="antes"><span class="lb">ANTES</span><span>Todo título valia <b>1</b>, não importava a sala</span></div>
+  <div class="agora"><span class="lb">AGORA</span><span>Quanto mais gente na sala, <b>mais pontos</b></span></div>
+  <div class="lin"><span>👥 Sala com <b>2 ou 3</b> pessoas</span><em>1 PONTO</em></div>
+  <div class="lin"><span>👥 Sala com <b>4 a 8</b> pessoas</span><em>2 PONTOS</em></div>
+  <div class="lin"><span>👥 Sala com <b>9 a 13</b> pessoas</span><em>3 PONTOS</em></div>
+  <div class="lin"><span>👥 Sala com <b>14 ou mais</b></span><em>4 PONTOS</em></div>
+  <p style="font:700 24px Osw;color:#5a5240;margin-top:12px;text-align:center;letter-spacing:.06em">POR CADA TÍTULO · LIGA OU COPA</p>
 </div>
 
 <div class="card" style="margin-top:46px">
@@ -67,12 +71,7 @@ h1{position:relative;font:700 112px/0.9 Osw;text-transform:uppercase;margin:30px
     <div class="tl">🥈🥉 2º e 3º</div><div class="tc">1 carta</div><div class="tc ouro">2 cartas</div>
     <div class="tl">⚔️ 1º clã</div><div class="tc">1 carta<small>pra cada membro</small></div><div class="tc ouro">2 cartas<small>pra cada membro</small></div>
   </div>
-  <p class="txt" style="text-align:center">🪙 Moedas e 🏅 medalha continuam. O clã soma os pontos dos membros.</p>
-</div>
-
-<div class="card" style="margin-top:46px;background:#0C0C0C;color:#F4ECD6;text-align:center">
-  <p style="font:700 34px Osw;letter-spacing:.05em;color:#d9cfb5">TÁ TUDO NO RANKING, É SÓ TOCAR EM</p>
-  <div class="btn">🎁 Prêmios e pontos</div>
+  <p class="txt" style="text-align:center;margin-top:14px">🪙 Moedas e 🏅 medalha continuam · o clã soma os pontos dos membros · tudo no botão <b>🎁 PRÊMIOS E PONTOS</b></p>
 </div>
 
 <div class="fim"><b>Cria tua sala!</b><span>leilaolegends.com</span></div>
