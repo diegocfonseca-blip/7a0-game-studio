@@ -244,7 +244,7 @@ function applyLojaUnlock(email?: string | null): void {
 // e a Fila; sobe 4 / cai 4 toda segunda. Banco: `esc_div_painel` (migration 20261207200000_ranking_divisoes.sql). Prêmio ainda
 // NÃO é entregue (`esc_div_premios_ligado` = false). Liberar geral = DIVISOES_GERAL = true (e ligar os prêmios no banco).
 const DIVISOES_GERAL = false
-const DIVISOES_TESTERS = new Set(['diego.c.fonseca@gmail.com'])
+const DIVISOES_TESTERS = new Set(['diego.c.fonseca@gmail.com', 'gfpicolo13@gmail.com']) // + Futpoint FC (07/12, Diego: "só p mim e futpoint")
 let divisoesOk = DIVISOES_GERAL
 function applyDivisoes(email?: string | null): void {
   const u = DIVISOES_GERAL || (!!email && DIVISOES_TESTERS.has(email.toLowerCase()))

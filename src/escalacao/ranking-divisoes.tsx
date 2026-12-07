@@ -155,7 +155,7 @@ export function RankingDivisoes({ logado }: { logado: boolean }) {
       })}
       <p style={{ margin: '8px 0 0', fontSize: 9.5, fontWeight: 600, color: '#7a7160', lineHeight: 1.4 }}>
         <b style={{ color: INK }}>PTS</b> = {tr('pontos (cada título vale pelo tamanho da sala)', 'points (each title is worth the room size)')} · <b style={{ color: INK }}>T</b> = {tr('títulos na semana (desempate)', 'titles this week (tiebreaker)')}
-        {!p.premios && <><br />🧪 {tr('Em teste: só a sua conta vê, e os prêmios ainda não são entregues.', 'Testing: only your account sees this, and prizes are not delivered yet.')}</>}
+        {!p.premios && <><br />🧪 {tr('Em teste: só você e o Futpoint veem, e os prêmios ainda não são entregues.', 'Testing: only you and Futpoint see this, and prizes are not delivered yet.')}</>}
       </p>
       <ApoieButton trigger={open => { abrePlanos.current = open; return null }} />
       {aberta && <PremiosDivJanela div={eu?.div ?? d} onClose={() => setAberta(false)} onPlanos={() => { setAberta(false); abrePlanos.current() }} />}
