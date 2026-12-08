@@ -29,12 +29,18 @@ corpo base (+ rig Mixamo) · roupa gala-dourada · roupa traje-real · cabelo ma
 - cabelo beckham 01a2562a-9a59-7c59-af8b-0cf3d73c576e (chave presidente-cabelo-beckham-corpo-v1)
 
 A conta tem limite de tarefas ao mesmo tempo (bateu com ~10 na fila): enviar em levas de 5 e esperar terminar.
-Já com upload feito, falta só o image_to_model:
-- cabelo maldini: creation/up/img/2251799816458403/261208/01a2562a-276f-7114-8c55-ae37170ed267/in.png
-- cabelo kaka: creation/up/img/2251799816458403/261208/01a2562a-28ca-76fc-a1e0-d908b4a4c434/in.png
+- cabelo maldini 01a2562c-c4f3-7743-8ffb-ded6d9db2b3f
+- cabelo kaka 01a2562c-ca87-73d1-a094-97b8e241aa66
+- cabelo maradona 01a2562d-38ff-74ff-a08e-b69795990529
+- cabelo batistuta 01a2562d-3dcd-7db8-849b-74cbc774e1ae
+- cabelo didi 01a2562d-4265-7875-ad46-4abd6501828a
+- cabelo vini 01a2562d-4710-78be-91f5-3f8257a9dd8c
+- cabelo valderrama 01a2562d-4dc1-7dd4-af6b-b5fc3d0094a7
+- cabelo gullit 01a2562d-5300-723f-b631-b886563cb70f
+- cabelo vozinha 01a2562d-5829-7cb0-9a52-011777018788
 
 ## Falta enviar
-roupas 01–20 · cabelos 12–20 · barbas 01, 02, 04–07 · brinco
+roupas 01–20 · barbas 01, 02, 04–07 · brinco
 
 ## Pendências do Diego
 - "Faltou asas também, mas faça depois" (08/12): acessório de asas ainda sem arte.
