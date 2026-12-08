@@ -7,6 +7,10 @@ Painéis: `painel-*.jpg`. Montagem roupa + cabelo + barba funciona na bancada `s
 (cabeça vem do boneco do cabelo, roupa perde só a pele acima do queixo, barba é recorte por cor) — prova em `combinacoes-v1.jpg`.
 Falta: refazer barba clássica (pontas tipo chifre vieram da foto) · brinco à mão (2 bolinhas) · tom de pele (pintar texels de pele) ·
 assar as peças em arquivos pequenos · editor girando com o dedo (mostrar vídeo ANTES de pôr no jogo) · "asas" (Diego: *"faça depois"*).
+**Barba (o que incomodava o Diego, 08/12):** recortar os fios por cor (pontinhos/serrilhado), trocar só o queixo (faixa de tom, costeleta cortada),
+pintar a barba na textura (manchado) e `tripo_segment_model` (a barba vem junto da cabeça, não vira peça) NÃO serviram. O que ficou bom (`combinacoes-v4-barbas.jpg`):
+com barba, a CABEÇA INTEIRA vem do boneco da barba; o cabelo entra como casca por cima (o que está longe da careca), e o couro cabeludo de baixo
+encolhe 20% pra não furar o cabelo. Sem barba, a cabeça é a da própria roupa. Falta olhar todas as combinações e uns restos pequenos (mancha de tom na têmpora, nuca do Pirlo).
 Atalhos reprovados (*"ficou horrível"*): pintar terno no corpo base e gerar cabelo solto a partir do recorte 2D. Não repetir.
 
 ## 📅 Ranking por divisões: +1 ponto por dia jogado (08/12) — NO AR
