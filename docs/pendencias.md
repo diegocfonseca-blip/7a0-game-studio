@@ -3333,7 +3333,7 @@ ganha 2… Relâmpago também vale 1 ponto"* e *"com 10, se tiver 2 usuários en
 - 🤔 Dúvida aberta: o ESTÁDIO (só o clube do usuário tem estádio construído; `stadiums` por mgrId). Opções: clube novo chega com
   estádio pronto no tamanho da série dele, ou começa do zero. Mockup só depois que ele decidir.
 
-## 🕵️ VIGIA DE CONTA DUPLA — 08/12 (avisado ao Diego, esperando OK pra ligar)
+## 🕵️ VIGIA DE CONTA DUPLA — 08/12 (LIGADAS com OK do Diego, grupo laranjal, não retroativo)
 - NOVO (forte): **Atletico Laranjal** (joao.eduardo.lucas…) × **Jeka Ofc** (joaomatheus…, criada 08/11) — 35 temporadas só os dois em 7 dias,
   31 ligas × 0. A Jeka Ofc só jogou isso no mês (35 temp., zero sala cheia, de 04/12 a 07/12). O Laranjal é ativo de verdade (84 salas cheias).
 - Médios (só anotado): Naverdathis fc × Terror das Gurias (7 temp., 5×0, Terror nunca em sala cheia, contas de escola) · Nolrek FC × Kumiudo/
