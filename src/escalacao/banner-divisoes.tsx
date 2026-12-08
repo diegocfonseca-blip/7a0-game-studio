@@ -39,7 +39,9 @@ export function BannerDivisoes({ onIr }: { onIr: () => void }) {
     })
     return () => { vivo = false }
   }, [aberto, liberado])
-  if (!aberto || !liberado) return null
+  // 🔎 08/12 (auditoria AdSense, Diego "faça o 2"): quem entra SEM conta (1º acesso e o robô do Google) não vê janela por cima da home;
+  // só aparece pra quem está logado, e só depois de achar o time (sem piscar "procurando…").
+  if (!aberto || !liberado || anon || eu === undefined) return null
   const fecha = () => { fechaAviso(AVISO); setAberto(false) }
   const ir = () => { fechaAviso(AVISO); setAberto(false); try { sessionStorage.setItem(IR_DIVISOES, '1') } catch { /* segue */ } onIr() }
   const d = eu && eu.div <= 5 ? DIVS[eu.div] : null

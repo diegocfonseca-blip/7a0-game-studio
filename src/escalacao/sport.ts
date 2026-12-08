@@ -254,7 +254,7 @@ function applyDivisoes(email?: string | null): void {
 }
 // 🔎 08/12 AJUSTES DA HOME PRO GOOGLE (Diego: "pode publicar na minha conta apenas p eu ver por enquanto"): foto da vitrine sem
 // escudo (home-leilao-v08.webp), "Como jogar" do topo → /como-jogar/ e 3 selos no rodapé. Liberar geral = HOME_GOOGLE_GERAL = true.
-const HOME_GOOGLE_GERAL = false
+const HOME_GOOGLE_GERAL = true // 🟢 08/12: Diego "pode liberar o 1"
 const HOME_GOOGLE_TESTERS = new Set(['diego.c.fonseca@gmail.com'])
 let homeGoogleOk = HOME_GOOGLE_GERAL
 function applyHomeGoogle(email?: string | null): void {
