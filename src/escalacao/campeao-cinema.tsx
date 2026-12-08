@@ -95,7 +95,8 @@ export function useEsperaFestaCampeao(ligado: boolean): boolean {
   return ligado && (graca || fila.length > 0)
 }
 
-export function CampeaoCinema({ chave, tema, nome, crest, retratos, mascote, dupla, festa, onDone }: {
+export function CampeaoCinema({ chave, tema, nome, crest, retratos, mascote, dupla, tecnico, festa, onDone }: {
+  /** 🧑‍💼 08/12: o nome de quem ganhou (gente), embaixo do clube */ tecnico?: string | null;
   chave: string; tema: TemaCampeao; nome: string; crest?: ReactNode; retratos: string[]; mascote?: ReactNode; /** 🤝 01/12: "Ana & Beto" quando o campeão é uma DUPLA */ dupla?: string | null; /** 🎬 01/12: sala online — o pódio em festa (trecho gravado) no lugar da arte parada */ festa?: Omit<DadosFesta, 'escudo' | 'mascote'>; onDone?:()=>void
 }) {
   const [meu] = useState(() => { if (vistos.has(chave)) return false; vistos.add(chave); fila.push(chave); return true }) // marca já no 1º desenho: duas telas montando juntas não tocam duas vezes
@@ -172,6 +173,7 @@ export function CampeaoCinema({ chave, tema, nome, crest, retratos, mascote, dup
       <div style={{ fontWeight: 800, fontSize: 12, letterSpacing: '.2em', color: c1 === '#0b0c0b' ? '#ffc400' : '#ffc400' }}>{tr(...T.kick)}</div>
       <div style={{ fontWeight: 900, fontSize: 22, lineHeight: 1.05, textShadow: '2px 2px 0 #000' }}>{nome}</div>
       {dupla && <div style={{ fontWeight: 700, fontSize: 12 }}>🤝 {dupla}</div>}
+      {!dupla && tecnico && <div style={{ fontWeight: 700, fontSize: 12 }}>🧑‍💼 {tecnico}</div>}
     </div>
     <button type="button" onClick={e => { e.stopPropagation(); setAtivo(false) }} style={{ position: 'absolute', top: 8, right: 8, border: '2px solid #000', borderRadius: 10, background: '#ffc400', color: '#0c0c0c', fontFamily: 'Oswald, sans-serif', fontWeight: 800, fontSize: 12, padding: '4px 9px', cursor: 'pointer' }}>{tr('Pular ›', 'Skip ›')}</button>
   </NoQuadroDoJogo>
@@ -192,6 +194,7 @@ export function CampeaoCinema({ chave, tema, nome, crest, retratos, mascote, dup
         <div className="cc-ttl">{tr(...T.ttl)}</div>
         <div className="cc-nome">{nome}</div>
         {dupla && <div className="cc-dupla">🤝 {dupla}</div>}
+        {!dupla && tecnico && <div className="cc-dupla">🧑‍💼 {tecnico}</div>}
         <div className="cc-fita" />
       </div>
       {retratos.length > 0 && <div className="cc-lendas">{retratos.slice(0, 3).map((src, i) => <img key={src} src={src} alt="" className={`n${i}`} />)}</div>}

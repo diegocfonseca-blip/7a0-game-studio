@@ -208,7 +208,7 @@ export function duplaDoCampeao(s:Pick<EscState,'duplas'|'seatUids'|'managers'>|n
 // 🏆 01/12: o tema do cinema → a competição da festa 3D (troféu, céu e efeitos de cada uma)
 const COMP_DO_TEMA:Partial<Record<TemaCampeao,CompId>>={liga:'liga',copa8:'copa8',liberta:'liberta',champions:'champions',mundo:'mundo',mundialclubes:'mundial',euro:'euro',america:'america',relampago:'relampago'}
 const FESTA_3D_CAMPEAO = false
-export function CampeaoCinemaDe({title,name,crest,mascot,legends=[],tema,uid,onDone,comp,sala}:{title:string;name:string;crest?:ReactNode;mascot?:ReactNode;legends?:{nome:string;club:string;year:number}[];tema?:TemaCampeao;/** 🤝 de quem é o clube campeão (copas convocadas) */uid?:string;onDone?:()=>void;/** 🏆 01/12: a competição exata (tema da festa 3D) */comp?:CompId;/** é sala online (telas de copa que não estão no estado da sala) */sala?:boolean}){
+export function CampeaoCinemaDe({title,name,crest,mascot,legends=[],tema,uid,onDone,comp,sala,tecnico}:{/** 🧑‍💼 08/12: o nome de quem ganhou (copas convocadas mandam o time da pessoa) */tecnico?:string;title:string;name:string;crest?:ReactNode;mascot?:ReactNode;legends?:{nome:string;club:string;year:number}[];tema?:TemaCampeao;/** 🤝 de quem é o clube campeão (copas convocadas) */uid?:string;onDone?:()=>void;/** 🏆 01/12: a competição exata (tema da festa 3D) */comp?:CompId;/** é sala online (telas de copa que não estão no estado da sala) */sala?:boolean}){
  const est=useEscTalvez()?.state
  const cenasSala=useCenasSala()
  // 🏆 02/12 (Diego: "coloque então só a animação da final… o banner que mandei é mt mais leve"): a festa 3D do campeão saiu — volta o
@@ -222,7 +222,14 @@ export function CampeaoCinemaDe({title,name,crest,mascot,legends=[],tema,uid,onD
  const lendasF=legends.filter((l,i,a)=>a.findIndex(x=>x.nome===l.nome&&x.club===l.club&&x.year===l.year)===i).slice(0,4).map(l=>{const a=legendAvatar(l.nome,l.club,l.year);return {nome:l.nome.toUpperCase(),img:a?(a.src.startsWith('/')?import.meta.env.BASE_URL+a.src.slice(1):a.src):undefined}})
  const festa=festaOn?{comp:comp??COMP_DO_TEMA[temaF]??'liga',nome:name,c1,c2,presidente:presidente??undefined,lendas:lendasF}:undefined
  const retratos=legends.filter((l,i,a)=>a.findIndex(x=>x.nome===l.nome&&x.club===l.club&&x.year===l.year)===i).map(l=>legendAvatar(l.nome,l.club,l.year)).filter((a):a is NonNullable<typeof a>=>!!a).slice(0,3).map(a=>a.src.startsWith('/')?import.meta.env.BASE_URL+a.src.slice(1):a.src)
- return <CampeaoCinema chave={`${tema??temaDoTitulo(title)}|${name}`} tema={tema??temaDoTitulo(title)} nome={name} crest={crest} mascote={mascot} retratos={retratos} dupla={duplaDoCampeao(est,uid,name)} festa={festa} onDone={onDone}/>
+ const dupla=duplaDoCampeao(est,uid,name)
+ // 🧑‍💼 08/12 (Diego: "deveria aparecer o nome do usuário que ganhou a copa… qualquer competição, duplas também, liga também"): o nome de
+ // quem ganhou embaixo do clube. Dupla já aparece pela linha 🤝. Robô não tem nome de gente: nada aparece.
+ const limpa=(x?:string)=>(x??'').replace(/\p{Extended_Pictographic}|\uFE0F/gu,'').trim()
+ const quem=dupla?null:(()=>{const ms=est?.managers??[];const m=(uid?ms.find(x=>est?.seatUids?.[x.id]===uid):undefined)??ms.find(x=>x.teamName===name||x.name===name)
+  const cand=m?(m.isHuman?[limpa(m.name),limpa(m.teamName)]:[]):[limpa(tecnico)]
+  return cand.find(n=>n&&n.toLowerCase()!==limpa(name).toLowerCase())??null})()
+ return <CampeaoCinema chave={`${tema??temaDoTitulo(title)}|${name}`} tema={tema??temaDoTitulo(title)} nome={name} crest={crest} mascote={mascot} retratos={retratos} dupla={dupla} tecnico={quem} festa={festa} onDone={onDone}/>
 }
 export function OwnerChampionBanner({title,name,crest,trophy,mascot,legends=[],line,extra,own=false,head,faixa,tema,uid}:{uid?:string;tema?:TemaCampeao;head?:string;faixa?:string;title:string;name:string;crest?:ReactNode;trophy:ReactNode;mascot?:ReactNode;legends?:{nome:string;club:string;year:number}[];line?:ReactNode;extra?:ReactNode;own?:boolean}){
  const portraits=legends.filter((l,i,a)=>a.findIndex(x=>x.nome===l.nome&&x.club===l.club&&x.year===l.year)===i).map(l=>({l,art:legendAvatar(l.nome,l.club,l.year)})).filter(x=>x.art).slice(0,3)

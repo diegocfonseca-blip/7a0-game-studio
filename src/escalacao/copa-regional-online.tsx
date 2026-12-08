@@ -907,7 +907,7 @@ export function CopaRegionalTorneio({ copa, ficha, roomId, meuUid, souDono, aoCa
         const c = mundo.campeao, fin = mundo.ko[mundo.ko.length - 1].ties[0]
         const art = artilhariaRegional(mundo).slice(0, 5)
         return <>
-          <CampeaoCinemaDe sala comp={copa} uid={entrants[c].uid} tema="regional" title={nomeCopa(copa)} name={entrants[c].pais} crest={<SeloClube clube={entrants[c].pais} size={52}/>} legends={entrants[c].xi.filter(x=>x.fame>=5).map(x=>({nome:x.name,club:x.club,year:x.year}))}/>
+          <CampeaoCinemaDe sala comp={copa} uid={entrants[c].uid} tecnico={entrants[c].humano?entrants[c].club:undefined} tema="regional" title={nomeCopa(copa)} name={entrants[c].pais} crest={<SeloClube clube={entrants[c].pais} size={52}/>} legends={entrants[c].xi.filter(x=>x.fame>=5).map(x=>({nome:x.name,club:x.club,year:x.year}))}/>
           {ownerVisual ? <OwnerChampionBanner uid={entrants[c].uid} tema="regional" title={nomeCopa(copa)} name={entrants[c].pais} crest={<SeloClube clube={entrants[c].pais} size={52}/>} trophy={<Trofeu comp={copa} size={210}/>} own={isYou(c)} legends={entrants[c].xi.filter(x=>x.fame>=5).map(x=>({nome:x.name,club:x.club,year:x.year}))} mascot={MASCOTES[mascoteKeyDoTime(entrants[c].club)??'']} line={`${tr('Final','Final')}: ${entrants[fin.h].pais} ${fin.g[0]} × ${fin.g[1]} ${entrants[fin.a].pais}`}/> : (
           <div style={{ ...box(isYou(c) ? `linear-gradient(150deg,#FFE79A,${GOLD} 55%,#E8A200)` : '#fff'), color: INK, padding: 14, marginBottom: 10, textAlign: 'center' }}>
             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-end', gap: 10 }}><SeloClube clube={entrants[c].pais} size={70} /><Trofeu comp={copa} size={64} /></div>
