@@ -8,6 +8,7 @@ import {PrateleiraRivalidades} from './rivalidades-sala'
 import {tr} from './lang'
 import type {Entrant} from './copa-mundo'
 import {FORMATIONS,SECTORS} from './types'
+import {CampinhoInscrito} from './copa-abas-antiga'
 import './football-cup-view.css'
 
 export type CupGame={h:number;a:number;ev:{name:string;min:number;home:boolean;assist?:string}[];step:number;pen?:[number,number]|null;leg?:string}
@@ -17,10 +18,10 @@ export type CupStat={name:string;team:number;total:number}
 const noop=()=>{}
 
 /** Presentation consumes revealed tournament data; it never simulates or advances a step. */
-export function FootballCupView({title,phase,detail,entrants,uids,crest,stages,currentStage,tables,stats,step,minute,finished,broadcast,transition,controls,tactics,ceremony,onClose,tournamentKey}:{
+export function FootballCupView({title,phase,detail,entrants,uids,crest,stages,currentStage,tables,stats,step,minute,finished,broadcast,transition,controls,tactics,ceremony,onClose,tournamentKey,done}:{
  title:string;phase:string;detail?:string;entrants:Entrant[];uids:(string|undefined)[];crest:(index:number,size:number)=>ReactNode;
  stages:CupStage[];currentStage:string;tables:CupTable[];stats:{goals:CupStat[];assists:CupStat[]};step:number;minute:number;finished:boolean;
- broadcast:ReactNode;transition:ReactNode;controls:ReactNode;tactics:ReactNode;ceremony?:ReactNode;onClose:()=>void;tournamentKey:string
+ broadcast:ReactNode;transition:ReactNode;controls:ReactNode;tactics:ReactNode;ceremony?:ReactNode;onClose:()=>void;tournamentKey:string;/** a copa INTEIRA acabou (não só o jogo) */done?:boolean
 }){
  const {state}=useEsc(),navigation=useFootballMatchNavigation(state.roomId??'',true)
  const my=entrants.findIndex(t=>t.you),current=stages.find(s=>s.id===currentStage)??stages[0]
@@ -72,10 +73,11 @@ export function FootballCupView({title,phase,detail,entrants,uids,crest,stages,c
     {!selected?.known?<p className="fp-cup-notice">{tr('Os confrontos serão definidos após a classificação.','The matches will be defined after qualification.')}</p>:<div className="fp-cup-games">{selected.games.map(game)}</div>}
    </section>
    <section className="fp-cup-panel" hidden={navigation.page!=='stats'} aria-label={tr('Estatísticas da Copa','Cup stats')}><p>{tr('Somente jogos encerrados desta competição.','Only finished matches from this competition.')}</p>{statNodes()}</section>
-   <section className="fp-cup-panel" hidden={navigation.page!=='squad'} aria-label={tr('Elencos da Copa','Cup squads')}><label>{tr('TIME DESTA COMPETIÇÃO','TEAM IN THIS COMPETITION')}<select value={team} onChange={e=>setTeam(Number(e.target.value))}>{entrants.map((t,i)=><option key={i} value={i}>{t.pais} · {t.club}</option>)}</select></label><section className="fp-cup-card"><h3>{crest(team,32)} {entrants[team].pais} · {formation??tr('11 inscritos','Registered XI')}</h3><p>{entrants[team].club}</p><div className="fp-cup-xi">{(['ATA','MEI','LAT','ZAG','GOL'] as const).map(sec=><div key={sec}>{entrants[team].xi.filter(c=>c.sec===sec).map(c=><span key={`${c.name}:${c.club}:${c.year}`}><b>{c.name}</b><small>{sec} · {c.club} {c.year}</small></span>)}</div>)}</div><small>{tr('Escalação inscrita nesta Copa. As regras de convocação permanecem as da competição.','The squad registered for this Cup. The competition’s selection rules still apply.')}</small></section></section>
+   <section className="fp-cup-panel" hidden={navigation.page!=='squad'} aria-label={tr('Elencos da Copa','Cup squads')}><label>{tr('TIME DESTA COMPETIÇÃO','TEAM IN THIS COMPETITION')}<select value={team} onChange={e=>setTeam(Number(e.target.value))}>{entrants.map((t,i)=><option key={i} value={i}>{t.pais} · {t.club}</option>)}</select></label>{/* 🟩 07/12 (Diego, Super Mundial da sala: "elenco com visual estranho… tem competição que não é assim"): o MESMO campinho das outras copas (bonecos na grama), nunca lista de caixinhas */}<CampinhoInscrito t={entrants[team]} titulo={<>{crest(team,22)} {entrants[team].pais}{formation?` · ${formation}`:''}</>}/></section>
    <section className="fp-cup-panel" hidden={navigation.page!=='rivals'} aria-label={tr('Rivalidades da Copa','Cup rivalries')}><PrateleiraRivalidades amigos={friends} mapa={records} proximo={null} meuTime={entrants[my]?.pais??''} hideNext classico/></section>
    {ceremony}
-   <button type="button" className="ll31-back-room" onClick={onClose}>{tr('VOLTAR À SALA','BACK TO THE ROOM')}</button>
+   {/* 🚪 07/12: o "Voltar à sala" só aparece quando a copa ACABA — no meio dela as outras competições não têm esse botão (era a sensação de tela por cima da outra) */}
+   {done!==false&&<button type="button" className="ll31-back-room" onClick={onClose}>{tr('VOLTAR À SALA','BACK TO THE ROOM')}</button>}
   </main>
   <aside className="fp-cup-aside">{currentStage===stages[0]?.id?<div className="fp-cup-tables">{tableNodes[tables.findIndex(t=>t.rows.some(r=>r.t===my))]??tableNodes[0]}</div>:<section className="fp-cup-card"><h3>{tr('CHAVE DA FASE','CURRENT ROUND')}</h3><div className="fp-cup-aside-round">{current?.known?currentGames.map(game):tr('Confrontos a definir.','Matches to be defined.')}</div></section>}{rivalCard}{statNodes(3)}<FootballChatTarget/></aside>
  </div>

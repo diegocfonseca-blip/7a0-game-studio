@@ -6,7 +6,7 @@ import {passosRegional,tabelaDoLado,type MundoRegional} from './copa-regional'
 import {SeloClube} from './selo-clube'
 import {tr} from './lang'
 
-export function FootballRegionalCupView({title,world,entrants,step,minute,finished,field,renderMatch,transition,controls,tactics,ceremony,onClose,tournamentKey,ladoNames}:{
+export function FootballRegionalCupView({title,world,entrants,step,minute,finished,field,renderMatch,transition,controls,tactics,ceremony,onClose,tournamentKey,ladoNames,done}:{done?:boolean;
  title:string;world:MundoRegional;entrants:Entrant[];step:number;minute:number;finished:boolean;field:boolean;ladoNames:[string,string];
  renderMatch:(g:CupGame,pen:CupPenaltyPresentation)=>ReactNode;transition:ReactNode;controls:ReactNode;tactics:ReactNode;ceremony:ReactNode;onClose:()=>void;tournamentKey:string
 }){
@@ -23,5 +23,5 @@ export function FootballRegionalCupView({title,world,entrants,step,minute,finish
   for(const [name,map] of [[e.name,goals],[e.assist,assists]] as const)if(name){const key=`${team}:${name}`,old=map.get(key);map.set(key,{name,team,total:(old?.total??0)+1})}
  }
  const top=(map:typeof goals)=>[...map.values()].sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name)).slice(0,10)
- return <FootballCupView key={`${tournamentKey}:${entrants.find(e=>e.you)?.uid??'spectator'}`} title={title} phase={step<=P.RODADAS?`${tr('Rodada','Round')} ${Math.max(1,step)}/${P.RODADAS}`:stages.find(s=>s.id===currentStage)?.label??title} entrants={entrants} uids={entrants.map(e=>e.uid)} crest={crest} stages={stages} currentStage={currentStage} tables={([0,1] as const).map(lado=>({title:ladoNames[lado],rows:tabelaDoLado(world,lado,step<=P.RODADAS&&!finished?Math.max(0,step-1):Math.min(P.RODADAS,step)),qualify:world.classificados[lado].length}))} stats={{goals:top(goals),assists:top(assists)}} step={step} minute={minute} finished={finished} broadcast={featured?<CupFeaturedGame matchId={tournamentKey} game={featured} entrants={entrants} crest={crest} minute={minute} field={field} render={renderMatch}/>:null} transition={transition} controls={controls} tactics={tactics} ceremony={ceremony} onClose={onClose} tournamentKey={tournamentKey}/>
+ return <FootballCupView done={done} key={`${tournamentKey}:${entrants.find(e=>e.you)?.uid??'spectator'}`} title={title} phase={step<=P.RODADAS?`${tr('Rodada','Round')} ${Math.max(1,step)}/${P.RODADAS}`:stages.find(s=>s.id===currentStage)?.label??title} entrants={entrants} uids={entrants.map(e=>e.uid)} crest={crest} stages={stages} currentStage={currentStage} tables={([0,1] as const).map(lado=>({title:ladoNames[lado],rows:tabelaDoLado(world,lado,step<=P.RODADAS&&!finished?Math.max(0,step-1):Math.min(P.RODADAS,step)),qualify:world.classificados[lado].length}))} stats={{goals:top(goals),assists:top(assists)}} step={step} minute={minute} finished={finished} broadcast={featured?<CupFeaturedGame matchId={tournamentKey} game={featured} entrants={entrants} crest={crest} minute={minute} field={field} render={renderMatch}/>:null} transition={transition} controls={controls} tactics={tactics} ceremony={ceremony} onClose={onClose} tournamentKey={tournamentKey}/>
 }
