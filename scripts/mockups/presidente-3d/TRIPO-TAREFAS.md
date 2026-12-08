@@ -1,0 +1,25 @@
+# Presidente 3D — gerações no Tripo (conta Studio do Diego, via MCP)
+
+Config de toda geração: image_to_model · family hd · v3.1-20260211 · texture standard · face_limit 40000.
+Chave de idempotência: `presidente-<tipo>-<nome>-v1`. Referências em `refs-pose-a/`. GLBs prontos em `glb/`.
+
+## Prontos (GLB no repo)
+corpo base (+ rig Mixamo) · roupa gala-dourada · roupa traje-real · cabelo marcelo · barba messi
+
+## Enviados em 08/12 (falta baixar) — task_id
+- roupa astro-rock 01a25628-2475-73e7-9707-b88c6807bee7
+- roupa mestre-envelopes 01a25628-2bcb-7d03-8e2a-9a2447ec9d91
+- roupa dono-lua 01a25628-31d1-7272-9603-8d2a0af9c1be
+- roupa presidente-cibernetico 01a25628-3721-77aa-a990-a9fa498cbc16
+- roupa lenda-varzea 01a25628-3b5e-79be-b366-19efaa58fd6c
+- roupa cavaleiro-clube 01a25628-b1ee-7310-804d-2600fc474e25
+- roupa rei-pregao 01a25628-b84a-712c-8413-9b43a2c6cecc
+- roupa magico 01a25628-bd69-7a6d-b2b3-025b48174de2
+- roupa astronauta 01a25628-c1bb-70e0-8898-b266276e107f
+- roupa executivo-futurista 01a25628-c74d-772c-b3f7-bd9fff5d72db
+
+## Falta enviar
+roupas 01–20 · cabelos 02–20 · barbas 01, 02, 04–07 · brinco
+
+## Pendências do Diego
+- "Faltou asas também, mas faça depois" (08/12): acessório de asas ainda sem arte.
