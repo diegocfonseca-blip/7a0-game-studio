@@ -1,4 +1,9 @@
-## 🧑‍💼 Presidente 3D pelo Tripo (08/12) — no editor SÓ na conta do Diego (branch, não publicado)
+## 🧑‍💼 Presidente 3D pelo Tripo (08/12) — 🟢 NO AR PRA TODOS no editor (Diego: "pode publicar p mim e todos já")
+
+**Noite de 08/12:** publicado pra todos (`PRESIDENTE_3D_GERAL = true` em `presidente-3d-catalogo.ts`; `false` volta só pro Diego). Pele
+corrigida (rosto e mãos pegam o tom). No PC a prévia fica presa na tela. Foto do presidente na Loja aumentou (96px → até 170px).
+Combinação sem 3D mostra o desenho 2D; nenhuma opção foi tirada.
+
 
 **Estado em 08/12 (noite):** boneco 3D girando no editor do presidente (`presidente-formulario.tsx`, trava `useSoDiego`), com o
 desenho 2D embaixo como reserva. 33 roupas + 51 cabeças em `public/presidente-3d/` (~21 MB, só baixa quem abre o editor). O resto do
