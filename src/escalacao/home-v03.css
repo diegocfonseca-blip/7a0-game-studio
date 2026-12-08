@@ -69,3 +69,4 @@
 
 /* 🔞 08/12 (Diego, auditoria AdSense): os 3 selos do rodapé, mesmo texto das páginas públicas (12 anos ou mais · sem apostas/prêmio/saque · pago sem vantagem) */
 .hv3-foot .hv3-selos{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.hv3-foot .hv3-selos span{display:inline-flex;align-items:center;gap:6px;background:#f4ecd6;color:#0c0c0c;border:2px solid #000;border-radius:999px;padding:5px 11px;font:700 11px Arial,sans-serif;box-shadow:2px 2px 0 #000}@media(max-width:760px){.hv3-foot .hv3-selos{justify-content:center}}
+.home-v03.hv3-limpa .hv3-hero:before{background-image:url('./img/home-leilao-v08.webp')}
