@@ -45,9 +45,16 @@ A conta tem limite de tarefas ao mesmo tempo (bateu com ~10 na fila): enviar em 
 - barba gullit-bigode 01a2562f-cb43-7ed7-87d2-ff4b9451d7ed
 - barba vozinha 01a2562f-d217-7f2d-a388-f1b7c763d8d2
 - brinco prateado 01a2562f-d71c-7a34-b782-e81f1b6c197f
+- roupa polo-azul 01a25632-10cb-7952-afe9-aa4286646756
+- roupa polo-verde 01a25632-155b-7614-8013-9b2312c1ba79
+- roupa camiseta-preta 01a25632-1a58-7a81-94df-25dbf40ae218
+- roupa social-branca 01a25632-1f3f-7e52-b551-f24970abfa27
+- roupa social-azul 01a25632-255d-7405-af23-6bf258ddf453
+- roupa blazer-classico 01a25632-2a5e-74c7-8ded-49fc0d16d158
+- roupa jaqueta-esportiva 01a25632-2f14-71c1-86c8-3fe80327ef7e
 
 ## Falta enviar
-roupas 01–20 (refs-pose-a/01..20; originais PNG só existiam no upload da sessão: usar os .webp convertidos pra PNG)
+roupas 08–20 (refs-pose-a/01..20; originais PNG só existiam no upload da sessão: usar os .webp convertidos pra PNG)
 
 ## Pendências do Diego
 - "Faltou asas também, mas faça depois" (08/12): acessório de asas ainda sem arte.
