@@ -1,3 +1,15 @@
+## 🐤 Tuiter Legends na Comunidade (08/12) — PUBLICADO só Diego + Futpoint
+- Aba Batismo da Comunidade (salas online) vira 🐤 Tuiter pra `TUITER_COMUNIDADE_TESTERS` (tuiter-legends.tsx; geral = `TUITER_COMUNIDADE_GERAL`). Mockup `scripts/mockups/tuiter-comunidade.png` aprovado.
+- Cor do tuíte = tier de quem postou (feed devolve `tier`); notícia do O Martelo em branco; torcida bot 0–3 por post (`ateTres`), grupos novos `tabela`/`doping`.
+- Notícias automáticas (`esc_tuiter_noticia`, cron `esc-tuiter-noticias` a cada 15 min, `esc_tuiter_noticias_tick`): rivalidade na ponta (1×/dia/div), briga pra subir e perigo de queda (sex–dom), campeão/lanterna/subiram/caíram no fechamento da semana, embalado (5+ títulos no dia, máx 3/dia), batismo novo. Doping/resenha SEM NOME pelo #admin (`esc_tuiter_resenha`); tirar os pontos do time segue à parte.
+- ⏳ Próximo: levar tudo pro Threads (grátis, até 250/dia) e Instagram stories (até ~50/dia, imagem do cartão com até 3 comentários). Precisa da conta @leilaolegends profissional ligada a página do Facebook + app na Meta (Diego). X custa ~US$0,015/post (sem plano grátis desde fev/2026).
+
+## 🔁🎽 Renovar assinatura com manto extra (08/12) — PUBLICADO
+- Vendria cancelou por engano ~37 assinaturas em 18/11 12:24 (Brasília); o plano some sozinho quando `valido_ate` passa (não existe carência de 5 dias no servidor).
+- Aviso "🎽 Assine hoje…" agora mostra os 2 mensais com botão (`aviso-conta.tsx`, mockup `scripts/mockups/aviso-renovar-manto-*.png`). `{PRAZO}` no texto = amanhã do dia em que a pessoa VÊ; a entrega do manto conta do `visto_em`.
+- Vigia de pagamentos (passo 4) manda sozinha: cortados pelo engano = no dia que vence; renovação que falhou (sem cancelar) = 5 dias vencido. Quem cancelou por conta própria não recebe. Manto 2 liberado pra quem já tinha o 1º.
+- ⏳ Nome (Diego 08/12): NÃO mexer agora. Proposta pendente de OK: quem perde plano e tem nome de quem paga vira iniciais após 5 dias (Neymar FC seneorlucas: 10 dias, até 17/12); reserva de quem perdeu plano é limpa pra prioridade voltar se assinar de novo; banner diz "Minha conta → Nome do seu time".
+- Lote 50 (42 cartas das copas/carreira no online) publicado; stories `scripts/posts/stories-2026-12-08-lote50.png`.
 ## 🧑‍💼 Presidente 3D pelo Tripo (08/12) — no editor SÓ na conta do Diego (branch, não publicado)
 
 **Estado em 08/12 (noite):** boneco 3D girando no editor do presidente (`presidente-formulario.tsx`, trava `useSoDiego`), com o
