@@ -59,9 +59,17 @@ A conta tem limite de tarefas ao mesmo tempo (bateu com ~10 na fila): enviar em 
 - roupa dia-jogo 01a25634-7b12-7989-a113-5916f4a82ea6
 - roupa inverno-estadio 01a25634-7f9f-7463-b0b2-0d7c43c686c9
 - roupa blazer-vinho 01a25634-84d8-7bf2-92b2-1c5ce2b0fd56
+- roupa jaqueta-metalica 01a25636-a538-70c9-af49-c3ec28626275
+- roupa jaqueta-couro 01a25636-aa14-7e98-849e-436ac2e7d41b
+- roupa smoking-branco 01a25636-ae5b-72f8-a5e1-623904aaf756
+- roupa presidente-motoqueiro 01a25636-b37c-704c-99be-4c58823ccc11
+- roupa magnata-retro 01a25636-b812-7637-a525-8a9f16b0235a
+- roupa streetwear 01a25636-bcea-7da1-85c3-84bf625d077e
 
 ## Falta enviar
-roupas 15–20 (refs-pose-a/01..20; originais PNG só existiam no upload da sessão: usar os .webp convertidos pra PNG)
+nada: as 32 roupas, 20 cabelos, 7 barbas e o brinco foram enviados. Próximo passo: baixar os GLBs
+(tripo_get_model_task -> model_ids -> tripo_get_model_asset -> model_url; host liberado no ambiente:
+tripo-data.rg1.data.tripo3d.com) e depois recortar cabelo/barba e montar o editor. (refs-pose-a/01..20; originais PNG só existiam no upload da sessão: usar os .webp convertidos pra PNG)
 
 ## Pendências do Diego
 - "Faltou asas também, mas faça depois" (08/12): acessório de asas ainda sem arte.
