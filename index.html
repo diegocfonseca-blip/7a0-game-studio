@@ -26,6 +26,15 @@
     <script>
     try { window.__llCookies = localStorage.getItem('ll_cookies') } catch (e) { window.__llCookies = null }
     if (window.__llCookies === 'nao') { (window.adsbygoogle = window.adsbygoogle || []).requestNonPersonalizedAds = 1 }
+    // 🍪 08/12 (auditoria, Diego "Sim" — por enquanto só na conta dele): quem ainda não escolheu fica com o Google ESPERANDO
+    // (pauseAdRequests); "Só o necessário" liga o não personalizado na hora e solta os pedidos. Liberar geral = COOKIE_ESPERA_GERAL = true.
+    window.__llEspera = (function () {
+      var COOKIE_ESPERA_GERAL = false
+      if (COOKIE_ESPERA_GERAL) return true
+      try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && /^sb-.*-auth-token$/.test(k)) { var v = JSON.parse(localStorage.getItem(k) || '{}'); var u = v.user || (v.currentSession && v.currentSession.user); if (u && u.email === 'diego.c.fonseca@gmail.com') return true } } } catch (e) {}
+      return false
+    })()
+    if (window.__llEspera && window.__llCookies !== 'sim' && window.__llCookies !== 'nao') { (window.adsbygoogle = window.adsbygoogle || []).pauseAdRequests = 1 }
     </script>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7150600438130611" crossorigin="anonymous"></script>
     <!-- 📈 Pixel da Meta (06/12, campanha do Diego). Só liga em leilaolegends.com: localhost, prévias e
@@ -90,6 +99,7 @@
             try { localStorage.setItem('ll_cookies', val) } catch (e) {}
             window.__llCookies = val
             if (window.fbq) window.fbq('consent', val === 'sim' ? 'grant' : 'revoke')
+            if (window.__llEspera) { var g = (window.adsbygoogle = window.adsbygoogle || []); if (val === 'nao') g.requestNonPersonalizedAds = 1; g.pauseAdRequests = 0 }
             d.remove()
           }
           return b
