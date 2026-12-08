@@ -98,11 +98,13 @@ window.render=t=>{
       if(tipo==='esq'||tipo==='dir')e.style.transform=`translateX(${(1-k)*(tipo==='esq'?-1100:1100)}px) rotate(${r}deg)`
       if(tipo==='zoom')e.style.transform=`scale(${vivo?2.2-1.2*k:0}) rotate(${r}deg)`
       if(tipo==='flip'){e.style.transform=`perspective(900px) rotateY(${(1-k)*100}deg) rotate(${r}deg) translateY(${bob}px) scale(${Math.max(0,k)})`;if(a>at+0.3&&a<at+0.42)flash=Math.max(flash,.45)}
+      if(tipo==='corte')e.style.transform=''
       if(tipo==='degrau')e.style.transform=`scaleY(${Math.max(0,k)})`
       if(e.dataset.flash&&a>at&&a<at+0.15)flash=Math.max(flash,+e.dataset.flash)
       if(e.dataset.pulsa&&vivo)e.style.transform+=` scale(${1+0.04*Math.sin(a*8)})`
     })
     el.querySelectorAll('[data-campo]').forEach(im=>{const de=+(im.dataset.at||0);const f=quadro(+(im.dataset.de||0),Math.max(0,a-de),im.dataset.hold);const max=+(im.dataset.max||9999);im.src=`campo${im.dataset.campo==='A'?'':im.dataset.campo}/q${String(Math.min(max,f)).padStart(4,'0')}.jpg`})
+    el.querySelectorAll('[data-bate]').forEach(e=>{const hits=e.dataset.bate.split(',').map(Number);let ang=-55;for(const h of hits){const d=a-h;if(d>-0.25&&d<0){ang=-55+55*(1-(-d/0.25))}else if(d>=0&&d<0.3){ang=0-35*(d/0.3);if(d<0.08)flash=Math.max(flash,.35)}}e.style.transform=`rotate(${ang}deg)`})
     el.querySelectorAll('[data-conta]').forEach(e=>{const [de,ate,at,du]=e.dataset.conta.split(',').map(Number);const k=cl((a-at)/du);e.textContent=Math.round(de+(ate-de)*k)+(e.dataset.suf||'')})
     el.querySelectorAll('[data-digita]').forEach(e=>{const tx=e.dataset.digita,at=+(e.dataset.at||0);e.textContent=tx.slice(0,Math.max(0,Math.floor((a-at)*12)))})
     el.querySelectorAll('[data-pisca-cursor]').forEach(e=>{e.style.opacity=Math.floor(a*2.5)%2?0:1})
