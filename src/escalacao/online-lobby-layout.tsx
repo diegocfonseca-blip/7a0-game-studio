@@ -29,15 +29,16 @@ export function OnlineLobbyTools({ children }: { children: ReactNode }) {
   return <details className="ll-hub-tools"><summary><span>{tr('TESTES E FERRAMENTAS', 'TESTS AND TOOLS')}<small>{tr('Carreira online e acessos de teste da conta', 'Online career and account test tools')}</small></span><span aria-hidden="true">⌄</span></summary><div className="ll-hub-tools-content">{children}</div></details>
 }
 
-type CommunityTab = 'campeoes' | 'ranking' | 'clas' | 'batismo'
+type CommunityTab = 'campeoes' | 'ranking' | 'clas' | 'batismo' | 'tuiter'
 const Community = createContext<{ enabled: boolean; active: CommunityTab }>({ enabled: false, active: 'ranking' })
 
-export function OnlineCommunity({ enabled, clans, children }: { enabled: boolean; clans: boolean; children: ReactNode }) {
+// 🐤 08/12 (Diego, mockup scripts/mockups/tuiter-comunidade.png): com `tuiter`, a aba Batismo vira o 🐤 Tuiter Legends
+export function OnlineCommunity({ enabled, clans, tuiter = false, children }: { enabled: boolean; clans: boolean; tuiter?: boolean; children: ReactNode }) {
   const [active, setActive] = useState<CommunityTab>('ranking')
   const id = useId(), buttons = useRef<Partial<Record<CommunityTab, HTMLButtonElement | null>>>({})
   const tabs: { key: CommunityTab; label: string }[] = [
     { key: 'campeoes', label: tr('Campeões', 'Champions') }, { key: 'ranking', label: tr('Ranking', 'Ranking') },
-    ...(clans ? [{ key: 'clas' as const, label: tr('Clãs', 'Clans') }] : []), { key: 'batismo', label: tr('Batismo', 'Named club') },
+    ...(clans ? [{ key: 'clas' as const, label: tr('Clãs', 'Clans') }] : []), tuiter ? { key: 'tuiter' as const, label: '🐤 Tuiter' } : { key: 'batismo' as const, label: tr('Batismo', 'Named club') },
   ]
   const current = tabs.some(t => t.key === active) ? active : 'ranking'
   return <Community.Provider value={{ enabled, active: current }}>
@@ -78,6 +79,11 @@ export function OnlineLobbyFooter({ enabled, children }: { enabled: boolean; chi
 }
 
 /** Hidden panels stay mounted: tabs do not re-fetch rankings or reset dialogs. */
+/** a aba está na tela? (sem as abas, todo painel aparece) — pra ler o banco só quando alguém olha */
+export function useAbaComunidade(name: CommunityTab): boolean {
+  const { enabled, active } = useContext(Community)
+  return !enabled || active === name
+}
 export function OnlineCommunityPanel({ name, children }: { name: CommunityTab; children: ReactNode }) {
   const { enabled, active } = useContext(Community), id = useContext(CommunityIds)
   return enabled ? <section className={`ll-hub-community-panel ll-hub-panel-${name}`} id={`${id}-${name}-panel`} role="tabpanel"
