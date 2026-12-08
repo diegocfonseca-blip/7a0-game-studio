@@ -1,3 +1,6 @@
+## 📅 Ranking por divisões: +1 ponto por dia jogado (08/12) — NO AR
+Pedido do Diego: quem termina pelo menos 1 partida no dia (liga/copa que acabou) ganha +1 PT, no máximo 1 por dia (vira à meia-noite de Brasília), desde 07/12. Soma em PTS, não em T. Contas ligadas seguem `esc_titulo_vale`. Mora em `esc_div_pontos` (migration `20261208150000_div_ponto_dia_jogado.sql`). Reverter = recriar a função só com os títulos. Fica de fora: ranking da semana de técnicos e de clãs (só títulos) — perguntar se ele quiser lá também.
+
 ## 🌐🏘️ Carreira online ganha 3 coisas da solo (07/12) — branch, NÃO publicado
 *"tudo que fizemos pro modo carreira deve ser feito tb pro carreira online"*. Um commit por item (revertível):
 - **Cenas/diário do bairro**: o diário é do aparelho (só o MEU clube, sem dinheiro/placar); espelho do leilão não grava; a foto do dono sai sem o diário. Trava: `scripts/testa-cenas-bairro-save.mts`.
