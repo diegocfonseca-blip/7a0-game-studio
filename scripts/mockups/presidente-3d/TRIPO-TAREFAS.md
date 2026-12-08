@@ -17,9 +17,15 @@ corpo base (+ rig Mixamo) · roupa gala-dourada · roupa traje-real · cabelo ma
 - roupa magico 01a25628-bd69-7a6d-b2b3-025b48174de2
 - roupa astronauta 01a25628-c1bb-70e0-8898-b266276e107f
 - roupa executivo-futurista 01a25628-c74d-772c-b3f7-bd9fff5d72db
+- cabelo puyol 01a25629-a5a4-7bef-8499-d7fe35c38bd4
+- cabelo pirlo 01a25629-aa22-795b-b445-628abce6ea51
+- cabelo ronaldinho 01a25629-af34-7464-8f7e-71510880d221
+- cabelo classico 01a25629-b343-7c9b-8e0d-611b08ffd889
+- cabelo neymar 01a25629-b773-7a19-8828-571a4841348b
+- cabelo messi 01a25629-bba4-7516-a186-3156b4fef246
 
 ## Falta enviar
-roupas 01–20 · cabelos 02–20 · barbas 01, 02, 04–07 · brinco
+roupas 01–20 · cabelos 08–20 · barbas 01, 02, 04–07 · brinco
 
 ## Pendências do Diego
 - "Faltou asas também, mas faça depois" (08/12): acessório de asas ainda sem arte.
