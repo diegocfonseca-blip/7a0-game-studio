@@ -1,7 +1,8 @@
 // 🧑‍💼 Presidente 3D (08/12): o boneco girando na hora de ESCOLHER o personagem. Carregado sob demanda (lazy),
 // então o three.js e os arquivos 3D só descem pra quem abre o editor. Arrastar gira; sem zoom e sem arrastar a câmera.
 // O tom de pele é pintado no próprio material: cada peça traz a cor de pele de referência dela (extras.pele) e o
-// shader troca só os pixels parecidos com essa pele — assim cabeça e corpo, que vieram de bonecos diferentes, ficam iguais.
+// shader troca os pixels com cara de pele (tom laranja-rosado, nem escuro de cabelo, nem dourado de roupa) — 08/12: o rosto, mais pálido,
+// também entra (antes ficava claro com a pele escura); o brilho de cada ponto é mantido, comprimido nos claros pra não estourar — assim cabeça e corpo, que vieram de bonecos diferentes, ficam iguais.
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
@@ -45,8 +46,9 @@ function vestir(peca: THREE.Group, alvo: { value: THREE.Vector3 }): THREE.Group 
       sh.vertexShader = 'varying vec3 vPc;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPc=position;')
       sh.fragmentShader = 'uniform vec3 uRef;uniform vec3 uAlvo;uniform float uCorte;uniform float uBhx;varying vec3 vPc;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
  vec3 cs=pow(max(diffuseColor.rgb,vec3(0.0)),vec3(1.0/2.2));float lt=dot(cs,vec3(.299,.587,.114)),lr=dot(uRef,vec3(.299,.587,.114));
- float dd=distance(cs/max(lt,1e-3),uRef/lr);float w=(1.0-smoothstep(0.08,0.18,dd))*smoothstep(0.62,0.85,lt/lr)*(1.0-smoothstep(1.55,1.9,lt/lr));
- vec3 tt=clamp(cs*(uAlvo/uRef),0.0,1.0);diffuseColor.rgb=pow(mix(cs,tt,w),vec3(2.2));
+ vec3 c8=cs*255.0;float mx=max(c8.r,max(c8.g,c8.b)),mn=min(c8.r,min(c8.g,c8.b)),sp=mx-mn;
+ float w=smoothstep(12.0,22.0,c8.r-c8.g)*smoothstep(2.0,10.0,c8.g-c8.b)*smoothstep(26.0,36.0,sp)*(1.0-smoothstep(140.0,165.0,sp))*smoothstep(100.0,120.0,c8.r)*smoothstep(0.6,0.75,lt/lr)*(1.0-smoothstep(0.0,14.0,(c8.g-c8.b)-(c8.r-c8.g)));
+ float kk=lt/lr;kk=kk<1.0?kk:1.0+(kk-1.0)*0.3;vec3 tt=clamp(uAlvo*kk,0.0,1.0);diffuseColor.rgb=pow(mix(cs,tt,w),vec3(2.2));
  if(uCorte>0.0&&vPc.x>uBhx-0.01&&(vPc.y>uCorte+0.003||(w>0.3&&abs(vPc.z)<0.025&&vPc.y>uCorte-0.025)))discard;`)
     }
     m.material = mat
