@@ -7,7 +7,7 @@ import json, re, subprocess, sys, pathlib
 aqui = pathlib.Path(__file__).parent
 nomes = {}
 for l in (aqui / 'TRIPO-TAREFAS.md').read_text().splitlines():
-    m = re.match(r'- (roupa|cabelo|barba|brinco) (\S+) ([0-9a-f-]{36})', l)
+    m = re.match(r'- (roupa|cabelo|barba|brinco|cabeca) (\S+) ([0-9a-f-]{36})', l)
     if m: nomes[m.group(3)] = f'{m.group(1)}-{m.group(2)}'
 dest = aqui / 'glb-bruto'; dest.mkdir(exist_ok=True)
 ok = 0

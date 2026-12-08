@@ -114,3 +114,28 @@ Chave: `presidente-cabeca-<cabelo>__<barba>-v1`, mesma configuração das outras
 - cabeca 06-neymar__02-classica 01a25696-cc1e-7778-bb77-4c508e4fa1d7
 - cabeca 06-neymar__03-messi 01a25696-d0a1-7c4d-8b31-39744f3059fc
 - cabeca 06-neymar__04-dani-bigode-cavanhaque 01a25696-d5c0-74b5-9372-e3ef5d7b0573
+- cabeca 06-neymar__05-valderrama-bigode 01a25697-5655-770d-bb83-4a787d543d06
+- cabeca 06-neymar__06-gullit-bigode 01a25697-5d4a-70fe-b944-41a2fdc2bff0
+- cabeca 06-neymar__07-vozinha 01a25697-62a1-7947-98b1-a9fc25c084bc
+- cabeca 07-messi__01-marcelo 01a25697-6742-735b-86fb-75a5cafd4f95
+- cabeca 07-messi__02-classica 01a25697-6cc5-70ab-ab82-8b24f6f15a67
+- cabeca 07-messi__03-messi 01a25698-6564-757b-a544-614152833503
+- cabeca 07-messi__06-gullit-bigode 01a25698-6c73-72c4-9b71-96d30acc352a
+- cabeca 07-messi__07-vozinha 01a25698-70b9-79e8-94bc-aa290ab50a1f
+- cabeca 08-cristiano__01-marcelo 01a25698-75f7-7237-bd8d-d94641e85fc9
+- cabeca 08-cristiano__02-classica 01a25698-7a73-7daa-b2bb-60b242280e6d
+- cabeca 08-cristiano__03-messi 01a25698-7ec7-7dc9-948e-17f857e33f5e
+- cabeca 08-cristiano__04-dani-bigode-cavanhaque 01a25698-840d-7185-a45c-6f624284e94c
+- cabeca 08-cristiano__05-valderrama-bigode 01a25698-8913-701a-a8a3-095691b47313
+- cabeca 08-cristiano__06-gullit-bigode 01a25698-8dba-733b-a07b-7198f4f4106d
+- cabeca 08-cristiano__07-vozinha 01a25698-9275-7a4a-89e3-cc1fc22646f4
+- cabeca 09-dani-alves__01-marcelo 01a25699-d2c5-71c9-abe3-27bcaf0bb92b
+- cabeca 09-dani-alves__02-classica 01a25699-d8ba-7a7a-894c-5662ba6ae9d7
+- cabeca 09-dani-alves__03-messi 01a25699-dd45-74e9-9843-9a463934fb49
+- cabeca 09-dani-alves__04-dani-bigode-cavanhaque 01a25699-e214-7398-86d5-3299dd891ff3
+- cabeca 09-dani-alves__05-valderrama-bigode 01a25699-e6ab-7dbd-a5c4-0ae38e129362
+- cabeca 09-dani-alves__06-gullit-bigode 01a25699-eafa-7dfb-9449-2eca1e0d3f62
+
+### Parou aqui (08/12, 17h): o Tripo respondeu `insufficient_balance` (créditos do Diego acabaram).
+59 cabeças enviadas; faltam 77 (de 09-dani-alves__07-vozinha em diante, ver refs-pose-a/cabecas/).
+Fotos que o Diego ainda não mandou: 02-puyol__04, 04-ronaldinho__04, 07-messi__04, 07-messi__05, 16-didi__03.
