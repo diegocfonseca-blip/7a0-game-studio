@@ -6,6 +6,14 @@ export interface MudancaJogador { data: string; tipo: 'entrou' | 'saiu' | 'nivel
 export const MUDANCAS_JOGADORES: MudancaJogador[] = [
   {
     "tipo": "nivel",
+    "nome": "Gerard Piqué",
+    "baralho": "EU",
+    "de": "craque",
+    "para": "lenda",
+    "data": "2026-12-08"
+  },
+  {
+    "tipo": "nivel",
     "nome": "Gareth Bale",
     "baralho": "EU",
     "de": "craque",
@@ -466,13 +474,6 @@ export const MUDANCAS_JOGADORES: MudancaJogador[] = [
   {
     "tipo": "entrou",
     "nome": "Antonio Valencia",
-    "baralho": "EU",
-    "nivel": "bom jogador",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Luke Shaw",
     "baralho": "EU",
     "nivel": "bom jogador",
     "data": "2026-11-10"
