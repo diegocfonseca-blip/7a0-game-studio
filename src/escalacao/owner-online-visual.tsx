@@ -18,7 +18,7 @@ import {useFootballMatchNavigation,registerFootballChatDock} from './football-ma
 import {FootballTacticsPanel} from './football-tactics-panel'
 import {useEscTalvez} from './store'
 import {useCenasSala} from './sport'
-import {usePresidenteDe} from './presidente-avatar'
+import {PresidenteDaConta,usePresidenteDe} from './presidente-avatar'
 import {coresDoClube} from './cenas-sala'
 import type {CompId} from './competicoes-visual'
 import {footballPlanRoom,footballPlanQuick} from './football-live-tactics'
@@ -229,7 +229,7 @@ export function CampeaoCinemaDe({title,name,crest,mascot,legends=[],tema,uid,onD
  const quem=dupla?null:(()=>{const ms=est?.managers??[];const m=(uid?ms.find(x=>est?.seatUids?.[x.id]===uid):undefined)??ms.find(x=>x.teamName===name||x.name===name)
   const cand=m?(m.isHuman?[limpa(m.name),limpa(m.teamName)]:[]):[limpa(tecnico)]
   return cand.find(n=>n&&n.toLowerCase()!==limpa(name).toLowerCase())??null})()
- return <CampeaoCinema chave={`${tema??temaDoTitulo(title)}|${name}`} tema={tema??temaDoTitulo(title)} nome={name} crest={crest} mascote={mascot} retratos={retratos} dupla={dupla} tecnico={quem} festa={festa} onDone={onDone}/>
+ return <CampeaoCinema chave={`${tema??temaDoTitulo(title)}|${name}`} tema={tema??temaDoTitulo(title)} nome={name} crest={crest} mascote={mascot} retratos={retratos} dupla={dupla} tecnico={quem} rosto={quem&&donoUid?<PresidenteDaConta uid={donoUid} size={46} reserva={<span>🧑‍💼</span>}/>:null} festa={festa} onDone={onDone}/>
 }
 export function OwnerChampionBanner({title,name,crest,trophy,mascot,legends=[],line,extra,own=false,head,faixa,tema,uid}:{uid?:string;tema?:TemaCampeao;head?:string;faixa?:string;title:string;name:string;crest?:ReactNode;trophy:ReactNode;mascot?:ReactNode;legends?:{nome:string;club:string;year:number}[];line?:ReactNode;extra?:ReactNode;own?:boolean}){
  const portraits=legends.filter((l,i,a)=>a.findIndex(x=>x.nome===l.nome&&x.club===l.club&&x.year===l.year)===i).map(l=>({l,art:legendAvatar(l.nome,l.club,l.year)})).filter(x=>x.art).slice(0,3)

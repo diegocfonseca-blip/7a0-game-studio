@@ -52,3 +52,4 @@
 .cc-efeito.neon{background:linear-gradient(90deg,transparent,#c084fc 30%,transparent 32%,transparent 68%,#FFC400 70%,transparent) 0 18%/100% 6px no-repeat,linear-gradient(90deg,transparent,#FFC400 30%,transparent 32%,transparent 68%,#c084fc 70%,transparent) 0 82%/100% 6px no-repeat;filter:drop-shadow(0 0 12px #c084fc);animation:cc-pulsa .6s infinite alternate}
 .cc-efeito.fumaca{background:radial-gradient(circle at 8% 90%,var(--c1) 0,transparent 35%),radial-gradient(circle at 92% 90%,var(--c2) 0,transparent 35%);filter:blur(28px);opacity:.75;animation:cc-fumaca 4s ease-in-out infinite alternate}
 @keyframes cc-fumaca{to{transform:translateY(-6%) scale(1.08)}}
+.cc-quem{display:flex;align-items:center;justify-content:center;gap:10px}

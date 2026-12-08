@@ -95,7 +95,8 @@ export function useEsperaFestaCampeao(ligado: boolean): boolean {
   return ligado && (graca || fila.length > 0)
 }
 
-export function CampeaoCinema({ chave, tema, nome, crest, retratos, mascote, dupla, tecnico, festa, onDone }: {
+export function CampeaoCinema({ chave, tema, nome, crest, retratos, mascote, dupla, tecnico, rosto, festa, onDone }: {
+  /** 🧑‍💼 08/12: o boneco do presidente de quem ganhou (ao lado do nome) */ rosto?: ReactNode;
   /** 🧑‍💼 08/12: o nome de quem ganhou (gente), embaixo do clube */ tecnico?: string | null;
   chave: string; tema: TemaCampeao; nome: string; crest?: ReactNode; retratos: string[]; mascote?: ReactNode; /** 🤝 01/12: "Ana & Beto" quando o campeão é uma DUPLA */ dupla?: string | null; /** 🎬 01/12: sala online — o pódio em festa (trecho gravado) no lugar da arte parada */ festa?: Omit<DadosFesta, 'escudo' | 'mascote'>; onDone?:()=>void
 }) {
@@ -194,7 +195,7 @@ export function CampeaoCinema({ chave, tema, nome, crest, retratos, mascote, dup
         <div className="cc-ttl">{tr(...T.ttl)}</div>
         <div className="cc-nome">{nome}</div>
         {dupla && <div className="cc-dupla">🤝 {dupla}</div>}
-        {!dupla && tecnico && <div className="cc-dupla">🧑‍💼 {tecnico}</div>}
+        {!dupla && tecnico && <div className="cc-dupla cc-quem">{rosto ?? <span>🧑‍💼</span>}<span>{tecnico}</span></div>}
         <div className="cc-fita" />
       </div>
       {retratos.length > 0 && <div className="cc-lendas">{retratos.slice(0, 3).map((src, i) => <img key={src} src={src} alt="" className={`n${i}`} />)}</div>}
