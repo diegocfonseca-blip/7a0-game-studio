@@ -100,6 +100,19 @@ export function RankingDivisoes({ logado }: { logado: boolean }) {
     })
     return () => { vivo = false }
   }, [div])
+  // 🖋 08/12 (Diego: "escudo de batismo é pelo e-mail, não pelo nome"): o escudo de cada linha vem do batismo da CONTA
+  // (`esc_batismos_das_contas`); sem batismo, segue pelo nome do time. A minha linha usa a minha conta.
+  const [bat, setBat] = useState<Record<string, string>>({})
+  const [meuUid, setMeuUid] = useState<string | null>(null)
+  useEffect(() => { void supabase.auth.getUser().then(({ data }) => setMeuUid(data?.user?.id ?? null), () => {}) }, [])
+  useEffect(() => {
+    if (!p) return
+    const uids = [...p.linhas.map(l => l.uid), ...(meuUid ? [meuUid] : [])].filter(u => /^[0-9a-f-]{36}$/.test(u))
+    if (!uids.length) return
+    let vivo = true
+    void supabase.rpc('esc_batismos_das_contas', { p_uids: uids }).then(({ data }) => { if (vivo && data && typeof data === 'object') setBat(b => ({ ...b, ...(data as Record<string, string>) })) }, () => {})
+    return () => { vivo = false }
+  }, [p, meuUid])
   // 📊 07/12: quem veio pelo banner da home ("Ver minha divisão") cai direto aqui
   useEffect(() => {
     if (!p) return
@@ -149,7 +162,7 @@ export function RankingDivisoes({ logado }: { logado: boolean }) {
           <div key={l.pos}>
             <div onClick={() => { if (contaValida(l.uid)) abrePerfilSolto(l.uid) }} style={{ cursor: contaValida(l.uid) ? 'pointer' : 'default', display: 'flex', alignItems: 'center', gap: 6, padding: '4px 5px', borderTop: '1px solid #0001', background: bg, ...(ehEu ? { border: `2px dashed ${INK}`, borderRadius: 7 } : {}) }}>
               <span style={{ ...OSW, fontSize: 11.5, width: 24 }}>{l.pos}º</span>
-              <span style={{ width: 22, display: 'flex', justifyContent: 'center' }}>{time ? <Escudo nome={time} size={20} /> : null}</span>
+              <span style={{ width: 22, display: 'flex', justifyContent: 'center' }}>{time || bat[l.uid] ? <Escudo nome={bat[l.uid] || time} size={20} /> : null}</span>
               <b style={{ ...OSW, flex: 1, fontSize: 12.5, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{time || '—'}</b>
               <span style={{ ...OSW, fontSize: 12.5, width: 28, textAlign: 'center' }}>{l.pts}</span>
               <span style={{ ...OSW, fontSize: 12, width: 18, textAlign: 'center', color: '#5a5240' }}>{l.t}</span>
@@ -171,7 +184,7 @@ export function RankingDivisoes({ logado }: { logado: boolean }) {
           <div style={{ ...OSW, textAlign: 'center', fontSize: 14, letterSpacing: '.3em', color: '#9a907a', padding: '2px 0', borderTop: '1px solid #0001' }}>···</div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 5px', background: '#fff', border: `2px dashed ${INK}`, borderRadius: 7 }}>
             <span style={{ ...OSW, fontSize: 11.5, width: 24 }}>{eu ? `${eu.pos}º` : '—'}</span>
-            <span style={{ width: 22, display: 'flex', justifyContent: 'center' }}>{time ? <Escudo nome={time} size={20} /> : null}</span>
+            <span style={{ width: 22, display: 'flex', justifyContent: 'center' }}>{time || (meuUid && bat[meuUid]) ? <Escudo nome={(meuUid && bat[meuUid]) || time} size={20} /> : null}</span>
             <b style={{ ...OSW, flex: 1, fontSize: 12.5, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{time ? `${time} · ${tr('VOCÊ', 'YOU')}` : tr('VOCÊ · ainda sem título nesta semana', 'YOU · no title yet this week')}</b>
             <span style={{ ...OSW, fontSize: 12.5, width: 28, textAlign: 'center' }}>{eu?.pts ?? 0}</span>
             <span style={{ ...OSW, fontSize: 12, width: 18, textAlign: 'center', color: '#5a5240' }}>{eu?.t ?? 0}</span>

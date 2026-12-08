@@ -100,6 +100,15 @@ export function PerfilPublico({ uid, onClose, onAbrirOutro }: { uid: string; onC
   const abrir = (u: string) => { if (onAbrirOutro) onAbrirOutro(u); else setAtual(u) }
   const acao = async (fn: () => PromiseLike<unknown>) => { setOcupado(true); try { await fn() } finally { setOcupado(false); carrega(atual) } }
 
+  // 🖋 08/12 (Diego: batismo é pelo e-mail): quem tem batismo aparece com o clube do BATISMO (escudo dele); sem batismo, o da carreira
+  const [batismo, setBatismo] = useState<string | null>(null)
+  useEffect(() => {
+    setBatismo(null)
+    if (!atual) return
+    let vivo = true
+    void supabase.rpc('esc_batismos_das_contas', { p_uids: [atual] }).then(({ data }) => { const v = (data as Record<string, string> | null)?.[atual]; if (vivo && v) setBatismo(v) }, () => {})
+    return () => { vivo = false }
+  }, [atual])
   const bonecoDele = usePresidenteDe(p && p !== 'erro' ? p.uid : null) // 🧍 04/12: o próprio perfil sem boneco ganha o convite pra montar
   const perk = vesteCor(APOIO_PERKS[(p && p !== 'erro' && p.tier && APOIO_PERKS[p.tier]) ? p.tier : 'bege'], p && p !== 'erro' && p.cor && p.cor in CORES_EXTRA ? p.cor as CorExtra : null) // 🎨 02/11
   return (
@@ -116,7 +125,7 @@ export function PerfilPublico({ uid, onClose, onAbrirOutro }: { uid: string; onC
           </div>
           <div style={{ position: 'relative', zIndex: 2, minWidth: 0, alignSelf: 'flex-start', paddingBottom: 12 }}>
             <div style={{ ...OSW, fontSize: 22, lineHeight: 1, color: INK }}>{p.nome}</div>
-            {p.clube && <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4, ...OSW, fontSize: 13, color: INK }}><Escudo nome={p.clube} size={22} />{p.clube}</div>}
+            {(batismo || p.clube) && <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4, ...OSW, fontSize: 13, color: INK }}><Escudo nome={(batismo || p.clube)!} size={22} />{batismo || p.clube}</div>}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 6 }}>
               {p.fundador_n != null && <span style={{ ...OSW, fontSize: 10.5, background: INK, color: GOLD, borderRadius: 7, padding: '2px 7px' }}>🖋 {tr('Fundador nº', 'Founder no.')} {p.fundador_n}</span>}
               {p.tier === 'ouro' && <span style={{ ...OSW, fontSize: 10.5, background: INK, color: GOLD, borderRadius: 7, padding: '2px 7px' }}>👑 {tr('Lenda', 'Legend')}</span>}
