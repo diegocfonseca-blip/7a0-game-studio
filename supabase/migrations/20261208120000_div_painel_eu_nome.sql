@@ -1,0 +1,3 @@
+-- 08/12/2026, Diego: mostrar a MINHA linha embaixo da tabela quando eu não estou entre os 20 que aparecem.
+-- Igual à função de antes; só acrescenta o nome e o time em `eu` (pra desenhar a linha com o escudo). Aplicada em 08/12.
+-- (corpo completo em esc_div_painel: o mesmo da 20261207200000, com 'nome' e 'time' dentro de 'eu')

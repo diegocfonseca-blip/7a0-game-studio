@@ -17,7 +17,7 @@ const INK = '#0C0C0C', GOLD = '#FFC400', CREME = '#F4ECD6', GREEN = '#1B7A3D', R
 const OSW = { fontFamily: 'Oswald, sans-serif', fontWeight: 700 } as const
 
 type Linha = { pos: number; uid: string; nome: string | null; time: string | null; pts: number; t: number }
-type Painel = { semana: string; div: number; eu: { div: number; pos: number; pts: number; t: number } | null; corte: number | null; premios: boolean; linhas: Linha[] }
+type Painel = { semana: string; div: number; eu: { div: number; pos: number; pts: number; t: number; nome?: string | null; time?: string | null } | null; corte: number | null; premios: boolean; linhas: Linha[] }
 
 const DIVS = [
   { n: 1, curto: 'A', nome: tr('Série A', 'Série A'), cor: INK, fg: GOLD },
@@ -160,6 +160,24 @@ export function RankingDivisoes({ logado }: { logado: boolean }) {
           </div>
         )
       })}
+      {/* 📍 08/12 (Diego: "poderia aparecer minha posição separado embaixo do último… serve pra qualquer usuário que não aparece"):
+          quem está fora dos 20 da lista (ou ainda sem ponto, na Fila) vê a PRÓPRIA linha embaixo, separada por "···" */}
+      {(() => {
+        const foraDaLista = eu && eu.div === d && eu.pos > 20
+        const semPonto = !eu && fila
+        if (!foraDaLista && !semPonto) return null
+        const time = stripEmoji(eu?.time || eu?.nome || '').trim()
+        return <div data-minha-linha>
+          <div style={{ ...OSW, textAlign: 'center', fontSize: 14, letterSpacing: '.3em', color: '#9a907a', padding: '2px 0', borderTop: '1px solid #0001' }}>···</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 5px', background: '#fff', border: `2px dashed ${INK}`, borderRadius: 7 }}>
+            <span style={{ ...OSW, fontSize: 11.5, width: 24 }}>{eu ? `${eu.pos}º` : '—'}</span>
+            <span style={{ width: 22, display: 'flex', justifyContent: 'center' }}>{time ? <Escudo nome={time} size={20} /> : null}</span>
+            <b style={{ ...OSW, flex: 1, fontSize: 12.5, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{time ? `${time} · ${tr('VOCÊ', 'YOU')}` : tr('VOCÊ · ainda sem título nesta semana', 'YOU · no title yet this week')}</b>
+            <span style={{ ...OSW, fontSize: 12.5, width: 28, textAlign: 'center' }}>{eu?.pts ?? 0}</span>
+            <span style={{ ...OSW, fontSize: 12, width: 18, textAlign: 'center', color: '#5a5240' }}>{eu?.t ?? 0}</span>
+          </div>
+        </div>
+      })()}
       <p style={{ margin: '8px 0 0', fontSize: 9.5, fontWeight: 600, color: '#7a7160', lineHeight: 1.4 }}>
         <b style={{ color: INK }}>PTS</b> = {tr('pontos (cada título vale pelo tamanho da sala)', 'points (each title is worth the room size)')} · <b style={{ color: INK }}>T</b> = {tr('títulos na semana (desempate)', 'titles this week (tiebreaker)')}
         {!p.premios && <><br />🎁 {tr('O prêmio de cartas das divisões começa em breve; até lá vale o prêmio de sempre do ranking da semana.', 'Division card prizes start soon; until then the usual weekly ranking prize applies.')}</>}
