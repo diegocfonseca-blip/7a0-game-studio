@@ -39,12 +39,15 @@ const CORTE=0.862; // logo abaixo do queixo
  const base=norm(await load('roupa-camiseta-branca'));
  const R=norm(await load(roupa));const boneco=new THREE.Group();
  const usa=async nome=>{const P=norm(await load(nome));const e=base.larg/P.larg;P.g.scale.setScalar(e);P.g.updateMatrixWorld(true);return P};
+ // caixa do queixo: quando tem barba, essa parte do rosto (pele + barba juntas) vem INTEIRA do boneco da barba
+ const naCaixa=(y,x,raio,f=0)=>y>0.846-f&&y<0.912+f&&x>0.010-f&&raio<0.080+f; // f = folga: a barba entra com sobra por cima do corte
+ const semQueixo=(y,pele,x,raio)=>bar&&pele&&naCaixa(y,x,raio);
  if(cab){ // a cabeça inteira vem do boneco do cabelo; a roupa perde só a PELE acima do corte (a gola fica)
   boneco.add(filtra(R.g,base.alt,(y,pele,branco,raio)=>!((y>CORTE&&pele)||(y>CORTE+0.02&&raio<0.09))));
   const P=await usa(cab);
-  boneco.add(filtra(P.g,base.alt,(y,pele,branco,raio)=>(y>=CORTE&&!branco)||(y>0.62&&raio<0.15&&!branco&&(!pele||(y>0.80&&raio>0.065)))));
- }else boneco.add(R.g);
- if(bar){const P=await usa(bar);const o=filtra(P.g,base.alt,(y,pele,branco,raio,nPele,x)=>y>0.835&&y<0.935&&nPele<4&&!branco&&x>-0.015&&raio<0.1,{x:0,z:0,semPele:true});o.scale.setScalar(1.012);o.position.y=-base.alt*0.93*0.012;boneco.add(o)}
+  boneco.add(filtra(P.g,base.alt,(y,pele,branco,raio,nP,x)=>!semQueixo(y,pele,x,raio)&&((y>=CORTE&&!branco)||(y>0.62&&raio<0.15&&!branco&&(!pele||(y>0.80&&raio>0.065))))));
+ }else boneco.add(filtra(R.g,base.alt,(y,pele,branco,raio,nP,x)=>!semQueixo(y,pele,x,raio)));
+ if(bar){const P=await usa(bar);const o=filtra(P.g,base.alt,(y,pele,branco,raio,nP,x)=>naCaixa(y,x,raio,0.012)&&!branco);o.scale.setScalar(1.004);o.position.y=-base.alt*0.88*0.004;boneco.add(o)}
  const piv=new THREE.Group();piv.add(boneco);s.add(piv);
  const zoom=q.get('zoom'),alt=base.alt;
  const N=4,o=-Math.PI/2,angs=[o,o+Math.PI/4,o+Math.PI/2,o+Math.PI];r.autoClear=false;r.clear();
