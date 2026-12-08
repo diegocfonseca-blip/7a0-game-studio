@@ -464,10 +464,16 @@ function noTema(id: string, it: Item): boolean {
 
 const CACHE = new Map<string, Item[]>()
 /** as cartas de um tema numa posição (com a pessoa repetida só uma vez é no SORTEIO, não aqui) */
+// ⚽🟦 08/12 (Diego: "peguei o Família de Boleiro, tinha vindo lenda e não apareceu"): no FUTSAL os pacotes são só Goleiro,
+// Defesa e Ataque — Defesa (vaga ZAG) junta zagueiros + laterais e Ataque (vaga ATA) junta atacantes + meias, a MESMA régua do
+// baralho do futsal (`ancoraFutsal`) e da Copa no futsal (`poolComFutsal`). Antes nasciam pacotes de LAT/MEI sem vaga e iam pro lixo.
+let JUNTA_FUTSAL = false
+export function conquistasNoFutsal(v: boolean): void { JUNTA_FUTSAL = v }
+const casaPos = (itPos: Sector, pos: Sector) => itPos === pos || (JUNTA_FUTSAL && ((pos === 'ZAG' && itPos === 'LAT') || (pos === 'ATA' && itPos === 'MEI')))
 export function cartasDoTema(id: string, pos: Sector): Item[] {
-  const k = `${id}|${pos}`
+  const k = `${id}|${pos}|${JUNTA_FUTSAL ? 'fs' : ''}`
   let l = CACHE.get(k)
-  if (!l) { l = todas().filter(it => it.pos === pos && noTema(id, it)); CACHE.set(k, l) }
+  if (!l) { l = todas().filter(it => casaPos(it.pos, pos) && noTema(id, it)); CACHE.set(k, l) }
   return l
 }
 

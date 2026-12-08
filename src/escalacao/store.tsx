@@ -1315,7 +1315,7 @@ import { pack, unpack, packCom, unpackCom } from './netpack'
 import { paisDaCarta } from './liga-draft' // 🏳️ leilão de Seleções (31/10)
 import { donoSaiDoBafo } from './bafo2-sair'
 import { calendarioBafo } from './bafo2'
-import { pacotesConquistas, chaveCartaTema, type MemoriaConquistas } from './conquistas' // 🏅 Leilão de Conquistas (25/11)
+import { pacotesConquistas, chaveCartaTema, conquistasNoFutsal, type MemoriaConquistas } from './conquistas' // 🏅 Leilão de Conquistas (25/11)
 import { premioDaLiga, premiosCopaDraft, cartaPermitidaDraft, type RegrasDraft, ordemDoDraft, nomesOcupados, cartasLivres, acharCarta, chaveJogador, escolhaAutomatica, podemSair, DRAFT_ESCOLHA_MS, DRAFT_ESCOLHA_MINHA_MS, DRAFT_REVELA_MS, type DraftCarry, MLD_DRAFT_VALOR, MLD_ESCALA_MS, MLD_LEILAO_MS, MLD_IGUALAR_MS, podemSairMinha, reservaMaisBarata, podeIrProLeilao, martelo, xiPorOrdem, podeSondarCarta, botDaSobra, botPodeSoltar, ordenaBotPelaForca, podePassarDraft, type LoteDraft, setDraftBasquete, elencoMaxDraft, titularesDraft, baralhoDoDraft } from './liga-draft' // 📋 Liga Draft (19/10)
 import { pixel } from './pixel' // 📈 pixel da Meta (06/12)
 
@@ -2671,7 +2671,11 @@ function buildDeckConquistas(managers: Manager[], rng: () => number, used: Set<s
   const alvo = Math.max(1, managers.length) + 1
   const mem = memoriaConquistas()
   const nova: MemConq = { t: [], c: [] }
+  // ⚽🟦 08/12: no futsal só nascem pacotes de Goleiro, Defesa (ZAG = zagueiros + laterais) e Ataque (ATA = atacantes + meias)
+  const fut = managers.some(m => ehFutsal(m.formation))
+  conquistasNoFutsal(fut)
   for (const pos of SECTORS) {
+    if (fut && (pos === 'LAT' || pos === 'MEI')) continue
     const need = Math.max(1, ...managers.map(m => baseSlots(m.formation, pos)))
     const pk = pacotesConquistas(pos, alvo, need + 1, need, rng, c => used.has(ident(c)), mem)
     for (const p of pk) { nova.t.push(`${p.tema.id}·${pos}`); for (const c of p.cartas) nova.c.push(chaveCartaTema(c)) }
@@ -2685,6 +2689,7 @@ function buildDeckConquistas(managers: Manager[], rng: () => number, used: Set<s
     })
     deck[pos] = shuffle(deck[pos], rng)
   }
+  conquistasNoFutsal(false)
   RECENT_CONQ.push(nova); while (RECENT_CONQ.length > CONQ_MEM_MAX) RECENT_CONQ.shift()
   try { localStorage.setItem(CONQ_MEM_KEY, JSON.stringify(RECENT_CONQ)) } catch { /* sem espaço/privado: fica só na memória */ }
   return deck
