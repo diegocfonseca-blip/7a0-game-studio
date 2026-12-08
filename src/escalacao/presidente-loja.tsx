@@ -34,7 +34,7 @@ export function MeuPresidenteLoja() {
       {t('🧑‍💼 Meu presidente', '🧑‍💼 My president')} <span style={{ fontFamily: 'Arial, sans-serif', fontSize: 11, fontWeight: 700, textTransform: 'none', color: 'rgba(12,12,12,.55)' }}>{t('você, no jogo', 'you, in the game')}</span>
     </h2>
     <div style={card}>
-      <div style={{ width: 96, flex: '0 0 96px', background: CREAM, border: `2px solid ${INK}`, borderRadius: 10, overflow: 'hidden' }}>
+      <div style={{ width: 'clamp(112px, 30vw, 170px)', flex: '0 0 auto', background: CREAM, border: `2px solid ${INK}`, borderRadius: 10, overflow: 'hidden' }}>
         {v ? <PresidenteCamadas ids={camadasDoPresidente(v)} /> : <div style={{ aspectRatio: '2/3', display: 'grid', placeItems: 'center', fontSize: 40 }}>🧑‍💼</div>}
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>

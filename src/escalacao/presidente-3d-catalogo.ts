@@ -24,6 +24,9 @@ export const BARBA_3D: Readonly<Record<string, string>> = {
 /** cabeças que já existem em 3D. As outras ainda esperam o Tripo (créditos) ou foto nova. */
 // fora por enquanto (defeito no recorte, volta quando refizer): 02-puyol__05 · 03-pirlo__03 · 03-pirlo__05 · 04-ronaldinho__06 ·
 // 04-ronaldinho__07 · 06-neymar__07 · careca__sem (nuca acinzentada)
+/** 🟢 08/12 (Diego: "pode publicar p mim e todos já"): o 3D no editor vale pra todo mundo. `false` = só a conta dele. */
+export const PRESIDENTE_3D_GERAL = true
+
 export const CABECAS_3D: ReadonlySet<string> = new Set([
   '01-marcelo__03-messi','01-marcelo__04-dani-bigode-cavanhaque','01-marcelo__05-valderrama-bigode','01-marcelo__06-gullit-bigode','01-marcelo__07-vozinha',
   '02-puyol__01-marcelo','02-puyol__02-classica','02-puyol__03-messi','02-puyol__06-gullit-bigode','02-puyol__07-vozinha',

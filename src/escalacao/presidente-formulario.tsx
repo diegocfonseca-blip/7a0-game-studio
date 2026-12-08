@@ -9,7 +9,7 @@ import {createPortal} from 'react-dom'
 import {VESTUARIO_MODULAR} from './presidente-vestuario-modular'
 import {lazy,Suspense,useCallback,useId,useState} from 'react'
 import {useSoDiego} from './sport'
-import {visual3D} from './presidente-3d-catalogo'
+import {PRESIDENTE_3D_GERAL,visual3D} from './presidente-3d-catalogo'
 const Presidente3D=lazy(()=>import('./presidente-3d'))
 import {Box,Btn} from './ui-primitives'
 import {useT} from './lang'
@@ -39,8 +39,8 @@ export function PresidenteFormulario({value,onChange,onConfirm,onBack,busy=false
  const pagou=useCallback(()=>{void recarregarMinhasPecas()},[])
  const [readyKey,setReadyKey]=useState<string|null>(null),layers=camadasDoPresidente(value),visualReady=readyKey===JSON.stringify(layers)
  const appearance=value.appearance??aparenciaInicial(),modular=aparenciaModular(appearance)
- // 🧑‍💼 08/12: boneco 3D girando no editor — por enquanto SÓ na conta do Diego (prévia). Sem 3D pro visual, fica a imagem de sempre.
- const so3D=useSoDiego(),tres=so3D?visual3D({outfit:value.outfit,hair:modular.hair,beard:modular.beard}):null
+ // 🧑‍💼 08/12: boneco 3D girando no editor — 🟢 liberado pra TODOS no mesmo dia (Diego: "pode publicar p mim e todos já"); `PRESIDENTE_3D_GERAL = false` volta só pra conta dele. Sem 3D pro visual, fica a imagem de sempre.
+ const soDiego=useSoDiego(),so3D=PRESIDENTE_3D_GERAL||soDiego,tres=so3D?visual3D({outfit:value.outfit,hair:modular.hair,beard:modular.beard}):null
  const [pieceQuery,setPieceQuery]=useState(''),[facePreview,setFacePreview]=useState(false)
  const normalizeSearch=(text:string)=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase().trim()
  const visiblePieces=PECAS_PRESIDENTE.filter(p=>p.category===tab&&p.ready&&normalizeSearch(`${p.pt} ${p.en}`).includes(normalizeSearch(pieceQuery))&&(!guided||showLocked||podeUsarPecaAvulsa(p.id,posse)))
