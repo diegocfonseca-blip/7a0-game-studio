@@ -24,11 +24,15 @@ function filtra(raiz,escala,fica,eixo){const out=new THREE.Group();raiz.updateMa
   for(let t=0;t<n;t+=3){const a=gi(t),b=gi(t+1),c=gi(t+2);let y=0,x=0,z=0;for(const k of[a,b,c]){v.fromBufferAttribute(pos,k).applyMatrix4(m.matrixWorld);y+=v.y/3;x+=v.x/3;z+=v.z/3}
    const cu=(uv.getX(a)+uv.getX(b)+uv.getX(c))/3,cv=(uv.getY(a)+uv.getY(b)+uv.getY(c))/3;
    const cs=[cor(px,cu,cv),cor(px,uv.getX(a),uv.getY(a)),cor(px,uv.getX(b),uv.getY(b)),cor(px,uv.getX(c),uv.getY(c))];
-   const pele=cs.filter(ehPele).length>=2,branco=cs.filter(ehBranco).length>=2;
+   const nPele=cs.filter(ehPele).length,pele=nPele>=2,branco=cs.filter(ehBranco).length>=2;
    const raio=Math.hypot(x-(eixo?eixo.x:0),z-(eixo?eixo.z:0))/escala;
-   if(fica(y/escala,pele,branco,raio))keep.push(a,b,c)}
-  const g2=geo.clone();g2.setIndex(keep);const mm=new THREE.Mesh(g2,m.material);mm.applyMatrix4(m.matrixWorld);out.add(mm)});
+   if(fica(y/escala,pele,branco,raio,nPele,x/escala))keep.push(a,b,c)}
+  const g2=geo.clone();g2.setIndex(keep);const mm=new THREE.Mesh(g2,eixo&&eixo.semPele?semPele(m.material):m.material);mm.applyMatrix4(m.matrixWorld);out.add(mm)});
  return out}
+function semPele(mat){const im=mat.map.image,c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
+ const d=x.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4){if(ehPele([p[i],p[i+1],p[i+2]]))p[i+3]=0}x.putImageData(d,0,0);
+ const t=new THREE.CanvasTexture(c);t.flipY=mat.map.flipY;t.colorSpace=mat.map.colorSpace;t.wrapS=mat.map.wrapS;t.wrapT=mat.map.wrapT;
+ const m=mat.clone();m.map=t;m.transparent=false;m.alphaTest=0.5;return m}
 const CORTE=0.862; // logo abaixo do queixo
 (async()=>{
  const roupa=q.get('roupa')||'roupa-camiseta-branca',cab=q.get('cabelo'),bar=q.get('barba');
@@ -36,11 +40,11 @@ const CORTE=0.862; // logo abaixo do queixo
  const R=norm(await load(roupa));const boneco=new THREE.Group();
  const usa=async nome=>{const P=norm(await load(nome));const e=base.larg/P.larg;P.g.scale.setScalar(e);P.g.updateMatrixWorld(true);return P};
  if(cab){ // a cabeça inteira vem do boneco do cabelo; a roupa perde só a PELE acima do corte (a gola fica)
-  boneco.add(filtra(R.g,base.alt,(y,pele)=>!(y>CORTE&&pele)));
+  boneco.add(filtra(R.g,base.alt,(y,pele,branco,raio)=>!((y>CORTE&&pele)||(y>CORTE+0.02&&raio<0.09))));
   const P=await usa(cab);
-  boneco.add(filtra(P.g,base.alt,(y,pele,branco,raio)=>y>=CORTE||(y>0.62&&raio<0.15&&!branco&&(!pele||(y>0.80&&raio>0.065)))));
+  boneco.add(filtra(P.g,base.alt,(y,pele,branco,raio)=>(y>=CORTE&&!branco)||(y>0.62&&raio<0.15&&!branco&&(!pele||(y>0.80&&raio>0.065)))));
  }else boneco.add(R.g);
- if(bar){const P=await usa(bar);const o=filtra(P.g,base.alt,(y,pele)=>y>0.845&&y<0.93&&!pele);o.scale.setScalar(1.012);o.position.y=-base.alt*0.93*0.012;boneco.add(o)}
+ if(bar){const P=await usa(bar);const o=filtra(P.g,base.alt,(y,pele,branco,raio,nPele,x)=>y>0.835&&y<0.935&&nPele<4&&!branco&&x>-0.015&&raio<0.1,{x:0,z:0,semPele:true});o.scale.setScalar(1.012);o.position.y=-base.alt*0.93*0.012;boneco.add(o)}
  const piv=new THREE.Group();piv.add(boneco);s.add(piv);
  const zoom=q.get('zoom'),alt=base.alt;
  const N=4,o=-Math.PI/2,angs=[o,o+Math.PI/4,o+Math.PI/2,o+Math.PI];r.autoClear=false;r.clear();
