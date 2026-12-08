@@ -1721,7 +1721,27 @@ const L48_BR_ATA: C[] = [
   { name: "Joãozinho", club: "Cruzeiro", year: 1976, fame: 4, lo: 83, hi: 90 },
   { name: "Lula", club: "Internacional", year: 1976, fame: 3, lo: 73, hi: 81 },
 ]
-export const CATALOG: Record<Sector, C[]> = { GOL: [...GOL, ...NOVOS_BR_GOL, ...NOVOS_BR2_GOL, ...L29_BR_GOL, ...L31_BR_GOL, ...L33_BR_GOL, ...L37_BR_GOL, ...L45_BR_GOL, ...L48_BR_GOL], LAT: [...LAT, ...NOVOS_BR_LAT, ...NOVOS_BR2_LAT, ...NOVOS_BR3_LAT, ...L24_BR_LAT, ...L27_BR_LAT, ...L29_BR_LAT, ...L31_BR_LAT, ...L33_BR_LAT, ...L37_BR_LAT, ...L45_BR_LAT, ...L48_BR_LAT], ZAG: [...ZAG, ...NOVOS_BR_ZAG, ...NOVOS_BR2_ZAG, ...NOVOS_BR3_ZAG, ...L24_BR_ZAG, ...L31_BR_ZAG, ...L33_BR_ZAG, ...L34_BR_ZAG, ...L45_BR_ZAG, ...L48_BR_ZAG], MEI: [...MEI, ...NOVOS_BR_MEI, ...NOVOS_BR2_MEI, ...NOVOS_BR3_MEI, ...L24_BR_MEI, ...L27_BR_MEI, ...L28_BR_MEI, ...L29_BR_MEI, ...L30_BR_MEI, ...L33_BR_MEI, ...L34_BR_MEI, ...L39_BR_MEI, ...L45_BR_MEI, ...L48_BR_MEI], ATA: [...ATA, ...NOVOS_BR_ATA, ...NOVOS_BR2_ATA, ...NOVOS_BR3_ATA, ...L27_BR_ATA, ...L29_BR_ATA, ...L31_BR_ATA, ...L33_BR_ATA, ...L37_BR_ATA, ...L43_BR_ATA, ...L45_BR_ATA, ...L48_BR_ATA] }
+// 🌐 LOTE 50 (08/12, Diego: "pode publicar todos"): famosos que só existiam fora das salas online (Brasil Oficial, Super Mundial, Champions, regionais e seleções) entram no baralho Brasil. Mesma carta (nome|clube|ano) de lá, sem repetir pessoa no baralho.
+const L50_BR_GOL: C[] = [
+  { name: "Wilson", club: "Figueirense", year: 2010, fame: 3, lo: 63, hi: 75, bio: "Goleiro artilheiro e Grande Ídolo do Figueira, onde também pendurou as luvas em 2024." },
+]
+const L50_BR_LAT: C[] = [
+]
+const L50_BR_ZAG: C[] = [
+  { name: "Zózimo", club: "Bangu", year: 1958, fame: 4, lo: 82, hi: 90 },
+]
+const L50_BR_MEI: C[] = [
+  { name: "Tite", club: "Guarani", year: 1986, fame: 2, lo: 60, hi: 72, bio: "Antes de virar técnico da Seleção, foi volante do Guarani vice-campeão brasileiro de 1986." },
+  { name: "Marcos Senna (São Caetano)", club: "São Caetano", year: 2002, fame: 3, lo: 74, hi: 85 },
+]
+const L50_BR_ATA: C[] = [
+  { name: "Gabriel Martinelli", club: "Ituano", year: 2019, fame: 3, lo: 70, hi: 80, bio: "Começou no Ituano em 2018 antes de virar Arsenal e Seleção.", promessa: true },
+  { name: "Julinho", club: "Portuguesa", year: 1954, fame: 4, lo: 81, hi: 92 },
+  { name: "Keirrison", club: "Coritiba", year: 2008, fame: 3, lo: 70, hi: 80, bio: "Dividiu a artilharia do Brasileirão de 2008 com 21 gols e fez 41 no ano — aí o Palmeiras foi buscar.", promessa: true },
+  { name: "Edil Highlander", club: "Confiança", year: 2002, fame: 2, lo: 60, hi: 72, bio: "Artilheiro rodado de Vasco a Venezuela e Portugal, indicado ao Confiança em 2002." },
+  { name: "Pedro Rocha", club: "Remo", year: 2025, fame: 3, lo: 66, hi: 77, bio: "Artilheiro da Série B de 2025 com 15 gols (19 no ano pelo Remo) no acesso que acabou com 31 anos longe da elite." },
+]
+export const CATALOG: Record<Sector, C[]> = { GOL: [...GOL, ...NOVOS_BR_GOL, ...NOVOS_BR2_GOL, ...L29_BR_GOL, ...L31_BR_GOL, ...L33_BR_GOL, ...L37_BR_GOL, ...L45_BR_GOL, ...L48_BR_GOL, ...L50_BR_GOL], LAT: [...LAT, ...NOVOS_BR_LAT, ...NOVOS_BR2_LAT, ...NOVOS_BR3_LAT, ...L24_BR_LAT, ...L27_BR_LAT, ...L29_BR_LAT, ...L31_BR_LAT, ...L33_BR_LAT, ...L37_BR_LAT, ...L45_BR_LAT, ...L48_BR_LAT, ...L50_BR_LAT], ZAG: [...ZAG, ...NOVOS_BR_ZAG, ...NOVOS_BR2_ZAG, ...NOVOS_BR3_ZAG, ...L24_BR_ZAG, ...L31_BR_ZAG, ...L33_BR_ZAG, ...L34_BR_ZAG, ...L45_BR_ZAG, ...L48_BR_ZAG, ...L50_BR_ZAG], MEI: [...MEI, ...NOVOS_BR_MEI, ...NOVOS_BR2_MEI, ...NOVOS_BR3_MEI, ...L24_BR_MEI, ...L27_BR_MEI, ...L28_BR_MEI, ...L29_BR_MEI, ...L30_BR_MEI, ...L33_BR_MEI, ...L34_BR_MEI, ...L39_BR_MEI, ...L45_BR_MEI, ...L48_BR_MEI, ...L50_BR_MEI], ATA: [...ATA, ...NOVOS_BR_ATA, ...NOVOS_BR2_ATA, ...NOVOS_BR3_ATA, ...L27_BR_ATA, ...L29_BR_ATA, ...L31_BR_ATA, ...L33_BR_ATA, ...L37_BR_ATA, ...L43_BR_ATA, ...L45_BR_ATA, ...L48_BR_ATA, ...L50_BR_ATA] }
 
 // ─── BARALHO ALTERNATIVO: AUGES DA LIGA EUROPA ───────────────────────
 // Baralho paralelo, escolhido no início (partida rápida / carreira). Mesmas
@@ -1884,7 +1904,7 @@ const ZAG_EU: C[] = [
   { name: "Nemanja Vidić", club: "Man United", year: 2009, fame: 5, lo: 88, hi: 94 },
   { name: "Rio Ferdinand", club: "Man United", year: 2008, fame: 5, lo: 88, hi: 94 },
   { name: "John Terry", club: "Chelsea", year: 2007, fame: 5, lo: 88, hi: 94 },
-  { name: "Gerard Piqué", club: "Barcelona", year: 2011, fame: 4, lo: 85, hi: 91 },
+  { name: "Gerard Piqué", club: "Barcelona", year: 2011, fame: 5, lo: 85, hi: 91, bio: "Zagueiro do Barcelona campeão da Champions em 2011. Pelo clube, conquistou 30 títulos, incluindo três Champions e oito Ligas. Pela Espanha, ganhou a Copa de 2010 e a Euro de 2012." },
   { name: "Lúcio", club: "Inter", year: 2010, fame: 5, lo: 88, hi: 94 },
   { name: "Jaap Stam", club: "Man United", year: 1999, fame: 4, lo: 85, hi: 91 },
   { name: "Marcel Desailly", club: "Milan", year: 1994, fame: 5, lo: 89, hi: 95 },
@@ -3339,7 +3359,27 @@ const L49_EU_ATA: C[] = [
   { name: "Alexander Sørloth", club: "Villarreal", year: 2024, fame: 3, lo: 73, hi: 81 },
   { name: "Simone Zaza", club: "Juventus", year: 2016, fame: 1, lo: 60, hi: 66, folk: true },
 ]
-export const CATALOG_EU: Record<Sector, C[]> = { GOL: [...GOL_EU, ...NOVOS_EU_GOL, ...L24_EU_GOL, ...L31_EU_GOL, ...L35_EU_GOL, ...L37_EU_GOL, ...L40_EU_GOL, ...L41_EU_GOL, ...L42_EU_GOL, ...L45_EU_GOL, ...L46_EU_GOL, ...L48_EU_GOL, ...L49_EU_GOL], LAT: [...LAT_EU, ...L24_EU_LAT, ...L27_EU_LAT, ...L31_EU_LAT, ...L35_EU_LAT, ...L36_EU_LAT, ...L37_EU_LAT, ...L40_EU_LAT, ...L41_EU_LAT, ...L45_EU_LAT, ...L46_EU_LAT, ...L48_EU_LAT, ...L49_EU_LAT], ZAG: [...ZAG_EU, ...L24_EU_ZAG, ...L27_EU_ZAG, ...L29_EU_ZAG, ...L31_EU_ZAG, ...L33_EU_ZAG, ...L34_EU_ZAG, ...L35_EU_ZAG, ...L36_EU_ZAG, ...L37_EU_ZAG, ...L40_EU_ZAG, ...L41_EU_ZAG, ...L42_EU_ZAG, ...L44_EU_ZAG, ...L45_EU_ZAG, ...L46_EU_ZAG, ...L48_EU_ZAG, ...L49_EU_ZAG], MEI: [...MEI_EU, ...NOVOS_EU_MEI, ...L24_EU_MEI, ...L27_EU_MEI, ...L29_EU_MEI, ...L31_EU_MEI, ...L34_EU_MEI, ...L35_EU_MEI, ...L36_EU_MEI, ...L37_EU_MEI, ...L40_EU_MEI, ...L41_EU_MEI, ...L42_EU_MEI, ...L44_EU_MEI, ...L45_EU_MEI, ...L46_EU_MEI, ...L48_EU_MEI, ...L49_EU_MEI], ATA: [...ATA_EU, ...NOVOS_EU_ATA, ...L24_EU_ATA, ...L27_EU_ATA, ...L29_EU_ATA, ...L30_EU_ATA, ...L34_EU_ATA, ...L35_EU_ATA, ...L36_EU_ATA, ...L37_EU_ATA, ...L40_EU_ATA, ...L41_EU_ATA, ...L42_EU_ATA, ...L44_EU_ATA, ...L45_EU_ATA, ...L46_EU_ATA, ...L48_EU_ATA, ...L49_EU_ATA] }
+// 🌐 LOTE 50 (08/12, Diego: "pode publicar todos"): famosos que só existiam fora das salas online (Brasil Oficial, Super Mundial, Champions, regionais e seleções) entram no baralho Europa. Mesma carta (nome|clube|ano) de lá, sem repetir pessoa no baralho.
+const L50_EU_GOL: C[] = [
+]
+const L50_EU_LAT: C[] = [
+]
+const L50_EU_ZAG: C[] = [
+  { name: "Andoni Goikoetxea", club: "Athletic Bilbao", year: 1984, fame: 3, lo: 72, hi: 78, bio: "Zagueiro do Athletic bicampeão espanhol (1983 e 1984)." },
+]
+const L50_EU_MEI: C[] = [
+  { name: "Papu Gómez", club: "Atalanta", year: 2020, fame: 4, lo: 80, hi: 86, bio: "O \"Papu\", camisa 10 e capitão da Atalanta que chegou às quartas da Champions de 2019/20." },
+  { name: "Josip Iličić", club: "Atalanta", year: 2020, fame: 4, lo: 80, hi: 86, bio: "Meia esloveno da Atalanta que fez 4 gols no Valencia nas oitavas da Champions de 2019/20." },
+  { name: "Naby Keïta", club: "Salzburg", year: 2016, fame: 4, lo: 80, hi: 86, bio: "Meia guineense que explodiu no Salzburg e foi eleito o melhor da liga austríaca." },
+  { name: "Juan Arango", club: "Borussia Mönchengladbach", year: 2012, fame: 4, lo: 79, hi: 86, bio: "Canhota mágica, maior ídolo da Venezuela, titular nos 34 jogos do Gladbach 4º colocado da Bundesliga de 2011/12." },
+]
+const L50_EU_ATA: C[] = [
+  { name: "Ademola Lookman", club: "Atalanta", year: 2024, fame: 4, lo: 80, hi: 85, bio: "Atacante nigeriano que fez os 3 gols da Atalanta na final da Liga Europa de 2023/24." },
+  { name: "Gerard Moreno", club: "Villarreal", year: 2021, fame: 4, lo: 80, hi: 85, bio: "Maior artilheiro da história do Villarreal, campeão e artilheiro da Liga Europa de 2020/21." },
+  { name: "Giuseppe Rossi", club: "Villarreal", year: 2011, fame: 4, lo: 80, hi: 85, bio: "Atacante ítalo-americano, artilheiro do Villarreal semifinalista da Liga Europa de 2010/11." },
+  { name: "Luka Jović", club: "Eintracht Frankfurt", year: 2019, fame: 3, lo: 75, hi: 79, bio: "Centroavante sérvio do Eintracht semifinalista da Liga Europa de 2018/19." },
+]
+export const CATALOG_EU: Record<Sector, C[]> = { GOL: [...GOL_EU, ...NOVOS_EU_GOL, ...L24_EU_GOL, ...L31_EU_GOL, ...L35_EU_GOL, ...L37_EU_GOL, ...L40_EU_GOL, ...L41_EU_GOL, ...L42_EU_GOL, ...L45_EU_GOL, ...L46_EU_GOL, ...L48_EU_GOL, ...L49_EU_GOL, ...L50_EU_GOL], LAT: [...LAT_EU, ...L24_EU_LAT, ...L27_EU_LAT, ...L31_EU_LAT, ...L35_EU_LAT, ...L36_EU_LAT, ...L37_EU_LAT, ...L40_EU_LAT, ...L41_EU_LAT, ...L45_EU_LAT, ...L46_EU_LAT, ...L48_EU_LAT, ...L49_EU_LAT, ...L50_EU_LAT], ZAG: [...ZAG_EU, ...L24_EU_ZAG, ...L27_EU_ZAG, ...L29_EU_ZAG, ...L31_EU_ZAG, ...L33_EU_ZAG, ...L34_EU_ZAG, ...L35_EU_ZAG, ...L36_EU_ZAG, ...L37_EU_ZAG, ...L40_EU_ZAG, ...L41_EU_ZAG, ...L42_EU_ZAG, ...L44_EU_ZAG, ...L45_EU_ZAG, ...L46_EU_ZAG, ...L48_EU_ZAG, ...L49_EU_ZAG, ...L50_EU_ZAG], MEI: [...MEI_EU, ...NOVOS_EU_MEI, ...L24_EU_MEI, ...L27_EU_MEI, ...L29_EU_MEI, ...L31_EU_MEI, ...L34_EU_MEI, ...L35_EU_MEI, ...L36_EU_MEI, ...L37_EU_MEI, ...L40_EU_MEI, ...L41_EU_MEI, ...L42_EU_MEI, ...L44_EU_MEI, ...L45_EU_MEI, ...L46_EU_MEI, ...L48_EU_MEI, ...L49_EU_MEI, ...L50_EU_MEI], ATA: [...ATA_EU, ...NOVOS_EU_ATA, ...L24_EU_ATA, ...L27_EU_ATA, ...L29_EU_ATA, ...L30_EU_ATA, ...L34_EU_ATA, ...L35_EU_ATA, ...L36_EU_ATA, ...L37_EU_ATA, ...L40_EU_ATA, ...L41_EU_ATA, ...L42_EU_ATA, ...L44_EU_ATA, ...L45_EU_ATA, ...L46_EU_ATA, ...L48_EU_ATA, ...L49_EU_ATA, ...L50_EU_ATA] }
 
 
 // ─── BARALHO "RESTO DO MUNDO" (dormente — ainda NÃO exposto na UI) ──────────
@@ -4042,7 +4082,42 @@ const L49_WORLD_ATA: C[] = [
   { name: "Scocco", club: "Newell's Old Boys", year: 2013, fame: 3, lo: 74, hi: 82 },
   { name: "André-Pierre Gignac", club: "Tigres", year: 2017, fame: 4, lo: 80, hi: 87 },
 ]
-export const CATALOG_WORLD: Record<Sector, C[]> = { GOL: [...GOL_WORLD, ...NOVOS_WORLD_GOL, ...L24_WORLD_GOL, ...L32_WORLD_GOL, ...L35_WORLD_GOL, ...L38_WORLD_GOL, ...L40_WORLD_GOL, ...L42_WORLD_GOL, ...L45_WORLD_GOL, ...L48_WORLD_GOL, ...L49_WORLD_GOL], LAT: [...LAT_WORLD, ...NOVOS_WORLD_LAT, ...L24_WORLD_LAT, ...L32_WORLD_LAT, ...L40_WORLD_LAT, ...L42_WORLD_LAT, ...L45_WORLD_LAT, ...L49_WORLD_LAT], ZAG: [...ZAG_WORLD, ...NOVOS_WORLD_ZAG, ...L24_WORLD_ZAG, ...L32_WORLD_ZAG, ...L35_WORLD_ZAG, ...L40_WORLD_ZAG, ...L42_WORLD_ZAG, ...L45_WORLD_ZAG], MEI: [...MEI_WORLD, ...NOVOS_WORLD_MEI, ...L24_WORLD_MEI, ...L32_WORLD_MEI, ...L35_WORLD_MEI, ...L38_WORLD_MEI, ...L40_WORLD_MEI, ...L42_WORLD_MEI, ...L44_WORLD_MEI, ...L45_WORLD_MEI, ...L49_WORLD_MEI], ATA: [...ATA_WORLD, ...NOVOS_WORLD_ATA, ...L24_WORLD_ATA, ...L28_WORLD_ATA, ...L29_WORLD_ATA, ...L32_WORLD_ATA, ...L35_WORLD_ATA, ...L37_WORLD_ATA, ...L38_WORLD_ATA, ...L39_WORLD_ATA, ...L40_WORLD_ATA, ...L42_WORLD_ATA, ...L45_WORLD_ATA, ...L49_WORLD_ATA] }
+// 🌐 LOTE 50 (08/12, Diego: "pode publicar todos"): famosos que só existiam fora das salas online (Brasil Oficial, Super Mundial, Champions, regionais e seleções) entram no baralho Mundo. Mesma carta (nome|clube|ano) de lá, sem repetir pessoa no baralho.
+const L50_WORLD_GOL: C[] = [
+  { name: "Hugo Lloris", club: "LAFC", year: 2025, fame: 3, lo: 70, hi: 76, bio: "Do elenco do LAFC no Mundial de Clubes de 2025." },
+]
+const L50_WORLD_LAT: C[] = [
+  { name: "Antonio Valencia", club: "LDU Quito", year: 2019, fame: 3, lo: 68, hi: 78, bio: "Voltou ao Equador depois de uma década no Manchester United e fez 25 jogos pela LDU em 2019." },
+]
+const L50_WORLD_ZAG: C[] = [
+  { name: "Sergio Ramos", club: "Monterrey", year: 2025, fame: 3, lo: 72, hi: 77, bio: "Do elenco do Monterrey no Mundial de Clubes de 2025." },
+  { name: "Giorgio Chiellini", club: "LAFC", year: 2022, fame: 3, lo: 68, hi: 74, bio: "O italiano campeão da Euro que fechou a carreira no LAFC campeão da MLS de 2022." },
+  { name: "Yerry Mina", club: "Santa Fe", year: 2015, fame: 3, lo: 67, hi: 77, bio: "Zagueiro titular do Santa Fe campeão da Copa Sul-Americana de 2015, com 4 gols em 54 jogos no ano." },
+  { name: "Figueroa", club: "Palestino", year: 1978, fame: 4, lo: 80, hi: 90, bio: "Zagueiro lendário que ganhou a Copa Chile de 1977 e o Campeonato Chileno de 1978 pelo Palestino." },
+]
+const L50_WORLD_MEI: C[] = [
+  { name: "Moisés Caicedo", club: "Independiente del Valle", year: 2020, fame: 3, lo: 68, hi: 79, bio: "Volante cria do Del Valle: 6 gols e 2 assistências em 28 jogos em 2020, antes de ser vendido ao Brighton." },
+  { name: "Arrascaeta", club: "Defensor Sporting", year: 2014, fame: 3, lo: 69, hi: 79, bio: "Meia de 9 gols e 12 assistências em 38 jogos no Defensor semifinalista da Libertadores de 2014." },
+  { name: "Keisuke Honda", club: "Pachuca", year: 2018, fame: 3, lo: 70, hi: 76, bio: "O japonês do Pachuca que jogou o Mundial de Clubes de 2017." },
+  { name: "Freddie Ljungberg", club: "Seattle Sounders", year: 2009, fame: 3, lo: 68, hi: 74, bio: "O sueco ex-Arsenal na 1ª temporada do Seattle na MLS." },
+  { name: "Víctor Espárrago", club: "Nacional-URU", year: 1971, fame: 4, lo: 78, hi: 87, bio: "Meia do Nacional campeão da Libertadores e do Mundial de 1971, com três Copas do Mundo pelo Uruguai." },
+  { name: "Gary Medel", club: "Universidad Católica", year: 2008, fame: 3, lo: 66, hi: 77, bio: "Volante revelado na UC e eleito o jogador do ano do clube em 2008, antes de Boca, Sevilla e Inter." },
+]
+const L50_WORLD_ATA: C[] = [
+  { name: "Gareth Bale", club: "LAFC", year: 2022, fame: 3, lo: 68, hi: 74, bio: "O galês que empatou a final da MLS de 2022 no último lance da prorrogação, e o LAFC foi campeão nos pênaltis." },
+  { name: "Olivier Giroud", club: "LAFC", year: 2025, fame: 3, lo: 68, hi: 73, bio: "Do elenco do LAFC no Mundial de Clubes de 2025." },
+  { name: "Luis Díaz", club: "Junior Barranquilla", year: 2018, fame: 3, lo: 70, hi: 79, bio: "Ponta de 16 gols e 7 assistências em 59 jogos no Junior campeão do Finalización de 2018." },
+  { name: "Germán Cano", club: "Independiente Medellín", year: 2018, fame: 3, lo: 72, hi: 81, bio: "Artilheiro do campeonato colombiano de 2018 pelo DIM, com 34 gols em 50 jogos — o maior goleador da história do clube." },
+  { name: "Guerrero", club: "Alianza Lima", year: 2025, fame: 3, lo: 68, hi: 78, bio: "Paolo Guerrero voltou ao clube da base e, já com 41 anos, fez 18 gols em 38 jogos pelo Alianza em 2025." },
+  { name: "Claudio Pizarro", club: "Alianza Lima", year: 1999, fame: 3, lo: 68, hi: 79, bio: "Fez 25 gols em 44 jogos pelo Alianza (1997–99), com 5 num jogo só contra o Unión Minas, e foi pro Werder." },
+  { name: "Hirving Lozano", club: "Pachuca", year: 2017, fame: 3, lo: 72, hi: 78, bio: "\"Chucky\", o ponta mexicano que explodiu no Pachuca campeão da Concacaf de 2017." },
+  { name: "Washington", club: "Urawa Reds", year: 2006, fame: 3, lo: 73, hi: 79, bio: "Centroavante brasileiro, artilheiro e melhor jogador do Japão no título do Urawa em 2006." },
+  { name: "Obafemi Martins", club: "Seattle Sounders", year: 2014, fame: 3, lo: 72, hi: 78, bio: "Atacante nigeriano veloz, eleito na seleção da MLS pelo Seattle." },
+  { name: "Asamoah Gyan", club: "Al Ain", year: 2013, fame: 3, lo: 74, hi: 79, bio: "Centroavante ganês, artilheiro em série da liga dos Emirados pelo Al Ain." },
+  { name: "Waldemar Victorino", club: "Nacional-URU", year: 1980, fame: 4, lo: 79, hi: 88, bio: "Fez o gol do título da Libertadores de 1980 contra o Internacional e o da Copa Intercontinental contra o Nottingham Forest." },
+  { name: "Usuriaga", club: "Atlético Nacional", year: 1989, fame: 3, lo: 68, hi: 79, bio: "O \"Palomo\" fez o segundo gol do 2 a 0 sobre o Olimpia na volta da final da Libertadores de 1989, em Bogotá." },
+]
+export const CATALOG_WORLD: Record<Sector, C[]> = { GOL: [...GOL_WORLD, ...NOVOS_WORLD_GOL, ...L24_WORLD_GOL, ...L32_WORLD_GOL, ...L35_WORLD_GOL, ...L38_WORLD_GOL, ...L40_WORLD_GOL, ...L42_WORLD_GOL, ...L45_WORLD_GOL, ...L48_WORLD_GOL, ...L49_WORLD_GOL, ...L50_WORLD_GOL], LAT: [...LAT_WORLD, ...NOVOS_WORLD_LAT, ...L24_WORLD_LAT, ...L32_WORLD_LAT, ...L40_WORLD_LAT, ...L42_WORLD_LAT, ...L45_WORLD_LAT, ...L49_WORLD_LAT, ...L50_WORLD_LAT], ZAG: [...ZAG_WORLD, ...NOVOS_WORLD_ZAG, ...L24_WORLD_ZAG, ...L32_WORLD_ZAG, ...L35_WORLD_ZAG, ...L40_WORLD_ZAG, ...L42_WORLD_ZAG, ...L45_WORLD_ZAG, ...L50_WORLD_ZAG], MEI: [...MEI_WORLD, ...NOVOS_WORLD_MEI, ...L24_WORLD_MEI, ...L32_WORLD_MEI, ...L35_WORLD_MEI, ...L38_WORLD_MEI, ...L40_WORLD_MEI, ...L42_WORLD_MEI, ...L44_WORLD_MEI, ...L45_WORLD_MEI, ...L49_WORLD_MEI, ...L50_WORLD_MEI], ATA: [...ATA_WORLD, ...NOVOS_WORLD_ATA, ...L24_WORLD_ATA, ...L28_WORLD_ATA, ...L29_WORLD_ATA, ...L32_WORLD_ATA, ...L35_WORLD_ATA, ...L37_WORLD_ATA, ...L38_WORLD_ATA, ...L39_WORLD_ATA, ...L40_WORLD_ATA, ...L42_WORLD_ATA, ...L45_WORLD_ATA, ...L49_WORLD_ATA, ...L50_WORLD_ATA] }
 
 // ─── BARALHO COMBINADO: TRÊS baralhos juntos (BR + Europa + Resto do Mundo) ──
 // A CARREIRA usa sempre este (mais cartas reais = menos perna-de-pau preenchendo).

@@ -1531,5 +1531,12 @@
     "year": 2017,
     "src": "/avatars/lendas-v3/ricardinho-inter-movistar-2017.webp",
     "transparent": true
+  },
+  {
+    "name": "Gerard Piqué",
+    "club": "Barcelona",
+    "year": 2011,
+    "src": "/avatars/lendas-v3/gerard-pique-barcelona-2011.webp",
+    "transparent": true
   }
 ]
