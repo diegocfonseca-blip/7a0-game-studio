@@ -1,0 +1,33 @@
+PRESIDENTE 3D — CABELO + BARBA NA MESMA FOTO (140 fotos)
+=========================================================
+
+Por quê: colar a barba de um boneco no cabelo de outro deixa emenda no rosto. Com cabelo e barba
+já juntos na foto, o Tripo esculpe a cabeça inteira de uma vez, igual fez com as roupas.
+
+COMO FAZER (2 mensagens por cabelo):
+  Mensagem A: anexe 1 foto da pasta "cabelos" + as barbas 01, 02, 03 e 04.
+  Mensagem B: anexe a MESMA foto de cabelo + as barbas 05, 06 e 07.
+  Cole o texto abaixo nas duas. Repita pros 20 cabelos (40 mensagens no total).
+
+TEXTO PRA COLAR:
+----------------
+A primeira imagem é o meu personagem com um CABELO: boneco sem rosto, de frente, braços abertos,
+camiseta branca, calça azul, tênis branco, fundo branco.
+As outras imagens mostram o mesmo personagem careca, cada uma com uma BARBA ou BIGODE diferente.
+Para CADA imagem de barba, gere UMA imagem nova, separada: o personagem da primeira imagem,
+idêntico em tudo (mesmo cabelo, mesma cor e formato de cabelo, mesma pose, mesma roupa, mesmo corpo,
+mesmo enquadramento), só acrescentando aquela barba ou bigode, com a mesma cor e formato da imagem dela.
+Regras:
+- continua SEM olhos, sem nariz e sem boca;
+- a barba não pode ter pontas subindo ao lado das orelhas nem passando da linha das orelhas;
+- não mude o cabelo, não mude a roupa, não gire o personagem;
+- fundo branco liso, sem sombra no chão, sem texto, corpo inteiro da cabeça aos pés, formato vertical.
+
+NOME DOS ARQUIVOS:
+  <cabelo>__<barba>   exemplo: 11-beckham__03-messi
+
+DICAS:
+- Se ele trocar o cabelo ou esquecer a barba numa imagem, peça só aquela de novo.
+- Pode me mandar aos poucos, por cabelo. Eu vou transformando em 3D conforme chegam.
+- Careca com barba (7) e cabelo sem barba (20) eu já tenho: não precisa refazer.
+  Só a BARBA CLÁSSICA careca precisa de uma foto nova, sem as pontas ao lado das orelhas.

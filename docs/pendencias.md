@@ -11,6 +11,9 @@ assar as peças em arquivos pequenos · editor girando com o dedo (mostrar víde
 pintar a barba na textura (manchado) e `tripo_segment_model` (a barba vem junto da cabeça, não vira peça) NÃO serviram. O que ficou bom (`combinacoes-v4-barbas.jpg`):
 com barba, a CABEÇA INTEIRA vem do boneco da barba; o cabelo entra como casca por cima (o que está longe da careca), e o couro cabeludo de baixo
 encolhe 20% pra não furar o cabelo. Sem barba, a cabeça é a da própria roupa. Falta olhar todas as combinações e uns restos pequenos (mancha de tom na têmpora, nuca do Pirlo).
+🔁 **Mesmo dia, depois: Diego reprovou a montagem de barba** (*"tá muito ruim… até agora só a roupa mesmo que ficou perfeito"*) e escolheu
+refazer com **cabelo + barba juntos na mesma foto** (*"prefiro fazer todas"*): 20 cabelos × 7 barbas = 140 fotos no ChatGPT → 140 cabeças no Tripo.
+Texto e pacote: `PROMPT-CABECA-COMPLETA.txt`. Nome dos arquivos `<cabelo>__<barba>`. Daí a única emenda é no pescoço. NÃO voltar a colar barba de um boneco em outro.
 Atalhos reprovados (*"ficou horrível"*): pintar terno no corpo base e gerar cabelo solto a partir do recorte 2D. Não repetir.
 
 ## 📅 Ranking por divisões: +1 ponto por dia jogado (08/12) — NO AR
