@@ -546,6 +546,10 @@ export type Baralho = 'BR' | 'EU' | 'WORLD'
 //    O `npm run paises` acusa quem ficar de fora.
 export const PAIS_POR_CARTA: Record<string, string> = {
   'Neto|Corinthians|1990': 'Brasil', 'Neto|Valencia|2019': 'Brasil', // 📅 Lote 49: o goleiro Neto (outra pessoa que o Neto do Corinthians)
+  // 🌐 Lote 50 (08/12): cartas que vieram das copas/carreira pro leilão online
+  'Pedro Rocha|Remo|2025': 'Brasil', // xará do Pedro Rocha uruguaio do Peñarol
+  'Andoni Goikoetxea|Athletic Bilbao|1984': 'Espanha', 'Papu Gómez|Atalanta|2020': 'Argentina', 'Josip Iličić|Atalanta|2020': 'Eslovênia', 'Naby Keïta|Salzburg|2016': 'Guiné', 'Juan Arango|Borussia Mönchengladbach|2012': 'Venezuela', 'Ademola Lookman|Atalanta|2024': 'Nigéria', 'Gerard Moreno|Villarreal|2021': 'Espanha', 'Giuseppe Rossi|Villarreal|2011': 'Itália', 'Luka Jović|Eintracht Frankfurt|2019': 'Sérvia',
+  'Freddie Ljungberg|Seattle Sounders|2009': 'Suécia', 'Víctor Espárrago|Nacional-URU|1971': 'Uruguai', 'Luis Díaz|Junior Barranquilla|2018': 'Colômbia', 'Washington|Urawa Reds|2006': 'Brasil', 'Obafemi Martins|Seattle Sounders|2014': 'Nigéria', 'Waldemar Victorino|Nacional-URU|1980': 'Uruguai', 'Usuriaga|Atlético Nacional|1989': 'Colômbia',
   // 📅 Lote 48 (02/11)
   'Ricardo|Sporting|2004': 'Portugal', 'Benítez|Internacional|1979': 'Paraguai', 'Jesé Rodríguez|Real Madrid|2014': 'Espanha', 'Diego Milito|Inter|2010': 'Argentina', 'Pablo Zabaleta|Man City|2012': 'Argentina', 'Rafinha|Bayern|2014': 'Brasil', 'Rafinha|Flamengo|2019': 'Brasil',
   // 📚 Lote 45 (30/10): a outra carta destes já tem país por carta, então a nova também precisa
@@ -1142,6 +1146,8 @@ export function paisDe(name: string, baralho: Baralho, club?: string, year?: num
 // que ninguém conferiu ainda — pode ser outra pessoa, como foi o Pedro.
 // ⚠️ Só entra aqui depois de OLHAR as duas cartas. Na dúvida, deixa de fora.
 export const MESMO_JOGADOR = new Set<string>([
+  // 🌐 Lote 50 (08/12): mesma pessoa em outro baralho (conferido um a um)
+  'Figueroa', 'Yerry Mina', 'Arrascaeta', 'Guerrero', 'Germán Cano', 'Keirrison', 'Hugo Lloris', 'Antonio Valencia', 'Sergio Ramos', 'Giorgio Chiellini', 'Gary Medel', 'Keisuke Honda', 'Moisés Caicedo', 'Gareth Bale', 'Olivier Giroud', 'Claudio Pizarro', 'Hirving Lozano', 'Asamoah Gyan',
   // 📅 Lote 48 (02/11): mesma pessoa em outro baralho
   'Rafinha', 'Douglas Santos', 'Michael', 'Sergio Romero', 'Emmanuel Adebayor', 'Jesé Rodríguez', 'Pablo Zabaleta', 'Diego Milito', 'Tevez',
   // 📚 Lote 45 (30/10): a carta nova (clube do outro continente) é a MESMA pessoa da carta que já existia — conferido um a um
