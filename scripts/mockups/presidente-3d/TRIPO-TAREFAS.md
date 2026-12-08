@@ -52,9 +52,16 @@ A conta tem limite de tarefas ao mesmo tempo (bateu com ~10 na fila): enviar em 
 - roupa social-azul 01a25632-255d-7405-af23-6bf258ddf453
 - roupa blazer-classico 01a25632-2a5e-74c7-8ded-49fc0d16d158
 - roupa jaqueta-esportiva 01a25632-2f14-71c1-86c8-3fe80327ef7e
+- roupa terno-verde 01a25634-6402-76fa-9fff-6cbd22f30f0d
+- roupa professor-varzea 01a25634-68ea-798a-beae-1e3188f89831
+- roupa resenha-domingo 01a25634-6fbe-78b8-9f70-6a8404ab999c
+- roupa presidente-raiz 01a25634-7507-7e9f-91fc-7336b248ece3
+- roupa dia-jogo 01a25634-7b12-7989-a113-5916f4a82ea6
+- roupa inverno-estadio 01a25634-7f9f-7463-b0b2-0d7c43c686c9
+- roupa blazer-vinho 01a25634-84d8-7bf2-92b2-1c5ce2b0fd56
 
 ## Falta enviar
-roupas 08–20 (refs-pose-a/01..20; originais PNG só existiam no upload da sessão: usar os .webp convertidos pra PNG)
+roupas 15–20 (refs-pose-a/01..20; originais PNG só existiam no upload da sessão: usar os .webp convertidos pra PNG)
 
 ## Pendências do Diego
 - "Faltou asas também, mas faça depois" (08/12): acessório de asas ainda sem arte.
