@@ -1,6 +1,6 @@
 ## 🧑‍💼 Presidente 3D pelo Tripo (08/12) — em bancada, NADA no jogo
 
-**Estado em 08/12 (tarde):** Diego mandou 136 das 140 fotos de cabelo+barba (`scripts/mockups/presidente-3d/refs-pose-a/cabecas/`; faltam 02-puyol__04, 04-ronaldinho__04, 07-messi__04, 07-messi__05, 16-didi__03). 59 cabeças geradas no Tripo (careca+clássica e cabelos 01 a 09 até dani-alves__06) e fotografadas em `painel-cabecas-1..4.jpg`. **Parou porque os créditos do Tripo dele acabaram** (`insufficient_balance`); faltam 77 da fila (lista em TRIPO-TAREFAS.md). Defeito visto: em 01-marcelo__01 e 01-marcelo__02 o Tripo desenhou OLHOS no rosto (refazer). Nada no jogo.
+**Estado em 08/12 (tarde):** Diego mandou as 140 fotos de cabelo+barba (`scripts/mockups/presidente-3d/refs-pose-a/cabecas/`). 59 cabeças geradas no Tripo (careca+clássica e cabelos 01 a 09 até dani-alves__06) e fotografadas em `painel-cabecas-1..4.jpg`. **Parou porque os créditos do Tripo dele acabaram** (`insufficient_balance`); faltam 82 da fila (lista em TRIPO-TAREFAS.md). Defeito visto: em 01-marcelo__01 e 01-marcelo__02 o Tripo desenhou OLHOS no rosto (refazer). Nada no jogo.
 Diego conectou o Tripo (MCP `Tripo3d_MCP`, créditos da conta Studio dele; a chave de API tem saldo 0) e mandou gerar tudo. Fotos de referência
 em pose de braços abertos feitas por ele no ChatGPT (`scripts/mockups/presidente-3d/refs-pose-a/`, prompts em `PROMPTS-CHATGPT.txt`).
 Gerados: corpo base (aprovado, *"gostei dessa assim mesmo"*, rosto liso) + rig Mixamo · 32 roupas · 20 cabelos · 7 barbas · brinco. Lista e

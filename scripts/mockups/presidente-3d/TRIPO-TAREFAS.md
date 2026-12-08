@@ -138,4 +138,4 @@ Chave: `presidente-cabeca-<cabelo>__<barba>-v1`, mesma configuração das outras
 
 ### Parou aqui (08/12, 17h): o Tripo respondeu `insufficient_balance` (créditos do Diego acabaram).
 59 cabeças enviadas; faltam 77 (de 09-dani-alves__07-vozinha em diante, ver refs-pose-a/cabecas/).
-Fotos que o Diego ainda não mandou: 02-puyol__04, 04-ronaldinho__04, 07-messi__04, 07-messi__05, 16-didi__03.
+As 5 fotos que faltavam chegaram em 08/12 (140 de 140 + careca__02-classica = 141 em refs-pose-a/cabecas/).
