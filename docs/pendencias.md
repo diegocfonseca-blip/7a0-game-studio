@@ -1,3 +1,10 @@
+## 🔁🎽 Renovar assinatura com manto extra (08/12) — PUBLICADO
+- Vendria cancelou por engano ~37 assinaturas em 18/11 12:24 (Brasília); o plano some sozinho quando `valido_ate` passa (não existe carência de 5 dias no servidor).
+- Aviso "🎽 Assine hoje…" agora mostra os 2 mensais com botão (`aviso-conta.tsx`, mockup `scripts/mockups/aviso-renovar-manto-*.png`). `{PRAZO}` no texto = amanhã do dia em que a pessoa VÊ; a entrega do manto conta do `visto_em`.
+- Vigia de pagamentos (passo 4) manda sozinha: cortados pelo engano = no dia que vence; renovação que falhou (sem cancelar) = 5 dias vencido. Quem cancelou por conta própria não recebe. Manto 2 liberado pra quem já tinha o 1º.
+- ⏳ Nome (Diego 08/12): NÃO mexer agora. Proposta pendente de OK: quem perde plano e tem nome de quem paga vira iniciais após 5 dias (Neymar FC seneorlucas: 10 dias, até 17/12); reserva de quem perdeu plano é limpa pra prioridade voltar se assinar de novo; banner diz "Minha conta → Nome do seu time".
+- Lote 50 (42 cartas das copas/carreira no online) publicado; stories `scripts/posts/stories-2026-12-08-lote50.png`.
+
 ## 🌐🏘️ Carreira online ganha 3 coisas da solo (07/12) — branch, NÃO publicado
 *"tudo que fizemos pro modo carreira deve ser feito tb pro carreira online"*. Um commit por item (revertível):
 - **Cenas/diário do bairro**: o diário é do aparelho (só o MEU clube, sem dinheiro/placar); espelho do leilão não grava; a foto do dono sai sem o diário. Trava: `scripts/testa-cenas-bairro-save.mts`.
