@@ -179,7 +179,7 @@ export function RankingDivisoes({ logado }: { logado: boolean }) {
         </div>
       })()}
       <p style={{ margin: '8px 0 0', fontSize: 9.5, fontWeight: 600, color: '#7a7160', lineHeight: 1.4 }}>
-        <b style={{ color: INK }}>PTS</b> = {tr('pontos (cada título vale pelo tamanho da sala)', 'points (each title is worth the room size)')} · <b style={{ color: INK }}>T</b> = {tr('títulos na semana (desempate)', 'titles this week (tiebreaker)')}
+        <b style={{ color: INK }}>PTS</b> = {tr('pontos (cada título vale pelo tamanho da sala · +1 por dia em que jogou uma partida até o fim)', 'points (each title is worth the room size · +1 per day you finish a game)')} · <b style={{ color: INK }}>T</b> = {tr('títulos na semana (desempate)', 'titles this week (tiebreaker)')}
         {!p.premios && <><br />🎁 {tr('O prêmio de cartas das divisões começa em breve; até lá vale o prêmio de sempre do ranking da semana.', 'Division card prizes start soon; until then the usual weekly ranking prize applies.')}</>}
       </p>
       <ApoieButton trigger={open => { abrePlanos.current = open; return null }} />
