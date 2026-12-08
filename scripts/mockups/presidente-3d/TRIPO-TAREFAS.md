@@ -73,3 +73,44 @@ tripo-data.rg1.data.tripo3d.com) e depois recortar cabelo/barba e montar o edito
 
 ## Pendências do Diego
 - "Faltou asas também, mas faça depois" (08/12): acessório de asas ainda sem arte.
+
+## Cabeças completas (cabelo + barba na mesma foto) — 08/12
+Chave: `presidente-cabeca-<cabelo>__<barba>-v1`, mesma configuração das outras peças.
+- cabeca careca__02-classica 01a25691-bd6e-72e5-9cb9-b2fe48cfc6f3
+- cabeca 01-marcelo__01-marcelo 01a25691-c1b9-7db2-86f0-62609cd24335
+- cabeca 01-marcelo__02-classica 01a25691-c6d3-7a3f-916c-cf970002ee6c
+- cabeca 01-marcelo__03-messi 01a25691-cace-7f09-9978-f3dcb6e72033
+- cabeca 01-marcelo__04-dani-bigode-cavanhaque 01a25691-cfe0-7daa-8f42-ca35b136f560
+- cabeca 01-marcelo__05-valderrama-bigode 01a25691-d4ac-7bd2-8fa5-80ea9797f9d2
+- cabeca 01-marcelo__06-gullit-bigode 01a25691-d98e-7a0b-ad3e-2e421378ebdf
+- cabeca 01-marcelo__07-vozinha 01a25692-bde2-79cf-bbc1-a41272737772
+- cabeca 02-puyol__01-marcelo 01a25692-c275-7e02-896e-6c30df1ceb25
+- cabeca 02-puyol__02-classica 01a25692-c70c-7428-9398-d82e41380ec2
+- cabeca 02-puyol__03-messi 01a25692-cb81-7e86-8910-0afb02da9714
+- cabeca 02-puyol__05-valderrama-bigode 01a25692-d00f-7f16-9a2c-c855ed544869
+- cabeca 02-puyol__06-gullit-bigode 01a25693-3d74-757c-8f3b-3584cb7e5409
+- cabeca 02-puyol__07-vozinha 01a25693-41d0-72cf-bb33-de7121d9cc9b
+- cabeca 03-pirlo__01-marcelo 01a25694-2eb8-7338-847f-20af8704b368
+- cabeca 03-pirlo__02-classica 01a25694-33c5-722b-986f-b9ce59ced017
+- cabeca 03-pirlo__03-messi 01a25694-3862-72e9-bb2b-32b58e91dd90
+- cabeca 03-pirlo__04-dani-bigode-cavanhaque 01a25694-3f47-792d-aa83-44640f54c86e
+- cabeca 03-pirlo__05-valderrama-bigode 01a25694-45cb-774a-9601-634e7b8da980
+- cabeca 04-ronaldinho__01-marcelo 01a25694-4f8d-7994-be73-6daf6460b141
+- cabeca 03-pirlo__06-gullit-bigode 01a25694-a5ad-757d-b205-93ee3d22e89a
+- cabeca 03-pirlo__07-vozinha 01a25694-aa0a-77f6-8948-0204188e4166
+- cabeca 04-ronaldinho__02-classica 01a25694-b1b4-787d-adca-18cf05b0ca35
+- cabeca 04-ronaldinho__03-messi 01a25694-b915-72d5-a225-ede8bab4ce69
+- cabeca 04-ronaldinho__05-valderrama-bigode 01a25695-bc11-77a0-9d0d-bf5b6d2ea5ee
+- cabeca 04-ronaldinho__06-gullit-bigode 01a25695-c28d-7e65-b745-01b072ce9a6c
+- cabeca 04-ronaldinho__07-vozinha 01a25695-c97b-7225-89b5-d05166901ea5
+- cabeca 05-classico__01-marcelo 01a25695-cde8-7507-b131-6f91a8fe929b
+- cabeca 05-classico__02-classica 01a25695-d294-73e6-b170-1eb976eb26b5
+- cabeca 05-classico__03-messi 01a25695-d78b-7244-9cb6-ebeb60eeb2a0
+- cabeca 05-classico__04-dani-bigode-cavanhaque 01a25695-dbc5-7e6c-b1fa-4a58f883db7c
+- cabeca 05-classico__05-valderrama-bigode 01a25695-e2e5-7581-88c3-24cf56bd9a21
+- cabeca 05-classico__06-gullit-bigode 01a25695-e801-7915-96f9-41a305d1321e
+- cabeca 05-classico__07-vozinha 01a25696-c274-7550-ac18-e49037308f27
+- cabeca 06-neymar__01-marcelo 01a25696-c7a0-7d7c-9e4c-d7a1c2929fc8
+- cabeca 06-neymar__02-classica 01a25696-cc1e-7778-bb77-4c508e4fa1d7
+- cabeca 06-neymar__03-messi 01a25696-d0a1-7c4d-8b31-39744f3059fc
+- cabeca 06-neymar__04-dani-bigode-cavanhaque 01a25696-d5c0-74b5-9372-e3ef5d7b0573
