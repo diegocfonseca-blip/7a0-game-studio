@@ -335,6 +335,39 @@ function SalasExtrasAdmin() {
   )
 }
 
+// 🧪 RESENHA DO TUITER (08/12, Diego: "doping… não falamos o nome, mas avisando que um jogador foi pego e o time foi punido perdendo
+// pontuação"). Sai no 🐤 Tuiter da Comunidade como notícia do O Martelo — SEM nome, só a divisão e os pontos. Tirar os pontos do
+// time continua sendo feito à parte (como no caso do laranjal): isto aqui é só a notícia.
+function TuiterResenhaAdmin() {
+  const [tipo, setTipo] = useState<'doping' | 'resenha'>('doping')
+  const [div, setDiv] = useState(2)
+  const [pts, setPts] = useState(0)
+  const [texto, setTexto] = useState('')
+  const [msg, setMsg] = useState('')
+  const postar = async () => {
+    const { error } = await supabase.rpc('esc_tuiter_resenha', { p_tipo: tipo, p_div: div, p_pontos: pts, p_texto: texto })
+    setMsg(error ? `❌ ${error.message}` : '✅ saiu no Tuiter (sem nome)')
+    if (!error) setTexto('')
+  }
+  const campo: React.CSSProperties = { border: '2px solid #FFC400', borderRadius: 10, padding: '8px 10px', background: 'transparent', color: '#F2E8CF', fontWeight: 700, fontSize: 13 }
+  return (
+    <div style={{ border: '2px solid #FFC400', borderRadius: 16, padding: 14, marginTop: 16 }}>
+      <p style={{ ...OSWALD, fontWeight: 900, fontSize: 15, color: '#FFC400', textTransform: 'uppercase', margin: '0 0 4px' }}>🧪 Tuiter · doping e resenha (sem nome)</p>
+      <p style={{ fontSize: 10.5, fontWeight: 700, color: 'rgba(242,232,207,.6)', margin: '0 0 8px' }}>O Martelo publica sem dizer quem é: só a divisão e quantos pontos o time perdeu. Não escreva o nome do clube no texto.</p>
+      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+        <select value={tipo} onChange={e => setTipo(e.target.value as 'doping' | 'resenha')} style={campo}><option value="doping">🧪 Doping</option><option value="resenha">🤫 Resenha</option></select>
+        <select value={div} onChange={e => setDiv(Number(e.target.value))} style={campo}>{['Série A', 'Série B', 'Série C', 'Série D', 'Várzea'].map((d, i) => <option key={d} value={i + 1}>{d}</option>)}</select>
+        <input type="number" min={0} value={pts} onChange={e => setPts(Number(e.target.value) || 0)} style={{ ...campo, width: 80 }} placeholder="pontos" />
+      </div>
+      <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
+        <input value={texto} maxLength={200} onChange={e => setTexto(e.target.value)} placeholder="detalhe opcional (sem nome!)" style={{ ...campo, flex: 1 }} />
+        <button onClick={postar} style={{ border: 'none', borderRadius: 10, padding: '8px 12px', background: '#FFC400', fontWeight: 900, cursor: 'pointer' }}>Publicar</button>
+      </div>
+      {msg && <p style={{ fontSize: 11.5, fontWeight: 800, color: msg.startsWith('✅') ? '#6fdb8f' : '#ff8a75', margin: '7px 0 0' }}>{msg}</p>}
+    </div>
+  )
+}
+
 // 👁️ ESPECTADORES (28/10): quem pode ASSISTIR qualquer sala sem jogar e sem aparecer na lista ("fantasma"). A sua conta
 // sempre pode. Tirar = some o botão 👁️ ASSISTIR da próxima vez que a pessoa abrir a lista de salas.
 function EspectadoresAdmin() {
@@ -1563,7 +1596,7 @@ function AdminOverlay() {
           </div>
         )}
 
-        {isAdmin && <><Dashboard email={email!} /><StorageAdmin /><CampanhaEmailAdmin /><ApoioAdmin /><PixMpAdmin /><AnuncioAdmin tipo="marca" /><AnunciosFixosAdmin /><AnuncioAdmin tipo="giro" /><AnuncioAdmin tipo="recado" /><CliquesAnunciosAdmin /><TemasAdmin /><FunilPlanosAdmin /><QuaseComprouAdmin /><PresentesAdmin /><CoracaoAdmin /><SalasExtrasAdmin /><EspectadoresAdmin /><CraqueMensalAdmin /><SocioAdmin /><VotacaoAdmin /><BancoFichasAdmin /><CuponsAdmin /><TVCotaAdmin /></>}
+        {isAdmin && <><Dashboard email={email!} /><StorageAdmin /><CampanhaEmailAdmin /><ApoioAdmin /><PixMpAdmin /><AnuncioAdmin tipo="marca" /><AnunciosFixosAdmin /><AnuncioAdmin tipo="giro" /><AnuncioAdmin tipo="recado" /><CliquesAnunciosAdmin /><TemasAdmin /><FunilPlanosAdmin /><QuaseComprouAdmin /><PresentesAdmin /><CoracaoAdmin /><SalasExtrasAdmin /><TuiterResenhaAdmin /><EspectadoresAdmin /><CraqueMensalAdmin /><SocioAdmin /><VotacaoAdmin /><BancoFichasAdmin /><CuponsAdmin /><TVCotaAdmin /></>}
       </div>
     </div>
   )

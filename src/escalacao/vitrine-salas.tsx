@@ -11,7 +11,8 @@ import { EmblemaCla, clasLiberado } from './cla' // ⚔️ 21/10: ranking dos cl
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { fechaAviso } from './avisos-fechados'
-import { OnlineCommunity, OnlineCommunityPanel } from './online-lobby-layout'
+import { OnlineCommunity, OnlineCommunityPanel, useAbaComunidade } from './online-lobby-layout'
+import { TuiterComunidade, useTuiterComunidade } from './tuiter-legends'
 import { supabase } from '../lib/supabase'
 import { buscaVitrine, type Vitrine } from './vitrine-dados'
 import { tr, getLang } from './lang'
@@ -203,8 +204,12 @@ function RankingRules({ compact, children }: { compact: boolean; children: React
   return compact ? <details className="ll-hub-ranking-rules" open><summary>{tr('REGRAS E PÓDIO ANTERIOR', 'RULES AND PREVIOUS PODIUM')}</summary>{children}</details> : <>{children}</>
 }
 
+// 🐤 o feed só desce quando a aba Tuiter está na tela
+function TuiterNaAba() { return <TuiterComunidade visivel={useAbaComunidade('tuiter')} /> }
+
 export function VitrineSalas({ logado, compact = false }: { logado: boolean; compact?: boolean }) {
   const divisoes = useDivisoesLiberado() // 🏆📊 07/12: ranking por divisões (só a conta do Diego, por enquanto)
+  const tuiterOn = useTuiterComunidade() && logado // 🐤 08/12: Tuiter no lugar do Batismo (Diego + Futpoint)
   const [v, setV] = useState<Vitrine | null>(null)
   useEffect(() => {
     let vivo = true
@@ -215,7 +220,7 @@ export function VitrineSalas({ logado, compact = false }: { logado: boolean; com
   const euNoTop = !!v.eu && v.semana.some(s => s.nome === v.eu!.nome && s.titulos === v.eu!.titulos)
   const mascote = mascoteInteiraDoTime(DESTAQUE.clube)
   return (
-    <OnlineCommunity enabled={compact} clans={clasLiberado()}>
+    <OnlineCommunity enabled={compact} clans={clasLiberado()} tuiter={tuiterOn}>
       {/* 🔨 SELO DE NOVIDADE (Diego 13/10: "um selinho pra pessoa saber que tudo pra baixo é novo"). Some
           sozinho depois de 27/10, ninguém precisa apagar. Mesmo formato dos selos do aviso da comunidade. */}
       {Date.now() < Date.parse('2026-10-28T03:00:00Z') && (
@@ -287,7 +292,7 @@ export function VitrineSalas({ logado, compact = false }: { logado: boolean; com
       )}
       </OnlineCommunityPanel>
       {clasLiberado() && <OnlineCommunityPanel name="clas"><RankingClasCaixa /></OnlineCommunityPanel>}
-      <OnlineCommunityPanel name="batismo">
+      {tuiterOn ? <OnlineCommunityPanel name="tuiter"><TuiterNaAba /></OnlineCommunityPanel> : <OnlineCommunityPanel name="batismo">
 
       {(
         <Caixa escura titulo={tr('🖋️ Batismo em destaque', '🖋️ Featured named club')} sub={tr('Um clube de verdade, de um jogador do Leilão Legends.', 'A real club, from a Leilão Legends player.')}>
@@ -306,7 +311,7 @@ export function VitrineSalas({ logado, compact = false }: { logado: boolean; com
           )} />
         </Caixa>
       )}
-      </OnlineCommunityPanel>
+      </OnlineCommunityPanel>}
     </OnlineCommunity>
   )
 }

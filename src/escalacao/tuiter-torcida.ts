@@ -7,7 +7,7 @@
 
 export type Persona = 'fa' | 'hater' | 'setorista' | 'corneteiro' | 'saudosista' | 'rival'
 export type Comentario = { bot: string; persona: Persona; texto: string }
-export type GrupoPost = 'titulo' | 'mico' | 'compra' | 'cla' | 'podio' | 'manual'
+export type GrupoPost = 'titulo' | 'mico' | 'compra' | 'cla' | 'podio' | 'manual' | 'tabela' | 'doping'
 type F = [string, string]
 
 export const PERSONA_VISUAL: Record<Persona, { ico: string; pt: string; en: string; cor: string }> = {
@@ -167,6 +167,40 @@ const FALAS: Record<GrupoPost, Partial<Record<Exclude<Persona, 'rival'>, F[]>>> 
       ['Na minha época o ranking era no caderno', 'Back in my day the ranking was in a notebook'],
     ],
   },
+  // 🐤 08/12: notícias do O Martelo sobre a TABELA do ranking por divisões ({clube} = o time citado, {div} = Série A…Várzea)
+  tabela: {
+    fa: [
+      ['Vai dar {clube}! Confia 💛', 'It’s going to be {clube}! Trust 💛'], ['Essa semana é nossa, {div} que se prepare', 'This week is ours, {div} better get ready'],
+      ['Arquibancada lotada pro {clube} hoje 🔥', 'Packed stands for {clube} today 🔥'], ['Ninguém segura o {clube} nessa reta final', 'Nobody stops {clube} on the home stretch'],
+      ['Cada título vale ouro agora, bora!', 'Every title is gold now, let’s go!'], ['Tô com fé, {clube} não decepciona', 'I believe, {clube} won’t let us down'],
+    ],
+    hater: [
+      ['{clube} vai amarelar, anota aí 🤡', '{clube} will choke, mark my words 🤡'], ['Já vi esse filme, termina em choro', 'Seen this movie, it ends in tears'],
+      ['A {div} é pequena demais pra esse papo', 'The {div} is too small for this talk'], ['Segura a emoção, a semana ainda não acabou', 'Hold your horses, the week isn’t over'],
+      ['Print tirado pra zoar na segunda 📸', 'Screenshot saved for Monday 📸'],
+    ],
+    setorista: [
+      ['Apurei: o {clube} vai entrar em todas as salas até domingo', 'I hear {clube} will join every room until Sunday'],
+      ['Clima tenso na {div}, fontes dizem que ninguém dorme essa semana', 'Tense mood in the {div}, sources say nobody sleeps this week'],
+      ['Bastidores: o presidente do {clube} já fez as contas e acha que dá', 'Inside info: {clube}’s president did the math and thinks it’s on'],
+    ],
+    corneteiro: [
+      ['Se o {clube} tivesse jogado direito antes, não tava nesse sufoco', 'If {clube} had played right before, we wouldn’t be in this mess'],
+      ['Sofrimento todo santo domingo, não aguento mais', 'Suffering every single Sunday, I can’t take it'],
+      ['Com esse técnico eu não confio não', 'I don’t trust this manager at all'],
+    ],
+    saudosista: [
+      ['Briga boa assim só nas temporadas antigas', 'A fight like this only in the old seasons'], ['Na minha época a {div} era decidida no grito', 'Back in my day the {div} was decided by shouting'],
+    ],
+  },
+  // 🧪 08/12: resenha/doping SEM NOME — a torcida também não sabe quem foi
+  doping: {
+    fa: [['Que não seja o meu time, por favor 🙏', 'Please don’t let it be my team 🙏'], ['Tô tranquilo, aqui é tudo no suor', 'I’m calm, here it’s all sweat'], ['Quero saber quem é! 👀', 'I want to know who it is! 👀']],
+    hater: [['Já sei quem é, todo mundo sabe 😏', 'I know who it is, everyone knows 😏'], ['Explica muita coisa da tabela 🤡', 'Explains a lot about the table 🤡'], ['Tira mais pontos que é pouco!', 'Take more points, that’s not enough!']],
+    setorista: [['Apurei: o clube vai recorrer, mas a chance é pequena', 'I hear the club will appeal, but chances are slim'], ['Fontes dizem que o exame foi feito logo depois do leilão', 'Sources say the test was right after the auction'], ['O Martelo não revela, mas o caso é na {div}', 'O Martelo won’t say, but the case is in the {div}']],
+    corneteiro: [['Por isso que a {div} tá esse caos', 'That’s why the {div} is such a mess'], ['Era só jogar limpo, gente', 'You just had to play clean, people']],
+    saudosista: [['Na minha época o que dopava era o café da concentração', 'Back in my day the only doping was training-camp coffee']],
+  },
   manual: {
     fa: [
       ['Falou tudo! 👏', 'Well said! 👏'], ['Vamo que vamo 💪', 'Let’s go 💪'], ['Esse presidente fala o que a torcida pensa', 'This president speaks for the fans'],
@@ -221,10 +255,12 @@ const PESO: [Exclude<Persona, 'rival'>, number][] = [['fa', .34], ['hater', .28]
 
 export function torcidaDoPost(o: {
   k: string; grupo: GrupoPost; dados: Record<string, string>; ehDoMeuRival: boolean; meuClube: string | null; tr: (pt: string, en: string) => string
+  /** 🐤 08/12 (Diego: "às vezes os 3, às vezes 2, às vezes 1, às vezes não"): na Comunidade cada post leva de 0 a 3 */
+  ateTres?: boolean
 }): Comentario[] {
   const r = semente(o.k + '#torcida')
   const falas = FALAS[o.grupo]
-  const qtd = 3 + Math.floor(r() * 3)
+  const qtd = o.ateTres ? Math.floor(r() * 4) : 3 + Math.floor(r() * 3)
   const out: Comentario[] = [], usados = new Set<string>(), botsUsados = new Set<string>()
   for (let i = 0; i < qtd * 6 && out.length < qtd; i++) {
     let x = r(), persona: Exclude<Persona, 'rival'> = 'fa'
