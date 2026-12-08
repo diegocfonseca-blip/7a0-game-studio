@@ -1,0 +1,60 @@
+PRESIDENTE 3D — COMO PEDIR AS FOTOS PRO CHATGPT
+================================================
+
+A foto 00-BASE-bracos-abertos.png vai em TODA mensagem. Ela é o molde.
+Mande poucas peças por mensagem (até 4), senão ele mistura as coisas.
+Peça sempre UMA imagem por peça.
+
+------------------------------------------------
+1) ROUPAS  (pasta "roupas", 32 fotos)
+------------------------------------------------
+Anexe: 00-BASE-bracos-abertos.png + até 4 fotos da pasta "roupas".
+Cole este texto:
+
+A primeira imagem é o MOLDE do meu personagem: boneco careca, sem rosto, de frente, braços abertos afastados do corpo, pernas um pouco separadas, fundo branco.
+As outras imagens mostram o mesmo personagem com roupas diferentes, mas na pose errada (mão no bolso).
+Para CADA uma dessas outras imagens, gere UMA imagem nova, separada, assim:
+- exatamente a mesma pose, enquadramento, proporção de corpo e ângulo do MOLDE (de frente, braços abertos, as duas mãos aparecendo inteiras, longe do corpo, nada no bolso);
+- vestindo a roupa COMPLETA daquela imagem (parte de cima, calça, sapato, e também capa, chapéu, gravata, luva ou qualquer acessório da roupa), com as mesmas cores e detalhes;
+- cabeça careca e SEM rosto, igual ao molde (não desenhe olhos, nariz nem boca), mesmo tom de pele do molde;
+- mesmo estilo de desenho do molde (ilustração com contorno fino), fundo branco liso, sem sombra no chão, sem texto;
+- corpo inteiro aparecendo, da cabeça aos pés, formato vertical.
+Não mude o corpo, não gire o personagem e não junte duas roupas na mesma imagem.
+
+------------------------------------------------
+2) CABELOS  (pasta "cabelos", 20 fotos)
+------------------------------------------------
+Anexe: 00-BASE-bracos-abertos.png + até 4 fotos da pasta "cabelos".
+Cole este texto:
+
+A primeira imagem é o MOLDE do meu personagem: boneco careca, sem rosto, de frente, braços abertos, camiseta branca, calça azul, tênis branco, fundo branco.
+As outras imagens são recortes de CABELO vistos de frente.
+Para CADA recorte de cabelo, gere UMA imagem nova, separada: o personagem do MOLDE, idêntico em tudo (mesma pose, roupa, corpo, enquadramento, sem rosto), só que usando aquele cabelo na cabeça, com a mesma cor, formato e volume do recorte.
+O cabelo deve encaixar na cabeça de forma natural, cobrindo o topo e as laterais como um cabelo de verdade.
+Não desenhe olhos, nariz nem boca. Não desenhe barba. Fundo branco liso, sem sombra, sem texto, corpo inteiro, formato vertical.
+
+------------------------------------------------
+3) BARBAS E BIGODES  (pasta "barbas", 7 fotos)
+------------------------------------------------
+Anexe: 00-BASE-bracos-abertos.png + até 4 fotos da pasta "barbas".
+Cole este texto:
+
+A primeira imagem é o MOLDE do meu personagem: boneco careca, sem rosto, de frente, braços abertos, camiseta branca, calça azul, tênis branco, fundo branco.
+As outras imagens são recortes de BARBA ou BIGODE vistos de frente.
+Para CADA recorte, gere UMA imagem nova, separada: o personagem do MOLDE, idêntico em tudo (mesma pose, roupa, corpo, enquadramento, careca), só que com aquela barba ou bigode no rosto, com a mesma cor e formato do recorte, na posição certa (bigode acima de onde seria a boca, barba no queixo e maxilar).
+Continue sem olhos, sem nariz e sem boca. Não desenhe cabelo. Fundo branco liso, sem sombra, sem texto, corpo inteiro, formato vertical.
+
+------------------------------------------------
+4) BRINCO  (1 imagem, sem anexo extra)
+------------------------------------------------
+Anexe só: 00-BASE-bracos-abertos.png
+Cole este texto:
+
+Gere uma imagem igual a esta em tudo (mesma pose, roupa, corpo, careca, sem rosto, fundo branco), só acrescentando um brinco prateado pequeno, tipo ponto, em cada orelha.
+
+------------------------------------------------
+DEPOIS
+------------------------------------------------
+Salve cada imagem com o mesmo nome do arquivo que você mandou (ex.: 06-blazer-classico) e me mande aqui.
+Pode mandar aos poucos: eu vou transformando em 3D conforme chegam.
+Tom de pele NÃO precisa de foto: o jogo pinta sozinho.

@@ -10,6 +10,41 @@
 - Vigia de pagamentos (passo 4) manda sozinha: cortados pelo engano = no dia que vence; renovação que falhou (sem cancelar) = 5 dias vencido. Quem cancelou por conta própria não recebe. Manto 2 liberado pra quem já tinha o 1º.
 - ⏳ Nome (Diego 08/12): NÃO mexer agora. Proposta pendente de OK: quem perde plano e tem nome de quem paga vira iniciais após 5 dias (Neymar FC seneorlucas: 10 dias, até 17/12); reserva de quem perdeu plano é limpa pra prioridade voltar se assinar de novo; banner diz "Minha conta → Nome do seu time".
 - Lote 50 (42 cartas das copas/carreira no online) publicado; stories `scripts/posts/stories-2026-12-08-lote50.png`.
+## 🧑‍💼 Presidente 3D pelo Tripo (08/12) — no editor SÓ na conta do Diego (branch, não publicado)
+
+**Estado em 08/12 (noite):** boneco 3D girando no editor do presidente (`presidente-formulario.tsx`, trava `useSoDiego`), com o
+desenho 2D embaixo como reserva. 33 roupas + 51 cabeças em `public/presidente-3d/` (~21 MB, só baixa quem abre o editor). O resto do
+jogo segue com a imagem. Diego reclamou dos defeitos (*"Olha qt coisa ruim"*: furos na barba, dentes no queixo, vão na nuca) — corrigido
+na bancada (`scripts/presidente-3d/bancada/processa2.*`): tapa ilha pequena apagada dentro da barba, cabeça com os dois lados, pescoço do
+corpo sobe atrás e encolhe 7%, e o corpo some na frente acima do corte (shader, com `corte`/`bhx` gravados em cada roupa). Conferência das
+58: `scripts/mockups/presidente-3d/conferencia-a*.jpg`. **7 FORA por defeito próprio** (catálogo cai no 2D): 02-puyol__05, 03-pirlo__03,
+03-pirlo__05, 04-ronaldinho__06, 04-ronaldinho__07, 06-neymar__07 e careca__sem (nuca acinzentada — é o boneco grátis!). Refazer.
+Prints do editor: `editor-celular.png`/`editor-pc.png`. Reverter = apagar a linha `tres&&…` do formulário (ou `so3D=false`).
+
+
+**Estado em 08/12 (tarde):** Diego mandou as 140 fotos de cabelo+barba (`scripts/mockups/presidente-3d/refs-pose-a/cabecas/`). 59 cabeças geradas no Tripo (careca+clássica e cabelos 01 a 09 até dani-alves__06) e fotografadas em `painel-cabecas-1..4.jpg`. **Parou porque os créditos do Tripo dele acabaram** (`insufficient_balance`); faltam 82 da fila (lista em TRIPO-TAREFAS.md). Defeito visto: em 01-marcelo__01 e 01-marcelo__02 o Tripo desenhou OLHOS no rosto (refazer). Nada no jogo.
+Diego conectou o Tripo (MCP `Tripo3d_MCP`, créditos da conta Studio dele; a chave de API tem saldo 0) e mandou gerar tudo. Fotos de referência
+em pose de braços abertos feitas por ele no ChatGPT (`scripts/mockups/presidente-3d/refs-pose-a/`, prompts em `PROMPTS-CHATGPT.txt`).
+Gerados: corpo base (aprovado, *"gostei dessa assim mesmo"*, rosto liso) + rig Mixamo · 32 roupas · 20 cabelos · 7 barbas · brinco. Lista e
+task_ids em `TRIPO-TAREFAS.md`; GLBs brutos (~50 MB) ficam FORA do git — `baixa-glbs.py` baixa de novo da listagem do Tripo.
+Painéis: `painel-*.jpg`. Montagem roupa + cabelo + barba funciona na bancada `scripts/presidente-3d/bancada-monta.html`
+(cabeça vem do boneco do cabelo, roupa perde só a pele acima do queixo, barba é recorte por cor) — prova em `combinacoes-v1.jpg`.
+Falta: refazer barba clássica (pontas tipo chifre vieram da foto) · brinco à mão (2 bolinhas) · tom de pele (pintar texels de pele) ·
+assar as peças em arquivos pequenos · editor girando com o dedo (mostrar vídeo ANTES de pôr no jogo) · "asas" (Diego: *"faça depois"*).
+**Barba (o que incomodava o Diego, 08/12):** recortar os fios por cor (pontinhos/serrilhado), trocar só o queixo (faixa de tom, costeleta cortada),
+pintar a barba na textura (manchado) e `tripo_segment_model` (a barba vem junto da cabeça, não vira peça) NÃO serviram. O que ficou bom (`combinacoes-v4-barbas.jpg`):
+com barba, a CABEÇA INTEIRA vem do boneco da barba; o cabelo entra como casca por cima (o que está longe da careca), e o couro cabeludo de baixo
+encolhe 20% pra não furar o cabelo. Sem barba, a cabeça é a da própria roupa. Falta olhar todas as combinações e uns restos pequenos (mancha de tom na têmpora, nuca do Pirlo).
+🔁 **Mesmo dia, depois: Diego reprovou a montagem de barba** (*"tá muito ruim… até agora só a roupa mesmo que ficou perfeito"*) e escolheu
+refazer com **cabelo + barba juntos na mesma foto** (*"prefiro fazer todas"*): 20 cabelos × 7 barbas = 140 fotos no ChatGPT → 140 cabeças no Tripo.
+Texto e pacote: `PROMPT-CABECA-COMPLETA.txt`. Nome dos arquivos `<cabelo>__<barba>`. Daí a única emenda é no pescoço. NÃO voltar a colar barba de um boneco em outro.
+📸 **Regra do Diego (08/12): 3D só na hora de ESCOLHER o personagem; nos outros lugares do jogo aparece só a IMAGEM.** (*"na hora de escolher personagem
+fica 3D… mas no jogo, nos locais que aparece, mostra a imagem só"*.) Ao salvar, o editor tira a foto do boneco 3D (frente, recorte de busto e corpo inteiro)
+e é essa foto que vai pra sala, chat, perfil, O MARTELO etc. Ninguém baixa GLB fora do editor.
+Atalhos reprovados (*"ficou horrível"*): pintar terno no corpo base e gerar cabelo solto a partir do recorte 2D. Não repetir.
+
+## 📅 Ranking por divisões: +1 ponto por dia jogado (08/12) — NO AR
+Pedido do Diego: quem termina pelo menos 1 partida no dia (liga/copa que acabou) ganha +1 PT, no máximo 1 por dia (vira à meia-noite de Brasília), desde 07/12. Soma em PTS, não em T. Contas ligadas seguem `esc_titulo_vale`. Mora em `esc_div_pontos` (migration `20261208150000_div_ponto_dia_jogado.sql`). Reverter = recriar a função só com os títulos. Fica de fora: ranking da semana de técnicos e de clãs (só títulos) — perguntar se ele quiser lá também.
 
 ## 🌐🏘️ Carreira online ganha 3 coisas da solo (07/12) — branch, NÃO publicado
 *"tudo que fizemos pro modo carreira deve ser feito tb pro carreira online"*. Um commit por item (revertível):
@@ -3309,6 +3344,12 @@ ganha 2… Relâmpago também vale 1 ponto"* e *"com 10, se tiver 2 usuários en
   completa todo clube com jogador real (`reparaMinimoOficial`).
 - 🤔 Dúvida aberta: o ESTÁDIO (só o clube do usuário tem estádio construído; `stadiums` por mgrId). Opções: clube novo chega com
   estádio pronto no tamanho da série dele, ou começa do zero. Mockup só depois que ele decidir.
+
+## 🕵️ VIGIA DE CONTA DUPLA — 08/12 (LIGADAS com OK do Diego, grupo laranjal, não retroativo)
+- NOVO (forte): **Atletico Laranjal** (joao.eduardo.lucas…) × **Jeka Ofc** (joaomatheus…, criada 08/11) — 35 temporadas só os dois em 7 dias,
+  31 ligas × 0. A Jeka Ofc só jogou isso no mês (35 temp., zero sala cheia, de 04/12 a 07/12). O Laranjal é ativo de verdade (84 salas cheias).
+- Médios (só anotado): Naverdathis fc × Terror das Gurias (7 temp., 5×0, Terror nunca em sala cheia, contas de escola) · Nolrek FC × Kumiudo/
+  Solteiros FC (6 temp., 4×0, as duas criadas 03/12, perdedor só jogou aquele dia) · resto com perdedor jogando sala cheia (parece amigo).
 
 ## 🕵️ VIGIA DE CONTA DUPLA — 25/11 (nada novo; não avisado)
 - Só as 4 já conhecidas, sem piorar: Duarte FC × Lenda Fc07 (6 temp., 4×0) · Fuxfux22 × Muralha FC (5×0) · Éden FC × Fluminense (5×0) ·

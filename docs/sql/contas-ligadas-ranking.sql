@@ -76,3 +76,10 @@ on conflict do nothing;
 -- pra esc_backup_titulos_duplas e apagadas de game_champions. Salas com outras pessoas ficaram intactas. Contas ligadas desde 30/11.
 -- Devolver: insert into game_champions select <colunas de game_champions> from esc_backup_titulos_duplas where grupo = '<grupo>';
 --           delete from esc_contas_ligadas where grupo = '<grupo>';
+
+-- ✅ 08/12 (Diego: "sim", depois da vigia): Atletico Laranjal (joao.eduardo.lucas…) × Jeka Ofc (joaomatheus…): 35 temporadas só os dois
+-- em 7 dias, 31 ligas a 0; no 07/12 foram 25 seguidas em 78 min, mesma operadora e mesma hora. Grupo 'laranjal', desde 08/12 19:08 UTC
+-- (não retroativo). insert into esc_contas_ligadas (conta, grupo, motivo) values ('27d95bd7-…','laranjal',…), ('d9fb3d4a-…','laranjal',…);
+-- 🔁 08/12, mesmo dia (Diego: "todos q ele jogou sozinho c o jeka pode tirar"): RETROATIVO — `desde` do grupo 'laranjal' foi pra
+-- 2026-11-08 00:00 UTC (antes do 1º jogo da Jeka Ofc). Os títulos dele em sala com outras pessoas continuam valendo.
+-- update esc_contas_ligadas set desde = '2026-11-08 00:00:00+00' where grupo = 'laranjal';
