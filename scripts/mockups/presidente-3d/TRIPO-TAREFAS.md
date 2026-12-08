@@ -38,9 +38,16 @@ A conta tem limite de tarefas ao mesmo tempo (bateu com ~10 na fila): enviar em 
 - cabelo valderrama 01a2562d-4dc1-7dd4-af6b-b5fc3d0094a7
 - cabelo gullit 01a2562d-5300-723f-b631-b886563cb70f
 - cabelo vozinha 01a2562d-5829-7cb0-9a52-011777018788
+- barba marcelo 01a2562f-b59a-7bc3-b876-6ea5ecefa220
+- barba classica 01a2562f-bafb-7661-bddf-1b7b14fbc54f
+- barba dani 01a2562f-bf61-7418-abd0-6716e68dac49
+- barba valderrama-bigode 01a2562f-c6b0-765e-aace-90e6cdf27882
+- barba gullit-bigode 01a2562f-cb43-7ed7-87d2-ff4b9451d7ed
+- barba vozinha 01a2562f-d217-7f2d-a388-f1b7c763d8d2
+- brinco prateado 01a2562f-d71c-7a34-b782-e81f1b6c197f
 
 ## Falta enviar
-roupas 01–20 · barbas 01, 02, 04–07 · brinco
+roupas 01–20 (refs-pose-a/01..20; originais PNG só existiam no upload da sessão: usar os .webp convertidos pra PNG)
 
 ## Pendências do Diego
 - "Faltou asas também, mas faça depois" (08/12): acessório de asas ainda sem arte.
