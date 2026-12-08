@@ -1884,7 +1884,7 @@ const ZAG_EU: C[] = [
   { name: "Nemanja Vidić", club: "Man United", year: 2009, fame: 5, lo: 88, hi: 94 },
   { name: "Rio Ferdinand", club: "Man United", year: 2008, fame: 5, lo: 88, hi: 94 },
   { name: "John Terry", club: "Chelsea", year: 2007, fame: 5, lo: 88, hi: 94 },
-  { name: "Gerard Piqué", club: "Barcelona", year: 2011, fame: 4, lo: 85, hi: 91 },
+  { name: "Gerard Piqué", club: "Barcelona", year: 2011, fame: 5, lo: 85, hi: 91, bio: "Zagueiro do Barcelona campeão da Champions em 2011. Pelo clube, conquistou 30 títulos, incluindo três Champions e oito Ligas. Pela Espanha, ganhou a Copa de 2010 e a Euro de 2012." },
   { name: "Lúcio", club: "Inter", year: 2010, fame: 5, lo: 88, hi: 94 },
   { name: "Jaap Stam", club: "Man United", year: 1999, fame: 4, lo: 85, hi: 91 },
   { name: "Marcel Desailly", club: "Milan", year: 1994, fame: 5, lo: 89, hi: 95 },
