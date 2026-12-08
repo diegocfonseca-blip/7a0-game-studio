@@ -4655,7 +4655,8 @@ export function EscLobby() {
               {/* ⚽🟦 06/12: FUTSAL (só Diego + Futpoint) — o mesmo leilão e as mesmas cartas, com 5 por time na quadra azul */}
               {futsalVe && (roomMode === 'rapido' || roomMode === 'liga') && !nbaSala && !(kingsVe && kingsSala && roomMode === 'rapido') && !(ehDraft && roomMode === 'liga') && (
                 <SegField label={tr('Tamanho do time', 'Team size')}>
-                  <Seg options={[[false, tr('⚽ Campo · 11', '⚽ Football · 11')], [true, tr('🟦 Futsal · 5', '🟦 Futsal · 5')]] as [boolean, string][]} value={futsalSala} onSet={v => setFutsalSala(v)} />
+                  <Seg options={[[false, tr('⚽ Campo · 11', '⚽ Football · 11')], [true, tr('🟦 Futsal · 5', '🟦 Futsal · 5')]] as [boolean, string][]} value={futsalSala} onSet={v => setFutsalSala(v)}
+                    selos={{ true: seloNovoDe('2026-12-07') }} selosBrilho={['true']} /> {/* 🟢 08/12 (Diego: "coloca selo de novo no futsal"): NOVO verde, some sozinho em 45 dias */}
                   {futsalSala && <p className="text-[11px] font-semibold mt-1.5 leading-snug" style={{ color: '#6b6250' }}>
                     {tr('🟦 Goleiro + 2 da Defesa (zagueiros e laterais juntos) + 2 do Ataque (meias e atacantes juntos). Todo mundo começa no 2-2 e troca a formação depois, na partida. Vale em toda competição: nas que convocam, você convoca 5.', '🟦 Keeper + 2 Defence (centre-backs and full-backs together) + 2 Attack (midfielders and forwards together). Everyone starts 2-2 and changes the shape later, in the match. Works in every competition: where you call up, you call up 5.')}
                   </p>}
