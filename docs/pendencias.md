@@ -1,3 +1,14 @@
+## 🧑‍💼 Presidente 3D pelo Tripo (08/12) — em bancada, NADA no jogo
+Diego conectou o Tripo (MCP `Tripo3d_MCP`, créditos da conta Studio dele; a chave de API tem saldo 0) e mandou gerar tudo. Fotos de referência
+em pose de braços abertos feitas por ele no ChatGPT (`scripts/mockups/presidente-3d/refs-pose-a/`, prompts em `PROMPTS-CHATGPT.txt`).
+Gerados: corpo base (aprovado, *"gostei dessa assim mesmo"*, rosto liso) + rig Mixamo · 32 roupas · 20 cabelos · 7 barbas · brinco. Lista e
+task_ids em `TRIPO-TAREFAS.md`; GLBs brutos (~50 MB) ficam FORA do git — `baixa-glbs.py` baixa de novo da listagem do Tripo.
+Painéis: `painel-*.jpg`. Montagem roupa + cabelo + barba funciona na bancada `scripts/presidente-3d/bancada-monta.html`
+(cabeça vem do boneco do cabelo, roupa perde só a pele acima do queixo, barba é recorte por cor) — prova em `combinacoes-v1.jpg`.
+Falta: refazer barba clássica (pontas tipo chifre vieram da foto) · brinco à mão (2 bolinhas) · tom de pele (pintar texels de pele) ·
+assar as peças em arquivos pequenos · editor girando com o dedo (mostrar vídeo ANTES de pôr no jogo) · "asas" (Diego: *"faça depois"*).
+Atalhos reprovados (*"ficou horrível"*): pintar terno no corpo base e gerar cabelo solto a partir do recorte 2D. Não repetir.
+
 ## 📅 Ranking por divisões: +1 ponto por dia jogado (08/12) — NO AR
 Pedido do Diego: quem termina pelo menos 1 partida no dia (liga/copa que acabou) ganha +1 PT, no máximo 1 por dia (vira à meia-noite de Brasília), desde 07/12. Soma em PTS, não em T. Contas ligadas seguem `esc_titulo_vale`. Mora em `esc_div_pontos` (migration `20261208150000_div_ponto_dia_jogado.sql`). Reverter = recriar a função só com os títulos. Fica de fora: ranking da semana de técnicos e de clãs (só títulos) — perguntar se ele quiser lá também.
 

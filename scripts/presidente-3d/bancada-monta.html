@@ -1,0 +1,52 @@
+<!doctype html><html><body style="margin:0;background:#F4ECD6;overflow:hidden">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+const q=new URLSearchParams(location.search);
+const W=innerWidth,H=innerHeight;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);document.body.appendChild(r.domElement);
+const s=new THREE.Scene();s.background=new THREE.Color('#F4ECD6');
+s.add(new THREE.HemisphereLight(0xffffff,0x998866,2.2));const d=new THREE.DirectionalLight(0xffffff,1.6);d.position.set(2,3,4);s.add(d);
+const L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);
+const load=n=>new Promise((ok,er)=>L.load('g/'+n+'.glb',g=>ok(g.scene),undefined,er));
+// normaliza: pés no chão (y=0), centrado em x/z; devolve {obj, largura (envergadura das mãos), altura}
+function norm(o){const b=new THREE.Box3().setFromObject(o),c=b.getCenter(new THREE.Vector3());o.position.set(-c.x,-b.min.y,-c.z);const g=new THREE.Group();g.add(o);g.updateMatrixWorld(true);return{g,larg:b.max.z-b.min.z,alt:b.max.y-b.min.y}}
+function pixels(tex){const im=tex.image,c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);return{d:x.getImageData(0,0,c.width,c.height).data,w:c.width,h:c.height}}
+function cor(px,u,v){u=u-Math.floor(u);v=v-Math.floor(v);const x=Math.min(px.w-1,Math.floor(u*px.w)),y=Math.min(px.h-1,Math.floor(v*px.h)),i=(y*px.w+x)*4;return[px.d[i],px.d[i+1],px.d[i+2]]}
+const ehPele=([r,g,b])=>{const mx=Math.max(r,g,b),mn=Math.min(r,g,b);return r>120&&r>g+12&&g>b+8&&mx-mn>28&&mx-mn<140&&g>70};
+const ehBranco=([r,g,b])=>Math.min(r,g,b)>105&&Math.max(r,g,b)-Math.min(r,g,b)<42;
+// percorre triângulos de um boneco normalizado e devolve um grupo só com os que passam em `fica(y, cores, raio)`
+function filtra(raiz,escala,fica,eixo){const out=new THREE.Group();raiz.updateMatrixWorld(true);
+ raiz.traverse(m=>{if(!m.isMesh)return;const geo=m.geometry,pos=geo.attributes.position,uv=geo.attributes.uv,idx=geo.index,px=pixels(m.material.map),v=new THREE.Vector3(),keep=[];
+  const n=idx?idx.count:pos.count,gi=i=>idx?idx.getX(i):i;
+  for(let t=0;t<n;t+=3){const a=gi(t),b=gi(t+1),c=gi(t+2);let y=0,x=0,z=0;for(const k of[a,b,c]){v.fromBufferAttribute(pos,k).applyMatrix4(m.matrixWorld);y+=v.y/3;x+=v.x/3;z+=v.z/3}
+   const cu=(uv.getX(a)+uv.getX(b)+uv.getX(c))/3,cv=(uv.getY(a)+uv.getY(b)+uv.getY(c))/3;
+   const cs=[cor(px,cu,cv),cor(px,uv.getX(a),uv.getY(a)),cor(px,uv.getX(b),uv.getY(b)),cor(px,uv.getX(c),uv.getY(c))];
+   const pele=cs.filter(ehPele).length>=2,branco=cs.filter(ehBranco).length>=2;
+   const raio=Math.hypot(x-(eixo?eixo.x:0),z-(eixo?eixo.z:0))/escala;
+   if(fica(y/escala,pele,branco,raio))keep.push(a,b,c)}
+  const g2=geo.clone();g2.setIndex(keep);const mm=new THREE.Mesh(g2,m.material);mm.applyMatrix4(m.matrixWorld);out.add(mm)});
+ return out}
+const CORTE=0.862; // logo abaixo do queixo
+(async()=>{
+ const roupa=q.get('roupa')||'roupa-camiseta-branca',cab=q.get('cabelo'),bar=q.get('barba');
+ const base=norm(await load('roupa-camiseta-branca'));
+ const R=norm(await load(roupa));const boneco=new THREE.Group();
+ const usa=async nome=>{const P=norm(await load(nome));const e=base.larg/P.larg;P.g.scale.setScalar(e);P.g.updateMatrixWorld(true);return P};
+ if(cab){ // a cabeça inteira vem do boneco do cabelo; a roupa perde só a PELE acima do corte (a gola fica)
+  boneco.add(filtra(R.g,base.alt,(y,pele)=>!(y>CORTE&&pele)));
+  const P=await usa(cab);
+  boneco.add(filtra(P.g,base.alt,(y,pele,branco,raio)=>y>=CORTE||(y>0.62&&raio<0.15&&!branco&&(!pele||(y>0.80&&raio>0.065)))));
+ }else boneco.add(R.g);
+ if(bar){const P=await usa(bar);const o=filtra(P.g,base.alt,(y,pele)=>y>0.845&&y<0.93&&!pele);o.scale.setScalar(1.012);o.position.y=-base.alt*0.93*0.012;boneco.add(o)}
+ const piv=new THREE.Group();piv.add(boneco);s.add(piv);
+ const zoom=q.get('zoom'),alt=base.alt;
+ const N=4,o=-Math.PI/2,angs=[o,o+Math.PI/4,o+Math.PI/2,o+Math.PI];r.autoClear=false;r.clear();
+ for(let i=0;i<N;i++){const cam=new THREE.PerspectiveCamera(30,(W/N)/H,0.01,100);
+  if(zoom){cam.position.set(0,alt*0.90,alt*0.85);cam.lookAt(0,alt*0.90,0)}else{cam.position.set(0,alt*0.5,alt*2.2);cam.lookAt(0,alt*0.5,0)}
+  piv.rotation.y=angs[i];r.setViewport(i*W/N,0,W/N,H);r.setScissor(i*W/N,0,W/N,H);r.setScissorTest(true);r.render(s,cam)}
+ document.title='ok';
+})().catch(e=>{document.title='erro '+e;console.error(e)});
+</script></body></html>
