@@ -1,4 +1,14 @@
-## 🧑‍💼 Presidente 3D pelo Tripo (08/12) — em bancada, NADA no jogo
+## 🧑‍💼 Presidente 3D pelo Tripo (08/12) — no editor SÓ na conta do Diego (branch, não publicado)
+
+**Estado em 08/12 (noite):** boneco 3D girando no editor do presidente (`presidente-formulario.tsx`, trava `useSoDiego`), com o
+desenho 2D embaixo como reserva. 33 roupas + 51 cabeças em `public/presidente-3d/` (~21 MB, só baixa quem abre o editor). O resto do
+jogo segue com a imagem. Diego reclamou dos defeitos (*"Olha qt coisa ruim"*: furos na barba, dentes no queixo, vão na nuca) — corrigido
+na bancada (`scripts/presidente-3d/bancada/processa2.*`): tapa ilha pequena apagada dentro da barba, cabeça com os dois lados, pescoço do
+corpo sobe atrás e encolhe 7%, e o corpo some na frente acima do corte (shader, com `corte`/`bhx` gravados em cada roupa). Conferência das
+58: `scripts/mockups/presidente-3d/conferencia-a*.jpg`. **7 FORA por defeito próprio** (catálogo cai no 2D): 02-puyol__05, 03-pirlo__03,
+03-pirlo__05, 04-ronaldinho__06, 04-ronaldinho__07, 06-neymar__07 e careca__sem (nuca acinzentada — é o boneco grátis!). Refazer.
+Prints do editor: `editor-celular.png`/`editor-pc.png`. Reverter = apagar a linha `tres&&…` do formulário (ou `so3D=false`).
+
 
 **Estado em 08/12 (tarde):** Diego mandou as 140 fotos de cabelo+barba (`scripts/mockups/presidente-3d/refs-pose-a/cabecas/`). 59 cabeças geradas no Tripo (careca+clássica e cabelos 01 a 09 até dani-alves__06) e fotografadas em `painel-cabecas-1..4.jpg`. **Parou porque os créditos do Tripo dele acabaram** (`insufficient_balance`); faltam 82 da fila (lista em TRIPO-TAREFAS.md). Defeito visto: em 01-marcelo__01 e 01-marcelo__02 o Tripo desenhou OLHOS no rosto (refazer). Nada no jogo.
 Diego conectou o Tripo (MCP `Tripo3d_MCP`, créditos da conta Studio dele; a chave de API tem saldo 0) e mandou gerar tudo. Fotos de referência

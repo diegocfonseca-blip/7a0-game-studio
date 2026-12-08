@@ -7,7 +7,10 @@ import {PixMP} from './pix-mp'
 import {precoTxt} from './planos-regras'
 import {createPortal} from 'react-dom'
 import {VESTUARIO_MODULAR} from './presidente-vestuario-modular'
-import {useCallback,useId,useState} from 'react'
+import {lazy,Suspense,useCallback,useId,useState} from 'react'
+import {useSoDiego} from './sport'
+import {visual3D} from './presidente-3d-catalogo'
+const Presidente3D=lazy(()=>import('./presidente-3d'))
 import {Box,Btn} from './ui-primitives'
 import {useT} from './lang'
 import type {PresidenteBaseSave} from './presidencia-carreira'
@@ -36,6 +39,8 @@ export function PresidenteFormulario({value,onChange,onConfirm,onBack,busy=false
  const pagou=useCallback(()=>{void recarregarMinhasPecas()},[])
  const [readyKey,setReadyKey]=useState<string|null>(null),layers=camadasDoPresidente(value),visualReady=readyKey===JSON.stringify(layers)
  const appearance=value.appearance??aparenciaInicial(),modular=aparenciaModular(appearance)
+ // 🧑‍💼 08/12: boneco 3D girando no editor — por enquanto SÓ na conta do Diego (prévia). Sem 3D pro visual, fica a imagem de sempre.
+ const so3D=useSoDiego(),tres=so3D?visual3D({outfit:value.outfit,hair:modular.hair,beard:modular.beard}):null
  const [pieceQuery,setPieceQuery]=useState(''),[facePreview,setFacePreview]=useState(false)
  const normalizeSearch=(text:string)=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase().trim()
  const visiblePieces=PECAS_PRESIDENTE.filter(p=>p.category===tab&&p.ready&&normalizeSearch(`${p.pt} ${p.en}`).includes(normalizeSearch(pieceQuery))&&(!guided||showLocked||podeUsarPecaAvulsa(p.id,posse)))
@@ -55,7 +60,7 @@ export function PresidenteFormulario({value,onChange,onConfirm,onBack,busy=false
  const skinChoices=TONS_PELE.map(tone=><button type="button" key={tone.id} disabled={busy} aria-label={t(`Tom de pele: ${tone.pt}`,`Skin tone: ${tone.en}`)} aria-pressed={(modular.skinTone??'medium')===tone.id} onClick={()=>{const next=escolherTomPele(appearance,tone.id);if(next)onChange({...value,appearance:next})}}><span aria-hidden="true" style={guided?{background:tone.color}:{display:'inline-block',width:24,height:24,border:'2px solid #0c0c0c',borderRadius:'50%',background:tone.color,verticalAlign:'middle',marginRight:8}}/>{!guided&&<>{t(tone.pt,tone.en)}<small>{t('GRÁTIS PARA TODOS','FREE FOR EVERYONE')}</small></>}</button>)
  return <section className={`gp-root pb-root${guided?' pb-guided':''}`} aria-label={editing?t('Editar presidente','Edit president'):t('Criar presidente','Create president')}>
   <h1>{editing?t('EDITE SEU PRESIDENTE','EDIT YOUR PRESIDENT'):t('CRIE SEU PRESIDENTE','CREATE YOUR PRESIDENT')}</h1><p>{intro??(editing?t('Combine suas peças. A carreira e os bens do clube continuam iguais.','Mix your parts. Your career and club assets stay unchanged.'):existing?t('Seu clube continua de onde parou. Crie o presidente para entrar na sala.','Your club keeps its progress. Create the president to enter the office.'):guided?t('Ele representa você no jogo. Escolha um nome e um tom de pele para continuar.','This is you in the game. Choose a name and skin tone to continue.'):t('Seu clube já tem nome. Agora escolha quem vai comandá-lo.','Your club has a name. Now choose who will lead it.'))}</p>
-  <div className="pb-layout"><div className="pb-preview-panel"><Box bg="#F4ECD6" className={'pb-portrait pb-layered'+(facePreview?' pb-face-preview':'')}><PresidenteCamadas ids={layers} onReady={setReadyKey}/></Box><div className="gp-tabs pb-preview-controls" aria-label={t('Enquadramento da prévia','Preview framing')}><button type="button" aria-pressed={!facePreview} onClick={()=>setFacePreview(false)}>{t('CORPO INTEIRO','FULL BODY')}</button><button type="button" aria-pressed={facePreview} onClick={()=>setFacePreview(true)}>{t('VER ROSTO','VIEW FACE')}</button></div></div>
+  <div className="pb-layout"><div className="pb-preview-panel"><Box bg="#F4ECD6" style={tres?{position:'relative'}:undefined} className={'pb-portrait pb-layered'+(facePreview?' pb-face-preview':'')}><PresidenteCamadas ids={layers} onReady={setReadyKey}/>{tres&&<div style={{position:'absolute',inset:0,zIndex:2,borderRadius:'inherit',overflow:'hidden'}}><Suspense fallback={null}><Presidente3D corpo={tres.corpo} cabeca={tres.cabeca} tom={modular.skinTone} rosto={facePreview}/></Suspense></div>}</Box><div className="gp-tabs pb-preview-controls" aria-label={t('Enquadramento da prévia','Preview framing')}><button type="button" aria-pressed={!facePreview} onClick={()=>setFacePreview(false)}>{t('CORPO INTEIRO','FULL BODY')}</button><button type="button" aria-pressed={facePreview} onClick={()=>setFacePreview(true)}>{t('VER ROSTO','VIEW FACE')}</button></div></div>
    <div className="pb-details"><div className="gp-filters"><label htmlFor={nameId}>{t('NOME DO PRESIDENTE','PRESIDENT NAME')}<input id={nameId} value={value.name} maxLength={40} disabled={busy} onChange={e=>onChange({...value,name:e.target.value})}/></label></div>
     {guided&&<><h2>{t('Seu tom de pele','Your skin tone')}</h2><div className="pb-skin-quick" role="group" aria-label={t('Tons de pele gratuitos','Free skin tones')}>{skinChoices}</div><p className="pb-available-note">{t('Os cinco tons de pele estão disponíveis para todos, inclusive no plano gratuito.','All five skin tones are available to everyone, including free players.')}</p></>}
     {faltam.length>0&&<CompraPecas faltam={faltam} posse={posse} busy={busy} onBuy={setComprando} onTirar={id=>{if(id.startsWith('r-'))return;const pc=PECAS_PRESIDENTE.find(x=>refPeca(x.id)===id);if(pc){const next=escolherPeca(appearance,pc.category,pc.category==='accessory'?pc.id:'none');if(next)onChange({...value,appearance:next})}}}/>}
