@@ -16649,3 +16649,11 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
 - Ordem: PTS → T (títulos) → quem chegou primeiro. Largada semeada com os pontos desde 12/10, início do ranking semanal (`esc_div_semeia`, refeita em 07/12 a pedido do Diego).
 - Prêmio top 4 por divisão: sem plano / ⭐ Craque (dobro) / 👑 Lenda+ (Craque + 1 surpresa). Tabela em `ranking-divisoes.tsx` (`PREMIO`).
 - ⏳ FALTA: entregar os prêmios (hoje `esc_div_premios_ligado()` = false: a virada só anota em `esc_div_hist`); tela do prêmio na segunda (mockup `ranking-divisoes-premio-tela.png`); liberar geral (`DIVISOES_GERAL`); decidir se o ranking antigo/prêmios atuais saem quando liberar.
+
+## 🧭 09/12 — Criar sala passo a passo (feito, só Diego + Futpoint, ainda NÃO publicado)
+- Pedido do Diego depois de uma live: quem é novo não entendia a criação de sala. Mockup aprovado: `scripts/mockups/criar-sala-passos.png` (versão com o Convocando em faixa vermelha — ele preferiu essa à sutil).
+- Uma decisão por tela: Jogo → Leilão → Time → (Rivais, na liga) → Campeonato → Partida → Sala, com barra de passos, ← Voltar / Próximo → e o CRIAR SALA só no último passo (com o resumo).
+- Passo 1: Sala Rápida grande com "recomendado"; os outros modos numa lista com a Liga Draft na frente; nada vem marcado de cara. Tocar na Sala Rápida já avança; os outros modos ficam pra ler a explicação.
+- Campeonato: Convocando primeiro (faixa "🔥 O mais escolhido") e ⭐ Liga + Champions já marcada. Sorteio ao vivo já marcado nas convocadas (09/12, vale pra todos quando publicar).
+- Os blocos são os MESMOS de antes (só aparecem um por vez): nenhuma regra/opção nova. Trava `CRIAR_PASSOS_GERAL` (sport.ts): false = só testers; true = todos. Código: `CriarPassos` em `online-create-layout.tsx`.
+- Falta: o Diego testar e mandar publicar/liberar pra todos.
