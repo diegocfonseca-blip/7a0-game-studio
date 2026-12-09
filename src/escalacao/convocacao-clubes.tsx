@@ -294,7 +294,23 @@ export function EscConvocacaoClubes() {
           <PlacaGol lado="cima" alt={24} />
           {/* ⚽🟦 futsal: a quadra azul, sem a linha do meio (07/12, Diego: "não apareceu o de futsal") */}
           <div style={{ background: ehFutsal(form) ? 'linear-gradient(160deg,#1f78d6 0%,#1769c2 45%,#125aa8 100%)' : `repeating-linear-gradient(180deg, ${GREEN} 0 34px, #166332 34px 68px)`, padding: '10px 8px', display: 'flex', flexDirection: 'column', gap: ehFutsal(form) ? 18 : 10 }}>
-            {(['ATA', 'MEI', 'DEF', 'GOL'] as const).filter(row => !ehFutsal(form) || row !== 'MEI').map(row => {
+            {ehFutsal(form) ? (() => {
+              // ⚽🟦 09/12 (Diego: "mudando a formação na convocação e não muda nada"): a quadra segue o desenho da formação (1-3 = 1 atrás e
+              // 3 na frente…). Vagas seguem 1 · 2 · 2: os da Defesa primeiro, de trás pra frente.
+              const linhas = rotuloFormacao(form).split('-').map(Number)
+              const quatro: { s: Sector; c: Card | null }[] = []
+              for (const s of ['ZAG', 'ATA'] as Sector[]) { const p = doSetor(s); for (let i = 0; i < vagas(s); i++) quatro.push({ s, c: p[i] ?? null }) }
+              let k = 0
+              const filas = linhas.map(n => quatro.slice(k, (k += n))).reverse()
+              const gol = doSetor('GOL')
+              filas.push(Array.from({ length: vagas('GOL') }, (_, i) => ({ s: 'GOL' as Sector, c: gol[i] ?? null })))
+              return filas.map((slots, r) => (
+                <div key={r} style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-end', gap: 4 }}>
+                  {slots.map((sl, i) => sl.c
+                    ? <JogadorNoCampo key={i} nome={sl.c.name} clube={sl.c.club} ano={sl.c.year} tag={sl.s === 'ZAG' ? 'DEF' : sl.s} alt={pc ? 64 : 52} fonteNome={pc ? 11.5 : 10} rosto={rostosOn} />
+                    : <VagaNoCampo key={i} tag={sl.s === 'ZAG' ? 'DEF' : sl.s} alt={pc ? 64 : 52} />)}
+                </div>))
+            })() : (['ATA', 'MEI', 'DEF', 'GOL'] as const).map(row => {
               // 🪽 3-5-2: laterais nas pontas da linha do meio (alas); atrás só os 3 zagueiros
               const secs: Sector[] = row === 'DEF' ? (alas ? ['ZAG'] : ['LAT', 'ZAG']) : row === 'MEI' && alas ? ['LAT', 'MEI'] : [row]
               let slots: { s: Sector; c: Card | null }[] = []
