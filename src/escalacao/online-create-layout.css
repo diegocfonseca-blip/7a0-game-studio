@@ -142,3 +142,7 @@
 .ll-wiz-convoca>p{font:700 11.5px/1.4 Arial,sans-serif;color:#6b6250;margin:8px 10px 2px}
 .ll-wiz-convoca>div{padding:0 9px 10px}
 @media(max-width:760px){.ll-wiz{padding-bottom:10px!important}.ll-wiz-bar small{font-size:9.5px}}
+/* 🌴 09/12 (Diego: "estranho o rosa do vice city ali"): na lista do passo a passo o Vice City fica creme igual aos outros, só com um filete rosa */
+#root .ll-wiz .ll-mode-card[data-chave=vice]{background:#F4ECD6!important;box-shadow:inset 6px 0 0 #FF2E93!important;padding-left:18px!important}
+#root .ll-wiz .ll-mode-card[data-chave=vice][aria-pressed=true]{background:#FFC400!important}
+#root .ll-wiz-nada .ll-mode-card[data-chave=vice][aria-pressed=true]{background:#F4ECD6!important}
