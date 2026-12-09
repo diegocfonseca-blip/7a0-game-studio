@@ -203,7 +203,8 @@ export const MASTER_PRAZOS: { brandId: string; anos: number }[] = [
   // ⚽ 23/10: o Grêmio Esportivo Campo Grande pega o lugar da ERO (3 temporadas). Contrato da ERO que já está correndo em save
   //    antigo continua até acabar (a marca segue em SPONSOR_BRANDS); só não é oferecida mais.
   { brandId: 'gecg', anos: 3 },
-  { brandId: 'dsouza', anos: 3 }, // 🐶 28/10: 7ª marca, mesmo prazo e valor do Grêmio Campo Grande (Diego escolheu)
+  // 🚫 09/12 (Diego: "remova todos patrocínios do dsouza"): a dSouza saiu da mesa do Master. Contrato dela que já está correndo em
+  //    save antigo vai até o fim (a marca segue em SPONSOR_BRANDS, senão o save perde o logo e o dinheiro); só não é oferecida mais.
   // 🅾️ 4 TEMPORADAS, e o número foi escolhido a dedo: a régua do Master é só
   //    divisão × prazo, então quem tem o prazo maior paga mais. Com 4, a Uomo
   //    entra ENTRE a ERO e a Vadico e a **Vadico continua sendo a mais cara**,

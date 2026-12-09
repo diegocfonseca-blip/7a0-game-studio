@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {texturaLogoPatrocinador} from './presidencia-patrocinador-logo'
-import {ACESSO_GECG_CIDADE,LOGOS_PATROCINADORES_CIDADE,LOTES_PATROCINADORES_CIDADE as LOTS,type PatrocinadorCidadeId} from './presidencia-patrocinadores-planta'
+import {DSOUZA_NO_MAPA,ACESSO_GECG_CIDADE,LOGOS_PATROCINADORES_CIDADE,LOTES_PATROCINADORES_CIDADE as LOTS,type PatrocinadorCidadeId} from './presidencia-patrocinadores-planta'
 import type {SolidoEntorno} from './presidencia-complexo-entorno'
 import type {PortaComplexo} from './presidencia-complexo-model'
 
@@ -49,6 +49,7 @@ export function criarPatrocinadoresCidade(parent:T.Object3D,onReady?:()=>void){
   box(cream,2.8,.04,p.frontWalkZ-front,p.x,.18,(front+p.frontWalkZ)/2)
   return{...p,front}
  }
+ if(DSOUZA_NO_MAPA){
  const ds=building('dsouza',8.5,48,28,green,5.6)
  // Showroom térreo: vitrine e portal, sem mudar a abertura ou a rotina de entrega.
  box(glass,27,4.2,.08,ds.x-10,3.0,ds.front+.18)
@@ -69,6 +70,7 @@ export function criarPatrocinadoresCidade(parent:T.Object3D,onReady?:()=>void){
  text('QUADROS DECORATIVOS DE FUTEBOL',ds.x,7.1,ds.front+.24,43,.75,'#102d19')
  text('Mercado Livre  ·  TikTok Shop  ·  Shopee',ds.x-2,6.1,ds.front+.24,27,.65,'#102d19')
  for(let i=0;i<7;i++){const x=ds.x+6+(i%3)*1.3,z=ds.front+4+Math.floor(i/3)*1.2;box(wood,1.05,.6,1,x,.46,z);box(cream,.08,.61,1.03,x,.46,z)}
+ }
  // The delivery vehicle now belongs to the animated sponsor routine.
  for(const[id,h,color]of[['tidex',32,navy],['oittolabs',25,cream]] as const){
   const p=building(id,h,LOTS[id].buildingWidth,20,color)
@@ -91,7 +93,7 @@ export function criarPatrocinadoresCidade(parent:T.Object3D,onReady?:()=>void){
   text(id==='tidex'?'SUA MARCA DENTRO DAS IAs':'CONTABILIDADE  ·  BPO FINANCEIRO',p.x,4.7,p.front+.3,21,1.1,id==='tidex'?'#0b1220':'#f4ecd6',id==='tidex'?'#73d3ce':'#142c43')
  }
  // A shared avenue treatment makes the partners identifiable from the street.
- for(const id of ['dsouza','tidex','oittolabs'] as const){
+ for(const id of (DSOUZA_NO_MAPA?['dsouza','tidex','oittolabs'] as const:['tidex','oittolabs'] as const)){
   const lot=LOTS[id],x=lot.x-lot.width/2+2.5,z=lot.z+lot.depth/2-4
   box(metal,.35,6.5,.35,x,3.4,z);box(cream,5.6,2.9,.3,x,6.0,z)
   logo(id,x,6,z+.18,5.1,2.5)

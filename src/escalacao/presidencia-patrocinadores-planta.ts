@@ -1,5 +1,7 @@
 import type {PontoComplexo} from './presidencia-complexo-model'
 
+/** 🚫 09/12 (Diego: "remova todos patrocínios do dsouza, inclusive o galpão do mapa 3D"): galpão, placa da avenida, caminhão e clique saem do mapa antigo. Voltar = true. */
+export const DSOUZA_NO_MAPA=false
 export type PatrocinadorCidadeId='vadico'|'dsouza'|'tidex'|'oittolabs'|'gecg'
 export const LOGOS_PATROCINADORES_CIDADE={
  vadico:{src:new URL('./img/patro-vadico-alfa.webp',import.meta.url).href,width:496,height:140,background:'#eee6d3'},
