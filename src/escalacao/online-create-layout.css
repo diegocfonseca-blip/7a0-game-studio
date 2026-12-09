@@ -86,3 +86,59 @@
  .ll-create-config-note{font-size:9px}
 }
 @media(max-width:350px){.ll-create-config-heading h2{font-size:18px}.ll-create-config-heading button{font-size:9px}#root .ll-create-v01 .ll-mode-card>span.min-w-0>span:first-child>span:first-child{font-size:13px!important}.ll-create-mobile-bar>button b{font-size:10px}#root .ll-create-v01 .ll-create-mobile-bar .ll-create-submit>button{font-size:12px!important;padding:10px}.ll-create-accordion-label small{font-size:9px}}
+/* 🧭 09/12 criar sala PASSO A PASSO (mockup scripts/mockups/criar-sala-passos.png) */
+.ll-wiz{max-width:640px;margin:0 auto;padding-bottom:20px!important;scroll-margin-top:96px}
+.ll-wiz [hidden]{display:none!important}
+.ll-wiz-bar{display:flex;list-style:none;margin:4px 0 12px;padding:0}
+.ll-wiz-bar li{flex:1;position:relative;text-align:center;min-width:0}
+.ll-wiz-bar li::before{content:"";position:absolute;top:14px;left:-50%;right:50%;height:4px;background:#444}
+.ll-wiz-bar li:first-child::before{display:none}
+.ll-wiz-bar li.feito::before,.ll-wiz-bar li.agora::before{background:#1B7A3D}
+.ll-wiz-bar button{position:relative;z-index:1;background:none;border:0;padding:0;color:inherit;width:100%;cursor:pointer}
+.ll-wiz-bar button:disabled{cursor:default}
+.ll-wiz-bar span{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:99px;background:#2a332e;color:#999;border:2.5px solid #555;font:700 14px Oswald,sans-serif}
+.ll-wiz-bar small{display:block;font:500 10.5px Oswald,sans-serif;color:#8a8a80;margin-top:3px;letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ll-wiz-bar .feito span{background:#1B7A3D;color:#fff;border-color:#000}
+.ll-wiz-bar .agora span{background:#FFC400;color:#000;border-color:#000}
+.ll-wiz-bar .agora small{color:#FFC400}
+.ll-wiz-q{font:700 12px Oswald,sans-serif;letter-spacing:.1em;color:#C9A7FF;margin:0 0 8px}
+#root .ll-wiz .online-mode-section{margin-bottom:14px!important}
+.ll-wiz .ll-create-accordion>summary{pointer-events:none;min-height:0}
+.ll-wiz .ll-create-chevron{display:none}
+.ll-wiz .ll-create-accordion-label small{display:none}
+.ll-wiz-resumo{margin-top:14px;background:#fffdf5;color:#0c0c0c;border:2.5px dashed #000;border-radius:12px;padding:12px 14px}
+.ll-wiz-resumo>small{font:700 12px Oswald,sans-serif;letter-spacing:.08em;color:#6b6250}
+.ll-wiz-resumo .ll-create-summary-rows>div{border-color:#0c0c0c1f}
+.ll-wiz-resumo .ll-create-summary-rows :is(dt,dd){color:#0c0c0c}
+.ll-wiz-resumo .ll-create-summary-rows>div:first-child dd{color:#846500}
+.ll-wiz-resumo .ll-create-responsibility{color:#70664f;margin:10px 0 0}
+.ll-wiz-pe{position:sticky;bottom:0;z-index:30;display:flex;gap:12px;align-items:center;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(#0b100e00,#0b100ef0 30%)}
+.ll-wiz-volta{font:700 16px Oswald,sans-serif;color:#cfc7ae;background:none;border:0;padding:12px 4px}
+.ll-wiz-volta:disabled{opacity:.35}
+.ll-wiz-prox{flex:1;font:700 21px Oswald,sans-serif;background:#FFC400;color:#000;border:3px solid #000;border-radius:14px;padding:12px;box-shadow:4px 4px 0 #000}
+.ll-wiz-prox:disabled{background:#3a3a33;color:#bdb6a0;box-shadow:none;border-color:#555}
+.ll-wiz-criar{flex:1}
+#root .ll-wiz .ll-wiz-criar>button{background:#1B7A3D!important;color:#fff!important;font-size:21px!important;min-height:56px;border-width:3px!important;box-shadow:4px 4px 0 #000}
+#root .ll-wiz .ll-wiz-criar>button>span{color:#fff!important}
+/* passo 1: a Sala Rápida grande e recomendada, os outros modos numa lista */
+#root .ll-wiz .ll-mode-grid{grid-template-columns:1fr!important;gap:0!important}
+#root .ll-wiz .ll-mode-card[data-chave=rapido]{min-height:128px!important;margin-bottom:6px;background:#fff!important}
+#root .ll-wiz .ll-mode-card[data-chave=rapido][aria-pressed=true]{background:#FFC400!important}
+#root .ll-wiz .ll-mode-card[data-chave=rapido]>span.absolute{background:#1B7A3D!important;height:26px!important;font-size:12px!important}
+#root .ll-wiz .ll-mode-card[data-chave=rapido]>span.min-w-0>span:first-child>span:first-child{font-size:26px!important}
+#root .ll-wiz .ll-mode-card:not([data-chave=rapido]){min-height:0!important;align-items:flex-start!important;text-align:left!important;border-radius:0!important;box-shadow:none!important;border-width:0 2.5px 2.5px!important;padding:10px 12px!important}
+#root .ll-wiz .ll-wiz-ou+.ll-mode-card{border-top-width:2.5px!important;border-radius:12px 12px 0 0!important}
+#root .ll-wiz .ll-mode-grid>.ll-mode-card:last-child{border-radius:0 0 12px 12px!important}
+#root .ll-wiz .ll-mode-card:not([data-chave=rapido])>span.min-w-0>span:first-child{justify-content:flex-start!important}
+#root .ll-wiz .ll-mode-card:not([data-chave=rapido])>span.min-w-0>span:first-child>span:first-child{font-size:15px!important}
+#root .ll-wiz .ll-mode-card:not([data-chave=rapido])>span.min-w-0>span:last-child{margin-top:2px!important}
+.ll-wiz-ou{font:700 12px Oswald,sans-serif;letter-spacing:.08em;color:#6b6250;margin:12px 0 6px}
+#root .ll-wiz-nada .ll-mode-card[aria-pressed=true]:not([data-chave=vice]){background:#fff!important;box-shadow:none!important}
+#root .ll-wiz-nada .ll-mode-card[data-chave=rapido][aria-pressed=true]{box-shadow:3px 3px 0 #000!important}
+.ll-wiz-nada .ll-mode-explica{display:none}
+/* passo do campeonato: o CONVOCANDO em destaque */
+.ll-wiz-convoca{background:#fff7d6;border:3px solid #000;border-radius:14px;box-shadow:3px 3px 0 #000;overflow:hidden;margin:4px 0 6px}
+.ll-wiz-convoca>b{display:block;background:#C2452F;color:#fff;font:700 12.5px Oswald,sans-serif;letter-spacing:.06em;text-align:center;padding:5px;border-bottom:3px solid #000}
+.ll-wiz-convoca>p{font:700 11.5px/1.4 Arial,sans-serif;color:#6b6250;margin:8px 10px 2px}
+.ll-wiz-convoca>div{padding:0 9px 10px}
+@media(max-width:760px){.ll-wiz{padding-bottom:10px!important}.ll-wiz-bar small{font-size:9.5px}}
