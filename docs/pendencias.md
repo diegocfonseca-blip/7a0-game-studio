@@ -3359,6 +3359,11 @@ ganha 2… Relâmpago também vale 1 ponto"* e *"com 10, se tiver 2 usuários en
 - 🤔 Dúvida aberta: o ESTÁDIO (só o clube do usuário tem estádio construído; `stadiums` por mgrId). Opções: clube novo chega com
   estádio pronto no tamanho da série dele, ou começa do zero. Mockup só depois que ele decidir.
 
+## 🕵️ VIGIA DE CONTA DUPLA — 09/12 (nada forte novo; não avisado)
+- Médios (só anotado): Tropa do Conflito × Guilherme — as duas contas criadas 09/12, logins a 3 min, 8 temporadas só as duas (13h28–15h39), 5×0;
+  parecem dois amigos começando juntos. Os Mela Cueca (criada 09/12) × Xerecudos FC — 11 temporadas de manhã, 5×0 pro Xerecudos, que também joga
+  sala cheia (10 no mês). Só voltam se os títulos crescerem. Os de 08/12 (Naverdathis × Terror, Nolrek × Kumiudo) iguais.
+
 ## 🕵️ VIGIA DE CONTA DUPLA — 08/12 (LIGADAS com OK do Diego, grupo laranjal, não retroativo)
 - NOVO (forte): **Atletico Laranjal** (joao.eduardo.lucas…) × **Jeka Ofc** (joaomatheus…, criada 08/11) — 35 temporadas só os dois em 7 dias,
   31 ligas × 0. A Jeka Ofc só jogou isso no mês (35 temp., zero sala cheia, de 04/12 a 07/12). O Laranjal é ativo de verdade (84 salas cheias).
