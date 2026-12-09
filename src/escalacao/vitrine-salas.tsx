@@ -47,7 +47,7 @@ const haQuanto = (iso: string) => {
 // 🖋️ BATISMO EM DESTAQUE (13/10, Diego: "troque o último batismo do Rossini pelo do K9 e não quero mais que seja último
 // batismo… vou fazer uns rodízios"). Quem escolhe o clube é o Diego: pra trocar, é só mudar esta linha (clube + data
 // em que ele chegou no jogo). Não depende mais do banco.
-const DESTAQUE = { clube: 'dSouza FC', desde: '2026-10-28' } // 🔁 30/10: dSouza FC (Diego: "troque o batismo da semana e bote do dsouza fc") · antes: Labubu FC (21/10) · K9 FC (16/10)
+const DESTAQUE = { clube: 'Neymarzetti', desde: '2026-08-09' } // 🔁 09/12: Neymarzetti (Diego: "troque pelo batismo do Neymarzetti") · antes: dSouza FC (30/10) (Diego: "troque o batismo da semana e bote do dsouza fc") · antes: Labubu FC (21/10) · K9 FC (16/10)
 // 🏆 07/12 (Diego): o ranking (técnicos e clãs) conta PONTOS. Título de ANTES da publicação vale 1 pt (1 = 1); só os de depois valem pelo tamanho da sala. A régua mora no
 // banco (`esc_titulos_linhas`): título vale 2–3 pessoas 1 · 4–8 2 · 9–13 3 · 14+ 4 (sem trava de "mesmas pessoas": Diego não quis). Na tela: uma FAIXA curta no topo + o botão "🎁 PRÊMIOS E PONTOS", que abre a janela com tudo (mockup
 // `scripts/mockups/ranking-pontos-faixa.png`). A janela só abre no botão (07/12: abrir sozinha foi reprovado).
