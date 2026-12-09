@@ -24,8 +24,8 @@ const OSW: CSSProperties = { fontFamily: 'Oswald, sans-serif', fontWeight: 800, 
 const VISTO = 'esc-tuiter-visto' // até quando eu já li (pra bolinha vermelha) — por aparelho
 
 // 🐤 08/12: notícias do O Martelo (esc_tuiter_noticia): ranking por divisões, time embalado, batismo novo e a resenha do Diego
-type NoticiaTipo = 'rivalidade' | 'quase_sobe' | 'perigo_queda' | 'campeao_div' | 'lanterna_div' | 'subiram' | 'cairam' | 'embalado' | 'batismo_novo' | 'doping' | 'resenha'
-const DIVS = ['', 'Série A', 'Série B', 'Série C', 'Série D', 'Várzea']
+type NoticiaTipo = 'rivalidade' | 'quase_sobe' | 'perigo_queda' | 'campeao_div' | 'lanterna_div' | 'subiram' | 'cairam' | 'embalado' | 'batismo_novo' | 'doping' | 'resenha' | 'lider_novo' | 'entrou_g4' | 'saiu_queda'
+const DIVS = ['', 'Série A', 'Série B', 'Série C', 'Série D', 'Várzea', 'Fila']
 const divNome = (v: unknown) => DIVS[Number(v) || 0] || tr('divisão', 'division')
 /** nome de time sem os selos/medalhas que viajam colados no nome */
 const limpo = (t: string) => t.replace(/[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\u200D\uFE0F\uFE0E\u2061-\u2064]/gu, '').replace(/\s+\d+º$/, '').trim()
@@ -113,6 +113,32 @@ function montaPost(it: TuiterItem): { autor: string; voz: 'clube' | 'martelo'; t
       card: { ico: '⬆️', titulo: tr('Briga pra subir', 'Fight for promotion'), linha: tr(`${limpo(s(d.b))} (${n(d.bp)} pts) está colado no G4. ${limpo(s(d.a))} (${n(d.ap)} pts) segura a última vaga.`, `${limpo(s(d.b))} (${n(d.bp)} pts) is right behind the top 4. ${limpo(s(d.a))} (${n(d.ap)} pts) holds the last spot.`), fundo: '#FFF3C4' } }
     case 'perigo_queda': return { autor: 'O Martelo', voz: 'martelo', texto: tr(`Sufoco lá embaixo na ${divNome(d.div)} 😰`, `Trouble at the bottom of the ${divNome(d.div)} 😰`),
       card: { ico: '⬇️', titulo: tr('Perigo de queda', 'Relegation danger'), linha: tr(`${limpo(s(d.b))} (${n(d.bp)} pts) está na zona de queda, a ${n(d.ap) - n(d.bp)} do ${limpo(s(d.a))}.`, `${limpo(s(d.b))} (${n(d.bp)} pts) is in the drop zone, ${n(d.ap) - n(d.bp)} behind ${limpo(s(d.a))}.`), fundo: '#FDE2DE' } }
+    // 🔥 09/12 (Diego: "rivalidades, entrando na zona, passando outro time… coisas emocionantes"): disputas do ranking por divisões
+    case 'lider_novo': {
+      const r = semente(it.k), a = limpo(s(d.a)), b = limpo(s(d.b))
+      return { autor: 'O Martelo', voz: 'martelo', texto: pega(r, [
+        tr(`TEMOS NOVO LÍDER! 👑 ${a} passou o ${b} e assumiu a ponta da ${divNome(d.div)}.`, `NEW LEADER! 👑 ${a} overtook ${b} at the top of the ${divNome(d.div)}.`),
+        tr(`Troca de comando na ${divNome(d.div)}! 🔄 ${b} dormiu líder e acordou em 2º. Quem manda agora é o ${a}.`, `Change at the top of the ${divNome(d.div)}! 🔄 ${b} went to bed first and woke up second. ${a} rules now.`),
+        tr(`${a} chegou chegando 😤 Tomou a liderança da ${divNome(d.div)} do ${b}. Vai ter resposta?`, `${a} came in hot 😤 Took the ${divNome(d.div)} lead from ${b}. Any answer?`)]),
+        card: { ico: '👑', titulo: tr(`Novo líder da ${divNome(d.div)}`, `New ${divNome(d.div)} leader`), linha: `${a} (${n(d.ap)} pts) × ${b} (${n(d.bp)} pts)`, fundo: 'linear-gradient(135deg,#FFE27A,#FFC400)' } }
+    }
+    case 'entrou_g4': {
+      const r = semente(it.k), a = limpo(s(d.a)), b = limpo(s(d.b)), serieA = n(d.div) === 1, fila = n(d.div) === 6
+      const zona = serieA ? tr('zona dos prêmios', 'prize zone') : fila ? tr('vaga pra Várzea', 'Amateur spot') : tr('zona de acesso', 'promotion zone')
+      return { autor: 'O Martelo', voz: 'martelo', texto: pega(r, [
+        tr(`${a} entrou na ${zona} da ${divNome(d.div)}! ⬆️ E o ${b} ficou de fora…`, `${a} broke into the ${divNome(d.div)} ${zona}! ⬆️ And ${b} got pushed out…`),
+        tr(`Ultrapassagem! 🏎️ ${a} passou o ${b} e agora está no G4 da ${divNome(d.div)}.`, `Overtake! 🏎️ ${a} passed ${b} and is now top 4 in the ${divNome(d.div)}.`),
+        tr(`O ${b} vacilou e o ${a} não perdoou: G4 da ${divNome(d.div)} mudou! 👀`, `${b} slipped and ${a} pounced: the ${divNome(d.div)} top 4 changed! 👀`)]),
+        card: { ico: '⬆️', titulo: serieA ? tr('Entrou na zona dos prêmios', 'Into the prize zone') : fila ? tr('Na vaga pra Várzea', 'Into an Amateur spot') : tr('Entrou na zona de acesso', 'Into the promotion zone'), linha: tr(`${a} (${n(d.ap)} pts) passou ${b} (${n(d.bp)} pts)`, `${a} (${n(d.ap)} pts) passed ${b} (${n(d.bp)} pts)`), fundo: '#E1F1E5' } }
+    }
+    case 'saiu_queda': {
+      const r = semente(it.k), a = limpo(s(d.a)), b = limpo(s(d.b))
+      return { autor: 'O Martelo', voz: 'martelo', texto: pega(r, [
+        tr(`Respira, torcida do ${a}! 😮‍💨 Saiu da zona de queda da ${divNome(d.div)} e quem entrou foi o ${b}.`, `Breathe, ${a} fans! 😮‍💨 Out of the ${divNome(d.div)} drop zone, and ${b} went in.`),
+        tr(`Batata quente na ${divNome(d.div)}! 🥔🔥 ${a} escapou e jogou o ${b} na zona de queda.`, `Hot potato in the ${divNome(d.div)}! 🥔🔥 ${a} escaped and dropped ${b} into the drop zone.`),
+        tr(`${b}, acende a luz vermelha 🚨 O ${a} passou e agora é você quem está na zona de queda da ${divNome(d.div)}.`, `${b}, red light on 🚨 ${a} got past you and now you're in the ${divNome(d.div)} drop zone.`)]),
+        card: { ico: '🚨', titulo: tr('Zona de queda mudou', 'Drop zone shake-up'), linha: tr(`${a} (${n(d.ap)} pts) escapou · ${b} (${n(d.bp)} pts) entrou`, `${a} (${n(d.ap)} pts) escaped · ${b} (${n(d.bp)} pts) went in`), fundo: '#FDE3DE' } }
+    }
     case 'campeao_div': return { autor: 'O Martelo', voz: 'martelo', texto: tr(`É CAMPEÃO! 🏆 ${limpo(it.nome)} fechou a semana no topo.`, `CHAMPIONS! 🏆 ${limpo(it.nome)} closed the week on top.`),
       card: { ico: '🏆', titulo: tr(`Campeão da ${divNome(d.div)}`, `${divNome(d.div)} champion`), linha: tr(`${limpo(it.nome)} · ${n(d.pts)} pts`, `${limpo(it.nome)} · ${n(d.pts)} pts`), fundo: 'linear-gradient(135deg,#FFE27A,#FFC400)' } }
     case 'lanterna_div': return { autor: 'O Martelo', voz: 'martelo', texto: tr(`${limpo(it.nome)} fechou a semana na lanterna. A torcida pede paciência 🔦`, `${limpo(it.nome)} finished the week dead last. Fans ask for patience 🔦`),
@@ -146,7 +172,7 @@ function grupoDe(it: TuiterItem): GrupoPost {
     case 'compra': case 'batismo_novo': return 'compra'
     case 'cla_novo': case 'cla_podio': return 'cla'
     case 'podio': return 'podio'
-    case 'rivalidade': case 'quase_sobe': case 'perigo_queda': case 'subiram': case 'cairam': return 'tabela'
+    case 'rivalidade': case 'quase_sobe': case 'perigo_queda': case 'subiram': case 'cairam': case 'lider_novo': case 'entrou_g4': case 'saiu_queda': return 'tabela'
     case 'doping': case 'resenha': return 'doping'
     default: return 'manual'
   }
@@ -154,7 +180,7 @@ function grupoDe(it: TuiterItem): GrupoPost {
 function dadosDe(it: TuiterItem): Record<string, string> {
   const d = it.dados, txt = (v: unknown) => (v === null || v === undefined || v === '' ? '' : String(v))
   const times = Array.isArray(d.times) ? (d.times as unknown[]).map(String) : []
-  const clube = limpo(it.tipo === 'quase_sobe' || it.tipo === 'perigo_queda' ? txt(d.b) : it.tipo === 'rivalidade' ? txt(d.a) : times[0] || it.nome)
+  const clube = limpo(it.tipo === 'quase_sobe' || it.tipo === 'perigo_queda' ? txt(d.b) : it.tipo === 'rivalidade' || it.tipo === 'lider_novo' || it.tipo === 'entrou_g4' || it.tipo === 'saiu_queda' ? txt(d.a) : times[0] || it.nome)
   return { clube, div: d.div ? divNome(d.div) : '', art: txt(d.artilheiro), gols: txt(d.gols), vice: txt(d.vice), campeao: txt(d.campeao), temp: txt(d.temporada), cla: txt(d.cla) || (it.tipo === 'cla_podio' ? it.nome : ''), pos: txt(d.pos), tit: txt(d.titulos) }
 }
 function comentariosDe(it: TuiterItem, rivalUid: string | null, meuClube: string | null, ateTres = false): Comentario[] {
