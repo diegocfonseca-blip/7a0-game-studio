@@ -5,7 +5,7 @@ import ts from 'typescript'
 const catalog=JSON.parse(fs.readFileSync('src/escalacao/legend-avatars.json','utf8'))
 const exports={}
 vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/escalacao/legend-avatars.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText,{exports,require:path=>path==='./basketball-avatars.json'?JSON.parse(fs.readFileSync('src/escalacao/basketball-avatars.json','utf8')):catalog})
-assert.equal(catalog.length,220)
+assert.equal(catalog.length,221)
 const paths=new Set()
 for(const p of catalog){
  assert.equal(exports.legendAvatar(p.name,p.club,p.year)?.src,p.src)
@@ -34,5 +34,6 @@ for(const [name,club,year] of [
 assert.equal(exports.legendAvatar('Pessoa sem arte','Palmeiras',1972),undefined)
 assert.equal(exports.legendAvatar('David Beckham'),undefined)
 assert.equal(exports.legendAvatar('Leozinho','Magnus',2019),undefined)
+assert.equal(exports.legendAvatar('Frank Rijkaard','Milan',1989)?.src,exports.legendAvatar('Frank Rijkaard','Milan',1990)?.src)
 assert.notEqual(exports.legendAvatar('Falcão','Internacional',1979)?.src,exports.legendAvatar('Falcão','Malwee/Jaraguá',2004)?.src)
 console.log(`PASS ${catalog.length} identities, exact seasons, aliases, real assets, <=60KB and legacy fallback`)

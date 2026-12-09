@@ -1538,5 +1538,12 @@
     "year": 2011,
     "src": "/avatars/lendas-v3/gerard-pique-barcelona-2011.webp",
     "transparent": true
+  },
+  {
+    "name": "Frank Rijkaard",
+    "club": "Milan",
+    "year": 1990,
+    "src": "/avatars/lendas-v3/frank-rijkaard-milan-1990.webp",
+    "transparent": true
   }
 ]
