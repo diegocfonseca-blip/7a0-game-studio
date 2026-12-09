@@ -40,7 +40,7 @@ const PREMIO: Record<number, [string, string][]> = {
   5: [['15 🪙', `1 ${S}`], ['10 🪙', '20 🪙'], ['10 🪙', '20 🪙'], ['10 🪙', '20 🪙']],
 }
 
-function PremiosDivJanela({ div, onClose, onPlanos }: { div: number; onClose: () => void; onPlanos: () => void }) {
+export function PremiosDivJanela({ div, onClose, onPlanos }: { div: number; onClose: () => void; onPlanos: () => void }) {
   const [d, setD] = useState(div >= 1 && div <= 5 ? div : 1)
   const cel = (txt: string, bg?: string, extra = false) => (
     <div style={{ padding: '5px 5px', borderTop: '1.5px solid #0C0C0C22', textAlign: 'center', background: bg, fontWeight: 800, fontSize: 12 }}>
@@ -48,6 +48,9 @@ function PremiosDivJanela({ div, onClose, onPlanos }: { div: number; onClose: ()
     </div>
   )
   const hd = (txt: string) => <div style={{ padding: '4px 5px', background: INK, color: GOLD, ...OSW, fontSize: 11.5, textAlign: 'center' }}>{txt}</div>
+  const bloco: React.CSSProperties = { background: '#fff', border: `2px solid ${INK}`, borderRadius: 10, padding: '7px 9px' }
+  const tit: React.CSSProperties = { display: 'block', ...OSW, fontSize: 13, textTransform: 'uppercase' }
+  const txt: React.CSSProperties = { display: 'block', fontSize: 12, fontWeight: 700, lineHeight: 1.4, marginTop: 2 }
   const lab = (t: string) => <p style={{ ...OSW, margin: '10px 0 4px', fontSize: 11, letterSpacing: '.14em', color: ROXO }}>{t}</p>
   return createPortal(
     <div role="dialog" aria-modal="true" onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 100020, background: 'rgba(8,6,3,.6)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
@@ -56,12 +59,28 @@ function PremiosDivJanela({ div, onClose, onPlanos }: { div: number; onClose: ()
           <span style={{ ...OSW, fontSize: 19, textTransform: 'uppercase' }}>🎁 {tr('Prêmios e pontos', 'Prizes and points')}</span>
           <button onClick={onClose} aria-label="Fechar" style={{ ...OSW, width: 34, height: 34, borderRadius: 999, border: `3px solid ${INK}`, background: '#fff', cursor: 'pointer' }}>✕</button>
         </div>
-        {lab(tr('📏 COMO FUNCIONA', '📏 HOW IT WORKS'))}
-        <p style={{ margin: 0, fontSize: 12.5, fontWeight: 700, lineHeight: 1.45 }}>
-          {tr('Cada título (liga ou copa) vale pelo tamanho da sala: 2–3 pessoas 1 pt · 4–8 2 pts · 9–13 3 pts · 14+ 4 pts. Você disputa com os 20 da sua divisão. Segunda às 0h: ', 'Each title (league or cup) is worth the room size: 2–3 people 1 pt · 4–8 2 pts · 9–13 3 pts · 14+ 4 pts. You compete with the 20 in your division. Monday at midnight: ')}
-          <span style={{ color: GREEN }}>{tr('os 4 primeiros sobem', 'the top 4 go up')}</span>, <span style={{ color: RED }}>{tr('os 4 últimos caem', 'the bottom 4 go down')}</span>.
-          {tr(' Da Fila, os 4 que mais pontuarem na semana entram na Várzea.', ' From the queue, the 4 best scorers of the week join the Amateur division.')}
-        </p>
+        {lab(tr('📏 COMO GANHAR PONTOS', '📏 HOW TO SCORE POINTS'))}
+        {/* 09/12 (Diego: "tá faltando a info de 1 pt por dia… explique melhor… organize melhor as escritas em cima das séries"): cada regra
+            num bloco próprio, em vez de um parágrafo só. O +1 por dia mora em `esc_div_pontos` (dia de Brasília, 1 por dia). */}
+        <div style={{ display: 'grid', gap: 6 }}>
+          <div style={bloco}>
+            <b style={tit}>🏆 {tr('Ganhou um título (liga ou copa)', 'Won a title (league or cup)')}</b>
+            <span style={txt}>{tr('Vale pelo tamanho da sala:', 'Worth the room size:')}</span>
+            <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 4 }}>
+              {[['2–3', 1], ['4–8', 2], ['9–13', 3], ['14+', 4]].map(([g, pt]) => (
+                <span key={String(g)} style={{ ...OSW, fontSize: 11, border: `2px solid ${INK}`, borderRadius: 7, padding: '2px 7px', background: '#fff' }}>{g} {tr('pessoas', 'people')} = <span style={{ color: GREEN }}>{pt} pt{Number(pt) > 1 ? 's' : ''}</span></span>
+              ))}
+            </div>
+          </div>
+          <div style={bloco}>
+            <b style={tit}>📅 {tr('Jogou no dia = +1 pt', 'Played that day = +1 pt')}</b>
+            <span style={txt}>{tr('Terminou pelo menos uma liga ou copa no dia (ganhando ou não)? Leva +1 ponto. É no máximo 1 por dia e vira à meia-noite.', 'Finished at least one league or cup that day (win or lose)? You get +1 point. At most 1 per day, resets at midnight.')}</span>
+          </div>
+          <div style={bloco}>
+            <b style={tit}>⬆️⬇️ {tr('Toda segunda, à 0h', 'Every Monday at midnight')}</b>
+            <span style={txt}>{tr('Você disputa com os 20 da sua divisão: ', 'You compete with the 20 in your division: ')}<span style={{ color: GREEN }}>{tr('os 4 primeiros sobem', 'the top 4 go up')}</span>, <span style={{ color: RED }}>{tr('os 4 últimos caem', 'the bottom 4 go down')}</span>.{tr(' Da Fila, os 4 que mais pontuarem entram na Várzea.', ' From the queue, the 4 best scorers join the Amateur division.')}</span>
+          </div>
+        </div>
         <p style={{ margin: '5px 0 0', fontSize: 11.5, fontWeight: 700, color: '#5a5240' }}>{tr('Empate: mais títulos (T) fica na frente; persistindo, quem chegou primeiro.', 'Tie: more titles (T) goes first; still tied, whoever got there first.')}</p>
         {lab(tr('🏆 PRÊMIO DOS 4 PRIMEIROS', '🏆 TOP 4 PRIZES'))}
         <div style={{ display: 'flex', gap: 4, marginBottom: 6 }}>
