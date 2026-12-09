@@ -1,4 +1,4 @@
-## 🚪 Fim das copas igual ao da liga (09/12) — PUBLICADO só Diego + Futpoint
+## 🚪 Fim das copas igual ao da liga (09/12) — PUBLICADO PRA TODOS
 - Copa do Mundo, Libertadores, Champions, Mundial e regionais (visual novo `FootballCupView`): acabou + festa do campeão vista + pacote do campeão aberto → a tela fecha sozinha em 4 s e cai no fim padrão da sala; sem "Voltar à sala" (o link só reaparece se o pacote ficar pendente). `FimCopaCtx` + `useFimAutoCopa` (sport.ts). Liberar geral = `FIM_AUTO_COPA_GERAL = true`.
 - ⚠️ Conferir na sala própria da Copa do Mundo (ehMundoSala): ali o "fim padrão" é a sala de espera com a estante, não a votação.
 
