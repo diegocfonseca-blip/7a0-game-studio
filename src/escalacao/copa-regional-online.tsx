@@ -4,6 +4,7 @@ import './copa-lado.css'
 import { AbasCopaAntiga } from './copa-abas-antiga'
 import { QuemEJogador } from './quem-e-jogador'
 import {FootballRegionalCupView} from './football-cup-regional'
+import { FimCopaCtx } from './football-cup-view'
 import type {CupPenaltyPresentation} from './football-cup-world'
 import {useOwnerLayout,useOwnerFootballPilot,useOwnerFootballAvailable,OwnerPlayback,OwnerChampionBanner,CampeaoCinemaDe} from './owner-online-visual'
 import {MASCOTES,mascoteKeyDoTime} from './mascotes'
@@ -638,6 +639,7 @@ export function CopaRegionalTorneio({ copa, ficha, roomId, meuUid, souDono, aoCa
   // 🏆 FESTA DO CAMPEÃO (23/10): quando o regional acaba, a festa na paleta dele, 1x por edição
   const festaRegKey = `esc-festa-reg-${roomId}-${copa}-${ficha.edicao}`
   const [festaRegVista, setFestaRegVista] = useState(() => { try { return sessionStorage.getItem(festaRegKey) === '1' } catch { return false } })
+  const [pacoteSt, setPacoteSt] = useState<string>('checking') // 🚪 09/12: status do pacote do campeão (fim automático da copa)
   const P = passosRegional(Math.floor(entrants.length / 2)) // = mundo.n
   const penMs = (t: ConfrontoRegional) => (t.pen ? pensRevealDelay(t.pen, !!(entrants[t.h].humano || entrants[t.a].humano)) * 1000 : 0)
   const extraDoPasso = (s: number) => { const i = s - P.PRIMEIRO_KO; const f = mundoRef.current?.ko[i]; return f ? Math.round(Math.max(0, ...f.ties.map(penMs))) : 0 }
@@ -819,14 +821,16 @@ export function CopaRegionalTorneio({ copa, ficha, roomId, meuUid, souDono, aoCa
     return <AberturaCopa fases={fases} confrontos={confrontos} mais={Math.max(0, jogosProx.length - lista.length)} seg={seg} total={total} cor="#E8503A" espera={espera} />
   })() : null
   const cupPlan=meuUid&&relogio?.row?{key:`${roomId}:${ficha.edicao}:${ficha.seed}:${meuUid}`,uid:meuUid,step,minute:liveMin,running:relogio.row.running,duration:relogio.row.duration_ms,hasMatch:step<=P.RODADAS?!!mundo.rodadas[step-1]?.some(g=>isYou(g.h)||isYou(g.a)):!!faseAtual?.ties.some(g=>isYou(g.h)||isYou(g.a)),enabled:tat.plansEnabled&&tat.pronto,rows:tat.planos,legacy:tat.minha,activePosture:qual?.(entrants.findIndex(e=>e.you),step)??'equilibrio',send:tat.enviarPlano}:undefined
-  if(cupPilot)return <Campo2DDoPassoCtx.Provider value={doisDDoPasso(relogio?.row)}><TemaCompCtx.Provider value={copa}><FootballRegionalCupView done={done} title={nomeCopa(copa)} world={mundo} entrants={entrants} step={step} minute={liveMin} finished={liveDone} field={c2d} ladoNames={[nomeLado(copa,0),nomeLado(copa,1)]} renderMatch={(g,pc)=>live(g.h,g.a,g.ev,pc)} transition={abertura} controls={controles} tactics={comTatica&&relogio?.row&&!!meuUid&&ficha.times.some(t=>t.uid===meuUid)&&step<=P.FINAL?<CartaoTaticaCopa plan={cupPlan} minha={tat.minha} podeEscolher={tat.podeEscolher} aviso={tat.aviso} onEscolher={t=>void tat.escolher(t)}/>:null} onClose={aoFechar} tournamentKey={`regional:${roomId}:${ficha.seed}:${ficha.edicao}:${copa}`} ceremony={<>
-    {finalVista&&isYou(mundo.campeao)&&<CardCollectPrompt motivo={nomeCopa(copa)} seasonKey={`regional:${roomId}:${ficha.seed}:${ficha.edicao}:${copa}`} origin="online"/>}
+  // 🚪 09/12: fim pronto = copa acabou + festa vista + pacote do campeão aberto (a tela volta sozinha pra sala — football-cup-view)
+  const fimPronto = done && festaRegVista && (!isYou(mundo.campeao) || pacoteSt === 'revealed' || pacoteSt === 'noauth')
+  if(cupPilot)return <Campo2DDoPassoCtx.Provider value={doisDDoPasso(relogio?.row)}><TemaCompCtx.Provider value={copa}><FimCopaCtx.Provider value={fimPronto}><FootballRegionalCupView done={done} title={nomeCopa(copa)} world={mundo} entrants={entrants} step={step} minute={liveMin} finished={liveDone} field={c2d} ladoNames={[nomeLado(copa,0),nomeLado(copa,1)]} renderMatch={(g,pc)=>live(g.h,g.a,g.ev,pc)} transition={abertura} controls={controles} tactics={comTatica&&relogio?.row&&!!meuUid&&ficha.times.some(t=>t.uid===meuUid)&&step<=P.FINAL?<CartaoTaticaCopa plan={cupPlan} minha={tat.minha} podeEscolher={tat.podeEscolher} aviso={tat.aviso} onEscolher={t=>void tat.escolher(t)}/>:null} onClose={aoFechar} tournamentKey={`regional:${roomId}:${ficha.seed}:${ficha.edicao}:${copa}`} ceremony={<>
+    {finalVista&&isYou(mundo.campeao)&&<CardCollectPrompt motivo={nomeCopa(copa)} seasonKey={`regional:${roomId}:${ficha.seed}:${ficha.edicao}:${copa}`} origin="online" onStatus={setPacoteSt}/>}
     {done && !festaRegVista && <FestaCampeao comp={copa} nome={entrants[mundo.campeao].pais} crest={<SeloClube clube={entrants[mundo.campeao].pais} size={150} />}
         mascote={ownerVisual?MASCOTES[mascoteKeyDoTime(entrants[mundo.campeao].club)??'']:undefined} lendas={ownerVisual?entrants[mundo.campeao].xi.filter(c=>c.fame>=5).map(c=>({nome:c.name,club:c.club,year:c.year})):undefined} souCampeao={isYou(mundo.campeao)} souVice={(() => { const f = mundo.ko[mundo.ko.length - 1]?.ties[0]; return !!f && (isYou(f.h) || isYou(f.a)) })()} onDone={() => { setFestaRegVista(true); try { sessionStorage.setItem(festaRegKey, '1') } catch { /* segue */ } }}
         artilheiro={(() => { const r = artilhariaRegional(mundo)[0]; return r && r.goals > 0 ? { nome: r.name, time: entrants[r.team].pais, n: r.goals } : null })()}
         garcom={(() => { const r = garconsRegional(mundo)[0]; return r && r.assists > 0 ? { nome: r.name, time: entrants[r.team].pais, n: r.assists } : null })()} />}
     {done&&<OwnerChampionBanner uid={entrants[mundo.campeao].uid} tema="regional" title={nomeCopa(copa)} name={entrants[mundo.campeao].pais} crest={<SeloClube clube={entrants[mundo.campeao].pais} size={52}/>} trophy={<Trofeu comp={copa} size={160}/>} own={isYou(mundo.campeao)} legends={entrants[mundo.campeao].xi.filter(c=>c.fame>=5).map(c=>({nome:c.name,club:c.club,year:c.year}))} mascot={MASCOTES[mascoteKeyDoTime(entrants[mundo.campeao].club)??'']}/>}
-  </>}/></TemaCompCtx.Provider></Campo2DDoPassoCtx.Provider>
+  </>}/></FimCopaCtx.Provider></TemaCompCtx.Provider></Campo2DDoPassoCtx.Provider>
   return (
     <Campo2DDoPassoCtx.Provider value={doisDDoPasso(relogio?.row)}>{/* 📺⚡ todo placar desta copa desenha o 2D do PASSO (todo aparelho igual) */}
     <TemaCompCtx.Provider value={copa}>
