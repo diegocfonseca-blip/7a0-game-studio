@@ -841,7 +841,7 @@ export function EscLobby() {
 
   const [draftCopa, setDraftCopa] = useState<'liga' | 'liga_copa'>('liga') // 📋🏆 14/11 (Diego): Liga Draft pode ter a Copa dos 8 depois da liga — SÓ a Copa dos 8
   const [rapidoCopaMode, setRapidoCopaMode] = useState<'liga' | 'liga_copa' | 'liga_liberta' | 'liga_champions' | 'champions' | 'relampago' | 'liga_mundo' | 'liga_euro' | 'liga_america' | 'liga_libsala' | 'liga_mundialsala' | 'liga_champsala' | 'supermundial' | 'liga_riosp' | 'liga_sulminas' | 'liga_nordeste'>('liga_copa') // 🏆 o que acontece DEPOIS da liga: só a tabela · Copa dos 8 (padrão) · Libertadores · 🌍 Copa do Mundo
-  const [sorteioClubesSel, setSorteioClubesSel] = useState(false) // 🎲 28/11: clubes por SORTEIO AO VIVO nas convocadas de clube (o dono escolhe)
+  const [sorteioClubesSel, setSorteioClubesSel] = useState(true) // 🎲 09/12 (Diego): sorteio já vem marcado. 28/11: clubes por SORTEIO AO VIVO nas convocadas de clube (o dono escolhe)
   const [relampagoChave, setRelampagoChave] = useState<16 | 32>(16) // ⚡ Relâmpago (28/10): chave de 16 ou 32, o dono escolhe
   const relampagoOn = useRelampagoLiberado() // ⚡ só a conta do Diego cria, por enquanto
   const americaOn = useAmericaLiberada() // 🌎 19/11: Liga + Copa América (só a conta do Diego por enquanto)
