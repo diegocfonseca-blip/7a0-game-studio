@@ -4,6 +4,7 @@ import { tamTime } from './futsal-modo'
 import './copa-lado.css'
 import { AbasCopaAntiga } from './copa-abas-antiga'
 import {FootballMundialCupView} from './football-cup-mundial'
+import { FimCopaCtx } from './football-cup-view'
 import type {CupPenaltyPresentation} from './football-cup-world'
 import { useOwnerLayout,useOwnerFootballPilot,useOwnerFootballAvailable, OwnerPlayback, OwnerChampionBanner, CampeaoCinemaDe } from './owner-online-visual'
 import { MASCOTES, mascoteKeyDoTime } from './mascotes'
@@ -558,6 +559,7 @@ export function MundialSalaTorneio({ ficha, roomId, meuUid, souDono, aoCampeao, 
   const mundoRef = useRef<MundoMundial | null>(null)
   const festaKey = `esc-festa-munsala-${roomId}-${ficha.edicao}`
   const [festaVista, setFestaVista] = useState(() => { try { return sessionStorage.getItem(festaKey) === '1' } catch { return false } })
+  const [pacoteSt, setPacoteSt] = useState<string>('checking') // 🚪 09/12: status do pacote do campeão (fim automático da copa)
   const temGente = (h: number, a: number) => !!(entrants[h].humano || entrants[a].humano)
   // 🥅 o tempo dos pênaltis entra no `extra` do passo: em todo jogo do mata-mata que empatar e na final
   const extraDoPasso = (s: number) => {
@@ -773,14 +775,16 @@ export function MundialSalaTorneio({ ficha, roomId, meuUid, souDono, aoCampeao, 
   )
 
   const cupPlan=meuUid&&relogio?.row?{key:`${roomId}:${ficha.edicao}:${ficha.seed}:${meuUid}`,uid:meuUid,step,minute:liveMin,running:relogio.row.running,duration:relogio.row.duration_ms,hasMatch:jogosDoPassoMun(mundo,step).some(g=>isYou(g.h)||isYou(g.a)),enabled:tat.plansEnabled&&tat.pronto,rows:tat.planos,legacy:tat.minha,activePosture:qual?.(entrants.findIndex(e=>e.you),step)??'equilibrio',send:tat.enviarPlano}:undefined
-  if(cupPilot)return <Campo2DDoPassoCtx.Provider value={doisDDoPasso(relogio?.row)}><TemaCompCtx.Provider value="supermundial"><FootballMundialCupView done={done} world={mundo} entrants={entrants} step={step} minute={liveMin} finished={liveDone} field={c2d} renderMatch={(g,pc)=>live(g.h,g.a,g.ev,pc)} transition={abertura} controls={controles} tactics={comTatica&&relogio?.row&&!!meuUid&&ficha.times.some(t=>t.uid===meuUid)&&step<=MUN.FINAL?<CartaoTaticaCopa plan={cupPlan} minha={tat.minha} podeEscolher={tat.podeEscolher} aviso={tat.aviso} onEscolher={t=>void tat.escolher(t)}/>:null} onClose={aoFechar} tournamentKey={`liberta:${roomId}:${ficha.seed}:${ficha.edicao}`} ceremony={<>
-    {finalVista&&isYou(mundo.campeao)&&<CardCollectPrompt motivo="Super Mundial" seasonKey={`munsala:${roomId}:${ficha.seed}:${ficha.edicao}`} origin="online"/>}
+  // 🚪 09/12: fim pronto = copa acabou + festa vista + pacote do campeão aberto (a tela volta sozinha pra sala — football-cup-view)
+  const fimPronto = done && festaVista && (!isYou(mundo.campeao) || pacoteSt === 'revealed' || pacoteSt === 'noauth')
+  if(cupPilot)return <Campo2DDoPassoCtx.Provider value={doisDDoPasso(relogio?.row)}><TemaCompCtx.Provider value="supermundial"><FimCopaCtx.Provider value={fimPronto}><FootballMundialCupView done={done} world={mundo} entrants={entrants} step={step} minute={liveMin} finished={liveDone} field={c2d} renderMatch={(g,pc)=>live(g.h,g.a,g.ev,pc)} transition={abertura} controls={controles} tactics={comTatica&&relogio?.row&&!!meuUid&&ficha.times.some(t=>t.uid===meuUid)&&step<=MUN.FINAL?<CartaoTaticaCopa plan={cupPlan} minha={tat.minha} podeEscolher={tat.podeEscolher} aviso={tat.aviso} onEscolher={t=>void tat.escolher(t)}/>:null} onClose={aoFechar} tournamentKey={`liberta:${roomId}:${ficha.seed}:${ficha.edicao}`} ceremony={<>
+    {finalVista&&isYou(mundo.campeao)&&<CardCollectPrompt motivo="Super Mundial" seasonKey={`munsala:${roomId}:${ficha.seed}:${ficha.edicao}`} origin="online" onStatus={setPacoteSt}/>}
     {done && !festaVista && <FestaCampeao comp="supermundial" nome={entrants[mundo.campeao].pais} crest={sel(mundo.campeao, 150)}
         mascote={ownerVisual ? MASCOTES[mascoteKeyDoTime(entrants[mundo.campeao].club) ?? ''] : undefined} lendas={ownerVisual ? entrants[mundo.campeao].xi.filter(c => c.fame >= 5).map(c => ({ nome: c.name, club: c.club, year: c.year })) : undefined} souCampeao={isYou(mundo.campeao)} souVice={isYou(mundo.final.h) || isYou(mundo.final.a)} onDone={() => { setFestaVista(true); try { sessionStorage.setItem(festaKey, '1') } catch { /* segue */ } }}
         artilheiro={(() => { const r = artilhariaMundial(mundo)[0]; return r && r.goals > 0 ? { nome: r.name, time: entrants[r.team].pais, n: r.goals } : null })()}
         garcom={(() => { const r = garconsMundial(mundo)[0]; return r && r.assists > 0 ? { nome: r.name, time: entrants[r.team].pais, n: r.assists } : null })()} />}
     {done&&<OwnerChampionBanner uid={entrants[mundo.campeao].uid} title={NOME} name={entrants[mundo.campeao].pais} crest={sel(mundo.campeao,52)} trophy={<Trofeu comp="supermundial" size={160}/>} own={isYou(mundo.campeao)} legends={entrants[mundo.campeao].xi.filter(c=>c.fame>=5).map(c=>({nome:c.name,club:c.club,year:c.year}))} mascot={MASCOTES[mascoteKeyDoTime(entrants[mundo.campeao].club)??'']}/>}
-  </>}/></TemaCompCtx.Provider></Campo2DDoPassoCtx.Provider>
+  </>}/></FimCopaCtx.Provider></TemaCompCtx.Provider></Campo2DDoPassoCtx.Provider>
   return (
     <Campo2DDoPassoCtx.Provider value={doisDDoPasso(relogio?.row)}>
     <TemaCompCtx.Provider value="supermundial">

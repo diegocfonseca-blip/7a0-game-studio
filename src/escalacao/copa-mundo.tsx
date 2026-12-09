@@ -5,6 +5,7 @@ import { RelogioConvocacao, SEG_CONVOCA_SALA } from './relogio-convocacao'
 import './copa-lado.css'
 import {applyCupPlans,cupPlanModifiers} from './copa-planos'
 import {FootballWorldCupView,type CupPenaltyPresentation} from './football-cup-world'
+import { FimCopaCtx } from './football-cup-view'
 import {useOwnerLayout,useOwnerFootballPilot,OwnerPlayback,OwnerChampionBanner,OwnerModalBrand,OwnerMatchScope,CampeaoCinemaDe} from './owner-online-visual'
 import { rotuloFormacao } from './types'
 import { ListaRolavel } from './lista-rolavel' // 📜 23/11: barra + dica de rolagem na convocação
@@ -1255,6 +1256,7 @@ export function CupScreen({ entrants, seasonNo, seed, save, passoInicial, potes,
   // 🏆 24/10: na CARREIRA também — só quando a SUA seleção levanta a taça (Diego: "a festa… pode publicar p todos no carreira")
   const festaMundoKey = online ? `esc-festa-mundo-${online.seasonKey}` : `esc-festa-mundo-car-${seed}-${seasonNo}`
   const [festaMundoVista, setFestaMundoVista] = useState(() => { try { return sessionStorage.getItem(festaMundoKey) === '1' } catch { return false } })
+  const [pacoteSt, setPacoteSt] = useState<string>('checking') // 🚪 09/12: status do pacote do campeão (fim automático da copa)
 
   // step = revelações FEITAS (GR = rodadas de grupo): 1..GR rodadas de grupo ·
   // GR+1 sorteio · GR+2 oitavas · GR+3 quartas · GR+4 semis · GR+5 final ·
@@ -1669,15 +1671,17 @@ export function CupScreen({ entrants, seasonNo, seed, save, passoInicial, potes,
     if (proxPasso === FINAL) { const f = world.final; return <TunelFinal onibus={!!online} podePular={!!synced?.isHost} comp={comp} seg={seg} total={total} espera={espera} casa={{ nome: entrants[f.h].pais, crest: <NationalCrest country={entrants[f.h].pais} size={92} /> }} fora={{ nome: entrants[f.a].pais, crest: <NationalCrest country={entrants[f.a].pais} size={92} /> }} /> }
     return <AberturaCopa fases={fases} confrontos={confrontos} mais={Math.max(0, jogosProx.length - lista.length)} seg={seg} total={total} cor="#2F6FDB" espera={espera} />
   })() : null
-  if(cupPilot)return <TemaCompCtx.Provider value={comp}><FootballWorldCupView done={done} world={world} entrants={entrants} euro={euro} step={step} minute={liveMin} finished={liveDone} field={c2d} renderMatch={(g,pc)=>live(g.h,g.a,g.ev,undefined,pc)} transition={aberturaMundo} controls={onlineWorldControls} tactics={online?.taticaSlot} onClose={onClose} tournamentKey={online!.seasonKey} ceremony={<>
-    {finalSeen&&isYou(world.final.champion)&&<CardCollectPrompt motivo={euro===16?'Copa América':euro?'Eurocopa':'Copa do Mundo'} seasonKey={online!.seasonKey} origin="online"/>}
+  // 🚪 09/12: fim pronto = copa acabou + festa vista + pacote do campeão aberto (a tela volta sozinha pra sala — football-cup-view)
+  const fimPronto = done && festaMundoVista && (!isYou(world.final.champion) || pacoteSt === 'revealed' || pacoteSt === 'noauth')
+  if(cupPilot)return <TemaCompCtx.Provider value={comp}><FimCopaCtx.Provider value={fimPronto}><FootballWorldCupView done={done} world={world} entrants={entrants} euro={euro} step={step} minute={liveMin} finished={liveDone} field={c2d} renderMatch={(g,pc)=>live(g.h,g.a,g.ev,undefined,pc)} transition={aberturaMundo} controls={onlineWorldControls} tactics={online?.taticaSlot} onClose={onClose} tournamentKey={online!.seasonKey} ceremony={<>
+    {finalSeen&&isYou(world.final.champion)&&<CardCollectPrompt motivo={euro===16?'Copa América':euro?'Eurocopa':'Copa do Mundo'} seasonKey={online!.seasonKey} origin="online" onStatus={setPacoteSt}/>}
     {done && (online || isYou(world.final.champion)) && !festaMundoVista && <FestaCampeao comp={comp} nome={nm(world.final.champion)} crest={<NationalCrest country={entrants[world.final.champion].pais} size={150} />}
         mascote={ownerVisual?MASCOTES[mascoteKeyDoTime(entrants[world.final.champion].club)??'']:undefined} lendas={ownerVisual?entrants[world.final.champion].xi.filter(c=>c.fame>=5).map(c=>({nome:c.name,club:c.club,year:c.year})):undefined} souCampeao={isYou(world.final.champion)} souVice={isYou(world.final.h) || isYou(world.final.a)} linha={`${tr('final', 'final')}: ${nm(world.final.h)} ${world.final.g[0]}×${world.final.g[1]} ${nm(world.final.a)}`}
         artilheiro={(() => { const r = artilhariaDaCopa(world)[0]; return r && r.goals > 0 ? { nome: r.name, time: entrants[r.team].pais, n: r.goals } : null })()}
         garcom={(() => { const r = [...copaStats(world, step, liveDone).assists].sort((x, y) => y.total - x.total || x.name.localeCompare(y.name))[0]; return r && r.total > 0 ? { nome: r.name, time: entrants[r.team].pais, n: r.total } : null })()}
         onDone={() => { setFestaMundoVista(true); try { sessionStorage.setItem(festaMundoKey, '1') } catch { /* segue */ } }} />}
     {done&&<OwnerChampionBanner uid={entrants[world.final.champion].uid} title={euro===16?'Copa América':euro?'Eurocopa':'Copa do Mundo'} name={nm(world.final.champion)} crest={<NationalCrest country={entrants[world.final.champion].pais} size={52}/>} trophy={<Trofeu comp={comp} size={160}/>} own={isYou(world.final.champion)} legends={entrants[world.final.champion].xi.filter(c=>c.fame>=5).map(c=>({nome:c.name,club:c.club,year:c.year}))} mascot={MASCOTES[mascoteKeyDoTime(entrants[world.final.champion].club)??'']} line={`${nm(world.final.h)} ${world.final.g[0]} × ${world.final.g[1]} ${nm(world.final.a)}`}/>}
-  </>}/></TemaCompCtx.Provider>
+  </>}/></FimCopaCtx.Provider></TemaCompCtx.Provider>
   return (
     <TemaCompCtx.Provider value={online ? comp : null}>
       <AbasSeOnline on={!!online} entrants={entrants} chave={`${online?.seasonKey ?? 'copa'}:${step}`} crest={(i, n) => <NationalCrest country={entrants[i].pais} size={n} />}

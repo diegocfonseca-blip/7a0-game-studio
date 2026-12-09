@@ -1,4 +1,5 @@
-import {useState,type ReactNode} from 'react'
+import {createContext,useContext,useEffect,useRef,useState,type ReactNode} from 'react'
+import {useFimAutoCopa} from './sport'
 import {useEsc} from './store'
 import {OwnerMatchNavigation,FootballChatTarget,FootballMatchPlaceholder,OwnerSlot} from './owner-online-visual'
 import {useFootballMatchNavigation} from './football-match-navigation'
@@ -16,6 +17,8 @@ export type CupStage={id:string;label:string;known:boolean;games:CupGame[]}
 export type CupTable={title:string;rows:{t:number;pts:number;w:number;sg:number;gp?:number;group?:string}[];qualify:number;thirds?:boolean;zones?:{end:number;kind:'qualified'|'playoff'|'out';label:string}[]}
 export type CupStat={name:string;team:number;total:number}
 const noop=()=>{}
+/** 🚪 09/12: a copa acabou, a festa do campeão passou e o pacote do campeão já foi aberto — dá pra voltar sozinho pra sala */
+export const FimCopaCtx=createContext(false)
 
 /** Presentation consumes revealed tournament data; it never simulates or advances a step. */
 export function FootballCupView({title,phase,detail,entrants,uids,crest,stages,currentStage,tables,stats,step,minute,finished,broadcast,transition,controls,tactics,ceremony,onClose,tournamentKey,done}:{
@@ -24,6 +27,10 @@ export function FootballCupView({title,phase,detail,entrants,uids,crest,stages,c
  broadcast:ReactNode;transition:ReactNode;controls:ReactNode;tactics:ReactNode;ceremony?:ReactNode;onClose:()=>void;tournamentKey:string;/** a copa INTEIRA acabou (não só o jogo) */done?:boolean
 }){
  const {state}=useEsc(),navigation=useFootballMatchNavigation(state.roomId??'',true)
+ // 🚪 09/12 (Diego: "copie o jeito da liga"): no fim, a tela volta SOZINHA pra sala (fim padrão), sem o link "Voltar à sala"
+ const fimAuto=useFimAutoCopa(),fimPronto=useContext(FimCopaCtx)&&done===true,fechaRef=useRef(onClose)
+ fechaRef.current=onClose
+ useEffect(()=>{if(!fimAuto||!fimPronto)return;const t=setTimeout(()=>fechaRef.current(),4000);return()=>clearTimeout(t)},[fimAuto,fimPronto])
  const my=entrants.findIndex(t=>t.you),current=stages.find(s=>s.id===currentStage)??stages[0]
  const [selection,setSelection]=useState<string|null>(null),[team,setTeam]=useState(my>=0?my:0)
  const selected=stages.find(s=>s.id===selection)??current
@@ -77,7 +84,7 @@ export function FootballCupView({title,phase,detail,entrants,uids,crest,stages,c
    <section className="fp-cup-panel" hidden={navigation.page!=='rivals'} aria-label={tr('Rivalidades da Copa','Cup rivalries')}><PrateleiraRivalidades amigos={friends} mapa={records} proximo={null} meuTime={entrants[my]?.pais??''} hideNext classico/></section>
    {ceremony}
    {/* 🚪 07/12: o "Voltar à sala" só aparece quando a copa ACABA — no meio dela as outras competições não têm esse botão (era a sensação de tela por cima da outra) */}
-   {done!==false&&<button type="button" className="ll31-back-room" onClick={onClose}>{tr('VOLTAR À SALA','BACK TO THE ROOM')}</button>}
+   {fimAuto&&fimPronto?<p className="fp-cup-notice">{tr('🏁 Fim da competição · voltando pra sala…','🏁 Competition over · back to the room…')}</p>:done!==false&&!(fimAuto&&done!==true)&&<button type="button" className="ll31-back-room" onClick={onClose}>{tr('VOLTAR À SALA','BACK TO THE ROOM')}</button>}
   </main>
   <aside className="fp-cup-aside">{currentStage===stages[0]?.id?<div className="fp-cup-tables">{tableNodes[tables.findIndex(t=>t.rows.some(r=>r.t===my))]??tableNodes[0]}</div>:<section className="fp-cup-card"><h3>{tr('CHAVE DA FASE','CURRENT ROUND')}</h3><div className="fp-cup-aside-round">{current?.known?currentGames.map(game):tr('Confrontos a definir.','Matches to be defined.')}</div></section>}{rivalCard}{statNodes(3)}<FootballChatTarget/></aside>
  </div>
