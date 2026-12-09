@@ -10,7 +10,7 @@
 //
 // O que faz: lê o site QUE ESTÁ NO AR, descobre todos os arquivos que a versão de agora usa (seguindo
 // o index.html e os .js), e copia pra versão nova os que ela não tem. Também carrega os que já
-// estavam guardados de publicações anteriores, por até 3 dias. Assim quem abriu o jogo antes segue
+// estavam guardados de publicações anteriores, das últimas 24 horas, dentro do orçamento de arquivos. Assim quem abriu o jogo antes segue
 // jogando na versão dele até atualizar por conta própria.
 //
 // 🛟 Nunca reprova a publicação: se o site não responder, a versão nova sobe do mesmo jeito (só sem
@@ -21,8 +21,8 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const [, , siteArg, distArg] = process.argv
-const DIAS = 3
-const MAX_BYTES = 400 * 1024 * 1024 // trava de segurança: nunca baixar mais que isso
+const JANELA_MS = 24 * 60 * 60 * 1000
+const MAX_BYTES = 224 * 1024 * 1024 // orçamento de arquivos antigos por rota
 const LISTA = 'assets-mantidos.json'
 
 async function baixa(url, comoTexto) {
@@ -68,10 +68,12 @@ async function principal() {
     pegaRefs(txt, true)
   }
 
-  // 3. o que guardar: a versão de agora + os guardados com menos de 3 dias, tirando o que a nova já tem
+  // 3. o que guardar: a versão de agora + os guardados das últimas 24 horas, tirando o que a nova já tem
   const guardar = new Map()
   for (const f of achados) guardar.set(f, antes.get(f) ?? agora)
-  for (const [f, t] of antes) if (agora - t < DIAS * 86_400_000 && !guardar.has(f)) guardar.set(f, t)
+  for (const [f, t] of [...antes].sort((a, b) => b[1] - a[1])) {
+    if (agora - t < JANELA_MS && !guardar.has(f)) guardar.set(f, t)
+  }
   let bytes = 0, copiados = 0
   const lista = []
   for (const [f, t] of guardar) {

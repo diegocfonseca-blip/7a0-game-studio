@@ -283,7 +283,7 @@ export function useFimAutoCopa(): boolean {
 // 🧭 09/12 CRIAR SALA PASSO A PASSO (Diego, depois de uma live: *"quem não entende do jogo entra lá pra criar a sala, não entende
 // nada"* → *"E se for passo a passo… a cada passo uma decisão"*). Mockup `scripts/mockups/criar-sala-passos.png`. Os blocos de sempre,
 // um por tela (Jogo → Leilão → Time → … → Sala), com Voltar/Próximo; nada de opção nova. false = volta a tela de blocos abertos.
-const CRIAR_PASSOS_GERAL = false
+const CRIAR_PASSOS_GERAL = true
 const CRIAR_PASSOS_TESTERS = new Set(['diego.c.fonseca@gmail.com', 'gfpicolo13@gmail.com'])
 let criarPassosOk = CRIAR_PASSOS_GERAL
 function applyCriarPassos(email?: string | null): void {

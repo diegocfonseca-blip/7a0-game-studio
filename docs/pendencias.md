@@ -16657,3 +16657,7 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
 - Campeonato: Convocando primeiro (faixa "🔥 O mais escolhido") e ⭐ Liga + Champions já marcada. Sorteio ao vivo já marcado nas convocadas (09/12, vale pra todos quando publicar).
 - Os blocos são os MESMOS de antes (só aparecem um por vez): nenhuma regra/opção nova. Trava `CRIAR_PASSOS_GERAL` (sport.ts): false = só testers; true = todos. Código: `CriarPassos` em `online-create-layout.tsx`.
 - Falta: o Diego testar e mandar publicar/liberar pra todos.
+
+## 🚚 09/12 — publicação travada no GitHub Pages
+- Das 12h40 às 13h56 (Brasília) toda publicação ficou presa: o Pages aceitava a versão e nunca terminava de processar (5 tentativas do mesmo commit 5e51449d, cada uma com 10 min de espera). O site seguiu no ar com a versão das 11h40.
+- Cada nova tentativa do MESMO commit reusa o mesmo número de entrega no Pages; um commit novo força uma entrega nova. Se travar de novo: fazer um commit pequeno (como este) em vez de só "re-rodar".

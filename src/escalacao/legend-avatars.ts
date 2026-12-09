@@ -33,6 +33,7 @@ for (const [alias, name, club, year] of [
 // o Ronaldinho do Grêmio 1999 (1 dono) ficou de FORA de propósito, porque não dá
 // pra afirmar qual carta substituiu aquela. Conferido no banco em 13/09.
 for (const [velho, novo] of [
+  [['Frank Rijkaard', 'Milan', 1989], ['Frank Rijkaard', 'Milan', 1990]],            // mesma carta, ano atualizado para a final de 1990
   [['Zinedine Zidane', 'Real Madrid', 2002], ['Zinedine Zidane', 'Juventus', 1998]],   // 86 donos · troca de 03/09
   [['Zizinho', 'Flamengo', 1950], ['Zizinho', 'Flamengo', 1943]],                       // 50 donos · mesmo clube
   [['Marcos', 'Palmeiras', 1999], ['Marcos', 'Palmeiras', 2002]],                       // 39 donos · mesmo clube
