@@ -15,8 +15,8 @@ const b64 = w => readFileSync(`${ROOT}/scripts/fonts/oswald-latin-${w}-normal.wo
 const FONTS = [500, 700].map(w => `@font-face{font-family:Oswald;src:url(data:font/woff2;base64,${b64(w)}) format('woff2');font-weight:${w}}`).join('')
 
 const OUTROS = [
-  ['🏆', 'Liga da Turma', 'A liga dos amigos que não acaba.', '⭐'],
   ['📋', 'Liga Draft', 'Leilão na 1ª temporada, draft depois.', '⭐'],
+  ['🏆', 'Liga da Turma', 'A liga dos amigos que não acaba.', '⭐'],
   ['👑', 'Kings League', '7 contra 7, com as regras da Kings.', ''],
   ['🌴', 'Vice City', 'Pregão com cartas de golpe.', ''],
   ['🃏', 'Bafo', 'Suas cartas de campeão valendo.', ''],
@@ -30,20 +30,20 @@ const pronto = `<div class="res">
   <div class="li"><span>🏆 Campeonato</span><b>Liga + Copa dos 8</b></div>
   <div class="li"><span>📺 Jogo</span><b>Automático</b></div>
   <div class="li"><span>🚪 Sala</span><b>Aberta · chat ligado</b></div></div>`
+const blocosHoje = [['2','🔨','O LEILÃO','Escolha o jeito do lance e o que vai a leilão'],['3','🃏','O TIME','Baralho, formação, solo ou duplas'],['4','🏆','O CAMPEONATO','Só a liga, Copa dos 8, Liberta, Copa do Mundo…'],['5','📺','A PARTIDA','Automático ou manual, placar ou campo 2D'],['6','🚪','A SALA','Nome, senha e chat']].map(([n,i,t,f])=>`<div class="bh"><span class="n">${n}</span><div><b>${i} ${t}</b><small>${f}</small></div><span class="sv">⌄</span></div>`).join('')
 const ajustes = `<div class="aj"><b>⚙️ Quer mudar alguma regra?</b><small>Opcional. Toque pra abrir: leilão, baralho, campeonato, partida, sala.</small><span>＋</span></div>`
-const topo = `<div class="top"><h1>CRIAR SALA</h1><p>Escolha o jogo e aperte criar. O resto já vem pronto.</p></div>`
+const topo = `<div class="top"><h1>CRIAR SALA</h1><p>Primeiro escolha o jogo. Depois monte a sua sala.</p></div>`
 
 const celA = `<div class="cel"><div class="tag">ANTES DE ESCOLHER</div>${topo}
   <section>${passo(1, '🎮 O que vocês vão jogar?')}${rapido(false)}${outros}</section>
   <div class="pe"><div class="btn off">👆 ESCOLHA UM JOGO ACIMA</div></div></div>`
 const celB = `<div class="cel"><div class="tag">DEPOIS DE TOCAR EM SALA RÁPIDA</div>${topo}
   <section class="mini"><span class="ok">✅</span><b>⚡ SALA RÁPIDA</b><span class="troca">trocar</span></section>
-  <section>${passo(2, '✅ Tudo pronto', 'O padrão que a maioria joga. Pode criar direto.')}${pronto}
-  <div class="btn big2">🔨 CRIAR SALA</div>${ajustes}</section>
-  <p class="nota">Você vai pra sala de espera e manda o código pros amigos.</p></div>`
+  <p class="rot2">AGORA MONTE A SUA SALA</p>${blocosHoje}
+  <div class="btn big2">🔨 CRIAR SALA</div></div>`
 const pc = `<div class="pc"><div class="tag">COMPUTADOR</div>${topo.replace('class="top"', 'class="top pc-top"')}
   <div class="cols"><section>${passo(1, '🎮 O que vocês vão jogar?')}${rapido(true)}${outros}</section>
-  <section>${passo(2, '✅ Tudo pronto', 'O padrão que a maioria joga.')}${pronto}<div class="btn big2">🔨 CRIAR SALA</div>${ajustes}</section></div></div>`
+  <div><p class="rot2" style="margin-top:0">AGORA MONTE A SUA SALA</p>${blocosHoje}<div class="btn big2">🔨 CRIAR SALA</div></div></div></div>`
 
 const html = `<!doctype html><html><head><meta charset="utf-8"><style>${FONTS}
 *{box-sizing:border-box;margin:0}body{background:#0b120e;font-family:system-ui,sans-serif;padding:24px;width:1920px;color:#0C0C0C}
@@ -71,11 +71,12 @@ section{background:#F4ECD6;border:3px solid #000;box-shadow:4px 4px 0 #000;borde
 .res{background:#fff;border:2.5px solid #000;border-radius:12px;padding:4px 12px}
 .li{display:flex;justify-content:space-between;padding:7px 0;border-top:2px dashed #e2d9c0;font-size:13.5px}.li:first-child{border-top:0}.li span{color:#6b6250;font-weight:700}.li b{font-weight:800}
 .aj{position:relative;border:2.5px dashed #000;border-radius:12px;padding:10px 40px 10px 12px;background:#fffaf0}.aj b{display:block;font:700 15px Oswald}.aj small{font-size:11.5px;color:#6b6250;font-weight:600}.aj span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font:700 22px Oswald}
+.rot2{font:700 15px Oswald;letter-spacing:.06em;color:#FFC400;margin:4px 0 8px}.bh{display:flex;align-items:center;gap:10px;background:#F4ECD6;border:3px solid #000;box-shadow:3px 3px 0 #000;border-radius:14px;padding:10px 12px;margin-bottom:10px}.bh .n{width:28px;height:28px;border-radius:99px;background:#0C0C0C;color:#FFC400;display:grid;place-items:center;font:700 15px Oswald;flex-shrink:0}.bh div{flex:1}.bh b{font:700 17px Oswald;display:block}.bh small{font-size:11.5px;color:#6b6250;font-weight:600}.bh .sv{font:700 20px Oswald}
 .nota{color:#cfc7ae;font-size:12px;font-weight:600;text-align:center}
 .cols{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;align-items:start}
 .legenda{color:#fff;font:700 15px system-ui;margin:0 0 22px;max-width:1800px;line-height:1.5}.legenda b{color:#FFC400}
 </style></head><body>
-<p class="legenda"><b>Proposta:</b> uma pergunta por vez. Nada vem marcado de cara · a Sala Rápida fica grande com “recomendado” · os modos especiais viram uma lista menor embaixo · depois de escolher, aparece <b>“Tudo pronto”</b> com o resumo e o <b>CRIAR SALA</b> grande · todas as opções de hoje continuam lá, recolhidas em “⚙️ Quer mudar alguma regra?”.</p>
+<p class="legenda"><b>Proposta v2:</b> nada vem marcado de cara · Sala Rápida grande com “recomendado” · modos especiais numa lista, com a <b>Liga Draft na frente</b> · depois de escolher, o modo fica numa faixa amarela (dá pra trocar) e aparecem os blocos de sempre pra montar a sala (leilão, time, campeonato, partida, sala) — sem nada “já pronto”.</p>
 <div class="wrap">${celA}${celB}${pc}</div></body></html>`
 
 const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })
