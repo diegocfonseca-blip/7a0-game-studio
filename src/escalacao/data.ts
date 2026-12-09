@@ -796,7 +796,7 @@ const ZAG: C[] = [
   { name: "Léo Ortiz", club: "Red Bull Bragantino", year: 2021, fame: 3, lo: 66, hi: 78 },
   // 🔁 29/09 (Diego: "coloque o Fabrício Bruno do Flamengo pra outro time"): saiu do Flamengo 2023 → Cruzeiro 2025, mesma força
   { name: "Fabrício Bruno", club: "Cruzeiro", year: 2025, fame: 3, lo: 66, hi: 78, bio: "Zagueiro firme e de bom jogo aéreo, campeão da Libertadores pelo Flamengo — virou xerife da defesa do Cruzeiro em 2025." },
-  { name: "Léo Pereira", club: "Flamengo", year: 2021, fame: 3, lo: 66, hi: 78 },
+  { name: "Léo Pereira", club: "Flamengo", year: 2021, fame: 4, lo: 77, hi: 84 },
   { name: "Nino", club: "Fluminense", year: 2023, fame: 3, lo: 68, hi: 78 },
   { name: "Vitão", club: "Internacional", year: 2022, fame: 3, lo: 66, hi: 78 },
   { name: "Manoel", club: "Cruzeiro", year: 2017, fame: 3, lo: 64, hi: 76 },
@@ -1681,7 +1681,7 @@ const L48_BR_GOL: C[] = [
   { name: "Benítez", club: "Internacional", year: 1979, fame: 3, lo: 73, hi: 82 },
 ]
 const L48_BR_LAT: C[] = [
-  { name: "Kléber", club: "Corinthians", year: 2002, fame: 3, lo: 72, hi: 81 },
+  { name: "Kléber", club: "Corinthians", year: 2002, fame: 4, lo: 77, hi: 84 },
   { name: "Alessandro", club: "Corinthians", year: 2012, fame: 3, lo: 72, hi: 80 },
   { name: "Vitinho (Botafogo)", club: "Botafogo", year: 2024, fame: 3, lo: 71, hi: 80 },
   { name: "Mateo Ponte", club: "Botafogo", year: 2024, fame: 2, lo: 68, hi: 78 },
