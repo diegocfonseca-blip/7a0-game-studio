@@ -967,7 +967,23 @@ export function ConvocacaoScreen({ pais, onBack, onDone, prazoSeg, aoEstourar, p
         </div>
         <PlacaGol lado="cima" alt={24} />
         <div style={{ background: futsalModo() ? 'linear-gradient(160deg,#1f78d6 0%,#1769c2 45%,#125aa8 100%)' : `repeating-linear-gradient(180deg, ${GREEN} 0 34px, #166332 34px 68px)`, padding: '10px 8px', display: 'flex', flexDirection: 'column', gap: futsalModo() ? 18 : 10 }}>
-          {(['ATA', 'MEI', 'DEF', 'GOL'] as (Sec | 'DEF')[]).filter(row => !futsalModo() || row !== 'MEI').map(row => {
+          {futsalModo() ? (() => {
+            // ⚽🟦 09/12 (Diego: "tô mudando a formação na convocação de copa e não tá mudando nada"): no futsal a quadra segue o DESENHO
+            // da formação (1-3 = 1 atrás e 3 na frente…). As vagas continuam 1 · 2 · 2: os 2 da Defesa vêm primeiro, de trás pra frente.
+            const linhas = (ehFutsal(form) ? rotuloFormacao(form) : '2-2').split('-').map(Number)
+            const quatro: { sec: Sec; c: PoolCard | null }[] = []
+            for (const s of ['ZAG', 'ATA'] as Sec[]) { const picked = bySec(s); for (let i = 0; i < need[s]; i++) quatro.push({ sec: s, c: picked[i] ?? null }) }
+            let k = 0
+            const filas = linhas.map(n => quatro.slice(k, (k += n))).reverse()
+            const gol = bySec('GOL')
+            filas.push(Array.from({ length: need.GOL }, (_, i) => ({ sec: 'GOL' as Sec, c: gol[i] ?? null })))
+            return filas.map((slots, r) => (
+              <div key={r} style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-end', gap: 4 }}>
+                {slots.map((sl, i) => sl.c
+                  ? <JogadorNoCampo key={i} nome={sl.c.name} clube={sl.c.club} ano={sl.c.year} tag={tagFutsal(sl.sec)} alt={pc ? 64 : 52} fonteNome={pc ? 11.5 : 10} rosto={rostosOn} />
+                  : <VagaNoCampo key={i} tag={tagFutsal(sl.sec)} alt={pc ? 64 : 52} />)}
+              </div>))
+          })() : (['ATA', 'MEI', 'DEF', 'GOL'] as (Sec | 'DEF')[]).map(row => {
             // 🪽 3-5-2: os laterais desenhados na linha do MEIO, nas pontas (alas); atrás ficam só os 3 zagueiros
             const secs: Sec[] = row === 'DEF' ? (alas ? ['ZAG'] : ['LAT', 'ZAG']) : row === 'MEI' && alas ? ['LAT', 'MEI'] : [row]
             let slots: { sec: Sec; c: PoolCard | null }[] = []
