@@ -266,7 +266,7 @@ function applyHomeGoogle(email?: string | null): void {
 // 🚪 09/12 FIM DAS COPAS IGUAL AO DA LIGA (Diego: "esses daqui me parecem melhores a serem copiados… Pode"): Copa do Mundo,
 // Libertadores, Champions, Mundial e regionais acabam, a festa do campeão passa (e o pacote do campeão é aberto) e a tela fecha
 // sozinha — todo mundo cai no fim padrão da sala, sem o "Voltar à sala". Só Diego + Futpoint até ele mandar liberar.
-const FIM_AUTO_COPA_GERAL = false
+const FIM_AUTO_COPA_GERAL = true // 🟢 09/12: Diego "seria p todos e N só p mim e futpoint"
 const FIM_AUTO_COPA_TESTERS = new Set(['diego.c.fonseca@gmail.com', 'gfpicolo13@gmail.com'])
 let fimAutoCopaOk = FIM_AUTO_COPA_GERAL
 function applyFimAutoCopa(email?: string | null): void {
