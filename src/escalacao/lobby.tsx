@@ -55,7 +55,7 @@ import { useFutsal, useKingsLiberada, useConquistasLiberado, usePregaoNovo, useV
 // Kings tem no máximo 10 pessoas — com mais, faltava zagueiro de verdade e o jogo completava com jogador de mentira (sala FDBQPN, 16 pessoas).
 // Mais nomes da Kings no baralho = sobe este número (pra 20 faltam ~53: +4 GOL, +18 ZAG, +16 MEI, +15 ATA).
 const KINGS_SALA_MAX = 10
-import { useLigaLiberada, useSalaElencoLiberada, useChampionsLiberada, useRegionalLiberada, useCriarSala2, usePreviewComum, useMundoLiberado, useClubesLiberado, planos2Liberado } from './sport'
+import { useLigaLiberada, useSalaElencoLiberada, useChampionsLiberada, useRegionalLiberada, useCriarSala2, useCriarPassos, usePreviewComum, useMundoLiberado, useClubesLiberado, planos2Liberado } from './sport'
 // 🌍 COPA DO MUNDO ONLINE (31/08): o torneio é o MESMO da carreira — este
 // arquivo só resolve várias pessoas escolhendo seleção ao mesmo tempo. A Copa
 // NÃO passa pelo motor do leilão: a sala fica em `waiting` e ela é uma tela por
@@ -841,7 +841,7 @@ export function EscLobby() {
 
   const [draftCopa, setDraftCopa] = useState<'liga' | 'liga_copa'>('liga') // 📋🏆 14/11 (Diego): Liga Draft pode ter a Copa dos 8 depois da liga — SÓ a Copa dos 8
   const [rapidoCopaMode, setRapidoCopaMode] = useState<'liga' | 'liga_copa' | 'liga_liberta' | 'liga_champions' | 'champions' | 'relampago' | 'liga_mundo' | 'liga_euro' | 'liga_america' | 'liga_libsala' | 'liga_mundialsala' | 'liga_champsala' | 'supermundial' | 'liga_riosp' | 'liga_sulminas' | 'liga_nordeste'>('liga_copa') // 🏆 o que acontece DEPOIS da liga: só a tabela · Copa dos 8 (padrão) · Libertadores · 🌍 Copa do Mundo
-  const [sorteioClubesSel, setSorteioClubesSel] = useState(false) // 🎲 28/11: clubes por SORTEIO AO VIVO nas convocadas de clube (o dono escolhe)
+  const [sorteioClubesSel, setSorteioClubesSel] = useState(true) // 🎲 09/12 (Diego): sorteio já vem marcado. 28/11: clubes por SORTEIO AO VIVO nas convocadas de clube (o dono escolhe)
   const [relampagoChave, setRelampagoChave] = useState<16 | 32>(16) // ⚡ Relâmpago (28/10): chave de 16 ou 32, o dono escolhe
   const relampagoOn = useRelampagoLiberado() // ⚡ só a conta do Diego cria, por enquanto
   const americaOn = useAmericaLiberada() // 🌎 19/11: Liga + Copa América (só a conta do Diego por enquanto)
@@ -858,6 +858,9 @@ export function EscLobby() {
     return next.length > careerRivals ? next.slice(next.length - careerRivals) : next
   })
   const previewComum = usePreviewComum() // 👁️ ver as telas de quem NÃO é Lenda (só as contas do Diego)
+  const criarPassos = useCriarPassos() // 🧭 09/12: criar sala passo a passo (mockup criar-sala-passos.png)
+  // 🧭 09/12 (Diego: *"deixar já pré apertado na liga + champions"*): no passo a passo a sala nasce com a ⭐ Liga + Champions (convocando)
+  useEffect(() => { if (criarPassos && getSport() !== 'basquete') setRapidoCopaMode(m => m === 'liga_copa' ? 'liga_champsala' : m) }, [criarPassos])
   const criar2 = useCriarSala2() // 🔨 tela de criar sala v2 (só a conta do Diego, 29/08)
   // ⭐ 26/10 (Diego, print: *"aqui não é Lenda… é qualquer plano, quem tem plano mesmo que seja o de 9,90"*): criar Minhas Ligas é de
   // QUALQUER plano pago (a régua `ehPagante`: Craque/Lenda, batismo, fundador, sócio…). Antes era só o Lenda (tier ouro).
@@ -4248,6 +4251,7 @@ export function EscLobby() {
       </>}
       {tab === 'create' && !(salaDiaUsada && !verCriarMesmoAssim && !limiteDia) && (() => {
         const createV01 = onlineHub && criar2
+        const passosOn = criarPassos && createV01 // 🧭 09/12: uma decisão por tela
         const isCareer = canCareer && roomMode === 'carreira'
         const isElenco = salaElenco && roomMode === 'elenco'
         // 🔨 CRIAR SALA v2 (29/08) — "1 decisão + o botão". Ver o comentário do
@@ -4493,7 +4497,7 @@ export function EscLobby() {
               {/* 🗂️ os modos ficam TODOS à vista pra todo mundo (23/10, Diego: "quero o novo que você fez pra todos no meu também") — acabou o recolher */}
               {/* 🖥️ no computador os modos ficam TODOS à vista, lado a lado (Diego: "ficam tudo abertas, sem recolher") */}
               <div className="ll-mode-grid" style={{ display: 'grid', gridTemplateColumns: desk ? (nbaSala?'repeat(auto-fill, minmax(200px, 1fr))':'repeat(2, minmax(0, 1fr))') : '1fr 1fr', gap: 8 }}>
-              {MODOS.map(m => {
+              {(passosOn ? [...MODOS].sort((a, b) => (chaveModo(a) === 'rapido' ? 0 : a.draft ? 1 : 2) - (chaveModo(b) === 'rapido' ? 0 : b.draft ? 1 : 2)) : MODOS).flatMap((m, iModo) => {
                 const sel = chaveModo(m) === chaveSel && !co2Aberta // 📋 a Liga Draft e o Minhas Ligas são as duas 'liga'
                 // 🔜 EM BREVE: modo que o PÚBLICO ainda não tem. O Diego tem acesso de
                 // teste, então pra ele o cartão continua clicável — mas leva o selo,
@@ -4503,13 +4507,16 @@ export function EscLobby() {
                 const meta = !nbaSala ? m.meta : undefined // 📸 a meta é do Instagram do futebol
                 const viceCard = !!(m as { vice?: boolean }).vice
                 const viceTravado = viceCard && !viceVe // 🌴 EM BREVE pra todos: aparece, mas não aperta
-                return (
+                // 🧭 09/12 (passo a passo): a Sala Rápida vem grande com a faixa "recomendado"; os outros viram uma lista embaixo
+                if (passosOn && chaveModo(m) === 'rapido') m = { ...m, nome: tr('Sala Rápida', 'Quick Room'), topo: tr('👍 Recomendado pra começar', '👍 Recommended to start'), frase: tr('Leilão + campeonato numa noite só.', 'Auction + championship in one night.') }
+                const ouModo = passosOn && iModo === 1 ? [<p key="ou" className="ll-wiz-ou">{tr('OU UM MODO ESPECIAL', 'OR A SPECIAL MODE')}</p>] : []
+                return [...ouModo, (
                   // 👆 dá pra tocar mesmo no que ainda não abriu — é assim que a
                   // pessoa LÊ o que o modo é e fica sabendo que vem por aí. O que
                   // não aparece é a configuração (abaixo), porque configurar algo
                   // que não dá pra criar seria promessa falsa.
-                  <button aria-pressed={sel} key={chaveModo(m)} disabled={viceTravado} onClick={() => { if (viceTravado) return; setCo2Aberta(false); setRoomMode(m.v); setLigaDraftSel(!!m.draft); setMinhaSel(!!m.minha); if (m.minha && !minhaSel) setRapidoDeck('both') /* 📋 27/11 (Diego: *"deixe sempre marcado padrão c todos"*): a Liga Draft nasce no baralho Todos; dá pra trocar pra Brasil/Europa e o draft segue o escolhido */; setKingsSala(!!m.kings); setViceSala(!!(m as { vice?: boolean }).vice); if ((m as { vice?: boolean }).vice && !viceSala) { setLigaTamanho(10); setTurnoUnicoSel(true); setViceCartasSel(3) } if (m.kings) { setRapidoClubes(false); setPacSelecao(false); setRoomDuplas(false) } if ((m as { vice?: boolean }).vice) { setRapidoClubes(false); setPacSelecao(false); setPacDecada(false); setRoomDuplas(false); setRapidoPregao(true); setRapidoHolandes(false); setRapidoEnvUnico(false); if (rapidoCopaMode === 'champions' || rapidoCopaMode === 'relampago') setRapidoCopaMode('liga') } }}
-                    data-mode={m.v} data-draft={!!m.draft} className="ll-mode-card relative w-full flex flex-col items-center justify-center text-center rounded-xl px-2 py-2 active:translate-y-0.5 overflow-hidden"
+                  <button aria-pressed={sel} key={chaveModo(m)} disabled={viceTravado} onClick={() => { if (viceTravado) return; setCo2Aberta(false); setRoomMode(m.v); setLigaDraftSel(!!m.draft); setMinhaSel(!!m.minha); if (m.minha && !minhaSel) setRapidoDeck('both') /* 📋 27/11 (Diego: *"deixe sempre marcado padrão c todos"*): a Liga Draft nasce no baralho Todos; dá pra trocar pra Brasil/Europa e o draft segue o escolhido */; setKingsSala(!!m.kings); setViceSala(!!(m as { vice?: boolean }).vice); if ((m as { vice?: boolean }).vice && !viceSala) { setLigaTamanho(10); setTurnoUnicoSel(true); setViceCartasSel(3) } if (m.kings) { setRapidoClubes(false); setPacSelecao(false); setRoomDuplas(false) } if ((m as { vice?: boolean }).vice) { setRapidoClubes(false); setPacSelecao(false); setPacDecada(false); setRoomDuplas(false); setRapidoPregao(true); setRapidoHolandes(false); setRapidoEnvUnico(false); if (rapidoCopaMode === 'champions' || rapidoCopaMode === 'relampago' || rapidoCopaMode === 'liga_champsala' || rapidoCopaMode === 'liga_mundialsala') setRapidoCopaMode('liga') } }}
+                    data-mode={m.v} data-chave={chaveModo(m)} data-draft={!!m.draft} className="ll-mode-card relative w-full flex flex-col items-center justify-center text-center rounded-xl px-2 py-2 active:translate-y-0.5 overflow-hidden"
                     style={{ background: viceCard ? (sel ? 'linear-gradient(135deg,#FF2E93,#FFC400)' : 'linear-gradient(135deg,#FF2E93,#FF7CC8)') : sel ? GOLD : CREAM, border: `2.5px solid ${INK}`, boxShadow: sel ? `2px 2px 0 ${INK}` : 'none', opacity: m.on || meta || viceCard ? 1 : 0.55, cursor: viceTravado ? 'not-allowed' : undefined, paddingTop: meta || m.topo ? 26 : undefined, minHeight: 64 }}>
                     {m.topo && !meta && <span className="absolute left-0 right-0 top-0 flex items-center justify-center gap-1" style={{ background: INK, color: GOLD, borderBottom: `2.5px solid ${INK}`, height: 19, fontSize: 10.5, letterSpacing: '.06em', textTransform: 'uppercase', ...OSWALD }}>{m.topo}</span>}
                     {meta && <span className="absolute left-0 right-0 top-0 flex items-center justify-center gap-1 text-white" style={{ background: '#7C3AED', borderBottom: `2.5px solid ${INK}`, height: 19, fontSize: 10.5, letterSpacing: '.06em', ...OSWALD }}>{tr(`LANÇA COM ${meta}K`, `LAUNCHES AT ${meta}K`)}<span style={{ fontSize: 11, lineHeight: 1 }}>👤</span>{tr('NO INSTA', 'ON INSTA')}</span>}
@@ -4522,7 +4529,7 @@ export function EscLobby() {
                       <span className="block text-[10.5px] font-semibold leading-tight mt-0.5" style={{ color: viceCard ? '#2a0016' : sel ? '#3b3000' : '#6b6250' }}>{m.frase}</span>
                     </span>
                   </button>
-                )
+                )]
               })}
               {/* 🌐 27/11 (Diego: *"já faz logo… pra mim e Futpoint aparecer"*): a CARREIRA ONLINE vira um cartão em "O jogo", ao lado dos
                   outros modos. Ela tem caminho próprio (regra de 19/10: não mexe nas salas daqui) — o cartão só abre o painel dela. */}
@@ -4541,7 +4548,7 @@ export function EscLobby() {
               )}
               </div>
               {/* 💬 a explicação do modo ESCOLHIDO, colada nele. Antes só a liga tinha. */}
-              <div className="rounded-xl border-2 border-black px-3 py-2.5 mt-2.5" style={{ background: CREAM }}>
+              <div className="ll-mode-explica rounded-xl border-2 border-black px-3 py-2.5 mt-2.5" style={{ background: CREAM }}>
                 {roomMode === 'elenco' && modoLiberado && !nbaSala ? (
                   // 🃏 21/11 (mockup aprovado: "Pode"): o Bafo explicado com o pacotinho do campeão + a regra de criar/entrar
                   <div className="flex items-center gap-3" style={{ color: INK }}>
@@ -4634,7 +4641,7 @@ export function EscLobby() {
         return (
         <ClaroCtx.Provider value>
         <style>{CRIAR_CLARO_CSS}</style>
-        <OnlineCreateLayout enabled={createV01} modes={modeChooser} rows={createRows} summaries={createSummaries}
+        <OnlineCreateLayout enabled={createV01} passos={passosOn} modes={modeChooser} rows={createRows} summaries={createSummaries}
           name={roomName.trim() || `${roomMode === 'liga' ? tr('Liga do', 'League of') : tr('Sala do', 'Room of')} ${nameOf()}`}
           button={botaoCriar} responsibility={<DonoResponsavel aberta={roomMode !== 'liga' && !roomLocked} />} errorKey={roomError}
           error={roomError && <><p>{roomError}</p>{/⭐|\bplano\b|\ba plan\b/i.test(roomError) && <button onClick={() => { window.location.href = `${window.location.origin}${window.location.pathname}?apoie=planos` }} className="underline font-black">{tr('⭐ VER OS PLANOS', '⭐ SEE THE PLANS')}</button>}</>}
@@ -5142,13 +5149,20 @@ export function EscLobby() {
                     const convoca = (v: ModoCopa) => v === 'liga_mundo' || v === 'liga_euro' || v === 'liga_america' || v === 'liga_libsala' || v === 'liga_mundialsala' || v === 'liga_champsala' || regionalId(v) !== null
                     const prateleira = (titulo: string, lista: [ModoCopa, string][]) => lista.length === 0 ? null : (
                       <>
-                        <p className="font-black mt-2 mb-1" style={{ fontSize: 10.5, letterSpacing: 1, color: 'rgba(255,255,255,.55)', ...OSWALD }}>{titulo}</p>
+                        {titulo && <p className="font-black mt-2 mb-1" style={{ fontSize: 10.5, letterSpacing: 1, color: 'rgba(255,255,255,.55)', ...OSWALD }}>{titulo}</p>}
                         <Seg options={lista}
                           value={rapidoCopaMode} onSet={v => setRapidoCopaMode(v)}
                           travados={[...(championsOn && !(pregaoAbertoOk && rapidoPregao) ? [] : ['champions' as const]), ...(pregaoAbertoOk && rapidoPregao ? ['supermundial' as const] : []), ...regionalTravadas, ...(americaOn ? [] : ['liga_america' as const]), ...(libSalaOn ? [] : ['liga_libsala' as const])]}
                           selos={{ liga_champsala: tr('novo', 'new'), liga_mundialsala: tr('novo', 'new'), supermundial: pregaoAbertoOk && rapidoPregao ? tr('fora do pregão', 'not in open') : tr('novo', 'new'), liga_mundo: seloNovo(), liga_euro: tr('novo', 'new'), liga_america: americaOn ? tr('novo', 'new') : tr('em breve', 'soon'), liga_libsala: libSalaOn ? tr('novo', 'new') : tr('em breve', 'soon'), /* 🏷️ 28/10: saiu de 'em testes' (Diego) */ ...(!championsOn ? { champions: tr('em breve', 'soon') } : pregaoAbertoOk && rapidoPregao ? { champions: tr('fora do pregão', 'not in open') } : {}), ...(regionalOn ? Object.fromEntries((['riosp', 'sulminas', 'nordeste'] as const).map(id => [`liga_${id}`, clubesDaCopa(id).n < 2 ? tr('em breve', 'soon') : undefined])) : {}) }} /> {/* 🏷️ 18/10: sai o selo TESTE dos estaduais (ordem do Diego); "em breve" fica onde ainda não tem clube */}
                       </>
                     )
+                    // 🧭 09/12 (passo a passo, Diego: *"dá um destaque maior no convocando"*): o CONVOCANDO vem primeiro, no quadro com a faixa
+                    if (passosOn && todas.some(([v]) => convoca(v))) return <>
+                      <div className="ll-wiz-convoca"><b>{tr('🔥 O MAIS ESCOLHIDO · CONVOCANDO', '🔥 MOST PICKED · CALL-UP')}</b>
+                        <p>{tr('Depois da liga, cada um assume um clube ou seleção de verdade e convoca o time.', 'After the league, everyone takes a real club or national team and calls up the squad.')}</p>
+                        <div>{prateleira('', todas.filter(([v]) => convoca(v)))}</div></div>
+                      {prateleira(tr('⚽ COM O SEU TIME', '⚽ WITH YOUR TEAM'), todas.filter(([v]) => !convoca(v)))}
+                    </>
                     return <>
                       {prateleira(tr('⚽ COM O SEU TIME', '⚽ WITH YOUR TEAM'), todas.filter(([v]) => !convoca(v)))}
                       {prateleira(tr('📋 CONVOCANDO', '📋 CALL-UP'), todas.filter(([v]) => convoca(v)))}
