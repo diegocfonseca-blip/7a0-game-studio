@@ -824,6 +824,10 @@ carreira · vice/eliminação.
   de salas de cada jogo (o do outro jogo = contagem leve no banco, salas mexidas nos últimos 3 min). Só aparece pra conta liberada no
   basquete (`useSportUnlocked`); pra todo o resto nada muda e nenhuma consulta a mais. Prints: `scripts/mockups/salas-abertas-seletor-{celular,pc}.png`.
   ✅ PUBLICADO 22/11 (Diego: *"Sim só p mim"*).
+- ⏸️ 24/11 BASQUETE EM PAUSA (Diego: *"dps fazemos do basquete"*). O que o futebol tem e o basquete ainda não, levantado e esperando ele:
+  🌴 Vice City (pregão aberto com golpes — o mais rápido) · 🃏 Bafo · ⚡ Mata-mata Relâmpago · 🏆 NBA Cup nas salas (hoje só na carreira) ·
+  🏟️ jogo dentro da arena 3D do mapa (mexe no mapa 3D da outra sessão) · 🌐 carreira online do basquete (EM BREVE). Fora por natureza:
+  Kings, Copa do Mundo, Liberta/Champions. Dele: loja/planos do basquete e quando liberar pra todos. Minha sugestão foi Vice City → NBA Cup.
 - ✅ 23/11 (Diego: *"Sim"*) no passo ✍️ Contratos do EUA Oficial: (1) a MÁQUINA CONTRATA livre — franquia que perdeu jogador tem 60% de chance de
   assinar um livre da MESMA posição (entre os 3 melhores, só dos que outra franquia soltou; os SEUS que saem ficam pro seu leilão); a tela mostra
   "Já assinaram com outra franquia" (de → para). (2) 🔁 TROCA, 1 por temporada: você escolhe quem oferece e aparecem só os jogadores que a franquia
