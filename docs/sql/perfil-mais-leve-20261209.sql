@@ -14,3 +14,8 @@ create index if not exists game_champions_arquivo_human_gin on public.game_champ
 --              union all select human_results from game_champions_arquivo where human_results @> jsonb_build_array(jsonb_build_object('user_id', p_uid::text))) c ...
 --    (o resto da função igual; aplicar com CREATE OR REPLACE a partir do pg_get_functiondef atual)
 -- 3) esc_perfil_rank: investigar esc_pyramid_career_rank (é o maior peso) antes de mexer — não muda regra.
+
+-- ✅ APLICADO 09/12 ~13h45 (Diego: "Agora já"): itens 1 e 2. Conferido: mesma contagem de taças (284 na conta de teste);
+--    API sem trava (só um pico de p95 ~470 ms por 2 min). Perfil 5,5 s → 4,8 s nessa conta.
+-- ⏳ Falta o item 3 (ranking das carreiras, ~4 s): esc_perfil_rank chama esc_pyramid_career_rank até 8 vezes e cada uma
+--    monta o ranking global inteiro (122 mil linhas). Pede proposta própria.
