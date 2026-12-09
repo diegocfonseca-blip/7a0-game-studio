@@ -23,7 +23,7 @@
 .cc-ttl{font-weight:900;font-size:clamp(38px,11vw,72px);line-height:.95;padding-top:.3em;margin-top:-.3em;/* 01/12: o til e o acento ficavam fora do dourado e sumiam */text-transform:uppercase;color:transparent;background:linear-gradient(100deg,#9a7000 0%,#FFC400 30%,#fff6c2 45%,#FFC400 60%,#9a7000 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;filter:drop-shadow(3px 3px 0 #000);animation:cc-brilho 1.8s 3.8s infinite linear}
 @keyframes cc-brilho{from{background-position:120% 0}to{background-position:-120% 0}}
 .cc-dupla{font-weight:800;font-size:clamp(15px,4.2vw,22px);text-transform:uppercase;color:#FFC400;text-shadow:0 2px 8px #000;margin-top:4px;letter-spacing:.04em;overflow-wrap:anywhere}
-.cc-nome{font-weight:900;font-size:clamp(24px,7vw,40px);text-transform:uppercase;text-shadow:0 3px 10px #000;margin-top:6px;letter-spacing:.03em;overflow-wrap:anywhere}
+.cc-nome{font-weight:900;font-size:clamp(30px,8.8vw,50px);text-transform:uppercase;text-shadow:0 3px 10px #000;margin-top:6px;letter-spacing:.03em;overflow-wrap:anywhere}
 .cc-fita{display:inline-block;margin-top:10px;height:10px;width:min(62%,420px);border-radius:4px;background:repeating-linear-gradient(90deg,var(--c1) 0 22px,var(--c2) 22px 44px);box-shadow:0 2px 0 #000}
 .cc-lendas{position:absolute;left:0;right:0;bottom:0;height:27%;display:flex;justify-content:center;align-items:flex-end}
 .cc-lendas img{height:100%;max-width:min(40%,280px);object-fit:contain;object-position:bottom;filter:drop-shadow(0 -4px 14px #000);opacity:0}
@@ -52,3 +52,5 @@
 .cc-efeito.neon{background:linear-gradient(90deg,transparent,#c084fc 30%,transparent 32%,transparent 68%,#FFC400 70%,transparent) 0 18%/100% 6px no-repeat,linear-gradient(90deg,transparent,#FFC400 30%,transparent 32%,transparent 68%,#c084fc 70%,transparent) 0 82%/100% 6px no-repeat;filter:drop-shadow(0 0 12px #c084fc);animation:cc-pulsa .6s infinite alternate}
 .cc-efeito.fumaca{background:radial-gradient(circle at 8% 90%,var(--c1) 0,transparent 35%),radial-gradient(circle at 92% 90%,var(--c2) 0,transparent 35%);filter:blur(28px);opacity:.75;animation:cc-fumaca 4s ease-in-out infinite alternate}
 @keyframes cc-fumaca{to{transform:translateY(-6%) scale(1.08)}}
+.cc-quem{display:flex;align-items:center;justify-content:center;gap:10px}
+.cc-quem{font-size:clamp(19px,5.4vw,28px);margin-top:8px}
