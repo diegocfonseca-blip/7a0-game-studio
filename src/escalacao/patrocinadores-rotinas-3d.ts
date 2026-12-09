@@ -4,7 +4,7 @@ import * as T from 'three'
 import {createCivilian} from './cidade3d/civilians.mjs'
 import {residentVisibility} from './cidade3d/resident-visibility.mjs'
 import {activityRoute,customerJourney} from './cidade3d/activity-route.mjs'
-import {LOTES_PATROCINADORES_CIDADE as LOTS} from './presidencia-patrocinadores-planta'
+import {DSOUZA_NO_MAPA,LOTES_PATROCINADORES_CIDADE as LOTS} from './presidencia-patrocinadores-planta'
 import {criarBibliotecaVeiculos} from './veiculos-modelos-3d'
 import {caminhoPelasRuas,arredondarCaminho,viagemVeiculo} from './veiculos-entrega-rota'
 import type {RuaComplexo} from './presidencia-complexo-ruas'
@@ -69,7 +69,7 @@ export function criarRotinasPatrocinadores(scene:T.Scene,environment:T.Object3D,
   seconds=time;officeOpen=dayPeriod!=='night';if(!options.enabled)return;camera.updateMatrixWorld();matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(matrix);near=focusPoints.some(p=>p.distanceTo(camera.position)<350&&frustum.containsPoint(p))||(truck.root.visible&&truck.root.position.distanceTo(camera.position)<110&&frustum.containsPoint(truck.root.position))
   for(const o of offices){const p=o.journey.at(seconds);o.body.root.position.set(p.x,p.y,p.z);o.body.root.rotation.y=p.heading;const lod=residentVisibility(o.body.root.position,1.76,camera,height);o.body.update({seconds,distance:p.distance,speed:p.speed,visible:officeOpen&&lod.visible&&p.phase!=='visiting',detail:lod.detail})}
   // Periodic merchandise run. These are visual deliveries, never game purchases.
-  if(near)prepareRoutes();const periods=routes?.map(r=>loadDuration+r.trip.duration+r.stopDuration+r.back.duration+8)??[];let local=seconds%(periods.reduce((a,b)=>a+b,0)||360),route=routes?.[0];for(let i=0;i<periods.length;i++){if(local<periods[i]){route=routes![i];break}local-=periods[i]}
+  if(near&&DSOUZA_NO_MAPA)prepareRoutes();/* 🚫 09/12: sem o caminhão da dSouza */const periods=routes?.map(r=>loadDuration+r.trip.duration+r.stopDuration+r.back.duration+8)??[];let local=seconds%(periods.reduce((a,b)=>a+b,0)||360),route=routes?.[0];for(let i=0;i<periods.length;i++){if(local<periods[i]){route=routes![i];break}local-=periods[i]}
   truck.root.visible=!!route;driver.root.visible=!!route;parcel.visible=!!route;receiving=false;handoff=0;receiver.update({seconds,visible:false});
   if(route){const outward=route.trip.duration,stop=loadDuration+outward,returnAt=stop+route.stopDuration,returning=local>=returnAt,p=returning?route.back.at(local-returnAt):route.trip.at(local<loadDuration?0:Math.min(outward,local-loadDuration));truckPhase=local<loadDuration?'loading':local<stop?'delivering':local<returnAt?'unloading':!p.done?'returning':'waiting';framesLoaded=local<loadDuration?Math.min(2,Math.floor(local/loadWalk.period)):truckPhase==='unloading'?1:2;truck.root.position.set(p.x,p.y,p.z);truck.root.rotation.y=p.heading;truck.update((returning?route.trip.length:0)+p.distance);truck.setCargoOpening?.(truckPhase==='loading'||truckPhase==='unloading'?1:0)
    let walk;if(truckPhase==='loading'){walk=loadWalk.at(local);parcel.visible=walk.phase==='entering';driver.root.rotation.y=walk.heading}

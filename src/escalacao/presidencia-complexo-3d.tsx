@@ -25,7 +25,7 @@ import {RESERVA_CAMPUS} from './presidencia-implantacao-urbana'
 import {duplaDaGaragem} from './presidencia-garagem'
 import {LOTE_AGENCIA_CLUBE,nomeAgenciaClube,type DestinoClubeMapa} from './clube-mapa-destinos'
 import './clube-mapa.css'
-import {LOTES_PATROCINADORES_CIDADE,CENTRO_PATROCINADORES_CIDADE} from './presidencia-patrocinadores-planta'
+import {DSOUZA_NO_MAPA,LOTES_PATROCINADORES_CIDADE,CENTRO_PATROCINADORES_CIDADE} from './presidencia-patrocinadores-planta'
 import {criarZoomCameraFixa} from './presidencia-camera-zoom-fixo'
 import {framePacer} from './cidade3d/frame-pacer.mjs'
 import {criarLodCadeirasMobile} from './presidencia-cadeiras-lod-mobile'
@@ -1079,7 +1079,7 @@ export default function PresidenciaComplexo3D({focusSession,museumStage,cidadeVi
    if(clubName)targets.push({id:'agencia',view:'agencia-clube',box:new THREE.Box3(new THREE.Vector3(a.building.minX,.16,a.building.minZ),new THREE.Vector3(a.building.maxX,a.height+3,a.building.maxZ))})
    targets.push({id:'arena',view:'arena-online',box:new THREE.Box3(new THREE.Vector3(ARENA.building.minX,0,ARENA.building.minZ),new THREE.Vector3(ARENA.building.maxX,ARENA.height,ARENA.building.maxZ))})
    // 🏢 03/11: tocar no prédio de um patrocinador abre o cartão dele (logo, texto, link)
-   const sponsorTargets=[...(['dsouza','tidex','oittolabs','gecg'] as const).map(id=>{const l=LOTES_PATROCINADORES_CIDADE[id];return{id,view:id as VistaComplexo,box:new THREE.Box3(new THREE.Vector3(l.x-l.width/2,0,l.z-l.depth/2),new THREE.Vector3(l.x+l.width/2,l.height+2,l.z+l.depth/2))}}),
+   const sponsorTargets=[...(DSOUZA_NO_MAPA?['dsouza','tidex','oittolabs','gecg'] as const:['tidex','oittolabs','gecg'] as const).map(id=>{const l=LOTES_PATROCINADORES_CIDADE[id];return{id,view:id as VistaComplexo,box:new THREE.Box3(new THREE.Vector3(l.x-l.width/2,0,l.z-l.depth/2),new THREE.Vector3(l.x+l.width/2,l.height+2,l.z+l.depth/2))}}),
     // 🛍️ 05/11: tocar no Shopping abre o cartão com as lojinhas
     {id:'shopping',view:'shopping' as VistaComplexo,box:new THREE.Box3(new THREE.Vector3(PLANTA_SHOPPING.building.minX,0,PLANTA_SHOPPING.building.minZ),new THREE.Vector3(PLANTA_SHOPPING.building.maxX,PLANTA_SHOPPING.height+4,PLANTA_SHOPPING.building.maxZ))}]
    const sponsorHit=sponsorTargets.flatMap(t=>{const p=ray.ray.intersectBox(t.box,new THREE.Vector3());return p?[{...t,d:ray.ray.origin.distanceTo(p)}]:[]}).sort((a,b)=>a.d-b.d)[0]
@@ -1200,7 +1200,7 @@ export default function PresidenciaComplexo3D({focusSession,museumStage,cidadeVi
     </details>     </details>
      {managementEnabled&&<details name={`${uiId}-places-group`}><summary>{t('Minha vida','My life')}</summary><button type="button" onClick={()=>go('casa-usuario')}>{t('Minha casa e garagem','My house and garage')}</button><button type="button" onClick={()=>go('casa-luca')}>💙 Casa Luca</button></details>}
      <details name={`${uiId}-places-group`}><summary>{t('Compras','Shopping')}</summary><button type="button" onClick={()=>go('shopping')}>Shopping Legends · R$</button><button type="button" onClick={()=>go('vadico')}>Vadico Veículos</button></details>
-     <details name={`${uiId}-places-group`}><summary>{t('Patrocinadores','Sponsors')}</summary><button type="button" onClick={()=>go('patrocinadores')}>{t('Todos os patrocinadores','All sponsors')}</button>{(['dsouza','tidex','oittolabs','gecg'] as const).map(id=><button type="button" key={id} onClick={()=>go(id)}>{LOTES_PATROCINADORES_CIDADE[id].label}</button>)}</details>
+     <details name={`${uiId}-places-group`}><summary>{t('Patrocinadores','Sponsors')}</summary><button type="button" onClick={()=>go('patrocinadores')}>{t('Todos os patrocinadores','All sponsors')}</button>{(DSOUZA_NO_MAPA?['dsouza','tidex','oittolabs','gecg'] as const:['tidex','oittolabs','gecg'] as const).map(id=><button type="button" key={id} onClick={()=>go(id)}>{LOTES_PATROCINADORES_CIDADE[id].label}</button>)}</details>
      <details name={`${uiId}-places-group`}><summary>{t('Bairro e comunidade','Neighbourhood and community')}</summary>{managementEnabled&&<button type="button" onClick={()=>go('arena-online')}>{t('Arena Legends · salas abertas','Arena Legends · open rooms')}</button>}
 {circulation&&<button type="button" onClick={()=>go('city-street')}>{t('Pessoas e trânsito','People and traffic')}</button>}
     {journey?.hosting&&journey.phase!=='idle'&&<><button type="button" onClick={()=>go('coach-arrival')}>{t('Ônibus e desembarque','Bus and drop-off')}</button><button type="button" onClick={()=>go('coach-door')}>{t('Porta do ônibus · atletas','Bus door · players')}</button><button type="button" onClick={()=>go('team-entrance')}>{t('Serviço e delegações','Service and squads')}</button><button type="button" onClick={()=>go('team-field')}>{(bbUI?t('Entrada das equipes na quadra','Teams walking out'):t('Entrada das equipes no campo','Teams walking out'))}</button></>}
