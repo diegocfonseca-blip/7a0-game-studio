@@ -30,15 +30,16 @@ const t2 = tela('PASSO 2', 1, '🔨 O leilão', 'Como vocês vão comprar os jog
   <p class="rot">O QUE VAI A LEILÃO</p>${ops([op('🃏 Jogador', '', true), op('🧱 Clubes'), op('🏳️ Seleções'), op('📜 Currículo')])}`,
   pe('Próximo →'))
 const t4 = tela('PASSO 4', 3, '🏆 O campeonato', 'O que vem depois das 38 rodadas?', `
-  <p class="rot">⚽ COM O SEU TIME</p>${ops([op('📊 Só a liga'), op('🏆 Liga + Copa dos 8'), op('⭐ Só Champions'), op('⚡ Relâmpago')])}
-  <p class="rot">📋 CONVOCANDO</p>${ops([op('🌎 Liga + Libertadores', '', true), op('🌐 Liga + Copa do Mundo'), op('🗺️ Liga + Regional')])}
+  <div class="dest"><em>🔥 O MAIS ESCOLHIDO · CONVOCANDO</em><p class="dsub">Depois da liga, cada um assume um clube de verdade e convoca o time.</p>
+  ${ops([op('⭐ Liga + Champions', '', true), op('🌎 Liga + Libertadores'), op('🌍 Liga + Super Mundial'), op('🌐 Liga + Copa do Mundo'), op('🗺️ Liga + Regional')])}</div>
+  <p class="rot">⚽ COM O SEU TIME</p>${ops([op('📊 Só a liga'), op('🏆 Liga + Copa dos 8'), op('⭐ Só Champions'), op('⚡ Relâmpago')]).replace(/"op"/g,'"op pq"')}
   <p class="rot">🎲 COMO CADA UM PEGA O CLUBE</p>${ops([op('🏆 Pelo ranking'), op('🎲 Sorteio ao vivo', '', true)])}`,
   pe('Próximo →'))
 const t6 = tela('ÚLTIMO PASSO', 5, '🚪 A sala', 'Quem entra e como fica?', `
   <p class="rot">NOME</p><div class="inp">Sala do Diego</div>
   <p class="rot">ENTRADA</p>${ops([op('🔓 Aberta', '', true), op('🔒 Com senha')])}
   <p class="rot">CHAT</p>${ops([op('💬 Ligado', '', true), op('🔕 Desligado')])}
-  <div class="res"><p class="rot" style="margin:0 0 4px">📋 SUA SALA</p>⚡ Sala Rápida · ✉️ Envelope · 🃏 Brasil 4-3-3 · 🌎 Liga + Libertadores · 🎲 sorteio · ⚡ Auto</div>`,
+  <div class="res"><p class="rot" style="margin:0 0 4px">📋 SUA SALA</p>⚡ Sala Rápida · ✉️ Envelope · 🃏 Brasil 4-3-3 · ⭐ Liga + Champions · 🎲 sorteio · ⚡ Auto</div>`,
   pe('🔨 CRIAR SALA', true, true))
 
 const html = `<!doctype html><html><head><meta charset="utf-8"><style>${FONTS}
@@ -63,6 +64,7 @@ section{background:#F4ECD6;border:3px solid #000;box-shadow:4px 4px 0 #000;borde
 .big b{font:700 26px Oswald;display:block}.big p{font-size:12.5px;font-weight:600;color:#3b3000}
 .lista{border:2.5px solid #000;border-radius:12px;overflow:hidden;background:#fff}.row{display:flex;align-items:center;gap:9px;padding:8px 11px;border-top:2px solid #e2d9c0}.row:first-child{border-top:0}
 .row .ic{font-size:18px}.row .tx{flex:1}.row b{font:700 14px Oswald;text-transform:uppercase;display:block}.row small{font-size:11px;color:#6b6250;font-weight:600}.row .seta{font:700 20px Oswald;color:#999}
+.dest{position:relative;margin-top:10px;background:#fff7d6;border:3px solid #000;border-radius:14px;padding:30px 9px 10px;box-shadow:3px 3px 0 #000}.dest em{position:absolute;left:0;right:0;top:0;background:#C2452F;color:#fff;font:700 12px Oswald;letter-spacing:.06em;font-style:normal;text-align:center;padding:4px;border-bottom:3px solid #000;border-radius:11px 11px 0 0}.dsub{font-size:11.5px;font-weight:700;color:#6b6250;margin:0 2px 8px}.dest .op{padding:12px 8px}.dest .op b{font-size:15px}.op.pq{padding:6px}.op.pq b{font-size:12px}
 .inp{background:#fff;border:2.5px solid #000;border-radius:11px;padding:10px;font-weight:700}
 .res{margin-top:14px;background:#fff;border:2.5px dashed #000;border-radius:12px;padding:10px;font-size:12px;font-weight:700;line-height:1.5}
 .pe{display:flex;gap:10px;align-items:center}.volta{font:700 15px Oswald;color:#cfc7ae;padding:12px 6px}
