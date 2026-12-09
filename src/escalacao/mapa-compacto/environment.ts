@@ -18,6 +18,9 @@ const actions: {
     view: VistaComplexo;
     height: number;
 }[] = [{ name: 'Casa do presidente', id: 'presidencia', view: 'casa-usuario', height: 6 }, { name: 'Loja da torcida', id: 'loja', view: 'loja', height: 8 }, { name: 'Agência', id: 'agencia', view: 'agencia-clube', height: 17 }, { name: 'Arena Legends', id: 'arena', view: 'arena-online', height: 23 }, { name: 'Museu', id: 'museu', view: 'museu-clube', height: 9 }];
+// 🚫 09/12 (Diego: "remova todos patrocínios do dsouza, inclusive o galpão do mapa 3D"): o galpão some do bairro (sem parede, porta
+// nem clique). O desenho continua no .glb; voltar = tirar o nome daqui.
+const FORA_DO_MAPA = new Set(['dSouza'])
 export async function criarMapaCompacto(scene: T.Scene, state: EstadoComplexo, onReady: () => void, options: {
     management: boolean;
     name?: string;
@@ -38,11 +41,12 @@ export async function criarMapaCompacto(scene: T.Scene, state: EstadoComplexo, o
     gltf.scene.traverse(o => { if (o.userData.parkingStage)
         o.visible = Number(o.userData.parkingStage) <= state.parking.stage; });
     for (const [name, o] of landmarks)
-        o.visible = enabled(name) && (!['Casa do presidente', 'Agência', 'Arena Legends'].includes(name) || options.management);
-    const solids: SolidoEntorno[] = planta.allLots.filter(b => !['Estádio', 'Metrô', 'Museu', 'Praça do bairro', 'Feira', 'Campo de terra', 'Estacionamento · 4 setores'].includes(b.name) && enabled(b.name)).map(b => { const box = caixa(b.name)!; return { id: 'compacto-' + b.name, ...box, base: 0, top: b.name === 'Hotel' ? 24 : 12, footprint: [{ x: box.minX, z: box.minZ }, { x: box.maxX, z: box.minZ }, { x: box.maxX, z: box.maxZ }, { x: box.minX, z: box.maxZ }] }; });
+        o.visible = !FORA_DO_MAPA.has(name) && enabled(name) && (!['Casa do presidente', 'Agência', 'Arena Legends'].includes(name) || options.management);
+    const solids: SolidoEntorno[] = planta.allLots.filter(b => !FORA_DO_MAPA.has(b.name) && !['Estádio', 'Metrô', 'Museu', 'Praça do bairro', 'Feira', 'Campo de terra', 'Estacionamento · 4 setores'].includes(b.name) && enabled(b.name)).map(b => { const box = caixa(b.name)!; return { id: 'compacto-' + b.name, ...box, base: 0, top: b.name === 'Hotel' ? 24 : 12, footprint: [{ x: box.minX, z: box.minZ }, { x: box.maxX, z: box.minZ }, { x: box.maxX, z: box.maxZ }, { x: box.minX, z: box.maxZ }] }; });
     // Landmarks are independent ownership groups, rather than a single merged all-upgrades scene.
     const transport = gerarPlantaTransporte(state), doors: Entorno['doors'] = {};
     for (const l of planta.lots) {
+        if (FORA_DO_MAPA.has(l.name)) continue
         const b = caixa(l.name)!, x = (b.minX + b.maxX) / 2, z = b.maxZ;
         doors[l.name] = { id: l.name, x, z, heading: 0, stay: 10, approach: { x, z: z + 2 }, threshold: { x, z }, inside: { x, z: z - 2 } };
     }
@@ -85,7 +89,7 @@ export async function criarMapaCompacto(scene: T.Scene, state: EstadoComplexo, o
     } }); root.removeFromParent(); gs.forEach(g => g.dispose()); ms.forEach(m => m.dispose()); tx.forEach(t => t.dispose()); };
     const surround: Entorno = { root, solids, doors, transport, botecos: [], balada: null, clubeLazer: null, residence: undefined, casaLuca: false, casaLucaSul: false, establishments: new Set(['loja', 'hotel', 'chopp', 'praca'].filter(k => state.extras[k])), bairro: { quadras: planta.allLots.map(b => ({ x: (b.minX + b.maxX) / 2 + 30, z: (b.minZ + b.maxZ) / 2 + 10 })), ruas: [], campinho: { x: -44, z: 220 }, praca: { x: -175, z: 221 }, casas: [] }, dispose };
     function rayTargets() { const out = actions.filter(a => enabled(a.name) && (options.management || a.name === 'Museu')).map(a => ({ ...a, bounds: caixa(a.name)! })); return out; }
-    const placeNames: Record<string, string> = { 'Shopping e Vadico': 'shopping', 'Clube Recreio': 'clube-lazer', 'Casa Luca': 'casa-luca', 'Balada': 'balada', 'Boteco': 'boteco-oswaldo', 'Feira': 'feira', 'Banca': 'banca', 'Campo de terra': 'campinho', 'Padaria': 'padaria', 'Praça do bairro': 'praca-bairro', 'GECG': 'gecg', 'OittoLabs': 'oittolabs', 'dSouza': 'dsouza', 'Tidex': 'tidex' };
+    const placeNames: Record<string, string> = { 'Shopping e Vadico': 'shopping', 'Clube Recreio': 'clube-lazer', 'Casa Luca': 'casa-luca', 'Balada': 'balada', 'Boteco': 'boteco-oswaldo', 'Feira': 'feira', 'Banca': 'banca', 'Campo de terra': 'campinho', 'Padaria': 'padaria', 'Praça do bairro': 'praca-bairro', 'GECG': 'gecg', 'OittoLabs': 'oittolabs', 'Tidex': 'tidex' };
     function pick(ray: T.Raycaster) { const list = [...rayTargets().map(a => ({ view: a.view, b: a.bounds, height: a.height })), ...Object.entries(placeNames).map(([name, view]) => ({ view: view as VistaComplexo, b: caixa(name)!, height: name === 'Tidex' ? 35 : name === 'Shopping e Vadico' ? 30 : 14 }))]; const hits = list.flatMap(t => { const p = ray.ray.intersectBox(new T.Box3(new T.Vector3(t.b.minX, 0, t.b.minZ), new T.Vector3(t.b.maxX, t.height, t.b.maxZ)), new T.Vector3()); return p ? [{ view: t.view, d: ray.ray.origin.distanceTo(p) }] : []; }); hits.sort((a, b) => a.d - b.d); return hits[0]?.view; }
     function destinos(): DestinoPasseio[] { const out: DestinoPasseio[] = [{ id: 'portao', nome: ['Portão da torcida', 'Supporters gate'], x: -4.55, z: 96 }]; if (options.management) {
         out.push({ id: 'casa', nome: ['Minha casa', 'My home'], x: 15, z: 240, acao: ['Entrar na casa', 'Enter home'] }, { id: 'agencia', nome: ['Minha agência', 'My agency'], x: -75, z: -148, acao: ['Entrar na agência', 'Enter agency'] }, { id: 'financas', nome: ['Gestão do clube', 'Club management'], x: 8, z: 115, acao: ['Abrir finanças', 'Open finances'] }, { id: 'patrocinio', nome: ['Patrocínios do clube', 'Club sponsorships'], x: -8, z: 115, acao: ['Ver patrocínios', 'View sponsorships'] });

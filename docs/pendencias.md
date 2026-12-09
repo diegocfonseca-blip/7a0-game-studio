@@ -1,3 +1,7 @@
+## 🚫🐶 dSouza fora de todos os patrocínios (09/12) — PUBLICADO
+- Diego: "remova todos patrocínios do dsouza inclusive o galpão do mapa 3D também na carreira". Saíram: "apresentado por" da Libertadores, letreiro (código + `esc_anuncios_fixos` id 8 desligado), placa do campo, avião da home (`AVIAO_HOME = null`), oferta do Master (contrato correndo em save antigo vai até o fim), galpão/clique/porta do mapa compacto (`FORA_DO_MAPA` em mapa-compacto/environment.ts) e galpão/placa/caminhão/menu do mapa antigo (`DSOUZA_NO_MAPA = false`).
+- Ficou (não é patrocínio): o BATISMO dSouza FC (escudo, mascote, manto, gala) e o "Batismo em destaque" da Comunidade.
+
 ## 🚪 Fim das copas igual ao da liga (09/12) — PUBLICADO PRA TODOS
 - Copa do Mundo, Libertadores, Champions, Mundial e regionais (visual novo `FootballCupView`): acabou + festa do campeão vista + pacote do campeão aberto → a tela fecha sozinha em 4 s e cai no fim padrão da sala; sem "Voltar à sala" (o link só reaparece se o pacote ficar pendente). `FimCopaCtx` + `useFimAutoCopa` (sport.ts). Liberar geral = `FIM_AUTO_COPA_GERAL = true`.
 - ⚠️ Conferir na sala própria da Copa do Mundo (ehMundoSala): ali o "fim padrão" é a sala de espera com a estante, não a votação.
