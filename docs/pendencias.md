@@ -16715,6 +16715,6 @@ personagens comentando só os dados da edição) · Tuiter (o feed de antes). Bo
 
 ## 🕵️ Vigia de contas duplas — 10/12
 - FORTE: Daddy & Alice (Fundador nº33) × Lendariofc (conta criada 09/12) — 28 temporadas só os dois, 27 ligas pro Daddy & Alice, 0 pro
-  Lendariofc, tudo em ~1h30 na noite de 09/12 (23h42→01h11 UTC). Lendariofc nunca jogou com mais ninguém. Avisado ao Diego; NÃO ligado sem OK.
+  Lendariofc, tudo em ~1h30 na noite de 09/12 (23h42→01h11 UTC). Lendariofc nunca jogou com mais ninguém. MESMA internet (mesmo IP), e-mails nada parecidos. Diego decidiu NÃO ligar (10/12). Não repropor; só volta se piorar MUITO.
 - Médios (só anotado): Cruzeiro EC × Galo fc (7 temp., 6×0, Cruzeiro nunca em sala cheia) · Valde FC × Águias Dourada Pb (5, 5×0, Valde
   criada 05/12 e nunca em sala cheia). Os Mela Cueca × Xerecudos e Naverdathis × Terror das Gurias já anotados em 09/12.
