@@ -16666,3 +16666,15 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
 - Aplicado direto no banco (só funções, sem publicar site): `esc_tuiter_feed` mostra no máximo **3 campeões** a cada 12 h (os das salas com MAIS gente) e **1 mico**; `esc_tuiter_noticias_tick` gera no máximo **1 "embalado" por dia** (era 3).
 - Antes: até 10 campeões + 5 micos + 3 embalados/dia, sempre no topo. Disputas da tabela (rivalidade, G4, queda, novo líder) seguem iguais.
 - Reverter: trocar de volta `limit 3)`→`limit 10)` e `limit 1)` do mico → `limit 5)` no feed; `1 - (select count(*)` → `3 - (...` no tick.
+
+## 📰 O Martelo — edição de segunda na aba da Comunidade (10/12, só Diego + Futpoint)
+Diego (mockup `scripts/mockups/martelo-diario.png`): *"Faça td p mim e futpoint apenas… qd tiver campeão fale os campeões… todos q subiram
+e todos q caíram… a capa só disso… junte a sua divisão c/ sua semana"*. A aba 🐤 Tuiter (mesma trava `useTuiterComunidade`) vira **📰 O Martelo**
+com 4 páginas: Capa (campeões A–Várzea + todos que subiram + todos que caíram) · Sua divisão (sua semana + tabela em creme) · Colunas (4
+personagens comentando só os dados da edição) · Tuiter (o feed de antes). Botão 📲 Story gera a imagem em pé da Capa/Sua divisão.
+- Código: `src/escalacao/martelo-semana.tsx`; ligado em `vitrine-salas.tsx` (`TuiterNaAba`) e o nome da aba em `online-lobby-layout.tsx`.
+- Banco (APLICADO 10/12): `esc_martelo_edicao()` — `docs/sql/martelo-edicao-20261210.sql`. Lê `esc_div_hist`; antes da 1ª virada (14/12)
+  devolve PRÉVIA do `esc_div_cache`, escrita na tela ("se a semana fechasse agora").
+- Prints: `node scripts/foto-martelo.mjs` → `scripts/mockups/martelo-real-*.png`.
+- ⏳ **Ainda não publicado** (feito 00h30 de 10/12; regra da noite). Publicar quando o Diego mandar.
+- Reverter: em `vitrine-salas.tsx`, `TuiterNaAba` volta a renderizar `TuiterComunidade` (e o rótulo volta pra "🐤 Tuiter").
