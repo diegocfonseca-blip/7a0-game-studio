@@ -3359,6 +3359,11 @@ ganha 2… Relâmpago também vale 1 ponto"* e *"com 10, se tiver 2 usuários en
 - 🤔 Dúvida aberta: o ESTÁDIO (só o clube do usuário tem estádio construído; `stadiums` por mgrId). Opções: clube novo chega com
   estádio pronto no tamanho da série dele, ou começa do zero. Mockup só depois que ele decidir.
 
+## 🕵️ JANUZAJ FC (10/12) — analisado, NÃO ligar (Diego: "não, porque a Kami também ganha")
+- Januzaj (rafael.fernandes…) × Kami FC (kamillibm2017, criada 24/11): mesma internet (mesmo IP), Kami só jogou com ele (49 temp., 37 × 11).
+  Na semana de 07/12: 10 temporadas na sala dos dois = 13 títulos de 82 pts; ele seguiria 1º da Série A mesmo sem eles. Diego decidiu não ligar
+  porque a Kami também vence. Só voltar se a Kami parar de ganhar ou o volume crescer muito.
+
 ## 🕵️ BARBEIRO FC (10/12) — LIGADO com o Nog FC só desde 07/12 (sala dos dois), por ordem do Diego · ponto do dia jogado continua valendo (vale pra toda conta ligada)
 - Barbeiro FC (victor_santos7, iPhone): 237 temporadas em 30 dias, 160 ligas; quase tudo em sala de 2 (161 temp., 73% de vitória) e 3; em sala
   de 4+ jogou 3 e não ganhou nenhuma.
