@@ -1,0 +1,5 @@
+-- 10/12 (Diego: "tinha que ter deixado ele com os pts de dias jogados"): o +1 por dia jogado do ranking por divisões NÃO passa mais pela
+-- regra das contas ligadas (esc_titulo_vale). Quem jogou no dia ganha o ponto, mesmo numa sala só com a conta ligada; os TÍTULOS seguem
+-- filtrados por esc_titulos_linhas. Vale pra todas as contas ligadas (Barbeiro, Laranjal, Arruda…). Aplicado no banco em 10/12.
+-- Reverter: recriar esc_div_pontos com `and esc_titulo_vale(g.hr, o->>'user_id', g.created_at)` de volta no `j`
+-- (ver 20261208150000_div_ponto_dia_jogado.sql).

@@ -93,6 +93,7 @@ import cearaspEscudoImg from './img/cearasp-escudo.webp' // 👑⚫ Ceará SP Cl
 import imperioEscudoImg from './img/imperio-escudo.webp' // 👑🦡 Império FC (leodicasttro): arte própria do dono, 20/11
 import tunaldoEscudoImg from './img/tunaldo-escudo.webp' // ⚫⚓ Tunaldo FC (faertes9, batismo de 22/11): arte própria do dono
 import vilayolandaEscudoImg from './img/vilayolanda-escudo.webp' // 🐷💚 Vila Yolanda FC (vf291204, Fundador de 30/11): arte própria do dono
+import daddyaliceEscudoImg from './img/daddyalice-escudo.webp' // 🎩🐇 Daddy & Alice in Borderland (mickael.mearepresentacoes, Fundador nº33): arte própria do dono, 10/12
 import femininosEscudoImg from './img/femininos-escudo.webp' // 👑🍷 Femininos FC (matheusferrettia, Fundador de 02/12): arte própria do dono
 import betassoEscudoImg from './img/betasso-escudo.webp' // 🎸👑 Sport Clube Betasso (caiomooca2013, Fundador de 23/11): arte própria do dono
 import piritubaEscudoImg from './img/pirituba-escudo.webp' // 🐸👑 Pirituba SF (pedrosilveira0810, Fundador de 23/11): arte própria do dono
@@ -1029,6 +1030,12 @@ const tunaldoEscudoRender = (size: number) => (
 // Escudo redondo azul e rosa com coroa, o Pererecão de boné rosa e "SF · SEX FOOTBALL". Fundo verde chroma tirado; conferido sobre vermelho.
 // 👑🍷 FEMININOS FC (matheusferrettia, batismo FUNDADOR nº108 de 02/12) — Várzea, no assento do bot Society do Zé. 📏 256×360, 28 KB.
 // Escudo preto e dourado com coroa, louros, a mesa da ceia e a bola. Fundo verde chroma tirado; conferido sobre vermelho.
+// 🎩🐇 DADDY & ALICE IN BORDERLAND (mickael.mearepresentacoes, FUNDADOR nº33 desde 08/08; ex-Dérick FC) — arte nova de 10/12. 📏 234×360, 29 KB.
+// Escudo roxo e dourado com coroa: o pai de cartola (Chapeleiro), a Alice piscando, o Gato de Cheshire, cartas, relógio e cogumelos.
+// Fundo verde chroma tirado; conferido sobre roxo e creme.
+const daddyaliceEscudoRender = (size: number) => (
+  <img src={daddyaliceEscudoImg} height={size} width={Math.round(size * 234 / 360)} alt="Daddy & Alice in Borderland" style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
+)
 const femininosEscudoRender = (size: number) => (
   <img src={femininosEscudoImg} height={size} width={Math.round(size * 256 / 360)} alt="Femininos FC" style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
 )
@@ -1841,6 +1848,13 @@ export const LOGOS_PRONTAS: Record<string, (size: number) => ReactNode> = {
   // 🐸👑 Pirituba SF (pedrosilveira0810) — BATISMO FUNDADOR. As formas do nome (regra 20/08). O Doze Contra Onze continua no jogo rápido.
   'Pirituba SF': piritubaEscudoRender,
   // 🐷💚 Vila Yolanda FC (vf291204) — BATISMO FUNDADOR. As formas do nome (regra 20/08). O Boleiros da Brisa continua no jogo rápido.
+  // 🎩🐇 Daddy & Alice in Borderland (mickael.mearepresentacoes) — FUNDADOR nº33. As formas do nome (regra 20/08) + o nome curto.
+  'Daddy & Alice in Borderland': daddyaliceEscudoRender,
+  'Daddy & Alice': daddyaliceEscudoRender,
+  'Daddy & Alice FC': daddyaliceEscudoRender,
+  'Daddy & Alice EC': daddyaliceEscudoRender,
+  'Daddy & Alice in Borderland FC': daddyaliceEscudoRender,
+  'Daddy & Alice in Borderland EC': daddyaliceEscudoRender,
   // 👑🍷 Femininos FC (matheusferrettia) — BATISMO FUNDADOR. As formas do nome (regra 20/08). O Society do Zé continua no jogo rápido.
   'Femininos FC': femininosEscudoRender,
   'Femininos': femininosEscudoRender,

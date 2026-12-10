@@ -3359,6 +3359,31 @@ ganha 2… Relâmpago também vale 1 ponto"* e *"com 10, se tiver 2 usuários en
 - 🤔 Dúvida aberta: o ESTÁDIO (só o clube do usuário tem estádio construído; `stadiums` por mgrId). Opções: clube novo chega com
   estádio pronto no tamanho da série dele, ou começa do zero. Mockup só depois que ele decidir.
 
+## 🎩🐇 DADDY & ALICE (10/12) — ex-Dérick FC, Fundador nº33 (mickael.mearepresentacoes) — publicado
+- Diego: *"Daddy & Alice apenas… no escudo, vídeo e etc mantenha… tá aprovado, pode publicar"*. Nome do time = "Daddy & Alice" (o escudo e a gala
+  dizem "in Borderland"). Escudo/mascote Alice/manto roxo #750B73 e preto #1C0A19 (medidos), camisa da Loja, gala única "o jogo das cartas"
+  (`gala-daddyalice.tsx`), reels do batismo. Banco: esc_socios nº105 (origem batismo, valido_ate 2099), esc_nomes_batismo (3 formas), display_name.
+- Fica como o Futpoint: clube próprio SEM assento na pirâmide (tipo 'socio' em batismos.ts, fundador 33). Se o Diego quiser vaga, escolher um bot.
+- Sem canto próprio na gala (precisa do áudio do Diego).
+
+## 🕵️ JANUZAJ FC (10/12) — analisado, NÃO ligar (Diego: "não, porque a Kami também ganha")
+- Januzaj (rafael.fernandes…) × Kami FC (kamillibm2017, criada 24/11): mesma internet (mesmo IP), Kami só jogou com ele (49 temp., 37 × 11).
+  Na semana de 07/12: 10 temporadas na sala dos dois = 13 títulos de 82 pts; ele seguiria 1º da Série A mesmo sem eles. Diego decidiu não ligar
+  porque a Kami também vence. Só voltar se a Kami parar de ganhar ou o volume crescer muito.
+
+## 🕵️ BARBEIRO FC (10/12) — LIGADO com o Nog FC só desde 07/12 (sala dos dois), por ordem do Diego · ponto do dia jogado continua valendo (vale pra toda conta ligada)
+- Barbeiro FC (victor_santos7, iPhone): 237 temporadas em 30 dias, 160 ligas; quase tudo em sala de 2 (161 temp., 73% de vitória) e 3; em sala
+  de 4+ jogou 3 e não ganhou nenhuma.
+- **Nog FC** (contaotv7, criada 26/11): 106 temporadas e TODAS só com o Barbeiro, 94 × 8; nunca jogou com mais ninguém. Internet diferente (Android).
+- **Cabuloso FC** (thiagooliveiraruassant168, criada 02/12): mesma internet do Barbeiro (mesmo IP), 6 temporadas só com ele, 5 × 0.
+- **Cruzeiro** (victors250706, criada 03/12): e-mail com o mesmo nome (victor s.), 2 temporadas só com ele, 2 × 0.
+- Tony FC e Gabriel FC (mesma casa entre si) parecem gente de verdade: ganham também e jogam com outros. Lincoln FC ganha mais que ele.
+
+## 🕵️ VIGIA DE CONTA DUPLA — 09/12 (nada forte novo; não avisado)
+- Médios (só anotado): Tropa do Conflito × Guilherme — as duas contas criadas 09/12, logins a 3 min, 8 temporadas só as duas (13h28–15h39), 5×0;
+  parecem dois amigos começando juntos. Os Mela Cueca (criada 09/12) × Xerecudos FC — 11 temporadas de manhã, 5×0 pro Xerecudos, que também joga
+  sala cheia (10 no mês). Só voltam se os títulos crescerem. Os de 08/12 (Naverdathis × Terror, Nolrek × Kumiudo) iguais.
+
 ## 🕵️ VIGIA DE CONTA DUPLA — 08/12 (LIGADAS com OK do Diego, grupo laranjal, não retroativo)
 - NOVO (forte): **Atletico Laranjal** (joao.eduardo.lucas…) × **Jeka Ofc** (joaomatheus…, criada 08/11) — 35 temporadas só os dois em 7 dias,
   31 ligas × 0. A Jeka Ofc só jogou isso no mês (35 temp., zero sala cheia, de 04/12 a 07/12). O Laranjal é ativo de verdade (84 salas cheias).
@@ -16646,7 +16671,7 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
 
 ## 🏆📊 07/12 — Ranking por divisões (SÓ conta do Diego, em teste)
 - Série A–D + Várzea (20 cada) + Fila; sobe 4 / cai 4 toda segunda 0h; Fila: os 4 que mais pontuarem entram na Várzea (precisa de ponto).
-- Ordem: PTS → T (títulos) → quem chegou primeiro. Largada semeada com os pontos desde 12/10, início do ranking semanal (`esc_div_semeia`, refeita em 07/12 a pedido do Diego).
+- Ordem: PTS → T (títulos) → quem chegou primeiro. Largada semeada com as 4 semanas antes de 07/12 (`esc_div_semeia`).
 - Prêmio top 4 por divisão: sem plano / ⭐ Craque (dobro) / 👑 Lenda+ (Craque + 1 surpresa). Tabela em `ranking-divisoes.tsx` (`PREMIO`).
 - ⏳ FALTA: entregar os prêmios (hoje `esc_div_premios_ligado()` = false: a virada só anota em `esc_div_hist`); tela do prêmio na segunda (mockup `ranking-divisoes-premio-tela.png`); liberar geral (`DIVISOES_GERAL`); decidir se o ranking antigo/prêmios atuais saem quando liberar.
 
@@ -16676,5 +16701,5 @@ personagens comentando só os dados da edição) · Tuiter (o feed de antes). Bo
 - Banco (APLICADO 10/12): `esc_martelo_edicao()` — `docs/sql/martelo-edicao-20261210.sql`. Lê `esc_div_hist`; antes da 1ª virada (14/12)
   devolve PRÉVIA do `esc_div_cache`, escrita na tela ("se a semana fechasse agora").
 - Prints: `node scripts/foto-martelo.mjs` → `scripts/mockups/martelo-real-*.png`.
-- ⏳ **Ainda não publicado** (feito 00h30 de 10/12; regra da noite). Publicar quando o Diego mandar.
+- ✅ Publicado em 10/12 de madrugada (Diego: "Sim"), só pras 2 contas.
 - Reverter: em `vitrine-salas.tsx`, `TuiterNaAba` volta a renderizar `TuiterComunidade` (e o rótulo volta pra "🐤 Tuiter").

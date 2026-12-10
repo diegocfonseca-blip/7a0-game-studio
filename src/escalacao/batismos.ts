@@ -164,6 +164,7 @@ export const BATISMOS: Batismo[] = [
   { clube: 'Esqueceram do Lluch', tipo: 'batismo', fundador: 50, manto: ['#C00018', '#111111'] },
   { clube: 'La Bestia Negra', tipo: 'batismo', fundador: 51, manto: ['#011B8A', '#E8E8EB'] },
   { clube: 'SC Ferrari', tipo: 'batismo', fundador: 52, manto: ['#C2452F', '#141414'] },
+  { clube: 'Daddy & Alice', tipo: 'socio', fundador: 33, manto: ['#750B73', '#1C0A19'] }, // 🎩🐇 (10/12) — nome curto por ordem do Diego ("Daddy & Alice apenas"; o escudo e a gala dizem "in Borderland") — mickael.mearepresentacoes, Fundador nº33 desde 08/08 (ex-Dérick FC); clube próprio SEM assento na pirâmide, igual ao Futpoint
   { clube: 'Futpoint FC', tipo: 'socio', fundador: 93, manto: ['#181818', '#B89040'] },
   { clube: 'Internacional de Madrid', tipo: 'batismo', fundador: 69, manto: ['#A90605', '#FCF6F1'] },
   { clube: 'Fridão FC', tipo: 'batismo', fundador: 72, manto: ['#161616', '#D5D5D5'] },

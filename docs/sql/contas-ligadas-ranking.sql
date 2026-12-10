@@ -83,3 +83,9 @@ on conflict do nothing;
 -- 🔁 08/12, mesmo dia (Diego: "todos q ele jogou sozinho c o jeka pode tirar"): RETROATIVO — `desde` do grupo 'laranjal' foi pra
 -- 2026-11-08 00:00 UTC (antes do 1º jogo da Jeka Ofc). Os títulos dele em sala com outras pessoas continuam valendo.
 -- update esc_contas_ligadas set desde = '2026-11-08 00:00:00+00' where grupo = 'laranjal';
+
+-- ✅ 10/12 (Diego: "tira os títulos que ele jogou apenas com o Nog dessa semana de agora apenas, só quando tava os dois na sala sozinhos"):
+-- Barbeiro FC (victor_santos7) × Nog FC (contaotv7, criada 26/11, 106 temporadas só com ele, 94×8). Grupo 'barbeiro', desde 2026-12-07 03:00 UTC
+-- (segunda 0h de Brasília). Saíram os 104 títulos da semana (todos na sala dos dois); ele foi de 1º da Série A (107 pts) pra 0 pts. Cabuloso FC e
+-- Cruzeiro (contas citadas na análise) NÃO foram ligadas. Títulos de antes de 07/12 seguem valendo.
+-- insert into esc_contas_ligadas (conta, grupo, motivo, desde) values ('9829a43c-…','barbeiro',…,'2026-12-07 03:00+00'), ('d2723b5f-…','barbeiro',…,'2026-12-07 03:00+00');

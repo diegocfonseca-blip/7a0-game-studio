@@ -90,6 +90,7 @@ import cearaspMascoteImg from './img/cearasp-mascote.webp' // 👑 Ceará SP Clu
 import imperioMascoteImg from './img/imperio-mascote.webp' // 👑🦡 Império FC (leodicasttro): arte própria do dono, 20/11
 import tunaldoMascoteImg from './img/tunaldo-mascote.webp' // ⚫⚓ Tunaldo FC (faertes9, batismo de 22/11): arte própria do dono
 import vilayolandaMascoteImg from './img/vilayolanda-mascote.webp' // 🐷💚 Vila Yolanda FC (vf291204, Fundador de 30/11): arte própria do dono
+import daddyaliceMascoteImg from './img/daddyalice-mascote.webp' // 🎩🐇 Daddy & Alice in Borderland (mickael.mearepresentacoes, Fundador nº33): a Alice, arte do dono (10/12)
 import femininosMascoteImg from './img/femininos-mascote.webp' // 👑🍷 Femininos FC (matheusferrettia, Fundador de 02/12): arte própria do dono
 import betassoMascoteImg from './img/betasso-mascote.webp' // 🎸👑 Sport Clube Betasso (caiomooca2013, Fundador de 23/11): arte própria do dono
 import piritubaMascoteImg from './img/pirituba-mascote.webp' // 🐸👑 Pirituba SF (pedrosilveira0810, Fundador de 23/11): arte própria do dono
@@ -502,6 +503,11 @@ export const MASCOTES: Record<string, ReactNode> = {
   // POSE DE SAPO (pedido do Diego, 23/11), com a camisa e o calção azul e rosa. Arte do próprio dono. 📏 424×440, 44 KB — altura 176. mascote_key = "pirituba_pererecao".
   // 👑🍷 O PENSADOR (mascote do Femininos FC — matheusferrettia, Fundador de 02/12): o boleiro de cabelo platinado, mão no queixo,
   // manto vermelho, sentado no barril com o pé na bola. Arte do próprio dono. 📏 275×440, 39 KB — altura 176. mascote_key = "femininos_pensador".
+  // 🎩🐇 A ALICE (mascote do Daddy & Alice in Borderland — mickael.mearepresentacoes, Fundador nº33): a menina de cachos e laço azul,
+  // vestido azul de avental com o ♠, meia listrada, piscando e apontando, com o pé na bola. Arte do dono. 📏 234×440, 39 KB — altura 176. mascote_key = "daddyalice_alice".
+  daddyalice_alice: (
+    <img src={daddyaliceMascoteImg} height={176} width={Math.round(176 * 234 / 440)} alt="Alice — Daddy & Alice in Borderland" style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
+  ),
   femininos_pensador: (
     <img src={femininosMascoteImg} height={176} width={Math.round(176 * 275 / 440)} alt="O Pensador — Femininos FC" style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
   ),
@@ -1496,6 +1502,13 @@ export const CARIMBO_GOL: Record<string, string> = {
   'Tunaldo SC': 'tunaldo_craque',
   // 🐸👑 o Pererecão carimba o gol do Pirituba SF (pedrosilveira0810, 23/11).
   'Pirituba SF': 'pirituba_pererecao',
+  // 🎩🐇 a Alice carimba o gol do Daddy & Alice in Borderland (mickael.mearepresentacoes, 10/12).
+  'Daddy & Alice in Borderland': 'daddyalice_alice',
+  'Daddy & Alice': 'daddyalice_alice',
+  'Daddy & Alice FC': 'daddyalice_alice',
+  'Daddy & Alice EC': 'daddyalice_alice',
+  'Daddy & Alice in Borderland FC': 'daddyalice_alice',
+  'Daddy & Alice in Borderland EC': 'daddyalice_alice',
   // 👑🍷 o Pensador carimba o gol do Femininos FC (matheusferrettia, 02/12).
   'Femininos FC': 'femininos_pensador',
   'Femininos': 'femininos_pensador',
@@ -1723,6 +1736,7 @@ export const MASCOTE_NOME: Record<string, string> = {
   cearasp_rei: 'O Rei', // 👑 Ceará SP Club (lucasnicodemosqq, 19/11)
   imperio_texugo: 'O Texugo Rei', // 👑🦡 Império FC (leodicasttro, 20/11)
   vilayolanda_gobato: 'Gobato', // 🐷💚 Vila Yolanda FC (vf291204, Fundador de 30/11)
+  daddyalice_alice: 'Alice', // 🎩🐇 Daddy & Alice in Borderland (mickael.mearepresentacoes, Fundador nº33, 10/12)
   femininos_pensador: 'O Pensador', // 👑🍷 Femininos FC (matheusferrettia, Fundador de 02/12)
   betasso_beto: 'Apenas um Beto', // 🎸👑 Sport Clube Betasso (caiomooca2013, Fundador de 23/11)
   pirituba_pererecao: 'Pererecão', // 🐸👑 Pirituba SF (pedrosilveira0810, Fundador de 23/11)
