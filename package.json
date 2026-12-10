@@ -112,6 +112,7 @@
     "cartinha": "node scripts/testa-cartinha-multiclube.mjs",
     "troca": "node scripts/teste-salvamento/rodar.mjs",
     "canal": "node scripts/testa-canal.mjs",
+    "radio-sem-retrocesso": "npx tsx scripts/testa-radio-sem-retrocesso.mts",
     "estante": "node scripts/testa-estante.mjs",
     "colecoes": "node scripts/testa-colecoes.mjs",
     "central": "node scripts/testa-central.mjs",
