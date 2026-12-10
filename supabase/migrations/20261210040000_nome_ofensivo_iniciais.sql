@@ -40,3 +40,11 @@ end $$;
 --     update auth.users set raw_user_meta_data = raw_user_meta_data where id = r.id;
 --   end loop;
 -- end $$;
+
+-- ✅ 10/12 (depois da lista): o Diego mandou trocar Estupro/Molestar/Nazismo e DEIXAR a zoeira de amigo ("Jorge Gay", "Brenão Viado").
+-- Aplicado: esc_nome_ofensivo SEM o teste de viad/travec (migration nome_ofensivo_sem_viado), e o loop acima rodado
+-- pulando os 7 da dúvida: '(stu prados) FC','Stu prados fc','Estru Pardos','Istupritus','estrupustropolis','Maestro estrupitos','Esqueletomoleste FC'.
+create or replace function public.esc_nome_ofensivo(t text) returns boolean language sql immutable as $$
+  select replace(replace(public.esc_nome_norm(t), 'internazional', ''), 'gamestrup', '') ~ '(nazis|crioul|h+[iy1]+t+[ae]?l+[e3]+r|suastic|swastik|fuhrer|fuehrer|siegheil|estupr|estrup|stupr|molest|mussolin|pedof[ie]l|卍|卐|࿕|࿖|࿗|࿘)'
+      or translate(lower(coalesce(t, '')), 'áàâãäéèêëíìîïóòôõöúùûüç01345@$!', 'aaaaaeeeeiiiiooooouuuucoieasasi') ~ '(^|[^a-z])nazi([^a-z]|$)'
+$$;
