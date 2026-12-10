@@ -2954,7 +2954,7 @@ const L45_EU_ZAG: C[] = [
   { name: "Ronald Araújo", club: "Barcelona", year: 2023, fame: 4, lo: 79, hi: 87 },
   { name: "Jack Charlton", club: "Leeds", year: 1966, fame: 4, lo: 79, hi: 88 },
   { name: "John Stones", club: "Man City", year: 2023, fame: 4, lo: 83, hi: 89 },
-  { name: "Matthias Sammer", club: "Dortmund", year: 1996, fame: 4, lo: 80, hi: 88 },
+  { name: "Matthias Sammer", club: "Dortmund", year: 1996, fame: 5, lo: 90, hi: 95, bio: "Líbero do Dortmund, Bola de Ouro em 1996. Bicampeão alemão (1995 e 1996) e campeão da Champions de 1997 pelo BVB. Campeão e melhor jogador da Euro 1996 pela Alemanha." },
   { name: "Slaven Bilić", club: "West Ham", year: 1996, fame: 3, lo: 69, hi: 78 },
   { name: "Benedikt Höwedes", club: "Schalke", year: 2014, fame: 3, lo: 71, hi: 79 },
 ]
