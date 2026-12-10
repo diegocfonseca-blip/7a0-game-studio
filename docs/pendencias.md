@@ -3359,6 +3359,13 @@ ganha 2… Relâmpago também vale 1 ponto"* e *"com 10, se tiver 2 usuários en
 - 🤔 Dúvida aberta: o ESTÁDIO (só o clube do usuário tem estádio construído; `stadiums` por mgrId). Opções: clube novo chega com
   estádio pronto no tamanho da série dele, ou começa do zero. Mockup só depois que ele decidir.
 
+## 🎩🐇 DADDY & ALICE (10/12) — ex-Dérick FC, Fundador nº33 (mickael.mearepresentacoes) — publicado
+- Diego: *"Daddy & Alice apenas… no escudo, vídeo e etc mantenha… tá aprovado, pode publicar"*. Nome do time = "Daddy & Alice" (o escudo e a gala
+  dizem "in Borderland"). Escudo/mascote Alice/manto roxo #750B73 e preto #1C0A19 (medidos), camisa da Loja, gala única "o jogo das cartas"
+  (`gala-daddyalice.tsx`), reels do batismo. Banco: esc_socios nº105 (origem batismo, valido_ate 2099), esc_nomes_batismo (3 formas), display_name.
+- Fica como o Futpoint: clube próprio SEM assento na pirâmide (tipo 'socio' em batismos.ts, fundador 33). Se o Diego quiser vaga, escolher um bot.
+- Sem canto próprio na gala (precisa do áudio do Diego).
+
 ## 🕵️ JANUZAJ FC (10/12) — analisado, NÃO ligar (Diego: "não, porque a Kami também ganha")
 - Januzaj (rafael.fernandes…) × Kami FC (kamillibm2017, criada 24/11): mesma internet (mesmo IP), Kami só jogou com ele (49 temp., 37 × 11).
   Na semana de 07/12: 10 temporadas na sala dos dois = 13 títulos de 82 pts; ele seguiria 1º da Série A mesmo sem eles. Diego decidiu não ligar

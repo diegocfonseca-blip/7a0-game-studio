@@ -92,7 +92,7 @@ export const CAMISAS_SALAO: Record<string, string> = {
   "Império FC": "imperio-camisa-v1.webp", // 👑🦡 Império FC (leodicasttro, 20/11)
   "Tunaldo FC": "tunaldo-camisa-v1.webp", // ⚫⚓ Tunaldo FC (faertes9, 22/11)
   "Vila Yolanda FC": "vilayolanda-camisa-v1.webp", // 🐷💚 Vila Yolanda FC (vf291204, 30/11)
-  "Daddy & Alice in Borderland": "daddyalice-camisa-v1.webp", // 🎩🐇 Daddy & Alice in Borderland (mickael.mearepresentacoes, Fundador nº33, 10/12)
+  "Daddy & Alice": "daddyalice-camisa-v1.webp", // 🎩🐇 Daddy & Alice in Borderland (mickael.mearepresentacoes, Fundador nº33, 10/12)
   "Femininos FC": "femininos-camisa-v1.webp", // 👑🍷 Femininos FC (matheusferrettia, 02/12)
   "Sport Clube Betasso": "betasso-camisa-v1.webp", // 🎸👑 Sport Clube Betasso (caiomooca2013, 23/11)
   "Pirituba SF": "pirituba-camisa-v1.webp", // 🐸👑 Pirituba SF (pedrosilveira0810, 23/11)
