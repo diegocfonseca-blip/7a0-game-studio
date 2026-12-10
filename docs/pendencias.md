@@ -16712,3 +16712,9 @@ personagens comentando só os dados da edição) · Tuiter (o feed de antes). Bo
 - Prints: `node scripts/foto-martelo.mjs` → `scripts/mockups/martelo-real-*.png` (renderiza dentro da classe da aba, pra pegar esse tipo de erro).
 - ✅ Publicado em 10/12 de madrugada (Diego: "Sim"), só pras 2 contas.
 - Reverter: em `vitrine-salas.tsx`, `TuiterNaAba` volta a renderizar `TuiterComunidade` (e o rótulo volta pra "🐤 Tuiter").
+
+## 🕵️ Vigia de contas duplas — 10/12
+- FORTE: Daddy & Alice (Fundador nº33) × Lendariofc (conta criada 09/12) — 28 temporadas só os dois, 27 ligas pro Daddy & Alice, 0 pro
+  Lendariofc, tudo em ~1h30 na noite de 09/12 (23h42→01h11 UTC). Lendariofc nunca jogou com mais ninguém. Avisado ao Diego; NÃO ligado sem OK.
+- Médios (só anotado): Cruzeiro EC × Galo fc (7 temp., 6×0, Cruzeiro nunca em sala cheia) · Valde FC × Águias Dourada Pb (5, 5×0, Valde
+  criada 05/12 e nunca em sala cheia). Os Mela Cueca × Xerecudos e Naverdathis × Terror das Gurias já anotados em 09/12.
