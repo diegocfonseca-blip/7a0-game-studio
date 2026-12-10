@@ -13,10 +13,10 @@ const FONTS = [500, 700].map(w => `@font-face{font-family:Oswald;src:url(data:fo
 const esc = (ini, c1, c2, sz = 34) => `<span class="esc" style="width:${sz}px;height:${sz}px;background:linear-gradient(135deg,${c1} 50%,${c2} 50%);font-size:${sz * .36}px">${ini}</span>`
 const T = { TU: ['TU', '#0E3E86', '#FFC400'], LE: ['LE', '#C2452F', '#111'], AR: ['AR', '#1B7A3D', '#fff'], CO: ['CO', '#7C3AED', '#fff'], GA: ['GA', '#E8503A', '#FFC400'], PI: ['PI', '#111', '#fff'], RE: ['RE', '#0a7', '#111'], VC: ['VC', '#111', '#FFC400'] }
 const abas = () => `<div class="tabs">${['CAMPEÕES', 'RANKING', 'CLÃS', '📰 O MARTELO'].map(t => `<span class="${t.includes('MARTELO') ? 'on' : ''}">${t}</span>`).join('')}</div>`
-const PAGS = ['Capa', 'Sua semana', 'Sua divisão', 'Colunas', 'Mural']
+const PAGS = ['Capa', 'Sua divisão', 'Colunas', 'Tuiter']
 const pag = at => `<div class="pags">${PAGS.map((p, i) => `<span class="${i === at ? 'on' : ''}">${p}</span>`).join('')}</div>`
 const cab = `<div class="cab"><span class="lg">🔨</span><div><h1>O MARTELO</h1><small>EDIÇÃO DE SEGUNDA · 08/12 · Nº 14</small></div><span class="sh">📲</span></div>`
-const nav = at => `<div class="nav"><span>${at ? '← ' + PAGS[at - 1] : ''}</span>${at < 4 ? `<span class="go">${PAGS[at + 1]} →</span>` : ''}</div>`
+const nav = at => `<div class="nav"><span>${at ? '← ' + PAGS[at - 1] : ''}</span>${at < 3 ? `<span class="go">${PAGS[at + 1]} →</span>` : ''}</div>`
 const tela = (at, corpo) => `<div class="cel"><div class="tag">PÁGINA ${at + 1} · ${PAGS[at].toUpperCase()}</div>${abas()}${cab}${pag(at)}${corpo}${nav(at)}</div>`
 
 const capa = tela(0, `<div class="capa"><em>RANKING DA SEMANA · VIRADA DE DIVISÕES</em>
@@ -24,28 +24,25 @@ const capa = tela(0, `<div class="capa"><em>RANKING DA SEMANA · VIRADA DE DIVIS
   <p>Fechou a semana: 16 times subiram, 16 caíram. Na Série A, o <b>Tubarões FC</b> é o campeão da semana com 11 títulos.</p>
   <div class="sd"><div><b>⬆️ SUBIRAM PRA A</b><div class="row">${esc(...T.GA)}${esc(...T.PI)}${esc(...T.RE)}${esc(...T.CO)}</div></div>
    <div><b class="dn">⬇️ CAÍRAM PRA B</b><div class="row">${esc(...T.LE)}${esc(...T.AR)}${esc('BQ', '#555', '#ddd')}${esc('MO', '#E8503A', '#fff')}</div></div></div>
-  <div class="num"><div><b>11</b><small>títulos do campeão</small></div><div><b>1</b><small>ponto separou o 4º do 5º na B</small></div><div><b>3</b><small>semanas seguidas do Tubarões no G4</small></div></div></div>`)
+  <div class="num"><div><b>11</b><small>títulos do campeão</small></div><div><b>1</b><small>ponto separou o 4º do 5º na B</small></div><div><b>3</b><small>semanas seguidas do Tubarões no G4</small></div></div>
+  <div class="sv"><em>👤 SUA SEMANA</em>
+  <div class="wr">${esc(...T.VC, 46)}<div><b>Seu Time FC</b><small>subiu pra Série B ⬆️</small></div></div>
+  <div class="num n4"><div><b>7</b><small>títulos</small></div><div><b>3º</b><small>na Série C</small></div><div><b>41</b><small>gols</small></div><div><b>12</b><small>salas</small></div></div>
+  <div class="ln">⭐ Craque: <b>Romário</b> · 14 gols &nbsp;·&nbsp; 💸 <b>Zico</b> por 87 🪙</div></div></div>`)
 
-const semana = tela(1, `<div class="capa"><em>SÓ PRA VOCÊ · SEU RESUMO</em><h2>SUA <span>SEMANA</span></h2>
-  <div class="wr">${esc(...T.VC, 54)}<div><b>Seu Time FC</b><small>subiu pra Série B ⬆️</small></div></div>
-  <div class="num n4"><div><b>7</b><small>títulos</small></div><div><b>3º</b><small>na Série C</small></div><div><b>41</b><small>gols</small></div><div><b>12</b><small>salas jogadas</small></div></div>
-  <div class="ln">⚔️ Rival da semana: <b>Leões da Serra</b> (3 × 1 pra você)</div>
-  <div class="ln">⭐ Craque da semana: <b>Romário</b> · 14 gols</div>
-  <div class="ln">💸 Compra mais cara: <b>Zico</b> por 87 🪙</div></div>`)
+const divisao = tela(1, `<div class="cr"><em>SÉRIE B · COMO FICOU A SUA NOVA DIVISÃO</em><h3>VOCÊ CHEGOU NA B</h3>
+  <div class="tb"><div class="th"><span></span><span>Clube</span><span>Semana passada</span></div>${[['1', 'LE', 'Leões da Serra', 'caiu da A ⬇️'], ['2', 'AR', 'Araras FC', 'caiu da A ⬇️'], ['3', 'CO', 'Corujas FC', '5º na B'], ['4', 'GA', 'Galos do Norte', '6º na B'], ['…', '', '', ''], ['17', 'VC', 'Seu Time FC', 'subiu da C ⬆️']].map(([p, k, n, st]) => `<div class="${n.includes('Seu') ? 'me' : ''}"><span>${p}</span><span>${k ? esc(...T[k], 22) : ''} ${n}</span><span>${st}</span></div>`).join('')}</div>
+  <div class="cf"><b>⚔️ SEU CONFRONTO DA SEMANA</b><p>Você e o <b>Leões da Serra</b> se cruzaram em 4 salas: 3 × 1 pra você. Ele caiu, você subiu.</p></div>
+  <div class="cf"><b>🎯 PRA SUBIR DE NOVO</b><p>Ficar no G4 da B até domingo.</p></div></div>`)
 
-const divisao = tela(2, `<div class="capa"><em>SÉRIE B · SUA NOVA DIVISÃO</em><h2>VOCÊ CHEGOU <span>NA B</span></h2>
-  <div class="tb">${[['1', 'LE', 'Leões da Serra', 'caiu da A ⬇️'], ['2', 'AR', 'Araras FC', 'caiu da A ⬇️'], ['3', 'TU', 'Corujas FC', '5º na B'], ['…', '', '', ''], ['17', 'VC', 'Seu Time FC', 'subiu da C ⬆️']].map(([p, k, n, s]) => `<div class="${n.includes('Seu') ? 'me' : ''}"><span>${p}</span><span>${k ? esc(...(T[k] || T.CO), 22) : ''} ${n}</span><span>${s}</span></div>`).join('')}</div>
-  <div class="ln">⚔️ Seu confronto da semana: você e o <b>Leões da Serra</b> se cruzaram em 4 salas, <b>3 × 1 pra você</b>. Ele caiu, você subiu.</div>
-  <div class="ln">🎯 Pra subir de novo: ficar no G4 da B até domingo.</div></div>`)
-
-const colunas = tela(3, `<div class="capa"><em>OPINIÃO · OS COLUNISTAS DO MARTELO</em><h2>COLU<span>NAS</span></h2>
+const colunas = tela(2, `<div class="capa"><em>OPINIÃO · OS COLUNISTAS DO MARTELO</em><h2>COLU<span>NAS</span></h2>
   <div class="cl">${esc('ZM', '#7C3AED', '#7C3AED', 34)}<div><b>Zé Martelada · editor</b><p>Semana de faxina: quatro gigantes da A desceram. Quem dormiu, acordou na B.</p></div></div>
   <div class="cl">${esc('SC', '#333', '#333', 34)}<div><b>Seu Contrário · o do contra</b><p>Discordo da festa: o Tubarões ganhou 11, mas 7 foram em sala com bot. 🤷</p></div></div>
   <div class="cl">${esc('VR', '#1B7A3D', '#1B7A3D', 34)}<div><b>Vovô do Rádio · memória</b><p>Na minha época o Leões não caía. Três semanas no G4 e agora isso.</p></div></div>
   <div class="cl tor">${esc('DC', '#E8503A', '#E8503A', 34)}<div><b>Dona Cida · arquibancada</b><p>"Subimos! Agora é Série B, mãe."</p></div></div></div>`)
 
-const mural = tela(4, `<div class="capa"><em>A GALERA · O QUE ESTÃO DIZENDO</em><h2>MU<span>RAL</span></h2>
-  <div class="tw"><input placeholder="Escreva no mural (até 120 letras)"><span>POSTAR</span></div>
+const mural = tela(3, `<div class="capa"><em>A GALERA · O QUE ESTÃO DIZENDO</em><h2>TUI<span>TER</span></h2>
+  <div class="tw"><input placeholder="Escreva no Tuiter (até 120 letras)"><span>POSTAR</span></div>
   <div class="mp">${esc(...T.CO, 30)}<div><b>Corujas FC</b> · 2 min<p>Tubarões, segura esse G4 que eu tô chegando 🦉</p><small>❤️ 18 · 😂 6 · 🤡 1</small></div></div>
   <div class="mp">${esc(...T.LE, 30)}<div><b>Leões da Serra</b> · 9 min<p>Caímos, mas volto na outra segunda. Anotem.</p><small>❤️ 4 · 😂 31 · 🤡 12</small></div></div>
   <div class="mp">${esc(...T.TU, 30)}<div><b>Tubarões FC</b> · 20 min<p>11 títulos. Alguém aí quer revanche?</p><small>❤️ 40 · 😂 3 · 🤡 9</small></div></div></div>`)
@@ -56,7 +53,7 @@ const stories = `<div class="sto"><p class="cap2">📲 O BOTÃO VERDE MONTA A <b
  ${STORY('<h2>SUA <span>SEMANA</span></h2>', `<div class="wr">${esc(...T.VC, 54)}<div><b>Seu Time FC</b><small>subiu pra Série B ⬆️</small></div></div><div class="num n4"><div><b>7</b><small>títulos</small></div><div><b>3º</b><small>na Série C</small></div><div><b>41</b><small>gols</small></div><div><b>12</b><small>salas</small></div></div>`)}
 </div></div>`
 const html = `<!doctype html><html><head><meta charset="utf-8"><style>${FONTS}
-*{box-sizing:border-box;margin:0}body{background:#F4ECD6;font-family:system-ui,sans-serif;padding:28px;width:2230px;color:#0C0C0C}
+*{box-sizing:border-box;margin:0}body{background:#F4ECD6;font-family:system-ui,sans-serif;padding:28px;width:1820px;color:#0C0C0C}
 .k{font:700 15px Oswald;letter-spacing:.08em;color:#7C3AED}.tit{font:700 38px Oswald;margin:4px 0 22px}
 .wrap{display:flex;gap:26px;align-items:flex-start}
 .cel{position:relative;width:410px;min-height:790px;display:flex;flex-direction:column;background:#14120c;border:5px solid #0C0C0C;border-radius:30px;padding:22px 14px 16px;color:#F4ECD6}
@@ -84,14 +81,18 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}th{font:700 10.5px Os
 .capa .cl{border-top:1px dashed #4a4330}.capa .cl b{color:#FFC400}.capa .cl p{color:#e8e0c8}
 .tw{display:flex;gap:6px;margin:8px 0}.tw input{flex:1;border:2px solid #000;border-radius:8px;padding:8px;font-size:12px}.tw span{background:#1B7A3D;color:#fff;font:700 13px Oswald;border:2px solid #000;border-radius:8px;padding:8px 10px}
 .mp{display:flex;gap:8px;background:#F4ECD6;color:#0C0C0C;border:2px solid #000;border-radius:12px;padding:8px;margin-top:7px}.mp b{font:700 13px Oswald;color:#000}.mp p{font-size:13px}.mp small{font-size:11.5px}
-.sto{margin-top:26px}.cap2{font:700 15px Oswald;margin-bottom:10px}.srow{display:flex;gap:20px}
+.sto{margin-top:26px}
+.sv{margin-top:12px;border-top:2px solid #FFC400;padding-top:8px}.sv>em{font:700 13px Oswald;color:#FFC400;font-style:normal}
+.cr{background:#F4ECD6;color:#0C0C0C;border:3px solid #000;border-radius:14px;padding:12px;margin-top:8px;box-shadow:3px 3px 0 #000}.cr>em{font:700 12px Oswald;color:#7C3AED;font-style:normal}.cr h3{font:700 30px Oswald;margin:4px 0 6px}
+.cr .tb div{border-bottom:1px solid #d8ccab;color:#0C0C0C}.cr .tb .th{font:700 11px Oswald;color:#666}.cr .tb .me{background:#FFC400}
+.cf{background:#fff;border:2.5px solid #000;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:13px}.cf b{font:700 13px Oswald}.cap2{font:700 15px Oswald;margin-bottom:10px}.srow{display:flex;gap:20px}
 .story{width:330px;height:586px;background:#14120c;color:#F4ECD6;border:4px solid #000;border-radius:18px;padding:18px;display:flex;flex-direction:column;box-shadow:5px 5px 0 #000}.story .sd{grid-template-columns:1fr}.story h2{font:700 58px Oswald;line-height:.95;margin:20px 0 14px}.story h2 span{color:#FFC400}.story .pe{margin-top:auto;font:700 18px Oswald;text-align:center;color:#FFC400}
 </style></head><body>
 <div class="k">MOCKUP · A ABA VIRA JORNAL</div><div class="tit">📰 "TUITER" VIRA <u>O MARTELO</u>: UM JORNAL COM EDIÇÃO TODA SEGUNDA</div>
-<div class="wrap">${capa}${semana}${divisao}${colunas}${mural}</div>${stories}
+<div class="wrap">${capa}${divisao}${colunas}${mural}</div>${stories}
 </body></html>`
 const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })
-const p = await b.newPage({ viewport: { width: 2230, height: 900 }, deviceScaleFactor: 2 })
+const p = await b.newPage({ viewport: { width: 1820, height: 900 }, deviceScaleFactor: 2 })
 await p.setContent(html); await p.waitForTimeout(300)
 await p.screenshot({ path: OUT, fullPage: true }); await b.close()
 console.log('📸', OUT)
