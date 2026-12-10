@@ -16700,6 +16700,10 @@ personagens comentando só os dados da edição) · Tuiter (o feed de antes). Bo
 - Código: `src/escalacao/martelo-semana.tsx`; ligado em `vitrine-salas.tsx` (`TuiterNaAba`) e o nome da aba em `online-lobby-layout.tsx`.
 - Banco (APLICADO 10/12): `esc_martelo_edicao()` — `docs/sql/martelo-edicao-20261210.sql`. Lê `esc_div_hist`; antes da 1ª virada (14/12)
   devolve PRÉVIA do `esc_div_cache`, escrita na tela ("se a semana fechasse agora").
-- Prints: `node scripts/foto-martelo.mjs` → `scripts/mockups/martelo-real-*.png`.
+- 🔁 10/12 01h43, 1º teste dele: *"Sua divisão não tem necessidade de ter a tabela e essa sub aba… a capa queria com cara de notícias…
+  faltou falar da Fila… e as cores estão apagadas"*. Ficaram 3 páginas (Capa · Colunas · Tuiter), a capa virou o PAPEL do O Martelo de fim de
+  sala (manchete, campeões de A–Várzea + da Fila, "Da Série B pra Série A"… "Da Fila pra Várzea"… "Da Várzea de volta pra Fila"). Cor apagada
+  = a Comunidade zera o fundo do 1º `<div>` da aba (`.ll-hub-community-panel>div`); o jornal agora mora dentro de um `<div>` sem estilo.
+- Prints: `node scripts/foto-martelo.mjs` → `scripts/mockups/martelo-real-*.png` (renderiza dentro da classe da aba, pra pegar esse tipo de erro).
 - ✅ Publicado em 10/12 de madrugada (Diego: "Sim"), só pras 2 contas.
 - Reverter: em `vitrine-salas.tsx`, `TuiterNaAba` volta a renderizar `TuiterComunidade` (e o rótulo volta pra "🐤 Tuiter").
