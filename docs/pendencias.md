@@ -3359,7 +3359,7 @@ ganha 2… Relâmpago também vale 1 ponto"* e *"com 10, se tiver 2 usuários en
 - 🤔 Dúvida aberta: o ESTÁDIO (só o clube do usuário tem estádio construído; `stadiums` por mgrId). Opções: clube novo chega com
   estádio pronto no tamanho da série dele, ou começa do zero. Mockup só depois que ele decidir.
 
-## 🕵️ BARBEIRO FC (10/12) — LIGADO com o Nog FC só desde 07/12 (sala dos dois), por ordem do Diego
+## 🕵️ BARBEIRO FC (10/12) — LIGADO com o Nog FC só desde 07/12 (sala dos dois), por ordem do Diego · ponto do dia jogado continua valendo (vale pra toda conta ligada)
 - Barbeiro FC (victor_santos7, iPhone): 237 temporadas em 30 dias, 160 ligas; quase tudo em sala de 2 (161 temp., 73% de vitória) e 3; em sala
   de 4+ jogou 3 e não ganhou nenhuma.
 - **Nog FC** (contaotv7, criada 26/11): 106 temporadas e TODAS só com o Barbeiro, 94 × 8; nunca jogou com mais ninguém. Internet diferente (Android).
