@@ -76,7 +76,7 @@ import type { RegrasDraft } from './liga-draft'
  * não"*). A trava do banco (`esc_liga_limite_gratis`) continua: o grátis segue sem entrar numa 2ª liga do mesmo tipo e lê o recado de
  * antes (`LIGA_LIMITE`). Religar = true. */
 const AVISO_TROCA_LIGA = false
-import { barradoNoChat, avisoBarrado } from './chat-filtro' // 🚫 chat sem link e sem divulgação de outro jogo (07/12)
+import { barradoNoChat, avisoBarrado, limpaOfensa } from './chat-filtro' // 🚫 chat sem link e sem divulgação de outro jogo (07/12)
 import { tr, getLang } from './lang' // 🌐 BR/EN do futebol (botão no header)
 import { ChatCracha, ChatCita, ChatRespondendo, citacao, reValido, type ChatRe } from './chat-sala'
 import { getSport, useSport, usePregaoAberto, useEnvelopeUnicoLiberado, useAmigos, useLigaVice, useLigaDraftLiberada, useMinhaLigaDraft, useRelampagoLiberado, useTurnoUnicoLiberado, useEuroLiberada, useAmericaLiberada, useLibertaSalaLiberada, useSuperMundialLiberado, CHAMPIONS_SALA_GERAL, useCarreiraOnline2, useCampo2DLiberado, useTroca2DSala, useSalasVisualNovo, useSalasListaNova, useSalasEsperaNova, useTelaPC, useCasaLucaLiberada } from './sport'
@@ -1086,6 +1086,7 @@ export function EscLobby() {
   const lobbyChanRef = useRef<ReturnType<typeof supabase.channel> | null>(null)
   const addLobbyChat = useCallback((e: LobbyMsg, mine: boolean) => {
     if (!mine && (barradoNoChat(String(e?.text ?? '')) || (e?.re && barradoNoChat(String(e.re.text ?? ''))))) return // 🚫 o que chega de versão antiga com link/divulgação é descartado
+    e = { ...e, text: limpaOfensa(String(e?.text ?? '')), ...(e?.re ? { re: { ...e.re, text: limpaOfensa(String(e.re.text ?? '')) } } : {}) } // 🚫 10/12: preconceito/abuso vira ***
     setLobbyChat(prev => prev.some(x => x.id === e.id) ? prev : [...prev.slice(-60), e])
     if (!mine && !lobbyOpenRef.current) setLobbyUnread(u => Math.min(99, u + 1))
   }, [])
@@ -1111,7 +1112,7 @@ export function EscLobby() {
     // 🚫 FILTRO (07/12, Diego): link ou divulgação de outro jogo não sai do aparelho — quem escreveu vê só o aviso
     const barrado = barradoNoChat(t)
     if (barrado) { addLobbyChat({ id: Math.random().toString(36).slice(2), uid: user?.id ?? 'me', name: myName, text: avisoBarrado(barrado, getLang() === 'en') }, true); return }
-    const e: LobbyMsg = { id: Math.random().toString(36).slice(2), uid: user?.id ?? 'me', name: myName, text: t, ...(re ? { re } : {}) }
+    const e: LobbyMsg = { id: Math.random().toString(36).slice(2), uid: user?.id ?? 'me', name: myName, text: limpaOfensa(t), ...(re ? { re: { ...re, text: limpaOfensa(re.text) } } : {}) }
     addLobbyChat(e, true) // mostra o meu na hora (o canal não devolve o próprio broadcast)
     // 📉 ECO REMOVIDO (04/08, OK do Diego): mandava em 'chat' E 'emote' (dobro de
     // mensagem Realtime na fatura). Agora só 'chat'; o OUVINTE de 'emote' fica

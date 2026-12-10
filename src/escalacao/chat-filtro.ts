@@ -26,3 +26,15 @@ export function barradoNoChat(texto: string): MotivoChat | null {
 export const avisoBarrado = (m: MotivoChat, en = false): string => m === 'link'
   ? (en ? '🚫 Not sent: links are not allowed in the chat.' : '🚫 Não enviado: o chat não aceita link.')
   : (en ? '🚫 Not sent: no promoting other games in the chat.' : '🚫 Não enviado: o chat não aceita divulgação de outros jogos.')
+
+// 🚫 OFENSA NO CHAT (10/12, Diego, depois do "Mussolini FC" chamando gente de "macaco" e "pretão": *"palavrão pode mas preconceito não
+// e abusos.. e coisas como estupro… não pode"*). A mensagem VAI, mas a palavra vira ***. Palavrão passa, e zoeira de amigo com
+// "gay/viado" também passa (*"dos amigos pode deixar"*). Vale na saída (quem manda já manda limpo) e na chegada (versão antiga).
+const OFENSAS = ['macac', 'pretao', 'pretona', 'crioul', 'tiziu', 'senzala', 'chimpanz', 'estupr', 'estrup', 'stupr', 'molest', 'pedofil', 'pedofel',
+  'hitler', 'hittler', 'mussolin', 'suastic', 'siegheil']
+const desfarca = (w: string) => semAcento(w).replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/@/g, 'a').replace(/\$/g, 's').replace(/[^a-z]/g, '')
+const ofensiva = (w: string) => { const d = desfarca(w); return OFENSAS.some(k => d.includes(k)) || /^nazi/.test(d) }
+/** troca por *** só as palavras de preconceito/abuso; o resto da mensagem fica igual */
+export function limpaOfensa(texto: string): string {
+  return texto.replace(/[\p{L}\p{N}@$]+/gu, w => ofensiva(w) ? '*'.repeat(Math.min(w.length, 8)) : w)
+}

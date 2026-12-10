@@ -16,6 +16,7 @@ import { mercadoAnualOficial, MERCADO_BOTS_OFICIAL_GLOBAL, TRANSFERENCIAS_OFICIA
 import {pedidoVeiculoLiberado} from './presidencia-veiculos-liberacao'
 import {FOOTBALL_LOCAL_ORDER,footballClockContext,quickFootballMatch,footballTestRoom,footballPlanHost,footballPlanActor,promoteFootballPlans,validFootballPlan,footballPlanQuick,planFor,footballPlanModifiers,mergeFootballFuture,footballContributions,footballClock,type FootballPlan} from './football-live-tactics'
 import {retornoDeSalaLocal,acaoDaSalaLocal,acaoRemotaDaSalaPermitida} from './online-acoes-locais'
+import { estadoDeJogoDaSala } from './online-state-validation'
 import {investirMuseu} from './museu-clube'
 import {organizarMoveisNaCasa} from './presidencia-carreira'
 import { iniciarCriteriosDaTemporada } from './criterios-carreira'
@@ -1272,7 +1273,7 @@ import { clubeOficial, CLUBES_BR, CLUBES_BR_TODOS, clubesDaDivisao, cartasDoClub
 import { COPAS_REGIONAIS, ehCopaRegional, forcaDoClube, xiDaMaquinaClube } from './copa-regional' // 🏟️ copas regionais (10/10)
 import { MUNDIAL_CLUBES, confedDoClube } from './mundial-sala' // 🌍 Só Super Mundial (26/11)
 import { CARTAS_REGIONAIS } from './cartas-regionais'
-import { barradoNoChat, avisoBarrado } from './chat-filtro' // 🚫 chat sem link e sem divulgação de outro jogo (07/12)
+import { barradoNoChat, avisoBarrado, limpaOfensa } from './chat-filtro' // 🚫 chat sem link e sem divulgação de outro jogo (07/12)
 import { tr, getLang } from './lang' // 🌐 BR/EN (12/09): avisos da sala online e giro da liga
 import { bicoValor, bicoElegivel, bicoMarcaDe } from './bico'
 import { tvOficial, porteOficial, NOME_PORTE, caixaInicialOficial } from './economia-oficial'
@@ -16797,7 +16798,7 @@ export function EscProvider({ children }: { children: ReactNode }) {
   const emissorRef = useRef<ReturnType<typeof criaEmissor> | null>(null)
   const mandaEstado = (st: EscState, cheio = false) => {
     const ch = channelRef.current
-    if (!ch) return
+    if (!ch || !st.roomId || !st.isHost || !estadoDeJogoDaSala(st, st.roomId)) return
     if (pedacoPode(ch)) {
       try {
         const emi = emissorRef.current ??= criaEmissor(tiraBioDoRadio)
@@ -16993,6 +16994,7 @@ export function EscProvider({ children }: { children: ReactNode }) {
   const addChat = useCallback((m: ChatMsg, mine: boolean) => {
     // 🚫 link/divulgação que chega de aparelho com versão antiga é descartado aqui (o novo nem manda)
     if (!mine && (barradoNoChat(String(m?.text ?? '')) || (m?.re && barradoNoChat(String(m.re.text ?? ''))))) return
+    m = { ...m, text: limpaOfensa(String(m?.text ?? '')), ...(m?.re ? { re: { ...m.re, text: limpaOfensa(String(m.re.text ?? '')) } } : {}) } // 🚫 10/12: preconceito/abuso vira ***
     setChat(prev => prev.some(x => x.id === m.id) ? prev : [...prev.slice(-60), m])
     if (!mine && !chatOpenRef.current) setChatUnread(u => Math.min(99, u + 1)) // não vi ainda → +1 (só as dos outros)
   }, [])
@@ -17016,7 +17018,7 @@ export function EscProvider({ children }: { children: ReactNode }) {
     // 🚫 FILTRO (07/12, Diego): link ou divulgação de outro jogo NÃO sai do aparelho — quem escreveu vê só o aviso do porquê
     const barrado = barradoNoChat(t)
     if (barrado) { addChat({ id: Math.random().toString(36).slice(2), from: st.youIdx, fromId: me?.id, uid: st.youUid, name: (meuNome || me?.teamName || me?.name || 'Você'), text: avisoBarrado(barrado, getLang() === 'en'), ts: Date.now() }, true); return }
-    const m: ChatMsg = { id: Math.random().toString(36).slice(2), from: st.youIdx, fromId: me?.id, uid: st.youUid, name: (meuNome || me?.teamName || me?.name || 'Você'), text: t, ts: Date.now(), ...(re ? { re } : {}), ...(fig != null ? { fig } : {}) } // ↩ resposta (13/10) · 🐊 figurinha (21/10): o texto vai junto pra versão velha mostrar escrito
+    const m: ChatMsg = { id: Math.random().toString(36).slice(2), from: st.youIdx, fromId: me?.id, uid: st.youUid, name: (meuNome || me?.teamName || me?.name || 'Você'), text: limpaOfensa(t), ts: Date.now(), ...(re ? { re: { ...re, text: limpaOfensa(re.text) } } : {}), ...(fig != null ? { fig } : {}) } // ↩ resposta (13/10) · 🐊 figurinha (21/10): o texto vai junto pra versão velha mostrar escrito
     addChat(m, true) // aparece pra mim na hora (canal usa self:false)
     channelRef.current?.send({ type: 'broadcast', event: 'chat', payload: m })
   }, [addChat])
@@ -17417,12 +17419,16 @@ export function EscProvider({ children }: { children: ReactNode }) {
   // canal realtime quando online
   useEffect(() => {
     if (state.onlineMode !== 'online' || !state.roomId) return
+    const salaDoCanal = state.roomId
+    let ativo = true
+    const nestaSala = () => ativo && stateRef.current.onlineMode === 'online' && stateRef.current.roomId === salaDoCanal
     const ch = instrumenta(canalLimpo(`escalacao:${state.roomId}`, { config: { broadcast: { self: false, ack: false } } }), 'sala', state.roomId, true) // 📏 conta tudo que passa no canal da sala
     medidorPapel(!!state.isHost, !!state.espectador) // 👁️ o fantasma conta como 'espectador' (é o que mostra se o chat chega nele)
 
     if (state.isHost) {
-      ch.on('broadcast', { event: 'action' }, ({ payload }: { payload: Action }) => {if(acaoRemotaDaSalaPermitida(payload))rawDispatch(payload)})
+      ch.on('broadcast', { event: 'action' }, ({ payload }: { payload: Action }) => {if(nestaSala() && isHostRef.current && acaoRemotaDaSalaPermitida(payload))rawDispatch(payload)})
       ch.on('broadcast', { event: 'request_state' }, () => {
+        if (!nestaSala() || !isHostRef.current) return
         marcaMovimento() // 💤 alguém acordou e pediu o estado: o dono acorda junto
         mandaEstado(stateRef.current, true) // 📡✂️ quem pede o estado ganha uma base nova (a sala toda recebe)
       })
@@ -17443,11 +17449,14 @@ export function EscProvider({ children }: { children: ReactNode }) {
       ch.on('broadcast', { event: 'stateP' }, ({ payload }: { payload: unknown }) => recebeEstado(payload))
       ch.on('broadcast', { event: 'state' }, ({ payload }: { payload: unknown }) => recebeEstado(payload))
       function recebeEstado(payload: unknown) {
+        // A saída/reconexão pode terminar antes da fila do canal antigo. Esse
+        // callback não tem mais direito de navegar nem de substituir o jogo.
+        if (!nestaSala() || channelRef.current !== ch || isHostRef.current) return
         // pacote corrompido/parcial não pode derrubar o canal: ignora essa
         // mensagem (o heartbeat do host reenvia um estado bom em ~3s).
         let next: EscState | null
         try { next = lePacote(payload) } catch { pedeCheio(); return }
-        if (!next || typeof next !== 'object') return
+        if (!next || !estadoDeJogoDaSala(next, salaDoCanal)) return
         // ⏪ 27/11 (sala da Liga Draft do Anesp, vídeo do Diego: *"se eles avançaram não deveria ter voltado"*): o convidado escalando a
         // temporada nova "piscava" pra tela do campeão/artilheiros da temporada que JÁ PASSOU. Suspeita: um 2º aparelho/aba do dono
         // parado lá atrás seguia mandando o estado velho. Trava ESTREITA: só recusa voltar pro FIM de temporada já passada, ou do
@@ -17500,6 +17509,7 @@ export function EscProvider({ children }: { children: ReactNode }) {
     ch.on('broadcast', { event: 'host_ping' }, ({ payload }: { payload?: { t?: unknown } }) => { ajustaRelogioSala(payload?.t); lastHostMsgRef.current = Date.now(); donoSumidoNoBancoRef.current = false; setDonoForaSeg(0) })
     // host removeu alguém: se for EU, saio da partida DE VEZ e caio no menu online.
     ch.on('broadcast', { event: 'kick' }, ({ payload }: { payload: { playerIndex: number } }) => {
+      if (!nestaSala()) return
       // payload.playerIndex é o CRACHÁ (id) do expulso — comparo com o MEU id, não com
       // a cadeira (youIdx), senão o banner ia pra pessoa errada e o certo continuava.
       if (stateRef.current.espectador) return // 👁️ o fantasma não tem time: expulsão de jogador nunca é com ele
@@ -17525,6 +17535,7 @@ export function EscProvider({ children }: { children: ReactNode }) {
     // o host saiu da sala e me escolheu como novo host: viro autoritativo e mostro
     // o aviso grande. (chega pra todos; só age quem foi escolhido e ainda não é host)
     ch.on('broadcast', { event: 'host_change' }, ({ payload }: { payload: { newHostIndex: number } }) => {
+      if (!nestaSala()) return
       const st = stateRef.current
       if (st.espectador || payload.newHostIndex !== st.youIdx || isHostRef.current) return // 👁️ fantasma nunca recebe a coroa
       // 🤝👑 DUPLA = UMA CADEIRA, DUAS PESSOAS (bug ao vivo 25/08, sala 5XPVEI do
@@ -17543,6 +17554,7 @@ export function EscProvider({ children }: { children: ReactNode }) {
       setBecameHost(true)
     })
     ch.on('presence', { event: 'sync' }, () => {
+      if (!nestaSala()) return
       const pState = ch.presenceState()
       const todos = Object.values(pState).flat() as unknown as { playerIndex: number; uid?: string }[]
       // 👥 UMA PESSOA = UM CRACHÁ (Diego 22/08, sala NOYI87). O banco mostrou a
@@ -17564,7 +17576,8 @@ export function EscProvider({ children }: { children: ReactNode }) {
       const uids = unicos.map(p => p.uid).filter((u): u is string => !!u)
       rawDispatch({ type: 'SET_PRESENCE', indices, uids })
     })
-    ch.subscribe(async () => {
+    ch.subscribe(async status => {
+      if (status !== 'SUBSCRIBED' || !nestaSala()) return
       // 🐛 REGRESSÃO MINHA, 21/08 → consertada 22/08 (o Diego pegou: *"de cara já
       // apareceu erro c banner vermelho"* ao ENTRAR numa sala). Ao ligar o
       // `meuCracha()`, o pedido "me manda o estado" passou a esperar uma chamada
@@ -17577,7 +17590,10 @@ export function EscProvider({ children }: { children: ReactNode }) {
       // ORDEM CERTA: pedir o estado PRIMEIRO (é o que destrava a tela), anunciar
       // presença DEPOIS. O crachá pode demorar; a partida não pode.
       if (!isHostRef.current) ch.send({ type: 'broadcast', event: 'request_state', payload: {} })
-      if (!stateRef.current.espectador) await ch.track({ playerIndex: stateRef.current.youIdx, uid: await meuCracha(), rp: 1 }) // 👁️ fantasma não anuncia presença
+      if (!stateRef.current.espectador) {
+        const uid = await meuCracha()
+        if (nestaSala() && channelRef.current === ch) await ch.track({ playerIndex: stateRef.current.youIdx, uid, rp: 1 })
+      } // 👁️ fantasma não anuncia presença
     })
     channelRef.current = ch
     // 🔁 O PRIMEIRO PEDIDO PODE SE PERDER (o convidado entra antes do canal do host
@@ -17609,7 +17625,7 @@ export function EscProvider({ children }: { children: ReactNode }) {
     // 🧹 `removeChannel` (e não só `unsubscribe`): tira o canal do registro do
     // Supabase também. Sem isso o canal velho fica guardado com o MESMO nome, e o
     // canal novo nasce brigando com o fantasma do antigo.
-    return () => { void medidorFlush(); repergunta.forEach(clearTimeout); if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVis); try { supabase.removeChannel(ch) } catch { ch.unsubscribe() } channelRef.current = null }
+    return () => { ativo = false; void medidorFlush(); repergunta.forEach(clearTimeout); if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVis); try { supabase.removeChannel(ch) } catch { ch.unsubscribe() } if (channelRef.current === ch) channelRef.current = null }
   }, [state.roomId, state.onlineMode, state.isHost, reconexao]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // host retransmite estado (sanitizado: envelopes pendentes não vazam)
@@ -17661,7 +17677,7 @@ export function EscProvider({ children }: { children: ReactNode }) {
     let retry: ReturnType<typeof setTimeout> | null = null
     const religa = () => { if (vivo && !retry) retry = setTimeout(() => { retry = null; if (vivo) setCaixaTentativa(n => n + 1) }, 2000) }
     inbox = instrumenta(canalLimpo(`escalacao-in:${rid}`, { config: { broadcast: { self: false, ack: false } } }), 'caixa-dono', rid) // 📏
-    inbox.on('broadcast', { event: 'action' }, ({ payload }: { payload: Action }) => {if(acaoRemotaDaSalaPermitida(payload))rawDispatch(payload)})
+    inbox.on('broadcast', { event: 'action' }, ({ payload }: { payload: Action }) => {if(vivo && stateRef.current.roomId === rid && isHostRef.current && acaoRemotaDaSalaPermitida(payload))rawDispatch(payload)})
     inbox.subscribe(status => { if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') religa() })
     const onVis = () => { if (typeof document !== 'undefined' && document.visibilityState === 'visible') religa() }
     if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVis)
