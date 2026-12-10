@@ -61,6 +61,7 @@ import { GalaPirituba, PIRITUBA_MS } from './gala-pirituba'
 import { GalaBetasso, BETASSO_MS } from './gala-betasso'
 import { GalaVilaYolanda, VILAYOLANDA_MS } from './gala-vilayolanda'
 import { GalaFemininos, FEMININOS_MS } from './gala-femininos'
+import { GalaDaddyAlice, DADDYALICE_MS } from './gala-daddyalice'
 import { GalaObelisko, OBELISKO_MS } from './gala-obelisko'
 import { GalaCabuloso, CABULOSO_MS } from './gala-cabuloso'
 
@@ -94,6 +95,7 @@ const GALA_UNICA: Record<string, { ms: number; Show: typeof GalaHelicoptero }> =
   'Cabuloso JP': { ms: CABULOSO_MS, Show: GalaCabuloso }, // 🦊👑 A Raposa Coroada: as 5 estrelas do Cruzeiro do Sul acendem, a sombra na lua, a coroa cai, pé na bola, o escudo (21/11, Fundador nº104)
   'Obelisko FC': { ms: OBELISKO_MS, Show: GalaObelisko }, // 👁️⚡ A Invocação: 3 cartas viram tributo, o obelisco racha, O Atormentador se ergue, ATK/DEF 4000, o soco trinca a tela (18/11, Fundador nº103)
   'Vila Yolanda FC': { ms: VILAYOLANDA_MS, Show: GalaVilaYolanda }, // 🐷💚 o porco tá solto: sinalizadores verdes, o Gobato saltando do gramado, OINC!, listras verde e branco, escudo, AVANTI PALESTRA (30/11, Fundador nº107)
+  'Daddy & Alice in Borderland': { ms: DADDYALICE_MS, Show: GalaDaddyAlice }, // 🎩🐇 O jogo das cartas: cidade vazia, cronômetro e lasers, as cartas caem, o K♠ vira (GAME CLEAR!), a Alice salta, losangos roxo e preto, escudo, BEM-VINDOS À BORDERLAND (10/12, Fundador nº33)
   'Femininos FC': { ms: FEMININOS_MS, Show: GalaFemininos }, // 👑🍷 a ceia do rei: velas, a mesa posta, o Pensador com a auréola, balões 🤔, a coroa cai (PENSOU… GANHOU!), listras preto e dourado, escudo, O REI CHEGOU (02/12, Fundador nº108)
   'Sport Clube Betasso': { ms: BETASSO_MS, Show: GalaBetasso }, // 🎸👑 o show do Beto: palco de luau, violão tocando, gole na lata, chute, listras grená e branco, escudo (23/11, Fundador nº106)
   'Pirituba SF': { ms: PIRITUBA_MS, Show: GalaPirituba }, // 🐸👑 o pulo do Pererecão: 3 pulos de vitória-régia, cai na bola, faixas diagonais azul e rosa, escudo com coroa (23/11, Fundador nº105)

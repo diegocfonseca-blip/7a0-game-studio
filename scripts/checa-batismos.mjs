@@ -158,6 +158,7 @@ const FORA_DA_PIRAMIDE = new Set(['msb102010@hotmail.com', 'silviovicente87@gmai
 const SOCIOS = [
   ['gfpicolo13@gmail.com', 'Futpoint FC'], ['erosreis@outlook.com.br', 'Eros FC'],
   ['feehcamp11@gmail.com', 'Marinheiros AS'],
+  ['mickael.mearepresentacoes@gmail.com', 'Daddy & Alice in Borderland'], // 🎩🐇 Fundador nº33 (08/08, ex-Dérick FC) — arte nova 10/12; sem assento na pirâmide, igual ao Futpoint
 ]
 
 // 🖋 REGRA NOVA (14/10, Diego): *"melhor deixar fundador só qm faz o fundador… mas qm já tem número de fundador deixe como
