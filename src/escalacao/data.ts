@@ -2040,7 +2040,7 @@ const MEI_EU: C[] = [
   { name: "Momo Sissoko", club: "Liverpool", year: 2006, fame: 3, lo: 67, hi: 75 },
   { name: "Diego Maradona", club: "Napoli", year: 1987, fame: 5, lo: 95, hi: 99 },
   { name: "Bobby Charlton", club: "Man United", year: 1966, fame: 5, lo: 92, hi: 97 },
-  { name: "Frank Rijkaard", club: "Milan", year: 1989, fame: 4, lo: 86, hi: 92 },
+  { name: "Frank Rijkaard", club: "Milan", year: 1990, fame: 5, lo: 85, hi: 91, bio: "Bicampeão europeu pelo Milan em 1989 e 1990. Marcou o gol do título contra o Benfica e fez dois na decisão do Intercontinental de 1990. Campeão europeu pelo Ajax em 1995 e da Euro 1988 pela Holanda." },
   { name: "Gheorghe Hagi", club: "Galatasaray", year: 2000, fame: 4, lo: 86, hi: 92 },
   { name: "Rui Costa", club: "Milan", year: 2001, fame: 4, lo: 83, hi: 89 },
   { name: "Yaya Touré", club: "Man City", year: 2014, fame: 4, lo: 83, hi: 89 },
