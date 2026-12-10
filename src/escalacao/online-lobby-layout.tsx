@@ -38,7 +38,7 @@ export function OnlineCommunity({ enabled, clans, tuiter = false, children }: { 
   const id = useId(), buttons = useRef<Partial<Record<CommunityTab, HTMLButtonElement | null>>>({})
   const tabs: { key: CommunityTab; label: string }[] = [
     { key: 'campeoes', label: tr('Campeões', 'Champions') }, { key: 'ranking', label: tr('Ranking', 'Ranking') },
-    ...(clans ? [{ key: 'clas' as const, label: tr('Clãs', 'Clans') }] : []), tuiter ? { key: 'tuiter' as const, label: '🐤 Tuiter' } : { key: 'batismo' as const, label: tr('Batismo', 'Named club') },
+    ...(clans ? [{ key: 'clas' as const, label: tr('Clãs', 'Clans') }] : []), tuiter ? { key: 'tuiter' as const, label: '📰 O Martelo' } : { key: 'batismo' as const, label: tr('Batismo', 'Named club') },
   ]
   const current = tabs.some(t => t.key === active) ? active : 'ranking'
   return <Community.Provider value={{ enabled, active: current }}>

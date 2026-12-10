@@ -12,7 +12,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { fechaAviso } from './avisos-fechados'
 import { OnlineCommunity, OnlineCommunityPanel, useAbaComunidade } from './online-lobby-layout'
-import { TuiterComunidade, useTuiterComunidade } from './tuiter-legends'
+import { useTuiterComunidade } from './tuiter-legends'
+import { MarteloSemana } from './martelo-semana'
 import { supabase } from '../lib/supabase'
 import { buscaVitrine, type Vitrine } from './vitrine-dados'
 import { tr, getLang } from './lang'
@@ -205,7 +206,8 @@ function RankingRules({ compact, children }: { compact: boolean; children: React
 }
 
 // 🐤 o feed só desce quando a aba Tuiter está na tela
-function TuiterNaAba() { return <TuiterComunidade visivel={useAbaComunidade('tuiter')} /> }
+// 📰 10/12: a aba virou O Martelo (jornal de segunda), com o Tuiter como 4ª página
+function TuiterNaAba() { return <MarteloSemana visivel={useAbaComunidade('tuiter')} /> }
 
 export function VitrineSalas({ logado, compact = false }: { logado: boolean; compact?: boolean }) {
   const divisoes = useDivisoesLiberado() // 🏆📊 07/12: ranking por divisões (só a conta do Diego, por enquanto)
