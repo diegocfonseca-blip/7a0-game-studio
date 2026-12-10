@@ -1272,7 +1272,7 @@ import { clubeOficial, CLUBES_BR, CLUBES_BR_TODOS, clubesDaDivisao, cartasDoClub
 import { COPAS_REGIONAIS, ehCopaRegional, forcaDoClube, xiDaMaquinaClube } from './copa-regional' // 🏟️ copas regionais (10/10)
 import { MUNDIAL_CLUBES, confedDoClube } from './mundial-sala' // 🌍 Só Super Mundial (26/11)
 import { CARTAS_REGIONAIS } from './cartas-regionais'
-import { barradoNoChat, avisoBarrado } from './chat-filtro' // 🚫 chat sem link e sem divulgação de outro jogo (07/12)
+import { barradoNoChat, avisoBarrado, limpaOfensa } from './chat-filtro' // 🚫 chat sem link e sem divulgação de outro jogo (07/12)
 import { tr, getLang } from './lang' // 🌐 BR/EN (12/09): avisos da sala online e giro da liga
 import { bicoValor, bicoElegivel, bicoMarcaDe } from './bico'
 import { tvOficial, porteOficial, NOME_PORTE, caixaInicialOficial } from './economia-oficial'
@@ -16993,6 +16993,7 @@ export function EscProvider({ children }: { children: ReactNode }) {
   const addChat = useCallback((m: ChatMsg, mine: boolean) => {
     // 🚫 link/divulgação que chega de aparelho com versão antiga é descartado aqui (o novo nem manda)
     if (!mine && (barradoNoChat(String(m?.text ?? '')) || (m?.re && barradoNoChat(String(m.re.text ?? ''))))) return
+    m = { ...m, text: limpaOfensa(String(m?.text ?? '')), ...(m?.re ? { re: { ...m.re, text: limpaOfensa(String(m.re.text ?? '')) } } : {}) } // 🚫 10/12: preconceito/abuso vira ***
     setChat(prev => prev.some(x => x.id === m.id) ? prev : [...prev.slice(-60), m])
     if (!mine && !chatOpenRef.current) setChatUnread(u => Math.min(99, u + 1)) // não vi ainda → +1 (só as dos outros)
   }, [])
@@ -17016,7 +17017,7 @@ export function EscProvider({ children }: { children: ReactNode }) {
     // 🚫 FILTRO (07/12, Diego): link ou divulgação de outro jogo NÃO sai do aparelho — quem escreveu vê só o aviso do porquê
     const barrado = barradoNoChat(t)
     if (barrado) { addChat({ id: Math.random().toString(36).slice(2), from: st.youIdx, fromId: me?.id, uid: st.youUid, name: (meuNome || me?.teamName || me?.name || 'Você'), text: avisoBarrado(barrado, getLang() === 'en'), ts: Date.now() }, true); return }
-    const m: ChatMsg = { id: Math.random().toString(36).slice(2), from: st.youIdx, fromId: me?.id, uid: st.youUid, name: (meuNome || me?.teamName || me?.name || 'Você'), text: t, ts: Date.now(), ...(re ? { re } : {}), ...(fig != null ? { fig } : {}) } // ↩ resposta (13/10) · 🐊 figurinha (21/10): o texto vai junto pra versão velha mostrar escrito
+    const m: ChatMsg = { id: Math.random().toString(36).slice(2), from: st.youIdx, fromId: me?.id, uid: st.youUid, name: (meuNome || me?.teamName || me?.name || 'Você'), text: limpaOfensa(t), ts: Date.now(), ...(re ? { re: { ...re, text: limpaOfensa(re.text) } } : {}), ...(fig != null ? { fig } : {}) } // ↩ resposta (13/10) · 🐊 figurinha (21/10): o texto vai junto pra versão velha mostrar escrito
     addChat(m, true) // aparece pra mim na hora (canal usa self:false)
     channelRef.current?.send({ type: 'broadcast', event: 'chat', payload: m })
   }, [addChat])

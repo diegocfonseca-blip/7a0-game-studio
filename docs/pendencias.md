@@ -16686,3 +16686,9 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
 ## 🚚 09/12 — publicação travada no GitHub Pages
 - Das 12h40 às 13h56 (Brasília) toda publicação ficou presa: o Pages aceitava a versão e nunca terminava de processar (5 tentativas do mesmo commit 5e51449d, cada uma com 10 min de espera). O site seguiu no ar com a versão das 11h40.
 - Cada nova tentativa do MESMO commit reusa o mesmo número de entrega no Pages; um commit novo força uma entrega nova. Se travar de novo: fazer um commit pequeno (como este) em vez de só "re-rodar".
+
+## 🚫 10/12 — Racismo no chat (Mussolini FC)
+- Conta que falou "macaco/pretão" BANIDA (auth.users.banned_until 2999). Só ela (ordem do Diego).
+- Nomes de estupro/molestar/nazismo viraram INICIAIS (+ aviso na conta); zoeira de amigo com gay/viado FICA; 7 nomes da dúvida ficaram (lista na migration 20261210040000).
+- Chat: `limpaOfensa` (chat-filtro.ts) troca preconceito/abuso por *** na sala de espera, na partida e no fantasma. Palavrão passa. Trava `npm run chat-filtro`.
+- ⏳ Publicar na main quando o Diego mandar.
