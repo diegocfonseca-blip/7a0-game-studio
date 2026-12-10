@@ -3359,6 +3359,14 @@ ganha 2… Relâmpago também vale 1 ponto"* e *"com 10, se tiver 2 usuários en
 - 🤔 Dúvida aberta: o ESTÁDIO (só o clube do usuário tem estádio construído; `stadiums` por mgrId). Opções: clube novo chega com
   estádio pronto no tamanho da série dele, ou começa do zero. Mockup só depois que ele decidir.
 
+## 🕵️ BARBEIRO FC (10/12, Diego pediu: "analise o usuário barbeiro se tá roubando") — avisado, esperando OK pra ligar
+- Barbeiro FC (victor_santos7, iPhone): 237 temporadas em 30 dias, 160 ligas; quase tudo em sala de 2 (161 temp., 73% de vitória) e 3; em sala
+  de 4+ jogou 3 e não ganhou nenhuma.
+- **Nog FC** (contaotv7, criada 26/11): 106 temporadas e TODAS só com o Barbeiro, 94 × 8; nunca jogou com mais ninguém. Internet diferente (Android).
+- **Cabuloso FC** (thiagooliveiraruassant168, criada 02/12): mesma internet do Barbeiro (mesmo IP), 6 temporadas só com ele, 5 × 0.
+- **Cruzeiro** (victors250706, criada 03/12): e-mail com o mesmo nome (victor s.), 2 temporadas só com ele, 2 × 0.
+- Tony FC e Gabriel FC (mesma casa entre si) parecem gente de verdade: ganham também e jogam com outros. Lincoln FC ganha mais que ele.
+
 ## 🕵️ VIGIA DE CONTA DUPLA — 09/12 (nada forte novo; não avisado)
 - Médios (só anotado): Tropa do Conflito × Guilherme — as duas contas criadas 09/12, logins a 3 min, 8 temporadas só as duas (13h28–15h39), 5×0;
   parecem dois amigos começando juntos. Os Mela Cueca (criada 09/12) × Xerecudos FC — 11 temporadas de manhã, 5×0 pro Xerecudos, que também joga
