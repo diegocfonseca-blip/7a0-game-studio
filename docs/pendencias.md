@@ -16661,3 +16661,8 @@ esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como res
 ## 🚚 09/12 — publicação travada no GitHub Pages
 - Das 12h40 às 13h56 (Brasília) toda publicação ficou presa: o Pages aceitava a versão e nunca terminava de processar (5 tentativas do mesmo commit 5e51449d, cada uma com 10 min de espera). O site seguiu no ar com a versão das 11h40.
 - Cada nova tentativa do MESMO commit reusa o mesmo número de entrega no Pages; um commit novo força uma entrega nova. Se travar de novo: fazer um commit pequeno (como este) em vez de só "re-rodar".
+
+## 🐤 09/12 (noite) — Tuiter menos repetitivo (Diego: "tá muito em campeão, campeão… quero algo que faça sentido, não seja cansativo")
+- Aplicado direto no banco (só funções, sem publicar site): `esc_tuiter_feed` mostra no máximo **3 campeões** a cada 12 h (os das salas com MAIS gente) e **1 mico**; `esc_tuiter_noticias_tick` gera no máximo **1 "embalado" por dia** (era 3).
+- Antes: até 10 campeões + 5 micos + 3 embalados/dia, sempre no topo. Disputas da tabela (rivalidade, G4, queda, novo líder) seguem iguais.
+- Reverter: trocar de volta `limit 3)`→`limit 10)` e `limit 1)` do mico → `limit 5)` no feed; `1 - (select count(*)` → `3 - (...` no tick.
