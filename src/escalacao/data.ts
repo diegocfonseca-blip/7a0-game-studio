@@ -1741,7 +1741,79 @@ const L50_BR_ATA: C[] = [
   { name: "Edil Highlander", club: "Confiança", year: 2002, fame: 2, lo: 60, hi: 72, bio: "Artilheiro rodado de Vasco a Venezuela e Portugal, indicado ao Confiança em 2002." },
   { name: "Pedro Rocha", club: "Remo", year: 2025, fame: 3, lo: 66, hi: 77, bio: "Artilheiro da Série B de 2025 com 15 gols (19 no ano pelo Remo) no acesso que acabou com 31 anos longe da elite." },
 ]
-export const CATALOG: Record<Sector, C[]> = { GOL: [...GOL, ...NOVOS_BR_GOL, ...NOVOS_BR2_GOL, ...L29_BR_GOL, ...L31_BR_GOL, ...L33_BR_GOL, ...L37_BR_GOL, ...L45_BR_GOL, ...L48_BR_GOL, ...L50_BR_GOL], LAT: [...LAT, ...NOVOS_BR_LAT, ...NOVOS_BR2_LAT, ...NOVOS_BR3_LAT, ...L24_BR_LAT, ...L27_BR_LAT, ...L29_BR_LAT, ...L31_BR_LAT, ...L33_BR_LAT, ...L37_BR_LAT, ...L45_BR_LAT, ...L48_BR_LAT, ...L50_BR_LAT], ZAG: [...ZAG, ...NOVOS_BR_ZAG, ...NOVOS_BR2_ZAG, ...NOVOS_BR3_ZAG, ...L24_BR_ZAG, ...L31_BR_ZAG, ...L33_BR_ZAG, ...L34_BR_ZAG, ...L45_BR_ZAG, ...L48_BR_ZAG, ...L50_BR_ZAG], MEI: [...MEI, ...NOVOS_BR_MEI, ...NOVOS_BR2_MEI, ...NOVOS_BR3_MEI, ...L24_BR_MEI, ...L27_BR_MEI, ...L28_BR_MEI, ...L29_BR_MEI, ...L30_BR_MEI, ...L33_BR_MEI, ...L34_BR_MEI, ...L39_BR_MEI, ...L45_BR_MEI, ...L48_BR_MEI, ...L50_BR_MEI], ATA: [...ATA, ...NOVOS_BR_ATA, ...NOVOS_BR2_ATA, ...NOVOS_BR3_ATA, ...L27_BR_ATA, ...L29_BR_ATA, ...L31_BR_ATA, ...L33_BR_ATA, ...L37_BR_ATA, ...L43_BR_ATA, ...L45_BR_ATA, ...L48_BR_ATA, ...L50_BR_ATA] }
+// 🆕 Lote 51 (11/12, pedido do Diego): famosos de 2020–2026 que ainda não tinham carta — sem lenda, todas as categorias
+const L51_BR_GOL: C[] = [
+  { name: "Hugo Souza", club: "Corinthians", year: 2024, fame: 3, lo: 68, hi: 78 },
+  { name: "Tadeu", club: "Goiás", year: 2023, fame: 1, lo: 55, hi: 66 },
+]
+const L51_BR_LAT: C[] = [
+  { name: "Mayke", club: "Palmeiras", year: 2022, fame: 3, lo: 68, hi: 78 },
+  { name: "Lucas Piton", club: "Vasco", year: 2024, fame: 3, lo: 68, hi: 78 },
+  { name: "Alex Sandro", club: "Flamengo", year: 2025, fame: 3, lo: 70, hi: 79 },
+  { name: "Khellven", club: "Athletico-PR", year: 2022, fame: 3, lo: 68, hi: 78 },
+  { name: "Diogo Barbosa", club: "Fluminense", year: 2023, fame: 1, lo: 55, hi: 66 },
+  { name: "Marçal", club: "Botafogo", year: 2023, fame: 1, lo: 55, hi: 66 },
+  { name: "Igor Vinícius", club: "São Paulo", year: 2021, fame: 1, lo: 55, hi: 66 },
+]
+const L51_BR_ZAG: C[] = [
+  { name: "Nathan Silva", club: "Atlético-MG", year: 2021, fame: 1, lo: 55, hi: 66 },
+  { name: "Robert Renan", club: "Internacional", year: 2023, fame: 1, lo: 55, hi: 66 },
+  { name: "Ignácio", club: "Fluminense", year: 2025, fame: 1, lo: 55, hi: 66 },
+]
+const L51_BR_MEI: C[] = [
+  { name: "De la Cruz", club: "Flamengo", year: 2024, fame: 4, lo: 80, hi: 89 },
+  { name: "Nacho Fernández", club: "Atlético-MG", year: 2021, fame: 4, lo: 79, hi: 88 },
+  { name: "Zé Rafael", club: "Palmeiras", year: 2022, fame: 3, lo: 68, hi: 78 },
+  { name: "Aníbal Moreno", club: "Palmeiras", year: 2024, fame: 3, lo: 68, hi: 78 },
+  { name: "Erick Pulgar", club: "Flamengo", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Gregore", club: "Botafogo", year: 2024, fame: 3, lo: 68, hi: 78 },
+  { name: "Zaracho", club: "Atlético-MG", year: 2021, fame: 3, lo: 68, hi: 78 },
+  { name: "Payet", club: "Vasco", year: 2023, fame: 3, lo: 70, hi: 79 },
+  { name: "Martinelli", club: "Fluminense", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Saúl Ñíguez", club: "Flamengo", year: 2025, fame: 3, lo: 68, hi: 78 },
+  { name: "Matheus Henrique", club: "Cruzeiro", year: 2024, fame: 3, lo: 68, hi: 78 },
+  { name: "Caio Alexandre", club: "Bahia", year: 2024, fame: 3, lo: 68, hi: 78 },
+  { name: "Terans", club: "Athletico-PR", year: 2022, fame: 3, lo: 68, hi: 78 },
+  { name: "Erick", club: "Athletico-PR", year: 2022, fame: 3, lo: 68, hi: 78 },
+  { name: "Lucas Evangelista", club: "Red Bull Bragantino", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Battaglia", club: "Atlético-MG", year: 2024, fame: 3, lo: 68, hi: 78 },
+  { name: "Lucas Romero", club: "Cruzeiro", year: 2024, fame: 3, lo: 68, hi: 78 },
+  { name: "Christian", club: "Cruzeiro", year: 2025, fame: 3, lo: 68, hi: 78 },
+  { name: "Pablo Maia", club: "São Paulo", year: 2023, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Rodrigo Nestor", club: "São Paulo", year: 2023, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Patrick de Paula", club: "Palmeiras", year: 2020, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Gabriel Menino", club: "Palmeiras", year: 2020, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Alexsander", club: "Fluminense", year: 2023, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Igor Gomes", club: "São Paulo", year: 2021, fame: 1, lo: 55, hi: 66 },
+  { name: "Matías Rojas", club: "Corinthians", year: 2023, fame: 1, lo: 55, hi: 66 },
+  { name: "Medel", club: "Vasco", year: 2023, fame: 1, lo: 55, hi: 66 },
+  { name: "Thaciano", club: "Bahia", year: 2023, fame: 1, lo: 55, hi: 66 },
+  { name: "Alex Santana", club: "Athletico-PR", year: 2022, fame: 1, lo: 55, hi: 66 },
+]
+const L51_BR_ATA: C[] = [
+  { name: "Savarino", club: "Botafogo", year: 2024, fame: 3, lo: 68, hi: 78 },
+  { name: "Júnior Santos", club: "Botafogo", year: 2024, fame: 3, lo: 68, hi: 78 },
+  { name: "Samuel Lino", club: "Flamengo", year: 2025, fame: 3, lo: 68, hi: 78 },
+  { name: "Canobbio", club: "Athletico-PR", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Diego Costa", club: "Atlético-MG", year: 2021, fame: 3, lo: 68, hi: 78 },
+  { name: "Lucero", club: "Fortaleza", year: 2024, fame: 3, lo: 68, hi: 78 },
+  { name: "Moisés", club: "Fortaleza", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Mendoza", club: "Ceará", year: 2022, fame: 3, lo: 68, hi: 78 },
+  { name: "Serna", club: "Fluminense", year: 2025, fame: 3, lo: 68, hi: 78 },
+  { name: "Rafael Navarro", club: "Atlético-MG", year: 2025, fame: 3, lo: 68, hi: 78 },
+  { name: "Marcos Leonardo", club: "Santos", year: 2023, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Gabriel Veron", club: "Palmeiras", year: 2020, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Kauã Elias", club: "Fluminense", year: 2024, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Breno Lopes", club: "Palmeiras", year: 2020, fame: 1, lo: 55, hi: 66 },
+  { name: "Eduardo Vargas", club: "Atlético-MG", year: 2021, fame: 1, lo: 55, hi: 66 },
+  { name: "Pedro Raul", club: "Goiás", year: 2021, fame: 1, lo: 55, hi: 66 },
+  { name: "Douglas Costa", club: "Grêmio", year: 2021, fame: 1, lo: 55, hi: 66 },
+  { name: "Eduardo Sasha", club: "Red Bull Bragantino", year: 2023, fame: 1, lo: 55, hi: 66 },
+  { name: "Thiago Borbas", club: "Red Bull Bragantino", year: 2024, fame: 1, lo: 55, hi: 66 },
+  { name: "Saulo Mineiro", club: "Ceará", year: 2023, fame: 1, lo: 55, hi: 66 },
+  { name: "Luan Cândido", club: "Red Bull Bragantino", year: 2023, fame: 1, lo: 55, hi: 66 },
+]
+export const CATALOG: Record<Sector, C[]> = { GOL: [...GOL, ...NOVOS_BR_GOL, ...NOVOS_BR2_GOL, ...L29_BR_GOL, ...L31_BR_GOL, ...L33_BR_GOL, ...L37_BR_GOL, ...L45_BR_GOL, ...L48_BR_GOL, ...L50_BR_GOL, ...L51_BR_GOL], LAT: [...LAT, ...NOVOS_BR_LAT, ...NOVOS_BR2_LAT, ...NOVOS_BR3_LAT, ...L24_BR_LAT, ...L27_BR_LAT, ...L29_BR_LAT, ...L31_BR_LAT, ...L33_BR_LAT, ...L37_BR_LAT, ...L45_BR_LAT, ...L48_BR_LAT, ...L50_BR_LAT, ...L51_BR_LAT], ZAG: [...ZAG, ...NOVOS_BR_ZAG, ...NOVOS_BR2_ZAG, ...NOVOS_BR3_ZAG, ...L24_BR_ZAG, ...L31_BR_ZAG, ...L33_BR_ZAG, ...L34_BR_ZAG, ...L45_BR_ZAG, ...L48_BR_ZAG, ...L50_BR_ZAG, ...L51_BR_ZAG], MEI: [...MEI, ...NOVOS_BR_MEI, ...NOVOS_BR2_MEI, ...NOVOS_BR3_MEI, ...L24_BR_MEI, ...L27_BR_MEI, ...L28_BR_MEI, ...L29_BR_MEI, ...L30_BR_MEI, ...L33_BR_MEI, ...L34_BR_MEI, ...L39_BR_MEI, ...L45_BR_MEI, ...L48_BR_MEI, ...L50_BR_MEI, ...L51_BR_MEI], ATA: [...ATA, ...NOVOS_BR_ATA, ...NOVOS_BR2_ATA, ...NOVOS_BR3_ATA, ...L27_BR_ATA, ...L29_BR_ATA, ...L31_BR_ATA, ...L33_BR_ATA, ...L37_BR_ATA, ...L43_BR_ATA, ...L45_BR_ATA, ...L48_BR_ATA, ...L50_BR_ATA, ...L51_BR_ATA] }
 
 // ─── BARALHO ALTERNATIVO: AUGES DA LIGA EUROPA ───────────────────────
 // Baralho paralelo, escolhido no início (partida rápida / carreira). Mesmas
@@ -3379,7 +3451,64 @@ const L50_EU_ATA: C[] = [
   { name: "Giuseppe Rossi", club: "Villarreal", year: 2011, fame: 4, lo: 80, hi: 85, bio: "Atacante ítalo-americano, artilheiro do Villarreal semifinalista da Liga Europa de 2010/11." },
   { name: "Luka Jović", club: "Eintracht Frankfurt", year: 2019, fame: 3, lo: 75, hi: 79, bio: "Centroavante sérvio do Eintracht semifinalista da Liga Europa de 2018/19." },
 ]
-export const CATALOG_EU: Record<Sector, C[]> = { GOL: [...GOL_EU, ...NOVOS_EU_GOL, ...L24_EU_GOL, ...L31_EU_GOL, ...L35_EU_GOL, ...L37_EU_GOL, ...L40_EU_GOL, ...L41_EU_GOL, ...L42_EU_GOL, ...L45_EU_GOL, ...L46_EU_GOL, ...L48_EU_GOL, ...L49_EU_GOL, ...L50_EU_GOL], LAT: [...LAT_EU, ...L24_EU_LAT, ...L27_EU_LAT, ...L31_EU_LAT, ...L35_EU_LAT, ...L36_EU_LAT, ...L37_EU_LAT, ...L40_EU_LAT, ...L41_EU_LAT, ...L45_EU_LAT, ...L46_EU_LAT, ...L48_EU_LAT, ...L49_EU_LAT, ...L50_EU_LAT], ZAG: [...ZAG_EU, ...L24_EU_ZAG, ...L27_EU_ZAG, ...L29_EU_ZAG, ...L31_EU_ZAG, ...L33_EU_ZAG, ...L34_EU_ZAG, ...L35_EU_ZAG, ...L36_EU_ZAG, ...L37_EU_ZAG, ...L40_EU_ZAG, ...L41_EU_ZAG, ...L42_EU_ZAG, ...L44_EU_ZAG, ...L45_EU_ZAG, ...L46_EU_ZAG, ...L48_EU_ZAG, ...L49_EU_ZAG, ...L50_EU_ZAG], MEI: [...MEI_EU, ...NOVOS_EU_MEI, ...L24_EU_MEI, ...L27_EU_MEI, ...L29_EU_MEI, ...L31_EU_MEI, ...L34_EU_MEI, ...L35_EU_MEI, ...L36_EU_MEI, ...L37_EU_MEI, ...L40_EU_MEI, ...L41_EU_MEI, ...L42_EU_MEI, ...L44_EU_MEI, ...L45_EU_MEI, ...L46_EU_MEI, ...L48_EU_MEI, ...L49_EU_MEI, ...L50_EU_MEI], ATA: [...ATA_EU, ...NOVOS_EU_ATA, ...L24_EU_ATA, ...L27_EU_ATA, ...L29_EU_ATA, ...L30_EU_ATA, ...L34_EU_ATA, ...L35_EU_ATA, ...L36_EU_ATA, ...L37_EU_ATA, ...L40_EU_ATA, ...L41_EU_ATA, ...L42_EU_ATA, ...L44_EU_ATA, ...L45_EU_ATA, ...L46_EU_ATA, ...L48_EU_ATA, ...L49_EU_ATA, ...L50_EU_ATA] }
+// 🆕 Lote 51 (11/12, pedido do Diego): famosos de 2020–2026 que ainda não tinham carta — sem lenda, todas as categorias
+const L51_EU_GOL: C[] = [
+  { name: "Trubin", club: "Benfica", year: 2024, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Robert Sánchez", club: "Chelsea", year: 2024, fame: 1, lo: 55, hi: 66 },
+]
+const L51_EU_LAT: C[] = [
+  { name: "Ben White", club: "Arsenal", year: 2024, fame: 3, lo: 68, hi: 78 },
+  { name: "Dalot", club: "Man United", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Di Lorenzo", club: "Napoli", year: 2023, fame: 3, lo: 70, hi: 79 },
+  { name: "Udogie", club: "Tottenham", year: 2024, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Balde", club: "Barcelona", year: 2023, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Rico Lewis", club: "Man City", year: 2023, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Miguel Gutiérrez", club: "Girona", year: 2024, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Wan-Bissaka", club: "Man United", year: 2020, fame: 1, lo: 55, hi: 66 },
+]
+const L51_EU_ZAG: C[] = [
+  { name: "Tomori", club: "Milan", year: 2022, fame: 3, lo: 68, hi: 78 },
+  { name: "Rrahmani", club: "Napoli", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Tah", club: "Leverkusen", year: 2024, fame: 3, lo: 70, hi: 79 },
+  { name: "Colwill", club: "Chelsea", year: 2025, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Gonçalo Inácio", club: "Sporting", year: 2024, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "António Silva", club: "Benfica", year: 2023, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Wesley Fofana", club: "Chelsea", year: 2023, fame: 1, lo: 55, hi: 66 },
+]
+const L51_EU_MEI: C[] = [
+  { name: "Lobotka", club: "Napoli", year: 2023, fame: 3, lo: 70, hi: 79 },
+  { name: "Koopmeiners", club: "Atalanta", year: 2024, fame: 3, lo: 70, hi: 79 },
+  { name: "Mason Mount", club: "Chelsea", year: 2021, fame: 3, lo: 70, hi: 79 },
+  { name: "Gravenberch", club: "Liverpool", year: 2025, fame: 3, lo: 70, hi: 79 },
+  { name: "Palhinha", club: "Fulham", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Eze", club: "Crystal Palace", year: 2024, fame: 3, lo: 68, hi: 78 },
+  { name: "Zubimendi", club: "Real Sociedad", year: 2024, fame: 3, lo: 70, hi: 79 },
+  { name: "Merino", club: "Real Sociedad", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Otávio", club: "Porto", year: 2022, fame: 3, lo: 68, hi: 78 },
+  { name: "Locatelli", club: "Juventus", year: 2022, fame: 3, lo: 68, hi: 78 },
+  { name: "Rabiot", club: "Juventus", year: 2023, fame: 3, lo: 70, hi: 79 },
+  { name: "Luis Alberto", club: "Lazio", year: 2021, fame: 3, lo: 68, hi: 78 },
+  { name: "Fermín López", club: "Barcelona", year: 2024, fame: 3, lo: 70, hi: 81, promessa: true },
+]
+const L51_EU_ATA: C[] = [
+  { name: "Nkunku", club: "RB Leipzig", year: 2022, fame: 4, lo: 80, hi: 89 },
+  { name: "Gabriel Jesus", club: "Arsenal", year: 2023, fame: 3, lo: 70, hi: 79 },
+  { name: "Ferran Torres", club: "Barcelona", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Iñaki Williams", club: "Athletic Bilbao", year: 2021, fame: 3, lo: 68, hi: 78 },
+  { name: "Oyarzabal", club: "Real Sociedad", year: 2021, fame: 3, lo: 68, hi: 78 },
+  { name: "Gnabry", club: "Bayern", year: 2020, fame: 3, lo: 70, hi: 79 },
+  { name: "Guirassy", club: "Stuttgart", year: 2024, fame: 3, lo: 70, hi: 79 },
+  { name: "Kolo Muani", club: "Eintracht Frankfurt", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Retegui", club: "Atalanta", year: 2025, fame: 3, lo: 68, hi: 78 },
+  { name: "Jonathan David", club: "Lille", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Gonçalo Ramos", club: "Benfica", year: 2022, fame: 3, lo: 68, hi: 78 },
+  { name: "Santiago Giménez", club: "Feyenoord", year: 2024, fame: 3, lo: 68, hi: 78 },
+  { name: "Kyogo Furuhashi", club: "Celtic", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Garnacho", club: "Man United", year: 2024, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Mudryk", club: "Chelsea", year: 2023, fame: 1, lo: 55, hi: 66 },
+  { name: "Callum Wilson", club: "Newcastle", year: 2023, fame: 1, lo: 55, hi: 66 },
+]
+export const CATALOG_EU: Record<Sector, C[]> = { GOL: [...GOL_EU, ...NOVOS_EU_GOL, ...L24_EU_GOL, ...L31_EU_GOL, ...L35_EU_GOL, ...L37_EU_GOL, ...L40_EU_GOL, ...L41_EU_GOL, ...L42_EU_GOL, ...L45_EU_GOL, ...L46_EU_GOL, ...L48_EU_GOL, ...L49_EU_GOL, ...L50_EU_GOL, ...L51_EU_GOL], LAT: [...LAT_EU, ...L24_EU_LAT, ...L27_EU_LAT, ...L31_EU_LAT, ...L35_EU_LAT, ...L36_EU_LAT, ...L37_EU_LAT, ...L40_EU_LAT, ...L41_EU_LAT, ...L45_EU_LAT, ...L46_EU_LAT, ...L48_EU_LAT, ...L49_EU_LAT, ...L50_EU_LAT, ...L51_EU_LAT], ZAG: [...ZAG_EU, ...L24_EU_ZAG, ...L27_EU_ZAG, ...L29_EU_ZAG, ...L31_EU_ZAG, ...L33_EU_ZAG, ...L34_EU_ZAG, ...L35_EU_ZAG, ...L36_EU_ZAG, ...L37_EU_ZAG, ...L40_EU_ZAG, ...L41_EU_ZAG, ...L42_EU_ZAG, ...L44_EU_ZAG, ...L45_EU_ZAG, ...L46_EU_ZAG, ...L48_EU_ZAG, ...L49_EU_ZAG, ...L50_EU_ZAG, ...L51_EU_ZAG], MEI: [...MEI_EU, ...NOVOS_EU_MEI, ...L24_EU_MEI, ...L27_EU_MEI, ...L29_EU_MEI, ...L31_EU_MEI, ...L34_EU_MEI, ...L35_EU_MEI, ...L36_EU_MEI, ...L37_EU_MEI, ...L40_EU_MEI, ...L41_EU_MEI, ...L42_EU_MEI, ...L44_EU_MEI, ...L45_EU_MEI, ...L46_EU_MEI, ...L48_EU_MEI, ...L49_EU_MEI, ...L50_EU_MEI, ...L51_EU_MEI], ATA: [...ATA_EU, ...NOVOS_EU_ATA, ...L24_EU_ATA, ...L27_EU_ATA, ...L29_EU_ATA, ...L30_EU_ATA, ...L34_EU_ATA, ...L35_EU_ATA, ...L36_EU_ATA, ...L37_EU_ATA, ...L40_EU_ATA, ...L41_EU_ATA, ...L42_EU_ATA, ...L44_EU_ATA, ...L45_EU_ATA, ...L46_EU_ATA, ...L48_EU_ATA, ...L49_EU_ATA, ...L50_EU_ATA, ...L51_EU_ATA] }
 
 
 // ─── BARALHO "RESTO DO MUNDO" (dormente — ainda NÃO exposto na UI) ──────────
@@ -4117,7 +4246,57 @@ const L50_WORLD_ATA: C[] = [
   { name: "Waldemar Victorino", club: "Nacional-URU", year: 1980, fame: 4, lo: 79, hi: 88, bio: "Fez o gol do título da Libertadores de 1980 contra o Internacional e o da Copa Intercontinental contra o Nottingham Forest." },
   { name: "Usuriaga", club: "Atlético Nacional", year: 1989, fame: 3, lo: 68, hi: 79, bio: "O \"Palomo\" fez o segundo gol do 2 a 0 sobre o Olimpia na volta da final da Libertadores de 1989, em Bogotá." },
 ]
-export const CATALOG_WORLD: Record<Sector, C[]> = { GOL: [...GOL_WORLD, ...NOVOS_WORLD_GOL, ...L24_WORLD_GOL, ...L32_WORLD_GOL, ...L35_WORLD_GOL, ...L38_WORLD_GOL, ...L40_WORLD_GOL, ...L42_WORLD_GOL, ...L45_WORLD_GOL, ...L48_WORLD_GOL, ...L49_WORLD_GOL, ...L50_WORLD_GOL], LAT: [...LAT_WORLD, ...NOVOS_WORLD_LAT, ...L24_WORLD_LAT, ...L32_WORLD_LAT, ...L40_WORLD_LAT, ...L42_WORLD_LAT, ...L45_WORLD_LAT, ...L49_WORLD_LAT, ...L50_WORLD_LAT], ZAG: [...ZAG_WORLD, ...NOVOS_WORLD_ZAG, ...L24_WORLD_ZAG, ...L32_WORLD_ZAG, ...L35_WORLD_ZAG, ...L40_WORLD_ZAG, ...L42_WORLD_ZAG, ...L45_WORLD_ZAG, ...L50_WORLD_ZAG], MEI: [...MEI_WORLD, ...NOVOS_WORLD_MEI, ...L24_WORLD_MEI, ...L32_WORLD_MEI, ...L35_WORLD_MEI, ...L38_WORLD_MEI, ...L40_WORLD_MEI, ...L42_WORLD_MEI, ...L44_WORLD_MEI, ...L45_WORLD_MEI, ...L49_WORLD_MEI, ...L50_WORLD_MEI], ATA: [...ATA_WORLD, ...NOVOS_WORLD_ATA, ...L24_WORLD_ATA, ...L28_WORLD_ATA, ...L29_WORLD_ATA, ...L32_WORLD_ATA, ...L35_WORLD_ATA, ...L37_WORLD_ATA, ...L38_WORLD_ATA, ...L39_WORLD_ATA, ...L40_WORLD_ATA, ...L42_WORLD_ATA, ...L45_WORLD_ATA, ...L49_WORLD_ATA, ...L50_WORLD_ATA] }
+// 🆕 Lote 51 (11/12, pedido do Diego): famosos de 2020–2026 que ainda não tinham carta — sem lenda, todas as categorias
+const L51_WORLD_GOL: C[] = [
+  { name: "Rochet", club: "Nacional-URU", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Al-Owais", club: "Al-Hilal", year: 2022, fame: 3, lo: 68, hi: 78 },
+]
+const L51_WORLD_LAT: C[] = [
+  { name: "Frank Fabra", club: "Boca Juniors", year: 2022, fame: 1, lo: 55, hi: 66 },
+  { name: "Casco", club: "River Plate", year: 2021, fame: 1, lo: 55, hi: 66 },
+  { name: "Saud Abdulhamid", club: "Al-Hilal", year: 2022, fame: 1, lo: 55, hi: 66 },
+]
+const L51_WORLD_ZAG: C[] = [
+  { name: "Al-Bulaihi", club: "Al-Hilal", year: 2022, fame: 1, lo: 55, hi: 66 },
+]
+const L51_WORLD_MEI: C[] = [
+  { name: "James Rodríguez", club: "León", year: 2025, fame: 3, lo: 68, hi: 78 },
+  { name: "Al-Dawsari", club: "Al-Hilal", year: 2022, fame: 3, lo: 68, hi: 78 },
+  { name: "Riqui Puig", club: "LA Galaxy", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Diego Valdés", club: "América do México", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Luciano Acosta", club: "FC Cincinnati", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Igor Coronado", club: "Al-Ittihad", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Mastantuono", club: "River Plate", year: 2025, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Echeverri", club: "River Plate", year: 2024, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Enzo Fernández", club: "River Plate", year: 2022, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Valentín Barco", club: "Boca Juniors", year: 2023, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Zenón", club: "Boca Juniors", year: 2024, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Cristian Medina", club: "Boca Juniors", year: 2023, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Thiago Almada", club: "Atlanta United", year: 2022, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Reus", club: "LA Galaxy", year: 2025, fame: 1, lo: 55, hi: 66 },
+  { name: "Forsberg", club: "New York Red Bulls", year: 2024, fame: 1, lo: 55, hi: 66 },
+  { name: "Jordan Henderson", club: "Al-Ettifaq", year: 2023, fame: 1, lo: 55, hi: 66 },
+  { name: "Shaqiri", club: "Chicago Fire", year: 2022, fame: 1, lo: 55, hi: 66 },
+  { name: "Guardado", club: "León", year: 2024, fame: 1, lo: 55, hi: 66 },
+  { name: "Edwin Cardona", club: "Racing", year: 2023, fame: 1, lo: 55, hi: 66 },
+]
+const L51_WORLD_ATA: C[] = [
+  { name: "Son Heung-min", club: "LAFC", year: 2025, fame: 4, lo: 80, hi: 89 },
+  { name: "Julián Álvarez", club: "River Plate", year: 2022, fame: 4, lo: 80, hi: 89 },
+  { name: "Thomas Müller", club: "Vancouver Whitecaps", year: 2025, fame: 3, lo: 70, hi: 79 },
+  { name: "Bouanga", club: "LAFC", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Merentiel", club: "Boca Juniors", year: 2024, fame: 3, lo: 68, hi: 78 },
+  { name: "Hamdallah", club: "Al-Ittihad", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Ighalo", club: "Al-Hilal", year: 2022, fame: 3, lo: 68, hi: 78 },
+  { name: "Berterame", club: "Monterrey", year: 2024, fame: 3, lo: 68, hi: 78 },
+  { name: "Driussi", club: "Austin FC", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Facundo Torres", club: "Orlando City", year: 2024, fame: 3, lo: 68, hi: 78 },
+  { name: "Marega", club: "Al-Hilal", year: 2022, fame: 1, lo: 55, hi: 66 },
+  { name: "Benteke", club: "DC United", year: 2024, fame: 1, lo: 55, hi: 66 },
+  { name: "Bernardeschi", club: "Toronto", year: 2023, fame: 1, lo: 55, hi: 66 },
+  { name: "Carrasco", club: "Al-Shabab", year: 2024, fame: 1, lo: 55, hi: 66 },
+]
+export const CATALOG_WORLD: Record<Sector, C[]> = { GOL: [...GOL_WORLD, ...NOVOS_WORLD_GOL, ...L24_WORLD_GOL, ...L32_WORLD_GOL, ...L35_WORLD_GOL, ...L38_WORLD_GOL, ...L40_WORLD_GOL, ...L42_WORLD_GOL, ...L45_WORLD_GOL, ...L48_WORLD_GOL, ...L49_WORLD_GOL, ...L50_WORLD_GOL, ...L51_WORLD_GOL], LAT: [...LAT_WORLD, ...NOVOS_WORLD_LAT, ...L24_WORLD_LAT, ...L32_WORLD_LAT, ...L40_WORLD_LAT, ...L42_WORLD_LAT, ...L45_WORLD_LAT, ...L49_WORLD_LAT, ...L50_WORLD_LAT, ...L51_WORLD_LAT], ZAG: [...ZAG_WORLD, ...NOVOS_WORLD_ZAG, ...L24_WORLD_ZAG, ...L32_WORLD_ZAG, ...L35_WORLD_ZAG, ...L40_WORLD_ZAG, ...L42_WORLD_ZAG, ...L45_WORLD_ZAG, ...L50_WORLD_ZAG, ...L51_WORLD_ZAG], MEI: [...MEI_WORLD, ...NOVOS_WORLD_MEI, ...L24_WORLD_MEI, ...L32_WORLD_MEI, ...L35_WORLD_MEI, ...L38_WORLD_MEI, ...L40_WORLD_MEI, ...L42_WORLD_MEI, ...L44_WORLD_MEI, ...L45_WORLD_MEI, ...L49_WORLD_MEI, ...L50_WORLD_MEI, ...L51_WORLD_MEI], ATA: [...ATA_WORLD, ...NOVOS_WORLD_ATA, ...L24_WORLD_ATA, ...L28_WORLD_ATA, ...L29_WORLD_ATA, ...L32_WORLD_ATA, ...L35_WORLD_ATA, ...L37_WORLD_ATA, ...L38_WORLD_ATA, ...L39_WORLD_ATA, ...L40_WORLD_ATA, ...L42_WORLD_ATA, ...L45_WORLD_ATA, ...L49_WORLD_ATA, ...L50_WORLD_ATA, ...L51_WORLD_ATA] }
 
 // ─── BARALHO COMBINADO: TRÊS baralhos juntos (BR + Europa + Resto do Mundo) ──
 // A CARREIRA usa sempre este (mais cartas reais = menos perna-de-pau preenchendo).
