@@ -16718,3 +16718,8 @@ personagens comentando só os dados da edição) · Tuiter (o feed de antes). Bo
   Lendariofc, tudo em ~1h30 na noite de 09/12 (23h42→01h11 UTC). Lendariofc nunca jogou com mais ninguém. MESMA internet (mesmo IP), e-mails nada parecidos. Diego decidiu NÃO ligar (10/12). Não repropor; só volta se piorar MUITO.
 - Médios (só anotado): Cruzeiro EC × Galo fc (7 temp., 6×0, Cruzeiro nunca em sala cheia) · Valde FC × Águias Dourada Pb (5, 5×0, Valde
   criada 05/12 e nunca em sala cheia). Os Mela Cueca × Xerecudos e Naverdathis × Terror das Gurias já anotados em 09/12.
+
+## 📸 11/12 — Carreira online travada com a meta do Instagram
+- Criar sala (passo a passo): 🌐 Carreira online aparece pra TODOS, embaixo do Bafo, travada ("LANÇA COM 5K NO INSTA"), com botão
+  grande de seguir e "lá a gente conta primeiro todos os lançamentos". Quem testa (CO2_TESTERS) segue com o cartão de verdade.
+- Batendo 5 mil: ligar `CO2_GERAL = true` (sport.ts) — só com o OK do Diego.
