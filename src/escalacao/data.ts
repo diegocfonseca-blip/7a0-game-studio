@@ -2253,7 +2253,7 @@ const ATA_EU: C[] = [
   { name: "Arjen Robben", club: "Bayern", year: 2013, fame: 5, lo: 90, hi: 96 },
   { name: "Franck Ribéry", club: "Bayern", year: 2013, fame: 5, lo: 90, hi: 96 },
   { name: "Fernando Torres", club: "Liverpool", year: 2008, fame: 4, lo: 83, hi: 89 },
-  { name: "David Villa", club: "Barcelona", year: 2010, fame: 5, lo: 86, hi: 92 },
+  { name: "David Villa", club: "Valencia", year: 2009, fame: 5, lo: 86, hi: 92, bio: "El Guaje, maior artilheiro da Espanha: 59 gols em 98 jogos. Foram 129 gols em cinco temporadas pelo Valencia, incluindo 28 em 33 partidas de La Liga em 2008/09. Campeão e artilheiro da Euro 2008, campeão mundial em 2010 e autor de um gol na final da Champions de 2011 pelo Barcelona." },
   { name: "Robinho", club: "Real Madrid", year: 2007, fame: 4, lo: 80, hi: 86 },
   { name: "Hulk", club: "Porto", year: 2012, fame: 4, lo: 79, hi: 85 },
   { name: "Filippo Inzaghi", club: "Milan", year: 2003, fame: 5, lo: 88, hi: 96 },
