@@ -16720,3 +16720,8 @@ personagens comentando só os dados da edição) · Tuiter (o feed de antes). Bo
 - Banco: `supabase/migrations/20261211060000_div_segunda.sql` (testado numa transação desfeita). O gatilho em `esc_div_semanas` entrega na virada; só paga `esc_div_testers()` enquanto `esc_div_premios_ligado()` = false. ⏳ APLICAR antes da segunda 14/12 0h, num horário calmo (DDL trava a API 1–3 min).
 - Trava da tela: `DIV_SEGUNDA_GERAL` (sport.ts). Liberar geral = true + `esc_div_premios_ligado()` → true. Fotos: `scripts/mockups/div-segunda-real.png` (`node scripts/foto-div-segunda.mjs` com EMAIL_TESTER).
 - Falta (não feito): selo na lista de jogadores da sala de espera (só chat e ranking por enquanto).
+
+## 🔨 11/12 — Leilão Fantasy (ideia, só mockup)
+- Diego (Cartola parou): modo novo chamado **"Leilão Fantasy"**. Mockup `scripts/mockups/leilao-fantasy.png` (pontos/preços PROVISÓRIOS).
+- Combinado até aqui: leilão às cegas só na largada (100 🪙); rodada todo dia às 21h (time joga sozinho); pontos por jogador (gol, assistência, sem sofrer gol, vitória/empate, capitão ×2); mercado entre rodadas: vende na hora, compra com **lance às cegas** até 20h50, jogador **único na liga** (igual Liga Draft); entrou depois do fechamento = abre na **revelação**; perdeu a disputa → dinheiro volta + **Plano B**; sem nenhum → entra o livre mais barato da posição (jogador real), ninguém joga com buraco. Liga de até 20, 7 rodadas, campeão leva pacote e ponto no ranking.
+- ⏳ Falta o OK dele no mockup e fechar a régua de pontos/preços antes de codar.
