@@ -1545,5 +1545,19 @@
     "year": 1990,
     "src": "/avatars/lendas-v3/frank-rijkaard-milan-1990.webp",
     "transparent": true
+  },
+  {
+    "name": "Matthias Sammer",
+    "club": "Dortmund",
+    "year": 1996,
+    "src": "/avatars/lendas-v3/matthias-sammer-dortmund-1996.webp",
+    "transparent": true
+  },
+  {
+    "name": "David Villa",
+    "club": "Valencia",
+    "year": 2009,
+    "src": "/avatars/lendas-v3/david-villa-valencia-2009.webp",
+    "transparent": true
   }
 ]

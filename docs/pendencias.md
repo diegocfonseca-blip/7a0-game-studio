@@ -16733,7 +16733,17 @@ personagens comentando só os dados da edição) · Tuiter (o feed de antes). Bo
   `supabase/migrations/20261211080000_leilao_fantasy.sql`, função `supabase/functions/fantasy-rodada` (calcula a rodada 1×/dia quando alguém abre depois das 20h50).
   ⏳ Aplicar banco + carregar cartas + publicar a função junto com a publicação das 6h40; depois testar uma liga de verdade.
 
+## 🕵️ Vigia de contas duplas — 10/12
+- FORTE: Daddy & Alice (Fundador nº33) × Lendariofc (conta criada 09/12) — 28 temporadas só os dois, 27 ligas pro Daddy & Alice, 0 pro
+  Lendariofc, tudo em ~1h30 na noite de 09/12 (23h42→01h11 UTC). Lendariofc nunca jogou com mais ninguém. MESMA internet (mesmo IP), e-mails nada parecidos. Diego decidiu NÃO ligar (10/12). Não repropor; só volta se piorar MUITO.
+- Médios (só anotado): Cruzeiro EC × Galo fc (7 temp., 6×0, Cruzeiro nunca em sala cheia) · Valde FC × Águias Dourada Pb (5, 5×0, Valde
+  criada 05/12 e nunca em sala cheia). Os Mela Cueca × Xerecudos e Naverdathis × Terror das Gurias já anotados em 09/12.
+
+## 📸 11/12 — Carreira online travada com a meta do Instagram
+- Criar sala (passo a passo): 🌐 Carreira online aparece pra TODOS, embaixo do Bafo, travada ("LANÇA COM 5K NO INSTA"), com botão
+  grande de seguir e "lá a gente conta primeiro todos os lançamentos". Quem testa (CO2_TESTERS) segue com o cartão de verdade.
+- Batendo 5 mil: ligar `CO2_GERAL = true` (sport.ts) — só com o OK do Diego.
 ## 🦅💚 11/12 — Batismo Sporting Alagoas (SCA)
 - Dono: marcelinho77augusto77 (Batismo 79,90 Pix de 10/12, sem nº de fundador). Várzea, no assento do bot Campo de Terra SC.
 - Código pronto no branch (escudo, mascote "Águia do SCA", manto #013311/#10B810, camisa do salão, data.ts, checa-batismos). Banco FEITO: esc_socios nº 106 + nome reservado (3 formas) + user_colors ouro.
-- ⏳ Falta: Diego confirmar nome do clube ("Sporting Alagoas"? a conta mostrava "Real Torres EC") e nome da mascote; publicar na main. Post: `scripts/posts/batismo-sporting-alagoas.png`.
+- ✅ Diego confirmou nome "Sporting Alagoas" e mascote "Águia do SCA" e mandou publicar (11/12).
