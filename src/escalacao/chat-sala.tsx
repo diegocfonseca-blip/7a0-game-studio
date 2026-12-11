@@ -9,6 +9,7 @@
 //      Aparelho com versão velha ignora o campo e mostra só o texto — não quebra nada.
 //   4) a gaveta não escurece nem bloqueia o jogo: dá pra continuar vendo e tocando no pregão.
 // ⚠️ Nada aqui manda mensagem a mais pelo canal (sem "digitando") — ver a conta do realtime.
+import { SeloDivDaConta } from './div-segunda' // 🏷️ 11/12: selo do campeão de série do Ranking
 import { APOIO_PERKS, type ApoioPerk, stripEmoji, separaFake, SeloFake, comCorDoNome } from './apoio'
 import { tr } from './lang'
 import { podioDeUid } from './vitrine-dados'
@@ -51,7 +52,7 @@ export function ChatCracha({ name, uid, esp }: { name: string; uid?: string | nu
     <span style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start', maxWidth: '100%', verticalAlign: 'top' }}>
       <PodioChatSelo pos={pos} />
       <span style={{ ...OSWALD, display: 'inline-block', fontWeight: 900, fontSize: 10, lineHeight: 1.2, textTransform: 'uppercase', background: p.grad, color: escuro ? '#fff' : INK, border: pos ? `2px solid ${PODIO_BORDA[pos]}` : '1.5px solid #000', boxShadow: pos ? `0 0 0 1px #000, 0 0 6px ${PODIO_BORDA[pos]}99` : undefined, borderRadius: 6, padding: '1px 6px', marginBottom: 3, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-        {p.selo && p.tier !== 'verde' ? `${p.selo} ` : ''}{nomeSemSelo(separaFake(name).nome)}{med ? ` ${med}` : ''}{fake && <SeloFake />}
+        {p.selo && p.tier !== 'verde' ? `${p.selo} ` : ''}{nomeSemSelo(separaFake(name).nome)}{med ? ` ${med}` : ''}{fake && <SeloFake />}{' '}<SeloDivDaConta uid={uid} curto size={9} />
         {/* 👁️ espectador (28/10): está na sala só assistindo, não joga */}
         {esp && <span title="Só assistindo" style={{ marginLeft: 4, background: '#3b2a6b', color: '#fff', borderRadius: 5, padding: '0 4px', fontSize: 9 }}>👁️</span>}
       </span>
