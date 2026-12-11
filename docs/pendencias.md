@@ -16774,3 +16774,11 @@ personagens comentando só os dados da edição) · Tuiter (o feed de antes). Bo
 - ⚠️ A função publicada tem o motor sem os helpers de formação (só usa rodada/pontos/preço) — o repo segue com a cópia inteira e igual.
 - Primeira rodada do Fantasy: 14/12 21h. Primeira virada com prêmio: segunda 14/12 00h.
 - Reverter: prêmio = `esc_div_premios_ligado()` → false + `DIV_SEGUNDA_GERAL = false`; Fantasy = já é só das 2 contas (`esc_fantasy_pode`).
+
+## ⚽ 11/12 (noite) — Leilão Fantasy vira "Cartola de verdade" (Diego: "é igual o Cartola da Globo")
+- Pontos vêm dos JOGOS REAIS do Brasileirão (não da rodada simulada). Quem cria a liga escolhe só o campeonato (Brasileirão 2027; depois outras ligas reais).
+- Começo da liga = criar sala passo a passo + sala de espera IGUAL à da sala rápida (mockup `scripts/mockups/fantasy-criar-sala.png`; a sala de espera do mockup foi desenhada à mão — usar a de verdade). Tirar a escolha 7/19/38 rodadas (segue o calendário real).
+- API escolhida: **API-Football** (Diego "sim"). Sportmonks foi descartada: no Brasileirão ela também NÃO tem bola na trave (filtro "woodwork" vazio na página de cobertura). Bola na trave fica fora dos scouts.
+- Chave salva pelo Diego nos Network secrets do ambiente (host `v3.football.api-sports.io`, header `x-apisports-key`). Conta Free: 100 consultas/dia e SÓ temporadas 2022–2024 ("Free plans do not have access to this season"). Brasileirão = liga id 71; 2026 tem events/lineups/statistics_players = true.
+- Testado 11/12: fixture real 2024 (Grêmio 0x3 Corinthians) devolve por jogador: minutos, nota, chutes total/no gol, gols, assistências, defesas, gols sofridos, passes, desarmes, interceptações, dribles, faltas sofridas/cometidas, cartões, pênaltis, impedimento.
+- Próximo: (1) trocar o motor simulado pelos dados reais (calendário real, mercado fecha antes do 1º jogo da rodada, ao vivo consultando "jogos ao vivo" da liga); testar repassando rodadas reais de 2024 no plano grátis; (2) pra 2026/2027 ao vivo = plano Pro US$ 19/mês (7.500/dia) — Diego decide quando assinar.
