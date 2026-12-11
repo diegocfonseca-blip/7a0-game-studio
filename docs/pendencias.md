@@ -16767,3 +16767,10 @@ personagens comentando só os dados da edição) · Tuiter (o feed de antes). Bo
   (trava `npx tsx scripts/testa-fantasy.mts`: 2,45 gols/jogo), telas `fantasy/fantasy-tela.tsx` (cartão no lobby online), banco
   `supabase/migrations/20261211080000_leilao_fantasy.sql`, função `supabase/functions/fantasy-rodada` (calcula a rodada 1×/dia quando alguém abre depois das 20h50).
   ⏳ Aplicar banco + carregar cartas + publicar a função junto com a publicação das 6h40; depois testar uma liga de verdade.
+
+## 🚀 11/12 (tarde) — publicado: prêmio das divisões (todos) + Leilão Fantasy (Diego + Futpoint)
+- Banco aplicado: `div_segunda`, `leilao_fantasy`, `fantasy_formacao_livre` + 618 cartas + função `fantasy-rodada`. Site: main a71ffc40, deploy verde.
+- Fantasy: formação SAI das posições compradas (Diego: "4 ATA, 2 MEI, 2 ZAG, 2 LAT = 4-2-4"); régua 1 GOL · até 2 LAT/3 ZAG/5 MEI/4 ATA · mín. 3 defesa e 2 meio; os 11 jogam (sem banco). Campinho no mercado, escudos oficiais.
+- ⚠️ A função publicada tem o motor sem os helpers de formação (só usa rodada/pontos/preço) — o repo segue com a cópia inteira e igual.
+- Primeira rodada do Fantasy: 14/12 21h. Primeira virada com prêmio: segunda 14/12 00h.
+- Reverter: prêmio = `esc_div_premios_ligado()` → false + `DIV_SEGUNDA_GERAL = false`; Fantasy = já é só das 2 contas (`esc_fantasy_pode`).
