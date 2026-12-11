@@ -77,7 +77,7 @@ alter table public.esc_fantasy_fechados enable row level security;
 create or replace function public.esc_fantasy_preco(p_carta text, p_dia int)
  returns int language sql stable security definer set search_path to 'public'
 as $$ select coalesce((select preco from esc_fantasy_precos where carta = p_carta and dia <= p_dia order by dia desc limit 1),
-  (select greatest(1, round(((lo + hi) / 2.0 - 52) / 2))::int from esc_fantasy_cartas where id = p_carta)) $$;
+  (select greatest(1, round(((lo + hi) / 2.0 - 52) / 2 * case when titular then 1 else 0.6 end))::int from esc_fantasy_cartas where id = p_carta)) $$;
 
 -- o dia cujo envelope está aberto agora numa liga (largada = -1000) e o dia do preço que vale pra ele
 create or replace function public.esc_fantasy_dia_preco(p_dia int)
@@ -357,7 +357,7 @@ begin
   return r;
 end $$;
 
--- 🏷️ os livres de uma posição, com preço e o que fizeram na última rodada já mostrada
+-- 🏷️ os livres (de uma posição, ou todos com p_pos nulo), com preço e o que fizeram na última rodada já mostrada
 create or replace function public.esc_fantasy_livres(p_liga uuid, p_pos text)
  returns jsonb language plpgsql stable security definer set search_path to 'public'
 as $$
@@ -368,8 +368,8 @@ begin
   select max(dia) into ult from esc_fantasy_rodadas where now() >= esc_fantasy_inicio(dia) + interval '10 minutes';
   return (select coalesce(jsonb_agg(jsonb_build_object('id', k.id, 'nome', k.nome, 'clube', k.clube, 'pos', k.pos, 'titular', k.titular,
       'preco', esc_fantasy_preco(k.id, esc_fantasy_dia_preco(dm)), 'ult', (select pts from esc_fantasy_pontos p where p.dia = ult and p.carta = k.id))
-      order by esc_fantasy_preco(k.id, esc_fantasy_dia_preco(dm)) desc, k.nome), '[]')
-    from esc_fantasy_cartas k where k.pos = p_pos and not exists (select 1 from esc_fantasy_elenco e where e.liga = p_liga and e.carta = k.id));
+      order by k.nome), '[]')
+    from esc_fantasy_cartas k where (p_pos is null or k.pos = p_pos) and not exists (select 1 from esc_fantasy_elenco e where e.liga = p_liga and e.carta = k.id));
 end $$;
 
 -- 📺 a rodada de um dia (jogos + pontos) e as escalações da liga, pra tela ao vivo
