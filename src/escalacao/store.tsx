@@ -71,6 +71,7 @@ import { championsConvidados, potesChampions, calendarioChampions, repescaoChamp
 import type { InternationalCampaign, InternationalHistoryEntry } from './career-international-season'
 import { summarizeInternationalCampaign, artilheirosInternacionais, INTL_ARTILHEIRO_MOEDAS } from './career-international-summary'
 import { validInternationalXI, INTERNATIONAL_CLUBS, isInternationalClubCard, intlDesdeDe } from './career-international'
+import { renomeiaClubeDoDono } from './renomeia-dono'
 import { CATALOG, CATALOG_EU, CATALOG_BOTH, CATALOG_WORLD, makeIncognita, CLASSIC_CLUBS, DIVISION_TEAMS, TIMES_ELITE, VARZEA_TEAMS, EXTRA_D_TEAMS, CRIA_NOMES, CRIA_APELIDOS, newestTeamName, oldChain, clubCanon, LIBERTA_CLUBS, CARTAS_RENOMEADAS } from './data'
 import { stripEmoji, myApoioPerk, loggedEmail } from './apoio'
 import { marcoNovaRecepcaoM2 } from './motor2-recepcao-conta'
@@ -11288,14 +11289,15 @@ function reducerBase(state: EscState, action: Action): EscState {
       return s
     }
     case 'RESUME_CAREER_SOLO': {
+      const svDono = renomeiaClubeDoDono(action.saved) // 🏷️ 11/12: o dono do Sporting Alagoas (carreira salva como Real Torres EC) — ver renomeia-dono.ts
       // retoma a carreira offline salva: restaura o jogo inteiro e reancora o
       // baralho. Identidade sempre local (você é o host, sem sala).
       // 🧮 e passa a trava de sanidade: título a mais que temporada jogada é
       // sujeira de outra carreira — some aqui, na abertura (ver `sanearTitulos`).
-      sanearTitulos(action.saved)
-      setActiveCatalog(action.saved.deckLeague, false, undefined, !!action.saved.oficial)
+      sanearTitulos(svDono)
+      setActiveCatalog(svDono.deckLeague, false, undefined, !!svDono.oficial)
       // nunca retoma numa tela lateral (álbum/ranking) — cai sempre no jogo.
-      const scr = (action.saved.screen === 'album' || action.saved.screen === 'ranking') ? 'season' : action.saved.screen
+      const scr = (svDono.screen === 'album' || svDono.screen === 'ranking') ? 'season' : svDono.screen
       // 🏛️ MULTICLUBES: na carreira NORMAL o técnico é sempre o assento 0. Mas com
       // 2º clube, o comando pode estar em OUTRO assento (você trocou de clube) e o
       // save pode vir torto. `normalizeMultiSeats` crava 1 humano ativo + dormindo
@@ -11303,7 +11305,7 @@ function reducerBase(state: EscState, action: Action): EscState {
       // dois clubes com o mesmo nome. No-op sem 2º clube.
       // 👑 cinto e suspensório: a ficha dos jogadores entra em dia aqui também.
       // É idempotente — se o save já veio sincronizado do leitor, não faz nada.
-      const restored = devolvePreparadorUmaVez(devolveMedicoUmaVez(zeraBicoUmaVez(sincronizaNiveis(migrateTeamNames({ ...action.saved, screen: scr, onlineMode: 'cpu', isHost: true, roomId: '', roomCode: '', roomName: undefined, youIdx: 0, humanCount: 1, careerOnline: true })))))
+      const restored = devolvePreparadorUmaVez(devolveMedicoUmaVez(zeraBicoUmaVez(sincronizaNiveis(migrateTeamNames({ ...svDono, screen: scr, onlineMode: 'cpu', isHost: true, roomId: '', roomCode: '', roomName: undefined, youIdx: 0, humanCount: 1, careerOnline: true })))))
       // 😓📝 CURAS AO ABRIR (13/09, São Luiz FC): liga o gás se a carreira já está em
       // C/B/A (mesmo presa num banner, onde o PLAY_ROUND nunca chegava a ligar) e
       // devolve pro presente contrato que voltou do passado (empréstimo pra SAF).
