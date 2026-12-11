@@ -1559,5 +1559,12 @@
     "year": 2009,
     "src": "/avatars/lendas-v3/david-villa-valencia-2009.webp",
     "transparent": true
+  },
+  {
+    "name": "Antoine Griezmann",
+    "club": "Atlético de Madrid",
+    "year": 2018,
+    "src": "/avatars/lendas-v3/antoine-griezmann-atletico-de-madrid-2018.webp",
+    "transparent": true
   }
 ]

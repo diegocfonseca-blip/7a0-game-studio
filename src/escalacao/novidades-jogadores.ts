@@ -5,6 +5,14 @@
 export interface MudancaJogador { data: string; tipo: 'entrou' | 'saiu' | 'nivel' | 'virou-folk' | 'saiu-folk'; nome: string; baralho: 'BR' | 'EU' | 'MUNDO'; nivel?: string; de?: string; para?: string }
 export const MUDANCAS_JOGADORES: MudancaJogador[] = [
   {
+    "tipo": "nivel",
+    "nome": "Antoine Griezmann",
+    "baralho": "EU",
+    "de": "craque",
+    "para": "lenda",
+    "data": "2026-12-11"
+  },
+  {
     "tipo": "entrou",
     "nome": "Hugo Souza",
     "baralho": "BR",
@@ -413,13 +421,6 @@ export const MUDANCAS_JOGADORES: MudancaJogador[] = [
   {
     "tipo": "entrou",
     "nome": "Thiago Borbas",
-    "baralho": "BR",
-    "nivel": "foi profissional",
-    "data": "2026-12-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Saulo Mineiro",
     "baralho": "BR",
     "nivel": "foi profissional",
     "data": "2026-12-10"
