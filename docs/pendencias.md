@@ -16727,3 +16727,23 @@ personagens comentando só os dados da edição) · Tuiter (o feed de antes). Bo
 - Dono: marcelinho77augusto77 (Batismo 79,90 Pix de 10/12, sem nº de fundador). Várzea, no assento do bot Campo de Terra SC.
 - Código pronto no branch (escudo, mascote "Águia do SCA", manto #013311/#10B810, camisa do salão, data.ts, checa-batismos). Banco FEITO: esc_socios nº 106 + nome reservado (3 formas) + user_colors ouro.
 - ✅ Diego confirmou nome "Sporting Alagoas" e mascote "Águia do SCA" e mandou publicar (11/12).
+## 🏆📣 11/12 — A segunda do Ranking por divisões (feito, SÓ conta do Diego; banco ainda NÃO aplicado)
+## 🏆📣 11/12 — A segunda do Ranking por divisões (PRA TODOS, Diego mandou; publicar + aplicar o banco de manhã cedo)
+- Diego: *"Ok pode fazer tudo isso"* (mockup `scripts/mockups/ranking-divisoes-segunda-v2.png`) + taças no perfil (*"tem q ter diferenciação… q é da série A das divisões"*; o selo fica "🏆 SÉRIE A", o "Ranking" vai só no perfil).
+- 🎁 Top 4 de cada série: cartas (A: lenda/craque/craque/surpresa · B: craque + 3 surpresas · C/D/Várzea: 1 surpresa; com plano o dobro, Lenda+ +1 surpresa — as casas que eram moeda viraram surpresa) + 🪙 moedas pra carreira (`DIV_MOEDAS` em `div-moedas.ts`: A 40/30/20/15 … Várzea 10/8/6/5; os 4 que saem da Fila 5; com plano o dobro). Caem na 1ª carreira que abrir (`PremioDivCarreira`).
+- 📣 Tela da segunda (`DivSegundaHome`, home): prêmio (com "⬆️ subiu" dentro) ou aviso de caiu/voltou pra Fila, com zoeira; ✕ não volta. 🏷️ Selo do campeão de cada série por 1 semana (chat + tabela do ranking; `SeloDivDaConta`). 😂 Aba Amigos: Zoar/Parabéns/Respeito com frase pronta, 1 por amigo por semana; quem recebe vê na home. 🏆 Perfil: "Ranking Online · divisões" com as taças.
+- Banco: `supabase/migrations/20261211060000_div_segunda.sql` (testado numa transação desfeita). O gatilho em `esc_div_semanas` entrega na virada; só paga `esc_div_testers()` enquanto `esc_div_premios_ligado()` = false. ⏳ APLICAR antes da segunda 14/12 0h, num horário calmo (DDL trava a API 1–3 min).
+- Trava da tela: `DIV_SEGUNDA_GERAL` (sport.ts). Liberar geral = true + `esc_div_premios_ligado()` → true. Fotos: `scripts/mockups/div-segunda-real.png` (`node scripts/foto-div-segunda.mjs` com EMAIL_TESTER).
+- Falta (não feito): selo na lista de jogadores da sala de espera (só chat e ranking por enquanto).
+
+## 🔨 11/12 — Leilão Fantasy (ideia, só mockup)
+- Diego (Cartola parou): modo novo chamado **"Leilão Fantasy"**. Mockup `scripts/mockups/leilao-fantasy.png` (pontos/preços PROVISÓRIOS).
+- Combinado até aqui: leilão às cegas só na largada (100 🪙); rodada todo dia às 21h (time joga sozinho); pontos por jogador (gol, assistência, sem sofrer gol, vitória/empate, capitão ×2); mercado entre rodadas: vende na hora, compra com **lance às cegas** até 20h50, jogador **único na liga** (igual Liga Draft); entrou depois do fechamento = abre na **revelação**; perdeu a disputa → dinheiro volta + **Plano B**; sem nenhum → entra o livre mais barato da posição (jogador real), ninguém joga com buraco. Liga de até 20, 7 rodadas, campeão leva pacote e ponto no ranking.
+- 📺 Tela 7 "Ao vivo" (21h): todos os jogos juntos (~10 min), tabela parcial mexendo, feed dos lances só dos jogadores da liga, seu time acendendo; quem chega depois vê resumo + assistir de novo. Sem tráfego novo: rodada sorteada 1× e cada aparelho reproduz no mesmo relógio (igual ao relógio da Copa).
+- ⏳ Falta o OK dele no mockup e fechar a régua de pontos/preços antes de codar.
+- 🛠️ 11/12 (madrugada) CONSTRUÍDO no branch, só Diego + Futpoint (`FANTASY_GERAL = false`, banco `esc_fantasy_pode()`):
+  baralho `docs/fantasy/elenco-*.md` (618 cartas, 20 clubes, pesquisa com fonte; transfermarkt bloqueado em parte — conferir na janela de janeiro)
+  → `node scripts/gera-fantasy.mjs` gera `src/escalacao/fantasy/baralho.ts` + `docs/sql/fantasy-cartas.sql`. Motor puro `fantasy/motor.ts`
+  (trava `npx tsx scripts/testa-fantasy.mts`: 2,45 gols/jogo), telas `fantasy/fantasy-tela.tsx` (cartão no lobby online), banco
+  `supabase/migrations/20261211080000_leilao_fantasy.sql`, função `supabase/functions/fantasy-rodada` (calcula a rodada 1×/dia quando alguém abre depois das 20h50).
+  ⏳ Aplicar banco + carregar cartas + publicar a função junto com a publicação das 6h40; depois testar uma liga de verdade.

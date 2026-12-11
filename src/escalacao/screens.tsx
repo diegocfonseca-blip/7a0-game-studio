@@ -1,4 +1,5 @@
 import { BannerDivisoes } from './banner-divisoes' // 📊 07/12: banner da novidade das divisões (abre 1×, leva pro ranking)
+import { DivSegundaHome } from './div-segunda' // 🏆📣 11/12: a segunda do Ranking por divisões (prêmio, aviso, zoeira) — só testers
 import { corDoClubeReal } from './cores-clubes-reais'
 import {QuickMatchLayout,AuctionIdentity,AuctionPositions} from './shared-game-ui'
 import * as careerSaves from './salvamento/service'
@@ -2589,7 +2590,7 @@ function HomeIlustradaDiego({ resumable, solo, onCareer, onCareers, onOnline, on
       {resumable && <><button type="button" onClick={resumable.resume}>{t('CONTINUAR SALA', 'RESUME ROOM')} {resumable.code}</button><button type="button" onClick={resumable.leave}>{t('SAIR DA SALA', 'LEAVE ROOM')}</button></>}
       {solo && <><button type="button" onClick={solo.resume}>{t('CONTINUAR', 'CONTINUE')} · {solo.teamName} · T{solo.seasonNo}</button><button type="button" onClick={onCareers}>{t('MINHAS CARREIRAS', 'MY CAREERS')}</button></>}
     </> : undefined}
-    notices={<><PacotesDevidos /><PacotesPremioSemana /><BannerDivisoes onIr={() => { requestOnlineDestination('open'); onOnline() }} /><BannerSorteio /><BannerIndicacao /><Co2SessaoNaHome onEntrar={() => { requestOnlineDestination('leagues'); onOnline() }} />{amigosOn && <PedidosNaHome onAbrirAmigos={() => setVerAmigos(true)} />}</>}
+    notices={<><PacotesDevidos /><PacotesPremioSemana /><DivSegundaHome onRanking={() => { requestOnlineDestination('open'); onOnline() }} /><BannerDivisoes onIr={() => { requestOnlineDestination('open'); onOnline() }} /><BannerSorteio /><BannerIndicacao /><Co2SessaoNaHome onEntrar={() => { requestOnlineDestination('leagues'); onOnline() }} />{amigosOn && <PedidosNaHome onAbrirAmigos={() => setVerAmigos(true)} />}</>}
     shop={<LojaButton className="hv3-extra hv3-shop"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 10h18l-2-6H5l-2 6Zm2 0v10h14V10M9 20v-6h6v6M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0" /></svg><span className="hv3-text"><strong>{t('LOJA DO CLUBE', 'CLUB SHOP')}</strong><small>{t('Planos, identidade do clube, moedas e muito mais.', 'Plans, club identity, coins and more.')}</small></span><span aria-hidden="true">→</span></LojaButton>}
     overlays={<>
       {contaAberta && <JanelaConta titulo={t('MINHA CONTA', 'MY ACCOUNT')} onPronto={() => setContaAberta(false)} onFechar={() => setContaAberta(false)} />}
@@ -11368,7 +11369,7 @@ function poolInteiro(extras: CartaExtra[]): WonCard[] {
 // fecha o popup depressa (ou ganha duas de uma vez) acha as cartas no álbum depois e
 // não tem como ligar uma coisa na outra. Agora o pacote anuncia o título, e a pílula
 // de reabrir também.
-export function CardCollectPrompt({ seasonKey, origin = 'online', onClaimed, onGuaranteed, onStatus, saveCards, motivo, nba = false, soLenda = false }: { you?: Manager; seasonKey: string; origin?: 'cpu' | 'online'; onClaimed?: (card: WonCard) => void; onGuaranteed?: (card: WonCard) => void; onStatus?: (s: 'checking' | 'noauth' | 'picking' | 'revealed') => void; saveCards?: { name: string; club: string; year: number }[]; motivo?: string; nba?: boolean; soLenda?: boolean /* 🏆 07/12: pacote do 1º do ranking da semana = lenda garantida */ }) {
+export function CardCollectPrompt({ seasonKey, origin = 'online', onClaimed, onGuaranteed, onStatus, saveCards, motivo, nba = false, soLenda = false, soCraque = false }: { you?: Manager; seasonKey: string; origin?: 'cpu' | 'online'; onClaimed?: (card: WonCard) => void; onGuaranteed?: (card: WonCard) => void; onStatus?: (s: 'checking' | 'noauth' | 'picking' | 'revealed') => void; saveCards?: { name: string; club: string; year: number }[]; motivo?: string; nba?: boolean; soLenda?: boolean /* 🏆 07/12: pacote do 1º do ranking da semana = lenda garantida */; soCraque?: boolean /* 🏆📊 11/12: prêmio do Ranking por divisões = craque garantido */ }) {
   const tabela = nba ? NBA_TABELA : 'user_cards' // 🏀 basquete = gaveta própria (default → futebol idêntico)
   // 'noauth' = campeão sem conta: cartas são só pra quem tem cadastro
   const [status, setStatus] = useState<'checking' | 'noauth' | 'picking' | 'revealed'>('checking')
@@ -11480,7 +11481,7 @@ export function CardCollectPrompt({ seasonKey, origin = 'online', onClaimed, onG
     return un.length ? un : ALL_POOL
   }, [owned, saveCards, colecoesOn, nba, extras])
   // 🏆 07/12: pacote de LENDA garantida (1º do ranking da semana) — o mesmo sorteio, só entre as lendas
-  const packPool = useMemo(() => { if (!soLenda) return packPool0; const l = packPool0.filter(c => c.fame === 5); return l.length ? l : packPool0 }, [packPool0, soLenda])
+  const packPool = useMemo(() => { if (!soLenda && !soCraque) return packPool0; const l = packPool0.filter(c => c.fame === (soLenda ? 5 : 4)); return l.length ? l : packPool0 }, [packPool0, soLenda, soCraque])
   const [opening, setOpening] = useState(false)
   // 🔒 grava a carta na conta (álbum) — RESILIENTE: se o backend cair, guarda no
   // aparelho e re-tenta ao reabrir. NÃO revela: só garante que a carta É do campeão.
@@ -11652,6 +11653,15 @@ const PACOTES_DEVIDOS_K = 'esc-pacotes-devidos-em'
 // ganham aleatórias · e o clã vencedor ganha cartas aleatórias também individualmente"). O banco fecha a semana e grava 1 linha por
 // pacote (`esc_premio_cartas`); aqui, na tela inicial, ele aparece pra abrir com a chave do prêmio (nunca paga 2×). Só da semana de 07/12 em diante. Com plano vêm 2 pacotes (o banco grava as duas linhas).
 const PREMIO_CARTAS_K = 'esc-premio-cartas-em'
+// 🏆📊 11/12: os pacotes do Ranking por divisões vêm pela MESMA fila (`esc_premio_cartas`, tipo 'div' + L/K/S + série + '-' + lugar)
+function motivoDiv(tipo: string): string {
+  const m = /^div([LKS])(\d)-(\d)$/.exec(tipo)
+  if (!m) return tr('🏆 Seu prêmio do Ranking por divisões chegou', '🏆 Your Ranking divisions prize is here')
+  const div = Number(m[2]), pos = Number(m[3])
+  const serie = div === 5 ? tr('Várzea', 'Amateur') : `Série ${'ABCD'[div - 1]}`
+  const oque = m[1] === 'L' ? tr('LENDA garantida', 'guaranteed LEGEND') : m[1] === 'K' ? tr('CRAQUE garantido', 'guaranteed STAR') : tr('carta surpresa', 'surprise card')
+  return tr(`🏆 ${pos}º da ${serie} no Ranking! Pacote com ${oque}`, `🏆 #${pos} in ${serie} in the Ranking! Pack with a ${oque}`)
+}
 export function PacotesPremioSemana() {
   const [lista, setLista] = useState<{ season_key: string; tipo: string; lenda: boolean }[]>([])
   useEffect(() => {
@@ -11676,8 +11686,9 @@ export function PacotesPremioSemana() {
   return (
     <div className="space-y-2">
       {lista.map(t => (
-        <CardCollectPrompt key={t.season_key} seasonKey={t.season_key} origin="online" soLenda={t.lenda}
-          motivo={t.tipo === 'ind1' ? tr('🥇 Você fechou a semana em 1º no ranking! Pacote com LENDA garantida', '🥇 You finished the week #1 in the ranking! Pack with a guaranteed LEGEND')
+        <CardCollectPrompt key={t.season_key} seasonKey={t.season_key} origin="online" soLenda={t.lenda} soCraque={t.tipo.startsWith('divK')}
+          motivo={t.tipo.startsWith('div') ? motivoDiv(t.tipo)
+            : t.tipo === 'ind1' ? tr('🥇 Você fechou a semana em 1º no ranking! Pacote com LENDA garantida', '🥇 You finished the week #1 in the ranking! Pack with a guaranteed LEGEND')
             : t.tipo === 'cla1' ? tr('⚔️ Seu clã foi o 1º da semana! Seu pacote chegou', '⚔️ Your clan was #1 this week! Your pack is here')
             : tr('🏆 Você fechou a semana no pódio do ranking! Seu pacote chegou', '🏆 You finished the week on the ranking podium! Your pack is here')} />
       ))}

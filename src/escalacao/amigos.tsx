@@ -7,6 +7,7 @@
 // · "Online agora" = batida do jogo (`live_beats`) nos últimos 3 min, lida SÓ quando a lista abre — nada de canal nem
 //   mensagem periódica (regra do tráfego, 04/10).
 // · Cada um com a cor do PRÓPRIO plano (grátis = bege) e o presidente só de quem tem (Craque+); sem boneco, vai a inicial.
+import { TacasRanking, DivAmigosSegunda } from './div-segunda' // 🏆📣 11/12 Ranking por divisões
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { createRoot, type Root } from 'react-dom/client'
@@ -218,6 +219,8 @@ export function PerfilPublico({ uid, onClose, onAbrirOutro }: { uid: string; onC
           ]} />
           {/* 🥇 04/12 (Diego: "deixe as medalhas em cima e não embaixo"): as medalhas do pódio semanal moram no palco do perfil */}
         </div>
+        {/* 🏆 11/12 (Diego: "tem q ter diferenciação… q é da série A das divisões"): taças do Ranking por divisões, separadas */}
+        <TacasRanking uid={p.uid} />
 
         {/* 🔥 o rival que ESTA pessoa marcou, com o placar de títulos do online desde o dia em que marcou */}
         {p.rival && <div className="social-profile-rival" style={{ ...caixa, background: '#FFE3D6' }}>
@@ -405,6 +408,7 @@ export function MeusAmigos({ onClose, abaInicial = 'amigos', querCriar }: { onCl
       })()}
 
         {Array.isArray(lista) && aba === 'amigos' && <>
+          <DivAmigosSegunda />{/* 😂 11/12: quem subiu/caiu no Ranking desta segunda, com Zoar/Parabéns/Respeito */}
           {salaEspera && <p className="social-content-card">📣 {tr(`Você está na sala ${salaEspera}: toque em CHAMAR num amigo online e ele recebe o convite na hora.`, `You are in room ${salaEspera}: tap INVITE on an online friend and they get it right away.`)}</p>}
           {recebidos.length > 0 && <details className="social-mobile-requests"><summary>{tr(`✉ ${recebidos.length} PEDIDOS DE AMIZADE`, `✉ ${recebidos.length} FRIEND REQUESTS`)}<small>{tr('Ver pedidos ↓', 'View requests ↓')}</small></summary>{pedidosRecebidos}</details>}
           <div className="social-friend-columns"><div className="social-friend-main">

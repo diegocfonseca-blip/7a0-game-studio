@@ -181,7 +181,8 @@ import { CareerInternationalView, topoInternacional, CarreiraPresidente } from '
 import type { InternationalHistoryEntry } from './career-international-season'
 import { internationalTitleCounts } from './career-international-rank-snapshot'
 import { supabase } from '../lib/supabase'
-import { useSaf2, useBotBanco, usePixMp, useCampo2DLiberado, useMotor2Carreira, useStatsPlacar, useKingsLiberada } from './sport'
+import { useSaf2, useBotBanco, usePixMp, useCampo2DLiberado, useMotor2Carreira, useStatsPlacar, useKingsLiberada, useDivSegunda } from './sport'
+import { moedasDaDiv } from './div-moedas' // 🏆📊 11/12 moedas do Ranking por divisões
 import { LojaButton } from './loja-clube' // 🏢➡️⚽ SAF que vira 2º clube (13/10 · só conta do Diego por enquanto)
 import { ehPagante, precisaMigrar, podeTransferir, EMPRESTIMOS_ENTRE_CLUBES } from './saf2'
 import { Saf2SafPainel, Saf2Clube2Painel, Saf2Migracao } from './saf2-telas'
@@ -3275,6 +3276,34 @@ function PremioSemana() {
   }, [state.seed, state.careerOnline, state.onlineMode, dispatch])
   if (!aviso) return null
   return <div style={{ position: 'fixed', left: '50%', top: 16, transform: 'translateX(-50%)', zIndex: 9999, background: GREEN, color: '#fff', border: `3px solid ${INK}`, borderRadius: 14, boxShadow: `3px 3px 0 ${INK}`, padding: '10px 16px', ...OSWALD, fontWeight: 900, fontSize: 16, whiteSpace: 'nowrap' }}>🏆 +{aviso.moedas} 🪙 {[aviso.pos ? tr(`· ${aviso.pos}º no Ranking da Semana`, `· #${aviso.pos} in the Weekly Ranking`) : '', aviso.cla ? tr(`· clã em ${aviso.cla}º`, `· clan #${aviso.cla}`) : ''].join(' ')}!</div>
+}
+/** 🏆📊 11/12: moedas do top 4 do Ranking por divisões (e dos 4 que saem da Fila) — caem na 1ª carreira que abrir depois da
+ *  segunda. O banco trava 1× por semana (`esc_div_resgata`); o VALOR vem de `DIV_MOEDAS` (div-moedas.ts). Só testers por enquanto. */
+function PremioDivCarreira() {
+  const { state, dispatch } = useEsc()
+  const on = useDivSegunda()
+  const [aviso, setAviso] = useState<number | null>(null)
+  const feito = useRef<number | null>(null)
+  useEffect(() => {
+    if (!on || state.onlineMode === 'online' || !state.careerOnline || !state.seed || feito.current === state.seed) return
+    feito.current = state.seed
+    let vivo = true
+    supabase.rpc('esc_div_moedas_pendentes').then(async ({ data }) => {
+      let soma = 0
+      for (const p of (Array.isArray(data) ? data as { semana: string }[] : [])) {
+        const { data: r } = await supabase.rpc('esc_div_resgata', { p_semana: p.semana, p_seed: state.seed })
+        const x = r as { div: number; pos: number; mov: string | null; dobro: boolean } | null
+        if (!x) continue
+        const div = x.mov === 'entra' ? 6 : x.div
+        dispatch({ type: 'RANKING_DIV_CREDIT', div, pos: x.pos, dobro: !!x.dobro, semana: p.semana })
+        soma += moedasDaDiv(div, x.pos, !!x.dobro)
+      }
+      if (vivo && soma > 0) { setAviso(soma); setTimeout(() => setAviso(null), 6000) }
+    }, () => {})
+    return () => { vivo = false }
+  }, [on, state.seed, state.careerOnline, state.onlineMode, dispatch])
+  if (!aviso) return null
+  return <div style={{ position: 'fixed', left: '50%', top: 64, transform: 'translateX(-50%)', zIndex: 9999, background: GREEN, color: '#fff', border: `3px solid ${INK}`, borderRadius: 14, boxShadow: `3px 3px 0 ${INK}`, padding: '10px 16px', ...OSWALD, fontWeight: 900, fontSize: 16, whiteSpace: 'nowrap' }}>🏆 +{aviso} 🪙 {tr('· prêmio do Ranking por divisões!', '· Ranking divisions prize!')}</div>
 }
 /** 🏦 moedas compradas na LOJA com destino ESTA carreira (`esc_mp_destino`): caem sozinhas quando a carreira abre */
 function DepositoPix() {
@@ -14698,6 +14727,7 @@ export function PyramidSeasonScreen() {
       {onlinePartida.active&&Object.keys(onlinePartida.game?.clinica??{}).length>0&&!onlinePartida.clinica&&<p role="status">{tr('Partida pausada: outro clube está substituindo um jogador machucado.','Match paused: another club is replacing an injured player.')}</p>}
       {visualV2 && <CareerBrand club={state.managers[state.youIdx]?.teamName ?? ''} />}
       <PremioSemana />{/* 🏆 prêmio do top 3 do Ranking da Semana (17/10) */}
+      <PremioDivCarreira />{/* 🏆📊 moedas do top 4 do Ranking por divisões (11/12, testers) */}
       <DepositoPix />{/* 🏦 moedas compradas na Loja pra ESTA carreira caem sozinhas (15/10) */}
       {!visualV2 && barraOn && cabFora && !faixaCalAqui && (
         <FaixaCarr temporada={state.seasonNo ?? 1} div={me ? DIV_NAME[me.div] : ''} pos={!done && me ? me.pos : undefined}

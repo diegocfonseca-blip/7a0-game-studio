@@ -520,6 +520,8 @@ export const LIGA_FECHADA_MIN = 4
 export const RANKING_SEMANA_MOEDAS: Record<1 | 2 | 3, number> = { 1: 30, 2: 20, 3: 10 }
 /** ⚔️ 21/10 (Diego): o clã do pódio da semana paga CADA membro na carreira — 1º 30 · 2º 20 · 3º 10 */
 export const CLA_SEMANA_MOEDAS: Record<1 | 2 | 3, number> = { 1: 30, 2: 20, 3: 10 }
+import { moedasDaDiv } from './div-moedas'
+export { DIV_MOEDAS, moedasDaDiv } from './div-moedas' // 🏆📊 11/12 moedas do Ranking por divisões
 // 🧾 LIVRO-CAIXA (carreira SOLO): registra um lançamento no extrato. É SÓ pra
 // exibição — NUNCA realimenta o caixa de verdade. Ignora o online (lá não tem a
 // aba Finanças) e valor 0. Guarda as últimas ~250 entradas.
@@ -6619,6 +6621,7 @@ type Action =
   | { type: 'BANCO_CREDIT'; coins: number; code: string } // 🏦 Banco Legends: ficha resgatada (RPC já validou/queimou no Supabase) — credita no caixa do clube ATIVO e registra no extrato. Só carreira solo
   | { type: 'CAREER_FROM_QUICK' } // 🪜 "continuar com esse time": o jogo rápido que acabou vira uma CARREIRA — a liga inteira (você + adversários, com os elencos) vira a divisão de estreia. Sem pregão: o time já está montado.
   | { type: 'CLA_SEMANA_CREDIT'; pos: 1 | 2 | 3; semana: string; cla: string } // ⚔️ 21/10: clã no pódio da semana (RPC travou 1× no Supabase) — o VALOR vem do código
+  | { type: 'RANKING_DIV_CREDIT'; div: number; pos: number; dobro: boolean; semana: string } // 🏆📊 11/12 top 4 do Ranking por divisões (RPC trava 1×) — VALOR do código
   | { type: 'RANKING_SEMANA_CREDIT'; pos: 1 | 2 | 3; semana: string } // 🏆 top 3 do Ranking da Semana (RPC já travou 1× no Supabase) — o VALOR vem do código
   | { type: 'SOCIO_CREDIT'; motivo: 'mensal' | 'boas-vindas' } // 🎟️ brinde de sócio (RPC já travou no Supabase, 1× por mês / 1× na vida) — o VALOR vem do código, nunca de fora
   | { type: 'SET_AGENCIA'; cards: AgCard[] } // 🕴️ AGÊNCIA 2.0: grava a convocação dos até 22 "na ativa" (escolhidos do álbum). Só carreira solo nova (agenciaOn)
@@ -14345,6 +14348,17 @@ function reducerBase(state: EscState, action: Action): EscState {
       s.careerCoins = { ...(s.careerCoins ?? {}), [yc]: (s.careerCoins?.[yc] ?? 0) + coins }
       const [dc, mc] = action.semana.split('-').reverse()
       logFin(s, 'reward', `⚔️ Clã ${String(action.cla).slice(0, 20)} em ${action.pos}º nos Clãs da Semana (semana de ${dc}/${mc})`, coins, undefined, yc)
+      return s
+    }
+    case 'RANKING_DIV_CREDIT': {
+      if (s.onlineMode === 'online' || !s.careerOnline) return s
+      const coins = moedasDaDiv(action.div, action.pos, action.dobro)
+      if (!coins) return s
+      const yv = s.managers[s.youIdx]?.id ?? 0
+      s.careerCoins = { ...(s.careerCoins ?? {}), [yv]: (s.careerCoins?.[yv] ?? 0) + coins }
+      const [dv, mv] = action.semana.split('-').reverse()
+      const serie = action.div === 6 ? 'saiu da Fila' : `${action.pos}º na ${action.div === 5 ? 'Várzea' : `Série ${'ABCD'[action.div - 1]}`}`
+      logFin(s, 'reward', `🏆 Ranking por divisões: ${serie} (semana de ${dv}/${mv})`, coins, undefined, yv)
       return s
     }
     case 'RANKING_SEMANA_CREDIT': {
