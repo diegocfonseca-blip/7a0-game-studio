@@ -135,16 +135,38 @@ export function variacao(c: CartaFantasy, pts: number | undefined): number {
   return Math.max(-3, Math.min(3, Math.round((pts - esperado(c)) / 4)))
 }
 
-/** 📐 formações do Fantasy (vagas por posição) */
-export const FORMACOES: Record<string, Record<Sec, number>> = {
-  '4-3-3': { GOL: 1, LAT: 2, ZAG: 2, MEI: 3, ATA: 3 },
-  '4-4-2': { GOL: 1, LAT: 2, ZAG: 2, MEI: 4, ATA: 2 },
-  '4-5-1': { GOL: 1, LAT: 2, ZAG: 2, MEI: 5, ATA: 1 },
-  '3-5-2': { GOL: 1, LAT: 0, ZAG: 3, MEI: 5, ATA: 2 },
-  '3-4-3': { GOL: 1, LAT: 0, ZAG: 3, MEI: 4, ATA: 3 },
+/** 📐 11/12 (Diego: "a formação vai ativar com base no jogador da posição que ele comprar… 4 atacantes, 2 meias, 2 zag e 2 lat
+ *  = 4-2-4; 3 atacantes, 3 meias… = 4-3-3"): NÃO se escolhe formação — ela SAI das posições compradas. Os 11 comprados
+ *  jogam todos (não existe banco). Pra continuar sendo futebol: 1 goleiro, até 2 laterais, até 3 zagueiros, até 5 meias, até
+ *  4 atacantes, e no mínimo 3 na defesa e 2 no meio. A MESMA régua está no banco (`esc_fantasy_cabe`). */
+export const LIMITE_POS: Record<Sec, number> = { GOL: 1, LAT: 2, ZAG: 3, MEI: 5, ATA: 4 }
+export const MIN_DEFESA = 3, MIN_MEIO = 2
+export type Contagem = Record<Sec, number>
+export const contagem = (pos: Sec[]): Contagem => { const q: Contagem = { GOL: 0, LAT: 0, ZAG: 0, MEI: 0, ATA: 0 }; for (const s of pos) q[s]++; return q }
+/** ainda dá pra fechar 11 dentro da régua com essa contagem (parcial)? */
+export function cabe(q: Contagem): boolean {
+  const total = q.GOL + q.LAT + q.ZAG + q.MEI + q.ATA
+  if (total > 11) return false
+  for (const s of Object.keys(LIMITE_POS) as Sec[]) if (q[s] > LIMITE_POS[s]) return false
+  const falta = 11 - total
+  const precisa = (1 - q.GOL) + Math.max(0, MIN_DEFESA - q.LAT - q.ZAG) + Math.max(0, MIN_MEIO - q.MEI)
+  return precisa <= falta
+}
+/** em quais posições ainda cabe mais um */
+export function posicoesQueCabem(q: Contagem): Sec[] {
+  return (['GOL', 'LAT', 'ZAG', 'MEI', 'ATA'] as Sec[]).filter(s => cabe({ ...q, [s]: q[s] + 1 }))
+}
+/** o desenho que a contagem forma: defesa-meio-ataque (ex.: 4-2-4) */
+export function formacaoDe(q: Contagem): string { return `${q.LAT + q.ZAG}-${q.MEI}-${q.ATA}` }
+/** vaga vazia na hora do fechamento: o jogo completa nessa ordem (goleiro, defesa mínima, meio mínimo e depois rumo ao 4-3-3) */
+export function proximaVagaAuto(q: Contagem): Sec | null {
+  const pode = posicoesQueCabem(q)
+  if (!pode.length || q.GOL + q.LAT + q.ZAG + q.MEI + q.ATA >= 11) return null
+  const alvo: Contagem = { GOL: 1, LAT: 2, ZAG: 2, MEI: 3, ATA: 3 }
+  return pode.slice().sort((a, b) => (alvo[b] - q[b]) - (alvo[a] - q[a]))[0]
 }
 
-/** os pontos de UM time na rodada: só quem está escalado (11 da formação), capitão vale × 2 */
+/** os pontos de UM time na rodada: os 11 dele, capitão vale × 2 */
 export function pontosDoTime(escalados: string[], capitao: string | null, pontos: Record<string, PontoDia>): number {
   let s = 0
   for (const id of escalados) { const p = pontos[id]?.pts ?? 0; s += id === capitao ? p * PONTOS.capitao : p }

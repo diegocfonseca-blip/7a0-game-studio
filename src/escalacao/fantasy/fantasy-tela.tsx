@@ -9,7 +9,7 @@ import { supabase } from '../../lib/supabase'
 import { tr } from '../lang'
 import { useFantasy } from '../sport'
 import { avisoFechado, fechaAviso } from '../avisos-fechados'
-import { FORMACOES, PONTOS, RODADA_DURA_MS, type Jogo, type Sec } from './motor'
+import { PONTOS, RODADA_DURA_MS, contagem, formacaoDe, posicoesQueCabem, type Jogo, type Sec } from './motor'
 import { ESCUDOS_OFICIAIS } from '../escudos-oficiais'
 
 const INK = '#0C0C0C', GOLD = '#FFC400', CREME = '#F4ECD6', GREEN = '#1B7A3D', RED = '#C2452F', ROXO = '#7C3AED'
@@ -60,7 +60,8 @@ const ERROS: Record<string, [string, string]> = {
   cheia: ['Liga cheia (20).', 'League full (20).'], poucos: ['Precisa de pelo menos 2 pessoas.', 'Needs at least 2 people.'],
   minimo: ['O lance precisa ser pelo menos o preço do jogador.', 'The bid must be at least the player price.'], bolso: ['Não tem moeda pra esse lance (some os seus lances).', 'Not enough coins for this bid.'],
   vagas: ['Você já tem lance pra todas as vagas do time.', 'You already have bids for every open slot.'], tem_dono: ['Esse jogador já tem dono na liga.', 'That player already has an owner.'],
-  planob_pos: ['O Plano B tem que ser da mesma posição.', 'Plan B must be the same position.'], fechado: ['O mercado está fechado agora.', 'The market is closed now.'],
+  planob_pos: ['O Plano B tem que ser da mesma posição.', 'Plan B must be the same position.'],
+  posicao: ['Não cabe mais ninguém dessa posição no seu time (1 goleiro, até 2 laterais, 3 zagueiros, 5 meias e 4 atacantes; mínimo 3 na defesa e 2 no meio).', 'No more room in that position (1 GK, up to 2 FB, 3 CB, 5 MF, 4 FW; at least 3 defenders and 2 mids).'], fechado: ['O mercado está fechado agora.', 'The market is closed now.'],
 }
 const msgErro = (e?: string) => e ? tr(...(ERROS[e] ?? ['Não deu agora. Tenta de novo.', 'Could not do it now. Try again.'])) : ''
 
@@ -206,16 +207,11 @@ function Espera({ p, onVoltar, recarrega }: { p: Painel; onVoltar: () => void; r
 }
 
 // ── 2 · meu time ──────────────────────────────────────────────────────────────────────────────────────────────
-function escalados(el: CartaEl[], formacao: string): Set<string> {
-  const v = FORMACOES[formacao] ?? FORMACOES['4-3-3']
-  const out = new Set<string>()
-  for (const s of SECS) el.filter(c => c.pos === s).sort((a, b) => b.preco - a.preco).slice(0, v[s]).forEach(c => out.add(c.id))
-  return out
-}
 function MeuTime({ p, recarrega }: { p: Painel; recarrega: () => Promise<void> }) {
-  const [form, setForm] = useState(p.eu.formacao), [cap, setCap] = useState(p.eu.capitao)
-  const esc = useMemo(() => escalados(p.elenco, form), [p.elenco, form])
-  const salva = (f: string, c: string | null) => { setForm(f); setCap(c); void supabase.rpc('esc_fantasy_escalar', { p_liga: p.liga.id, p_formacao: f, p_capitao: c }).then(() => recarrega()) }
+  // 📐 11/12: a formação sai das posições compradas e os 11 jogam todos (não tem banco) — aqui só se escolhe o capitão
+  const [cap, setCap] = useState(p.eu.capitao)
+  const salva = (c: string | null) => { setCap(c); void supabase.rpc('esc_fantasy_escalar', { p_liga: p.liga.id, p_formacao: p.eu.formacao, p_capitao: c }).then(() => recarrega()) }
+  const q = contagem(p.elenco.map(c => c.pos))
   const eu = p.membros.find(m => m.eu)
   const pos = p.membros.findIndex(m => m.eu) + 1
   const valor = p.elenco.reduce((s, c) => s + c.preco, 0)
@@ -224,23 +220,21 @@ function MeuTime({ p, recarrega }: { p: Painel; recarrega: () => Promise<void> }
       {[[String(eu?.total ?? 0), tr('pts total', 'total pts')], [eu?.ultima == null ? '—' : `${eu.ultima >= 0 ? '+' : ''}${eu.ultima}`, tr('última rodada', 'last round')], [`${pos}º`, tr('na liga', 'in league')], [`${p.eu.bolso} 🪙`, tr('no bolso', 'in pocket')]].map(([v, l]) =>
         <div key={l} style={{ flex: 1, background: '#fff', border: `3px solid ${INK}`, borderRadius: 12, textAlign: 'center', padding: '6px 2px', boxShadow: `2px 2px 0 ${INK}` }}><b style={{ ...OSW, display: 'block', fontSize: 20 }}>{v}</b><span style={{ fontSize: 10, fontWeight: 800, color: '#5a5240', textTransform: 'uppercase' }}>{l}</span></div>)}
     </div>
-    <div style={caixa}><p style={tit}>{tr('Formação', 'Formation')}</p>
-      <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>{Object.keys(FORMACOES).map(f => <button key={f} onClick={() => salva(f, cap)} style={{ ...OSW, fontSize: 13, border: `2.5px solid ${INK}`, borderRadius: 9, padding: '4px 10px', cursor: 'pointer', background: form === f ? GOLD : '#fff' }}>{f}</button>)}</div>
-      <p style={{ fontSize: 11.5, fontWeight: 700, color: '#5a5240', margin: '6px 0 0' }}>{tr('Entram os mais caros de cada posição; o resto fica no banco (0 ponto). Toque em C pra escolher o capitão (pontos em dobro).', 'The priciest per position play; the rest sit on the bench. Tap C to pick the captain (double points).')}</p>
+    <div style={caixa}><p style={tit}>{tr('Formação', 'Formation')}: <span style={{ background: GOLD, border: `2px solid ${INK}`, borderRadius: 7, padding: '0 6px' }}>{formacaoDe(q)}</span>{p.elenco.length < 11 && <span style={{ fontSize: 11, color: RED }}> · {tr(`faltam ${11 - p.elenco.length}`, `${11 - p.elenco.length} missing`)}</span>}</p>
+      <p style={{ fontSize: 11.5, fontWeight: 700, color: '#5a5240', margin: 0 }}>{tr('A formação sai das posições que você comprou (ex.: 2 laterais, 2 zagueiros, 2 meias e 4 atacantes = 4-2-4). Os 11 jogam todos. Toque em C pra escolher o capitão (pontos em dobro).', 'Your formation comes from the positions you bought (e.g. 2 full-backs, 2 centre-backs, 2 midfielders, 4 forwards = 4-2-4). All 11 play. Tap C to pick the captain (double points).')}</p>
     </div>
     {SECS.map(s => {
       const lista = p.elenco.filter(c => c.pos === s).sort((a, b) => b.preco - a.preco)
-      const vagas = (FORMACOES[form] ?? FORMACOES['4-3-3'])[s]
-      if (!lista.length && !vagas) return null
-      return <div key={s} style={caixa}><p style={tit}>{tr(...NOME_POS[s])} <span style={{ fontSize: 11, color: '#5a5240' }}>{lista.filter(c => esc.has(c.id)).length}/{vagas}</span></p>
-        {lista.length === 0 && <p style={{ fontSize: 12, fontWeight: 700, color: RED, margin: 0 }}>{tr('Vaga vazia: compre no mercado (senão entra o livre mais barato).', 'Empty slot: buy one (or the cheapest free player goes in).')}</p>}
-        {lista.map(c => { const d = c.preco - c.antes; const joga = esc.has(c.id)
+      if (!lista.length && s !== 'GOL') return null
+      return <div key={s} style={caixa}><p style={tit}>{tr(...NOME_POS[s])} <span style={{ fontSize: 11, color: '#5a5240' }}>{lista.length}</span></p>
+        {lista.length === 0 && <p style={{ fontSize: 12, fontWeight: 700, color: RED, margin: 0 }}>{tr('Sem goleiro: compre no mercado (senão entra o livre mais barato).', 'No keeper: buy one (or the cheapest free one goes in).')}</p>}
+        {lista.map(c => { const d = c.preco - c.antes; const joga = true
           return <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 0', borderTop: '1px solid #0001', opacity: joga ? 1 : 0.5, fontSize: 13.5, fontWeight: 700 }}>
             <EscudoF c={c.clube} size={22} />
             <span style={{ flex: 1, minWidth: 0 }}><b>{c.nome}</b> <span style={{ fontSize: 11, color: '#5a5240' }}>{c.clube}{joga ? '' : ` · ${tr('banco', 'bench')}`}</span></span>
             <span style={{ ...OSW, fontSize: 13 }}>{c.preco}🪙</span>
             <span style={{ ...OSW, fontSize: 12, width: 30, color: d > 0 ? GREEN : d < 0 ? RED : '#888' }}>{d > 0 ? `▲${d}` : d < 0 ? `▼${-d}` : '='}</span>
-            <button disabled={!joga} onClick={() => salva(form, cap === c.id ? null : c.id)} style={{ ...OSW, width: 26, height: 26, borderRadius: '50%', border: `2px solid ${INK}`, background: cap === c.id ? ROXO : '#fff', color: cap === c.id ? '#fff' : INK, cursor: joga ? 'pointer' : 'default', fontSize: 12 }}>C</button>
+            <button disabled={!joga} onClick={() => salva(cap === c.id ? null : c.id)} style={{ ...OSW, width: 26, height: 26, borderRadius: '50%', border: `2px solid ${INK}`, background: cap === c.id ? ROXO : '#fff', color: cap === c.id ? '#fff' : INK, cursor: joga ? 'pointer' : 'default', fontSize: 12 }}>C</button>
           </div> })}
       </div>
     })}
@@ -254,14 +248,15 @@ function MeuTime({ p, recarrega }: { p: Painel; recarrega: () => Promise<void> }
 const LINHAS_CAMPO: Sec[] = ['ATA', 'MEI', 'ZAG', 'GOL']
 type Vaga = { pos: Sec; c?: CartaEl; l?: LanceEu }
 function CampoFantasy({ p, onVaga }: { p: Painel; onVaga: (s: Sec) => void }) {
-  const f = FORMACOES[p.eu.formacao] ?? FORMACOES['4-3-3']
-  const vagasDe = (s: Sec): Vaga[] => {
-    const meus = p.elenco.filter(c => c.pos === s).sort((a, b) => b.preco - a.preco)
-    const lances = p.lances.filter(l => l.pos === s)
-    return Array.from({ length: f[s] }, (_, i) => i < meus.length ? { pos: s, c: meus[i] } : { pos: s, l: lances[i - meus.length] })
-  }
+  // 📐 11/12: o campinho desenha o que você TEM (comprados + lances), e a formação sai disso; as vagas que faltam ficam embaixo
+  const vagasDe = (s: Sec): Vaga[] => [
+    ...p.elenco.filter(c => c.pos === s).sort((a, b) => b.preco - a.preco).map(c => ({ pos: s, c })),
+    ...p.lances.filter(l => l.pos === s).map(l => ({ pos: s, l })),
+  ]
+  const q = contagem([...p.elenco.map(c => c.pos), ...p.lances.map(l => l.pos)])
+  const faltam = 11 - p.elenco.length - p.lances.length
+  const cabem = posicoesQueCabem(q)
   const linha = (s: Sec): Vaga[] => s === 'ZAG' ? (() => { const lat = vagasDe('LAT'); const h = Math.ceil(lat.length / 2); return [...lat.slice(0, h), ...vagasDe('ZAG'), ...lat.slice(h)] })() : vagasDe(s)
-  const banco = SECS.flatMap(s => p.elenco.filter(c => c.pos === s).sort((a, b) => b.preco - a.preco).slice(f[s]))
   const ficha = (v: Vaga, k: number) => {
     const w = 64
     if (v.c) return <div key={k} style={{ width: w, textAlign: 'center' }}>
@@ -284,8 +279,8 @@ function CampoFantasy({ p, onVaga }: { p: Painel; onVaga: (s: Sec) => void }) {
   }
   return <div style={{ ...caixa, padding: 8 }}>
     <div style={{ display: 'flex', alignItems: 'center', marginBottom: 6 }}>
-      <span style={{ ...tit, margin: 0, flex: 1 }}>⚽ {tr('Seu time', 'Your team')} · {p.eu.formacao}</span>
-      <span style={{ fontSize: 10.5, fontWeight: 800, color: '#5a5240' }}>{tr('toque no + pra procurar', 'tap + to search')}</span>
+      <span style={{ ...tit, margin: 0, flex: 1 }}>⚽ {tr('Seu time', 'Your team')} · <span style={{ background: GOLD, border: `2px solid ${INK}`, borderRadius: 7, padding: '0 6px' }}>{formacaoDe(q)}</span></span>
+      <span style={{ fontSize: 10.5, fontWeight: 800, color: faltam > 0 ? RED : GREEN }}>{faltam > 0 ? tr(`faltam ${faltam}`, `${faltam} missing`) : tr('time completo', 'full team')}</span>
     </div>
     <div style={{ position: 'relative', borderRadius: 12, border: `3px solid ${INK}`, overflow: 'hidden', padding: '10px 4px',
       background: `repeating-linear-gradient(180deg, ${GREEN} 0 34px, #166332 34px 68px)` }}>
@@ -296,7 +291,12 @@ function CampoFantasy({ p, onVaga }: { p: Painel; onVaga: (s: Sec) => void }) {
       {LINHAS_CAMPO.map(s => { const vs = linha(s); if (!vs.length) return null
         return <div key={s} style={{ position: 'relative', display: 'flex', justifyContent: 'space-evenly', margin: '6px 0' }}>{vs.map(ficha)}</div> })}
     </div>
-    {banco.length > 0 && <p style={{ fontSize: 11.5, fontWeight: 700, color: '#5a5240', margin: '6px 0 0' }}>🪑 {tr('Banco', 'Bench')}: {banco.map(c => c.nome).join(', ')}</p>}
+    {faltam > 0 && <div style={{ marginTop: 8 }}>
+      <p style={{ fontSize: 11.5, fontWeight: 800, margin: '0 0 5px' }}>{tr('Procurar pra qual posição? A formação vai saindo do que você compra.', 'Which position next? Your formation follows what you buy.')}</p>
+      <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>{SECS.map(s => { const ok = cabem.includes(s)
+        return <button key={s} disabled={!ok} onClick={() => onVaga(s)} style={{ ...OSW, fontSize: 12, border: `2.5px ${ok ? 'solid' : 'dashed'} ${ok ? INK : '#aaa'}`, borderRadius: 9, padding: '4px 10px', cursor: ok ? 'pointer' : 'default', background: ok ? GOLD : '#eee', color: ok ? INK : '#999' }}>+ {s}</button> })}</div>
+      <p style={{ fontSize: 10.5, fontWeight: 700, color: '#5a5240', margin: '5px 0 0' }}>{tr('Régua: 1 goleiro · até 2 laterais · até 3 zagueiros · até 5 meias · até 4 atacantes · mínimo 3 na defesa e 2 no meio.', 'Rule: 1 keeper · up to 2 full-backs · 3 centre-backs · 5 mids · 4 forwards · at least 3 defenders and 2 mids.')}</p>
+    </div>}
   </div>
 }
 
@@ -333,6 +333,7 @@ function Mercado({ p, largada = false, recarrega }: { p: Painel; largada?: boole
   const emLances = p.lances.reduce((s, l) => s + l.valor, 0)
   const vagas = 11 - p.elenco.length
   const lanceDe = (id: string) => p.lances.find(l => l.carta === id)
+  const cabem = posicoesQueCabem(contagem([...p.elenco.map(c => c.pos), ...p.lances.map(l => l.pos)]))
   const dar = async () => {
     if (!alvo) return
     setMsg('')
@@ -401,6 +402,7 @@ function Mercado({ p, largada = false, recarrega }: { p: Painel; largada?: boole
           {meu ? <span style={{ ...OSW, fontSize: 12, color: ROXO, width: 84, textAlign: 'right' }}>✉️ {meu.valor}</span>
             : podeB ? <Btn peq cor={ehB ? ROXO : '#fff'} fg={ehB ? '#fff' : INK} onClick={() => setPlanoB(ehB ? null : c)}>🅱️ {tr('Plano B', 'Plan B')}</Btn>
             : alvo && !ehAlvo ? <span style={{ width: 84 }} />
+            : !ehAlvo && !cabem.includes(c.pos) ? <span style={{ width: 84, fontSize: 10.5, fontWeight: 800, color: '#8a8170', textAlign: 'center', lineHeight: 1.15 }}>{tr('posição cheia', 'position full')}</span>
             : <Btn peq onClick={() => { setAlvo(ehAlvo ? null : c); setValor(c.preco); setPlanoB(null); if (!ehAlvo) setPos(c.pos) }}>{ehAlvo ? tr('Cancelar', 'Cancel') : tr('Dar lance', 'Bid')}</Btn>}
         </div> })}
       {livres && livres.length > mostra && <Btn cor="#fff" fg={INK} onClick={() => setMostra(m => m + 40)}>{tr(`Mostrar mais (${livres.length - mostra})`, `Show more (${livres.length - mostra})`)}</Btn>}

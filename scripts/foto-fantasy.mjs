@@ -28,14 +28,14 @@ const { CARTAS_FANTASY } = await import('../src/escalacao/fantasy/baralho.ts')
 const { rodadaDoDia, precoInicial } = await import('../src/escalacao/fantasy/motor.ts')
 const clubes = [...new Set(CARTAS_FANTASY.map(c => c.clube))].sort()
 const C = n => CARTAS_FANTASY.find(c => c.nome === n)
-const meu = ['Rossi', 'Varela', 'Léo Ortiz', 'Léo Pereira', 'Alex Sandro', 'De Arrascaeta', 'Jorginho', 'Erick Pulgar', 'Pedro', 'Samuel Lino', 'Lucas Moura'].map(C).filter(Boolean)
+const meu = ['Rossi', 'Varela', 'Léo Ortiz', 'Léo Pereira', 'Alex Sandro', 'De Arrascaeta', 'Jorginho', 'Pedro', 'Samuel Lino'].map(C).filter(Boolean)
 const el = meu.map((c, i) => ({ id: c.id, nome: c.nome, clube: c.clube, pos: c.pos, titular: c.titular, preco: precoInicial(c) + (i % 3) - 1, antes: precoInicial(c), pago: precoInicial(c) }))
 const painelF = {
   liga: { id: 'L1', code: 'K7Q2PX', nome: 'Liga dos Parças', status: 'rodando', dono: true, dia_inicio: -3, rodadas: 7 },
   agora: { dia: -2, dia_mercado: -2, fecha: new Date(Date.now() + 3600e3 * 5).toISOString(), inicio: new Date(Date.now() + 3600e3 * 5.2).toISOString() },
   feitas: [-3], eu: { bolso: 12, formacao: '4-3-3', capitao: C('De Arrascaeta').id },
   membros: [{ uid: 'a', time: 'Gama FC', eu: false, total: 71, ultima: 71, qtd: 11 }, { uid: 'b', time: 'Palmeiros', eu: true, total: 64, ultima: 64, qtd: 11 }, { uid: 'c', time: 'Bagres do Jv', eu: false, total: 38, ultima: 38, qtd: 11 }],
-  elenco: el, lances: [{ carta: C('Lucas Moura')?.id ?? 'x', nome: 'Hulk', pos: 'ATA', clube: 'Fluminense', valor: 9, planob: 'y', planob_nome: 'Paulinho', planob_valor: 6 }],
+  elenco: el, lances: [{ carta: C('Hulk')?.id ?? 'x', nome: 'Hulk', pos: 'ATA', clube: 'Fluminense', valor: 9, planob: 'y', planob_nome: 'Paulinho', planob_valor: 6 }],
   revelacao: null,
 }
 const livres = pos => CARTAS_FANTASY.filter(c => (!pos || c.pos === pos) && !meu.includes(c)).map((c, i) => ({ id: c.id, nome: c.nome, clube: c.clube, pos: c.pos, titular: c.titular, preco: precoInicial(c), ult: (i * 7) % 11 - 2 }))
