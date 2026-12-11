@@ -12,6 +12,9 @@ import { Escudo } from './escudos'
 import { stripEmoji } from './apoio'
 import { ApoieButton } from './screens'
 import { abrePerfilSolto, contaValida } from './amigos'
+import { SeloDivDaConta } from './div-segunda'
+import { useDivSegunda } from './sport'
+import { DIV_MOEDAS } from './div-moedas'
 
 const INK = '#0C0C0C', GOLD = '#FFC400', CREME = '#F4ECD6', GREEN = '#1B7A3D', RED = '#C2452F', ROXO = '#7C3AED'
 const OSW = { fontFamily: 'Oswald, sans-serif', fontWeight: 700 } as const
@@ -32,6 +35,14 @@ const nomeDiv = (n: number) => DIVS.find(d => d.n === n)?.nome ?? ''
 
 // 🎁 prêmio dos 4 primeiros (sem plano / ⭐ Craque / 👑 Lenda+ = Craque + 1 surpresa)
 const L = tr('lenda', 'legend'), K = tr('craque', 'star'), S = tr('surpresa', 'surprise')
+// 🏆📊 11/12 (segunda nova, testers): as casas que eram moeda viraram 1 surpresa, porque as moedas agora vêm à parte (DIV_MOEDAS)
+const PREMIO2: Record<number, [string, string][]> = {
+  1: [[`1 ${L}`, `2 ${L}s`], [`1 ${K}`, `2 ${K}s`], [`1 ${K}`, `2 ${K}s`], [`1 ${S}`, `2 ${S}s`]],
+  2: [[`1 ${K}`, `2 ${K}s`], [`1 ${S}`, `2 ${S}s`], [`1 ${S}`, `2 ${S}s`], [`1 ${S}`, `2 ${S}s`]],
+  3: [[`1 ${S}`, `2 ${S}s`], [`1 ${S}`, `2 ${S}s`], [`1 ${S}`, `2 ${S}s`], [`1 ${S}`, `2 ${S}s`]],
+  4: [[`1 ${S}`, `2 ${S}s`], [`1 ${S}`, `2 ${S}s`], [`1 ${S}`, `2 ${S}s`], [`1 ${S}`, `2 ${S}s`]],
+  5: [[`1 ${S}`, `2 ${S}s`], [`1 ${S}`, `2 ${S}s`], [`1 ${S}`, `2 ${S}s`], [`1 ${S}`, `2 ${S}s`]],
+}
 const PREMIO: Record<number, [string, string][]> = {
   1: [[`1 ${L}`, `2 ${L}s`], [`1 ${K}`, `2 ${K}s`], [`1 ${K}`, `2 ${K}s`], [`1 ${S}`, `2 ${S}s`]],
   2: [[`1 ${K}`, `2 ${K}s`], [`1 ${S}`, `2 ${S}s`], [`1 ${S}`, `2 ${S}s`], [`1 ${S}`, `2 ${S}s`]],
@@ -42,6 +53,7 @@ const PREMIO: Record<number, [string, string][]> = {
 
 export function PremiosDivJanela({ div, onClose, onPlanos }: { div: number; onClose: () => void; onPlanos: () => void }) {
   const [d, setD] = useState(div >= 1 && div <= 5 ? div : 1)
+  const nova = useDivSegunda() // 🏆📊 11/12: cartas + moedas pra carreira (testers)
   const cel = (txt: string, bg?: string, extra = false) => (
     <div style={{ padding: '5px 5px', borderTop: '1.5px solid #0C0C0C22', textAlign: 'center', background: bg, fontWeight: 800, fontSize: 12 }}>
       {txt}{extra && <span style={{ color: ROXO }}> + 1 {S}</span>}
@@ -90,13 +102,14 @@ export function PremiosDivJanela({ div, onClose, onPlanos }: { div: number; onCl
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '34px 1fr 1fr 1.35fr', border: `2px solid ${INK}`, borderRadius: 9, overflow: 'hidden' }}>
           {hd('')}{hd(tr('Sem plano', 'No plan'))}{hd('⭐ Craque')}{hd('👑 Lenda+')}
-          {PREMIO[d].map(([sem, dob], i) => (
+          {(nova ? PREMIO2 : PREMIO)[d].map(([sem, dob], i) => (
             <div key={i} style={{ display: 'contents' }}>
-              {cel(`${i + 1}º`)}{cel(sem)}{cel(dob, '#ECEEF2')}{cel(dob, '#FFF4CC', true)}
+              {cel(`${i + 1}º`)}{cel(nova ? `${sem} + ${DIV_MOEDAS[d][i]} 🪙` : sem)}{cel(nova ? `${dob} + ${DIV_MOEDAS[d][i] * 2} 🪙` : dob, '#ECEEF2')}{cel(nova ? `${dob} + ${DIV_MOEDAS[d][i] * 2} 🪙` : dob, '#FFF4CC', true)}
             </div>
           ))}
         </div>
         <p style={{ margin: '6px 0 0', fontSize: 11, fontWeight: 700, color: '#5a5240' }}>{tr('Surpresa = carta aleatória do baralho · craque e lenda vêm garantidos. Lenda+ vale também pra Batismo e Fundador.', 'Surprise = random card from the deck · star and legend are guaranteed. Legend+ also covers Batismo and Founder.')}</p>
+        {nova && <p style={{ margin: '4px 0 0', fontSize: 11, fontWeight: 700, color: GREEN }}>{tr('🪙 As moedas caem na próxima carreira que você abrir. Os 4 que saem da Fila levam 5 🪙 (10 com plano). 🏷️ O 1º de cada série ganha o selo por 1 semana.', '🪙 Coins land in the next career you open. The 4 who leave the queue get 5 🪙 (10 with a plan). 🏷️ Each division winner gets the badge for 1 week.')}</p>}
         <button onClick={onPlanos} style={{ ...OSW, display: 'block', width: '100%', marginTop: 12, fontSize: 15, background: GOLD, color: INK, border: `3px solid ${INK}`, borderRadius: 12, boxShadow: `3px 3px 0 ${INK}`, padding: '10px', cursor: 'pointer' }}>⭐ {tr('VER OS PLANOS', 'SEE THE PLANS')}</button>
       </div>
     </div>,
@@ -182,7 +195,7 @@ export function RankingDivisoes({ logado }: { logado: boolean }) {
             <div onClick={() => { if (contaValida(l.uid)) abrePerfilSolto(l.uid) }} style={{ cursor: contaValida(l.uid) ? 'pointer' : 'default', display: 'flex', alignItems: 'center', gap: 6, padding: '4px 5px', borderTop: '1px solid #0001', background: bg, ...(ehEu ? { border: `2px dashed ${INK}`, borderRadius: 7 } : {}) }}>
               <span style={{ ...OSW, fontSize: 11.5, width: 24 }}>{l.pos}º</span>
               <span style={{ width: 22, display: 'flex', justifyContent: 'center' }}>{time || bat[l.uid] ? <Escudo nome={bat[l.uid] || time} size={20} /> : null}</span>
-              <b style={{ ...OSW, flex: 1, fontSize: 12.5, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{time || '—'}</b>
+              <b style={{ ...OSW, flex: 1, fontSize: 12.5, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{time || '—'} <SeloDivDaConta uid={l.uid} curto size={9.5} /></b>
               <span style={{ ...OSW, fontSize: 12.5, width: 28, textAlign: 'center' }}>{l.pts}</span>
               <span style={{ ...OSW, fontSize: 12, width: 18, textAlign: 'center', color: '#5a5240' }}>{l.t}</span>
             </div>
