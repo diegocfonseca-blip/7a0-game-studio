@@ -1,0 +1,171 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700;800;900&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0C0C0C;--creme:#F4ECD6;--gold:#FFC400;--green:#1B7A3D;--red:#C2452F;--roxo:#7C3AED}
+*{box-sizing:border-box}body{margin:0;background:#1d1b17;font-family:Inter,sans-serif;color:var(--ink);padding:26px}
+h1{font-family:Oswald;color:var(--gold);margin:0 0 4px;font-size:30px;text-transform:uppercase}.sub{color:#e9dfc6;font-weight:600;margin:0 0 18px}
+.row{display:flex;gap:22px;align-items:flex-start}
+.fone{width:390px;flex:none;background:#151412;border-radius:30px;padding:12px;box-shadow:0 0 0 3px #333}
+.tela{background:var(--creme);border-radius:20px;padding:14px;min-height:820px;position:relative;overflow:hidden}
+.lbl{font-family:Oswald;color:#fff;text-align:center;margin:8px 0 0;font-size:14px;letter-spacing:.5px}
+.passos{display:flex;justify-content:space-between;align-items:center;margin:2px 4px 4px}
+.p{width:28px;height:28px;border-radius:99px;border:3px solid var(--ink);display:grid;place-items:center;font-family:Oswald;font-weight:800;background:#ddd;font-size:13px}
+.p.ok{background:var(--green);color:#fff}.p.at{background:var(--gold)}
+.trilha{flex:1;height:3px;background:#bbb}.trilha.ok{background:var(--green)}
+.pl{display:flex;justify-content:space-between;font-size:9.5px;font-weight:800;color:#6b6250;margin:0 0 10px}
+.pn{font-family:Oswald;color:var(--roxo);font-weight:800;font-size:13px;letter-spacing:1px;margin:0 0 6px}
+.box{background:#fff;border:3px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:12px;margin-bottom:12px}
+.bt{font-family:Oswald;font-weight:800;text-transform:uppercase;font-size:20px;display:flex;gap:8px;align-items:center;margin:0 0 8px}
+.num{width:28px;height:28px;border-radius:99px;background:var(--ink);color:var(--gold);display:grid;place-items:center;font-size:15px}
+.cap{font-family:Oswald;font-size:11.5px;color:#6b6250;letter-spacing:1px;text-transform:uppercase;margin:10px 0 6px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.op{border:3px solid var(--ink);border-radius:12px;padding:10px 6px;text-align:center;font-family:Oswald;font-weight:800;font-size:13px;text-transform:uppercase;background:#fff}
+.op.on{background:var(--gold);box-shadow:3px 3px 0 var(--ink)}
+.ex{font-size:11.5px;font-weight:700;color:#4c4535;margin:6px 0 0}
+.jogo{border:3px solid var(--ink);border-radius:14px;margin-bottom:9px;overflow:hidden;background:#fff}
+.jogo .faixa{font-family:Oswald;font-weight:800;font-size:12px;color:#fff;padding:4px 10px;text-transform:uppercase;letter-spacing:.5px}
+.jogo .corpo{padding:9px 12px;display:flex;gap:10px;align-items:center}
+.jogo b{font-family:Oswald;font-size:19px;text-transform:uppercase;display:block}.jogo small{font-size:11.5px;font-weight:600;color:#5a5240}
+.jogo.sel{box-shadow:0 0 0 3px var(--gold),4px 4px 0 3px var(--ink)}
+.ic{font-size:26px;width:34px;text-align:center}
+.selo{font-family:Oswald;font-size:10px;background:var(--roxo);color:#fff;border:2px solid var(--ink);border-radius:6px;padding:0 5px;margin-left:6px;vertical-align:middle}
+.pe{position:absolute;left:14px;right:14px;bottom:14px;display:flex;gap:10px;align-items:center}
+.pe .v{font-family:Oswald;font-weight:700;font-size:17px;color:#5a5240}
+.pe .go{flex:1;background:var(--gold);border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);text-align:center;font-family:Oswald;font-weight:900;font-size:22px;padding:11px}
+.pe .go.verde{background:var(--green);color:#fff}
+.regra{display:flex;gap:8px;font-size:12.5px;font-weight:700;padding:5px 0;border-top:1px solid #0001}.regra:first-of-type{border-top:none}
+.regra span:first-child{width:22px;text-align:center}
+.cab{background:var(--ink);color:var(--creme);border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.cab b{font-family:Oswald;color:var(--gold);font-size:19px;text-transform:uppercase;flex:1}
+.cod{font-family:Oswald;font-size:12px;background:var(--gold);color:var(--ink);border-radius:7px;padding:1px 7px;border:2px solid var(--gold)}
+.jog{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #0001;font-weight:800;font-size:14px}.jog:first-of-type{border-top:none}
+.av{width:30px;height:30px;border-radius:9px;border:2.5px solid var(--ink);display:grid;place-items:center;font-size:15px}
+.dono{font-family:Oswald;font-size:10px;background:var(--ink);color:var(--gold);border-radius:6px;padding:1px 6px;margin-left:auto}
+.ok2{font-family:Oswald;font-size:10px;background:var(--green);color:#fff;border-radius:6px;padding:1px 6px;margin-left:auto}
+.chat{font-size:12.5px;font-weight:600;line-height:1.7}.chat b{font-weight:800}
+.vaga{color:#9a917c;font-weight:700;font-size:13px;padding:7px 0;border-top:1px dashed #0002}
+.lista .item{display:flex;gap:10px;align-items:center;border:3px solid var(--ink);border-radius:14px;padding:9px 11px;background:#fff;margin-bottom:9px;box-shadow:3px 3px 0 var(--ink)}
+.lista .item b{font-family:Oswald;font-size:16px;text-transform:uppercase;display:block}.lista small{font-size:11.5px;font-weight:700;color:#5a5240}
+.tag{font-family:Oswald;font-size:10px;border:2px solid var(--ink);border-radius:6px;padding:0 5px;margin-right:4px}
+.pc{width:1280px;background:#151412;border-radius:18px;padding:12px;margin-top:26px}
+.pc .tela{min-height:640px;padding:22px 26px}
+.pc .cols{display:grid;grid-template-columns:1.15fr 1fr;gap:20px}
+.nota{background:#fff8dc;border:2.5px dashed var(--ink);border-radius:12px;padding:8px 10px;font-size:12px;font-weight:700;margin-top:8px}
+</style></head><body>
+<h1>🔨 Leilão Fantasy · começar igual às outras salas</h1>
+<p class="sub">Mockup (só Diego + Futpoint). Criar sala no passo a passo de sempre → sala de espera de sempre → o dono começa → todos vão pro leilão de largada. Depois a liga fica em "Suas ligas".</p>
+
+<div class="row">
+<!-- 1: o jogo -->
+<div><div class="fone"><div class="tela">
+  <div class="passos"><div class="p at">1</div><div class="trilha"></div><div class="p">2</div><div class="trilha"></div><div class="p">3</div></div>
+  <div class="pl"><span>Jogo</span><span>A liga</span><span>Sala</span></div>
+  <p class="pn">PASSO 1 DE 3</p>
+  <div class="box" style="padding:10px">
+    <p class="bt"><span class="num">1</span>🎮 O jogo</p>
+    <div class="jogo"><div class="faixa" style="background:var(--green)">👍 Recomendado pra começar</div><div class="corpo"><span class="ic">⚡</span><div><b>Sala rápida</b><small>Leilão + campeonato numa noite só.</small></div></div></div>
+    <div class="jogo"><div class="corpo"><span class="ic">📋</span><div><b>Liga Draft</b><small>Começa fraco e reforça no draft.</small></div></div></div>
+    <div class="jogo"><div class="corpo"><span class="ic">🏆</span><div><b>Liga da Turma</b><small>Liga só com seus amigos, que não acaba.</small></div></div></div>
+    <div class="jogo sel"><div class="faixa" style="background:var(--roxo)">🔨 Novo · Série A 2027 de verdade</div><div class="corpo"><span class="ic">🔨</span><div><b>Leilão Fantasy <span class="selo">TESTE</span></b><small>Monte seu time com os jogadores reais da Série A e pontue todo dia às 21h.</small></div></div></div>
+    <div class="jogo"><div class="corpo"><span class="ic">🃏</span><div><b>Bafo</b><small>Suas cartas de campeão valendo.</small></div></div></div>
+  </div>
+  <div class="pe"><span class="v">← Voltar</span><span class="go">Próximo →</span></div>
+</div></div><p class="lbl">1 · O JOGO (celular)</p></div>
+
+<!-- 2: a liga -->
+<div><div class="fone"><div class="tela">
+  <div class="passos"><div class="p ok">✓</div><div class="trilha ok"></div><div class="p at">2</div><div class="trilha"></div><div class="p">3</div></div>
+  <div class="pl"><span>Jogo</span><span>A liga</span><span>Sala</span></div>
+  <p class="pn">PASSO 2 DE 3</p>
+  <div class="box">
+    <p class="bt"><span class="num">2</span>🔨 A liga fantasy</p>
+    <p class="cap">Quantas rodadas</p>
+    <div class="g3"><div class="op on">7 rodadas<br><small style="font-size:10px">1 semana</small></div><div class="op">19 rodadas<br><small style="font-size:10px">turno</small></div><div class="op">38 rodadas<br><small style="font-size:10px">campeonato</small></div></div>
+    <p class="ex">📅 Uma rodada por dia, às 21h. Começa no dia seguinte ao leilão de largada.</p>
+    <p class="cap">Como funciona (vale pra todos)</p>
+    <div class="regra"><span>🇧🇷</span><span>Jogadores <b>reais</b> da Série A 2027 — cada um tem <b>um dono só</b> na liga.</span></div>
+    <div class="regra"><span>✉️</span><span>Largada: leilão às cegas com <b>100 🪙</b> pra montar os 11.</span></div>
+    <div class="regra"><span>📐</span><span>A <b>formação sai das posições que você compra</b> (2 LAT, 2 ZAG, 2 MEI, 4 ATA = 4-2-4).</span></div>
+    <div class="regra"><span>🛒</span><span>Entre as rodadas: vende na hora, compra no envelope até <b>20h50</b> (com Plano B).</span></div>
+    <div class="regra"><span>📺</span><span>Às 21h a rodada passa <b>ao vivo</b> pra liga toda.</span></div>
+  </div>
+  <div class="pe"><span class="v">← Voltar</span><span class="go">Próximo →</span></div>
+</div></div><p class="lbl">2 · A LIGA (celular)</p></div>
+
+<!-- 3: a sala -->
+<div><div class="fone"><div class="tela">
+  <div class="passos"><div class="p ok">✓</div><div class="trilha ok"></div><div class="p ok">✓</div><div class="trilha ok"></div><div class="p at">3</div></div>
+  <div class="pl"><span>Jogo</span><span>A liga</span><span>Sala</span></div>
+  <p class="pn">PASSO 3 DE 3</p>
+  <div class="box">
+    <p class="bt"><span class="num">3</span>🚪 A sala</p>
+    <p class="cap">Nome da liga</p>
+    <div class="op" style="text-align:left;text-transform:none;font-family:Inter;font-weight:700;color:#999">Liga dos Parças</div>
+    <p class="cap">Nome do seu time</p>
+    <div class="op" style="text-align:left;text-transform:none;font-family:Inter;font-weight:700;color:#999">Palmeiros</div>
+    <p class="cap">Entrada</p>
+    <div class="g2"><div class="op">🔓 Aberta</div><div class="op on">🔒 Com senha</div></div>
+    <p class="ex">Até 20 técnicos. Depois que o leilão de largada começa, não entra mais ninguém.</p>
+    <p class="cap">Chat</p>
+    <div class="g2"><div class="op on">💬 Chat ligado</div><div class="op">🔕 Sem chat</div></div>
+  </div>
+  <div class="pe"><span class="v">← Voltar</span><span class="go verde">CRIAR SALA →</span></div>
+</div></div><p class="lbl">3 · A SALA (celular)</p></div>
+
+<!-- 4: sala de espera -->
+<div><div class="fone"><div class="tela">
+  <div class="cab"><b>🔨 Liga dos Parças</b><span class="cod">K7Q2PX</span></div>
+  <div class="box" style="background:#F3ECFF">
+    <p class="bt" style="font-size:16px;color:var(--roxo)">📜 Regras do Leilão Fantasy</p>
+    <div class="regra"><span>🔨</span><span>7 rodadas · todo dia às 21h · 100 🪙 na largada</span></div>
+    <div class="regra"><span>📐</span><span>A formação sai das posições que você comprar</span></div>
+  </div>
+  <div class="box">
+    <p class="bt" style="font-size:16px">👥 Técnicos (3/20)</p>
+    <div class="jog"><span class="av" style="background:#FFC400">👑</span>Palmeiros<span class="dono">DONO</span></div>
+    <div class="jog"><span class="av" style="background:#d9d9d9">⚽</span>Futpoint FC<span class="ok2">NA SALA</span></div>
+    <div class="jog"><span class="av" style="background:#d9d9d9">⚽</span>Bagres do Jv<span class="ok2">NA SALA</span></div>
+    <div class="vaga">+ chame a turma pelo código ou pela lista de salas</div>
+  </div>
+  <div class="box"><p class="bt" style="font-size:16px">💬 Chat</p>
+    <div class="chat"><b>Futpoint FC:</b> vou pegar o Arrascaeta 😈<br><b>Bagres do Jv:</b> só se der mais que eu kkk</div></div>
+  <div class="pe" style="flex-direction:column;gap:6px"><span class="go" style="width:100%">▶ Começar o leilão de largada</span><span style="font-size:11px;font-weight:700;color:#5a5240">Só o dono começa · mínimo 2 técnicos · todos vão juntos</span></div>
+</div></div><p class="lbl">4 · SALA DE ESPERA (celular)</p></div>
+
+<!-- 5: suas ligas -->
+<div><div class="fone"><div class="tela">
+  <div class="cab"><b>Suas ligas</b></div>
+  <div class="lista">
+    <div class="item"><span class="ic">🔨</span><div style="flex:1"><b>Liga dos Parças</b><small><span class="tag" style="background:#F3ECFF">FANTASY</span>Rodada 2 de 7 · você é 2º</small><br><small style="color:var(--red)">⏳ mercado fecha em 04:59</small></div><span class="go" style="font-family:Oswald;font-weight:800;background:var(--gold);border:3px solid var(--ink);border-radius:10px;padding:5px 10px;box-shadow:2px 2px 0 var(--ink)">ABRIR</span></div>
+    <div class="item"><span class="ic">📋</span><div style="flex:1"><b>Draft dos Amigos</b><small><span class="tag">LIGA DRAFT</span>Temporada 3</small></div><span style="font-family:Oswald;font-weight:800;border:3px solid var(--ink);border-radius:10px;padding:5px 10px">ABRIR</span></div>
+    <div class="item"><span class="ic">🏆</span><div style="flex:1"><b>Turma do Bar</b><small><span class="tag">LIGA DA TURMA</span>Temporada 12</small></div><span style="font-family:Oswald;font-weight:800;border:3px solid var(--ink);border-radius:10px;padding:5px 10px">ABRIR</span></div>
+  </div>
+  <div class="nota">Depois da largada ninguém precisa ficar na sala: cada um abre a liga daqui (mercado, Meu time, Tabela, Ao vivo às 21h).</div>
+</div></div><p class="lbl">5 · DEPOIS: SUAS LIGAS (celular)</p></div>
+</div>
+
+<!-- PC: sala de espera -->
+<div class="pc"><div class="tela">
+  <div class="cab"><b>🔨 Liga dos Parças · sala de espera</b><span class="cod">K7Q2PX</span></div>
+  <div class="cols">
+    <div>
+      <div class="box" style="background:#F3ECFF"><p class="bt" style="font-size:17px;color:var(--roxo)">📜 Regras do Leilão Fantasy</p>
+        <div class="regra"><span>🇧🇷</span><span>Jogadores reais da Série A 2027 · cada um tem um dono só na liga</span></div>
+        <div class="regra"><span>✉️</span><span>Largada: leilão às cegas com 100 🪙 pra montar os 11</span></div>
+        <div class="regra"><span>📐</span><span>A formação sai das posições que você compra (ex.: 4-2-4)</span></div>
+        <div class="regra"><span>🛒</span><span>Entre as rodadas: vende na hora, compra no envelope até 20h50 (com Plano B)</span></div>
+        <div class="regra"><span>📺</span><span>7 rodadas · uma por dia às 21h, ao vivo pra liga toda</span></div></div>
+      <div class="box"><p class="bt" style="font-size:17px">💬 Chat</p><div class="chat"><b>Futpoint FC:</b> vou pegar o Arrascaeta 😈<br><b>Bagres do Jv:</b> só se der mais que eu kkk<br><b>Palmeiros:</b> começo em 1 minuto</div></div>
+    </div>
+    <div>
+      <div class="box"><p class="bt" style="font-size:17px">👥 Técnicos (3/20)</p>
+        <div class="jog"><span class="av" style="background:#FFC400">👑</span>Palmeiros<span class="dono">DONO</span></div>
+        <div class="jog"><span class="av" style="background:#d9d9d9">⚽</span>Futpoint FC<span class="ok2">NA SALA</span></div>
+        <div class="jog"><span class="av" style="background:#d9d9d9">⚽</span>Bagres do Jv<span class="ok2">NA SALA</span></div>
+        <div class="vaga">+ chame a turma pelo código ou pela lista de salas</div></div>
+      <div style="background:var(--gold);border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);text-align:center;font-family:Oswald;font-weight:900;font-size:22px;padding:12px">▶ Começar o leilão de largada</div>
+      <p style="text-align:center;font-size:12px;font-weight:700;color:#5a5240">Só o dono começa · mínimo 2 técnicos · todos vão juntos</p>
+    </div>
+  </div>
+</div><p class="lbl">SALA DE ESPERA (computador)</p></div>
+</body></html>
