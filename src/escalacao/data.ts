@@ -2302,7 +2302,7 @@ const ATA_EU: C[] = [
   { name: "Ousmane Dembélé", club: "PSG", year: 2024, fame: 5, lo: 90, hi: 96 },
   { name: "Paulo Dybala", club: "Juventus", year: 2018, fame: 4, lo: 83, hi: 89 },
   { name: "Mauro Icardi", club: "Inter", year: 2018, fame: 4, lo: 80, hi: 86 },
-  { name: "Antoine Griezmann", club: "Atlético de Madrid", year: 2018, fame: 4, lo: 86, hi: 92 },
+  { name: "Antoine Griezmann", club: "Atlético de Madrid", year: 2018, fame: 5, lo: 85, hi: 91, bio: "Maior artilheiro da história do Atlético de Madrid. Fez dois gols na final da Europa League de 2018 e venceu a Supercopa da UEFA no mesmo ano. Campeão mundial com a França em 2018 e melhor jogador e artilheiro da Euro 2016." },
   { name: "Patrick Kluivert", club: "Barcelona", year: 2000, fame: 4, lo: 83, hi: 89 },
   { name: "Jürgen Klinsmann", club: "Inter", year: 1990, fame: 4, lo: 83, hi: 89 },
   { name: "Diego Forlán", club: "Atlético de Madrid", year: 2010, fame: 4, lo: 83, hi: 89 },
