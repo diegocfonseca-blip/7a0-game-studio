@@ -94,6 +94,7 @@ import imperioEscudoImg from './img/imperio-escudo.webp' // 👑🦡 Império FC
 import tunaldoEscudoImg from './img/tunaldo-escudo.webp' // ⚫⚓ Tunaldo FC (faertes9, batismo de 22/11): arte própria do dono
 import vilayolandaEscudoImg from './img/vilayolanda-escudo.webp' // 🐷💚 Vila Yolanda FC (vf291204, Fundador de 30/11): arte própria do dono
 import daddyaliceEscudoImg from './img/daddyalice-escudo.webp' // 🎩🐇 Daddy & Alice in Borderland (mickael.mearepresentacoes, Fundador nº33): arte própria do dono, 10/12
+import sportingAlagoasEscudoImg from './img/sporting-alagoas-escudo.webp' // 🦅💚 Sporting Alagoas (marcelinho77augusto77, Batismo de 11/12): arte própria do dono
 import femininosEscudoImg from './img/femininos-escudo.webp' // 👑🍷 Femininos FC (matheusferrettia, Fundador de 02/12): arte própria do dono
 import betassoEscudoImg from './img/betasso-escudo.webp' // 🎸👑 Sport Clube Betasso (caiomooca2013, Fundador de 23/11): arte própria do dono
 import piritubaEscudoImg from './img/pirituba-escudo.webp' // 🐸👑 Pirituba SF (pedrosilveira0810, Fundador de 23/11): arte própria do dono
@@ -1036,6 +1037,11 @@ const tunaldoEscudoRender = (size: number) => (
 const daddyaliceEscudoRender = (size: number) => (
   <img src={daddyaliceEscudoImg} height={size} width={Math.round(size * 234 / 360)} alt="Daddy & Alice in Borderland" style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
 )
+// 🦅💚 SPORTING ALAGOAS (marcelinho77augusto77, Batismo de 11/12) — Várzea, no assento do bot Campo de Terra SC. 📏 286×360, 28 KB.
+// Escudo verde com faixas brancas, o leão dourado e o "SCA" em cima. Fundo verde chroma tirado; conferido sobre vermelho e creme.
+const sportingAlagoasEscudoRender = (size: number) => (
+  <img src={sportingAlagoasEscudoImg} height={size} width={Math.round(size * 286 / 360)} alt="Sporting Alagoas" style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
+)
 const femininosEscudoRender = (size: number) => (
   <img src={femininosEscudoImg} height={size} width={Math.round(size * 256 / 360)} alt="Femininos FC" style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
 )
@@ -1856,6 +1862,13 @@ export const LOGOS_PRONTAS: Record<string, (size: number) => ReactNode> = {
   'Daddy & Alice in Borderland FC': daddyaliceEscudoRender,
   'Daddy & Alice in Borderland EC': daddyaliceEscudoRender,
   // 👑🍷 Femininos FC (matheusferrettia) — BATISMO FUNDADOR. As formas do nome (regra 20/08). O Society do Zé continua no jogo rápido.
+  // 🦅💚 Sporting Alagoas (marcelinho77augusto77) — BATISMO. As formas do nome (regra 20/08) + o SCA e o nome antigo da conta.
+  'Sporting Alagoas': sportingAlagoasEscudoRender,
+  'Sporting Alagoas FC': sportingAlagoasEscudoRender,
+  'Sporting Alagoas EC': sportingAlagoasEscudoRender,
+  'Sporting Alagoas SC': sportingAlagoasEscudoRender,
+  'SCA': sportingAlagoasEscudoRender,
+  'Real Torres EC': sportingAlagoasEscudoRender,
   'Femininos FC': femininosEscudoRender,
   'Femininos': femininosEscudoRender,
   'Femininos EC': femininosEscudoRender,

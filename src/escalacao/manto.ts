@@ -191,6 +191,8 @@ export const MANTO_CONTAS: Record<string, [string, string]> = {
   'vf291204@gmail.com': ['#025221', '#F2F2F1'],
   // 🎩🐇 Daddy & Alice in Borderland — ROXO e PRETO do losango, MEDIDOS na camisa que o dono mandou (10/12): roxo (#750B73, 42%) e preto (#1C0A19, 51%); gola/punho dourados (#F9AF15).
   'mickael.mearepresentacoes@gmail.com': ['#750B73', '#1C0A19'],
+  // 🦅💚 Sporting Alagoas — VERDE-ESCURO e VERDE-CLARO das listras, MEDIDOS na camisa que o dono mandou (11/12): faixa escura (#013311) e faixa clara (#10B810).
+  'marcelinho77augusto77@gmail.com': ['#013311', '#10B810'],
   // 👑🍷 Femininos FC — PRETO e DOURADO, MEDIDOS na camisa que o dono mandou (02/12): preto do corpo (#140F0B) e o dourado das faixas (#F8B703).
   'matheusferrettia@gmail.com': ['#140F0B', '#F8B703'],
   // 🎸👑 Sport Clube Betasso — GRENÁ e BRANCO, MEDIDOS na camisa que o dono mandou (23/11): grená do corpo (#890329, 44%) e o branco das listras/gola (#F7F4F4, 12%).

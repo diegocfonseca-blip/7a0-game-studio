@@ -16732,3 +16732,8 @@ personagens comentando só os dados da edição) · Tuiter (o feed de antes). Bo
   (trava `npx tsx scripts/testa-fantasy.mts`: 2,45 gols/jogo), telas `fantasy/fantasy-tela.tsx` (cartão no lobby online), banco
   `supabase/migrations/20261211080000_leilao_fantasy.sql`, função `supabase/functions/fantasy-rodada` (calcula a rodada 1×/dia quando alguém abre depois das 20h50).
   ⏳ Aplicar banco + carregar cartas + publicar a função junto com a publicação das 6h40; depois testar uma liga de verdade.
+
+## 🦅💚 11/12 — Batismo Sporting Alagoas (SCA)
+- Dono: marcelinho77augusto77 (Batismo 79,90 Pix de 10/12, sem nº de fundador). Várzea, no assento do bot Campo de Terra SC.
+- Código pronto no branch (escudo, mascote "Águia do SCA", manto #013311/#10B810, camisa do salão, data.ts, checa-batismos). Banco FEITO: esc_socios nº 106 + nome reservado (3 formas) + user_colors ouro.
+- ⏳ Falta: Diego confirmar nome do clube ("Sporting Alagoas"? a conta mostrava "Real Torres EC") e nome da mascote; publicar na main. Post: `scripts/posts/batismo-sporting-alagoas.png`.

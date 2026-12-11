@@ -92,6 +92,7 @@ const BATISMOS = [
   ['lucasnicodemosqq@gmail.com', 'Ceará SP Club'], // 👑⚫ Várzea (19/11, batismo) — no assento do bot Barcelona da Vila
   ['leodicasttro@hotmail.com', 'Império FC'], // 👑🦡 Várzea (20/11, batismo) — no assento do bot Juventude do Churrasco
   ['vf291204@gmail.com', 'Vila Yolanda FC'], // 🐷💚 Várzea (30/11, Fundador) — no assento do bot Boleiros da Brisa
+  ['marcelinho77augusto77@gmail.com', 'Sporting Alagoas'], // 🦅💚 Várzea (11/12, Batismo) — no assento do bot Campo de Terra SC
   ['matheusferrettia@gmail.com', 'Femininos FC'], // 👑🍷 Várzea (02/12, Fundador) — no assento do bot Society do Zé
   ['caiomooca2013@gmail.com', 'Sport Clube Betasso'], // 🎸👑 Várzea (23/11, Fundador) — no assento do bot Falta Técnica FC
   ['pedrosilveira0810@gmail.com', 'Pirituba SF'], // 🐸👑 Várzea (23/11, Fundador) — no assento do bot Doze Contra Onze
@@ -163,7 +164,7 @@ const SOCIOS = [
 
 // 🖋 REGRA NOVA (14/10, Diego): *"melhor deixar fundador só qm faz o fundador… mas qm já tem número de fundador deixe como
 // está"*. Batismo de 79,90 feito daqui pra frente NÃO ganha número — entra aqui. (Quem compra o plano Fundador ganha.)
-const SEM_FUNDADOR = new Set(['lavrasfc.pro@gmail.com', 'faertes9@gmail.com', 'klebim877@gmail.com', 'silviovicente87@gmail.com', 'danicorreafilho@gmail.com', 'pedroglima50@gmail.com', 'ccaonta@gmail.com', 'caelborba@gmail.com', 'oluisantonio.contato@gmail.com', 'sergioricardocf16@gmail.com', 'leoreffattig@gmail.com', 'hugopereirabrito@gmail.com', 'will.a.n@hotmail.com', 'lucasnicodemosqq@gmail.com', 'leodicasttro@hotmail.com'])
+const SEM_FUNDADOR = new Set(['marcelinho77augusto77@gmail.com', 'lavrasfc.pro@gmail.com', 'faertes9@gmail.com', 'klebim877@gmail.com', 'silviovicente87@gmail.com', 'danicorreafilho@gmail.com', 'pedroglima50@gmail.com', 'ccaonta@gmail.com', 'caelborba@gmail.com', 'oluisantonio.contato@gmail.com', 'sergioricardocf16@gmail.com', 'leoreffattig@gmail.com', 'hugopereirabrito@gmail.com', 'will.a.n@hotmail.com', 'lucasnicodemosqq@gmail.com', 'leodicasttro@hotmail.com'])
 const olha = ([email, clube], ehSocio) => {
   const k = chave(clube); const falta = []
   if (!LOGOS.has(k)) falta.push('escudo próprio')
