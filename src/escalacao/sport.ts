@@ -256,7 +256,7 @@ function applyDivisoes(email?: string | null): void {
 // top 4 (cartas + moedas pra carreira), aviso de quem caiu/entrou/saiu, selo do campeão, zoeira entre amigos e taças no perfil.
 // Banco: migration 20261211060000_div_segunda.sql (o banco também só paga as contas de `esc_div_testers()` enquanto
 // `esc_div_premios_ligado()` = false). Liberar geral = DIV_SEGUNDA_GERAL = true + ligar os prêmios no banco.
-const DIV_SEGUNDA_GERAL = false
+const DIV_SEGUNDA_GERAL = true // 🟢 11/12: Diego "pode ativar e publicar… p todos… se não quem ganhar não leva"
 const DIV_SEGUNDA_TESTERS = new Set(['diego.c.fonseca@gmail.com'])
 let divSegundaOk = DIV_SEGUNDA_GERAL
 function applyDivSegunda(email?: string | null): void {
