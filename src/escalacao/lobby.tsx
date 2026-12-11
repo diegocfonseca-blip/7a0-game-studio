@@ -80,6 +80,8 @@ import { barradoNoChat, avisoBarrado, limpaOfensa } from './chat-filtro' // 🚫
 import { tr, getLang } from './lang' // 🌐 BR/EN do futebol (botão no header)
 import { ChatCracha, ChatCita, ChatRespondendo, citacao, reValido, type ChatRe } from './chat-sala'
 import { getSport, useSport, usePregaoAberto, useEnvelopeUnicoLiberado, useAmigos, useLigaVice, useLigaDraftLiberada, useMinhaLigaDraft, useRelampagoLiberado, useTurnoUnicoLiberado, useEuroLiberada, useAmericaLiberada, useLibertaSalaLiberada, useSuperMundialLiberado, CHAMPIONS_SALA_GERAL, useCarreiraOnline2, useCampo2DLiberado, useTroca2DSala, useSalasVisualNovo, useSalasListaNova, useSalasEsperaNova, useTelaPC, useCasaLucaLiberada } from './sport'
+import { FantasyCartao } from './fantasy/fantasy-tela' // 🔨 11/12 Leilão Fantasy (teste)
+import { useFantasy } from './sport'
 import { Co2Painel, Co2Criar, Co2Espera, Co2Regras, Co2SuasCarreiras, type Co2LayoutProps, type Co2Criada, type Co2Cfg } from './co2-telas'
 import { co2Fechar, co2DaSala, co2PodeEntrar, co2Sair, co2Excluir } from './co2'
 import { montaCarry, type EntradaLiga } from './liga-draft' // 📋 Liga Draft (19/10)
@@ -897,6 +899,7 @@ export function EscLobby() {
   const chaveModo = (m: { v: string; draft?: boolean; minha?: boolean; kings?: boolean; vice?: boolean }) => m.vice ? 'vice' : m.kings ? 'kings' : m.v === 'liga' ? (m.minha ? 'liga-minha' : m.draft ? 'liga-draft' : 'liga') : m.v
   const amigosOn = useAmigos() // 👥 18/10: amigos + perfil (pra todos desde 19/10)
   const co2On = useCarreiraOnline2() // 🌐 carreira online v2 (19/10, só Diego)
+  const fantasyOn = useFantasy() // 🔨 11/12 Leilão Fantasy (só Diego + Futpoint)
   const [perfilUid, setPerfilUid] = useState<string | null>(null)
   const [verAmigos, setVerAmigos] = useState(false) // 👥 19/10: "Chamar amigos" na sala de espera abre a lista com 📣 CHAMAR
   const meuRival = useMeuRival() // 🔥 o rival ganha uma chama do lado do nome na lista de técnicos
@@ -5799,7 +5802,7 @@ export function EscLobby() {
         </div>
       )}
       {salasNovo && <div className="space-y-5">{blocoCarreiras}</div>}
-      {onlineHub ? (co2On || souCriador) && <OnlineLobbyTools>{painelCarreiraTeste}<AdminButton /></OnlineLobbyTools> : <AdminButton />}
+      {onlineHub ? (co2On || souCriador || fantasyOn) && <OnlineLobbyTools>{painelCarreiraTeste}<FantasyCartao /><AdminButton /></OnlineLobbyTools> : <><FantasyCartao /><AdminButton /></>}
       <OnlineLobbyFooter enabled={onlineHub}>
       {!visitante && <button onClick={() => { if (!window.confirm(tr('Sair da conta? Você vai precisar entrar de novo (e-mail/senha ou Google) da próxima vez.', 'Sign out? You will need to sign in again (e-mail/password or Google) next time.'))) return; clearSavedRoom(); logout() }} className="text-white/30 text-xs underline w-full text-center">{tr('Sair da conta', 'Sign out')}</button>}
       {!onlineHub && <button onClick={() => { clearSavedRoom(); dispatch({ type: 'GO_LOBBY' }) }} className="text-white/40 text-sm underline w-full text-center">{tr('← Menu inicial', '← Main menu')}</button>}

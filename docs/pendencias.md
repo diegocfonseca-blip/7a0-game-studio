@@ -16726,3 +16726,9 @@ personagens comentando só os dados da edição) · Tuiter (o feed de antes). Bo
 - Combinado até aqui: leilão às cegas só na largada (100 🪙); rodada todo dia às 21h (time joga sozinho); pontos por jogador (gol, assistência, sem sofrer gol, vitória/empate, capitão ×2); mercado entre rodadas: vende na hora, compra com **lance às cegas** até 20h50, jogador **único na liga** (igual Liga Draft); entrou depois do fechamento = abre na **revelação**; perdeu a disputa → dinheiro volta + **Plano B**; sem nenhum → entra o livre mais barato da posição (jogador real), ninguém joga com buraco. Liga de até 20, 7 rodadas, campeão leva pacote e ponto no ranking.
 - 📺 Tela 7 "Ao vivo" (21h): todos os jogos juntos (~10 min), tabela parcial mexendo, feed dos lances só dos jogadores da liga, seu time acendendo; quem chega depois vê resumo + assistir de novo. Sem tráfego novo: rodada sorteada 1× e cada aparelho reproduz no mesmo relógio (igual ao relógio da Copa).
 - ⏳ Falta o OK dele no mockup e fechar a régua de pontos/preços antes de codar.
+- 🛠️ 11/12 (madrugada) CONSTRUÍDO no branch, só Diego + Futpoint (`FANTASY_GERAL = false`, banco `esc_fantasy_pode()`):
+  baralho `docs/fantasy/elenco-*.md` (618 cartas, 20 clubes, pesquisa com fonte; transfermarkt bloqueado em parte — conferir na janela de janeiro)
+  → `node scripts/gera-fantasy.mjs` gera `src/escalacao/fantasy/baralho.ts` + `docs/sql/fantasy-cartas.sql`. Motor puro `fantasy/motor.ts`
+  (trava `npx tsx scripts/testa-fantasy.mts`: 2,45 gols/jogo), telas `fantasy/fantasy-tela.tsx` (cartão no lobby online), banco
+  `supabase/migrations/20261211080000_leilao_fantasy.sql`, função `supabase/functions/fantasy-rodada` (calcula a rodada 1×/dia quando alguém abre depois das 20h50).
+  ⏳ Aplicar banco + carregar cartas + publicar a função junto com a publicação das 6h40; depois testar uma liga de verdade.
