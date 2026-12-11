@@ -74,7 +74,7 @@ for (const tela of (process.env.TELAS || 'lista,time,mercado,aovivo').split(',')
     await p.getByText('Liga dos Parças').first().click(); await p.waitForTimeout(1500)
     const aba = { time: 'Meu time', mercado: 'Mercado', aovivo: 'Ao vivo' }[tela]
     await p.getByRole('button', { name: aba }).first().click(); await p.waitForTimeout(1500)
-    if (tela === 'mercado') { await p.locator('select').first().selectOption('Flamengo'); await p.waitForTimeout(400); await p.getByText('Mercado', { exact: false }).first().scrollIntoViewIfNeeded() }
+    if (tela === 'mercado') { await p.getByRole('button', { name: 'Flamengo' }).first().click(); await p.waitForTimeout(800); await p.getByText('Mercado', { exact: false }).first().scrollIntoViewIfNeeded() }
   }
   await p.evaluate(() => document.getElementById('ll-cookies')?.remove())
   await p.screenshot({ path: `scripts/mockups/fantasy-real-${tela}.png`, fullPage: true })
