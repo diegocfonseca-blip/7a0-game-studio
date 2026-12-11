@@ -14,6 +14,11 @@ create or replace function public.esc_div_testers()
  returns text[] language sql immutable set search_path to 'public'
 as $$ select array['diego.c.fonseca@gmail.com'] $$;
 
+-- 🟢 11/12 (Diego: "pode ativar e publicar mas p todos… se não quem ganhar não leva"): prêmio ligado pra todo mundo
+create or replace function public.esc_div_premios_ligado()
+ returns boolean language sql immutable set search_path to 'public'
+as $$ select true $$;
+
 create table if not exists public.esc_div_premio (
   semana date not null, user_id uuid not null,
   div smallint not null, pos int not null, mov text,

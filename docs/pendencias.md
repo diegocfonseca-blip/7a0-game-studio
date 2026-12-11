@@ -16713,7 +16713,7 @@ personagens comentando só os dados da edição) · Tuiter (o feed de antes). Bo
 - ✅ Publicado em 10/12 de madrugada (Diego: "Sim"), só pras 2 contas.
 - Reverter: em `vitrine-salas.tsx`, `TuiterNaAba` volta a renderizar `TuiterComunidade` (e o rótulo volta pra "🐤 Tuiter").
 
-## 🏆📣 11/12 — A segunda do Ranking por divisões (feito, SÓ conta do Diego; banco ainda NÃO aplicado)
+## 🏆📣 11/12 — A segunda do Ranking por divisões (PRA TODOS, Diego mandou; publicar + aplicar o banco de manhã cedo)
 - Diego: *"Ok pode fazer tudo isso"* (mockup `scripts/mockups/ranking-divisoes-segunda-v2.png`) + taças no perfil (*"tem q ter diferenciação… q é da série A das divisões"*; o selo fica "🏆 SÉRIE A", o "Ranking" vai só no perfil).
 - 🎁 Top 4 de cada série: cartas (A: lenda/craque/craque/surpresa · B: craque + 3 surpresas · C/D/Várzea: 1 surpresa; com plano o dobro, Lenda+ +1 surpresa — as casas que eram moeda viraram surpresa) + 🪙 moedas pra carreira (`DIV_MOEDAS` em `div-moedas.ts`: A 40/30/20/15 … Várzea 10/8/6/5; os 4 que saem da Fila 5; com plano o dobro). Caem na 1ª carreira que abrir (`PremioDivCarreira`).
 - 📣 Tela da segunda (`DivSegundaHome`, home): prêmio (com "⬆️ subiu" dentro) ou aviso de caiu/voltou pra Fila, com zoeira; ✕ não volta. 🏷️ Selo do campeão de cada série por 1 semana (chat + tabela do ranking; `SeloDivDaConta`). 😂 Aba Amigos: Zoar/Parabéns/Respeito com frase pronta, 1 por amigo por semana; quem recebe vê na home. 🏆 Perfil: "Ranking Online · divisões" com as taças.
