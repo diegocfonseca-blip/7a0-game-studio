@@ -30,3 +30,5 @@ window.CENAS = [
  ...ONDE(),
  FIM('⚽ CRIA O SEU CLUBE'),
 ]
+
+window.DUR_NARRA=[4.48, 5.92, 6.0, 5.28, 5.84, 5.44, 2.8, 3.36, 4.4]

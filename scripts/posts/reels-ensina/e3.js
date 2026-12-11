@@ -34,3 +34,5 @@ window.CENAS = [
  ...ONDE(),
  FIM('📲 ESCOLHE O MODO E CHAMA A TURMA'),
 ]
+
+window.DUR_NARRA=[4.24, 7.14, 4.48, 5.28, 6.32, 3.28, 2.72, 3.45, 4.37]

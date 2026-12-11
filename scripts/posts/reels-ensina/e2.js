@@ -29,3 +29,5 @@ window.CENAS = [
  ...ONDE(),
  FIM('🔨 DÁ O SEU LANCE'),
 ]
+
+window.DUR_NARRA=[5.44, 5.12, 6.02, 6.54, 6.56, 4.24, 2.64, 5.12, 6.56]

@@ -42,3 +42,5 @@ window.CENAS = [
   ${BONECO(280, 1060, 520, 0.2)}` },
  FIM('📲 CRIA A SALA E CHAMA A TURMA'),
 ]
+
+window.DUR_NARRA=[5.52, 6.24, 3.7, 5.06, 5.36, 6.13, 3.13, 7.49]

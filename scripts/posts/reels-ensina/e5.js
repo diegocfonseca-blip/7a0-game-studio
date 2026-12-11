@@ -25,3 +25,5 @@ window.CENAS = [
  ...ONDE(),
  FIM('🗺️ CRIA O SEU CLUBE'),
 ]
+
+window.DUR_NARRA=[4.48, 6.32, 5.68, 4.8, 5.28, 2.8, 3.36, 4.64]
