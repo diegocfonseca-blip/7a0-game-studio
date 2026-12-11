@@ -1,0 +1,47 @@
+// 🎓 ajudantes dos reels que ENSINAM o jogo (10/12) — mesmo padrão dos reels-5 (fim.js) + o boneco do video-boneco
+// 🧍 o boneco apresentador (desenho nosso, sem rosto de ninguém). Fala sozinho enquanto a cena roda (reels.html anima .bon)
+const SVG_BONECO = `<svg viewBox="0 0 600 760"> <g stroke="#0C0C0C" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"> <path d="M40 760 C40 600 90 520 190 492 L410 492 C510 520 560 600 560 760 Z" fill="#FFD21F"/> <path d="M110 760 L120 640" fill="none" stroke-width="6"/><path d="M490 760 L480 640" fill="none" stroke-width="6"/> <rect x="250" y="400" width="100" height="100" rx="20" fill="#E9B48A"/> <path d="M215 490 Q300 590 385 490 L360 486 Q300 552 240 486 Z" fill="#1B7A3D"/> <path d="M120 540 Q70 610 80 700" fill="none" stroke="#0C0C0C" stroke-width="74"/><path d="M120 540 Q70 610 80 700" fill="none" stroke="#FFD21F" stroke-width="58"/> <g class="anteE" style="transform-origin:80px 700px"> <path d="M80 700 L190 600" stroke="#0C0C0C" stroke-width="62"/><path d="M80 700 L190 600" stroke="#E9B48A" stroke-width="46"/> <circle cx="198" cy="590" r="40" fill="#E9B48A"/><path d="M180 560 Q170 540 190 538" fill="none" stroke-width="7"/> </g> <path d="M480 540 Q530 610 520 700" fill="none" stroke="#0C0C0C" stroke-width="74"/><path d="M480 540 Q530 610 520 700" fill="none" stroke="#FFD21F" stroke-width="58"/> <g class="anteD" style="transform-origin:520px 700px"> <path d="M520 700 L410 600" stroke="#0C0C0C" stroke-width="62"/><path d="M520 700 L410 600" stroke="#E9B48A" stroke-width="46"/> <circle cx="402" cy="590" r="40" fill="#E9B48A"/><path d="M420 560 Q430 540 410 538" fill="none" stroke-width="7"/> </g> <g class="cabeca" style="transform-origin:300px 420px"> <circle cx="152" cy="300" r="34" fill="#E9B48A"/><circle cx="448" cy="300" r="34" fill="#E9B48A"/> <circle cx="452" cy="340" r="9" fill="#FFC400" stroke-width="5"/> <ellipse cx="300" cy="285" rx="150" ry="160" fill="#E9B48A"/> <path d="M150 270 C140 150 230 95 320 105 C410 112 465 170 452 268 C440 220 420 200 395 190 C350 205 290 200 245 175 C230 205 190 225 150 270 Z" fill="#2A1A12"/> <path d="M245 175 C280 150 340 140 395 190" fill="none" stroke="#4a3022" stroke-width="10"/> <circle cx="205" cy="345" r="22" fill="#F08B7A" stroke="none" opacity=".45"/><circle cx="395" cy="345" r="22" fill="#F08B7A" stroke="none" opacity=".45"/> <g class="sobr"><rect x="200" y="226" width="80" height="18" rx="9" fill="#2A1A12" transform="rotate(-6 240 235)"/><rect x="320" y="226" width="80" height="18" rx="9" fill="#2A1A12" transform="rotate(6 360 235)"/></g> <g class="olhos" style="transform-origin:300px 290px"> <ellipse cx="240" cy="290" rx="30" ry="34" fill="#fff" stroke-width="6"/><ellipse cx="360" cy="290" rx="30" ry="34" fill="#fff" stroke-width="6"/> <g class="pup"><circle cx="246" cy="294" r="14" fill="#0C0C0C" stroke="none"/><circle cx="366" cy="294" r="14" fill="#0C0C0C" stroke="none"/> <circle cx="251" cy="288" r="5" fill="#fff" stroke="none"/><circle cx="371" cy="288" r="5" fill="#fff" stroke="none"/></g> <g style="display:none" font-family="Osw" font-size="52" fill="#1B7A3D" stroke="none" text-anchor="middle"><text x="240" y="310">$</text><text x="360" y="310">$</text></g> </g> <path d="M300 300 Q288 345 300 350 Q312 352 318 344" fill="none" stroke-width="7"/> <g class="boca" style="transform-origin:300px 392px"> <ellipse cx="300" cy="392" rx="56" ry="30" fill="#5a1010" stroke-width="8"/> <rect x="262" y="364" width="76" height="14" rx="6" fill="#fff" stroke="none"/> <ellipse cx="300" cy="410" rx="30" ry="12" fill="#E8667A" stroke="none"/> </g> </g> <g><rect x="500" y="540" width="90" height="230" rx="40" fill="#C2452F"/> <path d="M515 580 H575 M515 620 H575 M515 660 H575 M515 700 H575" stroke="#7d1d10" stroke-width="6"/></g> </g> </svg>`
+window.BONECO = (left, top, w = 520, at = 0, extra = '') => `<div class="bon" data-in="sobe" data-at="${at}" data-at2="${at}" style="left:${left}px;top:${top}px;width:${w}px;${extra}">${SVG_BONECO}</div>`
+// 💬 balão de fala do boneco (história)
+window.FALA = (txt, left, top, at, rot = -2, cls = '') => `<div class="balao b ${cls}" data-in="pop" data-at="${at}" data-rot="${rot}" style="left:${left}px;top:${top}px;font-size:50px;max-width:640px">${txt}</div>`
+// 🔢 o número grande do passo
+window.PASSO = (n, top = 110) => `<div data-in="pop" data-at="0" data-rot="-6" style="position:absolute;left:60px;top:${top}px;width:170px;height:170px;border-radius:50%;background:#FFC400;color:#0C0C0C;border:9px solid #0C0C0C;box-shadow:10px 10px 0 #0C0C0C;display:flex;align-items:center;justify-content:center;font-size:120px;text-shadow:none">${n}</div>`
+// 📱 celular com uma tela REAL do jogo (corta pelo alto; top/left/largura em px)
+window.FONE = (src, left, top, w, h, at = 0, rot = 0) => `<div class="fone" data-in="sobe" data-at="${at}" data-rot="${rot}" style="left:${left}px;top:${top}px;width:${w}px;height:${h}px"><img src="${src}"></div>`
+// 🌐 navegador digitando o site
+window.NAV = (top, at) => `<div data-in="sobe" data-at="${at}" style="position:absolute;left:70px;right:70px;top:${top}px;background:#F4ECD6;border:9px solid #0C0C0C;border-radius:34px;box-shadow:12px 12px 0 #0C0C0C;padding:22px 26px;text-shadow:none;color:#0C0C0C">
+ <div style="display:flex;gap:14px;margin-bottom:18px"><i style="width:30px;height:30px;border-radius:50%;background:#E8503A;border:4px solid #0C0C0C"></i><i style="width:30px;height:30px;border-radius:50%;background:#FFC400;border:4px solid #0C0C0C"></i><i style="width:30px;height:30px;border-radius:50%;background:#1B7A3D;border:4px solid #0C0C0C"></i></div>
+ <div style="background:#fff;border:6px solid #0C0C0C;border-radius:999px;padding:14px 30px;font-size:62px;font-family:Arial,'Noto Color Emoji',sans-serif;font-weight:bold">🔒 <span data-digita="leilaolegends.com" data-at="${at + 0.6}"></span><span data-pisca-cursor>|</span></div></div>`
+// 👥 a sala com 20 técnicos (Diego 10/12: "jogam até 20 na mesma sala")
+const AV20 = ['😎','🤠','🧔','👩','🧑‍🦱','👨‍🦰','🥸','🤓','😈','👴','👱‍♀️','🧑','😜','🤡','🦁','🐯','🐸','🐵','🙋','🤩']
+window.SALA20 = (top, t0) => `<div style="position:absolute;left:110px;top:${top}px;width:860px;display:grid;grid-template-columns:repeat(5,1fr);gap:22px">${AV20.map((e, i) => `<div data-in="pop" data-at="${(t0 + i * 0.08).toFixed(2)}" style="height:150px;border-radius:50%;background:${i === 0 ? '#FFC400' : '#F4ECD6'};border:7px solid #0C0C0C;box-shadow:6px 6px 0 #0C0C0C;display:flex;align-items:center;justify-content:center;font-size:80px">${e}</div>`).join('')}</div>`
+// ⚽ campinho 4-3-3 enchendo
+window.TIME433 = (top, t0, passo, nomes) => {
+  const pos = [[470, 760], [190, 600], [370, 640], [570, 640], [750, 600], [250, 420], [470, 440], [690, 420], [230, 200], [470, 160], [710, 200]]
+  return `<div style="position:absolute;left:120px;top:${top}px;width:840px;height:900px;border:10px solid #0C0C0C;border-radius:36px;box-shadow:14px 14px 0 #0C0C0C;background:repeating-linear-gradient(0deg,#1B7A3D 0 90px,#16692f 90px 180px);overflow:hidden">
+   <div style="position:absolute;left:0;right:0;top:445px;border-top:5px solid rgba(255,255,255,.6)"></div>
+   <div style="position:absolute;left:320px;top:345px;width:200px;height:200px;border:5px solid rgba(255,255,255,.6);border-radius:50%"></div>
+   ${pos.map(([x, y], i) => `<div class="vaga" style="left:${x - 75}px;top:${y - 75}px"></div><div class="vaga cheia" data-in="pop" data-at="${t0 + i * passo}" style="left:${x - 75}px;top:${y - 75}px;font-size:${nomes[i].length > 7 ? 30 : 38}px;text-align:center;line-height:1">${nomes[i]}</div>`).join('')}
+  </div>`
+}
+// 🌐 ONDE JOGAR (sempre depois da explicação): não baixa nada → digita o site → até 20 amigos
+window.ONDE = (amigos = true) => [
+ { dur: 4.4, html: `
+  <div class="big" style="top:170px;font-size:100px">E PRA JOGAR?</div>
+  <div data-in="pop" data-at="0.5" style="position:absolute;left:0;right:0;top:470px;text-align:center;font-size:300px">📲</div>
+  <div data-in="zoom" data-at="1.1" data-flash=".4" style="position:absolute;left:340px;top:470px;width:400px;height:400px;border-radius:50%;border:34px solid #E8503A"><div style="position:absolute;left:50%;top:-20px;bottom:-20px;width:34px;margin-left:-17px;background:#E8503A;transform:rotate(45deg)"></div></div>
+  <div class="big" style="top:1000px;font-size:120px"><span class="verm">NÃO PRECISA</span><br>BAIXAR NADA</div>` },
+ { dur: 4.8, html: `
+  <div class="big" style="top:200px;font-size:96px">ABRE O <span class="ouro">NAVEGADOR</span><br>E DIGITA</div>
+  ${NAV(640, 0.3)}
+  <div class="big" style="top:1180px"><span class="chip" data-in="pop" data-at="2.4">📱 celular</span><span class="chip" data-in="pop" data-at="2.7">💻 computador</span></div>` },
+]
+// 🔚 fecho
+window.FIM = (botao) => ({ dur: 6, html: `
+ <img class="logo" src="@/logo-ll.webp" data-in="pop" data-at="0" style="top:170px">
+ <div class="big ouro" style="top:450px;font-size:150px;line-height:.92">LEILÃO<br>LEGENDS</div>
+ <div class="big" style="top:760px;font-size:50px">O PRIMEIRO JOGO DE LEILÃO DO FUTEBOL</div>
+ <div class="big" style="top:880px"><span class="tag verde">✅ GRÁTIS</span>&nbsp;&nbsp;<span class="tag">🌐 SEM BAIXAR</span></div>
+ <div class="btn" data-in="pop" data-at="1.4" data-pulsa="1" style="top:1090px">${botao}</div>
+ <div class="big" style="top:1350px;font-size:70px;letter-spacing:3px;text-transform:none">leilaolegends.com</div>
+ <div class="big ouro" style="top:1460px;font-size:50px;text-transform:none">@leilaolegendscom</div>` })
