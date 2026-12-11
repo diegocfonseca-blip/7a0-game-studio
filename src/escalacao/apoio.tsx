@@ -204,6 +204,7 @@ const FOUNDERS: Record<string, ApoioTier> = {
   'leodicasttro@hotmail.com': 'ouro', // 👑🦡 batismo Império FC (Várzea, no assento do bot Juventude do Churrasco) (20/11). Sem nº de fundador (regra 14/10).
   'faertes9@gmail.com': 'ouro', // ⚫⚓ batismo Tunaldo FC (Várzea, no assento do bot Espeto Corrido FC) (22/11). Sem nº de fundador (regra 14/10).
   'vf291204@gmail.com': 'ouro', // 👑 batismo FUNDADOR Vila Yolanda FC (Várzea, no assento do bot Boleiros da Brisa) + fundador nº107 + sócio nº103 (30/11)
+  'marcelinho77augusto77@gmail.com': 'ouro', // 👑 batismo Sporting Alagoas (Várzea, no assento do bot Campo de Terra SC), Batismo 79,90 sem número de fundador (11/12, Pix)
   'matheusferrettia@gmail.com': 'ouro', // 👑 batismo FUNDADOR Femininos FC (Várzea, no assento do bot Society do Zé) + fundador nº108 + sócio nº104 (02/12, manual pelo Diego)
   'caiomooca2013@gmail.com': 'ouro', // 👑 batismo FUNDADOR Sport Clube Betasso (Várzea, no assento do bot Falta Técnica FC) + fundador nº106 + sócio nº101 (23/11). Antes: Lenda (10/11) → Batismo (18/11) → Fundador (23/11).
   'pedrosilveira0810@gmail.com': 'ouro', // 👑 batismo FUNDADOR Pirituba SF (Várzea, no assento do bot Doze Contra Onze) + fundador nº105 + sócio nº100 (23/11).

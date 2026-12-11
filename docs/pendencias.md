@@ -16723,3 +16723,7 @@ personagens comentando só os dados da edição) · Tuiter (o feed de antes). Bo
 - Criar sala (passo a passo): 🌐 Carreira online aparece pra TODOS, embaixo do Bafo, travada ("LANÇA COM 5K NO INSTA"), com botão
   grande de seguir e "lá a gente conta primeiro todos os lançamentos". Quem testa (CO2_TESTERS) segue com o cartão de verdade.
 - Batendo 5 mil: ligar `CO2_GERAL = true` (sport.ts) — só com o OK do Diego.
+## 🦅💚 11/12 — Batismo Sporting Alagoas (SCA)
+- Dono: marcelinho77augusto77 (Batismo 79,90 Pix de 10/12, sem nº de fundador). Várzea, no assento do bot Campo de Terra SC.
+- Código pronto no branch (escudo, mascote "Águia do SCA", manto #013311/#10B810, camisa do salão, data.ts, checa-batismos). Banco FEITO: esc_socios nº 106 + nome reservado (3 formas) + user_colors ouro.
+- ✅ Diego confirmou nome "Sporting Alagoas" e mascote "Águia do SCA" e mandou publicar (11/12).

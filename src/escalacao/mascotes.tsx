@@ -91,6 +91,7 @@ import imperioMascoteImg from './img/imperio-mascote.webp' // 👑🦡 Império 
 import tunaldoMascoteImg from './img/tunaldo-mascote.webp' // ⚫⚓ Tunaldo FC (faertes9, batismo de 22/11): arte própria do dono
 import vilayolandaMascoteImg from './img/vilayolanda-mascote.webp' // 🐷💚 Vila Yolanda FC (vf291204, Fundador de 30/11): arte própria do dono
 import daddyaliceMascoteImg from './img/daddyalice-mascote.webp' // 🎩🐇 Daddy & Alice in Borderland (mickael.mearepresentacoes, Fundador nº33): a Alice, arte do dono (10/12)
+import sportingAlagoasMascoteImg from './img/sporting-alagoas-mascote.webp' // 🦅💚 Sporting Alagoas (marcelinho77augusto77, Batismo de 11/12): arte própria do dono
 import femininosMascoteImg from './img/femininos-mascote.webp' // 👑🍷 Femininos FC (matheusferrettia, Fundador de 02/12): arte própria do dono
 import betassoMascoteImg from './img/betasso-mascote.webp' // 🎸👑 Sport Clube Betasso (caiomooca2013, Fundador de 23/11): arte própria do dono
 import piritubaMascoteImg from './img/pirituba-mascote.webp' // 🐸👑 Pirituba SF (pedrosilveira0810, Fundador de 23/11): arte própria do dono
@@ -507,6 +508,11 @@ export const MASCOTES: Record<string, ReactNode> = {
   // vestido azul de avental com o ♠, meia listrada, piscando e apontando, com o pé na bola. Arte do dono. 📏 234×440, 39 KB — altura 176. mascote_key = "daddyalice_alice".
   daddyalice_alice: (
     <img src={daddyaliceMascoteImg} height={176} width={Math.round(176 * 234 / 440)} alt="Alice — Daddy & Alice in Borderland" style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
+  ),
+  // 🦅💚 A ÁGUIA DO SCA (mascote do Sporting Alagoas — marcelinho77augusto77, Batismo de 11/12): águia branca de asas verdes, braços
+  // dourados bombados, punho erguido, camisa listrada verde do SCA e o pé em cima da bola. Arte do dono. 📏 327×440, 44 KB — altura 176. mascote_key = "sportingalagoas_aguia".
+  sportingalagoas_aguia: (
+    <img src={sportingAlagoasMascoteImg} height={176} width={Math.round(176 * 327 / 440)} alt="Águia do SCA — Sporting Alagoas" style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
   ),
   femininos_pensador: (
     <img src={femininosMascoteImg} height={176} width={Math.round(176 * 275 / 440)} alt="O Pensador — Femininos FC" style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
@@ -1509,6 +1515,11 @@ export const CARIMBO_GOL: Record<string, string> = {
   'Daddy & Alice EC': 'daddyalice_alice',
   'Daddy & Alice in Borderland FC': 'daddyalice_alice',
   'Daddy & Alice in Borderland EC': 'daddyalice_alice',
+  // 🦅💚 a Águia carimba o gol do Sporting Alagoas (marcelinho77augusto77, 11/12).
+  'Sporting Alagoas': 'sportingalagoas_aguia',
+  'Sporting Alagoas FC': 'sportingalagoas_aguia',
+  'Sporting Alagoas EC': 'sportingalagoas_aguia',
+  'Sporting Alagoas SC': 'sportingalagoas_aguia',
   // 👑🍷 o Pensador carimba o gol do Femininos FC (matheusferrettia, 02/12).
   'Femininos FC': 'femininos_pensador',
   'Femininos': 'femininos_pensador',
@@ -1737,6 +1748,7 @@ export const MASCOTE_NOME: Record<string, string> = {
   imperio_texugo: 'O Texugo Rei', // 👑🦡 Império FC (leodicasttro, 20/11)
   vilayolanda_gobato: 'Gobato', // 🐷💚 Vila Yolanda FC (vf291204, Fundador de 30/11)
   daddyalice_alice: 'Alice', // 🎩🐇 Daddy & Alice in Borderland (mickael.mearepresentacoes, Fundador nº33, 10/12)
+  sportingalagoas_aguia: 'Águia do SCA', // 🦅💚 Sporting Alagoas (marcelinho77augusto77, Batismo de 11/12) — nome provisório, falta o dono confirmar
   femininos_pensador: 'O Pensador', // 👑🍷 Femininos FC (matheusferrettia, Fundador de 02/12)
   betasso_beto: 'Apenas um Beto', // 🎸👑 Sport Clube Betasso (caiomooca2013, Fundador de 23/11)
   pirituba_pererecao: 'Pererecão', // 🐸👑 Pirituba SF (pedrosilveira0810, Fundador de 23/11)
