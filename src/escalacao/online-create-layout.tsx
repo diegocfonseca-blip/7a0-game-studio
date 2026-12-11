@@ -42,6 +42,8 @@ export function OnlineCreateLayout({ enabled, modes, children, rows, summaries, 
   }, [enabled, available])
   if (!enabled) return <>{children}</>
   if (passos && button) return <CriarPassos modes={modes} rows={rows} summaries={summaries} name={name} button={button} responsibility={responsibility} error={error} errorKey={errorKey} rotulo={sua}>{children}</CriarPassos>
+  // 🧭 11/12: modo TRAVADO (ex.: 🌐 Carreira online com a meta do Insta) no passo a passo continua com a cara do passo 1, sem pular pro visual antigo
+  if (passos && !button) return <div className="ll-create-v01 ll-wiz ll-wiz-jogo"><div className="ll-create-modes cs-claro">{modes}</div>{error && <div className="ll-create-inline-error" role="alert">{error}</div>}</div>
   if (!button) return <div className="ll-create-v01"><div className="ll-create-modes cs-claro">{modes}</div>{error && <div className="ll-create-inline-error" role="alert">{error}</div>}{children}</div>
   const summary = <dl className="ll-create-summary-rows">{rows.filter(([, value]) => value).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
   const closeSummary = () => { dialog.current?.close(); restore.current?.focus() }
