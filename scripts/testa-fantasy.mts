@@ -1,7 +1,7 @@
 // 🔨 trava do Leilão Fantasy: o motor roda 38 rodadas com o baralho de verdade e confere régua de gols, pontos e preços.
 // npx tsx scripts/testa-fantasy.mts
 import { CARTAS_FANTASY } from '../src/escalacao/fantasy/baralho'
-import { rodadaDoDia, pontosDoDia, jogosDaRodada, precoInicial, variacao } from '../src/escalacao/fantasy/motor'
+import { rodadaDoDia, pontosDoDia, jogosDaRodada, precoInicial, variacao, cabe, contagem, formacaoDe, posicoesQueCabem, proximaVagaAuto, type Sec } from '../src/escalacao/fantasy/motor'
 import { readFileSync } from 'node:fs'
 const clubes = [...new Set(CARTAS_FANTASY.map(c => c.clube))].sort()
 let falhas = 0; const ok = (c: boolean, m: string) => { if (!c) { falhas++; console.log('❌', m) } }
@@ -27,4 +27,15 @@ console.log('🏅 mais pontos em 38 rodadas:', top.map(([id, v]) => `${id} ${v}`
 const ini = CARTAS_FANTASY.map(precoInicial); console.log(`🏷️ preço inicial ${Math.min(...ini)}–${Math.max(...ini)} · soma dos 11 mais caros ${ini.sort((a, b) => b - a).slice(0, 11).reduce((s, x) => s + x, 0)}`)
 const fim = [...preco.values()]; console.log(`🏷️ preço depois de 38 rodadas ${Math.min(...fim)}–${Math.max(...fim)}`)
 ok(readFileSync('src/escalacao/fantasy/motor.ts', 'utf8') === readFileSync('supabase/functions/fantasy-rodada/motor.ts', 'utf8'), 'o motor da função do servidor está diferente do jogo: cp src/escalacao/fantasy/motor.ts supabase/functions/fantasy-rodada/')
+// 📐 formação sai das posições compradas (Diego 11/12): 4-2-4 e 4-3-3 valem; dois goleiros, 5 atacantes ou defesa de 2 não
+ok(formacaoDe(contagem(['GOL','LAT','LAT','ZAG','ZAG','MEI','MEI','ATA','ATA','ATA','ATA'])) === '4-2-4', 'formação 4-2-4')
+ok(cabe(contagem(['GOL','LAT','LAT','ZAG','ZAG','MEI','MEI','MEI','ATA','ATA','ATA'])), '4-3-3 cabe')
+ok(!cabe(contagem(['GOL','GOL'])), 'dois goleiros não cabem')
+ok(!cabe(contagem(['ATA','ATA','ATA','ATA','ATA'])), '5 atacantes não cabem')
+ok(!posicoesQueCabem(contagem(['GOL','LAT','ZAG','MEI','MEI','MEI','MEI','MEI','ATA','ATA'])).includes('ATA'), 'defesa de 2 obriga a completar a defesa')
+for (const ini of [[], ['ATA','ATA','ATA','ATA'], ['MEI','MEI','MEI','MEI','MEI'], ['GOL']] as Sec[][]) {
+  const q = contagem(ini); let n = ini.length
+  while (n < 11) { const s = proximaVagaAuto(q); if (!s) break; q[s]++; n++ }
+  ok(n === 11 && cabe(q), `completar ${ini.join(',') || 'vazio'} fecha 11 válido (${formacaoDe(q)})`)
+}
 console.log(falhas ? `❌ ${falhas} falha(s)` : '✅ Fantasy ok'); process.exit(falhas ? 1 : 0)
