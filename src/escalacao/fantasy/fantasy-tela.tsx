@@ -10,7 +10,7 @@ import { tr } from '../lang'
 import { useFantasy } from '../sport'
 import { avisoFechado, fechaAviso } from '../avisos-fechados'
 import { FORMACOES, PONTOS, RODADA_DURA_MS, type Jogo, type Sec } from './motor'
-import { Escudo } from '../escudos'
+import { ESCUDOS_OFICIAIS } from '../escudos-oficiais'
 
 const INK = '#0C0C0C', GOLD = '#FFC400', CREME = '#F4ECD6', GREEN = '#1B7A3D', RED = '#C2452F', ROXO = '#7C3AED'
 const OSW = { fontFamily: 'Oswald, sans-serif', fontWeight: 800 } as const
@@ -36,6 +36,13 @@ const caixa: React.CSSProperties = { background: '#fff', color: INK, border: `3p
 const tit: React.CSSProperties = { ...OSW, fontSize: 15, textTransform: 'uppercase', margin: '0 0 6px' }
 function Btn({ cor = GREEN, fg = '#fff', onClick, children, desab, peq }: { cor?: string; fg?: string; onClick?: () => void; children: React.ReactNode; desab?: boolean; peq?: boolean }) {
   return <button disabled={desab} onClick={onClick} style={{ ...OSW, display: peq ? 'inline-block' : 'block', width: peq ? undefined : '100%', fontSize: peq ? 12 : 17, textTransform: 'uppercase', background: desab ? '#bbb' : cor, color: fg, border: `${peq ? 2.5 : 3}px solid ${INK}`, borderRadius: peq ? 9 : 14, boxShadow: `${peq ? 2 : 3}px ${peq ? 2 : 3}px 0 ${INK}`, padding: peq ? '4px 8px' : 11, cursor: desab ? 'default' : 'pointer', marginTop: peq ? 0 : 8, whiteSpace: 'nowrap' }}>{children}</button>
+}
+// 🛡️ 11/12 (Diego: "além dos escudos dos times que faltam"): os 20 clubes da Série A são REAIS, então aqui vai sempre o escudo OFICIAL
+// (o mesmo arquivo do Leilão de Clubes/Brasil Oficial, em public/), nunca o escudo desenhado pelo nome.
+function EscudoF({ c, size = 24 }: { c: string; size?: number }) {
+  const of = ESCUDOS_OFICIAIS[c]
+  if (!of) return <span style={{ width: size, height: size, flex: 'none' }} />
+  return <img src={`${import.meta.env.BASE_URL}${of.src}`} alt={c} title={c} width={Math.round(size * of.w / of.h)} height={size} loading="lazy" style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
 }
 const Tag = ({ p }: { p: string }) => <span style={{ ...OSW, fontSize: 10, border: `2px solid ${INK}`, borderRadius: 5, padding: '0 4px', background: GOLD, marginRight: 4 }}>{p}</span>
 function Cab({ t, d, onVoltar }: { t: string; d?: React.ReactNode; onVoltar?: () => void }) {
@@ -229,6 +236,7 @@ function MeuTime({ p, recarrega }: { p: Painel; recarrega: () => Promise<void> }
         {lista.length === 0 && <p style={{ fontSize: 12, fontWeight: 700, color: RED, margin: 0 }}>{tr('Vaga vazia: compre no mercado (senão entra o livre mais barato).', 'Empty slot: buy one (or the cheapest free player goes in).')}</p>}
         {lista.map(c => { const d = c.preco - c.antes; const joga = esc.has(c.id)
           return <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 0', borderTop: '1px solid #0001', opacity: joga ? 1 : 0.5, fontSize: 13.5, fontWeight: 700 }}>
+            <EscudoF c={c.clube} size={22} />
             <span style={{ flex: 1, minWidth: 0 }}><b>{c.nome}</b> <span style={{ fontSize: 11, color: '#5a5240' }}>{c.clube}{joga ? '' : ` · ${tr('banco', 'bench')}`}</span></span>
             <span style={{ ...OSW, fontSize: 13 }}>{c.preco}🪙</span>
             <span style={{ ...OSW, fontSize: 12, width: 30, color: d > 0 ? GREEN : d < 0 ? RED : '#888' }}>{d > 0 ? `▲${d}` : d < 0 ? `▼${-d}` : '='}</span>
@@ -257,6 +265,7 @@ function Mercado({ p, largada = false, recarrega }: { p: Painel; largada?: boole
   const [valor, setValor] = useState(0)
   const [planoB, setPlanoB] = useState<Livre | null>(null)
   const [msg, setMsg] = useState('')
+  const [abreMeus, setAbreMeus] = useState(false)
   useEffect(() => { void supabase.rpc('esc_fantasy_livres', { p_liga: p.liga.id, p_pos: null }).then(({ data }) => setTodos((data ?? []) as Livre[]), () => setTodos([])) }, [p.liga.id, p.elenco.length])
   const clubes = useMemo(() => [...new Set((todos ?? []).map(c => c.clube))].sort((a, b) => a.localeCompare(b)), [todos])
   const sem = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
@@ -283,16 +292,23 @@ function Mercado({ p, largada = false, recarrega }: { p: Painel; largada?: boole
       {[[`${p.eu.bolso - emLances} 🪙`, tr('livre no bolso', 'free coins')], [`${emLances} 🪙`, tr('em lances', 'in bids')], [`${vagas}`, tr('vagas no time', 'open slots')]].map(([v, l]) =>
         <div key={l} style={{ flex: 1, background: '#fff', border: `3px solid ${INK}`, borderRadius: 12, textAlign: 'center', padding: '6px 2px', boxShadow: `2px 2px 0 ${INK}` }}><b style={{ ...OSW, display: 'block', fontSize: 20 }}>{v}</b><span style={{ fontSize: 10, fontWeight: 800, color: '#5a5240', textTransform: 'uppercase' }}>{l}</span></div>)}
     </div>
-    {!largada && p.elenco.length > 0 && <div style={caixa}><p style={tit}>{tr('Seus jogadores (vende na hora)', 'Your players (sell instantly)')}</p>
-      {p.elenco.slice().sort((a, b) => SECS.indexOf(a.pos) - SECS.indexOf(b.pos)).map(c => { const d = c.preco - c.antes
+    {!largada && p.elenco.length > 0 && <div style={caixa}>
+      <button onClick={() => setAbreMeus(v => !v)} style={{ all: 'unset', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, width: '100%' }}>
+        <span style={{ ...tit, margin: 0, flex: 1 }}>💼 {tr('Vender jogador', 'Sell a player')} <span style={{ fontSize: 11, color: '#5a5240' }}>· {p.elenco.length} {tr('no elenco', 'in squad')} · {p.elenco.reduce((t, c) => t + c.preco, 0)} 🪙</span></span>
+        <span style={{ ...OSW, fontSize: 12, border: `2px solid ${INK}`, borderRadius: 8, padding: '2px 8px', background: abreMeus ? '#fff' : GOLD }}>{abreMeus ? tr('Fechar', 'Close') : tr('Abrir', 'Open')}</span>
+      </button>
+      {abreMeus && <p style={{ fontSize: 11.5, fontWeight: 700, color: '#5a5240', margin: '6px 0 2px' }}>{tr('Vende na hora pelo preço de hoje, e a moeda volta pro bolso.', 'Sells instantly at today\'s price; the coins go back to your pocket.')}</p>}
+      {abreMeus && p.elenco.slice().sort((a, b) => SECS.indexOf(a.pos) - SECS.indexOf(b.pos)).map(c => { const d = c.preco - c.antes
         return <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 0', borderTop: '1px solid #0001', fontSize: 13, fontWeight: 700 }}>
-          <span style={{ flex: 1, minWidth: 0 }}><Tag p={c.pos} />{c.nome}</span><span style={OSW}>{c.preco}</span>
+          <EscudoF c={c.clube} size={22} />
+          <span style={{ flex: 1, minWidth: 0 }}><Tag p={c.pos} />{c.nome}</span>
           <span style={{ ...OSW, width: 30, fontSize: 12, color: d > 0 ? GREEN : d < 0 ? RED : '#888' }}>{d > 0 ? `▲${d}` : d < 0 ? `▼${-d}` : '='}</span>
-          <Btn peq cor={RED} onClick={() => { if (window.confirm(tr(`Vender ${c.nome} por ${c.preco} 🪙 agora?`, `Sell ${c.nome} for ${c.preco} 🪙 now?`))) void supabase.rpc('esc_fantasy_vender', { p_liga: p.liga.id, p_carta: c.id }).then(() => recarrega()) }}>{tr('Vender', 'Sell')}</Btn>
+          <Btn peq cor={RED} onClick={() => { if (window.confirm(tr(`Vender ${c.nome} por ${c.preco} 🪙 agora?`, `Sell ${c.nome} for ${c.preco} 🪙 now?`))) void supabase.rpc('esc_fantasy_vender', { p_liga: p.liga.id, p_carta: c.id }).then(() => recarrega()) }}>{tr('Vender', 'Sell')} {c.preco}🪙</Btn>
         </div> })}
     </div>}
     {p.lances.length > 0 && <div style={{ ...caixa, background: '#F3ECFF' }}><p style={{ ...tit, color: ROXO }}>✉️ {tr('Seus lances (ninguém vê)', 'Your bids (secret)')}</p>
       {p.lances.map(l => <div key={l.carta} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 0', borderTop: '1px solid #0001', fontSize: 13, fontWeight: 700 }}>
+        <EscudoF c={l.clube} size={22} />
         <span style={{ flex: 1, minWidth: 0 }}><Tag p={l.pos} />{l.nome} <b style={{ color: ROXO }}>✉️ {l.valor}</b>{l.planob_nome ? <span style={{ fontSize: 11, color: ROXO }}> · 🅱️ {l.planob_nome} {l.planob_valor}</span> : null}</span>
         <Btn peq cor="#fff" fg={INK} onClick={() => void supabase.rpc('esc_fantasy_tira_lance', { p_liga: p.liga.id, p_carta: l.carta }).then(() => recarrega())}>{tr('Tirar', 'Remove')}</Btn>
       </div>)}
@@ -302,9 +318,12 @@ function Mercado({ p, largada = false, recarrega }: { p: Painel; largada?: boole
       <input value={busca} onChange={e => setBusca(e.target.value.slice(0, 30))} placeholder={tr('Nome do jogador…', 'Player name…')}
         style={{ width: '100%', boxSizing: 'border-box', border: `2.5px solid ${INK}`, borderRadius: 10, padding: '7px 9px', fontWeight: 700, fontSize: 14, marginBottom: 6 }} />
       <div style={{ display: 'flex', gap: 4, marginBottom: 6 }}>{(['TODAS', ...SECS] as const).map(x => <button key={x} onClick={() => { setPos(x); setAlvo(null); setPlanoB(null) }} style={{ ...OSW, flex: 1, fontSize: 11, border: `2.5px solid ${INK}`, borderRadius: 8, padding: '4px 0', cursor: 'pointer', background: pos === x ? GOLD : '#fff' }}>{x === 'TODAS' ? tr('TODAS', 'ALL') : x}</button>)}</div>
+      <div style={{ display: 'flex', gap: 5, overflowX: 'auto', padding: '2px 2px 6px', marginBottom: 4 }}>
+        <button onClick={() => setClube('')} style={{ ...OSW, flex: 'none', fontSize: 11, height: 38, border: `2.5px solid ${INK}`, borderRadius: 10, padding: '0 9px', cursor: 'pointer', background: !clube ? GOLD : '#fff' }}>{tr('TODOS OS CLUBES', 'ALL CLUBS')}</button>
+        {clubes.map(c => <button key={c} onClick={() => setClube(clube === c ? '' : c)} title={c} aria-label={c} style={{ flex: 'none', width: 40, height: 38, display: 'grid', placeItems: 'center', border: `2.5px solid ${INK}`, borderRadius: 10, cursor: 'pointer', background: clube === c ? GOLD : '#fff', boxShadow: clube === c ? `2px 2px 0 ${INK}` : 'none', padding: 0 }}><EscudoF c={c} size={26} /></button>)}
+      </div>
+      {clube && <p style={{ ...OSW, fontSize: 13, margin: '0 0 6px', display: 'flex', alignItems: 'center', gap: 6 }}><EscudoF c={clube} size={20} />{clube} <button onClick={() => setClube('')} style={{ ...OSW, fontSize: 11, border: `2px solid ${INK}`, borderRadius: 7, background: '#fff', cursor: 'pointer', padding: '0 6px' }}>✕</button></p>}
       <div style={{ display: 'flex', gap: 6, marginBottom: 6 }}>
-        <select value={clube} onChange={e => setClube(e.target.value)} style={{ flex: 1.3, minWidth: 0, border: `2.5px solid ${INK}`, borderRadius: 10, padding: '6px', fontWeight: 800, fontSize: 13, background: '#fff' }}>
-          <option value="">{tr('Todos os clubes', 'All clubs')}</option>{clubes.map(c => <option key={c} value={c}>{c}</option>)}</select>
         <select value={ordem} onChange={e => setOrdem(e.target.value as Ordem)} style={{ flex: 1, minWidth: 0, border: `2.5px solid ${INK}`, borderRadius: 10, padding: '6px', fontWeight: 800, fontSize: 13, background: '#fff' }}>
           <option value="caro">{tr('Mais caros', 'Priciest')}</option><option value="barato">{tr('Mais baratos', 'Cheapest')}</option>
           <option value="pontos">{tr('Mais pontos (últ.)', 'Most points (last)')}</option><option value="nome">{tr('Nome A–Z', 'Name A–Z')}</option></select>
@@ -315,17 +334,19 @@ function Mercado({ p, largada = false, recarrega }: { p: Painel; largada?: boole
         {[0, 5, 10, 15].map(v => <button key={v} onClick={() => setTeto(v)} style={{ ...OSW, fontSize: 12, border: `2.5px solid ${INK}`, borderRadius: 9, padding: '4px 8px', cursor: 'pointer', background: teto === v ? GOLD : '#fff' }}>{v ? `${v} 🪙` : tr('qualquer', 'any')}</button>)}
       </div>
       {!livres && <p style={{ fontWeight: 700 }}>{tr('Carregando…', 'Loading…')}</p>}
-      {livres && <p style={{ fontSize: 11.5, fontWeight: 800, color: '#5a5240', margin: '6px 0 2px' }}>{livres.length} {tr('livres', 'free')} · {tr('preço', 'price')} · {tr('pontos na última rodada', 'points last round')}</p>}
+      {livres && <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 10.5, fontWeight: 800, color: '#5a5240', margin: '8px 0 2px', textTransform: 'uppercase' }}>
+        <span style={{ flex: 1 }}>{livres.length} {tr('livres', 'free')}</span><span style={{ width: 44, textAlign: 'right' }}>{tr('preço', 'price')}</span><span style={{ width: 34, textAlign: 'center' }}>{tr('últ.', 'last')}</span><span style={{ width: 84 }} /></div>}
       {livres && livres.length === 0 && <p style={{ fontWeight: 700, fontSize: 13 }}>{tr('Ninguém livre com esses filtros.', 'Nobody free with these filters.')}</p>}
       {livres?.slice(0, mostra).map(c => { const meu = lanceDe(c.id); const ehAlvo = alvo?.id === c.id; const ehB = planoB?.id === c.id; const podeB = !!alvo && !ehAlvo && c.pos === alvo.pos
         return <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 0', borderTop: '1px solid #0001', fontSize: 13, fontWeight: 700, background: ehAlvo || ehB ? '#F3ECFF' : undefined }}>
-          <Escudo nome={c.clube} size={22} />
-          <span style={{ flex: 1, minWidth: 0 }}><Tag p={c.pos} />{c.nome}<br /><span style={{ fontSize: 11, color: '#5a5240' }}>{c.clube}{c.titular ? ` · ${tr('titular', 'starter')}` : ` · ${tr('reserva', 'sub')}`}</span></span>
-          <span style={{ ...OSW, fontSize: 14 }}>{c.preco}🪙</span>
-          <span style={{ ...OSW, width: 28, fontSize: 12, color: (c.ult ?? 0) > 0 ? GREEN : '#888' }}>{c.ult == null ? '—' : `${c.ult > 0 ? '+' : ''}${c.ult}`}</span>
-          {meu ? <span style={{ ...OSW, fontSize: 12, color: ROXO, width: 62, textAlign: 'right' }}>✉️ {meu.valor}</span>
+          <EscudoF c={c.clube} size={28} />
+          <span style={{ flex: 1, minWidth: 0, lineHeight: 1.25 }}><Tag p={c.pos} /><span style={{ overflowWrap: 'anywhere' }}>{c.nome}</span><br />
+            <span style={{ fontSize: 10.5, fontWeight: 800, color: c.titular ? GREEN : '#8a8170', textTransform: 'uppercase' }}>{c.titular ? `● ${tr('titular', 'starter')}` : tr('reserva', 'sub')}</span></span>
+          <span style={{ ...OSW, fontSize: 15, width: 44, textAlign: 'right' }}>{c.preco}🪙</span>
+          <span style={{ ...OSW, width: 34, fontSize: 11.5, textAlign: 'center', borderRadius: 7, padding: '1px 0', background: c.ult == null ? 'transparent' : c.ult > 0 ? '#d7f0dc' : c.ult < 0 ? '#f7d9d3' : '#eee', color: c.ult == null ? '#888' : c.ult > 0 ? GREEN : c.ult < 0 ? RED : '#666' }}>{c.ult == null ? '—' : `${c.ult > 0 ? '+' : ''}${c.ult}`}</span>
+          {meu ? <span style={{ ...OSW, fontSize: 12, color: ROXO, width: 84, textAlign: 'right' }}>✉️ {meu.valor}</span>
             : podeB ? <Btn peq cor={ehB ? ROXO : '#fff'} fg={ehB ? '#fff' : INK} onClick={() => setPlanoB(ehB ? null : c)}>🅱️ {tr('Plano B', 'Plan B')}</Btn>
-            : alvo && !ehAlvo ? <span style={{ width: 62 }} />
+            : alvo && !ehAlvo ? <span style={{ width: 84 }} />
             : <Btn peq onClick={() => { setAlvo(ehAlvo ? null : c); setValor(c.preco); setPlanoB(null); if (!ehAlvo) setPos(c.pos) }}>{ehAlvo ? tr('Cancelar', 'Cancel') : tr('Dar lance', 'Bid')}</Btn>}
         </div> })}
       {livres && livres.length > mostra && <Btn cor="#fff" fg={INK} onClick={() => setMostra(m => m + 40)}>{tr(`Mostrar mais (${livres.length - mostra})`, `Show more (${livres.length - mostra})`)}</Btn>}
