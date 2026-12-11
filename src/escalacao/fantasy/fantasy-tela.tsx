@@ -3,7 +3,7 @@
 // a liga (Meu time · Mercado · Tabela · Ao vivo · Pontos) + a revelação dos envelopes quando a pessoa entra depois das 20h50.
 // Tudo vem do banco (migration 20261211080000_leilao_fantasy.sql); a rodada do dia é calculada 1× pela função `fantasy-rodada`.
 // Tráfego: o painel é lido ao abrir e a cada 60 s com a tela aberta; o ao vivo lê a rodada 1× e anda pelo relógio no aparelho.
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { supabase } from '../../lib/supabase'
 import { tr } from '../lang'
@@ -248,6 +248,58 @@ function MeuTime({ p, recarrega }: { p: Painel; recarrega: () => Promise<void> }
   </>
 }
 
+// ── ⚽ campinho do mercado (11/12, Diego: "falta o campinho também quando for escolhendo") ─────────────────────────────
+// Mesmo jeito do campinho do leilão: gramado listrado, fichinhas com borda preta. Quem já é seu entra cheio (os mais caros da
+// posição, igual a escalação), o lance às cegas aparece em roxo ✉️ na vaga, e vaga vazia é tracejada — tocar nela filtra a posição.
+const LINHAS_CAMPO: Sec[] = ['ATA', 'MEI', 'ZAG', 'GOL']
+type Vaga = { pos: Sec; c?: CartaEl; l?: LanceEu }
+function CampoFantasy({ p, onVaga }: { p: Painel; onVaga: (s: Sec) => void }) {
+  const f = FORMACOES[p.eu.formacao] ?? FORMACOES['4-3-3']
+  const vagasDe = (s: Sec): Vaga[] => {
+    const meus = p.elenco.filter(c => c.pos === s).sort((a, b) => b.preco - a.preco)
+    const lances = p.lances.filter(l => l.pos === s)
+    return Array.from({ length: f[s] }, (_, i) => i < meus.length ? { pos: s, c: meus[i] } : { pos: s, l: lances[i - meus.length] })
+  }
+  const linha = (s: Sec): Vaga[] => s === 'ZAG' ? (() => { const lat = vagasDe('LAT'); const h = Math.ceil(lat.length / 2); return [...lat.slice(0, h), ...vagasDe('ZAG'), ...lat.slice(h)] })() : vagasDe(s)
+  const banco = SECS.flatMap(s => p.elenco.filter(c => c.pos === s).sort((a, b) => b.preco - a.preco).slice(f[s]))
+  const ficha = (v: Vaga, k: number) => {
+    const w = 64
+    if (v.c) return <div key={k} style={{ width: w, textAlign: 'center' }}>
+      <div style={{ margin: '0 auto', width: 40, height: 40, borderRadius: 10, background: '#fff', border: `2.5px solid ${INK}`, boxShadow: `2px 2px 0 ${INK}`, display: 'grid', placeItems: 'center', position: 'relative' }}>
+        <EscudoF c={v.c.clube} size={28} />
+        {p.eu.capitao === v.c.id && <span style={{ ...OSW, position: 'absolute', top: -7, right: -8, fontSize: 10, background: ROXO, color: '#fff', borderRadius: '50%', width: 17, height: 17, display: 'grid', placeItems: 'center', border: `2px solid ${INK}` }}>C</span>}
+      </div>
+      <div style={{ ...OSW, fontSize: 10.5, color: '#fff', background: INK, borderRadius: 5, marginTop: 3, padding: '1px 3px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{v.c.nome}</div>
+      <div style={{ ...OSW, fontSize: 10, color: GOLD, textShadow: `1px 1px 0 ${INK}` }}>{v.c.preco}🪙</div>
+    </div>
+    if (v.l) return <div key={k} style={{ width: w, textAlign: 'center' }}>
+      <div style={{ margin: '0 auto', width: 40, height: 40, borderRadius: 10, background: '#F3ECFF', border: `2.5px solid ${ROXO}`, boxShadow: `2px 2px 0 ${INK}`, display: 'grid', placeItems: 'center', fontSize: 20 }}>✉️</div>
+      <div style={{ ...OSW, fontSize: 10.5, color: '#fff', background: ROXO, borderRadius: 5, marginTop: 3, padding: '1px 3px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{v.l.nome}</div>
+      <div style={{ ...OSW, fontSize: 10, color: '#fff', textShadow: `1px 1px 0 ${INK}` }}>{tr('lance', 'bid')} {v.l.valor}🪙</div>
+    </div>
+    return <button key={k} onClick={() => onVaga(v.pos)} style={{ all: 'unset', cursor: 'pointer', width: w, textAlign: 'center' }}>
+      <div style={{ margin: '0 auto', width: 40, height: 40, borderRadius: 10, border: '2.5px dashed #fff', display: 'grid', placeItems: 'center', ...OSW, color: '#fff', fontSize: 20, background: '#ffffff22' }}>+</div>
+      <div style={{ ...OSW, fontSize: 10.5, color: INK, background: GOLD, borderRadius: 5, marginTop: 3, padding: '1px 3px', border: `1.5px solid ${INK}` }}>{v.pos}</div>
+    </button>
+  }
+  return <div style={{ ...caixa, padding: 8 }}>
+    <div style={{ display: 'flex', alignItems: 'center', marginBottom: 6 }}>
+      <span style={{ ...tit, margin: 0, flex: 1 }}>⚽ {tr('Seu time', 'Your team')} · {p.eu.formacao}</span>
+      <span style={{ fontSize: 10.5, fontWeight: 800, color: '#5a5240' }}>{tr('toque no + pra procurar', 'tap + to search')}</span>
+    </div>
+    <div style={{ position: 'relative', borderRadius: 12, border: `3px solid ${INK}`, overflow: 'hidden', padding: '10px 4px',
+      background: `repeating-linear-gradient(180deg, ${GREEN} 0 34px, #166332 34px 68px)` }}>
+      <div style={{ position: 'absolute', inset: 8, border: '2px solid #ffffff66', borderRadius: 4, pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', left: 8, right: 8, top: '50%', borderTop: '2px solid #ffffff66', pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', left: '50%', top: '50%', width: 70, height: 70, marginLeft: -35, marginTop: -35, border: '2px solid #ffffff66', borderRadius: '50%', pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', left: '28%', right: '28%', bottom: 8, height: 38, border: '2px solid #ffffff66', borderBottom: 'none', pointerEvents: 'none' }} />
+      {LINHAS_CAMPO.map(s => { const vs = linha(s); if (!vs.length) return null
+        return <div key={s} style={{ position: 'relative', display: 'flex', justifyContent: 'space-evenly', margin: '6px 0' }}>{vs.map(ficha)}</div> })}
+    </div>
+    {banco.length > 0 && <p style={{ fontSize: 11.5, fontWeight: 700, color: '#5a5240', margin: '6px 0 0' }}>🪑 {tr('Banco', 'Bench')}: {banco.map(c => c.nome).join(', ')}</p>}
+  </div>
+}
+
 // ── 4 · mercado (lance às cegas + Plano B) — também é o leilão de largada ─────────────────────────────────────
 type Ordem = 'caro' | 'barato' | 'pontos' | 'nome'
 function Mercado({ p, largada = false, recarrega }: { p: Painel; largada?: boolean; recarrega: () => Promise<void> }) {
@@ -266,6 +318,7 @@ function Mercado({ p, largada = false, recarrega }: { p: Painel; largada?: boole
   const [planoB, setPlanoB] = useState<Livre | null>(null)
   const [msg, setMsg] = useState('')
   const [abreMeus, setAbreMeus] = useState(false)
+  const procura = useRef<HTMLDivElement>(null)
   useEffect(() => { void supabase.rpc('esc_fantasy_livres', { p_liga: p.liga.id, p_pos: null }).then(({ data }) => setTodos((data ?? []) as Livre[]), () => setTodos([])) }, [p.liga.id, p.elenco.length])
   const clubes = useMemo(() => [...new Set((todos ?? []).map(c => c.clube))].sort((a, b) => a.localeCompare(b)), [todos])
   const sem = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
@@ -313,7 +366,8 @@ function Mercado({ p, largada = false, recarrega }: { p: Painel; largada?: boole
         <Btn peq cor="#fff" fg={INK} onClick={() => void supabase.rpc('esc_fantasy_tira_lance', { p_liga: p.liga.id, p_carta: l.carta }).then(() => recarrega())}>{tr('Tirar', 'Remove')}</Btn>
       </div>)}
     </div>}
-    <div style={caixa}>
+    <CampoFantasy p={p} onVaga={s => { setPos(s); setAlvo(null); setPlanoB(null); procura.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }} />
+    <div style={caixa} ref={procura}>
       <p style={tit}>🔎 {tr('Procurar jogador livre', 'Find a free player')}</p>
       <input value={busca} onChange={e => setBusca(e.target.value.slice(0, 30))} placeholder={tr('Nome do jogador…', 'Player name…')}
         style={{ width: '100%', boxSizing: 'border-box', border: `2.5px solid ${INK}`, borderRadius: 10, padding: '7px 9px', fontWeight: 700, fontSize: 14, marginBottom: 6 }} />
