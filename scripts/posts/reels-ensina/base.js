@@ -1,10 +1,17 @@
 // 🎓 ajudantes dos reels que ENSINAM o jogo (10/12) — mesmo padrão dos reels-5 (fim.js) + o boneco do video-boneco
 // 🔨 o apresentador = o MASCOTE MARTELO do Diego (10/12: "e isso aqui? daria pra fazer no lugar do boneco? daria pra ele falar também?"), arte dele em mascote.webp. A boca abre/fecha por cima da arte: um remendo cor de madeira cobre a boca original e a própria boca (recortada da arte) estica no eixo Y. Fala sozinho enquanto a cena roda (reels.html anima .bon)
-const SVG_BONECO = `<svg viewBox="0 0 1143 1376"><defs><clipPath id="clipBoca"><ellipse cx="548" cy="444" rx="80" ry="44"/></clipPath></defs>
- <g class="corpo" style="transform-origin:571px 1300px"><image href="mascote.webp" width="1143" height="1376"/>
- <ellipse cx="548" cy="446" rx="84" ry="46" fill="#D6771E"/><path d="M470 430 Q548 470 626 420" fill="none" stroke="#1a0a02" stroke-width="10" stroke-linecap="round"/>
- <g class="boca" style="transform-origin:548px 408px"><image href="mascote.webp" width="1143" height="1376" clip-path="url(#clipBoca)"/></g></g></svg>`
-window.BONECO = (left, top, w = 520, at = 0, extra = '') => `<div class="bon" data-in="sobe" data-at="${at}" style="left:${left - w * 0.1}px;top:${top - 40}px;width:${w * 1.2}px;${extra}">${SVG_BONECO}</div>`
+// 2 mascotes (Diego 10/12: "também tem esse aqui, você pode variar"): o BONECO() alterna entre eles a cada chamada
+const MASC = [
+ { src: 'mascote.webp', w: 1143, h: 1376, cx: 548, cy: 444, rx: 80, ry: 44, top: 408, cor: '#D6771E', linha: 'M470 430 Q548 470 626 420' },
+ { src: 'mascote2.webp', w: 1312, h: 1199, cx: 655, cy: 442, rx: 104, ry: 56, top: 392, cor: '#B45F1F', linha: 'M555 420 Q655 470 755 420' },
+]
+const svgMasc = (m, k) => `<svg viewBox="0 0 ${m.w} ${m.h}"><defs><clipPath id="clipBoca${k}"><ellipse cx="${m.cx}" cy="${m.cy}" rx="${m.rx}" ry="${m.ry}"/></clipPath></defs>
+ <g class="corpo" style="transform-origin:${m.w / 2}px ${m.h - 60}px"><image href="${m.src}" width="${m.w}" height="${m.h}"/>
+ <ellipse cx="${m.cx}" cy="${m.cy + 2}" rx="${m.rx + 4}" ry="${m.ry + 2}" fill="${m.cor}"/><path d="${m.linha}" fill="none" stroke="#1a0a02" stroke-width="10" stroke-linecap="round"/>
+ <g class="boca" style="transform-origin:${m.cx}px ${m.top}px"><image href="${m.src}" width="${m.w}" height="${m.h}" clip-path="url(#clipBoca${k})"/></g></g></svg>`
+let vezMasc = 0
+window.BONECO = (left, top, w = 520, at = 0, extra = '', qual) => { const k = qual ?? (vezMasc++ % 2); const m = MASC[k]; const W = w * 1.2
+  return `<div class="bon" data-in="sobe" data-at="${at}" style="left:${left - w * 0.1}px;top:${top - 40 + (k === 1 ? W * 0.08 : 0)}px;width:${W}px;${extra}">${svgMasc(m, k)}</div>` }
 // 💬 balão de fala do boneco (história)
 window.FALA = (txt, left, top, at, rot = -2, cls = '') => `<div class="balao b ${cls}" data-in="pop" data-at="${at}" data-rot="${rot}" style="left:${left}px;top:${top}px;font-size:50px;max-width:640px">${txt}</div>`
 // 🔢 o número grande do passo
