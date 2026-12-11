@@ -38,13 +38,13 @@ const painelF = {
   elenco: el, lances: [{ carta: C('Lucas Moura')?.id ?? 'x', nome: 'Hulk', pos: 'ATA', clube: 'Fluminense', valor: 9, planob: 'y', planob_nome: 'Paulinho', planob_valor: 6 }],
   revelacao: null,
 }
-const livres = pos => CARTAS_FANTASY.filter(c => c.pos === pos && !meu.includes(c)).slice(0, 12).map((c, i) => ({ id: c.id, nome: c.nome, clube: c.clube, pos: c.pos, titular: c.titular, preco: precoInicial(c), ult: (i * 7) % 11 - 2 }))
+const livres = pos => CARTAS_FANTASY.filter(c => (!pos || c.pos === pos) && !meu.includes(c)).map((c, i) => ({ id: c.id, nome: c.nome, clube: c.clube, pos: c.pos, titular: c.titular, preco: precoInicial(c), ult: (i * 7) % 11 - 2 }))
 const jogos = rodadaDoDia(CARTAS_FANTASY, clubes, -3)
 const nomes = Object.fromEntries(CARTAS_FANTASY.map(c => [c.id, { n: c.nome, c: c.clube, p: c.pos }]))
 const outros = [CARTAS_FANTASY.filter(c => c.clube === 'Palmeiras' && c.titular), CARTAS_FANTASY.filter(c => c.clube === 'Cruzeiro' && c.titular)]
 const aovivo = { jogos, nomes, times: [{ uid: 'b', time: 'Palmeiros', eu: true, cartas: meu.map(c => c.id), capitao: C('De Arrascaeta').id }, { uid: 'a', time: 'Gama FC', eu: false, cartas: outros[0].map(c => c.id), capitao: null }, { uid: 'c', time: 'Bagres do Jv', eu: false, cartas: outros[1].map(c => c.id), capitao: null }] }
-for (const tela of ['lista', 'time', 'mercado', 'aovivo']) {
-  const ctx = await b.newContext({ viewport: { width: 390, height: 900 }, deviceScaleFactor: 1 })
+for (const tela of (process.env.TELAS || 'lista,time,mercado,aovivo').split(',')) {
+  const ctx = await b.newContext({ viewport: { width: 390, height: tela === 'mercado' ? 2000 : 900 }, deviceScaleFactor: 1 })
   await ctx.addInitScript(s => { try { localStorage.setItem('bl_lang', 'pt'); localStorage.setItem('sb-faabglpjutwursgmrpny-auth-token', JSON.stringify(s)) } catch {} }, session)
   const p = await ctx.newPage(); p.on('pageerror', e => console.error('💥', e.message))
   await p.route('https://faabglpjutwursgmrpny.supabase.co/**', r => {
@@ -54,7 +54,7 @@ for (const tela of ['lista', 'time', 'mercado', 'aovivo']) {
     if (u.pathname.startsWith('/auth/v1/user')) return ok(user)
     if (u.pathname.endsWith('/esc_fantasy_minhas')) return ok([{ id: 'L1', code: 'K7Q2PX', nome: 'Liga dos Parças', status: 'rodando', dono: true, membros: 3 }])
     if (u.pathname.endsWith('/esc_fantasy_painel')) return ok(painelF)
-    if (u.pathname.endsWith('/esc_fantasy_livres')) return ok(livres(JSON.parse(r.request().postData() || '{}').p_pos || 'ATA'))
+    if (u.pathname.endsWith('/esc_fantasy_livres')) return ok(livres(JSON.parse(r.request().postData() || '{}').p_pos))
     if (u.pathname.endsWith('/esc_fantasy_aovivo')) return ok(aovivo)
     if (u.pathname.startsWith('/rest/v1/rpc/')) return ok(null)
     return ok([])
@@ -74,7 +74,7 @@ for (const tela of ['lista', 'time', 'mercado', 'aovivo']) {
     await p.getByText('Liga dos Parças').first().click(); await p.waitForTimeout(1500)
     const aba = { time: 'Meu time', mercado: 'Mercado', aovivo: 'Ao vivo' }[tela]
     await p.getByRole('button', { name: aba }).first().click(); await p.waitForTimeout(1500)
-    if (tela === 'mercado') { await p.getByRole('button', { name: 'Dar lance' }).first().click(); await p.waitForTimeout(500) }
+    if (tela === 'mercado') { await p.locator('select').first().selectOption('Flamengo'); await p.waitForTimeout(400); await p.getByText('Mercado', { exact: false }).first().scrollIntoViewIfNeeded() }
   }
   await p.evaluate(() => document.getElementById('ll-cookies')?.remove())
   await p.screenshot({ path: `scripts/mockups/fantasy-real-${tela}.png`, fullPage: true })

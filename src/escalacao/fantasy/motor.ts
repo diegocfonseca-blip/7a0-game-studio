@@ -127,7 +127,8 @@ export function pontosDoDia(cartas: CartaFantasy[], jogos: Jogo[]): Record<strin
 }
 
 // ── 🏷️ preços: começa pela força da carta; depois de cada rodada sobe/desce pelo que fez (máx. ±3) ──────────────
-export function precoInicial(c: CartaFantasy): number { return Math.max(1, Math.round((media(c) - 52) / 2)) }
+// reserva começa mais barato (60%): ele só pontua quando o titular fica de fora
+export function precoInicial(c: CartaFantasy): number { return Math.max(1, Math.round((media(c) - 52) / 2 * (c.titular ? 1 : 0.6))) }
 const esperado = (c: CartaFantasy) => (c.titular ? 3 : 1) + c.fame
 export function variacao(c: CartaFantasy, pts: number | undefined): number {
   if (pts === undefined) return c.titular ? -1 : 0 // titular que não jogou cai um pouco

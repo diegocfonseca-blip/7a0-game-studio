@@ -10,6 +10,7 @@ import { tr } from '../lang'
 import { useFantasy } from '../sport'
 import { avisoFechado, fechaAviso } from '../avisos-fechados'
 import { FORMACOES, PONTOS, RODADA_DURA_MS, type Jogo, type Sec } from './motor'
+import { Escudo } from '../escudos'
 
 const INK = '#0C0C0C', GOLD = '#FFC400', CREME = '#F4ECD6', GREEN = '#1B7A3D', RED = '#C2452F', ROXO = '#7C3AED'
 const OSW = { fontFamily: 'Oswald, sans-serif', fontWeight: 800 } as const
@@ -240,14 +241,33 @@ function MeuTime({ p, recarrega }: { p: Painel; recarrega: () => Promise<void> }
 }
 
 // ── 4 · mercado (lance às cegas + Plano B) — também é o leilão de largada ─────────────────────────────────────
+type Ordem = 'caro' | 'barato' | 'pontos' | 'nome'
 function Mercado({ p, largada = false, recarrega }: { p: Painel; largada?: boolean; recarrega: () => Promise<void> }) {
-  const [pos, setPos] = useState<Sec>('ATA')
-  const [livres, setLivres] = useState<Livre[] | null>(null)
+  // 🔎 11/12 (Diego: "filtros melhores e mais organizados de busca de jogadores por time, posição… valor de mercado"):
+  // a lista inteira dos livres vem de uma vez (≈600 linhas, 1 leitura) e os filtros rodam no aparelho
+  const [todos, setTodos] = useState<Livre[] | null>(null)
+  const [pos, setPos] = useState<Sec | 'TODAS'>('TODAS')
+  const [clube, setClube] = useState('')
+  const [busca, setBusca] = useState('')
+  const [ordem, setOrdem] = useState<Ordem>('caro')
+  const [soTit, setSoTit] = useState(false)
+  const [teto, setTeto] = useState(0) // 0 = sem limite
+  const [mostra, setMostra] = useState(40)
   const [alvo, setAlvo] = useState<Livre | null>(null)
   const [valor, setValor] = useState(0)
   const [planoB, setPlanoB] = useState<Livre | null>(null)
   const [msg, setMsg] = useState('')
-  useEffect(() => { setLivres(null); void supabase.rpc('esc_fantasy_livres', { p_liga: p.liga.id, p_pos: pos }).then(({ data }) => setLivres((data ?? []) as Livre[]), () => setLivres([])) }, [p.liga.id, pos, p.elenco.length])
+  useEffect(() => { void supabase.rpc('esc_fantasy_livres', { p_liga: p.liga.id, p_pos: null }).then(({ data }) => setTodos((data ?? []) as Livre[]), () => setTodos([])) }, [p.liga.id, p.elenco.length])
+  const clubes = useMemo(() => [...new Set((todos ?? []).map(c => c.clube))].sort((a, b) => a.localeCompare(b)), [todos])
+  const sem = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  const livres = useMemo(() => {
+    if (!todos) return null
+    const q = sem(busca.trim())
+    const l = todos.filter(c => (pos === 'TODAS' || c.pos === pos) && (!clube || c.clube === clube) && (!soTit || c.titular) && (!teto || c.preco <= teto) && (!q || sem(c.nome).includes(q)))
+    const o: Record<Ordem, (a: Livre, b: Livre) => number> = { caro: (a, b) => b.preco - a.preco, barato: (a, b) => a.preco - b.preco, pontos: (a, b) => (b.ult ?? -99) - (a.ult ?? -99), nome: (a, b) => a.nome.localeCompare(b.nome) }
+    return l.sort((a, b) => o[ordem](a, b) || a.nome.localeCompare(b.nome))
+  }, [todos, pos, clube, soTit, teto, busca, ordem])
+  useEffect(() => setMostra(40), [pos, clube, soTit, teto, busca, ordem])
   const emLances = p.lances.reduce((s, l) => s + l.valor, 0)
   const vagas = 11 - p.elenco.length
   const lanceDe = (id: string) => p.lances.find(l => l.carta === id)
@@ -278,19 +298,37 @@ function Mercado({ p, largada = false, recarrega }: { p: Painel; largada?: boole
       </div>)}
     </div>}
     <div style={caixa}>
-      <div style={{ display: 'flex', gap: 4, marginBottom: 6 }}>{SECS.map(s => <button key={s} onClick={() => { setPos(s); setAlvo(null); setPlanoB(null) }} style={{ ...OSW, flex: 1, fontSize: 12, border: `2.5px solid ${INK}`, borderRadius: 8, padding: '4px 0', cursor: 'pointer', background: pos === s ? GOLD : '#fff' }}>{s}</button>)}</div>
-      <p style={tit}>{tr('Livres', 'Free')} · {tr(...NOME_POS[pos])}</p>
+      <p style={tit}>🔎 {tr('Procurar jogador livre', 'Find a free player')}</p>
+      <input value={busca} onChange={e => setBusca(e.target.value.slice(0, 30))} placeholder={tr('Nome do jogador…', 'Player name…')}
+        style={{ width: '100%', boxSizing: 'border-box', border: `2.5px solid ${INK}`, borderRadius: 10, padding: '7px 9px', fontWeight: 700, fontSize: 14, marginBottom: 6 }} />
+      <div style={{ display: 'flex', gap: 4, marginBottom: 6 }}>{(['TODAS', ...SECS] as const).map(x => <button key={x} onClick={() => { setPos(x); setAlvo(null); setPlanoB(null) }} style={{ ...OSW, flex: 1, fontSize: 11, border: `2.5px solid ${INK}`, borderRadius: 8, padding: '4px 0', cursor: 'pointer', background: pos === x ? GOLD : '#fff' }}>{x === 'TODAS' ? tr('TODAS', 'ALL') : x}</button>)}</div>
+      <div style={{ display: 'flex', gap: 6, marginBottom: 6 }}>
+        <select value={clube} onChange={e => setClube(e.target.value)} style={{ flex: 1.3, minWidth: 0, border: `2.5px solid ${INK}`, borderRadius: 10, padding: '6px', fontWeight: 800, fontSize: 13, background: '#fff' }}>
+          <option value="">{tr('Todos os clubes', 'All clubs')}</option>{clubes.map(c => <option key={c} value={c}>{c}</option>)}</select>
+        <select value={ordem} onChange={e => setOrdem(e.target.value as Ordem)} style={{ flex: 1, minWidth: 0, border: `2.5px solid ${INK}`, borderRadius: 10, padding: '6px', fontWeight: 800, fontSize: 13, background: '#fff' }}>
+          <option value="caro">{tr('Mais caros', 'Priciest')}</option><option value="barato">{tr('Mais baratos', 'Cheapest')}</option>
+          <option value="pontos">{tr('Mais pontos (últ.)', 'Most points (last)')}</option><option value="nome">{tr('Nome A–Z', 'Name A–Z')}</option></select>
+      </div>
+      <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', marginBottom: 4 }}>
+        <button onClick={() => setSoTit(v => !v)} style={{ ...OSW, fontSize: 12, border: `2.5px solid ${INK}`, borderRadius: 9, padding: '4px 8px', cursor: 'pointer', background: soTit ? GREEN : '#fff', color: soTit ? '#fff' : INK }}>{soTit ? '✓ ' : ''}{tr('Só titulares', 'Starters only')}</button>
+        <span style={{ fontSize: 12, fontWeight: 800 }}>{tr('Até', 'Up to')}</span>
+        {[0, 5, 10, 15].map(v => <button key={v} onClick={() => setTeto(v)} style={{ ...OSW, fontSize: 12, border: `2.5px solid ${INK}`, borderRadius: 9, padding: '4px 8px', cursor: 'pointer', background: teto === v ? GOLD : '#fff' }}>{v ? `${v} 🪙` : tr('qualquer', 'any')}</button>)}
+      </div>
       {!livres && <p style={{ fontWeight: 700 }}>{tr('Carregando…', 'Loading…')}</p>}
-      {livres && livres.length === 0 && <p style={{ fontWeight: 700, fontSize: 13 }}>{tr('Ninguém livre nessa posição.', 'Nobody free in this position.')}</p>}
-      {livres?.map(c => { const meu = lanceDe(c.id); const ehAlvo = alvo?.id === c.id; const ehB = planoB?.id === c.id
-        return <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 0', borderTop: '1px solid #0001', fontSize: 13, fontWeight: 700, background: ehAlvo || ehB ? '#F3ECFF' : undefined }}>
-          <span style={{ flex: 1, minWidth: 0 }}>{c.nome} <span style={{ fontSize: 11, color: '#5a5240' }}>{c.clube}{c.titular ? '' : ` · ${tr('reserva', 'sub')}`}</span></span>
-          <span style={OSW}>{c.preco}</span>
-          <span style={{ ...OSW, width: 30, fontSize: 12, color: (c.ult ?? 0) > 0 ? GREEN : '#888' }}>{c.ult == null ? '—' : `${c.ult > 0 ? '+' : ''}${c.ult}`}</span>
+      {livres && <p style={{ fontSize: 11.5, fontWeight: 800, color: '#5a5240', margin: '6px 0 2px' }}>{livres.length} {tr('livres', 'free')} · {tr('preço', 'price')} · {tr('pontos na última rodada', 'points last round')}</p>}
+      {livres && livres.length === 0 && <p style={{ fontWeight: 700, fontSize: 13 }}>{tr('Ninguém livre com esses filtros.', 'Nobody free with these filters.')}</p>}
+      {livres?.slice(0, mostra).map(c => { const meu = lanceDe(c.id); const ehAlvo = alvo?.id === c.id; const ehB = planoB?.id === c.id; const podeB = !!alvo && !ehAlvo && c.pos === alvo.pos
+        return <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 0', borderTop: '1px solid #0001', fontSize: 13, fontWeight: 700, background: ehAlvo || ehB ? '#F3ECFF' : undefined }}>
+          <Escudo nome={c.clube} size={22} />
+          <span style={{ flex: 1, minWidth: 0 }}><Tag p={c.pos} />{c.nome}<br /><span style={{ fontSize: 11, color: '#5a5240' }}>{c.clube}{c.titular ? ` · ${tr('titular', 'starter')}` : ` · ${tr('reserva', 'sub')}`}</span></span>
+          <span style={{ ...OSW, fontSize: 14 }}>{c.preco}🪙</span>
+          <span style={{ ...OSW, width: 28, fontSize: 12, color: (c.ult ?? 0) > 0 ? GREEN : '#888' }}>{c.ult == null ? '—' : `${c.ult > 0 ? '+' : ''}${c.ult}`}</span>
           {meu ? <span style={{ ...OSW, fontSize: 12, color: ROXO, width: 62, textAlign: 'right' }}>✉️ {meu.valor}</span>
-            : alvo && !ehAlvo ? <Btn peq cor={ehB ? ROXO : '#fff'} fg={ehB ? '#fff' : INK} onClick={() => setPlanoB(ehB ? null : c)}>🅱️ {tr('Plano B', 'Plan B')}</Btn>
-            : <Btn peq onClick={() => { setAlvo(ehAlvo ? null : c); setValor(c.preco); setPlanoB(null) }}>{ehAlvo ? tr('Cancelar', 'Cancel') : tr('Dar lance', 'Bid')}</Btn>}
+            : podeB ? <Btn peq cor={ehB ? ROXO : '#fff'} fg={ehB ? '#fff' : INK} onClick={() => setPlanoB(ehB ? null : c)}>🅱️ {tr('Plano B', 'Plan B')}</Btn>
+            : alvo && !ehAlvo ? <span style={{ width: 62 }} />
+            : <Btn peq onClick={() => { setAlvo(ehAlvo ? null : c); setValor(c.preco); setPlanoB(null); if (!ehAlvo) setPos(c.pos) }}>{ehAlvo ? tr('Cancelar', 'Cancel') : tr('Dar lance', 'Bid')}</Btn>}
         </div> })}
+      {livres && livres.length > mostra && <Btn cor="#fff" fg={INK} onClick={() => setMostra(m => m + 40)}>{tr(`Mostrar mais (${livres.length - mostra})`, `Show more (${livres.length - mostra})`)}</Btn>}
     </div>
     {alvo && <div style={{ ...caixa, background: '#F3ECFF', position: 'sticky', bottom: 10 }}>
       <p style={{ ...tit, color: ROXO }}>✉️ {tr('Lance às cegas em', 'Blind bid on')} {alvo.nome}</p>

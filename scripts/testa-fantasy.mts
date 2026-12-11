@@ -2,6 +2,7 @@
 // npx tsx scripts/testa-fantasy.mts
 import { CARTAS_FANTASY } from '../src/escalacao/fantasy/baralho'
 import { rodadaDoDia, pontosDoDia, jogosDaRodada, precoInicial, variacao } from '../src/escalacao/fantasy/motor'
+import { readFileSync } from 'node:fs'
 const clubes = [...new Set(CARTAS_FANTASY.map(c => c.clube))].sort()
 let falhas = 0; const ok = (c: boolean, m: string) => { if (!c) { falhas++; console.log('❌', m) } }
 // cada clube joga 1 vez por rodada e enfrenta todo mundo 2× em 38
@@ -25,4 +26,5 @@ const top = [...tot.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8)
 console.log('🏅 mais pontos em 38 rodadas:', top.map(([id, v]) => `${id} ${v}`).join(' · '))
 const ini = CARTAS_FANTASY.map(precoInicial); console.log(`🏷️ preço inicial ${Math.min(...ini)}–${Math.max(...ini)} · soma dos 11 mais caros ${ini.sort((a, b) => b - a).slice(0, 11).reduce((s, x) => s + x, 0)}`)
 const fim = [...preco.values()]; console.log(`🏷️ preço depois de 38 rodadas ${Math.min(...fim)}–${Math.max(...fim)}`)
+ok(readFileSync('src/escalacao/fantasy/motor.ts', 'utf8') === readFileSync('supabase/functions/fantasy-rodada/motor.ts', 'utf8'), 'o motor da função do servidor está diferente do jogo: cp src/escalacao/fantasy/motor.ts supabase/functions/fantasy-rodada/')
 console.log(falhas ? `❌ ${falhas} falha(s)` : '✅ Fantasy ok'); process.exit(falhas ? 1 : 0)
