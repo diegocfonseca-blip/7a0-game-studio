@@ -4283,12 +4283,12 @@ export function EscLobby() {
           // 🔜 19/11 (Diego: *"coloque p todos só q rosa o fundo e em breve. N deixe apertarem"*): todo mundo VÊ o cartão (fundo rosa,
           // EM BREVE) mas não aperta; só quem `useViceCity` libera joga.
           ...(!nbaSala ? [{ v: 'rapido' as const, vice: true, ic: '🌴', nome: 'Vice City', frase: tr('Pregão aberto com cartas de golpe: roube, trave e ferre os rivais.', 'Open auction with heist cards: steal, block and wreck your rivals.'), on: viceVe, ...(viceVe ? { selo: tr('NOVO', 'NEW'), seloVerde: true } : {}) /* 🏷️ 21/11 (Diego: "vice City deixe como novo tb") */ }] : []),
-          { v: 'carreira', ic: '🌐', nome: tr('Carreira', 'Career'), frase: nbaSala ? tr('Street League → G League → NBA — sobe de andar.', 'Street League → G League → NBA — climb the tiers.') : tr('4 divisões + Várzea — sobe e cai.', '4 divisions + Várzea — up and down.'), on: canCareer, emTeste: true, estrela: true, meta: 7 },
+          { v: 'carreira', ic: '🌐', nome: nbaSala ? tr('Carreira', 'Career') : tr('Carreira online', 'Online career'), frase: nbaSala ? tr('Street League → G League → NBA — sobe de andar.', 'Street League → G League → NBA — climb the tiers.') : tr('A carreira com os amigos: cada um com o seu clube.', 'Career with your friends: everyone runs a club.'), on: nbaSala ? canCareer : false, emTeste: true, estrela: true, meta: nbaSala ? 7 : 5 }, // 🌐 11/12 (Diego: "tem q aparecer p todos já o carreira online sem poder criar nada… botão de seguir no Instagram… meta de 5k"): no futebol é a VITRINE travada da carreira online (quem testa vê o cartão de verdade, abaixo)
           { v: 'elenco', ic: '🃏', nome: 'Bafo', frase: tr('Suas cartas de campeão em jogo: o campeão toma 1 de alguém.', 'Your champion cards at stake: the champion takes 1 from someone.'), on: salaElenco, selo: tr('NOVO', 'NEW'), seloVerde: true }, // 🏷️ 21/11 (Diego: "o bafo remova o selo roxo e coloque novo")
         ]
         // 🏀 no BidLegends existem Rápido, Minhas ligas e a 🌐 Carreira (online do basquete).
         // O Bafo é do futebol — some da lista aqui pra não mostrar cartão que não abre.
-        const MODOS = TODOS_MODOS.filter(m => (m.v !== 'elenco' || salaElenco) && (m.v !== 'carreira' || nbaSala) /* 🙈 21/11 (Diego: "oculte esse carreira daí, não precisa deixar aparecendo"): só no futebol */ && (!nbaSala || ((m.v === 'rapido' || m.v === 'liga' || m.v === 'carreira') && !(m.draft && !m.minha))))
+        const MODOS = TODOS_MODOS.filter(m => (m.v !== 'elenco' || salaElenco) && (m.v !== 'carreira' || nbaSala || !co2On) /* 🌐 11/12: quem não testa a carreira online vê a vitrine travada dela */ /* 🙈 21/11 (Diego: "oculte esse carreira daí, não precisa deixar aparecendo"): só no futebol */ && (!nbaSala || ((m.v === 'rapido' || m.v === 'liga' || m.v === 'carreira') && !(m.draft && !m.minha))))
           // 🏀 18/11 (Diego: *"qd eu liberar p rapaziada vai ser rotineiro só p modo rápido.. liga da turma e liga draft ficará com selo em
           // breve, carreira online também"*): no basquete só o ⚡ Rápido cria sala; os outros aparecem com EM BREVE (sem configurar, sem criar).
           .map(m => nbaSala && ((m.v === 'liga' && !BASQUETE_LIGAS_ONLINE) || (m.v === 'carreira' && !BASQUETE_CARREIRA_ONLINE)) ? { ...m, on: false, emTeste: true, selo: undefined } : m) // 🃏 26/10 (Diego: "o bafo deixa oculto, pra não confundir"): o Bafo só aparece pra conta que já pode criar // 📋🏀 10/11: a Liga Draft de hoje (minha) também no basquete, com o baralho da NBA; a antiga continua só no futebol
@@ -4578,7 +4578,7 @@ export function EscLobby() {
               {modoEscolhido?.meta && !nbaSala && !modoLiberado && (
                 <div className="rounded-xl border-[3px] p-3 mt-2" style={{ background: '#F3EDFF', borderColor: '#7C3AED', color: INK }}>
                   <p className="font-black text-[15px] uppercase leading-tight" style={{ ...OSWALD, color: '#5B21B6' }}>
-                    {roomMode === 'carreira' ? tr('🌐 A Carreira online chega com 7 mil seguidores', '🌐 Online Career arrives at 7K followers')
+                    {roomMode === 'carreira' ? tr(`🌐 A Carreira online chega com ${modoEscolhido.meta} mil seguidores`, `🌐 Online Career arrives at ${modoEscolhido.meta}K followers`)
                       : roomMode === 'elenco' ? tr('🃏 O Bafo chega com 3 mil seguidores', '🃏 Bafo arrives at 3K followers')
                       : tr('📋 A Liga Draft chega com 5 mil seguidores', '📋 Draft League arrives at 5K followers')}
                   </p>
@@ -4597,6 +4597,14 @@ export function EscLobby() {
                     {getLang() === 'en'
                       ? <>📸 <b>Help us get there:</b> follow <a href="https://instagram.com/leilaolegendscom" target="_blank" rel="noreferrer" className="underline font-black">@leilaolegendscom</a> on Instagram and bring your friends. Hit {modoEscolhido.meta}K followers and it opens for everyone!</>
                       : <>📸 <b>Ajuda a gente a chegar lá:</b> siga o <a href="https://instagram.com/leilaolegendscom" target="_blank" rel="noreferrer" className="underline font-black">@leilaolegendscom</a> no Instagram e chame os amigos. Bateu {modoEscolhido.meta} mil seguidores, abre pra todo mundo!</>}
+                  </p>
+                  {/* 📸 11/12 (Diego): botão GRANDE de seguir + "lá contamos todos os lançamentos" */}
+                  <a href="https://instagram.com/leilaolegendscom" target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 mt-2.5 rounded-xl border-[3px] border-black px-3 py-2.5 text-white uppercase no-underline active:translate-y-0.5"
+                    style={{ background: 'linear-gradient(45deg,#FEDA75,#FA7E1E,#D62976,#962FBF,#4F5BD5)', boxShadow: `3px 3px 0 ${INK}`, ...OSWALD, fontSize: 16, textShadow: '1px 1px 0 rgba(0,0,0,.35)' }}>
+                    📸 {tr('Seguir @leilaolegendscom', 'Follow @leilaolegendscom')}
+                  </a>
+                  <p className="text-[11.5px] font-bold leading-snug mt-2 text-center" style={{ color: '#5B21B6' }}>
+                    {tr('📣 Lá a gente conta primeiro todos os lançamentos, cartas novas e modos que estão chegando.', '📣 That is where we announce every launch first: new cards and the modes on the way.')}
                   </p>
                   <p className="text-[12px] font-bold leading-snug mt-2">
                     {getLang() === 'en' ? <>✅ <b>Playing is FREE for everyone.</b> If a friend creates the room and gives you the code, you join and play like everyone else.</> : <>✅ <b>Jogar é GRÁTIS pra todo mundo.</b> Se um amigo criar a sala e te passar o código, você entra e joga igual a todos.</>}
