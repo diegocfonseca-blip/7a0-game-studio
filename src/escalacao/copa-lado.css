@@ -9,6 +9,35 @@
 }
 /* 01/12 (Diego, print com riscos vermelhos): o "Ida: … · agregado" do seu jogo saía em tinta escura no fundo escuro (quase invisível) */
 .ll26-world-modal .copa-ko-grid > .ll27-portao-aviso { color: #e7d9a9 }
+.copa-jogo-escolhivel { position: relative; min-width: 0; cursor: pointer; }
+.copa-jogo-escolhivel > button {
+  width: 100%; min-height: 36px; margin-top: 4px; border: 2px solid #0c0c0c;
+  border-radius: 8px; background: #f4ecd6; color: #0c0c0c; font: 700 13px Oswald, sans-serif; cursor: pointer;
+}
+.copa-jogo-escolhivel:focus-within { outline: 2px solid #ffc400; outline-offset: 2px; border-radius: 8px; }
+.copa-selecao-ao-vivo .copa-outros-lado > div:empty { display: none !important; }
+@media (max-width: 1023px) {
+  .copa-selecao-ao-vivo { display: flex; flex-direction: column; }
+  .copa-selecao-ao-vivo > .copa-outros-lado { order: 1; }
+  .copa-selecao-ao-vivo .copa-outros-lado > div:not(:empty) {
+    display: flex !important; align-items: start; overflow-x: auto; padding: 3px 3px 8px;
+    scroll-snap-type: x proximity; overscroll-behavior-x: contain;
+  }
+  .copa-selecao-ao-vivo .copa-outros-lado > div > .copa-jogo-escolhivel { flex: 0 0 min(260px, 74vw); scroll-snap-align: start; }
+  .copa-selecao-ao-vivo > :is(.ov3-clock-controls, .ll27-world-controls) { order: 2; }
+}
+@media (max-width: 1099px) {
+  .copa-fase-assistir > div {
+    display: flex !important; align-items: start; overflow-x: auto; padding: 3px 3px 8px;
+    scroll-snap-type: x proximity; overscroll-behavior-x: contain;
+  }
+  .copa-fase-assistir .copa-jogo-escolhivel { flex: 0 0 min(260px, 74vw); scroll-snap-align: start; }
+}
+@media (min-width: 1024px) {
+  .copa-selecao-ao-vivo { grid-template-rows: auto 1fr; }
+  .copa-selecao-ao-vivo > .copa-outros-lado { grid-row: 1 / 3; }
+  .copa-selecao-ao-vivo:has(> .ll27-portao-aviso) > .copa-outros-lado { grid-row: 2 / 4; }
+}
 @media (min-width: 1024px) {
   /* ...e ele vira a linha de cima das DUAS colunas, pra a lateral começar na mesma altura do SEU jogo */
   .copa-ko-grid > .ll27-portao-aviso { grid-column: 1 / -1; grid-row: 1; text-align: left; margin: 0 0 8px }

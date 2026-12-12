@@ -22,8 +22,8 @@ const lugares: { nome: string; arquivo: string; tem: (RegExp | string)[] }[] = [
   { nome: 'Copa da carreira (Copa do Brasil/Legends, Supercopa)', arquivo: 'src/escalacao/pyramidseason.tsx', tem: ['const c2dCopa = useCampo2DLigado()', /\(c2dCopa \|\| \(presidentFieldAccount && stadiumMatch\)\) && tie\.pens/, 'disputaPenaltis={penaltisCampo.sessao}', 'campo={penaltisCampo.estado}', 'pensNoCampo'] },
   { nome: 'Carreira internacional (Liberta/Champions/Mundial)', arquivo: 'src/escalacao/career-international-view.tsx', tem: [/const campoPen = \(c2d \|\|/, 'disputaPenaltis={disputa.sessao}', 'campo={disputa.estado}'] },
   { nome: 'Salas online e Partida Rápida: Copa dos 8, Liberta, Champions/repescão, Relâmpago, copa da Liga da Turma/Draft, revanche', arquivo: 'src/escalacao/screens.tsx', tem: ['const penCampo = usePenaltisCampo(', 'disputaPenaltis={myTie === meuTiePen ? penCampo.sessao : undefined}', /orcamento: pensRevealDelay\(meuTiePen\.pens/] },
-  { nome: 'Copa do Mundo / Euro (sala e carreira)', arquivo: 'src/escalacao/copa-mundo.tsx', tem: ['<Penaltis2D key={`c${t.h}`} config={cfgPen2D(t)}', '<Penaltis2D config={cfgPen2D(world.final)}', 'disputaPenaltis={pen?.sessao}', /orcamento: pensRevealDelay\(t\.pen/] },
-  { nome: 'Copas regionais', arquivo: 'src/escalacao/copa-regional-online.tsx', tem: ['<Penaltis2D config={cfgPen2D(grande)}', 'disputaPenaltis={pen?.sessao}', 'orcamento: penMs(t) / 1000'] },
+  { nome: 'Copa do Mundo / Euro (sala e carreira)', arquivo: 'src/escalacao/copa-mundo.tsx', tem: [/<Penaltis2D [^>]*config=\{cfgPen2D\(t\)\}[^\n]*somenteVisual=\{neutro\}/, '<Penaltis2D config={cfgPen2D(world.final)}', 'disputaPenaltis={pen?.sessao}', /orcamento: pensRevealDelay\(t\.pen/] },
+  { nome: 'Copas regionais', arquivo: 'src/escalacao/copa-regional-online.tsx', tem: [/<Penaltis2D [^>]*config=\{cfgPen2D\(grande\)\}[^\n]*somenteVisual=\{neutro\}/, 'disputaPenaltis={pen?.sessao}', 'orcamento: penMs(t) / 1000'] },
 ]
 for (const l of lugares) {
   const src = ler(l.arquivo)

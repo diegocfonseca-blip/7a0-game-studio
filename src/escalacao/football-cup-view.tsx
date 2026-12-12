@@ -10,6 +10,8 @@ import {tr} from './lang'
 import type {Entrant} from './copa-mundo'
 import {FORMATIONS,SECTORS} from './types'
 import {CampinhoInscrito} from './copa-abas-antiga'
+import {CopaAssistirJogo,useCopaJogoAssistido} from './copa-assistir-jogo'
+import {CupFeaturedGame,type CupPenaltyPresentation} from './football-cup-featured'
 import './football-cup-view.css'
 
 export type CupGame={h:number;a:number;ev:{name:string;min:number;home:boolean;assist?:string}[];step:number;pen?:[number,number]|null;leg?:string}
@@ -21,10 +23,11 @@ const noop=()=>{}
 export const FimCopaCtx=createContext(false)
 
 /** Presentation consumes revealed tournament data; it never simulates or advances a step. */
-export function FootballCupView({title,phase,detail,entrants,uids,crest,stages,currentStage,tables,stats,step,minute,finished,broadcast,transition,controls,tactics,ceremony,onClose,tournamentKey,done}:{
+export function FootballCupView({title,phase,detail,entrants,uids,crest,stages,currentStage,tables,stats,step,minute,finished,field,renderMatch,transition,controls,tactics,ceremony,onClose,tournamentKey,done}:{
  title:string;phase:string;detail?:string;entrants:Entrant[];uids:(string|undefined)[];crest:(index:number,size:number)=>ReactNode;
  stages:CupStage[];currentStage:string;tables:CupTable[];stats:{goals:CupStat[];assists:CupStat[]};step:number;minute:number;finished:boolean;
- broadcast:ReactNode;transition:ReactNode;controls:ReactNode;tactics:ReactNode;ceremony?:ReactNode;onClose:()=>void;tournamentKey:string;/** a copa INTEIRA acabou (não só o jogo) */done?:boolean
+ field:boolean;renderMatch:(game:CupGame,pen:CupPenaltyPresentation,chosen:boolean)=>ReactNode
+ transition:ReactNode;controls:ReactNode;tactics:ReactNode;ceremony?:ReactNode;onClose:()=>void;tournamentKey:string;/** a copa INTEIRA acabou (não só o jogo) */done?:boolean
 }){
  const {state}=useEsc(),navigation=useFootballMatchNavigation(state.roomId??'',true)
  // 🚪 09/12 (Diego: "copie o jeito da liga"): no fim, a tela volta SOZINHA pra sala (fim padrão), sem o link "Voltar à sala"
@@ -35,8 +38,15 @@ export function FootballCupView({title,phase,detail,entrants,uids,crest,stages,c
  const [selection,setSelection]=useState<string|null>(null),[team,setTeam]=useState(my>=0?my:0)
  const selected=stages.find(s=>s.id===selection)??current
  const formation=entrants[team].form??Object.entries(FORMATIONS).find(([,need])=>SECTORS.every(sec=>entrants[team].xi.filter(c=>c.sec===sec).length===need[sec]))?.[0]
- const currentGames=current?.games.filter(g=>g.step===step)??[]
+ const currentGames=current?.known?current.games.filter(g=>g.step===step):[]
+ const watching=useCopaJogoAssistido(`${tournamentKey}:${step}`)
+ const watchGame=current?.id!==stages[0]?.id&&currentGames.length>1
  const own=currentGames.find(g=>g.h===my||g.a===my)
+ const chosen=watchGame?currentGames.find(g=>g.h===watching.casa):undefined
+ const featuredGame=chosen??own??currentGames[0]??(done?current?.games.at(-1):undefined)
+ const neutral=!!featuredGame&&featuredGame.h!==my&&featuredGame.a!==my
+ const broadcast=featuredGame?<CupFeaturedGame key={`${featuredGame.step}:${featuredGame.h}:${featuredGame.a}`} game={featuredGame} entrants={entrants} crest={crest} minute={minute} field={field} matchId={tournamentKey} onlyWatch={watchGame&&neutral} showResult={finished&&neutral} render={(g,pen)=>renderMatch(g,pen,!!chosen)}/>:null
+ const others=currentGames.filter(g=>g!==(watchGame?featuredGame:own))
  const friends=entrants.flatMap((t,i)=>{
   if(!uids[i]||uids[i]===uids[my])return[]
   const temporada={w:0,d:0,l:0}
@@ -51,8 +61,14 @@ export function FootballCupView({title,phase,detail,entrants,uids,crest,stages,c
  const rivalFriend=rival==null?undefined:friends.find(f=>f.uid===uids[rival])
  const rivalCard=<PrateleiraRivalidades amigos={friends} mapa={records} proximo={rivalFriend?{amigo:rivalFriend,rodada:step,daqui:0}:null} meuTime={entrants[my]?.pais??''} onlyNext nextTitle={tr('RETROSPECTO DO CONFRONTO','MATCH HISTORY')}/>
  const game=(g:CupGame)=>{
+  const key=`${g.step}:${g.h}:${g.a}`
   const played=g.step<step||(g.step===step&&finished),visible=g.step<step?g.ev:g.step===step?g.ev.filter(e=>e.min<=minute):[]
-  return <CompetitionMatch key={`${g.step}:${g.h}:${g.a}`} home={entrants[g.h].pais} away={entrants[g.a].pais} homeOwner={entrants[g.h].club} awayOwner={entrants[g.a].club} showOwners homeCrest={crest(g.h,25)} awayCrest={crest(g.a,25)} mine={g.h===my||g.a===my} homeScore={visible.filter(e=>e.home).length} awayScore={visible.filter(e=>!e.home).length} goals={visible} status={`${g.leg?g.leg+' · ':''}${played?tr('ENCERRADO','FULL TIME'):g.step===step?`${Math.min(93,minute)}′ · ${tr('AO VIVO','LIVE')}`:tr('A JOGAR','UPCOMING')}`} detail={played&&g.pen?<small>{tr('Pênaltis','Penalties')} {g.pen[0]} × {g.pen[1]}</small>:undefined}/>
+  const card=<CompetitionMatch key={key} home={entrants[g.h].pais} away={entrants[g.a].pais} homeOwner={entrants[g.h].club} awayOwner={entrants[g.a].club} showOwners homeCrest={crest(g.h,25)} awayCrest={crest(g.a,25)} mine={g.h===my||g.a===my} homeScore={visible.filter(e=>e.home).length} awayScore={visible.filter(e=>!e.home).length} goals={visible} status={`${g.leg?g.leg+' · ':''}${played?tr('ENCERRADO','FULL TIME'):g.step===step?`${Math.min(93,minute)}′ · ${tr('AO VIVO','LIVE')}`:tr('A JOGAR','UPCOMING')}`} detail={played&&g.pen?<small>{tr('Pênaltis','Penalties')} {g.pen[0]} × {g.pen[1]}</small>:undefined}/>
+  if(!watchGame||g.step!==step||g===featuredGame)return card
+  return <CopaAssistirJogo key={key} casa={entrants[g.h].pais} fora={entrants[g.a].pais} encerrado={played} onClick={()=>{
+   navigation.choose('match')
+   watching.assistir(g.h)
+  }}>{card}</CopaAssistirJogo>
  }
  const tableNodes=tables.map(table=><section className={`fp-cup-card fp-cup-table ${table.thirds?'fp-cup-thirds':''}`} key={table.title}><h3>{table.title}</h3>
   {table.zones&&<ul className="fp-cup-zones" aria-label={tr('Faixas de classificação','Qualification zones')}>{table.zones.map((zone,i)=><li key={zone.kind} className={zone.kind}><b>{i?table.zones![i-1].end+1:1}–{zone.end}</b> {zone.label}</li>)}</ul>}
@@ -66,13 +82,14 @@ export function FootballCupView({title,phase,detail,entrants,uids,crest,stages,c
   <header className="fp-cup-heading"><small>{title}</small><h1>{phase}</h1>{detail&&<p>{detail}</p>}</header>
   <OwnerMatchNavigation value="jogos" onChange={noop} cup/>
   <main className="fp-cup-main">
-   <div className="fp-cup-broadcast">{broadcast||<FootballMatchPlaceholder>{transition?<div className="fp-broadcast-transition" role="region" aria-label={tr('Transição da competição','Competition transition')}>{transition}</div>:<section className="fp-cup-card"><h3>{tr('PREPARANDO A PRÓXIMA PARTIDA','PREPARING THE NEXT MATCH')}</h3></section>}</FootballMatchPlaceholder>}</div>
+   <div className="fp-cup-broadcast" ref={watching.campo} tabIndex={watchGame?-1:undefined} role={watchGame?'region':undefined} aria-label={watchGame?tr('Partida em destaque','Featured match'):undefined}>{broadcast||<FootballMatchPlaceholder>{transition?<div className="fp-broadcast-transition" role="region" aria-label={tr('Transição da competição','Competition transition')}>{transition}</div>:<section className="fp-cup-card"><h3>{tr('PREPARANDO A PRÓXIMA PARTIDA','PREPARING THE NEXT MATCH')}</h3></section>}</FootballMatchPlaceholder>}</div>
+   {watchGame&&<section className="fp-cup-other-mobile"><h3>{tr('OUTROS JOGOS','OTHER MATCHES')}</h3><div className="fp-round-carousel" tabIndex={0} aria-label={tr('Jogos da Copa, role para os lados','Cup matches, scroll sideways')}>{others.map(game)}</div></section>}
    {controls}
    {tactics}
    <OwnerSlot name="next-rival">{rivalCard}</OwnerSlot>
    <section className="fp-cup-panel" hidden={navigation.page!=='match'} aria-label={tr('Partida da Copa','Cup match')}>
     {my>=0&&!own&&step>0&&<p className="fp-cup-notice">{hasPlayed&&currentStage!==stages[0]?.id?tr('Você foi eliminado. Pode continuar acompanhando a competição.','You were eliminated. You can keep watching the competition.'):hasPlayed?tr('Seu time não joga nesta etapa. Você está acompanhando a competição.','Your team is not playing in this stage. You are watching the competition.'):tr('Seu time aguarda a próxima partida.','Your team is waiting for the next match.')}</p>}
-    {currentGames.length>1&&<section><h3>{tr('OUTROS JOGOS','OTHER MATCHES')}</h3><div className="fp-round-carousel" tabIndex={0} aria-label={tr('Jogos da Copa, role para os lados','Cup matches, scroll sideways')}>{currentGames.filter(g=>g!==own).map(game)}</div></section>}
+    {!watchGame&&currentGames.length>1&&<section><h3>{tr('OUTROS JOGOS','OTHER MATCHES')}</h3><div className="fp-round-carousel" tabIndex={0} aria-label={tr('Jogos da Copa, role para os lados','Cup matches, scroll sideways')}>{others.map(game)}</div></section>}
    </section>
    <section className="fp-cup-panel" hidden={navigation.page!=='table'} aria-label={tr('Copa e jogos','Cup and matches')}>
     <nav className="fp-cup-stages" aria-label={tr('Fases da Copa','Cup stages')}>{stages.map(s=><button type="button" key={s.id} aria-pressed={selected?.id===s.id} aria-current={current?.id===s.id?'step':undefined} onClick={()=>setSelection(s.id)}>{s.label}{s.id===current?.id&&<small>{tr('FASE ATUAL','CURRENT STAGE')}</small>}</button>)}</nav>
@@ -86,6 +103,6 @@ export function FootballCupView({title,phase,detail,entrants,uids,crest,stages,c
    {/* 🚪 07/12: o "Voltar à sala" só aparece quando a copa ACABA — no meio dela as outras competições não têm esse botão (era a sensação de tela por cima da outra) */}
    {fimAuto&&fimPronto?<p className="fp-cup-notice">{tr('🏁 Fim da competição · voltando pra sala…','🏁 Competition over · back to the room…')}</p>:done!==false&&!(fimAuto&&done!==true)&&<button type="button" className="ll31-back-room" onClick={onClose}>{tr('VOLTAR À SALA','BACK TO THE ROOM')}</button>}
   </main>
-  <aside className="fp-cup-aside">{currentStage===stages[0]?.id?<div className="fp-cup-tables">{tableNodes[tables.findIndex(t=>t.rows.some(r=>r.t===my))]??tableNodes[0]}</div>:<section className="fp-cup-card"><h3>{tr('CHAVE DA FASE','CURRENT ROUND')}</h3><div className="fp-cup-aside-round">{current?.known?currentGames.map(game):tr('Confrontos a definir.','Matches to be defined.')}</div></section>}{rivalCard}{statNodes(3)}<FootballChatTarget/></aside>
+  <aside className="fp-cup-aside">{currentStage===stages[0]?.id?<div className="fp-cup-tables">{tableNodes[tables.findIndex(t=>t.rows.some(r=>r.t===my))]??tableNodes[0]}</div>:<section className="fp-cup-card"><h3>{tr('CHAVE DA FASE','CURRENT ROUND')}</h3><div className="fp-cup-aside-round">{current?.known?(watchGame?others:currentGames).map(game):tr('Confrontos a definir.','Matches to be defined.')}</div></section>}{rivalCard}{statNodes(3)}<FootballChatTarget/></aside>
  </div>
 }

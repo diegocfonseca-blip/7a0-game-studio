@@ -8,7 +8,7 @@ import { disputaRolandoNaTela, entrouNaTela, mudouNaTela, ouvirNaTela, saiuDaTel
 // 🔁 07/11: várias telas podem OUVIR a mesma disputa (o campinho e o quadro das bolinhas), mas só UM relógio anda —
 // antes, a 2ª tela que pedia a disputa "roubava" o relógio e a 1ª parava de atualizar.
 const sessoes = new Map<string, DisputaPenaltisCampo>()
-type Motor = { raf: number; antes: number; semCampo: number; pedidos: { velocidade: number; pausado: boolean }[]; ouvintes: Set<() => void> }
+type Motor = { raf: number; antes: number; semCampo: number; pedidos: { velocidade: number; pausado: boolean; somenteVisual: boolean }[]; ouvintes: Set<() => void> }
 const motores = new WeakMap<DisputaPenaltisCampo, Motor>()
 
 export function chavePenaltisCampo(config: ConfigPenaltisCampo) {
@@ -46,7 +46,7 @@ function liga(s: DisputaPenaltisCampo, m: Motor) {
   m.raf = requestAnimationFrame(tick)
 }
 
-export function usePenaltisCampo(config: ConfigPenaltisCampo | undefined, ativo: boolean, velocidade = 1, pausado = false, onFim?: () => void) {
+export function usePenaltisCampo(config: ConfigPenaltisCampo | undefined, ativo: boolean, velocidade = 1, pausado = false, onFim?: () => void, somenteVisual = false) {
   const chave = config ? chavePenaltisCampo(config) : ''
   const sessao = useMemo(() => {
     if (!config) return undefined
@@ -65,27 +65,32 @@ export function usePenaltisCampo(config: ConfigPenaltisCampo | undefined, ativo:
   const callback = useRef(onFim); callback.current = onFim
   useEffect(() => {
     if (!ativo || !sessao) return
-    const m = motorDe(sessao), pedido = { velocidade, pausado }
+    const m = motorDe(sessao), pedido = { velocidade, pausado, somenteVisual }
     let ultima = '', avisou = false
     const ouvir = () => {
       const estado = sessao.estado, sig = `${estado.fase}:${estado.cobranca}:${estado.reveladas}:${estado.encerrado}:${estado.mensagem}`
       if (sig !== ultima) { ultima = sig; setVisao({ sessao, estado }) }
-      if (estado.encerrado && !avisou) { avisou = true; callback.current?.(); mudouNaTela() }
+      if (estado.encerrado && !avisou) {
+        avisou = true
+        callback.current?.()
+        if (!somenteVisual) mudouNaTela()
+      }
     }
     m.pedidos.push(pedido); m.ouvintes.add(ouvir)
-    entrouNaTela(sessao)
+    // Assistir a outro confronto usa a animação local sem segurar o relógio da sala.
+    if (!somenteVisual) entrouNaTela(sessao)
     ouvir(); liga(sessao, m)
     return () => {
       m.ouvintes.delete(ouvir)
       const k = m.pedidos.indexOf(pedido); if (k >= 0) m.pedidos.splice(k, 1)
       if (!m.pedidos.length && m.raf) { cancelAnimationFrame(m.raf); m.raf = 0 }
-      if (!m.pedidos.length) saiuDaTela(sessao)
+      if (!somenteVisual && !m.pedidos.some(p => !p.somenteVisual)) saiuDaTela(sessao)
     }
-  }, [sessao, ativo, velocidade, pausado])
+  }, [sessao, ativo, velocidade, pausado, somenteVisual])
   return { sessao: ativo ? sessao : undefined, estado: ativo ? (visao.sessao === sessao ? visao.estado : sessao?.estado) : undefined }
 }
 
 /** 🥅 o mesmo gancho, em forma de componente — pra usar dentro de listas e funções de desenho, onde não cabe gancho */
-export function Penaltis2D({ config, ativo, velocidade = 1, pausado = false, onFim, children }: { config: ConfigPenaltisCampo | undefined; ativo: boolean; velocidade?: number; pausado?: boolean; onFim?: () => void; children: (p: ReturnType<typeof usePenaltisCampo>) => ReactNode }) {
-  return <>{children(usePenaltisCampo(config, ativo, velocidade, pausado, onFim))}</>
+export function Penaltis2D({ config, ativo, velocidade = 1, pausado = false, onFim, somenteVisual = false, children }: { config: ConfigPenaltisCampo | undefined; ativo: boolean; velocidade?: number; pausado?: boolean; onFim?: () => void; somenteVisual?: boolean; children: (p: ReturnType<typeof usePenaltisCampo>) => ReactNode }) {
+  return <>{children(usePenaltisCampo(config, ativo, velocidade, pausado, onFim, somenteVisual))}</>
 }

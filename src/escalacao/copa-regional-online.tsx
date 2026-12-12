@@ -5,7 +5,8 @@ import { AbasCopaAntiga } from './copa-abas-antiga'
 import { QuemEJogador } from './quem-e-jogador'
 import {FootballRegionalCupView} from './football-cup-regional'
 import { FimCopaCtx } from './football-cup-view'
-import type {CupPenaltyPresentation} from './football-cup-world'
+import type {CupPenaltyPresentation} from './football-cup-featured'
+import { CopaAssistirJogo, useCopaJogoAssistido } from './copa-assistir-jogo'
 import {useOwnerLayout,useOwnerFootballPilot,useOwnerFootballAvailable,OwnerPlayback,OwnerChampionBanner,CampeaoCinemaDe} from './owner-online-visual'
 import {MASCOTES,mascoteKeyDoTime} from './mascotes'
 // ─── 🏟️ COPA REGIONAL NA SALA ONLINE (Diego 10/10) ───────────────────────────
@@ -667,6 +668,7 @@ export function CopaRegionalTorneio({ copa, ficha, roomId, meuUid, souDono, aoCa
   const c2d = doisDDoPasso(relogio?.row) ?? c2dSala // 📺⚡ o passo da vez manda (o banco carimbou), senão a sala
   const ROUND_MS = c2d ? DUR_2D_SALA_MS : 16000 // 📺 2D = 2,5× (06/11) · ⏱️ 13/10 (Diego: +1s em cada jogo da copa). O banco manda (`docs/sql/regional-clock-16s.sql`); este só vale sem relógio
   const step = relogio ? relogio.row?.step ?? 0 : passoLocal
+  const assistido = useCopaJogoAssistido(`${roomId}:${ficha.seed}:${step}`)
   const liveDone = relogio ? !!relogio.row && !relogio.row.running : acabouLocal
   const roundMs = relogio?.row?.duration_ms ?? ROUND_MS
   const liveMin = relogio ? (relogio.row ? minutoDo(relogio.row, relogio.now) : 0) : (acabouLocal ? 93 : Math.max(0, Math.min(93, Math.round((Date.now() - inicioLocal) / (ROUND_MS * 0.82) * 93))))
@@ -711,9 +713,9 @@ export function CopaRegionalTorneio({ copa, ficha, roomId, meuUid, souDono, aoCa
     id: `regional:${step}:${t.h}:${t.a}:${t.g.join('x')}`, pens: t.pen, aName: entrants[t.h].pais, bName: entrants[t.a].pais,
     aSquad: entrants[t.h].xi, bSquad: entrants[t.a].xi, orcamento: penMs(t) / 1000,
   } : undefined
-  const live = (h: number, a: number, ev: GolRegional[], pen?: CupPenaltyPresentation) => (
+  const live = (h: number, a: number, ev: GolRegional[], pen?: CupPenaltyPresentation, escolhido = false) => (
     <PlacarQueGruda min={Math.min(93, liveMin)} fim={liveDone} home={entrants[h].pais} away={entrants[a].pais} goals={golsAte(ev)} youIsHome={isYou(h)}>
-      <LiveScoreCard broadcastTransition={cupPilot?abertura:undefined} penaltyPanel={pen?.panel} neutro={!isYou(h)&&!isYou(a)} disputaPenaltis={pen?.sessao} estadoPenaltis={pen?.estado} enhancedOnline displayMinute={relogio ? liveMin : undefined} homeName={entrants[h].pais} awayName={entrants[a].pais} homeColor={c2d ? corDoClubeReal(entrants[h].pais) : GREEN} awayColor={c2d ? corDoClubeReal(entrants[a].pais) : "#C2452F"}
+      <LiveScoreCard broadcastTransition={cupPilot&&!escolhido?abertura:undefined} penaltyPanel={pen?.panel} neutro={!isYou(h)&&!isYou(a)} disputaPenaltis={pen?.sessao} estadoPenaltis={pen?.estado} enhancedOnline displayMinute={relogio ? liveMin : undefined} homeName={entrants[h].pais} awayName={entrants[a].pais} homeColor={c2d ? corDoClubeReal(entrants[h].pais) : GREEN} awayColor={c2d ? corDoClubeReal(entrants[a].pais) : "#C2452F"}
         homeOwner={dono(h)} awayOwner={dono(a)} homeEmblem={<SeloClube clube={entrants[h].pais} size={58} />} awayEmblem={<SeloClube clube={entrants[a].pais} size={58} />}
         youIsHome={isYou(h)} goals={ev} roundKey={step} roundMs={roundMs} finished={liveDone} footTint={{ bg: '#FFF3C2', border: '#f0d98a', holo: 0.5 }} elencos={{ casa: entrants[h].xi, fora: entrants[a].xi }} />
     </PlacarQueGruda>
@@ -823,7 +825,7 @@ export function CopaRegionalTorneio({ copa, ficha, roomId, meuUid, souDono, aoCa
   const cupPlan=meuUid&&relogio?.row?{key:`${roomId}:${ficha.edicao}:${ficha.seed}:${meuUid}`,uid:meuUid,step,minute:liveMin,running:relogio.row.running,duration:relogio.row.duration_ms,hasMatch:step<=P.RODADAS?!!mundo.rodadas[step-1]?.some(g=>isYou(g.h)||isYou(g.a)):!!faseAtual?.ties.some(g=>isYou(g.h)||isYou(g.a)),enabled:tat.plansEnabled&&tat.pronto,rows:tat.planos,legacy:tat.minha,activePosture:qual?.(entrants.findIndex(e=>e.you),step)??'equilibrio',send:tat.enviarPlano}:undefined
   // 🚪 09/12: fim pronto = copa acabou + festa vista + pacote do campeão aberto (a tela volta sozinha pra sala — football-cup-view)
   const fimPronto = done && festaRegVista && (!isYou(mundo.campeao) || pacoteSt === 'revealed' || pacoteSt === 'noauth')
-  if(cupPilot)return <Campo2DDoPassoCtx.Provider value={doisDDoPasso(relogio?.row)}><TemaCompCtx.Provider value={copa}><FimCopaCtx.Provider value={fimPronto}><FootballRegionalCupView done={done} title={nomeCopa(copa)} world={mundo} entrants={entrants} step={step} minute={liveMin} finished={liveDone} field={c2d} ladoNames={[nomeLado(copa,0),nomeLado(copa,1)]} renderMatch={(g,pc)=>live(g.h,g.a,g.ev,pc)} transition={abertura} controls={controles} tactics={comTatica&&relogio?.row&&!!meuUid&&ficha.times.some(t=>t.uid===meuUid)&&step<=P.FINAL?<CartaoTaticaCopa plan={cupPlan} minha={tat.minha} podeEscolher={tat.podeEscolher} aviso={tat.aviso} onEscolher={t=>void tat.escolher(t)}/>:null} onClose={aoFechar} tournamentKey={`regional:${roomId}:${ficha.seed}:${ficha.edicao}:${copa}`} ceremony={<>
+  if(cupPilot)return <Campo2DDoPassoCtx.Provider value={doisDDoPasso(relogio?.row)}><TemaCompCtx.Provider value={copa}><FimCopaCtx.Provider value={fimPronto}><FootballRegionalCupView done={done} title={nomeCopa(copa)} world={mundo} entrants={entrants} step={step} minute={liveMin} finished={liveDone} field={c2d} ladoNames={[nomeLado(copa,0),nomeLado(copa,1)]} renderMatch={(g,pc,escolhido)=>live(g.h,g.a,g.ev,pc,escolhido)} transition={abertura} controls={controles} tactics={comTatica&&relogio?.row&&!!meuUid&&ficha.times.some(t=>t.uid===meuUid)&&step<=P.FINAL?<CartaoTaticaCopa plan={cupPlan} minha={tat.minha} podeEscolher={tat.podeEscolher} aviso={tat.aviso} onEscolher={t=>void tat.escolher(t)}/>:null} onClose={aoFechar} tournamentKey={`regional:${roomId}:${ficha.seed}:${ficha.edicao}:${copa}`} ceremony={<>
     {finalVista&&isYou(mundo.campeao)&&<CardCollectPrompt motivo={nomeCopa(copa)} seasonKey={`regional:${roomId}:${ficha.seed}:${ficha.edicao}:${copa}`} origin="online" onStatus={setPacoteSt}/>}
     {done && !festaRegVista && <FestaCampeao comp={copa} nome={entrants[mundo.campeao].pais} crest={<SeloClube clube={entrants[mundo.campeao].pais} size={150} />}
         mascote={ownerVisual?MASCOTES[mascoteKeyDoTime(entrants[mundo.campeao].club)??'']:undefined} lendas={ownerVisual?entrants[mundo.campeao].xi.filter(c=>c.fame>=5).map(c=>({nome:c.name,club:c.club,year:c.year})):undefined} souCampeao={isYou(mundo.campeao)} souVice={(() => { const f = mundo.ko[mundo.ko.length - 1]?.ties[0]; return !!f && (isYou(f.h) || isYou(f.a)) })()} onDone={() => { setFestaRegVista(true); try { sessionStorage.setItem(festaRegKey, '1') } catch { /* segue */ } }}
@@ -872,24 +874,26 @@ export function CopaRegionalTorneio({ copa, ficha, roomId, meuUid, souDono, aoCa
       </div>}
       {/* MATA-MATA */}
       {faseAtual && (() => {
-        const meu = faseAtual.ties.find(t => isYou(t.h) || isYou(t.a))
-        const final = faseAtual.tipo === 'final' ? faseAtual.ties[0] : null
-        const grande = meu ?? final
-        return <><div className="copa-ko-grid copa-partida">
-          {grande && <div className={liveDone ? undefined : 'copa-jogo-fixo'}><Penaltis2D config={cfgPen2D(grande)} ativo={liveMin >= 93 && !!grande.pen}>{pc => <>
+        const grande = faseAtual.ties.find(t => t.h === assistido.casa)
+          ?? faseAtual.ties.find(t => isYou(t.h) || isYou(t.a))
+          ?? faseAtual.ties[0]
+        const neutro = !!grande && faseAtual.ties.length > 1 && !isYou(grande.h) && !isYou(grande.a)
+        const resultado = neutro && liveDone
+        return <><div className="copa-ko-grid copa-partida copa-selecao-ao-vivo">
+          {grande && <div className={liveDone ? undefined : 'copa-jogo-fixo'} ref={assistido.campo} role="region" aria-label={tr('Partida em destaque', 'Featured match')} tabIndex={-1}><Penaltis2D key={`${step}:${grande.h}:${grande.a}`} config={cfgPen2D(grande)} ativo={liveMin >= 93 && !!grande.pen && !resultado} somenteVisual={neutro}>{pc => <>
           {live(grande.h, grande.a, grande.ev, pc)}
           {/* 🥅 13/10: a disputa entra aos 93', dentro do `extra` reservado pra ela (antes esperava `liveDone` e era cortada) */}
           {liveMin >= 93 && grande.pen && (
             <div style={{ ...box('#fff'), padding: 8, marginBottom: 8, color: INK }}>
               <p style={{ ...OSWALD, fontWeight: 900, fontSize: 11, margin: '0 0 4px', textAlign: 'center' }}>🥅 {grande.g[0]}×{grande.g[1]} {tr('NO TEMPO NORMAL — DECISÃO NOS PÊNALTIS', 'AFTER 90 MINUTES — DECIDED ON PENALTIES')}</p>
-              <PensShootout campo={pc.estado} compactOnline final={faseAtual.tipo === 'final'} pens={grande.pen} aName={entrants[grande.h].pais} bName={entrants[grande.a].pais} aCrest={<SeloClube clube={entrants[grande.h].pais} size={20} />} bCrest={<SeloClube clube={entrants[grande.a].pais} size={20} />} aSquad={entrants[grande.h].xi} bSquad={entrants[grande.a].xi} lento={!!(entrants[grande.h].humano || entrants[grande.a].humano)} />
+              <PensShootout pronto={resultado} campo={pc.estado} compactOnline final={faseAtual.tipo === 'final'} pens={grande.pen} aName={entrants[grande.h].pais} bName={entrants[grande.a].pais} aCrest={<SeloClube clube={entrants[grande.h].pais} size={20} />} bCrest={<SeloClube clube={entrants[grande.a].pais} size={20} />} aSquad={entrants[grande.h].xi} bSquad={entrants[grande.a].xi} lento={!!(entrants[grande.h].humano || entrants[grande.a].humano)} />
             </div>
           )}</>}</Penaltis2D></div>}
           {controles}
-          <div className="copa-outros-lado"><p style={{ ...OSWALD, fontWeight: 900, fontSize: 13, color: GOLD, margin: '4px 0 6px' }}>{nomeFase(faseAtual.tipo)} · {tr('JOGO ÚNICO', 'ONE-OFF')}</p>
+          {faseAtual.ties.length > 1 && <div className="copa-outros-lado"><p style={{ ...OSWALD, fontWeight: 900, fontSize: 13, color: GOLD, margin: '4px 0 6px' }}>{nomeFase(faseAtual.tipo)} · {tr('JOGO ÚNICO', 'ONE-OFF')}</p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 6, marginBottom: 10 }}>
-            {faseAtual.ties.filter(t => t !== grande).map((t, i) => jogoLinha(t.h, t.a, t.ev, `k${i}`, liveDone ? tr('ENCERRADO · JOGO ÚNICO', 'FULL TIME · ONE-OFF') : `${Math.min(90, liveMin)}′ · ${tr('AO VIVO', 'LIVE')}`, t.pen))}
-          </div></div>
+            {faseAtual.ties.filter(t => t !== grande).map(t => <CopaAssistirJogo key={t.h} casa={entrants[t.h].pais} fora={entrants[t.a].pais} encerrado={liveDone} onClick={() => assistido.assistir(t.h)}>{jogoLinha(t.h, t.a, t.ev, `k${t.h}`, liveDone ? tr('ENCERRADO · JOGO ÚNICO', 'FULL TIME · ONE-OFF') : `${Math.min(90, liveMin)}′ · ${tr('AO VIVO', 'LIVE')}`, t.pen)}</CopaAssistirJogo>)}
+          </div></div>}
         </div></>
       })()}
       {/* fases que já passaram, recolhidas */}
