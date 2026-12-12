@@ -4403,10 +4403,12 @@ export function EscLobby() {
                       a sala pode continuar aberta todos os dias"*). Sem isto escrito, o
                       dono criaria achando que é sala normal e só descobriria a regra na
                       hora de chamar a galera — e ia achar que o jogo escondeu a liga. */}
+{!passosOn && (<>
                   <p className="font-black text-[11px] uppercase tracking-wider text-white/55 mt-3 mb-1.5" style={OSWALD}>{tr('🔒 Senha da liga', '🔒 League password')} <span style={{ color: '#E8503A' }}>{tr('(obrigatória)', '(required)')}</span></p>
                   <input value={ligaPw} maxLength={24} onChange={e => setLigaPw(e.target.value)}
                     placeholder={tr('Escolha uma senha', 'Choose a password')}
                     className="w-full border-[2.5px] border-black rounded-lg px-2.5 py-2 font-black text-black text-sm bg-white" style={OSWALD} />
+                  </>)} {/* 🧭 12/12: no passo a passo a senha se escreve no passo da Sala, junto do Criar */}
                   <div className="mt-3 rounded-lg border-2 border-black p-2.5" style={{ background: 'rgba(0,0,0,.28)' }}>
                     <p className="font-black text-[11px] uppercase tracking-wider text-white/70 mb-1.5" style={OSWALD}>{tr('📋 Como a sua liga funciona', '📋 How your league works')}</p>
                     <p className="text-white/60 text-[10.5px] font-bold leading-relaxed">
@@ -4619,7 +4621,7 @@ export function EscLobby() {
               )}
               {/* 🏆 a configuração da liga vem AQUI, colada no modo — ela é do modo,
                   não é "o básico" da sala. */}
-              {modoLiberado && quadroLiga}
+              {modoLiberado && !passosOn && quadroLiga} {/* 🧭 12/12: no passo a passo o quadro da liga é um PASSO próprio ("A liga"), não um paredão embaixo dos cartões */}
             </div>
           )}
         </>)
@@ -4663,6 +4665,13 @@ export function EscLobby() {
           {!createV01 && modeChooser}
           {/* ① O BÁSICO — modo, nome, baralho, formação */}
           {(!criar2 || modoLiberado) && (<>
+          {/* 🧭 12/12 (Diego: "quando aperta liga draft aparece o próximo… ninguém desce… lá no final tá a senha"): no passo a passo a
+              configuração da liga (nome, dia/hora, bots, tamanho, prêmios, regras) vira o passo 2, "A liga" — a senha fica no passo da Sala. */}
+          {passosOn && roomMode === 'liga' && modoLiberado && (
+            <Section num={proxSec()} title={tr('A liga', 'The league')} icon="🏆" sub={tr('Nome, dia e hora, bots e prêmios', 'Name, day and time, bots and prizes')}>
+              {quadroLiga}
+            </Section>
+          )}
           {/* 🔨 O LEILÃO (26/10, criar sala em blocos): o jeito do lance e o que vai a leilão, juntos */}
           {(roomMode === 'rapido' || roomMode === 'liga') && !isCareer && (
             <Section num={proxSec()} title={tr('O leilão', 'The auction')} icon="🔨" sub={tr('Como os jogadores vão ser comprados', 'How the players get bought')}>
