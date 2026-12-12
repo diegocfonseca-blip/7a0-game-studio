@@ -1,0 +1,125 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700;800;900&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0C0C0C;--creme:#F4ECD6;--gold:#FFC400;--green:#1B7A3D;--red:#C2452F;--roxo:#7C3AED;--asf:#4a4d52;--asf2:#55585e;--areia:#E9C98B;--areia2:#DDB874;--mar:#1E88C9}
+*{box-sizing:border-box}body{margin:0;background:#1d1b17;font-family:Inter,sans-serif;color:var(--ink);padding:26px}
+h1{font-family:Oswald;color:var(--gold);margin:0 0 4px;font-size:30px;text-transform:uppercase}.sub{color:#e9dfc6;font-weight:600;margin:0 0 18px}
+.row{display:flex;gap:22px;align-items:flex-start}
+.fone{width:390px;flex:none;background:#151412;border-radius:30px;padding:12px}
+.tela{background:var(--creme);border-radius:20px;padding:14px;height:820px;position:relative;overflow:hidden}
+.lbl{font-family:Oswald;color:#fff;text-align:center;margin:8px 0 0;font-size:14px}
+.cab{background:var(--ink);color:var(--creme);border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.cab b{font-family:Oswald;color:var(--gold);font-size:18px;text-transform:uppercase;flex:1}.cab span{font-size:12px;font-weight:800}
+.box{background:#fff;border:3px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:12px;margin-bottom:12px}
+.tit{font-family:Oswald;font-weight:800;text-transform:uppercase;font-size:16px;margin:0 0 8px}
+.ex{font-size:11.5px;font-weight:700;color:#5a5240;margin:6px 0 0}
+.b{border:3px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);font-family:Oswald;font-weight:800;padding:9px 12px;background:#fff;text-align:center}
+.b.go{background:var(--gold);font-size:18px}
+.desafio{border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);overflow:hidden;margin-bottom:12px}
+.desafio .faixa{background:var(--red);color:#fff;font-family:Oswald;font-weight:800;font-size:13px;padding:5px 12px;display:flex;justify-content:space-between}
+.desafio .arte{height:150px;position:relative;background:repeating-linear-gradient(90deg,var(--asf) 0 40px,var(--asf2) 40px 41px);display:flex;align-items:flex-end;padding:10px}
+.desafio .arte b{font-family:Oswald;font-weight:900;font-size:34px;color:#fff;text-shadow:3px 3px 0 var(--ink);line-height:1}
+.desafio .corpo{background:#fff;padding:10px 12px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.dia{border:2.5px solid var(--ink);border-radius:9px;text-align:center;padding:5px 2px;font-family:Oswald;font-weight:800;font-size:11px;background:#fff}
+.dia .e{font-size:20px;display:block}.dia.hoje{background:var(--gold);box-shadow:2px 2px 0 var(--ink)}.dia.cad{opacity:.45}
+.regra{display:flex;gap:8px;font-size:12.5px;font-weight:700;padding:6px 0;border-top:1px solid #0001}.regra:first-of-type{border-top:none}.regra span:first-child{width:22px;text-align:center}
+.placar{display:flex;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;border-radius:14px;padding:8px 12px;margin-bottom:8px;font-family:Oswald}
+.placar .p{font-size:30px;color:var(--gold);font-weight:900}
+.campo{position:relative;height:330px;border:3px solid var(--ink);border-radius:12px;overflow:hidden}
+.rua{background:repeating-linear-gradient(90deg,var(--asf) 0 46px,var(--asf2) 46px 47px)}
+.rua .calc{position:absolute;left:0;right:0;height:22px;background:repeating-linear-gradient(90deg,#c9c3b8 0 30px,#b5aea2 30px 32px);border:2px solid var(--ink)}
+.rua .faixa{position:absolute;left:50%;top:30px;bottom:30px;border-left:4px dashed #f5d000}
+.trave{position:absolute;font-size:22px}
+.carro{position:absolute;font-size:46px}
+.aviso{position:absolute;left:10px;right:10px;background:var(--red);color:#fff;border:3px solid var(--ink);border-radius:12px;font-family:Oswald;font-weight:900;font-size:17px;text-align:center;padding:6px;box-shadow:3px 3px 0 var(--ink)}
+.areia{background:repeating-linear-gradient(90deg,var(--areia) 0 26px,var(--areia2) 26px 52px)}
+.areia .mar{position:absolute;left:0;right:0;top:0;height:44px;background:linear-gradient(180deg,#5cc3f2,var(--mar))}
+.areia .onda{position:absolute;left:0;right:0;top:40px;height:8px;background:repeating-radial-gradient(circle at 10px 0,#fff 0 6px,transparent 7px 20px)}
+.areia .lim{position:absolute;left:14px;right:14px;top:58px;bottom:14px;border:3px solid #fff;border-style:dashed}
+.areia .meio{position:absolute;left:50%;top:58px;bottom:14px;border-left:3px dashed #fff}
+.golbox{position:absolute;top:150px;width:12px;height:80px;background:#fff;border:2px solid var(--ink)}
+.pl{position:absolute;width:32px;height:32px;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;font-family:Oswald;font-weight:900;font-size:11px;box-shadow:2px 2px 0 var(--ink)}
+.bola{position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid var(--ink)}
+.narra{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:9px 11px;font-weight:800;font-size:13.5px;box-shadow:3px 3px 0 var(--ink);margin-top:10px}
+.selo{display:inline-block;font-family:Oswald;font-weight:900;font-size:22px;background:linear-gradient(135deg,#FFE27A,#E9A400);border:3px solid var(--ink);border-radius:12px;padding:6px 14px;box-shadow:3px 3px 0 var(--ink)}
+</style></head><body>
+<h1>🔥 Desafio do dia · Rua e Areia · mockup</h1>
+<p class="sub">Um desafio por dia, troca à meia-noite. Usa o futsal de 5 e as cartas de sempre (leilão de sempre). Muda o chão, as regras por cima e a zoeira. Sala começada termina mesmo depois da meia-noite.</p>
+<div class="row">
+
+<!-- 1 home -->
+<div><div class="fone"><div class="tela">
+  <div class="cab"><b>Leilão Legends</b><span>🔨</span></div>
+  <div class="desafio"><div class="faixa"><span>🔥 DESAFIO DE HOJE</span><span>⏳ acaba em 6h12</span></div>
+    <div class="arte"><span class="carro" style="right:18px;top:16px">🚗</span><span class="trave" style="left:18px;top:20px">🩴🩴</span><b>FUTEBOL<br>DE RUA</b></div>
+    <div class="corpo"><p class="ex" style="margin:0 0 8px">5 contra 5 no asfalto · chinelo é a trave · "carro vindo, para o jogo!"</p><div class="b go">⚽ CRIAR SALA DO DESAFIO</div></div></div>
+  <div class="box"><p class="tit">📅 Desafios da semana</p>
+    <div class="cal">
+      <div class="dia cad"><span class="e">🏖️</span>SEG</div><div class="dia hoje"><span class="e">🛣️</span>TER</div><div class="dia"><span class="e">🏫</span>QUA</div><div class="dia"><span class="e">🏖️</span>QUI</div><div class="dia"><span class="e">🛣️</span>SEX</div><div class="dia"><span class="e">🏫</span>SÁB</div><div class="dia"><span class="e">❓</span>DOM</div>
+    </div><p class="ex">Domingo é surpresa. 👀</p></div>
+  <div class="box"><p class="tit">🏆 Reis da Rua de hoje</p>
+    <p class="ex" style="margin:0;line-height:1.7">🥇 Futpoint FC · 3 títulos<br>🥈 Bagres do Jv · 2<br>🥉 Palmeiros · 1</p></div>
+</div></div><p class="lbl">1 · HOME: DESAFIO DE HOJE + SEMANA</p></div>
+
+<!-- 2 rua regras -->
+<div><div class="fone"><div class="tela">
+  <div class="cab"><b>🛣️ Futebol de rua · sala</b><span>K7Q2PX</span></div>
+  <div class="box" style="background:#F3ECFF"><p class="tit" style="color:var(--roxo)">📜 Regras da rua</p>
+    <div class="regra"><span>⚽</span><span>Futsal de 5 · leilão de sempre (goleiro, defesa, ataque)</span></div>
+    <div class="regra"><span>🩴</span><span>As traves são <b>chinelos</b>: bola "por cima" não vale e gera discussão</span></div>
+    <div class="regra"><span>🚗</span><span><b>Carro vindo!</b> O jogo para no meio do lance e recomeça</span></div>
+    <div class="regra"><span>🧱</span><span>Bola no muro do vizinho = lateral. Na casa do <b>vizinho bravo</b>, a bola some 1 minuto</span></div>
+    <div class="regra"><span>🔦</span><span>Acaba quando <b>a mãe chama pra jantar</b></span></div>
+    <div class="regra"><span>👑</span><span>Quem ganha vira <b>Rei da Rua</b> do dia</span></div>
+  </div>
+  <div class="box"><p class="tit">👥 Na rua (4/8)</p><p class="ex" style="margin:0;line-height:1.7">👑 Palmeiros · Futpoint FC · Bagres do Jv · Lele</p></div>
+  <div class="b go" style="position:absolute;left:14px;right:14px;bottom:14px">▶ Começar o leilão</div>
+</div></div><p class="lbl">2 · RUA: SALA COM AS REGRAS</p></div>
+
+<!-- 3 rua jogo -->
+<div><div class="fone"><div class="tela">
+  <div class="placar"><span>Palmeiros</span><span class="p">2 × 2</span><span>Futpoint FC</span></div>
+  <div class="campo rua"><div class="calc" style="top:0"></div><div class="calc" style="bottom:0"></div><div class="faixa"></div>
+    <span class="trave" style="left:4px;top:120px">🩴</span><span class="trave" style="left:4px;top:186px">🩴</span>
+    <span class="trave" style="right:4px;top:120px">🩴</span><span class="trave" style="right:4px;top:186px">🩴</span>
+    <div class="pl" style="left:40px;top:150px;background:var(--gold)">GOL</div><div class="pl" style="left:120px;top:90px;background:var(--gold)">ZIC</div><div class="pl" style="left:150px;top:210px;background:var(--gold)">ROM</div>
+    <div class="pl" style="right:40px;top:150px;background:#fff">GOL</div><div class="pl" style="right:120px;top:110px;background:#fff">RON</div>
+    <div class="bola" style="left:200px;top:220px"></div>
+    <span class="carro" style="right:-6px;top:24px">🚗</span>
+    <div class="aviso" style="top:130px">🚗 CARRO VINDO! PARA O JOGO!</div>
+  </div>
+  <div class="narra">🚗 <b>Parou tudo!</b> O Romário estava na cara do gol e teve que esperar o Fusca passar. O goleiro aproveitou pra amarrar o tênis.</div>
+  <div class="narra" style="font-size:12.5px;background:#fff8dc">🩴 "Foi por cima do chinelo, não valeu!" — Futpoint FC reclamando do 2º gol.</div>
+</div></div><p class="lbl">3 · RUA: O JOGO NO ASFALTO</p></div>
+
+<!-- 4 areia jogo -->
+<div><div class="fone"><div class="tela">
+  <div class="placar"><span>Bagres do Jv</span><span class="p">3 × 1</span><span>Lele</span></div>
+  <div class="campo areia"><div class="mar"></div><div class="onda"></div><div class="lim"></div><div class="meio"></div>
+    <div class="golbox" style="left:6px"></div><div class="golbox" style="right:6px"></div>
+    <div class="pl" style="left:30px;top:174px;background:var(--gold)">GOL</div><div class="pl" style="left:120px;top:110px;background:var(--gold)">JÚN</div><div class="pl" style="left:200px;top:220px;background:var(--gold)">BEN</div>
+    <div class="pl" style="right:30px;top:174px;background:#fff">GOL</div><div class="pl" style="right:120px;top:130px;background:#fff">ZIC</div>
+    <div class="bola" style="left:240px;top:120px"></div>
+    <span style="position:absolute;left:60px;top:66px;font-size:20px">⛱️</span><span style="position:absolute;right:50px;top:66px;font-size:20px">🥥</span>
+  </div>
+  <div class="narra">🦶 <b>BICICLETA NA AREIA!</b> O Júnior subiu de bicicleta, a areia amorteceu a queda e a bola foi no ângulo!</div>
+  <div class="narra" style="font-size:12.5px;background:#fff8dc">🌊 A onda chegou no gol do Lele e levou a bola. Bola ao mar = lateral pro adversário.</div>
+</div></div><p class="lbl">4 · AREIA: O JOGO NA PRAIA</p></div>
+
+<!-- 5 areia regras + campeão -->
+<div><div class="fone"><div class="tela">
+  <div class="cab" style="background:var(--mar)"><b style="color:#fff">🏖️ Futebol de areia</b><span>QUI</span></div>
+  <div class="box" style="background:#F3ECFF"><p class="tit" style="color:var(--roxo)">📜 Regras da praia</p>
+    <div class="regra"><span>🦶</span><span>Descalço na areia: <b>bola pesada</b>, menos chute de longe, mais <b>bicicleta e voleio</b></span></div>
+    <div class="regra"><span>🌊</span><span>Às vezes a <b>onda leva a bola</b>: vira lateral pro outro time</span></div>
+    <div class="regra"><span>☀️</span><span>Sol de meio-dia: <b>o gás acaba mais rápido</b>, troca vale ouro</span></div>
+    <div class="regra"><span>⏱️</span><span>3 tempos de 12 minutos, igual ao beach soccer</span></div>
+  </div>
+  <div class="box" style="text-align:center"><p class="tit">🎉 Campeão do desafio</p>
+    <div style="font-family:Oswald;font-size:30px;font-weight:900;margin-bottom:8px">Bagres do Jv</div>
+    <span class="selo">🏖️ REI DA AREIA</span>
+    <p class="ex">Selo no nome até o próximo desafio de areia · conta no ranking · pacote de campeão de sempre.</p></div>
+</div></div><p class="lbl">5 · AREIA: REGRAS E O REI DA AREIA</p></div>
+</div>
+</body></html>
