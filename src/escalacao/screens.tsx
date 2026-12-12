@@ -1,3 +1,4 @@
+import { CopaAssistirJogo, useCopaJogoAssistido } from './copa-assistir-jogo'
 import { BannerDivisoes } from './banner-divisoes' // 📊 07/12: banner da novidade das divisões (abre 1×, leva pro ranking)
 import { DivSegundaHome } from './div-segunda' // 🏆📣 11/12: a segunda do Ranking por divisões (prêmio, aviso, zoeira) — só testers
 import { corDoClubeReal } from './cores-clubes-reais'
@@ -7944,6 +7945,7 @@ export function EscSeason() {
   // FIXOS, a tática e a tabela inteira (na Copa: a tática e os jogos da fase). Os blocos são os MESMOS componentes — um portal só
   // muda onde eles aparecem na página; nada de regra, envio ou relógio muda. Celular: igual, byte a byte.
   const desk2Conta = useDesktopNovo()
+  const telaLarga = useTelaPC()
   const [dirCol, setDirCol] = useState<HTMLDivElement | null>(null)
   useTitulosNaHora() // 🏆 18/10: campeão apareceu = título e carta contam na hora (mesmo que a sala pare antes do fim)
   const previewAccount = useOnlinePreview()
@@ -8338,6 +8340,7 @@ export function EscSeason() {
   const temaLiga: CompId | null = temaFora || copaLive ? null : 'liga'
   const bbSerie = bbS && !cupNow // 🏀 série melhor de 3 = só nos playoffs; na Cup é jogo único
   const copaTieKey = qc ? `${qc.phase}:${qc.legIdx}:${qc.ties.map(t => t.legs.length).join(',')}` : ''
+  const assistido = useCopaJogoAssistido(`${state.seed}:${state.roomId}:${state.seasonNo}:${copaTieKey}`)
   // 📣 COPA APITA SEMPRE (Diego 19/09) — Copa dos 8, Libertadores do rápido, NBA
   // Cup e playoffs passam todos por aqui, e o `copaTieKey` já muda a cada partida.
   useApitoDeLargada('copa-rapida', copaLive ? copaTieKey : null, true)
@@ -8476,6 +8479,10 @@ export function EscSeason() {
   // 🏆 08/11 (Diego: *"a final deveria sempre aparecer no placar cinema ou no campo 2D… quando o usuário não tá participando"*): quem
   // já caiu (ou nem entrou) vê a FINAL no placar grande, igual a quem joga. Só a final — nas outras fases segue a lista dos jogos.
   const finalAlheiaQ = copaLive && qc && qc.phase === 'final' && qc.ties.length === 1 && !qc.ties.some(t => t.aId === you.id || t.bId === you.id) ? qc.ties[0] : undefined
+  const jogosDaVez = online && copaLive && qc ? qc.ties.filter(t => t.legs.length === qc.legIdx + 1) : []
+  const escolha = jogosDaVez.find(t => t.aId === assistido.casa)
+  const myTie = qc?.ties.find(t => t.aId === you.id || t.bId === you.id)
+  const destaque = escolha ?? myTie ?? finalAlheiaQ ?? jogosDaVez[0]
   const meuTiePen = (c2d || (kingsS && c2dLigadoK)) && copaLive && qc ? qc.ties.find(t => (t.aId === you.id || t.bId === you.id || t === finalAlheiaQ) && !!t.pens && !t.ot && t.winner != null && t.legs.length > 0) : undefined
   const penCampo = usePenaltisCampo(meuTiePen?.pens ? {
     id: `copa:${qc?.phase}:${meuTiePen.aId}:${meuTiePen.bId}:${meuTiePen.legs.length}`, pens: meuTiePen.pens, seqReal: meuTiePen.pensSeq,
@@ -8483,6 +8490,17 @@ export function EscSeason() {
     aSquad: state.managers.find(m => m.id === meuTiePen.aId)?.squad, bSquad: state.managers.find(m => m.id === meuTiePen.bId)?.squad,
     orcamento: pensRevealDelay(meuTiePen.pens, copaTemGenteQ(meuTiePen), meuTiePen.pensSeq), shootout: kingsS || undefined, // 👑 Kings: shootout no campinho
   } : undefined, !!meuTiePen && copaMin >= 93)
+  // A disputa do jogo escolhido é de apresentação. O avanço da fase continua
+  // condicionado à disputa original do jogador e ao relógio da sala.
+  const penOutro = online && copaLive && destaque && destaque !== meuTiePen && destaque !== myTie
+    && destaque.pens && !destaque.ot && (c2d || (kingsS && c2dLigadoK)) ? destaque.pens : undefined
+  const penAssistido = usePenaltisCampo(penOutro && destaque ? {
+    id: `copa-assistir:${state.roomId}:${state.seed}:${copaTieKey}:${destaque.aId}:${destaque.bId}`,
+    pens: penOutro, seqReal: destaque.pensSeq, aName: destaque.aName, bName: destaque.bName,
+    invertido: destaque.legs.length === 2,
+    aSquad: state.managers.find(m => m.id === destaque.aId)?.squad, bSquad: state.managers.find(m => m.id === destaque.bId)?.squad,
+    orcamento: pensRevealDelay(penOutro, copaTemGenteQ(destaque), destaque.pensSeq), shootout: kingsS || undefined,
+  } : undefined, !!penOutro && copaMin >= 93 && !copaAdvTimer, 1, false, undefined, true)
   // 🥅 07/11 (Diego: *"o jogo não pode acabar antes dos pênaltis"* + *"nada de spoiler"*): enquanto a disputa do SEU confronto está
   // rolando no campinho, NADA avança e nada revela o vencedor — nem o "Próximo", nem o avanço automático (no online, é o
   // aparelho do DONO que segura o próximo passo), nem o giro, nem o riscado/"avança" da lista. A conta antiga (`copaAnimMs`)
@@ -8562,7 +8580,7 @@ export function EscSeason() {
 
   // 🖥️ desenho de computador novo: fora do basquete. 👑 10/11 (Diego: *"o visual do campinho, com tabela etc deve manter padrão das salas
   // online… os locais das coisas"*): a Kings entra no MESMO desenho (as cenas dela são por cima da tela inteira, não dependem dele)
-  const desk2 = desk2Conta && (!bbS || !state.careerOnline) // 🏀 15/11: na carreira a tabela Leste/Oeste não coube na direita; 17/11: fora da carreira as conferências EMPILHAM na coluna da direita (`.ll-dir .ll-duas-conf`)
+  const desk2 = (desk2Conta || (online && copaLive && telaLarga)) && (!bbS || !state.careerOnline) // 🏀 15/11: na carreira a tabela Leste/Oeste não coube na direita; 17/11: fora da carreira as conferências EMPILHAM na coluna da direita (`.ll-dir .ll-duas-conf`)
   const naDireita = (el: React.ReactNode) => (desk2 && dirCol ? createPortal(el, dirCol) : el)
   const rivalidadesNoConteudo=(node:ReactNode)=>footballPilot?<OwnerSlot name="rivals">{node}</OwnerSlot>:naDireita(node)
   // 👑📌 11/11 (Diego: *"a info, por exemplo jogador estrela escolhido… está abaixo do telão. Essas infos devem ficar abaixo do placar
@@ -8691,7 +8709,6 @@ export function EscSeason() {
             ? (qc.phase === 'playin' ? LS('Jogo único · quem perde pode estar fora', 'One game · the loser may be out') : `${LS('Jogo', 'Game')} ${qc.legIdx + 1} ${(qc.bo ?? 3) === 7 ? LS('· melhor de 7', '· best of 7') : LS('· melhor de 3', '· best of 3')}`)
             : kingsS ? (qc.phase === 'final' ? LS('Final · jogo único', 'Final · one-off') : LS('Jogo único · empate vai pro shootout', 'One-off · level goes to a shootout'))
             : qc.phase === 'final' ? LS('Jogo único · campo neutro', 'One-off · neutral ground') : qc.legIdx === 0 ? LS('Jogo de ida', 'First leg') : LS('Jogo de volta', 'Second leg')
-        const myTie = qc.ties.find(t => t.aId === you.id || t.bId === you.id)
         const youColor = myApoioPerk()?.solid ?? APOIO_PERKS.bege.solid
         // 🌎 na Libertadores metade da chave é de clube do continente, que NÃO está
         // na liga — sem este fallback o card do jogo mostrava "?" no lugar do nome.
@@ -8882,7 +8899,19 @@ export function EscSeason() {
                 if (relS && firstLegPending && qc.bracket.length === 0) return <SorteioRelampago fases={fases} confrontos={confrontos} seg={seg} total={total} espera={espera} />
                 return <AberturaCopa fases={fases} confrontos={confrontos} seg={seg} total={total} cor={cor} espera={espera} />
               })()
-        const pilotPenalty=(tie:QuickCopaTie)=>footballPilot&&copaMin>=93&&tie.pens&&!tie.ot?<section className="fp-cup-penalties" aria-label={LS('Disputa de pênaltis','Penalty shootout')}><p>{LS('DECISÃO NOS PÊNALTIS','PENALTY SHOOTOUT')}</p><PensShootout campo={tie===meuTiePen?penCampo.estado:undefined} shootout={kingsS} compactOnline final={qc.phase==='final'} aCrest={<Escudo nome={tie.aName} size={20}/>} bCrest={<Escudo nome={tie.bName} size={20}/>} pens={tie.pens} seqReal={tie.pensSeq} aName={tie.aName} bName={tie.bName} aSquad={state.managers.find(m=>m.id===tie.aId)?.squad} bSquad={state.managers.find(m=>m.id===tie.bId)?.squad} lento={copaTemGenteQ(tie)}/></section>:undefined
+        const featuredPenalty = (tie: QuickCopaTie) => {
+          const partidaAssistida = online && tie !== myTie && tie !== finalAlheiaQ
+          if ((!footballPilot && !partidaAssistida) || copaMin < 93 || !tie.pens || tie.ot) return undefined
+          const campo = tie === meuTiePen ? penCampo.estado : tie === destaque ? penAssistido.estado : undefined
+          return <section className="fp-cup-penalties" aria-label={LS('Disputa de pênaltis', 'Penalty shootout')}>
+            <p>{LS('DECISÃO NOS PÊNALTIS', 'PENALTY SHOOTOUT')}</p>
+            <PensShootout pronto={tie !== meuTiePen && tie !== myTie && copaAdvTimer} campo={campo} shootout={kingsS}
+              compactOnline final={qc.phase === 'final'} lento={copaTemGenteQ(tie)} pens={tie.pens} seqReal={tie.pensSeq}
+              aCrest={<Escudo nome={tie.aName} size={20}/>} bCrest={<Escudo nome={tie.bName} size={20}/>}
+              aName={tie.aName} bName={tie.bName} aSquad={state.managers.find(m => m.id === tie.aId)?.squad}
+              bSquad={state.managers.find(m => m.id === tie.bId)?.squad} />
+          </section>
+        }
         return (
           <TemaCompCtx.Provider value={temaFora || cupNow ? null : chS ? 'champions' : libS ? 'liberta' : supS ? 'supermundial' : relS ? 'relampago' : 'copa8'}>{/* ⚡ Relâmpago: a taça e as cores dele */}
             {/* 🎨 identidade da Copa dos 8 (Diego 11/08, brilho 14/08): roxo, nome original mantido */}
@@ -8936,9 +8965,11 @@ export function EscSeason() {
                 </div>
               </Box>
             )}
-            {footballPilot&&copaTransition&&<FootballMatchPlaceholder><div className="fp-broadcast-transition" role="region" aria-label={LS('Transição da competição','Competition transition')}>{copaTransition}</div></FootballMatchPlaceholder>}
+            {footballPilot&&copaTransition&&!escolha&&<FootballMatchPlaceholder><div className="fp-broadcast-transition" role="region" aria-label={LS('Transição da competição','Competition transition')}>{copaTransition}</div></FootballMatchPlaceholder>}
             {!cinemaPreview && copaRhythmControls}
-            {myTie ? (
+            <div ref={assistido.campo} tabIndex={online ? -1 : undefined} role={online ? 'region' : undefined}
+              aria-label={online ? LS('Partida em destaque', 'Featured match') : undefined}>
+            {myTie && destaque === myTie ? (
               myTie.legs.length > 0 ? (() => {
                 // SEMPRE anima a última perna jogada (ida OU volta) — antes, quando
                 // a volta decidia a vaga, o card já pulava pro agregado e a volta
@@ -8956,7 +8987,7 @@ export function EscSeason() {
                 const goals = hl.filter(lanceEhGol).map(h => ({ name: scorer(h.text), min: h.min, home: h.teamId === legHomeId }))
                 return (
                   <>
-                    <LiveScoreCard penaltyPanel={pilotPenalty(myTie)} basket={bbS ? (() => { const lg = myTie.legs[lastLegIdx]; const pc = myTie.lastBbPts?.[casaA ? myTie.aId : myTie.bId], pf = myTie.lastBbPts?.[casaA ? myTie.bId : myTie.aId]; return casaA ? { h: lg[0], a: lg[1], ph: pc, pa: pf } : { h: lg[1], a: lg[0], ph: pc, pa: pf } })() : undefined} /* 🏀 18/11: placar de basquete nos playoffs (sem isto saía "GOOOL") */ enhancedOnline={privateVisual} key={`copa-${qc.phase}-${myTie.legs.length}`} disputaPenaltis={myTie === meuTiePen ? penCampo.sessao : undefined} estadoPenaltis={myTie === meuTiePen ? penCampo.estado : undefined}
+                    <LiveScoreCard penaltyPanel={featuredPenalty(myTie)} basket={bbS ? (() => { const lg = myTie.legs[lastLegIdx]; const pc = myTie.lastBbPts?.[casaA ? myTie.aId : myTie.bId], pf = myTie.lastBbPts?.[casaA ? myTie.bId : myTie.aId]; return casaA ? { h: lg[0], a: lg[1], ph: pc, pa: pf } : { h: lg[1], a: lg[0], ph: pc, pa: pf } })() : undefined} /* 🏀 18/11: placar de basquete nos playoffs (sem isto saía "GOOOL") */ enhancedOnline={privateVisual} key={`copa-${qc.phase}-${myTie.legs.length}`} disputaPenaltis={myTie === meuTiePen ? penCampo.sessao : undefined} estadoPenaltis={myTie === meuTiePen ? penCampo.estado : undefined}
                       homeName={nameOf(legHomeId)} awayName={nameOf(legAwayId)}
                       homeColor={homeIsYou ? youColor : oppColor} awayColor={homeIsYou ? oppColor : youColor}
                       youIsHome={homeIsYou} goals={goals}
@@ -8974,20 +9005,27 @@ export function EscSeason() {
                   <p className="text-center font-black" style={OSWALD}>{state.sport === 'basquete' ? (getLang() === 'en' ? '🏀 Waiting for the playoff jump ball…' : '🏀 Aguardando a bola ao alto dos Playoffs…') : libS ? LS('🌎 Aguardando o pontapé inicial da Libertadores…', '🌎 Waiting for the Libertadores kick-off…') : LS('🏁 Aguardando o pontapé inicial da Copa…', '🏁 Waiting for the Cup kick-off…')}</p>
                 </Box></FootballMatchPlaceholder>
               )
-            ) : finalAlheiaQ && finalAlheiaQ.legs.length > 0 ? (() => {
-              // 🏆 a FINAL de quem não está nela: o mesmo placar grande/2D, sem lado "você" (neutro). Dono humano = nome e cor do tier
-              // dele; bot = o azul neutro. Jogo único em campo neutro: casa = a, fora = b (igual à linha da lista).
-              const ft = finalAlheiaQ
+            ) : destaque && destaque.legs.length > 0 ? (() => {
+              // O cartão em destaque usa o lado mandante e o relógio da rodada.
+              const ft = destaque
               const corDe = (id: number) => state.managers.some(m => m.id === id && m.isHuman) ? (perkFromSelo(state.managers.find(m => m.id === id)?.teamName ?? '')?.solid ?? APOIO_PERKS.bege.solid) : '#3A7CA5'
-              const donoDe = (id: number) => { const m = state.managers.find(mm => mm.id === id && mm.isHuman); return m ? (m.name || m.teamName) : LS('FINALISTA', 'FINALIST') }
+              const donoDe = (id: number) => { const m = state.managers.find(mm => mm.id === id && mm.isHuman); return m ? (m.name || m.teamName) : 'BOT' }
               const lastIdx = ft.legs.length - 1
               const casaF = bbSerie ? copaMandoA(lastIdx, true, qc.bo) : lastIdx === 0 // 🏀 mando da série
               const hId = casaF ? ft.aId : ft.bId, aId = casaF ? ft.bId : ft.aId
-              const goals = (ft.lastHighlights ?? []).filter(lanceEhGol).map(h => ({ name: scorer(h.text), min: h.min, home: h.teamId === hId }))
+              const lances = (ft.lastPresentationGoals ?? ft.lastHighlights ?? []).filter(lanceEhGol)
+              const golsDoLado = (id: number, placar: number, casa: boolean, sal: number) => {
+                const eventos = lances.filter(g => g.teamId === id).map(g => ({ name: scorer(g.text), min: g.min, home: casa }))
+                return eventos.length
+                  ? eventos
+                  : synthMins(placar, ft.aId * 31 + ft.bId + ft.legs.length + sal).map(min => ({ name: LS('Gol', 'Goal'), min, home: casa }))
+              }
+              const [gA, gB] = ft.legs[lastIdx]
+              const goals = [...golsDoLado(ft.aId, gA, casaF, 0), ...golsDoLado(ft.bId, gB, !casaF, 7)].sort((a,b) => a.min - b.min)
               return (
-                <LiveScoreCard penaltyPanel={pilotPenalty(ft)} neutro basket={bbS ? (casaF ? { h: ft.legs[lastIdx][0], a: ft.legs[lastIdx][1], ph: ft.lastBbPts?.[ft.aId], pa: ft.lastBbPts?.[ft.bId] } : { h: ft.legs[lastIdx][1], a: ft.legs[lastIdx][0], ph: ft.lastBbPts?.[ft.bId], pa: ft.lastBbPts?.[ft.aId] }) : undefined} enhancedOnline={privateVisual} key={`copa-final-${ft.aId}-${ft.bId}-${ft.legs.length}`} disputaPenaltis={ft === meuTiePen ? penCampo.sessao : undefined} estadoPenaltis={ft === meuTiePen ? penCampo.estado : undefined}
+                <LiveScoreCard penaltyPanel={featuredPenalty(ft)} neutro basket={bbS ? (casaF ? { h: ft.legs[lastIdx][0], a: ft.legs[lastIdx][1], ph: ft.lastBbPts?.[ft.aId], pa: ft.lastBbPts?.[ft.bId] } : { h: ft.legs[lastIdx][1], a: ft.legs[lastIdx][0], ph: ft.lastBbPts?.[ft.bId], pa: ft.lastBbPts?.[ft.aId] }) : undefined} enhancedOnline={privateVisual} key={`copa-assistir-${copaTieKey}-${ft.aId}-${ft.bId}`} disputaPenaltis={ft === meuTiePen ? penCampo.sessao : penAssistido.sessao} estadoPenaltis={ft === meuTiePen ? penCampo.estado : penAssistido.estado}
                   homeName={nameOf(hId)} awayName={nameOf(aId)} homeColor={corDe(hId)} awayColor={corDe(aId)} homeOwner={donoDe(hId)} awayOwner={donoDe(aId)}
-                  youIsHome={false} goals={goals} roundKey={ft.legs.length + 20} roundMs={Math.round(copaLegMs / copaSf)} displayMinute={kingsS ? kRel.min : undefined} relogioKings={kingsS}
+                  youIsHome={false} goals={goals} roundKey={ft.legs.length + 20} roundMs={Math.round(copaLegMs / copaSf)} displayMinute={kingsS ? kRel.min : cupClock ? undefined : copaMin} relogioKings={kingsS} kings2d={kingsS ? kings2DDe(ft.lastKings, hId) : undefined}
                   footTint={libS ? { bg: '#E8EEFB', border: '#b9c9ef', holo: 0.5 } : { bg: '#F3EAFE', border: '#d9c3f5', holo: 0.5 }} elencos={{ casa: state.managers.find(m => m.id === hId)?.squad, fora: state.managers.find(m => m.id === aId)?.squad, fCasa: state.managers.find(m => m.id === hId)?.formation, fFora: state.managers.find(m => m.id === aId)?.formation }} />
               )
             })() : (
@@ -9001,10 +9039,19 @@ export function EscSeason() {
                 : libS ? LS('Você já caiu — acompanhe a Libertadores chegando ao fim…', 'You are out — follow the Libertadores to the end…') : (kingsS && qc.kingsDireto === you.id && qc.phase === 'quartas' ? LS('👑 Você foi 1º da liga: está DIRETO NA SEMI. Assista as quartas pra saber quem te pega!', '👑 You topped the league: straight into the SEMI. Watch the quarters to see who you face!') : kingsS ? LS('Acompanhe o mata-mata da Kings chegando ao fim…', 'Follow the Kings knockout to the end…') : relS ? LS('Você já caiu — acompanhe o Relâmpago até a final…', 'You are out — follow the Lightning Knockout to the final…') : bbS ? LS('Acompanhe os playoffs até as Finals…', 'Follow the playoffs to the Finals…') : LS('Acompanhe a Copa dos 8 chegando ao fim…', 'Follow the Cup of 8 to the end…'))}</p>
               </Box>
             )}
+            </div>
             {/* 🎮 No online, a leitura aprovada é sempre: cartaz → placar →
                 ritmo → conteúdo. Os mesmos comandos continuam conduzindo a sala. */}
             {cinemaPreview && copaRhythmControls}
             {privateVisual && <OnlineMatchTabs value={visualTab} onChange={setVisualTab} cup/>}
+            {(online && jogosDaVez.length ? jogosDaVez.some(t => t !== destaque) : qc.ties.length > 0) && (!privateVisual || visualTab === 'jogos') && naDireita(
+              <div className={online && jogosDaVez.length ? 'll26-phase-matches copa-fase-assistir' : privateVisual ? 'll26-phase-matches fp-competition-games' : undefined}>
+                <p className="text-xs font-black uppercase text-black/50 mt-1 mb-1">{online && jogosDaVez.length ? LS('Outros jogos da fase', 'Other matches of the round') : LS('Todos os jogos da fase', 'All ties of the round')}</p>
+                <div style={{ display: 'grid', gridTemplateColumns: desk2 ? '1fr' : 'repeat(auto-fit, minmax(220px, 1fr))', gap: 8 }}>{online && jogosDaVez.length
+                  ? jogosDaVez.filter(t => t !== destaque).map(t => <CopaAssistirJogo key={t.aId} casa={t.aName} fora={t.bName} encerrado={copaAdvReady} onClick={() => assistido.assistir(t.aId)}>{tieRow(t)}</CopaAssistirJogo>)
+                  : qc.ties.map(tieRow)}</div>
+              </div>
+            )}
             {/* 📢 19/10 (Diego: "o telão… deve ser em todas as competições… qualquer tipo de Copa"): na Copa dos 8 / Liberta / Kings
                 ele sobe pra cá, em cima dos jogos, igual à liga (antes ficava lá embaixo, depois do chaveamento) */}
             {(!privateVisual || visualTab === 'jogos') && <GiroDaRodada cinema={cinemaPreview} />}
@@ -9028,12 +9075,6 @@ export function EscSeason() {
                     equilíbrio e ataque, só bote"*. Ele mexe na tática toda rodada — a
                     explicação virou ruído fixo na tela. A regra continua a mesma no jogo. */}
               </Box>)
-            )}
-            {qc.ties.length > 0 && (!privateVisual || visualTab === 'jogos') && naDireita(
-              <div className={privateVisual ? 'll26-phase-matches fp-competition-games' : undefined}>
-                <p className="text-xs font-black uppercase text-black/50 mt-1 mb-1">{LS('Todos os jogos da fase', 'All ties of the round')}</p>
-                <div style={{ display: 'grid', gridTemplateColumns: desk2 ? '1fr' : 'repeat(auto-fit, minmax(220px, 1fr))', gap: 8 }}>{qc.ties.map(t => tieRow(t))}</div>
-              </div>
             )}
             <FraseCopa />
           </TemaCompCtx.Provider>
@@ -10746,7 +10787,9 @@ export function EscChampions() {
   // que é da Champions (banner, faixas de corte da tabela de 36, repescão) é dela.
   const privateVisual = (previewAccount || publicOnlineVisual(state)) && state.sport !== 'basquete'
   const [visualTab, setVisualTab] = useState<OnlineMatchTab>('jogos')
-  const continentalDesk=useDesktopNovo()
+  const desktopNovo = useDesktopNovo()
+  const telaLarga = useTelaPC()
+  const continentalDesk = desktopNovo || (telaLarga && state.onlineMode === 'online' && state.champions?.fase === 'repescao')
   const [continentalTarget,setContinentalTarget]=useState<HTMLDivElement|null>(null)
   const continentalRight=(node:ReactNode)=>continentalDesk&&continentalTarget?createPortal(node,continentalTarget):node
   const you = state.managers[state.youIdx]
@@ -10828,6 +10871,7 @@ export function EscChampions() {
     }
   }, [ch?.rodada, ch?.fase, ch?.repescaoLeg, canAdvance, manual, roundMs, speedFactor, dispatch, noPortao, revealed, state.quickCopa, championsClock])
 
+  const assistidoRepescao = useCopaJogoAssistido(`${state.roomId}:${state.seed}:${state.seasonNo}:${passo}`)
   const numerosAntesCh = useNumerosAntes(`${ch?.fase}|${ch?.rodada}|${passo}`) // 🙈 30/10: antes do `return` (regra dos hooks)
   if (!ch) return null
   const nomeDe = (id: number) => ch.times.find(t => t.id === id)?.name ?? '?'
@@ -10845,6 +10889,9 @@ export function EscChampions() {
     b.pts - a.pts || b.w - a.w || (b.gf - b.ga) - (a.gf - a.ga) || b.gf - a.gf || a.name.localeCompare(b.name))
   const minhaPos = tabela.findIndex(t => t.id === you.id) + 1
   const meuJogo = ch.lastResults.find(r => r.homeId === you.id || r.awayId === you.id)
+  const podeAssistirRepescao = online && ch.fase !== 'tabela' && !vistaTabela && !portaoOitavas && ch.lastResults.length > 1
+  const escolhidoRepescao = podeAssistirRepescao ? ch.lastResults.find(r => r.homeId === assistidoRepescao.casa) : undefined
+  const exibidoRepescao = escolhidoRepescao ?? (!meuJogo && podeAssistirRepescao ? ch.lastResults[0] : undefined)
   // o PRÓXIMO jogo (com a tática), igual à liga: o confronto da rodada que ainda não rolou
   const proximo = ch.fase === 'tabela' && ch.rodada < CHAMPIONS_RODADAS
     ? ch.fixtures[ch.rodada]?.find(([h, a]) => h === you.id || a === you.id)
@@ -10968,7 +11015,17 @@ export function EscChampions() {
       )}
 
       {/* 📺 O SEU jogo da rodada — o MESMO placar da liga (encolhe e gruda no topo ao rolar) */}
-      {meuJogo && !(portaoRepescao && revealed) && !portaoOitavas ? (() => {
+      <div ref={assistidoRepescao.campo} tabIndex={podeAssistirRepescao ? -1 : undefined} role={podeAssistirRepescao ? 'region' : undefined}
+        aria-label={podeAssistirRepescao ? T('Partida em destaque', 'Featured match') : undefined}>
+      {exibidoRepescao && exibidoRepescao !== meuJogo ? (() => {
+        const { homeId, awayId } = exibidoRepescao
+        const casa = state.managers.find(m => m.id === homeId), fora = state.managers.find(m => m.id === awayId)
+        return <LiveScoreCard key={`repescao:${passo}:${homeId}:${awayId}`} neutro enhancedOnline={privateVisual}
+          homeName={nomeDe(homeId)} awayName={nomeDe(awayId)}
+          homeColor={corDoRealOuBot(state, homeId)} awayColor={corDoRealOuBot(state, awayId)}
+          youIsHome={false} goals={golsDe(exibidoRepescao)} roundKey={passo} roundMs={roundMs} inicioEm={startedAt}
+          finished={revealed} elencos={{ casa: casa?.squad, fora: fora?.squad, fCasa: casa?.formation, fFora: fora?.formation }} />
+      })() : meuJogo && !(portaoRepescao && revealed) && !portaoOitavas ? (() => {
         const homeIsYou = meuJogo.homeId === you.id
         const oppId = homeIsYou ? meuJogo.awayId : meuJogo.homeId
         const oppIsHuman = humanoId(oppId)
@@ -10990,6 +11047,17 @@ export function EscChampions() {
         </Box></FootballMatchPlaceholder>
       )}
 
+      </div>
+      {podeAssistirRepescao && continentalRight(<section className="ll26-phase-matches copa-fase-assistir">
+        <p>{T('Outros jogos do repescão', 'Other playoff matches')}</p>
+        <div className="grid gap-2">{ch.lastResults.filter(r => r !== (exibidoRepescao ?? meuJogo)).map(r => {
+          const home = nomeDe(r.homeId), away = nomeDe(r.awayId)
+          return <CopaAssistirJogo key={r.homeId} casa={home} fora={away} encerrado={revealed} onClick={() => assistidoRepescao.assistir(r.homeId)}>
+            <RoundMatchPresentation startedAt={startedAt} roundKey={passo} roundMs={roundMs} finished={revealed} home={home} away={away} score={[r.hg,r.ag]} goals={golsDe(r)} />
+          </CopaAssistirJogo>
+        })}</div>
+      </section>)}
+
       {/* 🎮 O RITMO — os MESMOS botões da liga, no mesmo lugar (logo abaixo do placar) */}
       {manual && <SpeedControls speed={state.simSpeed ?? 1} onSet={v => dispatch({ type: 'SET_SIM_SPEED', speed: v })} />}
       {online && (ch.fase !== 'mata' || !!state.quickCopa) && <TrocaCampo2DSala />}
@@ -11008,7 +11076,7 @@ export function EscChampions() {
 
       {footballPilot&&<><FootballDesktopLeaders state={state} finished={revealed}/><FootballTeamPanel editable={false}><NumerosAntesCtx.Provider value={revealed||ch.rodada===0?null:{antes:numerosAntesCh}}><YourPitch small/></NumerosAntesCtx.Provider></FootballTeamPanel><FootballRoundSummary position={minhaPos} points={tabela.find(t=>t.id===you.id)?.pts??0}/><FootballCompetitionRivals state={state} results={ch.lastResults} finished={revealed} round={ch.rodada} fixtures={ch.fixtures}/></>}
       {/* 🎞️ faixa dos outros jogos (a mesma da liga) */}
-      {privateVisual && visualTab === 'jogos' && outros.length > 0 && !(portaoRepescao && revealed) && !portaoOitavas && (
+      {!podeAssistirRepescao && privateVisual && visualTab === 'jogos' && outros.length > 0 && !(portaoRepescao && revealed) && !portaoOitavas && (
         <section className="ll27-room-summary" aria-label="Resumo dos outros jogos"><h3>{T('OUTROS JOGOS · RODADA', 'OTHER MATCHES · ROUND')} {ch.rodada}</h3><div className="ll27-ticker" tabIndex={0}>{outros.map(r => {
           const home = nomeDe(r.homeId), away = nomeDe(r.awayId)
           return <RoundMatchPresentation key={`${r.homeId}-${r.awayId}`} startedAt={startedAt} roundKey={passo} roundMs={roundMs} finished={revealed} home={home} away={away} homeCrest={<Escudo nome={home} size={20} />} awayCrest={<Escudo nome={away} size={20} />} score={[r.hg, r.ag]} goals={golsDe(r)} />

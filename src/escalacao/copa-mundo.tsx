@@ -4,8 +4,10 @@ import { AbasCopaAntiga } from './copa-abas-antiga'
 import { RelogioConvocacao, SEG_CONVOCA_SALA } from './relogio-convocacao'
 import './copa-lado.css'
 import {applyCupPlans,cupPlanModifiers} from './copa-planos'
-import {FootballWorldCupView,type CupPenaltyPresentation} from './football-cup-world'
+import {FootballWorldCupView} from './football-cup-world'
+import type {CupPenaltyPresentation} from './football-cup-featured'
 import { FimCopaCtx } from './football-cup-view'
+import { CopaAssistirJogo, useCopaJogoAssistido } from './copa-assistir-jogo'
 import {useOwnerLayout,useOwnerFootballPilot,OwnerPlayback,OwnerChampionBanner,OwnerModalBrand,OwnerMatchScope,CampeaoCinemaDe} from './owner-online-visual'
 import { rotuloFormacao } from './types'
 import { ListaRolavel } from './lista-rolavel' // 📜 23/11: barra + dica de rolagem na convocação
@@ -1272,6 +1274,7 @@ export function CupScreen({ entrants, seasonNo, seed, save, passoInicial, potes,
   const [localLiveDone, setLiveDone] = useState(true)
   const [localRoundKey, setRoundKey] = useState(0)
   const step = synced ? synced.row?.step ?? 0 : localStep
+  const assistido = useCopaJogoAssistido(`${online?.seasonKey ?? seed}:${step}`)
   const liveDone = synced ? !!synced.row && !synced.row.running : localLiveDone
   const roundKey = synced ? step : localRoundKey
   const LIVE = passoRodaBola // os passos que rodam bola (jogo único desde 19/09) moram em copa-passos.ts
@@ -1552,9 +1555,9 @@ export function CupScreen({ entrants, seasonNo, seed, save, passoInicial, potes,
     aSquad: entrants[t.h].xi, bSquad: entrants[t.a].xi, orcamento: pensRevealDelay(t.pen, koTemGente(entrants, t)),
   } : undefined
   // cartão AO VIVO (o mesmo LiveScoreCard da liga/copa — relógio, GOOOL, bump)
-  const live = (h: number, a: number, ev: ScoreGoal[], m2e?: EntradaM2, pen?: CupPenaltyPresentation) => (
+  const live = (h: number, a: number, ev: ScoreGoal[], m2e?: EntradaM2, pen?: CupPenaltyPresentation, escolhido = false) => (
     <div style={{ marginBottom: 8 }}>
-      <LiveScoreCard broadcastTransition={cupPilot?aberturaMundo:undefined} penaltyPanel={pen?.panel} neutro={!isYou(h)&&!isYou(a)} disputaPenaltis={pen?.sessao} estadoPenaltis={pen?.estado} enhancedOnline={privateVisual} displayMinute={synced ? liveMin : undefined} homeName={nm(h)} awayName={nm(a)} homeColor={c2d ? paisColor(entrants[h].pais) : GREEN} awayColor={c2d ? paisColor(entrants[a].pais) : RED} /* 🌍 no 2D cada seleção com a cor dela (Diego 21/10) */
+      <LiveScoreCard broadcastTransition={cupPilot&&!escolhido?aberturaMundo:undefined} penaltyPanel={pen?.panel} neutro={!isYou(h)&&!isYou(a)} disputaPenaltis={pen?.sessao} estadoPenaltis={pen?.estado} enhancedOnline={privateVisual} displayMinute={synced ? liveMin : undefined} homeName={nm(h)} awayName={nm(a)} homeColor={c2d ? paisColor(entrants[h].pais) : GREEN} awayColor={c2d ? paisColor(entrants[a].pais) : RED} /* 🌍 no 2D cada seleção com a cor dela (Diego 21/10) */
         homeOwner={owner(h)} awayOwner={owner(a)}
         homeEmblem={privateVisual ? <NationalCrest country={entrants[h].pais} size={58} /> : undefined}
         awayEmblem={privateVisual ? <NationalCrest country={entrants[a].pais} size={58} /> : undefined}
@@ -1621,18 +1624,20 @@ export function CupScreen({ entrants, seasonNo, seed, save, passoInicial, potes,
       </div>
     )
   }
-  // o MEU confronto: placar ao vivo + pênaltis com o suspense OFICIAL
-  const meuConfronto = (t: KoTie) => (
-    <Penaltis2D key={`c${t.h}`} config={cfgPen2D(t)} ativo={liveMin >= 93 && !!t.pen}>{pc => <div>
+  // O confronto em destaque usa o minuto da sala e a mesma apresentação da partida própria.
+  const mostraConfronto = (t: KoTie) => {
+    const neutro = !!online && !isYou(t.h) && !isYou(t.a)
+    const resultado = neutro && liveDone
+    return <Penaltis2D key={`${step}:${t.h}:${t.a}`} config={cfgPen2D(t)} ativo={liveMin >= 93 && !!t.pen && !resultado} somenteVisual={neutro}>{pc => <div>
       {live(t.h, t.a, t.ev1!, t.m2, pc)}
       {liveMin >= 93 && t.pen && (
         <div style={{ ...box('#fff'), padding: 8, marginBottom: 8, borderRadius: 12, boxShadow: `3px 3px 0 0 ${INK}` }}>
           <p style={{ ...OSWALD, fontWeight: 900, fontSize: 11, margin: '0 0 4px', textAlign: 'center' }}>🥅 {t.g1![0]}×{t.g1![1]} {tr('NO TEMPO NORMAL — DECISÃO NOS PÊNALTIS', 'AFTER 90 MINUTES — DECIDED ON PENALTIES')}</p>
-          <PensShootout campo={pc.estado} compactOnline={privateVisual} aCrest={<NationalCrest country={entrants[t.h].pais} size={20}/>} bCrest={<NationalCrest country={entrants[t.a].pais} size={20}/>} pens={t.pen} aName={entrants[t.h].pais} bName={entrants[t.a].pais} aSquad={entrants[t.h].xi} bSquad={entrants[t.a].xi} lento={koTemGente(entrants, t)} colorOf={paisColor} />
+          <PensShootout pronto={resultado} campo={pc.estado} compactOnline={privateVisual} aCrest={<NationalCrest country={entrants[t.h].pais} size={20}/>} bCrest={<NationalCrest country={entrants[t.a].pais} size={20}/>} pens={t.pen} aName={entrants[t.h].pais} bName={entrants[t.a].pais} aSquad={entrants[t.h].xi} bSquad={entrants[t.a].xi} lento={koTemGente(entrants, t)} colorOf={paisColor} />
         </div>
       )}
     </div>}</Penaltis2D>
-  )
+  }
 
   // 🎬 ABERTURA DA RODADA (Diego 13/10, só na SALA): bola parada e o próximo passo roda bola → o palco mostra o
   // caminho da Copa + os confrontos que vêm (bandeira×bandeira, o seu em destaque) + a contagem. Some ao rolar.
@@ -1673,7 +1678,7 @@ export function CupScreen({ entrants, seasonNo, seed, save, passoInicial, potes,
   })() : null
   // 🚪 09/12: fim pronto = copa acabou + festa vista + pacote do campeão aberto (a tela volta sozinha pra sala — football-cup-view)
   const fimPronto = done && festaMundoVista && (!isYou(world.final.champion) || pacoteSt === 'revealed' || pacoteSt === 'noauth')
-  if(cupPilot)return <TemaCompCtx.Provider value={comp}><FimCopaCtx.Provider value={fimPronto}><FootballWorldCupView done={done} world={world} entrants={entrants} euro={euro} step={step} minute={liveMin} finished={liveDone} field={c2d} renderMatch={(g,pc)=>live(g.h,g.a,g.ev,undefined,pc)} transition={aberturaMundo} controls={onlineWorldControls} tactics={online?.taticaSlot} onClose={onClose} tournamentKey={online!.seasonKey} ceremony={<>
+  if(cupPilot)return <TemaCompCtx.Provider value={comp}><FimCopaCtx.Provider value={fimPronto}><FootballWorldCupView done={done} world={world} entrants={entrants} euro={euro} step={step} minute={liveMin} finished={liveDone} field={c2d} renderMatch={(g,pc,escolhido)=>live(g.h,g.a,g.ev,undefined,pc,escolhido)} transition={aberturaMundo} controls={onlineWorldControls} tactics={online?.taticaSlot} onClose={onClose} tournamentKey={online!.seasonKey} ceremony={<>
     {finalSeen&&isYou(world.final.champion)&&<CardCollectPrompt motivo={euro===16?'Copa América':euro?'Eurocopa':'Copa do Mundo'} seasonKey={online!.seasonKey} origin="online" onStatus={setPacoteSt}/>}
     {done && (online || isYou(world.final.champion)) && !festaMundoVista && <FestaCampeao comp={comp} nome={nm(world.final.champion)} crest={<NationalCrest country={entrants[world.final.champion].pais} size={150} />}
         mascote={ownerVisual?MASCOTES[mascoteKeyDoTime(entrants[world.final.champion].club)??'']:undefined} lendas={ownerVisual?entrants[world.final.champion].xi.filter(c=>c.fame>=5).map(c=>({nome:c.name,club:c.club,year:c.year})):undefined} souCampeao={isYou(world.final.champion)} souVice={isYou(world.final.h) || isYou(world.final.a)} linha={`${tr('final', 'final')}: ${nm(world.final.h)} ${world.final.g[0]}×${world.final.g[1]} ${nm(world.final.a)}`}
@@ -1763,11 +1768,11 @@ export function CupScreen({ entrants, seasonNo, seed, save, passoInicial, potes,
         </div>
       )}
 
-      {/* MATA-MATA: seu confronto ao vivo; os demais aparecem pós-apito */}
+      {/* A seleção do jogo em destaque é local e vale para esta fase. */}
       {step >= OITAVAS && !done && (() => {
-        const myR16 = world.r16.find(t => isYou(t.h) || isYou(t.a))
-        const myQf = world.qf.find(t => isYou(t.h) || isYou(t.a))
-        const mySf = world.sf.find(t => isYou(t.h) || isYou(t.a))
+        const jogosDaFase = step === OITAVAS ? world.r16 : step === QUARTAS ? world.qf : step === SEMI ? world.sf : []
+        const escolha = online ? jogosDaFase.find(t => t.h === assistido.casa) : undefined
+        const destaque = escolha ?? jogosDaFase.find(t => isYou(t.h) || isYou(t.a)) ?? (online ? jogosDaFase[0] : undefined)
         // uma fase do chaveamento: ao vivo (MiniLive dos outros) → apito (linhas resolvidas)
         const fase = (ties: KoTie[], passo: number, titulo: string) => (<>
           {privateVisual && step <= passo && <p style={{ ...OSWALD, color: GOLD, fontSize: 13, margin: '12px 0 6px' }}>{titulo} · {tr('JOGO ÚNICO', 'ONE-OFF')}</p>}
@@ -1775,24 +1780,22 @@ export function CupScreen({ entrants, seasonNo, seed, save, passoInicial, potes,
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 6 }}>
             {ties.map((t, i) => {
               if (privateVisual && step > passo) return null
-              const mine = isYou(t.h) || isYou(t.a)
-              // 🏆 jogo único: durante a partida os outros rolam em MiniLive (o seu
-              // está lá em cima, ao vivo); no apito todos viram linha resolvida —
-              // o seu com o "avança" segurado até a última cobrança dos pênaltis.
+              if (step !== passo) return <div key={i}>{tieRow(t)}</div>
+              if (t === destaque && (online || (!liveDone && !(liveMin >= 93 && t.pen)))) return null
               // 🥅 07/11 (Diego: *"nada de spoiler"*): quem foi pros pênaltis vira linha já aos 93' — a disputa dele roda DENTRO do
               // tempo que o passo reserva pra ela (antes só começava no apito do passo, e era cortada pela fase seguinte) — e o
               // "Pênaltis X × Y · fulano avança" só aparece quando a última cobrança dela pipocou.
-              if (step === passo) return <div key={i}>{liveDone || (liveMin >= 93 && t.pen) ? tieRow(t, true, t.pen && !liveDone ? pensRevealDelay(t.pen, koTemGente(entrants, t)) : sobraPens(t.pen ?? [0, 0], false)) : mine ? null : <MiniLive privateVisual={privateVisual} homeOwner={owner(t.h)} nmH={nm(t.h)} awayOwner={owner(t.a)} nmA={nm(t.a)} hPais={entrants[t.h].pais} aPais={entrants[t.a].pais} ev={t.ev1!} min={liveMin} />}</div>
-              return <div key={i}>{tieRow(t)}</div>
+              const card = liveDone || (liveMin >= 93 && t.pen)
+                ? tieRow(t, true, t.pen && !liveDone ? pensRevealDelay(t.pen, koTemGente(entrants, t)) : sobraPens(t.pen ?? [0, 0], false))
+                : <MiniLive privateVisual={privateVisual} homeOwner={owner(t.h)} nmH={nm(t.h)} awayOwner={owner(t.a)} nmA={nm(t.a)} hPais={entrants[t.h].pais} aPais={entrants[t.a].pais} ev={t.ev1!} min={liveMin} />
+              return online ? <CopaAssistirJogo key={i} casa={entrants[t.h].pais} fora={entrants[t.a].pais} encerrado={liveDone} onClick={() => assistido.assistir(t.h)}>{card}</CopaAssistirJogo> : <div key={i}>{card}</div>
             })}
           </div>
         </>)
         const fixo = liveDone ? undefined : 'copa-jogo-fixo'
         return (
-          <div className={online ? 'copa-ko-grid copa-partida' : undefined}>
-            {step === OITAVAS && myR16 && <div className={fixo}>{meuConfronto(myR16)}</div>}
-            {step === QUARTAS && myQf && <div className={fixo}>{meuConfronto(myQf)}</div>}
-            {step === SEMI && mySf && <div className={fixo}>{meuConfronto(mySf)}</div>}
+          <div className={online ? 'copa-ko-grid copa-partida copa-selecao-ao-vivo' : undefined}>
+            {destaque && <div className={fixo} ref={assistido.campo} tabIndex={online ? -1 : undefined} role={online ? 'region' : undefined} aria-label={online ? tr('Partida em destaque', 'Featured match') : undefined}>{mostraConfronto(destaque)}</div>}
             {step === FINAL && <div className={fixo}><Penaltis2D config={cfgPen2D(world.final)} ativo={liveMin >= 93 && !!world.final.pen}>{pc => <>
             {live(world.final.h, world.final.a, world.final.ev, world.final.m2, pc)}
             {liveMin >= 93 && world.final.pen && (
@@ -1802,7 +1805,7 @@ export function CupScreen({ entrants, seasonNo, seed, save, passoInicial, potes,
               </div>
             )}</>}</Penaltis2D></div>}
             {onlineWorldControls}
-            <div className={online ? 'copa-outros-lado' : undefined} style={{ border: '3px solid #000', borderRadius: 14, background: '#111', boxShadow: '4px 4px 0 0 #000', padding: 10, marginBottom: 8 }}>
+            {(!online || step !== FINAL || liveDone) && <div className={online ? 'copa-outros-lado' : undefined} style={{ border: '3px solid #000', borderRadius: 14, background: '#111', boxShadow: '4px 4px 0 0 #000', padding: 10, marginBottom: 8 }}>
               <p style={{ ...OSWALD, fontWeight: 900, fontSize: 13, color: GOLD, textTransform: 'uppercase', letterSpacing: .5, margin: '0 0 7px', display: 'flex', alignItems: 'center', gap: 6 }}>{tr('⚔️ MATA-MATA', '⚔️ KNOCKOUTS')} <span style={{ fontSize: 9, fontWeight: 700, color: 'rgba(255,255,255,.5)', textTransform: 'none' }}>{tr('(sorteio livre — jogo único)', '(open draw — one-off ties)')}</span><span style={{ flex: 1, height: 1, background: 'linear-gradient(90deg,rgba(255,196,0,.5),transparent)' }} /></p>
               {!semOit && fase(world.r16, OITAVAS, tr('OITAVAS DE FINAL', 'ROUND OF 16'))}
               {step >= QUARTAS && fase(world.qf, QUARTAS, tr('QUARTAS DE FINAL', 'QUARTER-FINALS'))}
@@ -1814,7 +1817,7 @@ export function CupScreen({ entrants, seasonNo, seed, save, passoInicial, potes,
                   <p style={{ fontSize: 12, fontWeight: 900, margin: 0, color: '#fff' }}>{nm(world.final.h)} {world.final.g[0]}×{world.final.g[1]} {nm(world.final.a)}{world.final.pen ? <span style={{ opacity: 0, animation: `cmWinPop .35s ease ${sobraPens(world.final.pen, koTemGente(entrants, world.final)).toFixed(2)}s forwards` }}> · {tr('pênaltis', 'penalties')} {world.final.pen[0]}×{world.final.pen[1]}</span> : ''}</p>
                 </>
               )}
-            </div>
+            </div>}
           </div>
         )
       })()}
