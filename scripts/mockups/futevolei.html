@@ -1,0 +1,129 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700;800;900&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0C0C0C;--creme:#F4ECD6;--gold:#FFC400;--green:#1B7A3D;--red:#C2452F;--roxo:#7C3AED;--areia:#E9C98B;--areia2:#DDB874;--mar:#1E88C9}
+*{box-sizing:border-box}body{margin:0;background:#1d1b17;font-family:Inter,sans-serif;color:var(--ink);padding:26px}
+h1{font-family:Oswald;color:var(--gold);margin:0 0 4px;font-size:30px;text-transform:uppercase}.sub{color:#e9dfc6;font-weight:600;margin:0 0 18px}
+.row{display:flex;gap:22px;align-items:flex-start}
+.fone{width:390px;flex:none;background:#151412;border-radius:30px;padding:12px}
+.tela{background:var(--creme);border-radius:20px;padding:14px;height:820px;position:relative;overflow:hidden}
+.lbl{font-family:Oswald;color:#fff;text-align:center;margin:8px 0 0;font-size:14px}
+.cab{background:var(--ink);color:var(--creme);border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.cab b{font-family:Oswald;color:var(--gold);font-size:18px;text-transform:uppercase;flex:1}
+.cab span{font-size:12px;font-weight:800}
+.box{background:#fff;border:3px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:12px;margin-bottom:12px}
+.tit{font-family:Oswald;font-weight:800;text-transform:uppercase;font-size:16px;margin:0 0 8px}
+.carta{width:200px;margin:4px auto 10px;border:4px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);overflow:hidden;background:linear-gradient(160deg,#FFE27A,#FFC400 55%,#E9A400)}
+.carta .topo{display:flex;justify-content:space-between;padding:8px 10px 0;font-family:Oswald;font-weight:900}
+.carta .foto{height:150px;margin:6px 12px;border-radius:12px;border:3px solid var(--ink);background:linear-gradient(180deg,#7fd3ff 0 45%,var(--areia) 45%);display:grid;place-items:center;font-size:64px}
+.carta .nome{background:var(--ink);color:var(--gold);font-family:Oswald;font-weight:900;font-size:22px;text-align:center;padding:5px;text-transform:uppercase}
+.carta .info{text-align:center;font-weight:800;font-size:12px;padding:6px;background:#fff}
+.pos{font-family:Oswald;font-size:12px;border:2.5px solid var(--ink);border-radius:7px;padding:1px 7px;background:#fff}
+.lance{display:flex;gap:8px;align-items:center;justify-content:center;margin:6px 0}
+.b{border:3px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);font-family:Oswald;font-weight:800;padding:8px 12px;background:#fff;text-align:center}
+.b.go{background:var(--roxo);color:#fff;font-size:18px;width:100%}
+.b.gold{background:var(--gold)}
+.lin{display:flex;gap:8px;align-items:center;font-weight:800;font-size:13.5px;padding:7px 0;border-top:1px solid #0001}.lin:first-of-type{border-top:none}
+.av{width:38px;height:38px;border-radius:10px;border:2.5px solid var(--ink);display:grid;place-items:center;font-size:20px;background:var(--gold)}
+.ex{font-size:11.5px;font-weight:700;color:#5a5240;margin:6px 0 0}
+.quadra{position:relative;height:330px;border:3px solid var(--ink);border-radius:14px;overflow:hidden;background:repeating-linear-gradient(90deg,var(--areia) 0 26px,var(--areia2) 26px 52px)}
+.quadra .mar{position:absolute;left:0;right:0;top:0;height:44px;background:linear-gradient(180deg,#5cc3f2,var(--mar))}
+.quadra .lim{position:absolute;left:24px;right:24px;top:64px;bottom:20px;border:3px solid #fff}
+.quadra .rede{position:absolute;left:50%;top:52px;bottom:10px;width:6px;margin-left:-3px;background:repeating-linear-gradient(180deg,#fff 0 6px,#333 6px 9px);border:1px solid #222}
+.pl{position:absolute;width:34px;height:34px;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;font-family:Oswald;font-weight:900;font-size:12px;box-shadow:2px 2px 0 var(--ink)}
+.bola{position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--ink)}
+.rastro{position:absolute;border-top:3px dashed #fff;transform-origin:left}
+.placar{display:flex;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;border-radius:14px;padding:8px 12px;margin-bottom:10px;font-family:Oswald}
+.placar .p{font-size:30px;color:var(--gold);font-weight:900}
+.narra{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:9px 11px;font-weight:800;font-size:13.5px;box-shadow:3px 3px 0 var(--ink);margin-top:10px}
+.golpes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.golpes .b{font-size:15px}.golpes .on{background:var(--gold)}
+.barra{position:relative;height:30px;border:3px solid var(--ink);border-radius:10px;background:linear-gradient(90deg,#f7d9d3 0 38%,#FFE9A8 38% 46%,#7be08f 46% 56%,#FFE9A8 56% 64%,#f7d9d3 64%);margin-top:8px}
+.barra .ag{position:absolute;top:-6px;left:51%;width:6px;height:36px;background:var(--ink);border-radius:3px}
+.mini{position:relative;height:120px;border:3px solid var(--ink);border-radius:12px;background:repeating-linear-gradient(90deg,var(--areia) 0 20px,var(--areia2) 20px 40px);margin-top:8px}
+.mini .zona{position:absolute;border:2.5px dashed var(--ink);border-radius:8px;display:grid;place-items:center;font-family:Oswald;font-size:11px;font-weight:800;background:#ffffff66}
+.mini .zona.on{background:var(--gold)}
+.selo{position:absolute;top:10px;right:10px;font-family:Oswald;font-size:11px;background:var(--roxo);color:#fff;border:2px solid var(--ink);border-radius:7px;padding:1px 6px}
+</style></head><body>
+<h1>🏐⚽ Leilão de Futevôlei · mockup</h1>
+<p class="sub">Leilão de sempre (envelope às cegas), elenco = dupla (atacante + levantador, 1 reserva). Partida na areia, sets até 18. Automático ou 🎮 Manual: você escolhe o golpe e acerta o tempo, igual ao pênalti.</p>
+<div class="row">
+
+<!-- 1 leilão -->
+<div><div class="fone"><div class="tela">
+  <div class="cab"><b>🏐 Copa da Praia · leilão</b><span>⏱ 0:18</span></div>
+  <p class="tit" style="text-align:center">Lote 3 · <span class="pos">ATACANTE</span></p>
+  <div class="carta"><div class="topo"><span>🏐 94</span><span>LENDA</span></div><div class="foto">🏖️</div><div class="nome">Romário</div><div class="info">Futevôlei · Barra da Tijuca</div></div>
+  <div class="box" style="padding:10px">
+    <div class="lin"><span>🦈</span><span style="flex:1">Shark</span><b>★★★★★</b></div>
+    <div class="lin"><span>🦶</span><span style="flex:1">Pé</span><b>★★★★☆</b></div>
+    <div class="lin"><span>🧱</span><span style="flex:1">Defesa</span><b>★★☆☆☆</b></div>
+  </div>
+  <div class="lance"><span class="b">−1</span><b style="font-family:Oswald;font-size:30px">✉️ 23 🪙</b><span class="b">+1</span><span class="b">+5</span></div>
+  <div class="b go">✉️ MANDAR LANCE</div>
+  <p class="ex" style="text-align:center">Envelope às cegas, igual ao de sempre. Ninguém vê seu lance.</p>
+</div></div><p class="lbl">1 · LEILÃO (as mesmas regras)</p></div>
+
+<!-- 2 sua dupla -->
+<div><div class="fone"><div class="tela">
+  <div class="cab"><b>🏐 Sua dupla</b><span>sobrou 31 🪙</span></div>
+  <div class="box">
+    <p class="tit">🦈 Atacante</p>
+    <div class="lin"><span class="av">🏖️</span><span style="flex:1">Romário<br><small style="color:#5a5240">Shark ★★★★★</small></span><b>23 🪙</b></div>
+    <p class="tit" style="margin-top:10px">🧱 Levantador / defesa</p>
+    <div class="lin"><span class="av" style="background:#d7f0dc">🏖️</span><span style="flex:1">Renato Gaúcho<br><small style="color:#5a5240">Defesa ★★★★☆</small></span><b>18 🪙</b></div>
+    <p class="tit" style="margin-top:10px">🔁 Reserva</p>
+    <div class="lin"><span class="av" style="background:#eee">🏖️</span><span style="flex:1">Edmundo<br><small style="color:#5a5240">Pé ★★★★☆</small></span><b>12 🪙</b></div>
+  </div>
+  <div class="box" style="background:#F3ECFF"><p class="tit" style="color:var(--roxo)">📋 Copa da Praia</p>
+    <p class="ex" style="margin:0">8 duplas · mata-mata · melhor de 3 sets até 18 · troca de reserva entre os sets.</p></div>
+  <div class="box"><p class="tit">🎮 Como jogar</p>
+    <div class="golpes"><div class="b on">▶ Automático</div><div class="b">🎮 Manual</div></div>
+    <p class="ex">No Manual você joga os pontos decisivos (ou todos).</p></div>
+</div></div><p class="lbl">2 · SUA DUPLA</p></div>
+
+<!-- 3 partida automática -->
+<div><div class="fone"><div class="tela">
+  <div class="placar"><span>Romário · Renato</span><span class="p">14 × 12</span><span>Zico · Júnior</span></div>
+  <p class="ex" style="margin:-4px 0 8px;text-align:center;font-weight:800">SET 2 · você venceu o 1º (18 × 15)</p>
+  <div class="quadra"><div class="mar"></div><div class="lim"></div><div class="rede"></div>
+    <div class="pl" style="left:80px;top:150px;background:var(--gold)">ROM</div>
+    <div class="pl" style="left:60px;top:250px;background:var(--gold)">REN</div>
+    <div class="pl" style="right:70px;top:130px;background:#fff">ZIC</div>
+    <div class="pl" style="right:90px;top:240px;background:#fff">JÚN</div>
+    <div class="rastro" style="left:120px;top:160px;width:170px;transform:rotate(14deg)"></div>
+    <div class="bola" style="left:282px;top:198px"></div>
+  </div>
+  <div class="narra">🦈 <b>SHARK DO ROMÁRIO!</b> Pegou na cabeça da bola e cravou no canto. A praia vem abaixo! <span style="color:var(--green)">+1</span></div>
+  <div class="narra" style="font-weight:700;font-size:12.5px;background:#fff8dc">🏖️ Torcida na areia: "Ôôô, o baixinho é brabo!"</div>
+</div></div><p class="lbl">3 · PARTIDA NA AREIA (automático)</p></div>
+
+<!-- 4 manual: ataque -->
+<div><div class="fone"><div class="tela">
+  <div class="placar"><span>Você</span><span class="p">17 × 16</span><span>Zico · Júnior</span></div>
+  <div class="box" style="position:relative"><span class="selo">🎮 MANUAL</span>
+    <p class="tit">🔥 Ponto de set! Bola levantada pro Romário</p>
+    <p class="ex" style="margin:0 0 4px">1 · Escolha o golpe</p>
+    <div class="golpes"><div class="b on">🦈 Shark ★5</div><div class="b">🦶 Pé ★4</div><div class="b">💪 Ombro ★3</div><div class="b">🫁 Peito ★3</div></div>
+    <p class="ex" style="margin:4px 0">2 · Pra onde (quadra deles)</p>
+    <div class="mini"><div class="zona" style="left:8px;top:8px;width:44%;height:44%">FUNDO ESQ</div><div class="zona on" style="right:8px;top:8px;width:44%;height:44%">FUNDO DIR</div><div class="zona" style="left:8px;bottom:8px;width:44%;height:40%">CURTA ESQ</div><div class="zona" style="right:8px;bottom:8px;width:44%;height:40%">CURTA DIR</div></div>
+    <p class="ex" style="margin:8px 0 0">3 · Toque no verde! 🟩</p>
+    <div class="barra"><div class="ag"></div></div>
+  </div>
+  <div class="b go" style="background:var(--green)">👆 TOCAR</div>
+  <p class="ex" style="text-align:center">Golpe forte do jogador + tempo certo = mais chance de ponto. Igual à batida de pênalti.</p>
+</div></div><p class="lbl">4 · MANUAL: VOCÊ ATACA</p></div>
+
+<!-- 5 manual: defesa -->
+<div><div class="fone"><div class="tela">
+  <div class="placar"><span>Você</span><span class="p">17 × 17</span><span>Zico · Júnior</span></div>
+  <div class="box" style="position:relative"><span class="selo">🎮 MANUAL</span>
+    <p class="tit">🧱 O Zico vai atacar! Onde o Renato fica?</p>
+    <div class="mini" style="height:200px"><div class="zona" style="left:8px;top:8px;width:44%;height:44%">FUNDO ESQ</div><div class="zona" style="right:8px;top:8px;width:44%;height:44%">FUNDO DIR</div><div class="zona on" style="left:8px;bottom:8px;width:44%;height:44%">REDE ESQ</div><div class="zona" style="right:8px;bottom:8px;width:44%;height:44%">REDE DIR</div></div>
+    <p class="ex">O Zico gosta de pé no fundo (dica do olheiro 👀). Acertou a área = chance de defender.</p>
+  </div>
+  <div class="narra">😱 <b>DEFENDEU!</b> O Renato leu a jogada e tirou do fundo. Contra-ataque!</div>
+  <div class="b go" style="margin-top:12px">▶ SEGUIR</div>
+</div></div><p class="lbl">5 · MANUAL: VOCÊ DEFENDE</p></div>
+</div>
+</body></html>
