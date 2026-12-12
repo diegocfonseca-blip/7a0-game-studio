@@ -24,8 +24,9 @@ import artLiberta from './img/online-liberta-v25.webp'
 import artChampions from './img/online-champions-v25.webp'
 import artMundo from './img/online-mundial-v25.webp'
 import artMundialClubes from './img/carreira-mundial-clubes-v1.webp'
+import artArena from './img/home-bidlegends-v01.webp' // 🏀 12/12: o campeão do basquete na arena (mesma arte da home do BidLegends)
 
-export type TemaCampeao = 'liga' | 'copa8' | 'copabrasil' | 'supercopa' | 'liberta' | 'champions' | 'mundo' | 'mundialclubes' | 'euro' | 'america' | 'regional' | 'relampago' | 'kings'
+export type TemaCampeao = 'liga' | 'copa8' | 'copabrasil' | 'supercopa' | 'liberta' | 'champions' | 'mundo' | 'mundialclubes' | 'euro' | 'america' | 'regional' | 'relampago' | 'kings' | 'nba' | 'nbacup'
 type Tema = { art: string; filtro?: string; efeito?: 'raio' | 'neon' | 'fumaca'; intro: [string, string]; ttl: [string, string]; kick: [string, string]; c: [string, string] }
 const TEMAS: Record<TemaCampeao, Tema> = {
   liga: { art: artLiga, intro: ['A taça espera o seu dono…', 'The trophy awaits its owner…'], ttl: ['É campeão!', 'Champions!'], kick: ['🏆 Campeão da liga', '🏆 League champions'], c: ['#1B7A3D', '#FFC400'] },
@@ -40,11 +41,15 @@ const TEMAS: Record<TemaCampeao, Tema> = {
   america: { art: artLiberta, filtro: 'sepia(.25) saturate(1.3) hue-rotate(-8deg)', efeito: 'fumaca', intro: ['A América parou…', 'The Americas stopped…'], ttl: ['Campeão da América', 'Champions of the Americas'], kick: ['🌎 Copa América', '🌎 Copa América'], c: ['#4FA3E0', '#FFC400'] },
   regional: { art: artLiga, filtro: 'sepia(.35) saturate(1.25)', efeito: 'fumaca', intro: ['A cidade parou…', 'The whole town stopped…'], ttl: ['Campeão!', 'Champions!'], kick: ['🏟️ Copa regional', '🏟️ Regional cup'], c: ['#1B7A3D', '#E8503A'] },
   relampago: { art: artLiga, filtro: 'hue-rotate(210deg) saturate(1.4)', efeito: 'raio', intro: ['Um raio caiu na sala…', 'Lightning struck the room…'], ttl: ['Campeão relâmpago', 'Lightning champions'], kick: ['⚡ Mata-mata Relâmpago', '⚡ Lightning knockout'], c: ['#7C3AED', '#FFC400'] },
+  // 🏀 12/12 (Diego: "realinhar tudo do futebol no basquete"): o mesmo vídeo de campeão, na arena e com o anel
+  nba: { art: artArena, intro: ['O anel espera o seu dono…', 'The ring awaits its owner…'], ttl: ['Campeão da NBA', 'NBA champions'], kick: ['🏀 O anel é dele', '🏀 The ring is theirs'], c: ['#1D428A', '#FFC400'] },
+  nbacup: { art: artArena, filtro: 'hue-rotate(-18deg) saturate(1.25)', intro: ['Quadra lotada, um só campeão…', 'Packed arena, one champion…'], ttl: ['Campeão da NBA Cup', 'NBA Cup champions'], kick: ['🏆 NBA Cup', '🏆 NBA Cup'], c: ['#C8102E', '#FFC400'] },
   kings: { art: artLiga, filtro: 'hue-rotate(250deg) saturate(1.5) contrast(1.1)', efeito: 'neon', intro: ['A coroa tem dono…', 'The crown has an owner…'], ttl: ['O rei da liga!', 'King of the league!'], kick: ['👑 Kings League', '👑 Kings League'], c: ['#111111', '#FFC400'] },
 }
 
 /** o tema pela competição escrita no título (as telas de campeão já mandam o nome dela); na dúvida, a liga */
-export function temaDoTitulo(t: string): TemaCampeao {
+export function temaDoTitulo(t: string, basquete = false): TemaCampeao {
+  if (basquete) return /cup|copa/i.test(t) ? 'nbacup' : 'nba'
   const s = t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
   if (/libertadores/.test(s)) return 'liberta'
   if (/champions/.test(s)) return 'champions'

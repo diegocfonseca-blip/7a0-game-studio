@@ -10,7 +10,7 @@ Liberta/Champions/Super Mundial convocadas, sorteio de seleções, batismos, car
 - [x] Visual novo das partidas (abas, Placar cinema/Quadra 2D, Mude o plano com táticas de basquete, O seu quinteto, Quem decide) — 12/12
 - [ ] Criar sala passo a passo — conferido 12/12: funciona com tamanho/formato da NBA ✔ (texto "Carreira em breve" ainda fala da Street League)
 - [ ] Painel MANUAL/AUTO pra todo dono de sala (07/12)
-- [ ] Campeão "cinema" em toda competição + nome e boneco de quem ganhou (24/11, 08/12) — o basquete ainda tem a faixa fixa
+- [x] Campeão "cinema" (tela cheia) no basquete: arte da arena, "Campeão da NBA" / "Campeão da NBA Cup", lendas da carta e nome de quem ganhou; a faixa fixa "CAMPEÃO DEFINIDO" saiu — 12/12 (prints `scripts/mockups/basquete-campeao-cinema-*.png`)
 - [ ] Pregão aberto de cara nova (27/11–28/11)
 - [ ] Sala de espera / salas abertas (selos, chat no PC)
 - [ ] Rivalidades (aba da sala) com basquete

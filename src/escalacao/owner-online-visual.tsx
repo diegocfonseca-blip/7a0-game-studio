@@ -216,8 +216,8 @@ export function CampeaoCinemaDe({title,name,crest,mascot,legends=[],tema,uid,onD
  const festaOn=FESTA_3D_CAMPEAO&&cenasSala&&!ehBasquete()&&(sala||est?.onlineMode==='online')
  const donoUid=uid??(()=>{const m=est?.managers?.find(m=>m.teamName===name||m.name===name);return m?est?.seatUids?.[m.id]??undefined:undefined})()
  const presidente=usePresidenteDe(festaOn?donoUid:null)
- if(ehBasquete())return null
- const temaF=tema??temaDoTitulo(title)
+ const bb=ehBasquete() // 🏀 12/12: o basquete também tem o vídeo de campeão (arena + anel), igual ao futebol
+ const temaF=tema&&!bb?tema:temaDoTitulo(title,bb)
  const [c1,c2]=coresDoClube(name)
  const lendasF=legends.filter((l,i,a)=>a.findIndex(x=>x.nome===l.nome&&x.club===l.club&&x.year===l.year)===i).slice(0,4).map(l=>{const a=legendAvatar(l.nome,l.club,l.year);return {nome:l.nome.toUpperCase(),img:a?(a.src.startsWith('/')?import.meta.env.BASE_URL+a.src.slice(1):a.src):undefined}})
  const festa=festaOn?{comp:comp??COMP_DO_TEMA[temaF]??'liga',nome:name,c1,c2,presidente:presidente??undefined,lendas:lendasF}:undefined
@@ -229,15 +229,15 @@ export function CampeaoCinemaDe({title,name,crest,mascot,legends=[],tema,uid,onD
  const quem=dupla?null:(()=>{const ms=est?.managers??[];const m=(uid?ms.find(x=>est?.seatUids?.[x.id]===uid):undefined)??ms.find(x=>x.teamName===name||x.name===name)
   const cand=m?(m.isHuman?[limpa(m.name),limpa(m.teamName)]:[]):[limpa(tecnico)]
   return cand.find(n=>n&&n.toLowerCase()!==limpa(name).toLowerCase())??null})()
- return <CampeaoCinema chave={`${tema??temaDoTitulo(title)}|${name}`} tema={tema??temaDoTitulo(title)} nome={name} crest={crest} mascote={mascot} retratos={retratos} dupla={dupla} tecnico={quem} rosto={quem&&donoUid?<PresidenteDaConta uid={donoUid} size={58} reserva={<span>🧑‍💼</span>}/>:null} festa={festa} onDone={onDone}/>
+ return <CampeaoCinema chave={`${temaF}|${name}`} tema={temaF} nome={name} crest={crest} mascote={mascot} retratos={retratos} dupla={dupla} tecnico={quem} rosto={quem&&donoUid?<PresidenteDaConta uid={donoUid} size={58} reserva={<span>🧑‍💼</span>}/>:null} festa={festa} onDone={onDone}/>
 }
 export function OwnerChampionBanner({title,name,crest,trophy,mascot,legends=[],line,extra,own=false,head,faixa,tema,uid}:{uid?:string;tema?:TemaCampeao;head?:string;faixa?:string;title:string;name:string;crest?:ReactNode;trophy:ReactNode;mascot?:ReactNode;legends?:{nome:string;club:string;year:number}[];line?:ReactNode;extra?:ReactNode;own?:boolean}){
  const portraits=legends.filter((l,i,a)=>a.findIndex(x=>x.nome===l.nome&&x.club===l.club&&x.year===l.year)===i).map(l=>({l,art:legendAvatar(l.nome,l.club,l.year)})).filter(x=>x.art).slice(0,3)
  // 🏆 24/11: o campeão "cinema" (tela cheia ~9 s, cada competição com a sua arte) antes da faixa de sempre — só futebol
  const cinema=<CampeaoCinemaDe uid={uid} title={title} name={name} crest={crest} mascot={mascot} legends={legends} tema={tema}/>
  // 🎬 27/11 (Diego: *"pode tirar se já tiver o vídeo de animação que dá pro título"*): no futebol o vídeo do campeão já conta o título —
- // a faixa fixa "CAMPEÃO DEFINIDO" embaixo dele saiu (o mesmo teatro não aparece duas vezes). O basquete não tem o vídeo: segue com a faixa.
- if(!ehBasquete())return cinema
+ // a faixa fixa "CAMPEÃO DEFINIDO" embaixo dele saiu (o mesmo teatro não aparece duas vezes). 🏀 12/12: o basquete ganhou o vídeo também.
+ if(cinema)return cinema
  return <>{cinema}<section className="ov3-champion" aria-label={tr('Campeão da competição','Competition champion')} style={{backgroundImage:`linear-gradient(180deg,#09160ad0,#081009e8),url(${ehBasquete()?quadra:stadium})`,backgroundSize:'cover',backgroundPosition:'center'}}><div className="ov3-champion-confetti" aria-hidden="true">{Array.from({length:38},(_,i)=><i key={i} style={{left:(i*37)%100+'%',top:(i*23)%86+'%',transform:`rotate(${i*49}deg)`,background:['#ffc400','#f4ecd6','#1b7a3d'][i%3]}}/>)}</div><small>{title}</small><h2>{head??(own?tr('É CAMPEÃO!','CHAMPIONS!'):tr('CAMPEÃO DEFINIDO','CHAMPION CROWNED'))}</h2><div className="ov3-champion-club">{crest}<h3>{name}</h3></div><div className="ov3-champion-scene"><div className="ov3-champion-legends">{portraits.map(({l,art})=><figure key={`${l.nome}-${l.club}-${l.year}`}><img src={art!.src.startsWith('/')?import.meta.env.BASE_URL+art!.src.slice(1):art!.src} alt={l.nome}/><figcaption>{l.nome}</figcaption></figure>)}</div><div className="ov3-champion-trophy"><div>{trophy}</div><span>{faixa??(ehBasquete()?(own?tr('O ANEL É SEU','THE RING IS YOURS'):tr('O ANEL TEM DONO','THE RING HAS A WINNER')):own?tr('A TAÇA É SUA','THE TROPHY IS YOURS'):tr('A TAÇA TEM DONO','THE TROPHY HAS A WINNER'))}</span></div><div className="ov3-champion-mascot">{mascot}</div></div>{line&&<p>{line}</p>}{extra&&<div className="ov3-champion-extra">{extra}</div>}</section></>
 }
 

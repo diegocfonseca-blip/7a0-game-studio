@@ -9,7 +9,6 @@ import {useOwnerLayout,OwnerChampionBanner,CampeaoCinemaDe} from './owner-online
 import { createContext, useContext, useEffect, useLayoutEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import {CAMPEAO_CINEMA_MS, cinemaDoTitulo, marcaFestaAntiga, useFilaDoCinemaVazia, type TemaCampeao} from './campeao-cinema'
-import {ehBasquete} from './marca'
 import { tr } from './lang'
 import { playCampeao, playEliminado, cantoDaMascote, cantoDaGalaPadrao } from './sound'
 import { mascoteKeyDoTime } from './mascotes'
@@ -245,7 +244,7 @@ function FestaCampeaoTela({ comp, nome, crest, mascote, lendas = [], linha, souC
 }) {
   const owner=useOwnerLayout()
   const c = nomeComp ? { ...COMPS[comp], nome: nomeComp } : COMPS[comp]
-  const cinema=owner&&!ehBasquete()
+  const cinema=owner // 🏀 12/12: basquete também no vídeo de campeão
   const DUR = cinema?CAMPEAO_CINEMA_MS:5600
   const [saindo, setSaindo] = useState(false)
   const cenasSala = useCenasSala()
