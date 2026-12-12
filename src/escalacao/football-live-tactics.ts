@@ -18,13 +18,13 @@ export function publishFootballClock(value:FootballClock){
 export function footballClock(){return clock}
 export function useFootballClock(){return useSyncExternalStore(fn=>{clockListeners.add(fn);return()=>{clockListeners.delete(fn)}},()=>clock,()=>null)}
 export function footballPlanRoom(s:EscState){
- return s.onlineMode==='online'&&s.sport!=='basquete'&&!s.careerOnline&&!s.careerIntent&&!s.co2&&!s.pokeLiga
+ return s.onlineMode==='online'&&!s.careerOnline&&!s.careerIntent&&!s.co2&&!s.pokeLiga
   &&!!s.roomId&&(!s.ligaDraft||!!s.minhaLigaDraft) // ⚔️ 24/11: a Liga Draft (minhaLigaDraft) ganhou as táticas novas, a pedido do Diego
   ||footballPlanQuick(s)
 }
 /** ⚔️ 25/11: Partida Rápida OFFLINE também tem o plano novo (postura · ataque · pressão alta · ritmo). Nunca carreira. */
 export function footballPlanQuick(s:EscState){
- return s.onlineMode!=='online'&&s.sport!=='basquete'&&!s.careerOnline&&!s.careerIntent&&!s.co2&&!s.pokeLiga&&!s.roomId
+ return s.onlineMode!=='online'&&!s.careerOnline&&!s.careerIntent&&!s.co2&&!s.pokeLiga&&!s.roomId
 }
 export function footballTestRoom(s:EscState){
  return s.isHost&&s.onlineMode==='online'&&s.youUid===FOOTBALL_OWNER_UID&&footballPlanRoom(s)&&!s.minhaLigaDraft // ordem ao vivo (teste) continua fora da Liga Draft
@@ -68,10 +68,11 @@ export function quickFootballMatch(s:EscState,id:number):MatchResult|null{
  return{homeId:aHome?tie.aId:tie.bId,awayId:aHome?tie.bId:tie.aId,hg:aHome?leg[0]:leg[1],ag:aHome?leg[1]:leg[0],highlights:tie.lastHighlights??[],presentationGoals:tie.lastPresentationGoals,footballLive:tie.lastFootballLive}
 }
 /** Small symmetric tradeoffs, in the same rating units as rollManagerForm. */
-export function footballPlanModifiers(plan:FootballPlan,cards:WonCard[],opponent:WonCard[]){
+export function footballPlanModifiers(plan:FootballPlan,cards:WonCard[],opponent:WonCard[],bb=false){
  let attack=0,defence=0
  const avg=(rows:WonCard[])=>rows.length?rows.reduce((sum,c)=>sum+(c.lo+c.hi)/2,0)/rows.length:65
- const team=avg(cards),middle=avg(cards.filter(c=>c.pos==='MEI')),wide=avg(cards.filter(c=>c.pos==='LAT'||c.pos==='ATA'))
+ // 🏀 12/12: no basquete 'middle' = GARRAFÃO (ala-pivô MEI + pivô ATA) e 'wings' = BOLA DE 3 (armador GOL, ala-armador LAT, ala ZAG)
+ const team=avg(cards),middle=avg(cards.filter(c=>bb?c.pos==='MEI'||c.pos==='ATA':c.pos==='MEI')),wide=avg(cards.filter(c=>bb?c.pos==='GOL'||c.pos==='LAT'||c.pos==='ZAG':c.pos==='LAT'||c.pos==='ATA'))
  if(plan.attack==='middle'){attack+=(middle-team)*.09;defence-=.5}
  if(plan.attack==='wings'){attack+=(wide-team)*.09;defence-=.5}
  if(plan.pressure==='high'){attack+=2.5;defence-=3}

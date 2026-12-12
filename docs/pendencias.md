@@ -1926,6 +1926,14 @@ carreira · vice/eliminação.
   de salas de cada jogo (o do outro jogo = contagem leve no banco, salas mexidas nos últimos 3 min). Só aparece pra conta liberada no
   basquete (`useSportUnlocked`); pra todo o resto nada muda e nenhuma consulta a mais. Prints: `scripts/mockups/salas-abertas-seletor-{celular,pc}.png`.
   ✅ PUBLICADO 22/11 (Diego: *"Sim só p mim"*).
+- 🔁 12/12 REALINHAMENTO DO BASQUETE COM O FUTEBOL (Diego: *"siga fazendo… todas as mudanças que implementamos no modo de futebol… realinhar
+  aqui… não importa o tempo… com base nas regras do basquete"*). Lista e andamento em `docs/basquete-realinhamento.md`.
+  ✅ (1) VISUAL NOVO DAS PARTIDAS no basquete (Partida Rápida offline e salas): abas em caixa, Placar cinema / Quadra 2D lado a lado, "Mude
+  o plano" com as 4 escolhas em palavras de basquete (Defensivo/Equilíbrio/Ofensivo · Variado/Garrafão/Bola de 3 · Normal/Quadra toda ·
+  Cadenciado/Normal/Correria) — a MESMA conta do futebol, com Garrafão = ala-pivô + pivô e Bola de 3 = armadores + ala
+  (`footballPlanModifiers(..., bb)`), "O seu quinteto" e "Quem decide" com cestinhas/assistências/rebotes; cartões de outros jogos
+  largos no celular (placar de 3 dígitos). Trava `npm run basquete-plano`; testes do futebol atualizados (o basquete agora entra).
+  Prints `scripts/mockups/basquete-rapida-visual-novo-{pc,celular}.png`. No branch.
 - ⏸️ 24/11 BASQUETE EM PAUSA (Diego: *"dps fazemos do basquete"*). O que o futebol tem e o basquete ainda não, levantado e esperando ele:
   🌴 Vice City (pregão aberto com golpes — o mais rápido) · 🃏 Bafo · ⚡ Mata-mata Relâmpago · 🏆 NBA Cup nas salas (hoje só na carreira) ·
   🏟️ jogo dentro da arena 3D do mapa (mexe no mapa 3D da outra sessão) · 🌐 carreira online do basquete (EM BREVE). Fora por natureza:

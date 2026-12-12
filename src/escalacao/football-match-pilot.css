@@ -209,6 +209,8 @@ body.fp-match-pilot .fp-advanced-tactics .fp-extra-orders{width:100%;max-width:n
 @media(max-width:1099px){
  body.fp-match-pilot .ov3-summary-slot .ll27-ticker.fp-round-carousel>*{flex-basis:calc((100% - 10px)/2)}
  body.fp-match-pilot .ov3-summary-slot .ll27-ticker.fp-round-carousel>:only-child{flex-basis:100%}
+ /* 🏀 12/12: placar de 3 dígitos não cabe em meio cartão no celular — no basquete o cartão ocupa quase a largura toda */
+ body.fp-match-pilot .ov3-summary-slot .bb-summary .ll27-ticker.fp-round-carousel>*{flex-basis:clamp(260px,82vw,330px)}
 }
 
 /* Every page shares the mounted match frame; the selected content follows it. */

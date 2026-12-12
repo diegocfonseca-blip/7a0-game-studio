@@ -172,6 +172,7 @@
     "baralho-mundo-nba": "npx tsx --import ./scripts/node-stub-reg.mjs scripts/testa-baralho-mundo-nba.mts",
     "sala-nba-online": "npx tsx --import ./scripts/node-stub-reg.mjs scripts/testa-sala-nba-online.mts",
     "quadra2d": "npx tsx --import ./scripts/node-stub-reg.mjs scripts/testa-quadra2d.mts",
+    "basquete-plano": "npx tsx --import ./scripts/node-stub-reg.mjs scripts/testa-basquete-plano.mts",
     "ligas-nba": "npx tsx --import ./scripts/node-stub-reg.mjs scripts/testa-ligas-nba.mts",
     "eua-so-carreira": "npx tsx --import ./scripts/node-stub-reg.mjs scripts/testa-eua-so-carreira.mts",
     "eua-oficial": "npx tsx --import ./scripts/node-stub-reg.mjs scripts/testa-eua-oficial.mts",

@@ -17,7 +17,9 @@ export function footballMatchPilotScope(state: FootballMatchPilotScope) {
   if (state.copaSala) return state.sport !== 'basquete'
   // ⚡ 28/11 (Diego, live do Dennoso): a PARTIDA RÁPIDA offline usa o MESMO visual das salas online (abas, placar/2D, ritmo)
   const rapidaOffline = state.onlineMode === 'cpu' && !state.roomId && !state.dinastia
-  return state.sport !== 'basquete' && (state.onlineMode === 'online' || rapidaOffline)
+  // 🏀 12/12 (Diego: "o jogo é igual… todas as mudanças que implementamos no futebol… realinhar aqui"): o basquete entra no MESMO visual
+  // (rápido offline e salas). Só quem vê basquete é conta liberada (getSport), então o futebol não muda nada.
+  return (state.onlineMode === 'online' || rapidaOffline)
     && !state.careerOnline && !state.careerIntent && !state.co2 && !state.pokeLiga
     && !state.ligaDraft&&!state.minhaLigaDraft
     && !!state.screen && ['season', 'liberta', 'champions','end'].includes(state.screen)

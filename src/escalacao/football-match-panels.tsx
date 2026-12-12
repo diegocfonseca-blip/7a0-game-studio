@@ -6,6 +6,7 @@ import {tr} from './lang'
 import {PrateleiraRivalidades,type AmigoRival} from './rivalidades-sala'
 import {useRetrospecto} from './retrospecto'
 import {rivalryOf,futsalAtivo} from './store'
+import {getSport} from './sport'
 import type {Retro} from './retrospecto'
 import {footballNextFixture} from './football-round-status'
 
@@ -69,7 +70,7 @@ export function FootballOpponentBrowser({teams}:{teams:{id:number;name:string;pi
 }
 
 export function FootballTeamPanel({editable,children}:{editable:boolean;children:ReactNode}){
- return <OwnerSlot name="lineup"><section className="fp-team-panel" aria-label={tr('Sua escalação','Your lineup')}><header><small>{tr('SEU TIME','YOUR TEAM')}</small><h2>{futsalAtivo()?tr('OS SEUS CINCO','YOUR STARTING FIVE'):tr('OS SEUS ONZE','YOUR STARTING ELEVEN')}</h2><p>{futsalAtivo()?tr('Goleiro + 2 da Defesa + 2 do Ataque. Troque a formação aqui embaixo: fechado segura mais, pra cima ataca mais.','Keeper + 2 Defence + 2 Attack. Change the shape below: locked defends more, all-out attacks more.'):editable?tr('Troque titulares e formação pelas regras deste modo. Vale para o próximo jogo.','Change starters and formation under this mode’s rules. Applies to the next match.'):tr('Os onze são fixos. Consulte os jogadores na aba Elenco.','The starting eleven is fixed. View players in Squad.')}</p></header>{children}</section></OwnerSlot>
+ return <OwnerSlot name="lineup"><section className="fp-team-panel" aria-label={tr('Sua escalação','Your lineup')}><header><small>{tr('SEU TIME','YOUR TEAM')}</small><h2>{getSport()==='basquete'?tr('O SEU QUINTETO','YOUR STARTING FIVE'):futsalAtivo()?tr('OS SEUS CINCO','YOUR STARTING FIVE'):tr('OS SEUS ONZE','YOUR STARTING ELEVEN')}</h2><p>{getSport()==='basquete'?tr('O quinteto é o seu time em quadra. Consulte os jogadores na aba Elenco.','Your five is your team on the court. View players in Squad.'):futsalAtivo()?tr('Goleiro + 2 da Defesa + 2 do Ataque. Troque a formação aqui embaixo: fechado segura mais, pra cima ataca mais.','Keeper + 2 Defence + 2 Attack. Change the shape below: locked defends more, all-out attacks more.'):editable?tr('Troque titulares e formação pelas regras deste modo. Vale para o próximo jogo.','Change starters and formation under this mode’s rules. Applies to the next match.'):tr('Os onze são fixos. Consulte os jogadores na aba Elenco.','The starting eleven is fixed. View players in Squad.')}</p></header>{children}</section></OwnerSlot>
 }
 export function FootballSummaryPlacement({children}:{children:ReactNode}){
  return useOwnerFootballPilot()?<OwnerSlot name="summary">{children}</OwnerSlot>:<>{children}</>
@@ -133,6 +134,12 @@ export function FootballDesktopLeaders({state,finished}:{state:import('./types')
  if(snapshot.current.key!==key)snapshot.current={key,goals:source===state?state.scorersPrev??[]:[],assists:[]}
  if(finished)snapshot.current={key,goals:source?.scorers??[],assists:source?.assists??[]}
  const rows=(kind:'goals'|'assists')=>[...snapshot.current[kind]].sort((a,b)=>Number((b as unknown as Record<string,number>)[kind])-Number((a as unknown as Record<string,number>)[kind])||a.name.localeCompare(b.name)).slice(0,3)
+ // 🏀 12/12: no basquete a lista é uma só (pontos, assistências e rebotes moram no mesmo cestinha) — mostra os três
+ if(getSport()==='basquete'){
+  const kinds=[['goals',tr('🏀 Cestinhas','🏀 Top scorers')],['ast',tr('🅰️ Assistências','🅰️ Assists')],['reb',tr('💪 Rebotes','💪 Rebounds')]] as const
+  const linhas=(k:string)=>[...snapshot.current.goals].filter(r=>Number((r as unknown as Record<string,number>)[k]??0)>0).sort((a,b)=>Number((b as unknown as Record<string,number>)[k])-Number((a as unknown as Record<string,number>)[k])||a.name.localeCompare(b.name)).slice(0,3)
+  return <OwnerSlot name="leaders"><section className="fp-desktop-extra"><header><h3>{tr('QUEM DECIDE','THE DECISIVE PLAYERS')}</h3><button type="button" onClick={()=>navigation.choose('stats')}>{tr('Ver estatísticas','View statistics')} →</button></header>{kinds.map(([k,titulo])=><div key={k}><h4>{titulo}</h4>{linhas(k).length?linhas(k).map((row,i)=><p key={`${row.teamId}:${row.name}`}><span>{i+1}. {row.name}<small>{row.teamName}</small></span><b>{(row as unknown as Record<string,number>)[k]}</b></p>):<small>{tr('Nenhum registro disponível ainda.','No records available yet.')}</small>}</div>)}<small>{tr('Até a última rodada encerrada.','Through the last completed round.')}</small></section></OwnerSlot>
+ }
  return <OwnerSlot name="leaders"><section className="fp-desktop-extra"><header><h3>{tr('QUEM DECIDE','THE DECISIVE PLAYERS')}</h3><button type="button" onClick={()=>navigation.choose('stats')}>{tr('Ver estatísticas','View statistics')} →</button></header>{(['goals','assists'] as const).map(kind=><div key={kind}><h4>{kind==='goals'?tr('⚽ Artilharia','⚽ Top scorers'):tr('🅰️ Assistências','🅰️ Assists')}</h4>{rows(kind).length?rows(kind).map((row,i)=><p key={`${row.teamId}:${row.name}`}><span>{i+1}. {row.name}<small>{row.teamName}</small></span><b>{(row as unknown as Record<string,number>)[kind]}</b></p>):<small>{tr('Nenhum registro disponível ainda.','No records available yet.')}</small>}</div>)}<small>{tr('Até a última rodada encerrada.','Through the last completed round.')}</small></section></OwnerSlot>
 }
 

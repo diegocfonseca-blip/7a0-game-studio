@@ -4901,8 +4901,9 @@ function simMatch(state: EscState, homeId: number, awayId: number, rng: () => nu
     if(state.footballPlans&&footballPlanHost(state)){
       const opponentId=id===homeId?awayId:homeId
       const opponent=state.managers.find(x=>x.id===opponentId)?.squad??[]
-      const modifiers=footballPlanModifiers(planFor(state,id),m.squad,opponent)
-      const rival=footballPlanModifiers(planFor(state,opponentId),opponent,m.squad)
+      const bbPlano=state.sport==='basquete'
+      const modifiers=footballPlanModifiers(planFor(state,id),m.squad,opponent,bbPlano)
+      const rival=footballPlanModifiers(planFor(state,opponentId),opponent,m.squad,bbPlano)
       f.atk+=modifiers.attack-(rival.mark?2.3:0);f.def+=modifiers.defence
     }
     // só os BOTS DE FUNDO (não-rivais) levam o ajuste, pra bater no nível-base da

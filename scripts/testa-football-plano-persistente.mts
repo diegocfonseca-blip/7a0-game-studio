@@ -48,7 +48,7 @@ assert.deepEqual(reducer(saved,{...guestSave,by:base.youUid!}),saved,'mismatched
 assert.deepEqual(reducer(saved,{...save,mgrId:999}),saved,'unknown manager rejected')
 assert.deepEqual(reducer(saved,{...save,plan:{...plan,mark:'another-player'}}),saved,'removed individual marking cannot be saved')
 assert.deepEqual(reducer(saved,{...save,plan:{...plan,pressure:'invalid'}} as never),saved,'invalid option rejected')
-for(const patch of [{isHost:false},{sport:'basquete'},{careerOnline:true},{onlineMode:undefined},{seatUids:['unapproved']},{quickCopa:{phase:'done'}},{screen:'liberta'},{champion:1}]){
+for(const patch of [{isHost:false},{careerOnline:true},{onlineMode:undefined},{seatUids:['unapproved']},{quickCopa:{phase:'done'}},{screen:'liberta'},{champion:1}]){
  const s=JSON.parse(JSON.stringify({...base,...patch})) as EscState
  assert.deepEqual(reducer(s,save),s,`save excluded: ${JSON.stringify(patch)}`)
 }
