@@ -14,7 +14,7 @@
 // ⚠️ É só régua: nada aqui decide jogo. Desligar = `MEDIDOR_LIGADO = false`.
 import { supabase } from '../lib/supabase'
 
-export const MEDIDOR_LIGADO = true
+export const MEDIDOR_LIGADO = false
 const FLUSH_MS = 10 * 60_000
 
 type Conta = { rx: Record<string, number>; tx: Record<string, number>; rxBytes: number; txBytes: number; pessoasMax: number; desde: number }
