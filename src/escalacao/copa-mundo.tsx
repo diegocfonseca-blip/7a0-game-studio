@@ -1,9 +1,17 @@
+import {agendaCopaCarreira,convitesSelecoes} from './copa-mundo-calendario'
+import { bateBusca } from './busca'
+import { AbasCopaAntiga } from './copa-abas-antiga'
+import { RelogioConvocacao, SEG_CONVOCA_SALA } from './relogio-convocacao'
+import './copa-lado.css'
 import {applyCupPlans,cupPlanModifiers} from './copa-planos'
 import {FootballWorldCupView,type CupPenaltyPresentation} from './football-cup-world'
-import {useOwnerLayout,useOwnerFootballPilot,OwnerPlayback,OwnerChampionBanner,OwnerModalBrand} from './owner-online-visual'
+import { FimCopaCtx } from './football-cup-view'
+import {useOwnerLayout,useOwnerFootballPilot,OwnerPlayback,OwnerChampionBanner,OwnerModalBrand,OwnerMatchScope,CampeaoCinemaDe} from './owner-online-visual'
+import { rotuloFormacao } from './types'
+import { ListaRolavel } from './lista-rolavel' // 📜 23/11: barra + dica de rolagem na convocação
 import {MASCOTES,mascoteKeyDoTime} from './mascotes'
 // ─── 🌍 COPA DO MUNDO LEGENDS (v1 · carreira SOLO) ───────────────────────────
-// O endgame dos veteranos: desbloqueia na TEMPORADA 100, rola de 10 em 10.
+// Na carreira: convites pelo ranking, sem temporada mínima, edições a cada 4 temporadas.
 // Vaga e ordem de escolha = TOP 32 do RANKING DE CLUBES (o mural do Rank).
 // Dentro da seleção NÃO tem leilão: é CONVOCAÇÃO pura — TODAS as cartas do país
 // aparecem (sem categoria na tela!) e o técnico escolhe SÓ 11.
@@ -15,9 +23,10 @@ import {MASCOTES,mascoteKeyDoTime} from './mascotes'
 // ⚠️ SEGURANÇA: tudo roda LOCAL neste arquivo. Nada entra no reducer/estado do
 // jogo — persistência própria em localStorage (llcopa:<seed>). Reverter = tirar
 // o <CopaMundoGate> do fim de temporada.
-import { useTelaPC } from './sport'
+import { useTelaPC, useDuplaAoVivo } from './sport'
 import './convocacao-pc.css' // 🖥️ 04/11: convocação no PC em 3 colunas
-import { FORMACOES_JOGO, FORMATIONS } from './types'
+import { FORMACOES_JOGO, FORMACOES_FUTSAL, FORMATIONS, ehFutsal } from './types'
+import { futsalModo, poolComFutsal, tamTime, vagasComFutsal } from './futsal-modo'
 import { TunelFinal, FestaCampeao, Trofeu, TemaCompCtx, FraseCopa } from './competicoes-visual' // 🎬 túnel da final e festa do campeão (23/10)
 import { useCampo2DLigado } from './campo2d-modo'
 import { dur2DDaVel, vel2dBanco, VEL2D_SALA_OPTS } from './vel2d-regra'
@@ -51,7 +60,7 @@ import { fatoresTatica, temTatica, dadoDaTatica, type QualTatica } from './copa-
 import { RODADAS_GRUPO, PASSO_COPA, passoRodaBola, respiroAntes, passoComResumo } from './copa-passos'
 // controles de ritmo OFICIAIS (mesmos da liga/copa): auto por padrão, Manual
 // (🐢/⚡ + pular + próxima fase) pra quem tem o tier — cadeado do APOIE pro resto.
-import { SimControls, SpeedControls, useSimMode, QuickManualLock, CardCollectPrompt, GiroDaRodada, TrocaCampo2DSala } from './screens'
+import { SoNoManual, SimControls, SpeedControls, useSimMode, QuickManualLock, CardCollectPrompt, GiroDaRodada, TrocaCampo2DSala } from './screens'
 import { useHasManual, stripEmoji } from './apoio'
 import { resilientWrite } from './pending'
 import { supabase } from '../lib/supabase'
@@ -66,6 +75,8 @@ export const bandeiraDe = (pais: string) => FLAG[pais] ?? '🌍' // 📰 o jorna
 function mulberry(seed: number) { return () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }
 
 const FLAG: Record<string, string> = {
+  // 🏳️ 27/11: bandeiras que faltavam (apareciam como 🌍 no mural de convites)
+  'Angola': '🇦🇴', 'Armênia': '🇦🇲', 'Arábia Saudita': '🇸🇦', 'Bulgária': '🇧🇬', 'Bósnia': '🇧🇦', 'Cabo Verde': '🇨🇻', 'China': '🇨🇳', 'Congo': '🇨🇬', 'Egito': '🇪🇬', 'Eslováquia': '🇸🇰', 'Eslovênia': '🇸🇮', 'Estados Unidos': '🇺🇸', 'Finlândia': '🇫🇮', 'Gabão': '🇬🇦', 'Geórgia': '🇬🇪', 'Grécia': '🇬🇷', 'Guiné': '🇬🇳', 'Haiti': '🇭🇹', 'Honduras': '🇭🇳', 'Hungria': '🇭🇺', 'Irlanda do Norte': '🇬🇧', 'Libéria': '🇱🇷', 'Mali': '🇲🇱', 'Marrocos': '🇲🇦', 'Montenegro': '🇲🇪', 'Nigéria': '🇳🇬', 'Noruega': '🇳🇴', 'País de Gales': '🏴󠁧󠁢󠁷󠁬󠁳󠁿', 'Polônia': '🇵🇱', 'RD Congo': '🇨🇩', 'Rep. Tcheca': '🇨🇿', 'Romênia': '🇷🇴', 'Rússia': '🇷🇺', 'Suíça': '🇨🇭', 'Togo': '🇹🇬', 'Trinidad e Tobago': '🇹🇹', 'Ucrânia': '🇺🇦', 'Zimbábue': '🇿🇼', 'África do Sul': '🇿🇦', 'Áustria': '🇦🇹',
   'Brasil': '🇧🇷', 'Argentina': '🇦🇷', 'França': '🇫🇷', 'Espanha': '🇪🇸',
   'Inglaterra': '🏴󠁧󠁢󠁥󠁮󠁧󠁿', 'Itália': '🇮🇹', 'Alemanha': '🇩🇪', 'Holanda': '🇳🇱',
   'Portugal': '🇵🇹', 'México': '🇲🇽', 'Colômbia': '🇨🇴', 'Uruguai': '🇺🇾',
@@ -111,19 +122,26 @@ export type Sec = 'GOL' | 'LAT' | 'ZAG' | 'MEI' | 'ATA'
 const SECS: Sec[] = ['GOL', 'LAT', 'ZAG', 'MEI', 'ATA']
 export type PoolCard = { name: string; club: string; year: number; fame: number; lo: number; hi: number; sec: Sec }
 // ⚽ 04/11 (Diego): na convocação das seleções abrem as 7 formações da carreira — acende só a que o país fecha
-export type Formation = '4-3-3' | '4-4-2' | '4-5-1' | '3-4-3' | '3-4-3z' | '5-3-2' | '4-2-4' | '5-4-1'
-const NEED = Object.fromEntries(FORMACOES_JOGO.map(f => [f, FORMATIONS[f]])) as Record<Formation, Record<Sec, number>>
+export type Formation = '4-3-3' | '4-4-2' | '4-5-1' | '3-4-3' | '3-4-3z' | '3-5-2z' | '5-3-2' | '4-2-4' | '5-4-1'
+const NEED = vagasComFutsal(Object.fromEntries(FORMACOES_JOGO.map(f => [f, FORMATIONS[f]])) as Record<Formation, Record<Sec, number>>) // ⚽🟦 no futsal as vagas são 1·2·2 em toda formação
 const SEC_LABEL_PT: Record<Sec, string> = { GOL: 'Goleiros', LAT: 'Laterais', ZAG: 'Zagueiros', MEI: 'Meias', ATA: 'Atacantes' }
 const SEC_LABEL_EN: Record<Sec, string> = { GOL: 'Goalkeepers', LAT: 'Full-backs', ZAG: 'Centre-backs', MEI: 'Midfielders', ATA: 'Forwards' }
-const SEC_LABEL: Record<Sec, string> = new Proxy(SEC_LABEL_PT, { get: (_t, k: string) => (getLang() === 'en' ? SEC_LABEL_EN : SEC_LABEL_PT)[k as Sec] })
+const SEC_FUTSAL: Partial<Record<Sec, [string, string, string, string]>> = { ZAG: ['Defesa', 'Defence', 'jogador da Defesa', 'Defence player'], ATA: ['Ataque', 'Attack', 'jogador do Ataque', 'Attack player'] }
+/** ⚽🟦 o selo curto da posição: no futsal a Defesa (vaga 'ZAG') aparece como DEF */
+const tagFutsal = (s: Sec): string => (futsalModo() && s === 'ZAG' ? 'DEF' : s)
+const SEC_LABEL: Record<Sec, string> = new Proxy(SEC_LABEL_PT, { get: (_t, k: string) => { const fz = futsalModo() ? SEC_FUTSAL[k as Sec] : undefined; return fz ? fz[getLang() === 'en' ? 1 : 0] : (getLang() === 'en' ? SEC_LABEL_EN : SEC_LABEL_PT)[k as Sec] } })
 // singular pros avisos ("já convocou 1 goleiro" — 'Laterais' não vira 'lateral' sozinho)
 const SEC_UM_PT: Record<Sec, string> = { GOL: 'goleiro', LAT: 'lateral', ZAG: 'zagueiro', MEI: 'meia', ATA: 'atacante' }
 const SEC_UM_EN: Record<Sec, string> = { GOL: 'goalkeeper', LAT: 'full-back', ZAG: 'centre-back', MEI: 'midfielder', ATA: 'forward' }
-const SEC_UM: Record<Sec, string> = new Proxy(SEC_UM_PT, { get: (_t, k: string) => (getLang() === 'en' ? SEC_UM_EN : SEC_UM_PT)[k as Sec] })
+const SEC_UM: Record<Sec, string> = new Proxy(SEC_UM_PT, { get: (_t, k: string) => { const fz = futsalModo() ? SEC_FUTSAL[k as Sec] : undefined; return fz ? fz[getLang() === 'en' ? 3 : 2] : (getLang() === 'en' ? SEC_UM_EN : SEC_UM_PT)[k as Sec] } })
 
 // pool COMPLETO da seleção: TODAS as cartas do país nos 3 baralhos (regra do
 // Diego: todo mundo aparece, do craque ao perna-de-pau — e sem selo na tela).
-export function countryPool(pais: string): Record<Sec, PoolCard[]> {
+/** ⚽🟦 no futsal os laterais entram na Defesa e os meias no Ataque (`futsal-modo.ts`) */
+export function countryPool(pais: string): Record<Sec, PoolCard[]> { return poolComFutsal(countryPool11(pais)) }
+const pools11 = new Map<string, Record<Sec, PoolCard[]>>()
+function countryPool11(pais: string): Record<Sec, PoolCard[]> {
+  const pronto = pools11.get(pais); if (pronto) return pronto
   const out: Record<Sec, PoolCard[]> = { GOL: [], LAT: [], ZAG: [], MEI: [], ATA: [] }
   const decks: [Record<string, { name: string; club: string; year: number; fame: number; lo: number; hi: number }[]>, Baralho][] = [
     [CATALOG as never, 'BR'], [CATALOG_EU as never, 'EU'], [CATALOG_WORLD as never, 'WORLD'],
@@ -134,6 +152,7 @@ export function countryPool(pais: string): Record<Sec, PoolCard[]> {
   // 🌎 19/11: as cartas SÓ DE SELEÇÃO (Copa América) entram aqui e em nenhum baralho de leilão
   for (const c of CARTAS_SELECOES_EXTRA) if (c.pais === pais) out[c.pos].push({ name: c.name, club: c.club, year: c.year, fame: c.fame, lo: c.lo, hi: c.hi, sec: c.pos })
   for (const sec of SECS) out[sec].sort((a, b) => a.name.localeCompare(b.name, 'pt'))
+  pools11.set(pais, out)
   return out
 }
 const cardKey = (c: PoolCard) => `${c.name}|${c.club}|${c.year}`
@@ -204,7 +223,7 @@ export const xiStrength = (xi: PoolCard[]) => xi.reduce((s, c) => s + (c.lo + c.
 // OUTRA seleção (relato de usuário: "quando não dá certo eu atualizo e troco").
 // Com o carimbo, o F5 volta pro MESMO torneio (mesma seleção, mesmo time, mesmo
 // resultado — a simulação é semeada). Limpa quando a final é gravada.
-export type CopaSave = { anchor: number; /** 🇧🇷 de quantas em quantas temporadas a Copa volta (10 na de sempre; 4 no Brasil Oficial — Diego 17/11). Sem o campo = 10 */ ciclo?: number; mural: { season: number; selecao: string; campeao: string; voce: boolean }[]; played: number[]; emAndamento?: { season: number; pais: string; xiKeys: string[]; form: Formation; /** 🏺 esta Copa nasceu com cabeça de chave? Copa velha (sem o campo) termina com o sorteio velho — trocar o chaveamento no meio seria o estrago de 04/08 */ potes?: boolean; /** 🌍 quantas seleções esta Copa tem (32 desde 02/10). Copa velha (sem o campo) termina com 24 — crescer no meio mudaria o chaveamento */ n?: number; /** 💪 nasceu com o peso de força novo (14/10)? Copa velha termina com o peso velho */ forte?: boolean; /** ⚽🧠 nasceu com o motor novo decidindo o jogo da sua seleção (carreira, 21/10)? */ m2?: boolean; /** Regra fixada quando o torneio nasceu. */ versaoM2?: VersaoM2; /** 🧊 as 32 seleções CONGELADAS (21/10): carta inteira, pra o torneio ser o mesmo ao reabrir */ ents?: EntCongelada[]; /** ⏯️ a última fase já VISTA (21/10): reabrir continua daqui */ passo?: number } | null }
+export type CopaSave = { /** Agenda compartilhada das carreiras desde 26/11. */ calendario?: 2; anchor: number; /** 🇧🇷 de quantas em quantas temporadas a Copa volta (4 nas duas carreiras; 10 somente em agenda legada explícita). Sem o campo = 10 */ ciclo?: number; mural: { season: number; selecao: string; campeao: string; voce: boolean }[]; played: number[]; emAndamento?: { season: number; pais: string; xiKeys: string[]; form: Formation; /** 🏺 esta Copa nasceu com cabeça de chave? Copa velha (sem o campo) termina com o sorteio velho — trocar o chaveamento no meio seria o estrago de 04/08 */ potes?: boolean; /** 🌍 quantas seleções esta Copa tem (32 desde 02/10). Copa velha (sem o campo) termina com 24 — crescer no meio mudaria o chaveamento */ n?: number; /** 💪 nasceu com o peso de força novo (14/10)? Copa velha termina com o peso velho */ forte?: boolean; /** ⚽🧠 nasceu com o motor novo decidindo o jogo da sua seleção (carreira, 21/10)? */ m2?: boolean; /** Regra fixada quando o torneio nasceu. */ versaoM2?: VersaoM2; /** 🧊 as 32 seleções CONGELADAS (21/10): carta inteira, pra o torneio ser o mesmo ao reabrir */ ents?: EntCongelada[]; /** ⏯️ a última fase já VISTA (21/10): reabrir continua daqui */ passo?: number } | null }
 // 🧊⏯️ COPA QUE NÃO RECOMEÇA (21/10, caso do Gimenes Junior Barranquila: *"eu tinha acabado de eliminar a Inglaterra nas quartas,
 // ao invés de ir pra semi a competição reiniciou em um grupo diferente"*). A Copa guardava só a SUA seleção e simulava o resto de
 // novo a cada abertura: fechou/recarregou no meio, voltava pro 1º passo — e se o catálogo mudou no meio (carta nova, nível novo),
@@ -242,36 +261,23 @@ export function mergedMundialMural(seed: number, cloudMural?: { season: number; 
   }
   return [...porTemporada.values()].sort((a, b) => a.season - b.season)
 }
-// âncora do calendário: a 1ª Copa do Mundo é na temporada 100, e depois de 10 em
-// 10 (100, 110, 120…). Save que ainda NÃO jogou nenhuma Copa é realinhado pra 100
-// (corrige o save antigo que tinha nascido com âncora 110). Quem já jogou uma Copa
-// mantém a agenda dele (não bagunça o que já rolou).
+// Padrões legados para chamadas explícitas antigas. As duas carreiras passam 1/4.
 const COPA_ANCHOR = 100
 const COPA_CICLO = 10
-function ensureSave(seed: number, anchor = COPA_ANCHOR, ciclo = COPA_CICLO): CopaSave {
-  const cur = loadCopaSave(seed)
-  if (cur) {
-    // 🧯 blob antigo/parcial: garante os campos (sem isso, save sem played/mural
-    // dava tela branca no fim de temporada inteiro — bug 10/08)
-    if (!Array.isArray(cur.played)) cur.played = []
-    if (!Array.isArray(cur.mural)) cur.mural = []
-    if (cur.played.length === 0 && cur.anchor !== anchor) { cur.anchor = anchor }
-    if (cur.played.length === 0 && (cur.ciclo ?? COPA_CICLO) !== ciclo) { cur.ciclo = ciclo }
-    saveCopaSave(seed, cur)
-    return cur
-  }
-  const fresh: CopaSave = { anchor, ciclo, mural: [], played: [] }
-  saveCopaSave(seed, fresh)
-  return fresh
+function ensureSave(seed: number, anchor = COPA_ANCHOR, ciclo = COPA_CICLO, espelho?:CopaSave['mural']): CopaSave {
+  const next=agendaCopaCarreira(loadCopaSave(seed),anchor,ciclo,espelho)
+  saveCopaSave(seed,next)
+  return next
 }
 export const isCopaSeason = (s: CopaSave, seasonNo: number) => seasonNo >= s.anchor && (seasonNo - s.anchor) % (s.ciclo ?? COPA_CICLO) === 0
 // 🌍 é ano de Copa do Mundo nesta carreira? E ela já foi jogada? (26/09: nos anos
 // de Copa, o roteiro do fim de temporada abre NELA, antes do jornal — ordem do
 // Diego, pra Bola de Ouro já sair com os gols da Copa.) Lê a MESMA agenda do portão.
-/** 🇧🇷 `anchor`: a 1ª temporada de Copa da carreira (100 na de sempre; 50 no Brasil Oficial — Diego 17/11) */
-export function copaMundoDaTemporada(seed: number, seasonNo: number, anchor = COPA_ANCHOR, ciclo = COPA_CICLO): { ano: boolean; jogada: boolean } {
-  const s = ensureSave(seed, anchor, ciclo)
-  return { ano: isCopaSeason(s, seasonNo), jogada: s.played.includes(seasonNo) }
+/** 🇧🇷 `anchor`: a 1ª temporada de Copa da carreira (1 nas duas carreiras; argumentos legados explícitos preservados) */
+export function copaMundoDaTemporada(seed: number, seasonNo: number, anchor = COPA_ANCHOR, ciclo = COPA_CICLO, espelho?:CopaSave['mural']): { ano: boolean; jogada: boolean; proxima:number; emAndamento:boolean } {
+  const s = ensureSave(seed, anchor, ciclo,espelho)
+  const jogada=s.played.includes(seasonNo),emAndamento=s.emAndamento?.season===seasonNo&&!jogada
+  return { ano: isCopaSeason(s, seasonNo)||emAndamento, jogada, emAndamento,proxima:nextCopaSeason(s,isCopaSeason(s,seasonNo)?seasonNo+1:seasonNo) }
 }
 export const nextCopaSeason = (s: CopaSave, seasonNo: number) => seasonNo <= s.anchor ? s.anchor : s.anchor + Math.ceil((seasonNo - s.anchor) / (s.ciclo ?? COPA_CICLO)) * (s.ciclo ?? COPA_CICLO)
 
@@ -487,10 +493,10 @@ export function xiPorChaves(pais: string, xiKeys: string[]): PoolCard[] {
   const xi = xiKeys.map(k => byKey.get(k)).filter((c): c is PoolCard => !!c)
   const used = new Set(xi.map(c => `${c.name}|${c.club}|${c.year}`))
   for (const c of [...all].sort((a, b) => (b.lo + b.hi) - (a.lo + a.hi))) {
-    if (xi.length >= 11) break
+    if (xi.length >= tamTime()) break
     if (!used.has(`${c.name}|${c.club}|${c.year}`)) { xi.push(c); used.add(`${c.name}|${c.club}|${c.year}`) }
   }
-  return xi.slice(0, 11)
+  return xi.slice(0, tamTime())
 }
 
 // 🌍 o time que a MÁQUINA leva: a melhor escalação possível do país.
@@ -524,7 +530,7 @@ export function bestXISemRepetir(pool: Record<Sec, PoolCard[]>, f: Formation): P
 }
 
 // ── componente principal: o portão + o torneio inteiro num modal ──
-export function CopaMundoGate({ seasonNo, seed, top16, myPos, onPrize, onCard, onArtilheiro, onStats, agenciaOn, onGoRank, onMural, internationalCareer = false, motor2 = false, versaoM2, anchor = COPA_ANCHOR, ciclo = COPA_CICLO, convite = false }: { /** 🇧🇷 de quantas em quantas temporadas (4 no Brasil Oficial) */ ciclo?: number; /** 🇧🇷 Brasil Oficial (17/11): a Copa abre na temporada `anchor` (50) e chega por CONVITE — a seleção da mesma posição do seu clube no ranking; aceita ou recusa */ anchor?: number; convite?: boolean; /** ⚽🧠 o motor novo decide o jogo da sua seleção (só carreira) */ motor2?: boolean; versaoM2?: VersaoM2; seasonNo: number; seed: number; top16: { name: string; you: boolean }[]; myPos: number; onArtilheiro?: (nome: string, gols: number, meu?: boolean) => void; onStats?: (linhas: CMStatCarta[]) => void; onPrize?: (coins: number) => void; onCard?: (card: { name: string; club: string; year: number; pos: string; fame: number; folk?: boolean; promessa?: boolean }, key: string) => void; agenciaOn?: boolean; onGoRank?: () => void; onMural?: (entries: { season: number; selecao: string; campeao: string; voce: boolean }[]) => void; internationalCareer?: boolean }) {
+export function CopaMundoGate({ seasonNo, seed, top16, myPos, onPrize, onCard, onArtilheiro, onStats, agenciaOn, onGoRank, onMural, internationalCareer = false, intlT1 = false, motor2 = false, versaoM2, anchor = COPA_ANCHOR, ciclo = COPA_CICLO, convite = false, muralGuardado }: { muralGuardado?:CopaSave['mural']; /** 🇧🇷 de quantas em quantas temporadas (4 no Brasil Oficial) */ ciclo?: number; /** 🇧🇷 Brasil Oficial (17/11): a Copa usa a agenda `anchor`/`ciclo` e chega por CONVITE — a seleção da mesma posição do seu clube no ranking; aceita ou recusa */ anchor?: number; convite?: boolean; /** ⚽🧠 o motor novo decide o jogo da sua seleção (só carreira) */ motor2?: boolean; versaoM2?: VersaoM2; seasonNo: number; seed: number; top16: { name: string; you: boolean }[]; myPos: number; onArtilheiro?: (nome: string, gols: number, meu?: boolean) => void; onStats?: (linhas: CMStatCarta[]) => void; onPrize?: (coins: number) => void; onCard?: (card: { name: string; club: string; year: number; pos: string; fame: number; folk?: boolean; promessa?: boolean }, key: string) => void; agenciaOn?: boolean; onGoRank?: () => void; onMural?: (entries: { season: number; selecao: string; campeao: string; voce: boolean }[]) => void; internationalCareer?: boolean; /** 🔓 27/11: Libertadores desde a T1 nesta conta (some o bloco da T40) */ intlT1?: boolean }) {
   // 🔗 "(aba Rank)" virou link de verdade (Diego 14/08): antes era só texto
   // solto, a pessoa tinha que sair da tela e procurar a aba na mão.
   const rankLink = onGoRank
@@ -540,7 +546,7 @@ export function CopaMundoGate({ seasonNo, seed, top16, myPos, onPrize, onCard, o
   // e o jogo não registrava NADA. Agora o portão relê o save quando a Copa
   // fecha: edição decidida = botão some, ninguém joga a mesma Copa 2 vezes.
   const [saveVer, setSaveVer] = useState(0)
-  const save = useMemo(() => ensureSave(seed, anchor, ciclo), [seed, saveVer, anchor, ciclo])
+  const save = useMemo(() => ensureSave(seed, anchor, ciclo,muralGuardado), [seed, saveVer, anchor, ciclo,muralGuardado])
   // 🌍 BACKFILL do espelho (Diego 14/08): toda vez que essa tela abre, aproveita
   // pra mandar o mural LOCAL inteiro pro save (a ação já dedupa por temporada —
   // só entra o que ainda não tinha). Sem isso, só entrariam títulos NOVOS a
@@ -548,8 +554,9 @@ export function CopaMundoGate({ seasonNo, seed, top16, myPos, onPrize, onCard, o
   // registra também, sem esperar a próxima edição.
   useEffect(() => { if (save.mural.length) onMural?.(save.mural) }, [seed, save.mural.length]) // eslint-disable-line react-hooks/exhaustive-deps
   const [open, setOpen] = useState(false)
-  const copaNow = isCopaSeason(save, seasonNo) && !save.played.includes(seasonNo)
-  const inTop16 = myPos >= 0
+  const copaNow = (isCopaSeason(save, seasonNo)||save.emAndamento?.season===seasonNo) && !save.played.includes(seasonNo)
+  const retomando=save.emAndamento?.season===seasonNo&&!save.played.includes(seasonNo)
+  const inTop16 = Number.isInteger(myPos)&&myPos >= 0&&myPos<COPA_TEAMS
   const proxima = nextCopaSeason(save, isCopaSeason(save, seasonNo) ? seasonNo + 1 : seasonNo)
 
   // ranking das seleções (nº de cartas — atualiza sozinho quando o baralho engorda)
@@ -557,7 +564,8 @@ export function CopaMundoGate({ seasonNo, seed, top16, myPos, onPrize, onCard, o
 
   if (seasonNo < anchor) return (
     <div style={{ ...box('#CBBF9E'), padding: '10px 12px', marginBottom: 10, boxShadow: `3px 3px 0 0 ${INK}` }}>
-      {internationalCareer && !convite && <div className="ov3-surface" style={{ background: seasonNo >= 40 ? '#E3F2DC' : '#F4ECD6', border: `2.5px solid ${INK}`, borderRadius: 11, padding: '9px 10px', marginBottom: 9 }}>
+      {/* 🔓 27/11: quem tem a Libertadores desde a T1 (`intlT1`) não vê o bloco "TEMPORADA 40" */}
+      {internationalCareer && !convite && !intlT1 && <div className="ov3-surface" style={{ background: seasonNo >= 40 ? '#E3F2DC' : '#F4ECD6', border: `2.5px solid ${INK}`, borderRadius: 11, padding: '9px 10px', marginBottom: 9 }}>
         <p style={{ ...OSWALD, fontWeight: 900, fontSize: 13, margin: 0 }}>{seasonNo >= 40 ? '✓' : '🔒'} TEMPORADA 40 · 🌎 FUTEBOL INTERNACIONAL DE CLUBES</p>
         <p style={{ fontSize: 10, fontWeight: 800, margin: '4px 0' }}>CONMEBOL Libertadores · UEFA Champions League · Mundial de Clubes</p>
         <div className="ov3-surface" style={{ height: 11, border: `2px solid ${INK}`, borderRadius: 999, background: '#fff', overflow: 'hidden', position: 'relative' }}><div style={{ width: `${Math.min(100, seasonNo / 40 * 100)}%`, height: '100%', background: '#1B7A3D' }} /></div>
@@ -582,7 +590,7 @@ export function CopaMundoGate({ seasonNo, seed, top16, myPos, onPrize, onCard, o
     </div>
   )
 
-  if (!inTop16) return (
+  if (!inTop16&&!retomando) return (
     <div style={{ ...box('#CBBF9E'), padding: '10px 12px', marginBottom: 10, boxShadow: `3px 3px 0 0 ${INK}` }}>
       <p style={{ ...OSWALD, fontWeight: 900, fontSize: 13, margin: 0, color: 'rgba(0,0,0,.75)', textTransform: 'uppercase' }}>{tr('🔒 Copa do Mundo Legends — temporada', '🔒 Legends World Cup — season')} {seasonNo}</p>
       <p style={{ fontSize: 10, fontWeight: 700, color: 'rgba(0,0,0,.6)', margin: '3px 0 0', lineHeight: 1.45 }}>{convite ? (getLang() === 'en' ? <>It's a Cup season, but <b>no national team called you this time</b>. The next edition is in <b>{proxima}</b>.</> : <>É temporada de Copa, mas <b>nenhuma seleção te chamou desta vez</b>. A próxima edição é na <b>{proxima}</b>.</>) : getLang() === 'en' ? <>It's a Cup season, but <b>your club is not in the TOP 32 of the club ranking</b> {rankLink}. Win titles and save money to climb the board — the next edition is in <b>{proxima}</b>.</> : <>É temporada de Copa, mas <b>seu clube não está no TOP 32 do ranking de clubes</b> {rankLink}. Ganhe títulos e junte dinheiro pra subir no mural — a próxima edição é na <b>{proxima}</b>.</>}</p>
@@ -594,7 +602,7 @@ export function CopaMundoGate({ seasonNo, seed, top16, myPos, onPrize, onCard, o
       <style>{'@keyframes cmSheen{0%{background-position:180% 180%}100%{background-position:-80% -80%}}'}</style>
       <button onClick={() => setOpen(true)} style={{ width: '100%', border: `3px solid ${INK}`, borderRadius: 14, padding: 13, fontWeight: 900, fontSize: 15, ...OSWALD, background: `linear-gradient(150deg,#FFE79A,${GOLD} 55%,#E8A200)`, color: INK, boxShadow: `4px 4px 0 0 ${INK}`, cursor: 'pointer', marginBottom: 9, position: 'relative', overflow: 'hidden' }}>
         <span style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'linear-gradient(115deg,transparent 32%,rgba(255,255,255,.7) 48%,transparent 60%)', backgroundSize: '250% 250%', animation: 'cmSheen 2.4s linear infinite' }} />
-        <span style={{ position: 'relative' }}>{tr('🌍 DISPUTAR A COPA DO MUNDO', '🌍 PLAY THE WORLD CUP')}</span>
+        <span style={{ position: 'relative' }}>{anchor===1&&ciclo===4?tr('🌍 VER CONVITE DA COPA DO MUNDO','🌍 VIEW WORLD CUP INVITATION'):tr('🌍 DISPUTAR A COPA DO MUNDO', '🌍 PLAY THE WORLD CUP')}</span>
         <span style={{ position: 'relative', display: 'block', fontSize: 9.5, fontWeight: 800, textTransform: 'none', fontFamily: 'system-ui', marginTop: 2 }}>{tr('chegou a hora — ela só volta na temporada', 'the time has come — it only returns in season')} {seasonNo + ciclo}!</span>
       </button>
       {open && <CopaMundo convite={convite} seasonNo={seasonNo} seed={seed} top16={top16} myPos={myPos} paises16={paises16} save={save} motor2={motor2} versaoM2={versaoM2} onPrize={onPrize} onCard={onCard} onArtilheiro={onArtilheiro} onStats={onStats} onMural={onMural} agenciaOn={agenciaOn} onClose={() => { setOpen(false); setSaveVer(v => v + 1) }} />}
@@ -611,8 +619,7 @@ export const CMModal = ({ children, wide = false, cinematic = false, onlineBroad
   <div className={owner?'ov3-modal-overlay':undefined} style={{ position: 'fixed', inset: 0, zIndex: 99996, background: 'rgba(0,0,0,0.72)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 10, overflowY: 'auto' }}>
     <style>{'@keyframes cmSheen{0%{background-position:180% 180%}100%{background-position:-80% -80%}}'}</style>
     <div className={`${owner?'ov3 ':''}${cinematic ? 'll26-world-modal' : ''}${onlineBroadcast ? ' ll31-cinema ll31-world-online' : ''}`.trim() || undefined} style={{ ...box('#F4ECD6'), color: INK, width: '100%', maxWidth: cinematic ? 1000 : wide ? 430 : 400, maxHeight: '95vh', overflowY: 'auto', padding: 14, margin: 'auto', borderRadius: 18 }}>
-      {owner&&<OwnerModalBrand/>}
-      {children}
+      <OwnerMatchScope>{owner&&<OwnerModalBrand/>}{children}</OwnerMatchScope>
     </div>
   </div>, document.body)}
 
@@ -631,13 +638,13 @@ function CopaMundo({ seasonNo, seed, top16, myPos, paises16, save, onPrize, onCa
     const all: PoolCard[] = Object.values(pool).flat()
     const byKey = new Map(all.map(c => [`${c.name}|${c.club}|${c.year}`, c]))
     const xi = carimbo.xiKeys.map(k => byKey.get(k)).filter((c): c is PoolCard => !!c)
-    if (xi.length === 11) return xi
+    if (xi.length === tamTime()) return xi
     const used = new Set(xi.map(c => `${c.name}|${c.club}|${c.year}`))
     for (const c of all.sort((a, b) => (b.lo + b.hi) - (a.lo + a.hi))) {
-      if (xi.length >= 11) break
+      if (xi.length >= tamTime()) break
       if (!used.has(`${c.name}|${c.club}|${c.year}`)) { xi.push(c); used.add(`${c.name}|${c.club}|${c.year}`) }
     }
-    return xi.length === 11 ? xi : null
+    return xi.length === tamTime() ? xi : null
   }
   const restored = carimbo ? restoreXI() : null
   const [phase, setPhase] = useState<'select' | 'convoke' | 'cup'>(restored ? 'cup' : 'select')
@@ -694,7 +701,7 @@ function CopaMundo({ seasonNo, seed, top16, myPos, paises16, save, onPrize, onCa
   }
   if (phase === 'select') return (
     <CMModal>
-      <SelecaoScreen paises16={paises16} myPos={myPos} myClub={top16[myPos]?.name ?? tr('Você', 'You')} onPick={p => { setMyPais(p); setPhase('convoke') }} onClose={onClose} />
+      <SelecaoScreen onDecline={() => { const cur=loadCopaSave(seed)??save;saveCopaSave(seed,{...cur,played:[...new Set([...cur.played,seasonNo])]});onStats?.([]);onClose() }} paises16={paises16} myPos={myPos} myClub={top16[myPos]?.name ?? tr('Você', 'You')} onPick={p => { setMyPais(p); setPhase('convoke') }} onClose={onClose} />
     </CMModal>
   )
   if (phase === 'convoke' && myPais) return (
@@ -747,15 +754,15 @@ export function ConviteSelecao({ pais, clube, onAceita, onRecusa }: { pais: stri
 }
 
 // ── tela 1: escolha da seleção (trava pela posição no ranking de clubes) ──
-function SelecaoScreen({ paises16, myPos, myClub, onPick, onClose }: { paises16: string[]; myPos: number; myClub: string; onPick: (p: string) => void; onClose: () => void }) {
+export function SelecaoScreen({ paises16, myPos, myClub, onPick, onClose,onDecline }: { onDecline?:()=>void; paises16: string[]; myPos: number; myClub: string; onPick: (p: string) => void; onClose: () => void }) {
   return (
     <>
-      <p style={{ ...OSWALD, fontWeight: 900, fontSize: 19, margin: 0, textAlign: 'center', textTransform: 'uppercase' }}>{tr('🌍 Escolha sua seleção', '🌍 Pick your national team')}</p>
+      <p style={{ ...OSWALD, fontWeight: 900, fontSize: 19, margin: 0, textAlign: 'center', textTransform: 'uppercase' }}>{tr('✉️ Convites de seleções', '✉️ National team invitations')}</p>
       <p style={{ fontSize: 10.5, fontWeight: 700, color: 'rgba(0,0,0,.6)', textAlign: 'center', margin: '4px 0 10px', lineHeight: 1.4 }}>
-        {getLang() === 'en' ? <><b>{myClub}</b> is <b>{ordinal(myPos + 1)} in the club ranking</b> — you can pick any national team <b>from {ordinal(myPos + 1)} down</b>. The rivals get the leftovers, in ranking order.</> : <><b>{myClub}</b> é o <b>{myPos + 1}º do ranking de clubes</b> — você pode escolher qualquer seleção <b>da {myPos + 1}ª pra baixo</b>. Os rivais recebem as que sobrarem, na ordem do ranking.</>}
+        {getLang() === 'en' ? <><b>{myClub}</b> is <b>{ordinal(myPos + 1)} in the club ranking</b> — choose a national team invitation <b>from {ordinal(myPos + 1)} down</b>. The rivals get the leftovers, in ranking order.</> : <><b>{myClub}</b> é o <b>{myPos + 1}º do ranking de clubes</b> — você pode aceitar o convite de uma seleção <b>da {myPos + 1}ª pra baixo</b>. Os rivais recebem as que sobrarem, na ordem do ranking.</>}
       </p>
       {paises16.map((p, i) => {
-        const locked = i < myPos
+        const locked = !convitesSelecoes(paises16,myPos).includes(p)
         return (
           <button className="ov3-surface" key={p} disabled={locked} onClick={() => onPick(p)}
             style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 9, border: `3px solid ${INK}`, borderRadius: 12, padding: '8px 11px', marginBottom: 6, cursor: locked ? 'not-allowed' : 'pointer', background: locked ? '#CBBF9E' : '#fff', boxShadow: locked ? 'none' : `3px 3px 0 0 ${INK}`, opacity: locked ? 0.75 : 1, textAlign: 'left' }}>
@@ -767,14 +774,17 @@ function SelecaoScreen({ paises16, myPos, myClub, onPick, onClose }: { paises16:
           </button>
         )
       })}
+      {onDecline&&<button onClick={onDecline} style={{width:'100%',border:`3px solid ${INK}`,borderRadius:12,padding:'11px 8px',fontWeight:900,...OSWALD,fontSize:14,background:'#fff',color:INK,cursor:'pointer'}}>{tr('Recusar os convites desta Copa','Decline invitations for this Cup')}</button>}
       <p style={{ textAlign: 'center', marginTop: 8 }}><button onClick={onClose} style={{ background: 'none', border: 'none', fontSize: 11, fontWeight: 900, textDecoration: 'underline', color: 'rgba(0,0,0,.5)', cursor: 'pointer' }}>{tr('voltar (a Copa espera você tocar de novo)', 'back (the Cup waits for you to tap again)')}</button></p>
     </>
   )
 }
 
 // ── tela 2: CONVOCAÇÃO (mockup aprovado: listão A-Z sem categoria, 11 na veia) ──
-export function ConvocacaoScreen({ pais, onBack, onDone, prazoSeg, aoEstourar, poolPronto, emblema, rotuloTime, fecharam }: {
+export function ConvocacaoScreen({ pais, onBack, onDone, prazoSeg, aoEstourar, poolPronto, emblema, rotuloTime, fecharam, aoMudar }: {
   pais: string; onBack: () => void; onDone: (xi: PoolCard[], f: Formation) => void
+  /** 👀 05/12: na DUPLA, cada marcação vai pro parceiro ver ao vivo (`ConvocacaoAoVivo`). Só informa: não decide nada. */
+  aoMudar?: (r: RascunhoConvocacao) => void
   /** 🏟️ COPA REGIONAL (10/10): o elenco de um CLUBE em vez do de um país. Sem isto, tudo
       como sempre (a Copa do Mundo continua lendo `countryPool(pais)`). */
   poolPronto?: Record<Sec, PoolCard[]>
@@ -840,9 +850,13 @@ export function ConvocacaoScreen({ pais, onBack, onDone, prazoSeg, aoEstourar, p
     })
   }
   const missing = SECS.filter(s => bySec(s).length < need[s]).map(s => `${need[s] - bySec(s).length} ${SEC_LABEL[s].toLowerCase()}`)
-  const ready = total === 11 && missing.length === 0
-  const list = pool[tab].filter(c => !q || c.name.toLowerCase().includes(q.toLowerCase()))
+  const ready = total === tamTime() && missing.length === 0
+  // 🔎 05/12: busca sem acento/caixa/espaço e em TODAS as posições (antes só a aba aberta: procurar 'Neymar' na aba dos goleiros dava vazio)
+  const buscando = q.trim().length > 0
+  const list = buscando ? SECS.flatMap(s => pool[s]).filter(c => bateBusca(q, c.name, c.club, c.year)) : pool[tab]
 
+  const aoMudarRef = useRef(aoMudar); aoMudarRef.current = aoMudar
+  useEffect(() => { aoMudarRef.current?.({ keys: Object.keys(sel), form, ...(alas ? { alas: true } : {}) }) }, [sel, form, alas])
   const switchForm = (f: Formation, ala = false) => {
     if (f === form) { setAlas(ala); return } // 5-3-2 ↔ 3-5-2: mesmas vagas, a convocação fica
     setForm(f); setAlas(ala); setSel({}) // troca de esquema zera a convocação (regras de vaga mudam)
@@ -850,15 +864,20 @@ export function ConvocacaoScreen({ pais, onBack, onDone, prazoSeg, aoEstourar, p
 
   return (
     <div className={pc ? 'cv-pc' : undefined}>
+      {/* ⏱️ 05/12 (Diego, na live do Super Mundial: "o tempo da convocação deveria tá em amarelo em cima e dps vermelho"): a
+          convocação abre numa janela por cima da sala e escondia o relógio amarelo da página — agora o MESMO relógio fica no
+          topo da janela (amarelo, vermelho nos últimos 15 s). O castigo continua escrito: é POR VAGA, não o time inteiro. */}
+      {prazoSeg !== undefined && <RelogioConvocacao seg={Math.max(0, prazoSeg)} total={SEG_CONVOCA_SALA}
+        texto={getLang() === 'en' ? <>Time to call up. If it runs out, <b>each empty position</b> gets the <b>WORST player</b> for that slot. What you picked stays.</> : <>Tempo pra convocar. Se acabar, <b>cada vaga vazia</b> leva o <b>PIOR jogador</b> daquela posição. O que você marcou fica.</>} />}
       <div className="cv-top">
       <div style={{ ...box('#0C0C0C'), padding: '9px 11px', display: 'flex', alignItems: 'center', gap: 9, marginBottom: 9, borderRadius: 13 }}>
         {emblema ?? <span style={{ fontSize: 28 }}>{flagOf(pais)}</span>}
         <div style={{ flex: 1, minWidth: 0 }}>
           <p style={{ ...OSWALD, fontWeight: 900, fontSize: 15, margin: 0, color: '#fff', textTransform: 'uppercase' }}>{tr('Convocação', 'Call-up')} · {pais}</p>
-          <p style={{ fontSize: 8.5, fontWeight: 700, color: 'rgba(255,255,255,.65)', margin: '2px 0 0' }}>{totalCards} {tr('jogadores na lista — só nome, clube e ano. Convoque 11.', 'players on the list — just name, club and year. Call up 11.')}</p>
+          <p style={{ fontSize: 8.5, fontWeight: 700, color: 'rgba(255,255,255,.65)', margin: '2px 0 0' }}>{totalCards} {tr('jogadores na lista — só nome, clube e ano.', 'players on the list — just name, club and year.')} {tr(`Convoque ${tamTime()}.`, `Call up ${tamTime()}.`)}</p>
         </div>
         <div style={{ background: GOLD, border: `2px solid ${INK}`, borderRadius: 10, padding: '4px 9px', textAlign: 'center', color: INK }}>
-          <b style={{ display: 'block', fontSize: 15, lineHeight: 1, ...OSWALD }}>{total}/11</b>
+          <b style={{ display: 'block', fontSize: 15, lineHeight: 1, ...OSWALD }}>{total}/{tamTime()}</b>
           <span style={{ fontSize: 7, fontWeight: 900, letterSpacing: 1 }}>{tr('CONVOCADOS', 'CALLED UP')}</span>
         </div>
       </div>
@@ -867,10 +886,17 @@ export function ConvocacaoScreen({ pais, onBack, onDone, prazoSeg, aoEstourar, p
       <div className="cv-left">
       {/* formação: só esquemas que o país fecha (trava com aviso) */}
       <div className="cv-forms" style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
-        {(FORMACOES_JOGO as Formation[]).flatMap((f): [Formation, boolean][] => f === '5-3-2' ? [[f, false], [f, true]] : [[f, false]]).map(([f, ala]) => {
+        {/* 🛡️ 23/11: o 3-5-2 agora é o de verdade ('3-5-2z', 3 ZAG · 5 MEI · 2 ATA) — sai o botão de alas do 5-3-2 */}
+        {futsalModo() && <p style={{ flex: 1, margin: 0, border: `2.5px solid ${INK}`, borderRadius: 10, padding: '6px 8px', fontWeight: 900, fontSize: 11.5, ...OSWALD, background: '#1769c2', color: '#fff', textAlign: 'center' }}>{tr('🟦 FUTSAL · goleiro + 2 da Defesa + 2 do Ataque', '🟦 FUTSAL · keeper + 2 Defence + 2 Attack')}</p>}
+        {/* ⚽🟦 07/12 (Diego: "na copa não apareceu pra mudar formação"): o DESENHO do futsal se escolhe aqui também; as vagas são as mesmas, então trocar não zera a convocação */}
+        {futsalModo() && <div style={{ flex: '1 0 100%', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }} data-futsal-formacoes>
+          {FORMACOES_FUTSAL.map(f => { const on = ehFutsal(form) ? form === f : f === 'fs-2-2'; return (
+            <button className="ov3-surface" key={f} onClick={() => setForm(f as unknown as Formation)} style={{ border: `2.5px solid ${INK}`, borderRadius: 10, padding: '6px 4px', fontWeight: 900, fontSize: 13, ...OSWALD, cursor: 'pointer', background: on ? GOLD : '#fff', boxShadow: on ? `2px 2px 0 0 ${INK}` : 'none' }}>{rotuloFormacao(f)}</button>) })}
+        </div>}
+        {(futsalModo() ? [] : FORMACOES_JOGO as Formation[]).map((f): [Formation, boolean] => [f, false]).map(([f, ala]) => {
           const ok = formationFits(pool, f)
           const on = form === f && alas === ala
-          const nome = ala ? '3-5-2' : f
+          const nome = ala ? '3-5-2' : rotuloFormacao(f) /* 🛡️ 23/11: '3-4-3z' é a chave, a tela mostra 3-4-3 */
           return (
             <button className="ov3-surface" key={nome} disabled={!ok} onClick={() => switchForm(f, ala)}
               title={ok ? (ala ? tr('Mesmos jogadores do 5-3-2: os laterais sobem como alas', 'Same players as 5-3-2: the full-backs push up as wing-backs') : undefined) : `${pais} ${tr('não tem elenco pra esse esquema', 'has no squad for this system')}`}
@@ -882,11 +908,11 @@ export function ConvocacaoScreen({ pais, onBack, onDone, prazoSeg, aoEstourar, p
       </div>
 
       <div className="cv-tabs" style={{ display: 'flex', gap: 4, marginBottom: 8 }}>
-        {SECS.map(s => {
+        {SECS.filter(s => need[s] > 0 || !futsalModo()).map(s => {
           const done = bySec(s).length >= need[s]
           return (
             <button key={s} onClick={() => setTab(s)} style={{ flex: 1, border: `2.5px solid ${INK}`, borderRadius: 10, padding: '4px 2px', fontWeight: 900, fontSize: 10.5, ...OSWALD, cursor: 'pointer', background: done ? GREEN : tab === s ? GOLD : '#fff', color: done ? '#fff' : INK, boxShadow: tab === s ? `2px 2px 0 0 ${INK}` : 'none' }}>
-              {s}{pc && <span className="cv-tab-nome">{SEC_LABEL[s]}</span>}<span style={{ display: 'block', fontSize: 7.5, fontWeight: 800, opacity: 0.8 }}>{bySec(s).length}/{need[s]}{done ? ' ✓' : ''}</span>
+              {tagFutsal(s)}{pc && <span className="cv-tab-nome">{SEC_LABEL[s]}</span>}<span style={{ display: 'block', fontSize: 7.5, fontWeight: 800, opacity: 0.8 }}>{bySec(s).length}/{need[s]}{done ? ' ✓' : ''}</span>
             </button>
           )
         })}
@@ -902,11 +928,11 @@ export function ConvocacaoScreen({ pais, onBack, onDone, prazoSeg, aoEstourar, p
         </div>
       )}
 
-      <input className="ov3-surface" value={q} onChange={e => setQ(e.target.value)} placeholder={`${tr('🔎 buscar nos', '🔎 search the')} ${pool[tab].length} ${SEC_LABEL[tab].toLowerCase()}…`}
+      <input className="ov3-surface" value={q} onChange={e => setQ(e.target.value)} placeholder={tr(`🔎 buscar jogador ou clube (${totalCards} cartas)…`, `🔎 search player or club (${totalCards} cards)…`)}
         style={{ width: '100%', border: `3px solid ${INK}`, borderRadius: 11, padding: '7px 11px', fontWeight: 800, fontSize: 12, background: '#fff', marginBottom: 8, boxSizing: 'border-box' }} />
 
       <div style={{ ...box('#fff'), borderRadius: 12, overflow: 'hidden', marginBottom: 10, boxShadow: `3px 3px 0 0 ${INK}` }}>
-        <div className="cv-lista" style={{ maxHeight: 250, overflowY: 'auto' }}>
+        <ListaRolavel className="cv-lista" style={{ maxHeight: 250, overflowY: 'auto' }} deps={[tab, q]}>
           {list.map(c => {
             const k = cardKey(c)
             const on = !!sel[k]
@@ -923,12 +949,13 @@ export function ConvocacaoScreen({ pais, onBack, onDone, prazoSeg, aoEstourar, p
                 <span style={{ ...OSWALD, fontWeight: 900, fontSize: 12.5, textTransform: 'uppercase', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</span>
                 {on && <span style={{ background: GREEN, color: '#fff', border: `2px solid ${INK}`, borderRadius: 999, fontSize: 7, fontWeight: 900, padding: '1px 5px', flexShrink: 0 }}>{tr('toque pra tirar', 'tap to remove')}</span>}
                 {versions && <span style={{ background: '#7C3AED', color: '#fff', border: `2px solid ${INK}`, borderRadius: 999, fontSize: 7, fontWeight: 900, padding: '1px 5px', flexShrink: 0 }}>{tr('versões', 'versions')}</span>}
+                {buscando && <span style={{ border: `2px solid ${INK}`, borderRadius: 999, fontSize: 7.5, fontWeight: 900, padding: '1px 5px', flexShrink: 0, background: '#F4ECD6' }}>{SEC_LABEL[c.sec]}</span>}
                 <span style={{ fontSize: 8.5, fontWeight: 700, color: 'rgba(0,0,0,.5)', whiteSpace: 'nowrap', flexShrink: 0 }}>{c.club} · {c.year}</span>
               </button>
             )
           })}
-          {list.length === 0 && <p style={{ fontSize: 11, fontWeight: 700, color: 'rgba(0,0,0,.45)', textAlign: 'center', padding: 14 }}>{tr('ninguém com esse nome aqui… 🔎', 'nobody with that name here… 🔎')}</p>}
-        </div>
+          {list.length === 0 && <p style={{ fontSize: 11, fontWeight: 700, color: 'rgba(0,0,0,.45)', textAlign: 'center', padding: 14 }}>{buscando ? tr('Ninguém com esse nome nesta seleção. Confira a escrita ou apague a busca pra ver todos. 🔎', 'Nobody with that name in this squad. Check the spelling or clear the search to see everyone. 🔎') : tr('ninguém aqui… 🔎', 'nobody here… 🔎')}</p>}
+        </ListaRolavel>
       </div>
 
       </div>
@@ -936,16 +963,32 @@ export function ConvocacaoScreen({ pais, onBack, onDone, prazoSeg, aoEstourar, p
       {/* campinho compacto: convocados por linha (ATA/MEI/DEF/GOL, padrão do pregão) */}
       <div style={{ border: `3px solid ${INK}`, borderRadius: 14, overflow: 'hidden', boxShadow: `4px 4px 0 0 ${INK}`, marginBottom: 10 }}>
         <div style={{ background: INK, color: '#fff', height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <span style={{ ...OSWALD, fontWeight: 900, fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.5 }}>{emblema ? '' : `${flagOf(pais)} `}{rotuloTime ?? tr('sua seleção', 'your team')} · {total}/11 · {alas ? '3-5-2' : form}</span>
+          <span style={{ ...OSWALD, fontWeight: 900, fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.5 }}>{emblema ? '' : `${flagOf(pais)} `}{rotuloTime ?? tr('sua seleção', 'your team')} · {total}/{tamTime()} · {futsalModo() ? `FUTSAL ${ehFutsal(form) ? rotuloFormacao(form) : '2-2'}` : alas ? '3-5-2' : rotuloFormacao(form)}</span>
         </div>
         <PlacaGol lado="cima" alt={24} />
-        <div style={{ background: `repeating-linear-gradient(180deg, ${GREEN} 0 34px, #166332 34px 68px)`, padding: '10px 8px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {(['ATA', 'MEI', 'DEF', 'GOL'] as (Sec | 'DEF')[]).map(row => {
+        <div style={{ background: futsalModo() ? 'linear-gradient(160deg,#1f78d6 0%,#1769c2 45%,#125aa8 100%)' : `repeating-linear-gradient(180deg, ${GREEN} 0 34px, #166332 34px 68px)`, padding: '10px 8px', display: 'flex', flexDirection: 'column', gap: futsalModo() ? 18 : 10 }}>
+          {futsalModo() ? (() => {
+            // ⚽🟦 09/12 (Diego: "tô mudando a formação na convocação de copa e não tá mudando nada"): no futsal a quadra segue o DESENHO
+            // da formação (1-3 = 1 atrás e 3 na frente…). As vagas continuam 1 · 2 · 2: os 2 da Defesa vêm primeiro, de trás pra frente.
+            const linhas = (ehFutsal(form) ? rotuloFormacao(form) : '2-2').split('-').map(Number)
+            const quatro: { sec: Sec; c: PoolCard | null }[] = []
+            for (const s of ['ZAG', 'ATA'] as Sec[]) { const picked = bySec(s); for (let i = 0; i < need[s]; i++) quatro.push({ sec: s, c: picked[i] ?? null }) }
+            let k = 0
+            const filas = linhas.map(n => quatro.slice(k, (k += n))).reverse()
+            const gol = bySec('GOL')
+            filas.push(Array.from({ length: need.GOL }, (_, i) => ({ sec: 'GOL' as Sec, c: gol[i] ?? null })))
+            return filas.map((slots, r) => (
+              <div key={r} style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-end', gap: 4 }}>
+                {slots.map((sl, i) => sl.c
+                  ? <JogadorNoCampo key={i} nome={sl.c.name} clube={sl.c.club} ano={sl.c.year} tag={tagFutsal(sl.sec)} alt={pc ? 64 : 52} fonteNome={pc ? 11.5 : 10} rosto={rostosOn} />
+                  : <VagaNoCampo key={i} tag={tagFutsal(sl.sec)} alt={pc ? 64 : 52} />)}
+              </div>))
+          })() : (['ATA', 'MEI', 'DEF', 'GOL'] as (Sec | 'DEF')[]).map(row => {
             // 🪽 3-5-2: os laterais desenhados na linha do MEIO, nas pontas (alas); atrás ficam só os 3 zagueiros
             const secs: Sec[] = row === 'DEF' ? (alas ? ['ZAG'] : ['LAT', 'ZAG']) : row === 'MEI' && alas ? ['LAT', 'MEI'] : [row]
             let slots: { sec: Sec; c: PoolCard | null }[] = []
             for (const s of secs) { const picked = bySec(s); for (let i = 0; i < need[s]; i++) slots.push({ sec: s, c: picked[i] ?? null }) }
-            if ((row === 'DEF' && !alas) || (row === 'MEI' && alas)) { const lat = slots.filter(x => x.sec === 'LAT'), resto = slots.filter(x => x.sec !== 'LAT'); slots = [lat[0], ...resto, lat[1]] }
+            if ((row === 'DEF' && !alas) || (row === 'MEI' && alas)) { const lat = slots.filter(x => x.sec === 'LAT'), resto = slots.filter(x => x.sec !== 'LAT'); slots = [...lat.slice(0, 1), ...resto, ...lat.slice(1)] } // 🛡️ 05/12: o 3-4-3 (e o 3-5-2) não têm lateral — antes entrava `undefined` e a convocação da Copa caía
             return (
               <div key={String(row)} style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-end', gap: 4 }}>
                 {/* 🧍 30/09 (Diego, na live: "nessa tela do campinho onde seleciona jogadores da
@@ -953,8 +996,8 @@ export function ConvocacaoScreen({ pais, onBack, onDone, prazoSeg, aoEstourar, p
                     campinho da carreira e da convocação do Leilão de Clubes — boneco solto na
                     grama, e a lenda que tem rosto no jogo aparece com o rosto. */}
                 {slots.map((sl, i) => sl.c
-                  ? <JogadorNoCampo key={i} nome={sl.c.name} clube={sl.c.club} ano={sl.c.year} tag={sl.sec} alt={pc ? 64 : 52} fonteNome={pc ? 11.5 : 10} rosto={rostosOn} />
-                  : <VagaNoCampo key={i} tag={sl.sec} alt={pc ? 64 : 52} />)}
+                  ? <JogadorNoCampo key={i} nome={sl.c.name} clube={sl.c.club} ano={sl.c.year} tag={tagFutsal(sl.sec)} alt={pc ? 64 : 52} fonteNome={pc ? 11.5 : 10} rosto={rostosOn} />
+                  : <VagaNoCampo key={i} tag={tagFutsal(sl.sec)} alt={pc ? 64 : 52} />)}
               </div>
             )
           })}
@@ -967,16 +1010,6 @@ export function ConvocacaoScreen({ pais, onBack, onDone, prazoSeg, aoEstourar, p
           os piores pra pessoa em cada posição que não for escolhida"*). Repare
           no "em cada posição": quem marcou 7 fica com os 7 dele e leva 4
           pernas-de-pau — o castigo é POR VAGA, não joga fora o que você fez. */}
-      {prazoSeg !== undefined && (
-        <div className="ov3-surface" style={{ border: `3px solid ${INK}`, borderRadius: 12, background: prazoSeg <= 15 ? '#FFE3DC' : '#FFF4CF', boxShadow: `3px 3px 0 0 ${INK}`, padding: '8px 10px', marginBottom: 9 }}>
-          <p style={{ ...OSWALD, fontWeight: 900, fontSize: 15, margin: 0, textAlign: 'center', color: prazoSeg <= 15 ? '#B23B2E' : INK }}>
-            ⏱️ {prazoSeg}s {tr('pra fechar a convocação', 'to close the call-up')}
-          </p>
-          <p style={{ fontSize: 10.5, fontWeight: 800, color: 'rgba(0,0,0,.65)', margin: '3px 0 0', textAlign: 'center', lineHeight: 1.4 }}>
-            {getLang() === 'en' ? <>If time runs out, <b>every position you left empty</b> gets filled by the machine with the <b>WORST player of the country</b> for that slot. What you already picked stays.</> : <>Se o tempo acabar, <b>cada posição que você deixou vazia</b> a máquina preenche com o <b>PIOR jogador do país</b> naquela vaga. O que você já marcou fica.</>}
-          </p>
-        </div>
-      )}
       {ready ? (
         <button onClick={() => onDone(Object.values(sel), form)} style={{ width: '100%', border: `3px solid ${INK}`, borderRadius: 14, padding: 12, fontWeight: 900, fontSize: 14, ...OSWALD, background: `linear-gradient(150deg,#FFE79A,${GOLD} 55%,#E8A200)`, boxShadow: `4px 4px 0 0 ${INK}`, cursor: 'pointer', textTransform: 'uppercase' }}>{tr('✅ Fechar convocação (11/11) — bora pra Copa! 🌍', '✅ Close call-up (11/11) — off to the Cup! 🌍')}</button>
       ) : (
@@ -1050,7 +1083,7 @@ function jogoM2(entrants: Entrant[], seed: number, seasonNo: number, jogo: strin
   let n = 0
   for (let i = 0; i < jogo.length; i++) n = Math.imul(n ^ jogo.charCodeAt(i), 0x01000193) >>> 0
   const H = entrants[h], A = entrants[a]
-  const e = entradaM2({ versao, preservarGuardado:true, partidaId:`mundial:${seed}:${seasonNo}:${n}:${h}:${a}`, seed: sementeM2((seed ^ Math.imul(seasonNo, 2654435761)) >>> 0, 'M', n, h, a), casa: H.xi as never, fora: A.xi as never, fCasa: H.form, fFora: A.form, tatica: [0, 0], bots: [!H.you, !A.you] })
+  const e = entradaM2({ versao, preservarGuardado:true, partidaId:`mundial:${seed}:${seasonNo}:${n}:${h}:${a}`, seed: sementeM2((seed ^ Math.imul(seasonNo, 2654435761)) >>> 0, 'M', n, h, a), casa: H.xi as never, fora: A.xi as never, fCasa: H.form, fFora: A.form, tatica: [0, 0], bots: [!(H.you || H.humano), !(A.you || A.humano)] })
   const res = resultadoM2(e)
   const ev: ScoreGoal[] = res.gols.map(g => g.contra ? { home: g.home, min: g.min, name: g.nome + GOL_CONTRA } : { home: g.home, min: g.min, name: g.nome, assist: g.assist })
   return { e, g: [res.placar[0], res.placar[1]], ev }
@@ -1059,7 +1092,9 @@ function jogoM2(entrants: Entrant[], seed: number, seasonNo: number, jogo: strin
  *  Sem ela, a Copa é idêntica à de sempre. */
 export function simulaCopaMundo(entrants: Entrant[], seed: number, seasonNo: number, potes = false, forte = false, m2 = false, tat?: QualTatica, versao?: VersaoM2) {
   const peso = forte ? PESO_FORCA : PESO_FORCA_VELHO
-  const meu = (h: number, a: number) => m2 && (!!entrants[h]?.you || !!entrants[a]?.you)
+  // 🌍 27/11 carreira online: o jogo de QUALQUER seleção de gente (`humano`) usa o motor novo, não só o da tela de quem vê — senão
+  // cada aparelho calcularia diferente. Salas online mandam m2=false e a solo não tem `humano`: nada muda nelas.
+  const meu = (h: number, a: number) => m2 && (!!entrants[h]?.you || !!entrants[a]?.you || !!entrants[h]?.humano || !!entrants[a]?.humano)
   {
     const rng = mulberry((seed ^ Math.imul(seasonNo, 2654435761) ^ 0xC0FA) >>> 0)
     const aBase = (seed ^ Math.imul(seasonNo, 2654435761) ^ 0x5A5511) >>> 0 // 🅰️ dado das assistências (não encosta no rng)
@@ -1221,6 +1256,7 @@ export function CupScreen({ entrants, seasonNo, seed, save, passoInicial, potes,
   // 🏆 24/10: na CARREIRA também — só quando a SUA seleção levanta a taça (Diego: "a festa… pode publicar p todos no carreira")
   const festaMundoKey = online ? `esc-festa-mundo-${online.seasonKey}` : `esc-festa-mundo-car-${seed}-${seasonNo}`
   const [festaMundoVista, setFestaMundoVista] = useState(() => { try { return sessionStorage.getItem(festaMundoKey) === '1' } catch { return false } })
+  const [pacoteSt, setPacoteSt] = useState<string>('checking') // 🚪 09/12: status do pacote do campeão (fim automático da copa)
 
   // step = revelações FEITAS (GR = rodadas de grupo): 1..GR rodadas de grupo ·
   // GR+1 sorteio · GR+2 oitavas · GR+3 quartas · GR+4 semis · GR+5 final ·
@@ -1496,10 +1532,11 @@ export function CupScreen({ entrants, seasonNo, seed, save, passoInicial, potes,
             </select>
           </div>
           <p>{tr('A velocidade pode mudar entre os jogos. Todos acompanham o ritmo do host.', 'Speed can change between games. Everyone follows the host\'s pace.')}</p>
-          <div className="ll27-world-rhythm ll31-tournament-actions">
+          {/* 🎮 07/12 (Diego): Próxima/Pular só no MANUAL (ou sala Stream) — no automático o painel não tem botão de pular */}
+          <SoNoManual manual={!!synced.row.manual}><div className="ll27-world-rhythm ll31-tournament-actions">
             <button className="primary" disabled={synced.busy || !liveDone} onClick={next}>{nextLabel}</button>
             <button disabled={synced.busy} onClick={skip}>{tr('PULAR', 'SKIP')}</button>
-          </div>
+          </div></SoNoManual>
         </> : <p>{tr('Ritmo da sala', 'Room pace')}: {manual ? 'manual' : tr('automático', 'auto')} · {c2d ? vel2dBanco(manual, synced.row.vel2d) : synced.row.speed}× · {tr('controlado pelo host', 'controlled by the host')}</p>}
       </>}
       {synced?.row && <TrocaCampo2DSala />}{/* 📺⚡ o dono troca 2D ↔ rápido: vale do próximo passo da Copa (só aparece pro dono) */}
@@ -1615,7 +1652,7 @@ export function CupScreen({ entrants, seasonNo, seed, save, passoInicial, potes,
     const lista = [...meus, ...outros.slice(0, 5)]
     const confrontos = lista.map(j => ({ home: entrants[j.h].pais, away: entrants[j.a].pais, mine: isYou(j.h) || isYou(j.a), homeCrest: <NationalCrest country={entrants[j.h].pais} size={30} />, awayCrest: <NationalCrest country={entrants[j.a].pais} size={30} /> }))
     const seg = synced?.row ? aberturaSegundos(synced.row, synced.now) : null
-    const total = Math.ceil(respiroAntes(true, step, passoComResumo(proxPasso)) / 1000)
+    const total = Math.ceil(respiroAntes(true, step, passoComResumo(proxPasso), proxPasso === FINAL) / 1000)
     const espera = synced?.row?.manual ? (synced.isHost ? tr('▶️ Dê a largada nos controles', '▶️ Kick off from the controls') : tr('⏳ O host dá a largada', '⏳ The host kicks off')) : tr('⚽ Já vai rolar…', '⚽ About to kick off…')
     // ✅❌ RESUMO DA FASE (13/10, mockup nº 2): nos 5s antes da abertura de uma fase NOVA do mata-mata, quem passou
     // e quem caiu. Antes das oitavas é o resumo dos GRUPOS (16 passam, o resto cai, em linha corrida).
@@ -1631,20 +1668,26 @@ export function CupScreen({ entrants, seasonNo, seed, save, passoInicial, potes,
       return <ResumoFase titulo={titulo} passaram={passaram} cairam={cairam} proxima={proxima} seg={seg} total={total} cor="#2F6FDB" espera={espera} />
     }
     // 🎬 TÚNEL DA FINAL (23/10): a abertura da final vira o túnel na paleta da Copa do Mundo (mesmo relógio)
-    if (proxPasso === FINAL) { const f = world.final; return <TunelFinal comp={comp} seg={seg} total={total} espera={espera} casa={{ nome: entrants[f.h].pais, crest: <NationalCrest country={entrants[f.h].pais} size={92} /> }} fora={{ nome: entrants[f.a].pais, crest: <NationalCrest country={entrants[f.a].pais} size={92} /> }} /> }
+    if (proxPasso === FINAL) { const f = world.final; return <TunelFinal onibus={!!online} podePular={!!synced?.isHost} comp={comp} seg={seg} total={total} espera={espera} casa={{ nome: entrants[f.h].pais, crest: <NationalCrest country={entrants[f.h].pais} size={92} /> }} fora={{ nome: entrants[f.a].pais, crest: <NationalCrest country={entrants[f.a].pais} size={92} /> }} /> }
     return <AberturaCopa fases={fases} confrontos={confrontos} mais={Math.max(0, jogosProx.length - lista.length)} seg={seg} total={total} cor="#2F6FDB" espera={espera} />
   })() : null
-  if(cupPilot)return <TemaCompCtx.Provider value={comp}><FootballWorldCupView world={world} entrants={entrants} euro={euro} step={step} minute={liveMin} finished={liveDone} field={c2d} renderMatch={(g,pc)=>live(g.h,g.a,g.ev,undefined,pc)} transition={aberturaMundo} controls={onlineWorldControls} tactics={online?.taticaSlot} onClose={onClose} tournamentKey={online!.seasonKey} ceremony={<>
-    {finalSeen&&isYou(world.final.champion)&&<CardCollectPrompt motivo={euro===16?'Copa América':euro?'Eurocopa':'Copa do Mundo'} seasonKey={online!.seasonKey} origin="online"/>}
+  // 🚪 09/12: fim pronto = copa acabou + festa vista + pacote do campeão aberto (a tela volta sozinha pra sala — football-cup-view)
+  const fimPronto = done && festaMundoVista && (!isYou(world.final.champion) || pacoteSt === 'revealed' || pacoteSt === 'noauth')
+  if(cupPilot)return <TemaCompCtx.Provider value={comp}><FimCopaCtx.Provider value={fimPronto}><FootballWorldCupView done={done} world={world} entrants={entrants} euro={euro} step={step} minute={liveMin} finished={liveDone} field={c2d} renderMatch={(g,pc)=>live(g.h,g.a,g.ev,undefined,pc)} transition={aberturaMundo} controls={onlineWorldControls} tactics={online?.taticaSlot} onClose={onClose} tournamentKey={online!.seasonKey} ceremony={<>
+    {finalSeen&&isYou(world.final.champion)&&<CardCollectPrompt motivo={euro===16?'Copa América':euro?'Eurocopa':'Copa do Mundo'} seasonKey={online!.seasonKey} origin="online" onStatus={setPacoteSt}/>}
     {done && (online || isYou(world.final.champion)) && !festaMundoVista && <FestaCampeao comp={comp} nome={nm(world.final.champion)} crest={<NationalCrest country={entrants[world.final.champion].pais} size={150} />}
         mascote={ownerVisual?MASCOTES[mascoteKeyDoTime(entrants[world.final.champion].club)??'']:undefined} lendas={ownerVisual?entrants[world.final.champion].xi.filter(c=>c.fame>=5).map(c=>({nome:c.name,club:c.club,year:c.year})):undefined} souCampeao={isYou(world.final.champion)} souVice={isYou(world.final.h) || isYou(world.final.a)} linha={`${tr('final', 'final')}: ${nm(world.final.h)} ${world.final.g[0]}×${world.final.g[1]} ${nm(world.final.a)}`}
         artilheiro={(() => { const r = artilhariaDaCopa(world)[0]; return r && r.goals > 0 ? { nome: r.name, time: entrants[r.team].pais, n: r.goals } : null })()}
         garcom={(() => { const r = [...copaStats(world, step, liveDone).assists].sort((x, y) => y.total - x.total || x.name.localeCompare(y.name))[0]; return r && r.total > 0 ? { nome: r.name, time: entrants[r.team].pais, n: r.total } : null })()}
         onDone={() => { setFestaMundoVista(true); try { sessionStorage.setItem(festaMundoKey, '1') } catch { /* segue */ } }} />}
-    {done&&<OwnerChampionBanner title={euro===16?'Copa América':euro?'Eurocopa':'Copa do Mundo'} name={nm(world.final.champion)} crest={<NationalCrest country={entrants[world.final.champion].pais} size={52}/>} trophy={<Trofeu comp={comp} size={160}/>} own={isYou(world.final.champion)} legends={entrants[world.final.champion].xi.filter(c=>c.fame>=5).map(c=>({nome:c.name,club:c.club,year:c.year}))} mascot={MASCOTES[mascoteKeyDoTime(entrants[world.final.champion].club)??'']} line={`${nm(world.final.h)} ${world.final.g[0]} × ${world.final.g[1]} ${nm(world.final.a)}`}/>}
-  </>}/></TemaCompCtx.Provider>
+    {done&&<OwnerChampionBanner uid={entrants[world.final.champion].uid} title={euro===16?'Copa América':euro?'Eurocopa':'Copa do Mundo'} name={nm(world.final.champion)} crest={<NationalCrest country={entrants[world.final.champion].pais} size={52}/>} trophy={<Trofeu comp={comp} size={160}/>} own={isYou(world.final.champion)} legends={entrants[world.final.champion].xi.filter(c=>c.fame>=5).map(c=>({nome:c.name,club:c.club,year:c.year}))} mascot={MASCOTES[mascoteKeyDoTime(entrants[world.final.champion].club)??'']} line={`${nm(world.final.h)} ${world.final.g[0]} × ${world.final.g[1]} ${nm(world.final.a)}`}/>}
+  </>}/></FimCopaCtx.Provider></TemaCompCtx.Provider>
   return (
     <TemaCompCtx.Provider value={online ? comp : null}>
+      <AbasSeOnline on={!!online} entrants={entrants} chave={`${online?.seasonKey ?? 'copa'}:${step}`} crest={(i, n) => <NationalCrest country={entrants[i].pais} size={n} />}
+        jogosVistos={[...world.groups.flatMap(g => g.matches.slice(0, shownRounds).flat()).map(m => ({ h: m.h, a: m.a, ev: m.ev ?? [] })),
+          ...([[world.r16, OITAVAS], [world.qf, QUARTAS], [world.sf, SEMI]] as const).flatMap(([ts, passo]) => step > passo || (step === passo && liveDone) ? ts.map(t => ({ h: t.h, a: t.a, ev: t.ev1 ?? [] })) : []),
+          ...(step === FINAL && liveDone || done ? [{ h: world.final.h, a: world.final.a, ev: world.final.ev }] : [])]}>
       {privateVisual ? <CompetitionStage kind={euro === 16 ? 'america' : euro ? 'euro' : 'world'} title={online ? (euro === 16 ? tr('COPA AMÉRICA LEGENDS', 'LEGENDS COPA AMÉRICA') : euro ? tr('EUROCOPA LEGENDS', 'LEGENDS EURO') : tr('COPA DO MUNDO LEGENDS', 'LEGENDS WORLD CUP')) : `${tr('COPA DO MUNDO LEGENDS · TEMPORADA', 'LEGENDS WORLD CUP · SEASON')} ${seasonNo}`} phase={done ? tr('Campeão definido', 'Champion decided') : step <= GR ? tr('Fase de grupos', 'Group stage') : step === SORTEIO ? tr('Sorteio do mata-mata', 'Knockout draw') : step === OITAVAS ? tr('Oitavas de final', 'Round of 16') : step === QUARTAS ? tr('Quartas de final', 'Quarter-finals') : step === SEMI ? tr('Semifinais', 'Semi-finals') : tr('A grande final', 'The grand final')} detail={step <= GR ? `${tr('Rodada', 'Round')} ${Math.max(1, gRound)} ${tr('de', 'of')} ${GR} · ${vagasTerceiros(world.groups.length) > 0 ? tr(`passam os 2 primeiros de cada grupo + os ${vagasTerceiros(world.groups.length)} melhores 3ºs`, `top 2 of each group + the ${vagasTerceiros(world.groups.length)} best 3rd-placed go through`) : tr('passam os 2 primeiros de cada grupo', 'top 2 of each group go through')}` : step === SORTEIO ? (semOit ? tr('Oito seleções classificadas · sorteio livre · jogo único', 'Eight teams through · open draw · one-off ties') : tr('Dezesseis seleções classificadas · sorteio livre · jogo único', 'Sixteen teams through · open draw · one-off ties')) : step <= SEMI ? tr('Jogo único · empate leva aos pênaltis', 'Single match · a draw goes to penalties') : tr('Jogo único · o campeão ganha uma carta', 'Single match · the champion wins a card')} status={!liveDone ? tr('Bola rolando · resultados revelados no ritmo da partida', 'Ball rolling · results revealed at match pace') : done ? tr('Competição encerrada', 'Competition over') : tr('Confira os resultados e a próxima fase', 'Check the results and the next stage')}>{aberturaMundo}</CompetitionStage> : <div className={privateVisual ? 'll25-world-art ll25-cup-heading' : undefined} style={{ position: 'relative', overflow: 'hidden', border: '3px solid #000', borderRadius: 16, boxShadow: '4px 4px 0 0 #000', padding: '16px 12px', marginBottom: 12, textAlign: 'center', background: 'linear-gradient(155deg,#1a1a1a,#0a0a0a 55%,#000)' }}>
         <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', opacity: .5, background: 'radial-gradient(circle at 15% 20%, rgba(255,196,0,.25), transparent 22%), radial-gradient(circle at 85% 75%, rgba(255,196,0,.2), transparent 25%)' }} />
         {!privateVisual && <p style={{ position: 'relative', fontSize: 30, lineHeight: 1, margin: 0 }}>🏆</p>}
@@ -1661,7 +1704,7 @@ export function CupScreen({ entrants, seasonNo, seed, save, passoInicial, potes,
       {privateVisual && <div className="ll26-world-stage-controls" aria-label="Etapas da Copa"><span aria-current={step <= GR ? 'step' : undefined}>{tr('GRUPOS', 'GROUPS')}</span>{!semOit && <span aria-current={step > GR && step <= OITAVAS ? 'step' : undefined}>{tr('OITAVAS', 'ROUND OF 16')}</span>}<span aria-current={step === QUARTAS || (semOit && step > GR && step < QUARTAS) ? 'step' : undefined}>{tr('QUARTAS', 'QUARTERS')}</span><span aria-current={step === SEMI ? 'step' : undefined}>{tr('SEMIFINAIS', 'SEMI-FINALS')}</span><span aria-current={step > SEMI ? 'step' : undefined}>FINAL</span></div>}
       {/* 📢 19/10 (Diego: "o telão… deve ser em todas as competições… Copa do Mundo"): o MESMO telão da liga, só na sala online */}
       {online && <GiroDaRodada cinema={privateVisual} />}
-      {online?.taticaSlot}
+      <div className="copa-partida">{online?.taticaSlot}</div>
       {step === SORTEIO && onlineWorldControls}
       {/* GRUPOS: SEU jogo ao vivo em cima (relógio da liga); tabela e os outros
           resultados só entram DEPOIS do apito — zero spoiler. */}
@@ -1669,12 +1712,12 @@ export function CupScreen({ entrants, seasonNo, seed, save, passoInicial, potes,
         const g = world.groups.find(gr => gr.teams.includes(myIdx))
         const m = g?.matches[gRound - 1]?.find(mm => mm.h === myIdx || mm.a === myIdx)
         // 🛌 grupo de 5 → cada seleção FOLGA uma rodada (bye). Sem jogo meu, mostra o aviso.
-        if (m) return live(m.h, m.a, m.ev ?? [], m.m2)
+        if (m) return <div className={liveDone ? 'copa-partida' : 'copa-jogo-fixo'}>{live(m.h, m.a, m.ev ?? [], m.m2)}</div>
         return <div style={{ border: '3px solid #000', borderRadius: 14, boxShadow: '4px 4px 0 0 #000', background: '#111', padding: '8px 11px', marginBottom: 8, textAlign: 'center', fontWeight: 800, fontSize: 11, color: GOLD, ...OSWALD }}>🛌 {nm(myIdx)} {tr('folga nesta rodada — os outros jogos rolam abaixo.', 'rests this round — the other games run below.')}</div>
       })()}
-      {step <= GR && onlineWorldControls}
+      {step <= GR && <div className="copa-partida">{onlineWorldControls}</div>}
       {step <= SORTEIO && (
-        <>
+        <div data-aba="copa">
           {/* 🔎 O SEU GRUPO VEM PRIMEIRO (Diego 01/09: *"eu era Argentina, porém a
               Argentina tava no grupo lá de baixo, mas o placar tá lá em cima —
               ficou ruim de ver"*). O placar ao vivo é sempre do SEU jogo, então a
@@ -1717,7 +1760,7 @@ export function CupScreen({ entrants, seasonNo, seed, save, passoInicial, potes,
               {terceirosAgora.lista.map((r, i) => linhaTabela(r, i, i < vagasTerceiros(world.groups.length) ? 'amarelo' : null, `${tr('grupo', 'group')} ${LETRAS_GRUPO[r.g]}`))}
             </div>
           )}
-        </>
+        </div>
       )}
 
       {/* MATA-MATA: seu confronto ao vivo; os demais aparecem pós-apito */}
@@ -1744,21 +1787,22 @@ export function CupScreen({ entrants, seasonNo, seed, save, passoInicial, potes,
             })}
           </div>
         </>)
+        const fixo = liveDone ? undefined : 'copa-jogo-fixo'
         return (
-          <>
-            {step === OITAVAS && myR16 && meuConfronto(myR16)}
-            {step === QUARTAS && myQf && meuConfronto(myQf)}
-            {step === SEMI && mySf && meuConfronto(mySf)}
-            {step === FINAL && <Penaltis2D config={cfgPen2D(world.final)} ativo={liveMin >= 93 && !!world.final.pen}>{pc => <>
+          <div className={online ? 'copa-ko-grid copa-partida' : undefined}>
+            {step === OITAVAS && myR16 && <div className={fixo}>{meuConfronto(myR16)}</div>}
+            {step === QUARTAS && myQf && <div className={fixo}>{meuConfronto(myQf)}</div>}
+            {step === SEMI && mySf && <div className={fixo}>{meuConfronto(mySf)}</div>}
+            {step === FINAL && <div className={fixo}><Penaltis2D config={cfgPen2D(world.final)} ativo={liveMin >= 93 && !!world.final.pen}>{pc => <>
             {live(world.final.h, world.final.a, world.final.ev, world.final.m2, pc)}
             {liveMin >= 93 && world.final.pen && (
               <div style={{ border: '3px solid #000', borderRadius: 14, background: '#111', boxShadow: '4px 4px 0 0 #000', padding: 8, marginBottom: 8 }}>
                 <p style={{ ...OSWALD, fontWeight: 900, fontSize: 11, margin: '0 0 4px', textAlign: 'center', color: GOLD }}>{tr('🥅 FINAL DECIDIDA NOS PÊNALTIS', '🥅 FINAL DECIDED ON PENALTIES')}</p>
                 <PensShootout campo={pc.estado} compactOnline={privateVisual} final aCrest={<NationalCrest country={entrants[world.final.h].pais} size={20}/>} bCrest={<NationalCrest country={entrants[world.final.a].pais} size={20}/>} pens={world.final.pen} aName={entrants[world.final.h].pais} bName={entrants[world.final.a].pais} aSquad={entrants[world.final.h].xi} bSquad={entrants[world.final.a].xi} lento={koTemGente(entrants, world.final)} colorOf={paisColor} />
               </div>
-            )}</>}</Penaltis2D>}
+            )}</>}</Penaltis2D></div>}
             {onlineWorldControls}
-            <div style={{ border: '3px solid #000', borderRadius: 14, background: '#111', boxShadow: '4px 4px 0 0 #000', padding: 10, marginBottom: 8 }}>
+            <div className={online ? 'copa-outros-lado' : undefined} style={{ border: '3px solid #000', borderRadius: 14, background: '#111', boxShadow: '4px 4px 0 0 #000', padding: 10, marginBottom: 8 }}>
               <p style={{ ...OSWALD, fontWeight: 900, fontSize: 13, color: GOLD, textTransform: 'uppercase', letterSpacing: .5, margin: '0 0 7px', display: 'flex', alignItems: 'center', gap: 6 }}>{tr('⚔️ MATA-MATA', '⚔️ KNOCKOUTS')} <span style={{ fontSize: 9, fontWeight: 700, color: 'rgba(255,255,255,.5)', textTransform: 'none' }}>{tr('(sorteio livre — jogo único)', '(open draw — one-off ties)')}</span><span style={{ flex: 1, height: 1, background: 'linear-gradient(90deg,rgba(255,196,0,.5),transparent)' }} /></p>
               {!semOit && fase(world.r16, OITAVAS, tr('OITAVAS DE FINAL', 'ROUND OF 16'))}
               {step >= QUARTAS && fase(world.qf, QUARTAS, tr('QUARTAS DE FINAL', 'QUARTER-FINALS'))}
@@ -1771,13 +1815,13 @@ export function CupScreen({ entrants, seasonNo, seed, save, passoInicial, potes,
                 </>
               )}
             </div>
-          </>
+          </div>
         )
       })()}
 
-      {privateVisual && step > OITAVAS && !semOit && <details className="ll26-bracket-history"><summary>{tr('OITAVAS ENCERRADAS · RESULTADOS E CLASSIFICADOS', 'ROUND OF 16 OVER · RESULTS AND QUALIFIERS')}</summary>{world.r16.map(t => <div key={t.h}>{tieRow(t)}</div>)}</details>}
+      <div data-aba="copa">{privateVisual && step > OITAVAS && !semOit && <details className="ll26-bracket-history"><summary>{tr('OITAVAS ENCERRADAS · RESULTADOS E CLASSIFICADOS', 'ROUND OF 16 OVER · RESULTS AND QUALIFIERS')}</summary>{world.r16.map(t => <div key={t.h}>{tieRow(t)}</div>)}</details>}
       {privateVisual && step > QUARTAS && <details className="ll26-bracket-history"><summary>{tr('QUARTAS ENCERRADAS · RESULTADOS E CLASSIFICADOS', 'QUARTERS OVER · RESULTS AND QUALIFIERS')}</summary>{world.qf.map(t => <div key={t.h}>{tieRow(t)}</div>)}</details>}
-      {privateVisual && step > SEMI && <details className="ll26-bracket-history"><summary>{tr('SEMIFINAIS ENCERRADAS · RESULTADOS E FINALISTAS', 'SEMI-FINALS OVER · RESULTS AND FINALISTS')}</summary>{world.sf.map(t => <div key={t.h}>{tieRow(t)}</div>)}</details>}
+      {privateVisual && step > SEMI && <details className="ll26-bracket-history"><summary>{tr('SEMIFINAIS ENCERRADAS · RESULTADOS E FINALISTAS', 'SEMI-FINALS OVER · RESULTS AND FINALISTS')}</summary>{world.sf.map(t => <div key={t.h}>{tieRow(t)}</div>)}</details>}</div>
       {step === SORTEIO && (
         // `color: INK` de propósito: dentro do modal cinematográfico o texto herda creme,
         // e a caixa é branca — o sorteio ficava ilegível (pego no print de 19/09).
@@ -1797,8 +1841,9 @@ export function CupScreen({ entrants, seasonNo, seed, save, passoInicial, potes,
         garcom={(() => { const r = [...copaStats(world, step, liveDone).assists].sort((x, y) => y.total - x.total || x.name.localeCompare(y.name))[0]; return r && r.total > 0 ? { nome: r.name, time: entrants[r.team].pais, n: r.total } : null })()}
         onDone={() => { setFestaMundoVista(true); try { sessionStorage.setItem(festaMundoKey, '1') } catch { /* segue */ } }} />}
       {/* CERIMÔNIA */}
+      {done && <CampeaoCinemaDe sala={!!online} comp={comp} uid={entrants[world.final.champion].uid} tecnico={entrants[world.final.champion].humano?entrants[world.final.champion].club:undefined} title={comp==='america'?'Copa América':comp==='euro'?'Eurocopa':'Copa do Mundo'} name={nm(world.final.champion)} crest={<NationalCrest country={entrants[world.final.champion].pais} size={52}/>}/>}
       {done && (
-        ownerVisual ? <OwnerChampionBanner title={comp==='america'?tr('Copa América','Copa América'):comp==='euro'?tr('Eurocopa','Euro'):tr('Copa do Mundo','World Cup')} name={nm(world.final.champion)} crest={<NationalCrest country={entrants[world.final.champion].pais} size={52}/>} trophy={<Trofeu comp={comp} size={210}/>} own={isYou(world.final.champion)} legends={entrants[world.final.champion].xi.filter(c=>c.fame>=5).map(c=>({nome:c.name,club:c.club,year:c.year}))} mascot={MASCOTES[mascoteKeyDoTime(entrants[world.final.champion].club)??'']} line={`${tr('Final','Final')}: ${nm(world.final.h)} ${world.final.g[0]} × ${world.final.g[1]} ${nm(world.final.a)}`}/> : (
+        ownerVisual ? <OwnerChampionBanner uid={entrants[world.final.champion].uid} title={comp==='america'?tr('Copa América','Copa América'):comp==='euro'?tr('Eurocopa','Euro'):tr('Copa do Mundo','World Cup')} name={nm(world.final.champion)} crest={<NationalCrest country={entrants[world.final.champion].pais} size={52}/>} trophy={<Trofeu comp={comp} size={210}/>} own={isYou(world.final.champion)} legends={entrants[world.final.champion].xi.filter(c=>c.fame>=5).map(c=>({nome:c.name,club:c.club,year:c.year}))} mascot={MASCOTES[mascoteKeyDoTime(entrants[world.final.champion].club)??'']} line={`${tr('Final','Final')}: ${nm(world.final.h)} ${world.final.g[0]} × ${world.final.g[1]} ${nm(world.final.a)}`}/> : (
         <div style={{ ...box(isYou(world.final.champion) ? `linear-gradient(150deg,#FFE79A,${GOLD} 55%,#E8A200)` : '#fff'), padding: 14, marginBottom: 10, borderRadius: 14, textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
           {isYou(world.final.champion) && <span style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'linear-gradient(115deg,transparent 32%,rgba(255,255,255,.7) 48%,transparent 60%)', backgroundSize: '250% 250%', animation: 'cmSheen 2.4s linear infinite' }} />}
           <div style={{ display: 'flex', justifyContent: 'center', position: 'relative' }}><Trofeu comp={comp} size={64} /></div>
@@ -1807,7 +1852,7 @@ export function CupScreen({ entrants, seasonNo, seed, save, passoInicial, potes,
             ? (isYou(world.final.champion)
               ? (getLang() === 'en' ? <>YOU ({club(world.final.champion)}) are the {euro === 16 ? 'CHAMPION OF THE AMERICAS' : euro ? 'EUROPEAN CHAMPION' : 'WORLD CHAMPION'}! 🎉 Title saved in your Rank + 🎴 the champion's card below.</> : <>VOCÊ ({club(world.final.champion)}) é o {euro === 16 ? 'CAMPEÃO DA AMÉRICA' : euro ? 'CAMPEÃO DA EUROPA' : 'CAMPEÃO DO MUNDO'}! 🎉 Título gravado no seu Rank + 🎴 a carta do campeão aí embaixo.</>)
               : (getLang() === 'en' ? <>Title for <b>{club(world.final.champion)}</b>. Call again — the seed changes and it's a different Cup. 😤</> : <>Título de <b>{club(world.final.champion)}</b>. Chama de novo que a semente muda e a Copa é outra. 😤</>))
-            : jaGravada ? (getLang() === 'en' ? <>⚠️ This edition had ALREADY been decided — what counts is the result on the board. This tournament was just practice: <b>no title, no prize</b>.</> : <>⚠️ Esta edição JÁ tinha sido decidida antes — o que vale é o resultado que está no mural. Este torneio foi só um treino: <b>não conta título nem prêmio</b>.</>) : isYou(world.final.champion) ? (getLang() === 'en' ? <>YOU ({club(world.final.champion)}) made history: ⭐ eternal star on the board{onPrize ? ' + 💰 100 COINS in the club\'s till' : ''}. 🎉</> : <>VOCÊ ({club(world.final.champion)}) entrou pra história: ⭐ estrela eterna no mural{onPrize ? ' + 💰 100 MOEDAS no caixa do clube' : ''}. 🎉</>) : (getLang() === 'en' ? <>Title for {club(world.final.champion)}. The next Cup is in season {seasonNo + 10} — get your finger ready. 😤</> : <>Título de {club(world.final.champion)}. A próxima Copa é na temporada {seasonNo + 10} — treina o dedo. 😤</>)}</p>
+            : jaGravada ? (getLang() === 'en' ? <>⚠️ This edition had ALREADY been decided — what counts is the result on the board. This tournament was just practice: <b>no title, no prize</b>.</> : <>⚠️ Esta edição JÁ tinha sido decidida antes — o que vale é o resultado que está no mural. Este torneio foi só um treino: <b>não conta título nem prêmio</b>.</>) : isYou(world.final.champion) ? (getLang() === 'en' ? <>YOU ({club(world.final.champion)}) made history: ⭐ eternal star on the board{onPrize ? ' + 💰 100 COINS in the club\'s till' : ''}. 🎉</> : <>VOCÊ ({club(world.final.champion)}) entrou pra história: ⭐ estrela eterna no mural{onPrize ? ' + 💰 100 MOEDAS no caixa do clube' : ''}. 🎉</>) : (getLang() === 'en' ? <>Title for {club(world.final.champion)}. The next Cup is in season {seasonNo + (save?.ciclo ?? 10)} — get your finger ready. 😤</> : <>Título de {club(world.final.champion)}. A próxima Copa é na temporada {seasonNo + (save?.ciclo ?? 10)} — treina o dedo. 😤</>)}</p>
           <p style={{ fontSize: 9, fontWeight: 700, color: 'rgba(0,0,0,.55)', margin: '6px 0 0', position: 'relative' }}>{tr('final', 'final')}: {nm(world.final.h)} {world.final.g[0]}×{world.final.g[1]} {nm(world.final.a)}{world.final.pen ? ` (${tr('pên.', 'pens')} ${world.final.pen[0]}×${world.final.pen[1]})` : ''}</p>
         </div>
         )
@@ -1842,7 +1887,7 @@ export function CupScreen({ entrants, seasonNo, seed, save, passoInicial, potes,
         })
         return <ArtilheiroCopaCard titulo={euro === 16 ? tr('ARTILHEIRO DA COPA AMÉRICA', 'COPA AMÉRICA TOP SCORER') : euro ? tr('ARTILHEIRO DA EUROCOPA', 'EURO TOP SCORER') : tr('ARTILHEIRO DA COPA DO MUNDO', 'WORLD CUP TOP SCORER')} linhas={linhas} />
       })()}
-      {privateVisual && <details className="ll27-copa-stats">
+      {privateVisual && <details data-aba="copa" className="ll27-copa-stats">
         <summary>{euro === 16 ? tr('ESTATÍSTICAS DA COPA AMÉRICA', 'COPA AMÉRICA STATS') : euro ? tr('ESTATÍSTICAS DA EUROCOPA', 'EURO STATS') : tr('ESTATÍSTICAS DA COPA DO MUNDO', 'WORLD CUP STATS')}</summary>
         <p>{tr('Gols e assistências dos jogos encerrados desta Copa.', 'Goals and assists from the finished games of this Cup.')}</p>
         {Object.entries(copaStats(world,step,liveDone)).map(([kind,rows])=><section key={kind}>
@@ -1895,9 +1940,85 @@ export function CupScreen({ entrants, seasonNo, seed, save, passoInicial, potes,
           <QuickManualLock />
         </>
       ) : null}
-      <FraseCopa />
+      <div className="copa-fim"><FraseCopa /></div>
+      </AbasSeOnline>
     </TemaCompCtx.Provider>
   )
 }
 
+// 🗂️ 01/12: as abas do visual anterior (PC) só existem na COPA DA SALA — a carreira segue igual
+function AbasSeOnline({ on, children, ...rest }: { on: boolean; children: ReactNode } & Omit<Parameters<typeof AbasCopaAntiga>[0], 'children'>) {
+  return on ? <AbasCopaAntiga {...rest}>{children}</AbasCopaAntiga> : <>{children}</>
+}
 const isYouE = (e: Entrant) => e.you
+
+
+// ─── 👀 DUPLA: O PARCEIRO VÊ A CONVOCAÇÃO AO VIVO (05/12) ────────────────────────────────────────────────────────────
+// Diego (sala dos Gigantes): *"a dupla deve que convoca, mas ele não consegue ver a convocação"*. Quem convoca grava o rascunho
+// em `room_players.copa_rascunho` (só a própria linha, com folga de 1,2 s); o parceiro só LÊ e desenha. Nenhum botão, nenhuma ação,
+// nenhum assento: quem convoca continua sendo o mesmo, e a ficha da Copa continua saindo só de `copa.xiKeys`.
+export type RascunhoConvocacao = { keys: string[]; form: Formation; alas?: boolean }
+export function rascunhoValido(r: unknown): RascunhoConvocacao | null {
+  if (!r || typeof r !== 'object') return null
+  const o = r as Record<string, unknown>
+  if (!Array.isArray(o.keys) || !o.keys.every(k => typeof k === 'string') || typeof o.form !== 'string' || !(o.form in NEED)) return null
+  return { keys: (o.keys as string[]).slice(0, tamTime()), form: o.form as Formation, ...(o.alas === true ? { alas: true } : {}) }
+}
+/** quem convoca: devolve o `aoMudar` que grava o rascunho na PRÓPRIA linha da sala (null = não é dupla, não grava nada) */
+export function useGravaRascunho(roomId: string, meuUid: string | null | undefined, ehDupla: boolean): ((r: RascunhoConvocacao) => void) | undefined {
+  const t = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const ult = useRef('')
+  useEffect(() => () => { if (t.current) clearTimeout(t.current) }, [])
+  if (!ehDupla || !meuUid) return undefined
+  return (r: RascunhoConvocacao) => {
+    const k = JSON.stringify(r)
+    if (k === ult.current) return
+    if (t.current) clearTimeout(t.current)
+    t.current = setTimeout(() => { ult.current = k; void Promise.resolve(supabase.from('room_players').update({ copa_rascunho: r }).eq('room_id', roomId).eq('user_id', meuUid)).catch(() => {}) }, 1200)
+  }
+}
+/** o parceiro: o campinho de quem convoca, só pra ver */
+export function ConvocacaoAoVivo(props: { pais: string; poolPronto?: Record<Sec, PoolCard[]>; rascunho: RascunhoConvocacao | null; nomeAge: string; emblema?: ReactNode; seg?: number }) {
+  return useDuplaAoVivo() ? <ConvocacaoAoVivoTela {...props} /> : null
+}
+export function ConvocacaoAoVivoTela({ pais, poolPronto, rascunho, nomeAge, emblema, seg }: { pais: string; poolPronto?: Record<Sec, PoolCard[]>; rascunho: RascunhoConvocacao | null; nomeAge: string; emblema?: ReactNode; seg?: number }) {
+  const pool = useMemo(() => poolPronto ?? countryPool(pais), [pais, poolPronto])
+  const rostos = useLegendPresentation()
+  const pc = useTelaPC()
+  const porChave = useMemo(() => new Map(SECS.flatMap(s => pool[s]).map(c => [cardKey(c), c])), [pool])
+  const form: Formation = rascunho?.form ?? '4-3-3'
+  const alas = !!rascunho?.alas
+  const need = NEED[form]
+  const marcadas = (rascunho?.keys ?? []).map(k => porChave.get(k)).filter((c): c is PoolCard => !!c)
+  const bySec = (s: Sec) => marcadas.filter(c => c.sec === s)
+  const alt = pc ? 60 : 48
+  return (
+    <div style={{ border: `3px solid ${INK}`, borderRadius: 14, overflow: 'hidden', boxShadow: `4px 4px 0 0 ${INK}`, margin: '10px 0', background: '#fff', maxWidth: 520, marginInline: 'auto' }}>
+      <div style={{ background: INK, color: '#fff', padding: '7px 10px', display: 'flex', alignItems: 'center', gap: 8 }}>
+        {emblema ?? <span style={{ fontSize: 22 }}>{flagOf(pais)}</span>}
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <p style={{ ...OSWALD, fontWeight: 900, fontSize: 13, margin: 0, textTransform: 'uppercase' }}>👀 {tr('Você só assiste', 'You are watching')} · {pais}</p>
+          <p style={{ fontSize: 10, fontWeight: 700, margin: '1px 0 0', color: 'rgba(255,255,255,.75)' }}>{tr(`Quem escolhe pela dupla é ${nomeAge}. Você não precisa fazer nada.`, `${nomeAge} picks for your duo. You don't need to do anything.`)}</p>
+        </div>
+        <div style={{ background: GOLD, color: INK, border: `2px solid ${INK}`, borderRadius: 9, padding: '3px 8px', textAlign: 'center' }}>
+          <b style={{ ...OSWALD, fontSize: 14, display: 'block', lineHeight: 1 }}>{marcadas.length}/{tamTime()}</b>
+          <span style={{ fontSize: 7, fontWeight: 900 }}>{futsalModo() ? `FUTSAL ${ehFutsal(form) ? rotuloFormacao(form) : '2-2'}` : alas ? '3-5-2' : rotuloFormacao(form)}{seg !== undefined ? ` · ${seg}s` : ''}</span>
+        </div>
+      </div>
+      <PlacaGol lado="cima" alt={20} />
+      <div style={{ background: `repeating-linear-gradient(180deg, ${GREEN} 0 34px, #166332 34px 68px)`, padding: '8px 6px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {(['ATA', 'MEI', 'DEF', 'GOL'] as (Sec | 'DEF')[]).map(row => {
+          const secs: Sec[] = row === 'DEF' ? (alas ? ['ZAG'] : ['LAT', 'ZAG']) : row === 'MEI' && alas ? ['LAT', 'MEI'] : [row]
+          let slots: { sec: Sec; c: PoolCard | null }[] = []
+          for (const s of secs) { const picked = bySec(s); for (let i = 0; i < need[s]; i++) slots.push({ sec: s, c: picked[i] ?? null }) }
+          if ((row === 'DEF' && !alas) || (row === 'MEI' && alas)) { const lat = slots.filter(x => x.sec === 'LAT'), resto = slots.filter(x => x.sec !== 'LAT'); slots = [...lat.slice(0, 1), ...resto, ...lat.slice(1)] }
+          return <div key={String(row)} style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-end', gap: 4 }}>
+            {slots.map((sl, i) => sl.c ? <JogadorNoCampo key={i} nome={sl.c.name} clube={sl.c.club} ano={sl.c.year} tag={sl.sec} alt={alt} fonteNome={pc ? 11 : 9.5} rosto={rostos} /> : <VagaNoCampo key={i} tag={sl.sec} alt={alt} />)}
+          </div>
+        })}
+      </div>
+      <PlacaGol lado="baixo" alt={20} />
+      <p style={{ fontSize: 11, fontWeight: 800, color: INK, margin: 0, padding: '7px 10px', textAlign: 'center', background: '#FFF3C4', borderTop: `2px solid ${INK}` }}>{tr(`🤝 Tá tudo certo: é ${nomeAge} quem está montando o time de vocês. Cada jogador que ele marca aparece aqui sozinho.`, `🤝 All good: ${nomeAge} is building your team. Every player they pick shows up here on its own.`)}</p>
+    </div>
+  )
+}

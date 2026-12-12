@@ -60,4 +60,13 @@ assert.notEqual(semZag.managers[semZag.youIdx].formation, '3-4-3z', 'com 2 zague
 assert.equal(tro.managers[tro.youIdx].squad.filter(c => c.pos === 'LAT').length >= 2, true, 'os laterais continuam no elenco (viram banco)')
 void SECTORS
 console.log('✅ carreira: troca com 3 zagueiros, barra com 2, e o 3-4-3 antigo continua rodando')
+
+// 🛡️ 05/12 (sala online: "às vezes dá erro e sai do jogo quando clica no 3-4-3"): a convocação da Copa do Mundo punha os 2 laterais
+// nas pontas da zaga ([lat[0], ...resto, lat[1]]) — sem lateral entrava `undefined` e a tela caía (38 quedas em esc_quedas, 'copa-sala').
+{
+  const { readFileSync } = await import('node:fs')
+  const src = readFileSync(new URL('../src/escalacao/copa-mundo.tsx', import.meta.url), 'utf8')
+  assert.ok(!/slots = \[lat\[0\], \.\.\.resto, lat\[1\]\]/.test(src), 'convocação da Copa não pode pôr lateral que não existe')
+  console.log('✅ convocação da Copa: 3-4-3 sem lateral não derruba a tela')
+}
 process.exit(0)

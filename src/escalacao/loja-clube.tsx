@@ -24,6 +24,7 @@ import { JanelaConta } from './conta'
 import { SupportMoney } from './support-plans'
 import { myApoioPerk, useDireitos, logApoio, APOIO_PERKS, ApoioSheen, loggedEmail } from './apoio'
 import { temCantoProprio } from './sound'
+import { PlanoCoracaoNosPlanos } from './casa-luca' // 💙 07/12: o Plano Coração aparece junto dos planos
 import { precoTxt, planoAtual, planoFixo, PRECOS_UNICO, PRECOS_DUPLO, MENSAIS, type PlanoUnico } from './planos-regras'
 import { usePrecoMeu } from './precos-servidor' // 💳 13/11: o preço da subida vem do banco (o mesmo do Pix)
 import { assinarMensal } from './vendria-checkout'
@@ -34,7 +35,7 @@ import { PresenteBox } from './presente'
 import { TemasNaLoja } from './temas-loja' // 🎨 18/10: tema da sala (time de coração + clube batizado)
 import { MarcaMensal } from './marca-mensal' // 📅 18/10: patrocínio mensal com números e fotos
 import { EscudoClaLoja } from './cla' // 🛡️ escudo de clã personalizado (21/10)
-import { PixMP, AnunciosPendentes, WHATSAPP_CONTATO, WHATSAPP_TXT, EMAIL_CONTATO, type ProdutoMp } from './pix-mp'
+import { PixMP, AnunciosPendentes, EMAIL_CONTATO, type ProdutoMp } from './pix-mp'
 import { patrocinioLojaOk, type AnuncioGiro } from './patrocinio'
 // 📺 18/10 (Diego): "um telão pro da galera e um telão pro da empresa… passando": exemplos FIXOS que rodam na Loja
 const EX_EMPRESA: AnuncioGiro[] = [
@@ -47,6 +48,9 @@ const EX_RECADO: AnuncioGiro[] = [
 ]
 import { usePixMp } from './sport'
 import { useEsc, fichasExtras, carregaFichasExtras, fichasExtrasCompraveis, FICHA_EXTRA_PRECO } from './store'
+import { useIdentidadeContaId } from './clube-identidade-conta'
+import { ClubeIdentidadePreview } from './clube-identidade-preview'
+import { useMeuSocio } from './manto'
 import { MeuPresidenteLoja } from './presidente-loja'
 
 const INK = '#0C0C0C', GOLD = '#FFC400', GREEN = '#1B7A3D', CREAM = '#F4ECD6'
@@ -78,6 +82,24 @@ export function LojaButton({ className, style, children, naCarreira = false, anc
     <button className={className} style={style} onClick={() => { logApoio(ancora ? `🛒 abriu a loja (${ancora})` : naCarreira ? '🛒 abriu a loja (carreira)' : '🛒 abriu a loja'); setAberta(true) }}>{children ?? tr('🛒 LOJA', '🛒 SHOP')}</button>
     {aberta && <Loja onClose={() => setAberta(false)} naCarreira={naCarreira} ancora={ancora} />}
   </>
+}
+
+// 🧍 04/12: o perfil (raiz solta, sem o jogo em volta) pede pra abrir a Loja numa seção; quem escuta é a home (`LojaPorPedido`).
+// Quem atende chama preventDefault — assim o perfil sabe se a Loja abriu ou se tem que mostrar a dica.
+export const EVENTO_ABRIR_LOJA = 'esc-abrir-loja'
+export function pedeLoja(ancora: string): boolean {
+  const e = new CustomEvent(EVENTO_ABRIR_LOJA, { detail: ancora, cancelable: true })
+  window.dispatchEvent(e)
+  return e.defaultPrevented
+}
+export function LojaPorPedido() {
+  const [ancora, setAncora] = useState<string | null>(null)
+  useEffect(() => {
+    const f = (e: Event) => { e.preventDefault(); setAncora(String((e as CustomEvent).detail ?? '')) }
+    window.addEventListener(EVENTO_ABRIR_LOJA, f)
+    return () => window.removeEventListener(EVENTO_ABRIR_LOJA, f)
+  }, [])
+  return ancora ? <Loja onClose={() => setAncora(null)} ancora={ancora || undefined} /> : null
 }
 
 /** 🏦 dentro da carreira: moedas já pagas esperando (compradas sem escolher carreira) + quem tem um CÓDIGO de ficha antigo */
@@ -117,6 +139,8 @@ function ResgateFicha() {
 // 💳 item da Loja → produto do Pix do Mercado Pago (15/10): salas extras, canto e moedas já vão pelo Pix novo
 const produtoMp = (id: string): ProdutoMp | null => id === 'salas' ? 'salas_extras' : id === 'canto' ? 'canto' : id === 'moedas-10' ? 'moedas_10' : id === 'moedas-50' ? 'moedas_50' : id === 'moedas-100' ? 'moedas_100' : id === 'dia-marca' ? 'dia_marca' : id === 'giro-dia' ? 'giro_dia' : id === 'giro-hora' ? 'giro_hora' : id === 'recado-hora' ? 'recado_hora' : id === 'recado-dia' ? 'recado_dia' : id === 'ficha' ? 'ficha_carreira' : null
 function Loja({ onClose, naCarreira = false, ancora }: { onClose: () => void; naCarreira?: boolean; ancora?: string }) {
+  const identityAccount = useIdentidadeContaId()
+  const identitySocio = useMeuSocio()
   const pixMp = usePixMp()
   const t = useT()
   const [categoria, setCategoria] = useState<LojaCategoria>(() => categoriaDaAncora(ancora))
@@ -128,6 +152,9 @@ function Loja({ onClose, naCarreira = false, ancora }: { onClose: () => void; na
     return () => clearTimeout(t)
   }, [ancora])
   const { state: esc, dispatch: escDispatch } = useEsc()
+  const identityClub = (identitySocio?.ativo ? identitySocio.escudoTime : null)
+    ?? (esc.multiClubeAtivo ? esc.multiClube?.team : esc.managers[esc.youIdx]?.teamName)
+    ?? t('Meu clube', 'My club')
   const naCarr = naCarreira && !!esc.careerOnline && esc.onlineMode !== 'online'
   // 🏦 comprou de DENTRO da carreira: a ficha do Pix é resgatada sozinha e cai no caixa da carreira aberta (16/10, Diego:
   // "na loja dentro da carreira já saberia que é o save atual dele"; o Banco Legends saiu pra ser uma porta só)
@@ -147,7 +174,7 @@ function Loja({ onClose, naCarreira = false, ancora }: { onClose: () => void; na
   // (preço/subida pelo plano PAGO pra sempre — quem só assina o mensal paga cheio, igual ao banco; e o Craque de 29,90 não aparece mais)
   const fixo = planoFixo(direitos, tier)
   const precoSubida = usePrecoMeu() // mesmo nome de antes de propósito: (alvo, fixo) → o preço que o Pix vai cobrar
-  const acima = ORDEM.slice(fixo ? ORDEM.indexOf(fixo) + 1 : 0).filter(pl => pl !== 'craque')
+  const acima = ORDEM.slice(fixo ? ORDEM.indexOf(fixo) + 1 : 0).filter(pl => pl !== 'craque' && pl !== 'lenda')
   const temBatismo = atual === 'batismo' || atual === 'fundador'
   // 🎟️ salas extras: só pra quem NÃO cria à vontade (grátis e Craque novo). O saldo vem do banco.
   // 14/10 (Diego): "se ele é batismo por que aparece salas extras?" — quem cria à vontade (Lenda+, ou Craque antigo) NEM VÊ a seção
@@ -172,32 +199,36 @@ function Loja({ onClose, naCarreira = false, ancora }: { onClose: () => void; na
   }
   const secoes = {
     planos: <>
-      <div className="ls1-support-intro"><SupportMoney metaAposHistoria /></div>
       <div className="ls1-section-heading" id="loja-planos"><h2>{t('MAIS JEITO DE JOGAR.', 'MORE WAYS TO PLAY.')}</h2><p>{t('Mensalidade ou pagamento único. Você escolhe.', 'Monthly plan or one-off purchase. You choose.')}</p></div>
-      {!(fixo && fixo !== 'craque') && <><div className="ls1-monthly">{(['craque_salas', 'craque_completo'] as const).map(m => <article key={m} className={`ls1-plan ${m === 'craque_completo' ? 'ls1-green' : 'ls1-silver'}`}>
-        <div className="ls1-plan-top"><span className="ls1-tag">{t('ASSINATURA MENSAL', 'MONTHLY PLAN')}</span>{m === 'craque_completo' && <span className="ls1-tag ls1-tag-green">{t('COM MANUAL', 'WITH MANUAL')}</span>}</div>
-        <h3>{m === 'craque_salas' ? t('CRAQUE SALAS', 'STAR ROOMS') : t('CRAQUE COMPLETO', 'STAR COMPLETE')}</h3>
-        <div className="ls1-price"><strong>{reais(MENSAIS[m].preco)}</strong><small>{t('/mês', '/month')}</small></div>
-        <ul className="ls1-benefits">{(m === 'craque_salas' ? [t('Salas à vontade + Campo 2D', 'Unlimited rooms + 2D Pitch'), t('Até 3 Ligas da Turma e 3 Ligas Draft', 'Up to 3 Crew Leagues and 3 Draft Leagues'), t('Seu presidente, seu clã e nome prata', 'Your president, clan and silver name')] : [t('Tudo do Craque Salas', 'Everything in Star Rooms'), t('Modo Manual + nível até Craque', 'Manual Mode + levels up to Star'), t('Crie até 4 ligas de cada formato', 'Create up to 4 leagues of each format')]).map(x => <li key={x}>{x}</li>)}</ul>
-        <button type="button" className={`ls1-cta ${m === 'craque_completo' ? 'ls1-cta-green' : 'ls1-cta-purple'}`} disabled={direitos?.mensalPlano === m} onClick={() => { if (direitos?.mensalPlano === m) return; logApoio(`🛒 loja → ${m} (Vendria)`); void assinarMensal(m, tr) }}>{direitos?.mensalPlano === m ? t('✅ ASSINANDO', '✅ SUBSCRIBED') : t('CONTINUAR COM ESTE PLANO', 'CONTINUE WITH THIS PLAN')}<span aria-hidden="true">→</span></button>
-        <p className="ls1-fine">{t('Pix recorrente. Use o mesmo e-mail da sua conta do jogo.', 'Recurring Pix. Use the same email as your game account.')}</p>
-      </article>)}</div></>}
+      {!(fixo && fixo !== 'craque') && <><div className="ls1-monthly">{(['craque_salas', 'craque_completo'] as const).map(m => <article key={m} className={`ls1-plan ${m === 'craque_completo' ? 'ls1-green ls1-lenda' : 'ls1-silver'}`}>
+        <div className="ls1-plan-top"><span className="ls1-tag">{t('ASSINATURA MENSAL', 'MONTHLY PLAN')}</span>{m === 'craque_completo' && <span className="ls1-tag ls1-tag-green">{t('⭐ RECOMENDADO · MANUAL NA CARREIRA', '⭐ RECOMMENDED · CAREER MANUAL')}</span>}</div>
+        <h3>{m === 'craque_salas' ? t('CRAQUE SALAS', 'STAR ROOMS') : t('👑 LENDA', '👑 LEGEND')}</h3>
+        <div className="ls1-price"><strong style={direitos?.mensalPlano === m ? { fontSize: 18, whiteSpace: 'normal' } : undefined}>{direitos?.mensalPlano === m ? t('Valor atual mantido', 'Current price kept') : reais(MENSAIS[m].preco)}</strong><small>{t('/mês', '/month')}</small></div>
+        <ul className="ls1-benefits">{(m === 'craque_salas' ? [t('Salas à vontade + Campo 2D', 'Unlimited rooms + 2D Pitch'), t('Até 3 Ligas da Turma e 3 Ligas Draft', 'Up to 3 Crew Leagues and 3 Draft Leagues'), t('Seu presidente, seu clã e nome prata', 'Your president, clan and silver name')] : [t('Tudo do Craque Salas', 'Everything in Star Rooms'), t('Nome dourado + nível e olheiro até Lenda', 'Gold name + levels and scout up to Legend'), t('Modo Manual da carreira + 4 carreiras salvas', 'Career Manual Mode + 4 saved careers'), t('Crie até 4 ligas de cada formato', 'Create up to 4 leagues of each format')]).map(x => <li key={x}>{x}</li>)}</ul>
+        <button type="button" className={`ls1-cta ${m === 'craque_completo' ? 'ls1-cta-green' : 'ls1-cta-purple'}`} disabled={direitos?.mensalPlano === m} onClick={() => { if (direitos?.mensalPlano === m) return; logApoio(`🛒 loja → ${m} (Vendria)`); void assinarMensal(m, tr) }}>{direitos?.mensalPlano === m ? t('✅ ASSINANDO', '✅ SUBSCRIBED') : t(`ASSINAR POR ${reais(MENSAIS[m].preco)}/MÊS`, `SUBSCRIBE FOR ${reais(MENSAIS[m].preco)}/MONTH`)}<span aria-hidden="true">→</span></button>
+        <p className="ls1-fine">{t('Pix recorrente. Quem já assina mantém o valor. Eventual taxa aparece no checkout.', 'Recurring Pix. Existing subscribers keep their price. Any fee appears at checkout.')}</p>
+      </article>)}</div><PlanoCoracaoNosPlanos /></>}
+      <p className="ls1-fine">{t('O Craque Completo agora é Lenda. O Lenda vitalício saiu de venda; quem já tem mantém tudo, sem mensalidade.', 'Star Complete is now Legend. Lifetime Legend is no longer sold; existing owners keep everything, with no monthly fee.')}</p>
       {acima.length > 0 ? <>
         <div className="ls1-section-heading ls1-second"><h2>{fixo ? t('EVOLUA SEU PLANO.', 'UPGRADE YOUR PLAN.') : t('PREFERE PAGAR UMA VEZ?', 'PREFER A ONE-OFF PAYMENT?')}</h2><p>{fixo ? t('Valores de evolução conforme o seu plano atual.', 'Upgrade prices based on your current plan.') : t('Compras únicas · confira os benefícios de cada opção.', 'One-off purchases · check each option’s benefits.')}</p></div>
-        <div className="ls1-oneoffs">{acima.map(pl => <ApoieButton key={pl} startScreen="choice" foco={pl === 'lenda' ? 'ouro' : pl === 'batismo' ? 'batismo' : 'plus'} trigger={open => <article className={`ls1-plan ls1-oneoff ls1-fixed-${pl}`}>
+        <div className="ls1-oneoffs">{acima.map(pl => <ApoieButton key={pl} startScreen="choice" foco={pl === 'batismo' ? 'batismo' : 'plus'} trigger={open => <article className={`ls1-plan ls1-oneoff ls1-fixed-${pl}`}>
           <div className="ls1-plan-top"><span className="ls1-tag">{t('PAGAMENTO ÚNICO', 'ONE-OFF PAYMENT')}</span></div><h3>{tr(NOME[pl][0], NOME[pl][1])}</h3>
           <div className="ls1-price"><strong>{fixo ? '+ ' : ''}{reais(precoSubida(pl, fixo))}</strong></div><p className="ls1-desc">{tr(GANHO[pl][0], GANHO[pl][1])}</p>
           <button type="button" className="ls1-cta" onClick={() => { logApoio(`🛒 loja → ver plano ${pl}`); open() }}>{t('VER BENEFÍCIOS', 'SEE BENEFITS')}<span aria-hidden="true">→</span></button>
         </article>} />)}</div>
             {/* 📲 16/10 (Diego: "coloque meu telefone também pra quem faz batismo e fundador caso queira tirar dúvidas") */}
-            {acima.some(pl => pl === 'batismo' || pl === 'fundador') && <a href={`https://wa.me/${WHATSAPP_CONTATO}?text=${encodeURIComponent(tr('Oi Diego! Tenho uma dúvida sobre o batismo/Fundador do Leilão Legends.', 'Hi Diego! I have a question about the Leilão Legends Club Naming/Founder.'))}`} target="_blank" rel="noreferrer"
-              className="ls1-plan-contact">{tr(`💬 Dúvida sobre Batismo ou Fundador? WhatsApp do Diego: ${WHATSAPP_TXT}`, `💬 Questions about Club Naming or Founder? Diego’s WhatsApp: ${WHATSAPP_TXT}`)}</a>}
+            {acima.some(pl => pl === 'batismo' || pl === 'fundador') && <a href={`mailto:${EMAIL_CONTATO}?subject=${encodeURIComponent(tr('Dúvida sobre Batismo/Fundador', 'Question about Club Naming/Founder'))}`}
+              className="ls1-plan-contact">{tr(`💬 Dúvida sobre Batismo ou Fundador? Escreva para ${EMAIL_CONTATO}`, `💬 Questions about Club Naming or Founder? Write to ${EMAIL_CONTATO}`)}</a>}
 
       </> : <div className="ls1-owned-note">{t('Seu plano já está no topo desta vitrine. Você pode conferir os benefícios e explorar os itens nas outras categorias.', 'Your plan is already at the top of this range. Review your benefits and explore the other categories.')}</div>}
       <ApoieButton startScreen="choice" trigger={open => <button type="button" className="ls1-full-benefits" onClick={() => { logApoio('🛒 loja → ver todos os planos'); open() }}>{t('Comparar todos os benefícios e conferir meu plano →', 'Compare all benefits and review my plan →')}</button>} />
+      {/* 💸 07/12 (Diego aprovou a ordem nova): os planos primeiro; a história do Luca e a meta do mês vêm DEPOIS dos cartões */}
+      <div className="ls1-support-intro" style={{ marginTop: 28 }}><SupportMoney metaAposHistoria /></div>
       <div className="ls1-bottom-links"><button type="button" className="ls1-shortcut" onClick={() => ir('carreira', 'loja-moedas')}><LojaIcone tipo="carreira" /><span><strong>{t('MOEDAS E FICHAS DE CARREIRA', 'CAREER COINS AND SLOTS')}</strong><small>{t('Pacotes de moedas e mais espaços para salvar.', 'Coin packs and more save slots.')}</small></span>→</button><button type="button" className="ls1-shortcut" onClick={() => ir('salas', 'loja-presentes')}><LojaIcone tipo="gift" /><span><strong>{t('PRESENTEIE UM AMIGO', 'GIVE A FRIEND A GIFT')}</strong><small>{t('Planos de presente e combos para dois.', 'Plan gifts and bundles for two.')}</small></span>→</button></div>
     </>,
-    clube: <><div className="ls1-section-heading"><h2>{t('SEU CLUBE COM A SUA CARA.', 'YOUR CLUB, YOUR STYLE.')}</h2><p>{t('Personalização e identidade, num lugar só.', 'Customization and identity, in one place.')}</p></div><div className="ls1-products-grid ls1-legacy"><div className="ls1-item ls1-wide" id="loja-presidente"><MeuPresidenteLoja /></div>{pixMp && email && <div className="ls1-item ls1-wide">{/* 🎽🐾🛡️🎬 09/11: mantos (1ª/2ª camisa), mascote, escudo e gala */}<MantosNaLoja h2={h2} sub={sub} card={card} preco={preco} reais={reais} /></div>}<div className="ls1-item">        {/* 🎤 DO CLUBE BATIZADO — 14/10 (Diego): a gala avulsa SAIU (custava o mesmo que subir pro Fundador, que traz tudo).
+    clube: <><div className="ls1-section-heading"><h2>{t('SEU CLUBE COM A SUA CARA.', 'YOUR CLUB, YOUR STYLE.')}</h2><p>{t('Personalização e identidade, num lugar só.', 'Customization and identity, in one place.')}</p></div><div className="ls1-products-grid ls1-legacy"><div className="ls1-item ls1-wide" id="loja-presidente"><MeuPresidenteLoja /></div>{esc.sport !== 'basquete' && <div className="ls1-item ls1-wide">{identityAccount
+      ? <ClubeIdentidadePreview key={identityAccount + ':' + identityClub} nome={identityClub} temasNaLoja={pixMp} onPlanos={() => ir('planos')} />
+      : <button type="button" className="ls1-shortcut" onClick={() => setContaAberta(true)}><span><strong>{t('PERSONALIZE SEU CLUBE', 'CUSTOMIZE YOUR CLUB')}</strong><small>{t('Entre na sua conta para personalizar escudo, manto, ônibus e bandeirão.', 'Sign in to customize your crest, kit, coach and giant flag.')}</small></span>→</button>}</div>}{pixMp && email && <div className="ls1-item ls1-wide">{/* 🎽🐾🛡️🎬 09/11: mantos (1ª/2ª camisa), mascote, escudo e gala */}<MantosNaLoja h2={h2} sub={sub} card={card} preco={preco} reais={reais} /></div>}<div className="ls1-item">        {/* 🎤 DO CLUBE BATIZADO — 14/10 (Diego): a gala avulsa SAIU (custava o mesmo que subir pro Fundador, que traz tudo).
             Fica só o 📣 canto avulso, o pedacinho barato; a gala única vem no 🖋 Fundador. */}
         <h2 id="loja-canto" style={h2}>{tr('📣 Canto da torcida', '📣 Crowd chant')} <span style={sub}>{tr('pro seu clube batizado', 'for your named club')}</span></h2>
         <div style={{ ...card, display: 'flex', gap: 10, alignItems: 'center', opacity: temBatismo ? 1 : .6 }}>
@@ -214,7 +245,7 @@ function Loja({ onClose, naCarreira = false, ancora }: { onClose: () => void; na
         {pixMp && email && <div id="loja-cores"><CoresNaLoja h2={h2} sub={sub} card={card} reais={reais} /></div>}
 
 </div><div className="ls1-item ls1-wide">        {/* 🎨 TEMA DA SALA (18/10, Diego): ❤️ time de coração pra qualquer um · 🛡️ do clube só Batismo/Fundador · Fundador ganha 1 */}
-        {pixMp && <div id="loja-temas"><TemasNaLoja temBatismo={temBatismo} fundador={atual === 'fundador'} h2={h2} sub={sub} card={card} preco={preco} reais={reais} /></div>}
+        {pixMp && <div><TemasNaLoja temBatismo={temBatismo} fundador={atual === 'fundador'} h2={h2} sub={sub} card={card} preco={preco} reais={reais} /></div>}
 
 </div></div></>,
     carreira: <><div className="ls1-section-heading"><h2>{t('UM REFORÇO PRO SEU CLUBE.', 'A BOOST FOR YOUR CLUB.')}</h2><p>{t('Moedas e fichas, no lugar certo.', 'Coins and slots, in the right place.')}</p></div><div className="ls1-legacy"><div className="ls1-item">        {/* 🪙 MOEDAS */}

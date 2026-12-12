@@ -468,7 +468,7 @@ export const BIOS: Record<string, string> = {
   "Rio Ferdinand": "Zagueiro-elegância inglês. Saída de bola e leitura de craque no United dos títulos.",
   "John Terry": "JT, o capitão eterno do Chelsea. Corpo na frente de tudo e gols de zagueiro decisivos.",
   "Gerard Piqué": "Zagueiro de saída de bola refinada — pilar do Barça e da Espanha campeões de tudo.",
-  "Lilian Thuram": "O lateral-zagueiro dos dois gols na Copa de 98. Solidez e classe francesas na Juventus.",
+  "Lilian Thuram": "Lateral-direito da Juventus em 2002, também atuava como zagueiro. O francês dos dois gols na semifinal da Copa de 98 — solidez, velocidade e classe na defesa.",
   "Jaap Stam": "O holandês que era um tanque. Força e velocidade improváveis na zaga da treble do United.",
   "David Beckham": "O rei da bola parada. Cruzamentos e faltas milimétricas — estrela global dentro e fora de campo.",
   "Steven Gerrard": "O coração do Liverpool. Chutaço, liderança e a virada épica de Istambul em 2005.",
@@ -624,7 +624,7 @@ const GOL: C[] = [
   { name: "Dida", club: "Corinthians", year: 2000, fame: 4, lo: 83, hi: 90 },
   { name: "Fábio", club: "Cruzeiro", year: 2013, fame: 4, lo: 80, hi: 87 },
   { name: "Jefferson", club: "Botafogo", year: 2013, fame: 4, lo: 80, hi: 86 },
-  { name: "Zetti", club: "São Paulo", year: 1993, fame: 3, lo: 75, hi: 82 },
+  { name: "Zetti", club: "São Paulo", year: 1993, fame: 4, lo: 78, hi: 85 },
   { name: "Carlos Germano", club: "Vasco", year: 1998, fame: 3, lo: 70, hi: 78 },
   { name: "Ronaldo Giovanelli", club: "Corinthians", year: 1990, fame: 3, lo: 68, hi: 77 },
   { name: "Velloso", club: "Palmeiras", year: 1994, fame: 3, lo: 66, hi: 75 },
@@ -684,7 +684,7 @@ const LAT: C[] = [
   { name: "Richarlyson", club: "São Paulo", year: 2007, fame: 3, lo: 70, hi: 78 },
   { name: "Nelinho", club: "Cruzeiro", year: 1978, fame: 5, lo: 87, hi: 94 },
   { name: "Josimar", club: "Botafogo", year: 1986, fame: 3, lo: 72, hi: 81 },
-  { name: "Guilherme Arana", club: "Atlético-MG", year: 2021, fame: 3, lo: 73, hi: 80 },
+  { name: "Guilherme Arana", club: "Atlético-MG", year: 2021, fame: 4, lo: 79, hi: 86 },
   { name: "Vanderlei Luxemburgo", club: "Flamengo", year: 1975, fame: 1, lo: 49, hi: 65, folk: true },
   { name: "Carlos Alberto Torres", club: "Santos", year: 1970, fame: 5, lo: 92, hi: 96 },
   { name: "Nílton Santos", club: "Botafogo", year: 1958, fame: 5, lo: 92, hi: 96 },
@@ -784,8 +784,8 @@ const ZAG: C[] = [
   { name: "David Luiz", club: "Flamengo", year: 2021, fame: 4, lo: 76, hi: 84 },
   { name: "Lugano", club: "São Paulo", year: 2006, fame: 4, lo: 80, hi: 86 },
   { name: "Gustavo Gómez", club: "Palmeiras", year: 2021, fame: 4, lo: 77, hi: 83 },
-  { name: "Réver", club: "Atlético-MG", year: 2013, fame: 3, lo: 70, hi: 78 },
-  { name: "Geromel", club: "Grêmio", year: 2017, fame: 3, lo: 76, hi: 83 },
+  { name: "Réver", club: "Atlético-MG", year: 2013, fame: 4, lo: 79, hi: 86 },
+  { name: "Geromel", club: "Grêmio", year: 2017, fame: 4, lo: 80, hi: 87 },
   { name: "Kannemann", club: "Grêmio", year: 2017, fame: 3, lo: 72, hi: 79 },
   { name: "Robson Bambu", club: "Vasco", year: 2023, fame: 1, lo: 51, hi: 67, folk: true },
   { name: "Pablo Marí", club: "Flamengo", year: 2019, fame: 3, lo: 66, hi: 78 },
@@ -796,7 +796,7 @@ const ZAG: C[] = [
   { name: "Léo Ortiz", club: "Red Bull Bragantino", year: 2021, fame: 3, lo: 66, hi: 78 },
   // 🔁 29/09 (Diego: "coloque o Fabrício Bruno do Flamengo pra outro time"): saiu do Flamengo 2023 → Cruzeiro 2025, mesma força
   { name: "Fabrício Bruno", club: "Cruzeiro", year: 2025, fame: 3, lo: 66, hi: 78, bio: "Zagueiro firme e de bom jogo aéreo, campeão da Libertadores pelo Flamengo — virou xerife da defesa do Cruzeiro em 2025." },
-  { name: "Léo Pereira", club: "Flamengo", year: 2021, fame: 3, lo: 66, hi: 78 },
+  { name: "Léo Pereira", club: "Flamengo", year: 2021, fame: 4, lo: 77, hi: 84 },
   { name: "Nino", club: "Fluminense", year: 2023, fame: 3, lo: 68, hi: 78 },
   { name: "Vitão", club: "Internacional", year: 2022, fame: 3, lo: 66, hi: 78 },
   { name: "Manoel", club: "Cruzeiro", year: 2017, fame: 3, lo: 64, hi: 76 },
@@ -808,7 +808,7 @@ const ZAG: C[] = [
   { name: "Léo Pelé", club: "São Paulo", year: 2023, fame: 1, lo: 52, hi: 68, folk: true },
   { name: "Paulão", club: "Vasco", year: 2017, fame: 1, lo: 52, hi: 68, folk: true },
   { name: "Alex Silva Pirulito", club: "São Paulo", year: 2006, fame: 3, lo: 72, hi: 80, folk: true },
-  { name: "Ricardo Rocha", club: "São Paulo", year: 1991, fame: 3, lo: 71, hi: 79 },
+  { name: "Ricardo Rocha", club: "São Paulo", year: 1991, fame: 4, lo: 79, hi: 86 },
   { name: "Abel Braga", club: "Fluminense", year: 1975, fame: 3, lo: 63, hi: 75, folk: true, bio: "Antes de virar o eterno técnico raçudo de beira de campo, foi zagueiro de respeito — o nome já é resenha por si só." },
   { name: "Mozer", club: "Flamengo", year: 1986, fame: 4, lo: 81, hi: 88, bio: "Zagueiro elegante e de saída de bola limpa, ídolo do Flamengo pós-81 antes de brilhar em Benfica e Marseille." },
   { name: "Gottardo", club: "Botafogo", year: 1995, fame: 4, lo: 77, hi: 85, bio: "Zagueiro raçudo, ídolo do Botafogo campeão brasileiro de 1995." },
@@ -848,7 +848,7 @@ const MEI: C[] = [
   { name: "Dirceu Krüger", club: "Coritiba", year: 1973, fame: 3, lo: 65, hi: 77, bio: "A 'Flecha Loira' — o maior ídolo da história do Coritiba: 252 jogos, 58 gols e 7 títulos paranaenses. Em 1999 a imprensa elegeu ele o melhor jogador da história do clube. Tem estátua no Couto Pereira." },
   { name: "Mazinho Deus Ébano", club: "Santa Cruz", year: 1975, fame: 3, lo: 63, hi: 75, folk: true, bio: "Armador batizado 'Deus de Ébano' pela imprensa assim que chegou ao Arruda em 1975 — peça-chave na melhor campanha da história do Santa Cruz: 4º lugar no Brasileirão daquele ano." },
   { name: "Roger Flores", club: "Fluminense", year: 2002, fame: 3, lo: 67, hi: 77, bio: "Meia canhoto de técnica e liderança revelado no Fluminense — dribles, passe e chute forte. Capitão raçudo; depois campeão brasileiro pelo Corinthians em 2005." },
-  { name: "Mineiro", club: "São Paulo", year: 2005, fame: 3, lo: 68, hi: 79, bio: "Volante raçudo do São Paulo campeão de tudo em 2005 — dele o gol do título Mundial sobre o Liverpool em Yokohama. Tri pela Seleção na Copa América 2007." },
+  { name: "Mineiro", club: "São Paulo", year: 2005, fame: 4, lo: 79, hi: 86, bio: "Volante raçudo do São Paulo campeão de tudo em 2005 — dele o gol do título Mundial sobre o Liverpool em Yokohama. Tri pela Seleção na Copa América 2007." },
   { name: "Edenílson", club: "Internacional", year: 2021, fame: 3, lo: 68, hi: 78, bio: "Volante box-to-box do Internacional — chegada ao gol e passe decisivo. Duas vezes Bola de Prata como melhor volante do Brasil; 2021 foi seu auge, com 15 gols." },
   { name: "Rodrigo Lindoso", club: "Botafogo", year: 2017, fame: 3, lo: 64, hi: 76, bio: "Volante de marcação e liderança — projeção nacional no Botafogo (Série B 2015, Carioca, Libertadores) e anos firmes no Internacional." },
   { name: "Ramon Menezes", club: "Vasco", year: 1998, fame: 3, lo: 68, hi: 79, bio: "Meia habilidoso e exímio cobrador de falta do Vasco campeão da Libertadores de 1998 — foi o artilheiro do time naquele ano." },
@@ -858,7 +858,7 @@ const MEI: C[] = [
   { name: "Giovanni", club: "Santos", year: 1995, fame: 4, lo: 76, hi: 84 },
   { name: "Rodrigo Souto", club: "Vasco", year: 2003, fame: 3, lo: 62, hi: 74 },
   { name: "Matheus Pereira", club: "Cruzeiro", year: 2024, fame: 3, lo: 67, hi: 76 },
-  { name: "César Sampaio", club: "Palmeiras", year: 1994, fame: 3, lo: 72, hi: 80 },
+  { name: "César Sampaio", club: "Palmeiras", year: 1994, fame: 4, lo: 78, hi: 85 },
   { name: "Jhon Arias", club: "Fluminense", year: 2023, fame: 4, lo: 77, hi: 85 },
   { name: "Miguelito", club: "Santos", year: 2024, fame: 3, lo: 69, hi: 81, promessa: true },
   { name: "Danilo", club: "Corinthians", year: 2012, fame: 4, lo: 79, hi: 86 },
@@ -884,12 +884,12 @@ const MEI: C[] = [
   { name: "Marcelinho Carioca", club: "Corinthians", year: 1995, fame: 5, lo: 90, hi: 95, folk: true },
   { name: "Petkovic", club: "Flamengo", year: 2009, fame: 4, lo: 81, hi: 87, folk: true },
   { name: "Dario Conca", club: "Fluminense", year: 2010, fame: 4, lo: 79, hi: 86 },
-  { name: "Paulo Henrique Ganso", club: "Santos", year: 2010, fame: 3, lo: 75, hi: 83 },
+  { name: "Paulo Henrique Ganso", club: "Santos", year: 2010, fame: 4, lo: 79, hi: 87 },
   { name: "Felipe", club: "Vasco", year: 2000, fame: 3, lo: 75, hi: 83, bio: "Meia habilidoso e polêmico do Vasco, dono de faltas e jogadas geniais nos anos 2000." },
   { name: "Léo Lima", club: "Vasco", year: 2003, fame: 1, lo: 52, hi: 68, bio: "Meia de toque refinado da geração vascaína dos anos 2000 — lampejos de craque em São Januário." },
   { name: "Adryan", club: "Flamengo", year: 2013, fame: 1, lo: 50, hi: 66, bio: "A joia canhota da Gávea dos anos 2010 — futebol vistoso que o Maracanã abraçou cedo." },
   { name: "PC Caju", club: "Botafogo", year: 1968, fame: 3, lo: 63, hi: 75 },
-  { name: "Ramires", club: "Cruzeiro", year: 2008, fame: 3, lo: 70, hi: 78 },
+  { name: "Ramires", club: "Cruzeiro", year: 2008, fame: 3, lo: 75, hi: 83, promessa: true },
   { name: "Clodoaldo", club: "Santos", year: 1970, fame: 4, lo: 83, hi: 90 },
   { name: "Juninho Paulista", club: "São Paulo", year: 1994, fame: 4, lo: 78, hi: 83 },
   { name: "Zé Roberto", club: "Palmeiras", year: 2016, fame: 4, lo: 78, hi: 83 },
@@ -955,7 +955,7 @@ const MEI: C[] = [
   { name: "Gilberto Silva", club: "Atlético-MG", year: 2002, fame: 4, lo: 77, hi: 85, bio: "Volante de marcação e saída limpa, penta em 2002 e invencível no Arsenal — brilhou primeiro no Galo." },
   { name: "Mauro Silva", club: "Bragantino", year: 1990, fame: 4, lo: 77, hi: 85, bio: "Cabeça de área do tetra 94 e ídolo do Deportivo — despontou no Bragantino do Paulistão de 90." },
   { name: "Geovani", club: "Vasco", year: 1989, fame: 4, lo: 77, hi: 85, bio: "Meia canhoto de muito talento, craque do Vasco campeão brasileiro de 1989." },
-  { name: "Kleberson", club: "Atlético-PR", year: 2002, fame: 3, lo: 73, hi: 81, bio: "O 'motorzinho' do penta 2002 — volante incansável revelado no Atlético-PR." },
+  { name: "Kleberson", club: "Atlético-PR", year: 2002, fame: 4, lo: 80, hi: 87, bio: "O 'motorzinho' do penta 2002 — volante incansável revelado no Atlético-PR." },
   { name: "Mazinho", club: "Palmeiras", year: 1993, fame: 3, lo: 71, hi: 79, bio: "Volante versátil do tetra 94, peça do Palmeiras da era Parmalat." },
   { name: "Assis", club: "Fluminense", year: 1984, fame: 4, lo: 79, hi: 86, bio: "Meia de muito talento e visão, parceiro histórico do Renato Gaúcho — pura magia no meio-campo." },
   { name: "Falcão (do Futsal)", club: "São Paulo", year: 2005, fame: 1, lo: 54, hi: 70, folk: true, bio: "O maior craque da história do futsal — magia absurda na quadra, mas no campo pelo São Paulo quase não deu as caras. Folclore garantido." },
@@ -989,7 +989,7 @@ const ATA: C[] = [
   { name: "Paulinho", club: "Atlético-MG", year: 2024, fame: 4, lo: 77, hi: 85, bio: "Centroavante artilheiro que explodiu no Atlético-MG — força, velocidade e faro de gol que renderam a Seleção e a ida pra Europa. (Não confundir com o volante Paulinho do Corinthians!)" },
   { name: "Reinier", club: "Flamengo", year: 2019, fame: 3, lo: 69, hi: 79, folk: true, bio: "A joia do Flamengo vendida por uma fortuna ao Real Madrid aos 18 — mas a carreira virou uma turnê de empréstimos que nunca engrenou. O que prometia…" },
   { name: "Ademir de Menezes", club: "Vasco", year: 1950, fame: 5, lo: 90, hi: 97 },
-  { name: "Luizão", club: "Corinthians", year: 2000, fame: 3, lo: 73, hi: 81 },
+  { name: "Luizão", club: "Corinthians", year: 2000, fame: 4, lo: 78, hi: 86 },
   { name: "Lucas Moura", club: "São Paulo", year: 2012, fame: 4, lo: 80, hi: 88, promessa: true },
   { name: "Taison", club: "Internacional", year: 2009, fame: 3, lo: 76, hi: 84, promessa: true },
   { name: "Alexandre Pato", club: "Internacional", year: 2007, fame: 3, lo: 76, hi: 84, promessa: true },
@@ -1035,7 +1035,7 @@ const ATA: C[] = [
   { name: "Leônidas da Silva", club: "Flamengo", year: 1938, fame: 5, lo: 92, hi: 97 },
   { name: "Vavá", club: "Vasco", year: 1958, fame: 4, lo: 83, hi: 90 },
   { name: "Roberto Dinamite", club: "Vasco", year: 1980, fame: 5, lo: 91, hi: 97 },
-  { name: "Nunes", club: "Flamengo", year: 1981, fame: 3, lo: 74, hi: 81 },
+  { name: "Nunes", club: "Flamengo", year: 1981, fame: 4, lo: 78, hi: 85 },
   { name: "Renato Gaúcho", club: "Grêmio", year: 1983, fame: 5, lo: 91, hi: 97, folk: true },
   { name: "Hulk", club: "Atlético-MG", year: 2021, fame: 4, lo: 81, hi: 88 },
   { name: "Luís Fabiano", club: "São Paulo", year: 2003, fame: 4, lo: 83, hi: 89 },
@@ -1047,10 +1047,10 @@ const ATA: C[] = [
   { name: "Asprilla", club: "Palmeiras", year: 2000, fame: 3, lo: 64, hi: 76 },
   { name: "Barcos", club: "Palmeiras", year: 2012, fame: 3, lo: 65, hi: 77 },
   { name: "Miguel Borja", club: "Palmeiras", year: 2017, fame: 3, lo: 64, hi: 76 },
-  { name: "Diego Tardelli", club: "Atlético-MG", year: 2014, fame: 3, lo: 65, hi: 77 },
+  { name: "Diego Tardelli", club: "Atlético-MG", year: 2014, fame: 4, lo: 78, hi: 86 },
   { name: "Emerson Sheik", club: "Corinthians", year: 2012, fame: 4, lo: 75, hi: 85 },
   { name: "Deyverson", club: "Palmeiras", year: 2021, fame: 3, lo: 62, hi: 74, folk: true },
-  { name: "Ricardo Oliveira", club: "Santos", year: 2015, fame: 3, lo: 72, hi: 79 },
+  { name: "Ricardo Oliveira", club: "Santos", year: 2015, fame: 4, lo: 79, hi: 86 },
   { name: "Flávio Caça-Rato", club: "Santa Cruz", year: 2013, fame: 3, lo: 62, hi: 74, folk: true },
   { name: "Kerlon Foquinha", club: "Cruzeiro", year: 2007, fame: 1, lo: 55, hi: 71, folk: true },
   { name: "Deivid", club: "Flamengo", year: 2012, fame: 1, lo: 53, hi: 69, folk: true },
@@ -1081,7 +1081,7 @@ const ATA: C[] = [
   { name: "Estêvão", club: "Palmeiras", year: 2024, fame: 4, lo: 76, hi: 85, promessa: true },
   { name: "Tevez", club: "Corinthians", year: 2005, fame: 4, lo: 83, hi: 89 },
   { name: "Depay", club: "Corinthians", year: 2024, fame: 4, lo: 76, hi: 84 },
-  { name: "Jô", club: "Corinthians", year: 2017, fame: 3, lo: 73, hi: 81, folk: true },
+  { name: "Jô", club: "Corinthians", year: 2017, fame: 4, lo: 79, hi: 86, folk: true },
   { name: "Dimba", club: "Goiás", year: 2003, fame: 3, lo: 62, hi: 74, folk: true },
   { name: "Josiel", club: "Paraná", year: 2007, fame: 3, lo: 62, hi: 74, folk: true },
   { name: "Dinei", club: "Corinthians", year: 1999, fame: 3, lo: 62, hi: 74, folk: true },
@@ -1121,7 +1121,7 @@ const ATA: C[] = [
   { name: "John Kennedy", club: "Fluminense", year: 2023, fame: 3, lo: 63, hi: 75, bio: "Fez o gol do título da Libertadores 2023 na prorrogação contra o Boca — e foi expulso comemorando. Atacante de força e faro de gol." },
   { name: "Jean Chera", club: "Santos", year: 2008, fame: 1, lo: 50, hi: 66, bio: "A maior promessa da Vila que o país inteiro esperava — virou a lenda do 'e se…'." },
   { name: "M. Biancucchi (primo do Messi)", club: "Vitória", year: 2013, fame: 1, lo: 53, hi: 69, folk: true, bio: "Primo do Messi que fez fama por conta própria no Nordeste — resenha garantida." },
-  { name: "Paulo Nunes", club: "Grêmio", year: 1996, fame: 3, lo: 65, hi: 77 },
+  { name: "Paulo Nunes", club: "Grêmio", year: 1996, fame: 4, lo: 79, hi: 86 },
   { name: "Marcelo Moreno", club: "Cruzeiro", year: 2014, fame: 3, lo: 65, hi: 77 },
   { name: "Anelka", club: "Atlético-MG (quase)", year: 2014, fame: 4, lo: 77, hi: 87, folk: true, bio: "O craque francês que QUASE vestiu o manto do Galo em 2014 — o reforço bombástico que só existiu na imaginação (e no sonho) da torcida." },
   { name: "Igor Jesus", club: "Botafogo", year: 2024, fame: 3, lo: 67, hi: 77, bio: "Centroavante que explodiu no Botafogo campeão da Libertadores em 2024 e ganhou a Seleção — força e faro de gol." },
@@ -1132,7 +1132,7 @@ const ATA: C[] = [
   { name: "Carlinhos Bala", club: "Sport", year: 2008, fame: 1, lo: 53, hi: 69, folk: true, bio: "Baixinho elétrico e ídolo da torcida pernambucana — puro folclore com a camisa do Sport." },
   { name: "Euller (Filho do Vento)", club: "Vasco", year: 1998, fame: 3, lo: 68, hi: 79, bio: "O 'Filho do Vento' — velocidade fulminante pela ponta, ídolo do Vasco campeão da Libertadores de 98." },
   { name: "Coutinho", club: "Santos", year: 1962, fame: 5, lo: 91, hi: 97, bio: "O parceiro mortal do Pelé no Santos — a dupla que decidia tudo. Faro de gol e tabelinha lendária." },
-  { name: "Edílson", club: "Corinthians", year: 1998, fame: 3, lo: 63, hi: 75 },
+  { name: "Edílson", club: "Corinthians", year: 1998, fame: 4, lo: 79, hi: 86 },
   { name: "Fernandão", club: "Internacional", year: 2006, fame: 4, lo: 83, hi: 89, bio: "Capitão e ídolo eterno do Inter campeão da Libertadores e do Mundo em 2006 — artilheiro decisivo e líder nato." },
   { name: "Pepe", club: "Santos", year: 1962, fame: 5, lo: 91, hi: 97, bio: "O 'Canhão' do Santos de Pelé — chute violento de perna esquerda e um dos maiores artilheiros da história do clube." },
   { name: "Flaco López", club: "Palmeiras", year: 2025, fame: 3, lo: 68, hi: 79, bio: "O Flaco — centroavante argentino que virou artilheiro e xodó do Palmeiras, gol de todo jeito." },
@@ -1235,7 +1235,7 @@ const NOVOS_BR_ATA: C[] = [
   { name: "Pimpão", club: "Botafogo", year: 2016, fame: 3, lo: 63, hi: 75, bio: "Atacante rodado (Rodrigo Pimpão) — faro de gol e cabeceio, xodó folclórico no Botafogo e no Vasco." },
   { name: "Kieza", club: "Bahia", year: 2015, fame: 3, lo: 63, hi: 75, bio: "Centroavante artilheiro do Nordeste — goleador por Bahia, Botafogo e ABC." },
   { name: "Negreiros", club: "Flamengo", year: 2004, fame: 1, lo: 56, hi: 72 },
-  { name: "Marinho", club: "Santos", year: 2020, fame: 3, lo: 74, hi: 82, bio: "Atacante driblador e artilheiro do Santos vice da Libertadores 2020 — melhor da América no ano." },
+  { name: "Marinho", club: "Santos", year: 2020, fame: 4, lo: 79, hi: 86, bio: "Atacante driblador e artilheiro do Santos vice da Libertadores 2020 — melhor da América no ano." },
   { name: "Lucas Pratto", club: "São Paulo", year: 2017, fame: 3, lo: 70, hi: 78, bio: "\u0022El Oso\u0022 — centroavante argentino brigador e goleador do São Paulo." },
   { name: "Ángel Romero", club: "Corinthians", year: 2016, fame: 3, lo: 71, hi: 80, bio: "Atacante paraguaio de faro e chute forte — peça do Corinthians campeão." },
   { name: "Germán Herrera", club: "Corinthians", year: 2008, fame: 3, lo: 64, hi: 76 },
@@ -1508,7 +1508,7 @@ const L34_BR_ZAG: C[] = [
   { name: "Ronaldão", club: "São Paulo", year: 1993, fame: 3, lo: 74, hi: 82, bio: "Zagueiro de liderança do São Paulo bicampeão da Libertadores e do mundo em 92 e 93. Foi convocado às pressas pra Copa de 94 no lugar do Ricardo Gomes e virou campeão do mundo sem entrar em campo." },
 ]
 const L34_BR_MEI: C[] = [
-  { name: "Ricardinho", club: "Corinthians", year: 2000, fame: 3, lo: 74, hi: 83, bio: "Meia canhoto de passe curto e chute de fora, campeão do Mundial de Clubes de 2000 com o Corinthians e campeão do mundo com a Seleção em 2002." },
+  { name: "Ricardinho", club: "Corinthians", year: 2000, fame: 4, lo: 79, hi: 86, bio: "Meia canhoto de passe curto e chute de fora, campeão do Mundial de Clubes de 2000 com o Corinthians e campeão do mundo com a Seleção em 2002." },
 ]
 const L34_EU_ZAG: C[] = [
   // 🇩🇪 Auge escolhido: Arsenal 2015 (Copa da Inglaterra, e a final de 2017 em que
@@ -1533,7 +1533,7 @@ const L33_BR_GOL: C[] = [
   { name: "Viáfara", club: "Vitória", year: 2010, fame: 3, lo: 65, hi: 77, folk: true, bio: "Goleiro colombiano tricampeão baiano com o Vitória e peça do vice da Copa do Brasil de 2010 — e batia pênalti, o que é raríssimo pra goleiro e fez a torcida amar ele." },
 ]
 const L33_BR_ZAG: C[] = [
-  { name: "Márcio Santos", club: "Botafogo", year: 1995, fame: 3, lo: 71, hi: 80, bio: "Zagueiro da Seleção campeã da Copa de 1994 que viveu a melhor fase no Brasil com a camisa do Botafogo campeão brasileiro de 1995." },
+  { name: "Márcio Santos", club: "Botafogo", year: 1995, fame: 4, lo: 79, hi: 86, bio: "Zagueiro da Seleção campeã da Copa de 1994 que viveu a melhor fase no Brasil com a camisa do Botafogo campeão brasileiro de 1995." },
   { name: "Marllon", club: "Remo", year: 2026, fame: 3, lo: 68, hi: 78, bio: "Zagueiro e capitão do Remo na Série A de 2026 — jogou todos os minutos do returno. Antes viveu quatro temporadas de referência no Cuiabá e foi bicampeão paulista com o Corinthians." },
 ]
 const L33_BR_LAT: C[] = [
@@ -1681,7 +1681,7 @@ const L48_BR_GOL: C[] = [
   { name: "Benítez", club: "Internacional", year: 1979, fame: 3, lo: 73, hi: 82 },
 ]
 const L48_BR_LAT: C[] = [
-  { name: "Kléber", club: "Corinthians", year: 2002, fame: 3, lo: 72, hi: 81 },
+  { name: "Kléber", club: "Corinthians", year: 2002, fame: 4, lo: 77, hi: 84 },
   { name: "Alessandro", club: "Corinthians", year: 2012, fame: 3, lo: 72, hi: 80 },
   { name: "Vitinho (Botafogo)", club: "Botafogo", year: 2024, fame: 3, lo: 71, hi: 80 },
   { name: "Mateo Ponte", club: "Botafogo", year: 2024, fame: 2, lo: 68, hi: 78 },
@@ -1721,7 +1721,99 @@ const L48_BR_ATA: C[] = [
   { name: "Joãozinho", club: "Cruzeiro", year: 1976, fame: 4, lo: 83, hi: 90 },
   { name: "Lula", club: "Internacional", year: 1976, fame: 3, lo: 73, hi: 81 },
 ]
-export const CATALOG: Record<Sector, C[]> = { GOL: [...GOL, ...NOVOS_BR_GOL, ...NOVOS_BR2_GOL, ...L29_BR_GOL, ...L31_BR_GOL, ...L33_BR_GOL, ...L37_BR_GOL, ...L45_BR_GOL, ...L48_BR_GOL], LAT: [...LAT, ...NOVOS_BR_LAT, ...NOVOS_BR2_LAT, ...NOVOS_BR3_LAT, ...L24_BR_LAT, ...L27_BR_LAT, ...L29_BR_LAT, ...L31_BR_LAT, ...L33_BR_LAT, ...L37_BR_LAT, ...L45_BR_LAT, ...L48_BR_LAT], ZAG: [...ZAG, ...NOVOS_BR_ZAG, ...NOVOS_BR2_ZAG, ...NOVOS_BR3_ZAG, ...L24_BR_ZAG, ...L31_BR_ZAG, ...L33_BR_ZAG, ...L34_BR_ZAG, ...L45_BR_ZAG, ...L48_BR_ZAG], MEI: [...MEI, ...NOVOS_BR_MEI, ...NOVOS_BR2_MEI, ...NOVOS_BR3_MEI, ...L24_BR_MEI, ...L27_BR_MEI, ...L28_BR_MEI, ...L29_BR_MEI, ...L30_BR_MEI, ...L33_BR_MEI, ...L34_BR_MEI, ...L39_BR_MEI, ...L45_BR_MEI, ...L48_BR_MEI], ATA: [...ATA, ...NOVOS_BR_ATA, ...NOVOS_BR2_ATA, ...NOVOS_BR3_ATA, ...L27_BR_ATA, ...L29_BR_ATA, ...L31_BR_ATA, ...L33_BR_ATA, ...L37_BR_ATA, ...L43_BR_ATA, ...L45_BR_ATA, ...L48_BR_ATA] }
+// 🌐 LOTE 50 (08/12, Diego: "pode publicar todos"): famosos que só existiam fora das salas online (Brasil Oficial, Super Mundial, Champions, regionais e seleções) entram no baralho Brasil. Mesma carta (nome|clube|ano) de lá, sem repetir pessoa no baralho.
+const L50_BR_GOL: C[] = [
+  { name: "Wilson", club: "Figueirense", year: 2010, fame: 3, lo: 63, hi: 75, bio: "Goleiro artilheiro e Grande Ídolo do Figueira, onde também pendurou as luvas em 2024." },
+]
+const L50_BR_LAT: C[] = [
+]
+const L50_BR_ZAG: C[] = [
+  { name: "Zózimo", club: "Bangu", year: 1958, fame: 4, lo: 82, hi: 90 },
+]
+const L50_BR_MEI: C[] = [
+  { name: "Tite", club: "Guarani", year: 1986, fame: 2, lo: 60, hi: 72, bio: "Antes de virar técnico da Seleção, foi volante do Guarani vice-campeão brasileiro de 1986." },
+  { name: "Marcos Senna (São Caetano)", club: "São Caetano", year: 2002, fame: 3, lo: 74, hi: 85 },
+]
+const L50_BR_ATA: C[] = [
+  { name: "Gabriel Martinelli", club: "Ituano", year: 2019, fame: 3, lo: 70, hi: 80, bio: "Começou no Ituano em 2018 antes de virar Arsenal e Seleção.", promessa: true },
+  { name: "Julinho", club: "Portuguesa", year: 1954, fame: 4, lo: 81, hi: 92 },
+  { name: "Keirrison", club: "Coritiba", year: 2008, fame: 3, lo: 70, hi: 80, bio: "Dividiu a artilharia do Brasileirão de 2008 com 21 gols e fez 41 no ano — aí o Palmeiras foi buscar.", promessa: true },
+  { name: "Edil Highlander", club: "Confiança", year: 2002, fame: 2, lo: 60, hi: 72, bio: "Artilheiro rodado de Vasco a Venezuela e Portugal, indicado ao Confiança em 2002." },
+  { name: "Pedro Rocha", club: "Remo", year: 2025, fame: 3, lo: 66, hi: 77, bio: "Artilheiro da Série B de 2025 com 15 gols (19 no ano pelo Remo) no acesso que acabou com 31 anos longe da elite." },
+]
+// 🆕 Lote 51 (11/12, pedido do Diego): famosos de 2020–2026 que ainda não tinham carta — sem lenda, todas as categorias
+const L51_BR_GOL: C[] = [
+  { name: "Hugo Souza", club: "Corinthians", year: 2024, fame: 3, lo: 68, hi: 78 },
+  { name: "Tadeu", club: "Goiás", year: 2023, fame: 1, lo: 55, hi: 66 },
+]
+const L51_BR_LAT: C[] = [
+  { name: "Mayke", club: "Palmeiras", year: 2022, fame: 3, lo: 68, hi: 78 },
+  { name: "Lucas Piton", club: "Vasco", year: 2024, fame: 3, lo: 68, hi: 78 },
+  { name: "Alex Sandro", club: "Flamengo", year: 2025, fame: 3, lo: 70, hi: 79 },
+  { name: "Khellven", club: "Athletico-PR", year: 2022, fame: 3, lo: 68, hi: 78 },
+  { name: "Diogo Barbosa", club: "Fluminense", year: 2023, fame: 1, lo: 55, hi: 66 },
+  { name: "Marçal", club: "Botafogo", year: 2023, fame: 1, lo: 55, hi: 66 },
+  { name: "Igor Vinícius", club: "São Paulo", year: 2021, fame: 1, lo: 55, hi: 66 },
+]
+const L51_BR_ZAG: C[] = [
+  { name: "Nathan Silva", club: "Atlético-MG", year: 2021, fame: 1, lo: 55, hi: 66 },
+  { name: "Robert Renan", club: "Internacional", year: 2023, fame: 1, lo: 55, hi: 66 },
+  { name: "Ignácio", club: "Fluminense", year: 2025, fame: 1, lo: 55, hi: 66 },
+]
+const L51_BR_MEI: C[] = [
+  { name: "De la Cruz", club: "Flamengo", year: 2024, fame: 4, lo: 80, hi: 89 },
+  { name: "Nacho Fernández", club: "Atlético-MG", year: 2021, fame: 4, lo: 79, hi: 88 },
+  { name: "Zé Rafael", club: "Palmeiras", year: 2022, fame: 3, lo: 68, hi: 78 },
+  { name: "Aníbal Moreno", club: "Palmeiras", year: 2024, fame: 3, lo: 68, hi: 78 },
+  { name: "Erick Pulgar", club: "Flamengo", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Gregore", club: "Botafogo", year: 2024, fame: 3, lo: 68, hi: 78 },
+  { name: "Zaracho", club: "Atlético-MG", year: 2021, fame: 3, lo: 68, hi: 78 },
+  { name: "Payet", club: "Vasco", year: 2023, fame: 3, lo: 70, hi: 79 },
+  { name: "Martinelli", club: "Fluminense", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Saúl Ñíguez", club: "Flamengo", year: 2025, fame: 3, lo: 68, hi: 78 },
+  { name: "Matheus Henrique", club: "Cruzeiro", year: 2024, fame: 3, lo: 68, hi: 78 },
+  { name: "Caio Alexandre", club: "Bahia", year: 2024, fame: 3, lo: 68, hi: 78 },
+  { name: "Terans", club: "Athletico-PR", year: 2022, fame: 3, lo: 68, hi: 78 },
+  { name: "Erick", club: "Athletico-PR", year: 2022, fame: 3, lo: 68, hi: 78 },
+  { name: "Lucas Evangelista", club: "Red Bull Bragantino", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Battaglia", club: "Atlético-MG", year: 2024, fame: 3, lo: 68, hi: 78 },
+  { name: "Lucas Romero", club: "Cruzeiro", year: 2024, fame: 3, lo: 68, hi: 78 },
+  { name: "Christian", club: "Cruzeiro", year: 2025, fame: 3, lo: 68, hi: 78 },
+  { name: "Pablo Maia", club: "São Paulo", year: 2023, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Rodrigo Nestor", club: "São Paulo", year: 2023, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Patrick de Paula", club: "Palmeiras", year: 2020, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Gabriel Menino", club: "Palmeiras", year: 2020, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Alexsander", club: "Fluminense", year: 2023, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Igor Gomes", club: "São Paulo", year: 2021, fame: 1, lo: 55, hi: 66 },
+  { name: "Matías Rojas", club: "Corinthians", year: 2023, fame: 1, lo: 55, hi: 66 },
+  { name: "Medel", club: "Vasco", year: 2023, fame: 1, lo: 55, hi: 66 },
+  { name: "Thaciano", club: "Bahia", year: 2023, fame: 1, lo: 55, hi: 66 },
+  { name: "Alex Santana", club: "Athletico-PR", year: 2022, fame: 1, lo: 55, hi: 66 },
+]
+const L51_BR_ATA: C[] = [
+  { name: "Savarino", club: "Botafogo", year: 2024, fame: 3, lo: 68, hi: 78 },
+  { name: "Júnior Santos", club: "Botafogo", year: 2024, fame: 3, lo: 68, hi: 78 },
+  { name: "Samuel Lino", club: "Flamengo", year: 2025, fame: 3, lo: 68, hi: 78 },
+  { name: "Canobbio", club: "Athletico-PR", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Diego Costa", club: "Atlético-MG", year: 2021, fame: 3, lo: 68, hi: 78 },
+  { name: "Lucero", club: "Fortaleza", year: 2024, fame: 3, lo: 68, hi: 78 },
+  { name: "Moisés", club: "Fortaleza", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Mendoza", club: "Ceará", year: 2022, fame: 3, lo: 68, hi: 78 },
+  { name: "Serna", club: "Fluminense", year: 2025, fame: 3, lo: 68, hi: 78 },
+  { name: "Rafael Navarro", club: "Atlético-MG", year: 2025, fame: 3, lo: 68, hi: 78 },
+  { name: "Marcos Leonardo", club: "Santos", year: 2023, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Gabriel Veron", club: "Palmeiras", year: 2020, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Kauã Elias", club: "Fluminense", year: 2024, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Breno Lopes", club: "Palmeiras", year: 2020, fame: 1, lo: 55, hi: 66 },
+  { name: "Eduardo Vargas", club: "Atlético-MG", year: 2021, fame: 1, lo: 55, hi: 66 },
+  { name: "Pedro Raul", club: "Goiás", year: 2021, fame: 1, lo: 55, hi: 66 },
+  { name: "Douglas Costa", club: "Grêmio", year: 2021, fame: 1, lo: 55, hi: 66 },
+  { name: "Eduardo Sasha", club: "Red Bull Bragantino", year: 2023, fame: 1, lo: 55, hi: 66 },
+  { name: "Thiago Borbas", club: "Red Bull Bragantino", year: 2024, fame: 1, lo: 55, hi: 66 },
+  { name: "Saulo Mineiro", club: "Ceará", year: 2023, fame: 1, lo: 55, hi: 66 },
+  { name: "Luan Cândido", club: "Red Bull Bragantino", year: 2023, fame: 1, lo: 55, hi: 66 },
+]
+export const CATALOG: Record<Sector, C[]> = { GOL: [...GOL, ...NOVOS_BR_GOL, ...NOVOS_BR2_GOL, ...L29_BR_GOL, ...L31_BR_GOL, ...L33_BR_GOL, ...L37_BR_GOL, ...L45_BR_GOL, ...L48_BR_GOL, ...L50_BR_GOL, ...L51_BR_GOL], LAT: [...LAT, ...NOVOS_BR_LAT, ...NOVOS_BR2_LAT, ...NOVOS_BR3_LAT, ...L24_BR_LAT, ...L27_BR_LAT, ...L29_BR_LAT, ...L31_BR_LAT, ...L33_BR_LAT, ...L37_BR_LAT, ...L45_BR_LAT, ...L48_BR_LAT, ...L50_BR_LAT, ...L51_BR_LAT], ZAG: [...ZAG, ...NOVOS_BR_ZAG, ...NOVOS_BR2_ZAG, ...NOVOS_BR3_ZAG, ...L24_BR_ZAG, ...L31_BR_ZAG, ...L33_BR_ZAG, ...L34_BR_ZAG, ...L45_BR_ZAG, ...L48_BR_ZAG, ...L50_BR_ZAG, ...L51_BR_ZAG], MEI: [...MEI, ...NOVOS_BR_MEI, ...NOVOS_BR2_MEI, ...NOVOS_BR3_MEI, ...L24_BR_MEI, ...L27_BR_MEI, ...L28_BR_MEI, ...L29_BR_MEI, ...L30_BR_MEI, ...L33_BR_MEI, ...L34_BR_MEI, ...L39_BR_MEI, ...L45_BR_MEI, ...L48_BR_MEI, ...L50_BR_MEI, ...L51_BR_MEI], ATA: [...ATA, ...NOVOS_BR_ATA, ...NOVOS_BR2_ATA, ...NOVOS_BR3_ATA, ...L27_BR_ATA, ...L29_BR_ATA, ...L31_BR_ATA, ...L33_BR_ATA, ...L37_BR_ATA, ...L43_BR_ATA, ...L45_BR_ATA, ...L48_BR_ATA, ...L50_BR_ATA, ...L51_BR_ATA] }
 
 // ─── BARALHO ALTERNATIVO: AUGES DA LIGA EUROPA ───────────────────────
 // Baralho paralelo, escolhido no início (partida rápida / carreira). Mesmas
@@ -1739,18 +1831,18 @@ const GOL_EU: C[] = [
   { name: "Dino Zoff", club: "Juventus", year: 1978, fame: 5, lo: 90, hi: 95 },
   { name: "Peter Schmeichel", club: "Man United", year: 1999, fame: 5, lo: 89, hi: 95 },
   { name: "Petr Čech", club: "Chelsea", year: 2005, fame: 5, lo: 90, hi: 96 },
-  { name: "Thibaut Courtois", club: "Real Madrid", year: 2022, fame: 4, lo: 86, hi: 92 },
+  { name: "Thibaut Courtois", club: "Real Madrid", year: 2022, fame: 5, lo: 86, hi: 93 },
   { name: "Jan Oblak", club: "Atlético de Madrid", year: 2019, fame: 4, lo: 85, hi: 91 },
   { name: "Gianluigi Donnarumma", club: "PSG", year: 2023, fame: 4, lo: 82, hi: 88 },
   { name: "Dida", club: "Milan", year: 2007, fame: 5, lo: 89, hi: 96 },
   { name: "Fabien Barthez", club: "Man United", year: 2000, fame: 4, lo: 78, hi: 86 },
   { name: "Víctor Valdés", club: "Barcelona", year: 2011, fame: 4, lo: 78, hi: 86 },
-  { name: "Pepe Reina", club: "Liverpool", year: 2009, fame: 3, lo: 75, hi: 82 },
+  { name: "Pepe Reina", club: "Liverpool", year: 2009, fame: 4, lo: 80, hi: 87 },
   { name: "Júlio César", club: "Inter", year: 2010, fame: 4, lo: 86, hi: 92 },
   { name: "Alisson", club: "Liverpool", year: 2019, fame: 4, lo: 86, hi: 92 },
   { name: "Ederson", club: "Man City", year: 2019, fame: 4, lo: 83, hi: 89 },
   { name: "David Seaman", club: "Arsenal", year: 1998, fame: 4, lo: 80, hi: 87 },
-  { name: "Jens Lehmann", club: "Arsenal", year: 2006, fame: 3, lo: 74, hi: 81 },
+  { name: "Jens Lehmann", club: "Arsenal", year: 2006, fame: 4, lo: 79, hi: 86 },
   { name: "Gordon Banks", club: "Leicester", year: 1966, fame: 5, lo: 90, hi: 95 },
   { name: "André Onana", club: "Inter", year: 2023, fame: 3, lo: 72, hi: 79 },
   { name: "Jerzy Dudek", club: "Liverpool", year: 2005, fame: 3, lo: 76, hi: 83, folk: true },
@@ -1777,6 +1869,7 @@ const GOL_EU: C[] = [
   { name: "Brad Friedel", club: "Blackburn", year: 2004, fame: 4, lo: 76, hi: 86, bio: "O muro americano da Premier League — 310 jogos seguidos sem faltar um, reflexos de gato e até gol marcado. Respeito eterno na Inglaterra." },
 ]
 const LAT_EU: C[] = [
+  { name: "Lilian Thuram", club: "Juventus", year: 2002, fame: 5, lo: 88, hi: 94 },
   { name: "Leighton Baines", club: "Everton", year: 2012, fame: 3, lo: 75, hi: 83, bio: "Lateral-esquerdo inglês de cruzamento e falta afiados — xodó do Everton." },
   { name: "Lucas Digne", club: "Everton", year: 2020, fame: 3, lo: 74, hi: 82 },
   { name: "Marcel Schmelzer", club: "Dortmund", year: 2013, fame: 3, lo: 67, hi: 79 },
@@ -1821,7 +1914,7 @@ const LAT_EU: C[] = [
   { name: "César Azpilicueta", club: "Chelsea", year: 2017, fame: 4, lo: 77, hi: 85, bio: "O capitão-faz-tudo do Chelsea — lateral dos dois lados e zagueiro, intocável no título inglês de 2017 e campeão da Champions." },
   { name: "Royston Drenthe", club: "Real Madrid", year: 2008, fame: 1, lo: 52, hi: 68, folk: true, bio: "A promessa galáctica que trocou o Bernabéu pelo rap — talento de sobra, foco nem tanto. Folclore mundial." },
   { name: "Pablo Armero", club: "Napoli", year: 2013, fame: 1, lo: 50, hi: 66, bio: "O colombiano da dancinha — memes, sorriso e um futebol que oscilava entre Seleção e resenha." },
-  { name: "Benjamin Pavard", club: "Bayern", year: 2020, fame: 3, lo: 75, hi: 82, bio: "Lateral-direito francês campeão da Champions pelo Bayern — eternizado pelo golaço de voleio na Copa de 2018." },
+  { name: "Benjamin Pavard", club: "Bayern", year: 2020, fame: 4, lo: 80, hi: 87, bio: "Lateral-direito francês campeão da Champions pelo Bayern — eternizado pelo golaço de voleio na Copa de 2018." },
   { name: "Giovanni van Bronckhorst", club: "Barcelona", year: 2006, fame: 3, lo: 75, hi: 82, bio: "Lateral-esquerdo holandês campeão da Champions pelo Barça — canhota afiada na bola parada e vice do Mundial de 2010 com a Holanda." },
   { name: "Gonzalo Montiel", club: "Sevilla", year: 2023, fame: 3, lo: 72, hi: 80, bio: "Lateral-direito argentino — bateu o pênalti que deu a Copa do Mundo de 2022, e faturou a Europa League pelo Sevilla." },
   { name: "Nicolás Tagliafico", club: "Ajax", year: 2019, fame: 3, lo: 72, hi: 80, bio: "Lateral-esquerdo argentino raçudo — titular do Ajax semifinalista da Champions de 2019 e campeão do mundo em 2022." },
@@ -1879,15 +1972,14 @@ const ZAG_EU: C[] = [
   { name: "Alessandro Nesta", club: "Milan", year: 2004, fame: 5, lo: 90, hi: 96 },
   { name: "Thiago Silva", club: "Milan", year: 2011, fame: 5, lo: 89, hi: 95 },
   { name: "Carles Puyol", club: "Barcelona", year: 2010, fame: 5, lo: 89, hi: 95 },
-  { name: "Virgil van Dijk", club: "Liverpool", year: 2019, fame: 4, lo: 87, hi: 93 },
+  { name: "Virgil van Dijk", club: "Liverpool", year: 2019, fame: 5, lo: 86, hi: 92 },
   { name: "Nemanja Vidić", club: "Man United", year: 2009, fame: 5, lo: 88, hi: 94 },
   { name: "Rio Ferdinand", club: "Man United", year: 2008, fame: 5, lo: 88, hi: 94 },
   { name: "John Terry", club: "Chelsea", year: 2007, fame: 5, lo: 88, hi: 94 },
-  { name: "Gerard Piqué", club: "Barcelona", year: 2011, fame: 4, lo: 85, hi: 91 },
+  { name: "Gerard Piqué", club: "Barcelona", year: 2011, fame: 5, lo: 85, hi: 91, bio: "Zagueiro do Barcelona campeão da Champions em 2011. Pelo clube, conquistou 30 títulos, incluindo três Champions e oito Ligas. Pela Espanha, ganhou a Copa de 2010 e a Euro de 2012." },
   { name: "Lúcio", club: "Inter", year: 2010, fame: 5, lo: 88, hi: 94 },
-  { name: "Lilian Thuram", club: "Juventus", year: 2002, fame: 5, lo: 88, hi: 94 },
   { name: "Jaap Stam", club: "Man United", year: 1999, fame: 4, lo: 85, hi: 91 },
-  { name: "Marcel Desailly", club: "Chelsea", year: 2000, fame: 4, lo: 82, hi: 88 },
+  { name: "Marcel Desailly", club: "Milan", year: 1994, fame: 5, lo: 89, hi: 95 },
   { name: "Walter Samuel", club: "Inter", year: 2010, fame: 4, lo: 81, hi: 87 },
   { name: "Jamie Carragher", club: "Liverpool", year: 2007, fame: 4, lo: 77, hi: 85 },
   { name: "Pepe", club: "Real Madrid", year: 2012, fame: 4, lo: 78, hi: 86, folk: true, bio: "O zagueiro mais durão (e polêmico) do Real. Raça, marcação feroz e longevidade absurda." },
@@ -1917,7 +2009,7 @@ const ZAG_EU: C[] = [
   { name: "Aymeric Laporte", club: "Man City", year: 2021, fame: 4, lo: 79, hi: 86, bio: "Zagueiro canhoto de saída de bola refinada — peça dos títulos do City de Guardiola antes de defender a Espanha." },
   { name: "José María Giménez", club: "Atlético de Madrid", year: 2019, fame: 3, lo: 74, hi: 81, bio: "Zagueiro uruguaio de marcação feroz e jogo aéreo — parceria histórica com Godín na muralha do Atlético de Simeone." },
   { name: "Lisandro Martínez", club: "Man United", year: 2023, fame: 3, lo: 74, hi: 81, bio: "‘Carnicero’ — zagueiro-canhoto argentino baixinho e brabo, campeão do mundo em 2022 e muralha raçuda do Manchester United." },
-  { name: "Nicolás Otamendi", club: "Man City", year: 2018, fame: 3, lo: 74, hi: 81, bio: "‘General’ argentino de marcação truculenta — bicampeão inglês pelo City e pilar eterno da seleção campeã do mundo em 2022." },
+  { name: "Nicolás Otamendi", club: "Man City", year: 2018, fame: 4, lo: 80, hi: 87, bio: "‘General’ argentino de marcação truculenta — bicampeão inglês pelo City e pilar eterno da seleção campeã do mundo em 2022." },
   // 👑 VIROU LENDA por ordem do Diego (22/09): *"além desse Koeman zagueiro, quero
   //    que vire lenda"*. Ele cabe: 253 gols de zagueiro, campeão europeu de seleção
   //    em 88 e o gol do título de Wembley em 92. Nível subiu pra faixa de lenda.
@@ -1945,7 +2037,7 @@ const ZAG_EU: C[] = [
 const MEI_EU: C[] = [
   { name: "Joseph Minala (Benjamin Button)", club: "Lazio", year: 2014, fame: 1, lo: 47, hi: 63, folk: true, bio: "O 'Benjamin Button' do futebol — camaronês da base da Lazio que virou meme em 2014 por parecer ter 40 anos aos 17. A idade foi confirmada; o folclore ficou." },
   { name: "Payet", club: "Marseille", year: 2017, fame: 4, lo: 77, hi: 84 },
-  { name: "Petit", club: "Arsenal", year: 1998, fame: 3, lo: 74, hi: 81 },
+  { name: "Petit", club: "Arsenal", year: 1998, fame: 4, lo: 78, hi: 85 },
   { name: "Deschamps", club: "Juventus", year: 1998, fame: 4, lo: 79, hi: 86 },
   { name: "Xavi Simons", club: "RB Leipzig", year: 2024, fame: 3, lo: 74, hi: 82 },
   { name: "Warren Zaïre-Emery", club: "PSG", year: 2025, fame: 3, lo: 72, hi: 83, promessa: true },
@@ -1999,7 +2091,7 @@ const MEI_EU: C[] = [
   { name: "Gavi", club: "Barcelona", year: 2022, fame: 3, lo: 77, hi: 87, promessa: true },
   { name: "Martin Ødegaard", club: "Arsenal", year: 2023, fame: 4, lo: 83, hi: 89 },
   { name: "Renato Sanches", club: "Bayern", year: 2016, fame: 3, lo: 72, hi: 86, promessa: true, folk: true },
-  { name: "Casemiro", club: "Real Madrid", year: 2017, fame: 4, lo: 83, hi: 89 },
+  { name: "Casemiro", club: "Real Madrid", year: 2017, fame: 5, lo: 86, hi: 92 },
   { name: "David Silva", club: "Man City", year: 2013, fame: 4, lo: 83, hi: 89 },
   { name: "Bernardo Silva", club: "Man City", year: 2022, fame: 4, lo: 82, hi: 88 },
   { name: "Pavel Nedvěd", club: "Juventus", year: 2003, fame: 5, lo: 90, hi: 96 },
@@ -2009,7 +2101,7 @@ const MEI_EU: C[] = [
   { name: "Esteban Cambiasso", club: "Inter", year: 2010, fame: 4, lo: 80, hi: 86 },
   { name: "Willian", club: "Chelsea", year: 2016, fame: 3, lo: 72, hi: 79 },
   { name: "Oscar", club: "Chelsea", year: 2014, fame: 3, lo: 72, hi: 79 },
-  { name: "Ramires", club: "Chelsea", year: 2013, fame: 3, lo: 70, hi: 76 },
+  { name: "Ramires", club: "Chelsea", year: 2013, fame: 4, lo: 77, hi: 85 },
   { name: "Fernandinho", club: "Man City", year: 2018, fame: 4, lo: 78, hi: 86 },
   { name: "Fabinho", club: "Liverpool", year: 2019, fame: 4, lo: 78, hi: 86 },
   { name: "Gilberto Silva", club: "Arsenal", year: 2004, fame: 4, lo: 78, hi: 86 },
@@ -2020,7 +2112,7 @@ const MEI_EU: C[] = [
   { name: "Momo Sissoko", club: "Liverpool", year: 2006, fame: 3, lo: 67, hi: 75 },
   { name: "Diego Maradona", club: "Napoli", year: 1987, fame: 5, lo: 95, hi: 99 },
   { name: "Bobby Charlton", club: "Man United", year: 1966, fame: 5, lo: 92, hi: 97 },
-  { name: "Frank Rijkaard", club: "Milan", year: 1989, fame: 4, lo: 86, hi: 92 },
+  { name: "Frank Rijkaard", club: "Milan", year: 1990, fame: 5, lo: 85, hi: 91, bio: "Bicampeão europeu pelo Milan em 1989 e 1990. Marcou o gol do título contra o Benfica e fez dois na decisão do Intercontinental de 1990. Campeão europeu pelo Ajax em 1995 e da Euro 1988 pela Holanda." },
   { name: "Gheorghe Hagi", club: "Galatasaray", year: 2000, fame: 4, lo: 86, hi: 92 },
   { name: "Rui Costa", club: "Milan", year: 2001, fame: 4, lo: 83, hi: 89 },
   { name: "Yaya Touré", club: "Man City", year: 2014, fame: 4, lo: 83, hi: 89 },
@@ -2062,7 +2154,7 @@ const MEI_EU: C[] = [
   { name: "Gerson", club: "Marseille", year: 2022, fame: 3, lo: 74, hi: 81 },
   { name: "Lucas Silva", club: "Real Madrid", year: 2015, fame: 1, lo: 54, hi: 70, folk: true },
   { name: "Mauro Silva", club: "Deportivo La Coruña", year: 1996, fame: 4, lo: 80, hi: 86 },
-  { name: "Ljungberg", club: "Arsenal", year: 2004, fame: 3, lo: 74, hi: 81, bio: "O sueco ruivo dos Invencíveis do Arsenal — chegada surpresa pela direita e faro de gol nos momentos decisivos." },
+  { name: "Ljungberg", club: "Arsenal", year: 2004, fame: 4, lo: 79, hi: 86, bio: "O sueco ruivo dos Invencíveis do Arsenal — chegada surpresa pela direita e faro de gol nos momentos decisivos." },
   { name: "Alfie Haaland (pai do Erling)", club: "Man City", year: 2001, fame: 1, lo: 53, hi: 69, folk: true, bio: "Volante/zagueiro norueguês raçudo de Leeds e Manchester City — e, claro, o pai do fenômeno Erling. Eternizado na rivalidade com Roy Keane." },
   { name: "David Beckham", club: "Man United", year: 1999, fame: 5, lo: 91, hi: 97, bio: "O rei da bola parada — cruzamento e falta milimétricos pela direita do United da tríplice coroa. Ícone dentro e fora de campo." },
   { name: "Declan Rice", club: "Arsenal", year: 2024, fame: 4, lo: 80, hi: 86, bio: "Volante-motor da Inglaterra — desarme, fôlego e saída de bola que fizeram dele a espinha do meio do Arsenal e do West Ham." },
@@ -2111,7 +2203,7 @@ const ATA_EU: C[] = [
   { name: "Martinelli", club: "Arsenal", year: 2023, fame: 3, lo: 74, hi: 82 },
   { name: "Viktor Gyökeres", club: "Sporting", year: 2024, fame: 4, lo: 82, hi: 88 },
   { name: "Nico Williams", club: "Athletic Bilbao", year: 2024, fame: 4, lo: 79, hi: 86 },
-  { name: "Gareth Bale", club: "Real Madrid", year: 2016, fame: 4, lo: 86, hi: 92 },
+  { name: "Gareth Bale", club: "Real Madrid", year: 2018, fame: 5, lo: 90, hi: 96, bio: "Cinco Champions pelo Real Madrid. Na final de 2018, saiu do banco, marcou duas vezes contra o Liverpool e foi eleito o melhor em campo. Um dos gols foi de bicicleta." },
   { name: "Eden Hazard", club: "Chelsea", year: 2015, fame: 5, lo: 90, hi: 96 },
   { name: "Son Heung-min", club: "Tottenham", year: 2020, fame: 4, lo: 83, hi: 89 },
   { name: "Ali Dia (o falso primo do Weah)", club: "Southampton", year: 1996, fame: 1, lo: 48, hi: 64, folk: true, bio: "Entrou no Southampton fingindo ser primo do George Weah. Jogou 53 minutos, foi substituído e sumiu — a maior trapaça do futebol." },
@@ -2161,7 +2253,7 @@ const ATA_EU: C[] = [
   { name: "Arjen Robben", club: "Bayern", year: 2013, fame: 5, lo: 90, hi: 96 },
   { name: "Franck Ribéry", club: "Bayern", year: 2013, fame: 5, lo: 90, hi: 96 },
   { name: "Fernando Torres", club: "Liverpool", year: 2008, fame: 4, lo: 83, hi: 89 },
-  { name: "David Villa", club: "Barcelona", year: 2010, fame: 4, lo: 83, hi: 89 },
+  { name: "David Villa", club: "Valencia", year: 2009, fame: 5, lo: 86, hi: 92, bio: "El Guaje, maior artilheiro da Espanha: 59 gols em 98 jogos. Foram 129 gols em cinco temporadas pelo Valencia, incluindo 28 em 33 partidas de La Liga em 2008/09. Campeão e artilheiro da Euro 2008, campeão mundial em 2010 e autor de um gol na final da Champions de 2011 pelo Barcelona." },
   { name: "Robinho", club: "Real Madrid", year: 2007, fame: 4, lo: 80, hi: 86 },
   { name: "Hulk", club: "Porto", year: 2012, fame: 4, lo: 79, hi: 85 },
   { name: "Filippo Inzaghi", club: "Milan", year: 2003, fame: 5, lo: 88, hi: 96 },
@@ -2173,7 +2265,7 @@ const ATA_EU: C[] = [
   { name: "Robbie Fowler", club: "Liverpool", year: 1996, fame: 4, lo: 77, hi: 84 },
   { name: "Dwight Yorke", club: "Man United", year: 1999, fame: 4, lo: 80, hi: 87 },
   { name: "Andy Cole", club: "Man United", year: 1999, fame: 4, lo: 78, hi: 85 },
-  { name: "Hakan Şükür", club: "Galatasaray", year: 2000, fame: 3, lo: 74, hi: 81 },
+  { name: "Hakan Şükür", club: "Galatasaray", year: 2000, fame: 4, lo: 79, hi: 87 },
   { name: "Dirk Kuyt", club: "Liverpool", year: 2008, fame: 3, lo: 70, hi: 78 },
   { name: "Amauri", club: "Juventus", year: 2009, fame: 3, lo: 67, hi: 76 },
   { name: "Peter Crouch", club: "Liverpool", year: 2006, fame: 3, lo: 65, hi: 77, folk: true },
@@ -2196,10 +2288,10 @@ const ATA_EU: C[] = [
   { name: "Miroslav Klose", club: "Bayern", year: 2007, fame: 5, lo: 90, hi: 96 },
   { name: "Giovane Élber", club: "Bayern", year: 2001, fame: 4, lo: 80, hi: 86 },
   { name: "Márcio Amoroso", club: "Dortmund", year: 2002, fame: 4, lo: 80, hi: 86 },
-  { name: "Sonny Anderson", club: "Lyon", year: 2000, fame: 3, lo: 74, hi: 81 },
+  { name: "Sonny Anderson", club: "Lyon", year: 2000, fame: 4, lo: 79, hi: 86 },
   { name: "Grafite", club: "Wolfsburg", year: 2009, fame: 4, lo: 80, hi: 86 },
   { name: "Vágner Love", club: "CSKA Moscou", year: 2008, fame: 3, lo: 70, hi: 78 },
-  { name: "Aílton", club: "Werder Bremen", year: 2004, fame: 3, lo: 70, hi: 78, folk: true },
+  { name: "Aílton", club: "Werder Bremen", year: 2004, fame: 4, lo: 78, hi: 86, folk: true },
   { name: "Mario Balotelli", club: "Man City", year: 2012, fame: 4, lo: 78, hi: 90, folk: true },
   { name: "Nicklas Bendtner", club: "Arsenal", year: 2009, fame: 1, lo: 56, hi: 72, folk: true },
   { name: "Djibril Cissé", club: "Liverpool", year: 2005, fame: 3, lo: 68, hi: 77, folk: true },
@@ -2210,7 +2302,7 @@ const ATA_EU: C[] = [
   { name: "Ousmane Dembélé", club: "PSG", year: 2024, fame: 5, lo: 90, hi: 96 },
   { name: "Paulo Dybala", club: "Juventus", year: 2018, fame: 4, lo: 83, hi: 89 },
   { name: "Mauro Icardi", club: "Inter", year: 2018, fame: 4, lo: 80, hi: 86 },
-  { name: "Antoine Griezmann", club: "Atlético de Madrid", year: 2018, fame: 4, lo: 86, hi: 92 },
+  { name: "Antoine Griezmann", club: "Atlético de Madrid", year: 2018, fame: 5, lo: 85, hi: 91, bio: "Maior artilheiro da história do Atlético de Madrid. Fez dois gols na final da Europa League de 2018 e venceu a Supercopa da UEFA no mesmo ano. Campeão mundial com a França em 2018 e melhor jogador e artilheiro da Euro 2016." },
   { name: "Patrick Kluivert", club: "Barcelona", year: 2000, fame: 4, lo: 83, hi: 89 },
   { name: "Jürgen Klinsmann", club: "Inter", year: 1990, fame: 4, lo: 83, hi: 89 },
   { name: "Diego Forlán", club: "Atlético de Madrid", year: 2010, fame: 4, lo: 83, hi: 89 },
@@ -2219,7 +2311,7 @@ const ATA_EU: C[] = [
   { name: "Emilio Butragueño", club: "Real Madrid", year: 1986, fame: 4, lo: 82, hi: 88 },
   { name: "Davor Šuker", club: "Real Madrid", year: 1998, fame: 4, lo: 82, hi: 88 },
   { name: "Nwankwo Kanu", club: "Arsenal", year: 2002, fame: 3, lo: 74, hi: 81 },
-  { name: "Totò Schillaci", club: "Juventus", year: 1990, fame: 3, lo: 74, hi: 82, folk: true },
+  { name: "Totò Schillaci", club: "Juventus", year: 1990, fame: 4, lo: 78, hi: 86, folk: true },
   { name: "George Best", club: "Man United", year: 1968, fame: 5, lo: 92, hi: 97 },
   { name: "Hugo Sánchez", club: "Real Madrid", year: 1990, fame: 5, lo: 92, hi: 97 },
   { name: "Denis Law", club: "Man United", year: 1968, fame: 5, lo: 92, hi: 97 },
@@ -2234,7 +2326,7 @@ const ATA_EU: C[] = [
   { name: "Gabigol", club: "Inter", year: 2017, fame: 1, lo: 58, hi: 72, folk: true, bio: "Passagem apagada pela Itália, longe dos gramados que o fariam ídolo — antes da fase de decisões e taças de volta ao Brasil." },
   { name: "Keirrison", club: "Barcelona", year: 2009, fame: 1, lo: 50, hi: 66, folk: true },
   { name: "Afonso Alves", club: "Middlesbrough", year: 2008, fame: 1, lo: 56, hi: 72, folk: true },
-  { name: "El Hadji Diouf", club: "Liverpool", year: 2003, fame: 1, lo: 57, hi: 73, folk: true },
+  { name: "El Hadji Diouf", club: "Liverpool", year: 2003, fame: 3, lo: 66, hi: 76, folk: true },
   { name: "Kerlon", club: "Chievo", year: 2008, fame: 1, lo: 55, hi: 71, folk: true },
   { name: "Michael Olise", club: "Bayern", year: 2024, fame: 4, lo: 79, hi: 86 },
   { name: "Pedro", club: "Fiorentina", year: 2020, fame: 1, lo: 56, hi: 72, folk: true },
@@ -2362,7 +2454,7 @@ const L24_EU_MEI: C[] = [
   { name: 'Renato Ibarra', club: 'Vitesse', year: 2015, fame: 3, lo: 63, hi: 75, bio: 'Ponta driblador equatoriano formado no Ajax, com anos de destaque no América do México.' },
 ]
 const L24_EU_ATA: C[] = [
-  { name: 'Alen Bokšić', club: 'Marseille', year: 1993, fame: 3, lo: 74, hi: 82, bio: 'Campeão da Champions e artilheiro do Francês pelo Marseille em 93 — depois Lazio e Juventus.' },
+  { name: 'Alen Bokšić', club: 'Marseille', year: 1993, fame: 4, lo: 80, hi: 87, bio: 'Campeão da Champions e artilheiro do Francês pelo Marseille em 93 — depois Lazio e Juventus.' },
   { name: 'Ivica Olić', club: 'Bayern', year: 2010, fame: 3, lo: 67, hi: 77, bio: 'Guerreiro croata que não parava nunca — hat-trick na semi da Champions contra o Lyon.' },
   { name: 'Eduardo da Silva', club: 'Arsenal', year: 2007, fame: 3, lo: 71, hi: 80, bio: 'Brasileiro naturalizado croata, artilheiro nato do Arsenal de Wenger — a carreira virou do avesso depois de uma fratura brutal em 2008.' },
   { name: 'Allan Simonsen', club: 'Mönchengladbach', year: 1977, fame: 5, lo: 90, hi: 97, bio: 'Bola de Ouro de 1977 e o único jogador a marcar nas finais das três copas europeias — o maior dinamarquês de todos.' },
@@ -2525,13 +2617,13 @@ const L35_EU_ZAG: C[] = [
   { name: "Miranda", club: "Atlético de Madrid", year: 2014, fame: 4, lo: 79, hi: 86, bio: "Paredão do Atlético de Madrid do Simeone — campeão espanhol de 2014 e finalista da Champions, com Godín ao lado." },
   { name: "Fabricio Coloccini", club: "Newcastle", year: 2012, fame: 3, lo: 68, hi: 78, bio: "Zagueiro argentino da cabeleira inconfundível, capitão do Newcastle por anos." },
   { name: "Danny Blind", club: "Ajax", year: 1995, fame: 3, lo: 73, hi: 81, bio: "Capitão do Ajax campeão da Champions de 1995 — o pai do Daley Blind." },
-  { name: "Jorge Costa", club: "Porto", year: 2004, fame: 3, lo: 75, hi: 82, bio: "\"O Bicho\" — capitão do Porto do Mourinho campeão da Champions de 2004." },
+  { name: "Jorge Costa", club: "Porto", year: 2004, fame: 4, lo: 79, hi: 86, bio: "\"O Bicho\" — capitão do Porto do Mourinho campeão da Champions de 2004." },
   { name: "Bruno Alves", club: "Porto", year: 2009, fame: 3, lo: 69, hi: 78, bio: "Zagueiro duro e bom de cabeça, tetracampeão português com o Porto e campeão da Euro 2016." },
   { name: "Aloísio", club: "Porto", year: 1995, fame: 3, lo: 69, hi: 78, bio: "Zagueiro brasileiro que virou ídolo no Porto dos anos 90, capitão de uma sequência de títulos portugueses." },
   { name: "Ricardo Gomes", club: "Benfica", year: 1990, fame: 3, lo: 74, hi: 82, bio: "Capitão da Seleção na Copa de 90 e líder da zaga do Benfica finalista da Copa dos Campeões de 1990." },
   { name: "Diego Carlos", club: "Sevilla", year: 2020, fame: 3, lo: 71, hi: 80, bio: "Zagueiro brasileiro campeão da Liga Europa com o Sevilla em 2020, antes de ir pra Premier League." },
   { name: "Federico Fazio", club: "Sevilla", year: 2012, fame: 3, lo: 65, hi: 77, bio: "Zagueiro argentino de quase dois metros, campeão da Liga Europa com o Sevilla." },
-  { name: "Basile Boli", club: "Marseille", year: 1993, fame: 3, lo: 73, hi: 81, bio: "Fez de cabeça o gol do título do Marseille na final da Champions de 1993 contra o Milan." },
+  { name: "Basile Boli", club: "Marseille", year: 1993, fame: 4, lo: 79, hi: 86, bio: "Fez de cabeça o gol do título do Marseille na final da Champions de 1993 contra o Milan." },
   { name: "Mozer", club: "Marseille", year: 1991, fame: 4, lo: 77, hi: 85, bio: "Depois do Flamengo, virou ídolo no Marseille tricampeão francês e finalista da Copa dos Campeões de 1991." },
   { name: "Roberto Ayala", club: "Valencia", year: 2002, fame: 4, lo: 82, hi: 88, bio: "\"El Ratón\" — zagueiro argentino do Valencia campeão espanhol de 2002 e 2004." },
   { name: "Carlos Marchena", club: "Valencia", year: 2004, fame: 3, lo: 71, hi: 80, bio: "Zagueiro do Valencia campeão da Liga e da Copa da UEFA em 2004, depois campeão do mundo com a Espanha." },
@@ -2547,7 +2639,7 @@ const L35_EU_MEI: C[] = [
   { name: "João Moutinho", club: "Porto", year: 2011, fame: 3, lo: 74, hi: 82, bio: "Meia do Porto invicto campeão português e da Liga Europa de 2011, e campeão da Euro 2016." },
   { name: "Costinha", club: "Porto", year: 2004, fame: 3, lo: 71, hi: 80, bio: "Volante do Porto campeão da Champions de 2004 — o gol contra o Manchester United que o Mourinho comemorou correndo pela lateral." },
   { name: "Jari Litmanen", club: "Ajax", year: 1995, fame: 4, lo: 79, hi: 86, bio: "O maior jogador da história da Finlândia — o camisa 10 do Ajax campeão da Champions de 1995." },
-  { name: "Ronald de Boer", club: "Ajax", year: 1995, fame: 3, lo: 74, hi: 82, bio: "Gêmeo do Frank, meia do Ajax campeão da Champions de 1995." },
+  { name: "Ronald de Boer", club: "Ajax", year: 1995, fame: 4, lo: 79, hi: 86, bio: "Gêmeo do Frank, meia do Ajax campeão da Champions de 1995." },
   { name: "Johan Neeskens", club: "Ajax", year: 1972, fame: 5, lo: 90, hi: 96, bio: "Motor do Ajax tricampeão europeu nos anos 70 e da Holanda do \"futebol total\" vice em 1974." },
   { name: "Donny van de Beek", club: "Ajax", year: 2019, fame: 3, lo: 74, hi: 84, promessa: true, bio: "Meia de chegada do Ajax semifinalista da Champions de 2019." },
   { name: "Yohan Cabaye", club: "Newcastle", year: 2012, fame: 3, lo: 69, hi: 78, bio: "Meia francês de passe e chute de fora, destaque do Newcastle quinto colocado em 2012." },
@@ -2934,7 +3026,7 @@ const L45_EU_ZAG: C[] = [
   { name: "Ronald Araújo", club: "Barcelona", year: 2023, fame: 4, lo: 79, hi: 87 },
   { name: "Jack Charlton", club: "Leeds", year: 1966, fame: 4, lo: 79, hi: 88 },
   { name: "John Stones", club: "Man City", year: 2023, fame: 4, lo: 83, hi: 89 },
-  { name: "Matthias Sammer", club: "Dortmund", year: 1996, fame: 4, lo: 80, hi: 88 },
+  { name: "Matthias Sammer", club: "Dortmund", year: 1996, fame: 5, lo: 90, hi: 95, bio: "Líbero do Dortmund, Bola de Ouro em 1996. Bicampeão alemão (1995 e 1996) e campeão da Champions de 1997 pelo BVB. Campeão e melhor jogador da Euro 1996 pela Alemanha." },
   { name: "Slaven Bilić", club: "West Ham", year: 1996, fame: 3, lo: 69, hi: 78 },
   { name: "Benedikt Höwedes", club: "Schalke", year: 2014, fame: 3, lo: 71, hi: 79 },
 ]
@@ -2995,7 +3087,7 @@ const L45_EU_ATA: C[] = [
   { name: "Sandro Mazzola", club: "Inter", year: 1965, fame: 4, lo: 80, hi: 87 },
   { name: "Jair da Costa", club: "Inter", year: 1965, fame: 4, lo: 79, hi: 88 },
   { name: "Johnny Rep", club: "Ajax", year: 1973, fame: 4, lo: 79, hi: 87 },
-  { name: "Kevin Keegan", club: "Liverpool", year: 1977, fame: 4, lo: 82, hi: 88 },
+  { name: "Kevin Keegan", club: "Hamburg", year: 1979, fame: 5, lo: 89, hi: 95 },
   { name: "Zbigniew Boniek", club: "Juventus", year: 1983, fame: 4, lo: 78, hi: 86 },
   { name: "John Barnes", club: "Liverpool", year: 1988, fame: 4, lo: 78, hi: 87 },
   { name: "Peter Beardsley", club: "Liverpool", year: 1988, fame: 4, lo: 78, hi: 88 },
@@ -3117,7 +3209,7 @@ const L46_EU_MEI: C[] = [
   { name: "Gökhan Inler", club: "Napoli", year: 2013, fame: 3, lo: 69, hi: 78 }, // Suíça
   { name: "Valeri Karpin", club: "Celta", year: 2000, fame: 3, lo: 69, hi: 78 }, // Rússia
   { name: "Leonardo", club: "Milan", year: 1999, fame: 4, lo: 80, hi: 87 }, // Brasil
-  { name: "Jordan Henderson", club: "Liverpool", year: 2019, fame: 3, lo: 74, hi: 81 }, // Inglaterra
+  { name: "Jordan Henderson", club: "Liverpool", year: 2019, fame: 4, lo: 80, hi: 87 }, // Inglaterra
   { name: "Thiago Motta", club: "PSG", year: 2013, fame: 3, lo: 71, hi: 80 }, // Itália
   { name: "Sandro Tonali", club: "Milan", year: 2022, fame: 3, lo: 71, hi: 80 }, // Itália
   { name: "Thomas Partey", club: "Arsenal", year: 2022, fame: 3, lo: 70, hi: 78 }, // Gana
@@ -3315,12 +3407,12 @@ const L49_EU_ATA: C[] = [
   { name: "Muriel", club: "Atalanta", year: 2021, fame: 3, lo: 74, hi: 82 },
   { name: "Rafael Borré", club: "Eintracht Frankfurt", year: 2022, fame: 3, lo: 72, hi: 80 },
   { name: "Enner Valencia", club: "Fenerbahçe", year: 2023, fame: 3, lo: 72, hi: 80 },
-  { name: "Karl-Heinz Riedle", club: "Dortmund", year: 1997, fame: 3, lo: 74, hi: 82 },
+  { name: "Karl-Heinz Riedle", club: "Dortmund", year: 1997, fame: 4, lo: 80, hi: 87 },
   { name: "Kevin Kurányi", club: "Stuttgart", year: 2005, fame: 3, lo: 73, hi: 81 },
   { name: "Roy Makaay", club: "Deportivo La Coruña", year: 2003, fame: 4, lo: 81, hi: 87 },
   { name: "Diego Tristán", club: "Deportivo La Coruña", year: 2002, fame: 4, lo: 80, hi: 86 },
   { name: "Aritz Aduriz", club: "Athletic Bilbao", year: 2016, fame: 3, lo: 75, hi: 83 },
-  { name: "Pauleta", club: "PSG", year: 2006, fame: 3, lo: 75, hi: 83 },
+  { name: "Pauleta", club: "PSG", year: 2006, fame: 4, lo: 79, hi: 86 },
   { name: "Nuno Gomes", club: "Benfica", year: 2005, fame: 3, lo: 73, hi: 81 },
   { name: "Jonas", club: "Benfica", year: 2016, fame: 4, lo: 80, hi: 86 },
   { name: "Antonio Di Natale", club: "Udinese", year: 2010, fame: 4, lo: 80, hi: 87 },
@@ -3339,7 +3431,84 @@ const L49_EU_ATA: C[] = [
   { name: "Alexander Sørloth", club: "Villarreal", year: 2024, fame: 3, lo: 73, hi: 81 },
   { name: "Simone Zaza", club: "Juventus", year: 2016, fame: 1, lo: 60, hi: 66, folk: true },
 ]
-export const CATALOG_EU: Record<Sector, C[]> = { GOL: [...GOL_EU, ...NOVOS_EU_GOL, ...L24_EU_GOL, ...L31_EU_GOL, ...L35_EU_GOL, ...L37_EU_GOL, ...L40_EU_GOL, ...L41_EU_GOL, ...L42_EU_GOL, ...L45_EU_GOL, ...L46_EU_GOL, ...L48_EU_GOL, ...L49_EU_GOL], LAT: [...LAT_EU, ...L24_EU_LAT, ...L27_EU_LAT, ...L31_EU_LAT, ...L35_EU_LAT, ...L36_EU_LAT, ...L37_EU_LAT, ...L40_EU_LAT, ...L41_EU_LAT, ...L45_EU_LAT, ...L46_EU_LAT, ...L48_EU_LAT, ...L49_EU_LAT], ZAG: [...ZAG_EU, ...L24_EU_ZAG, ...L27_EU_ZAG, ...L29_EU_ZAG, ...L31_EU_ZAG, ...L33_EU_ZAG, ...L34_EU_ZAG, ...L35_EU_ZAG, ...L36_EU_ZAG, ...L37_EU_ZAG, ...L40_EU_ZAG, ...L41_EU_ZAG, ...L42_EU_ZAG, ...L44_EU_ZAG, ...L45_EU_ZAG, ...L46_EU_ZAG, ...L48_EU_ZAG, ...L49_EU_ZAG], MEI: [...MEI_EU, ...NOVOS_EU_MEI, ...L24_EU_MEI, ...L27_EU_MEI, ...L29_EU_MEI, ...L31_EU_MEI, ...L34_EU_MEI, ...L35_EU_MEI, ...L36_EU_MEI, ...L37_EU_MEI, ...L40_EU_MEI, ...L41_EU_MEI, ...L42_EU_MEI, ...L44_EU_MEI, ...L45_EU_MEI, ...L46_EU_MEI, ...L48_EU_MEI, ...L49_EU_MEI], ATA: [...ATA_EU, ...NOVOS_EU_ATA, ...L24_EU_ATA, ...L27_EU_ATA, ...L29_EU_ATA, ...L30_EU_ATA, ...L34_EU_ATA, ...L35_EU_ATA, ...L36_EU_ATA, ...L37_EU_ATA, ...L40_EU_ATA, ...L41_EU_ATA, ...L42_EU_ATA, ...L44_EU_ATA, ...L45_EU_ATA, ...L46_EU_ATA, ...L48_EU_ATA, ...L49_EU_ATA] }
+// 🌐 LOTE 50 (08/12, Diego: "pode publicar todos"): famosos que só existiam fora das salas online (Brasil Oficial, Super Mundial, Champions, regionais e seleções) entram no baralho Europa. Mesma carta (nome|clube|ano) de lá, sem repetir pessoa no baralho.
+const L50_EU_GOL: C[] = [
+]
+const L50_EU_LAT: C[] = [
+]
+const L50_EU_ZAG: C[] = [
+  { name: "Andoni Goikoetxea", club: "Athletic Bilbao", year: 1984, fame: 3, lo: 72, hi: 78, bio: "Zagueiro do Athletic bicampeão espanhol (1983 e 1984)." },
+]
+const L50_EU_MEI: C[] = [
+  { name: "Papu Gómez", club: "Atalanta", year: 2020, fame: 4, lo: 80, hi: 86, bio: "O \"Papu\", camisa 10 e capitão da Atalanta que chegou às quartas da Champions de 2019/20." },
+  { name: "Josip Iličić", club: "Atalanta", year: 2020, fame: 4, lo: 80, hi: 86, bio: "Meia esloveno da Atalanta que fez 4 gols no Valencia nas oitavas da Champions de 2019/20." },
+  { name: "Naby Keïta", club: "Salzburg", year: 2016, fame: 4, lo: 80, hi: 86, bio: "Meia guineense que explodiu no Salzburg e foi eleito o melhor da liga austríaca." },
+  { name: "Juan Arango", club: "Borussia Mönchengladbach", year: 2012, fame: 4, lo: 79, hi: 86, bio: "Canhota mágica, maior ídolo da Venezuela, titular nos 34 jogos do Gladbach 4º colocado da Bundesliga de 2011/12." },
+]
+const L50_EU_ATA: C[] = [
+  { name: "Ademola Lookman", club: "Atalanta", year: 2024, fame: 4, lo: 80, hi: 85, bio: "Atacante nigeriano que fez os 3 gols da Atalanta na final da Liga Europa de 2023/24." },
+  { name: "Gerard Moreno", club: "Villarreal", year: 2021, fame: 4, lo: 80, hi: 85, bio: "Maior artilheiro da história do Villarreal, campeão e artilheiro da Liga Europa de 2020/21." },
+  { name: "Giuseppe Rossi", club: "Villarreal", year: 2011, fame: 4, lo: 80, hi: 85, bio: "Atacante ítalo-americano, artilheiro do Villarreal semifinalista da Liga Europa de 2010/11." },
+  { name: "Luka Jović", club: "Eintracht Frankfurt", year: 2019, fame: 3, lo: 75, hi: 79, bio: "Centroavante sérvio do Eintracht semifinalista da Liga Europa de 2018/19." },
+]
+// 🆕 Lote 51 (11/12, pedido do Diego): famosos de 2020–2026 que ainda não tinham carta — sem lenda, todas as categorias
+const L51_EU_GOL: C[] = [
+  { name: "Trubin", club: "Benfica", year: 2024, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Robert Sánchez", club: "Chelsea", year: 2024, fame: 1, lo: 55, hi: 66 },
+]
+const L51_EU_LAT: C[] = [
+  { name: "Ben White", club: "Arsenal", year: 2024, fame: 3, lo: 68, hi: 78 },
+  { name: "Dalot", club: "Man United", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Di Lorenzo", club: "Napoli", year: 2023, fame: 3, lo: 70, hi: 79 },
+  { name: "Udogie", club: "Tottenham", year: 2024, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Balde", club: "Barcelona", year: 2023, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Rico Lewis", club: "Man City", year: 2023, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Miguel Gutiérrez", club: "Girona", year: 2024, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Wan-Bissaka", club: "Man United", year: 2020, fame: 1, lo: 55, hi: 66 },
+]
+const L51_EU_ZAG: C[] = [
+  { name: "Tomori", club: "Milan", year: 2022, fame: 3, lo: 68, hi: 78 },
+  { name: "Rrahmani", club: "Napoli", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Tah", club: "Leverkusen", year: 2024, fame: 3, lo: 70, hi: 79 },
+  { name: "Colwill", club: "Chelsea", year: 2025, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Gonçalo Inácio", club: "Sporting", year: 2024, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "António Silva", club: "Benfica", year: 2023, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Wesley Fofana", club: "Chelsea", year: 2023, fame: 1, lo: 55, hi: 66 },
+]
+const L51_EU_MEI: C[] = [
+  { name: "Lobotka", club: "Napoli", year: 2023, fame: 3, lo: 70, hi: 79 },
+  { name: "Koopmeiners", club: "Atalanta", year: 2024, fame: 3, lo: 70, hi: 79 },
+  { name: "Mason Mount", club: "Chelsea", year: 2021, fame: 3, lo: 70, hi: 79 },
+  { name: "Gravenberch", club: "Liverpool", year: 2025, fame: 3, lo: 70, hi: 79 },
+  { name: "Palhinha", club: "Fulham", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Eze", club: "Crystal Palace", year: 2024, fame: 3, lo: 68, hi: 78 },
+  { name: "Zubimendi", club: "Real Sociedad", year: 2024, fame: 3, lo: 70, hi: 79 },
+  { name: "Merino", club: "Real Sociedad", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Otávio", club: "Porto", year: 2022, fame: 3, lo: 68, hi: 78 },
+  { name: "Locatelli", club: "Juventus", year: 2022, fame: 3, lo: 68, hi: 78 },
+  { name: "Rabiot", club: "Juventus", year: 2023, fame: 3, lo: 70, hi: 79 },
+  { name: "Luis Alberto", club: "Lazio", year: 2021, fame: 3, lo: 68, hi: 78 },
+  { name: "Fermín López", club: "Barcelona", year: 2024, fame: 3, lo: 70, hi: 81, promessa: true },
+]
+const L51_EU_ATA: C[] = [
+  { name: "Nkunku", club: "RB Leipzig", year: 2022, fame: 4, lo: 80, hi: 89 },
+  { name: "Gabriel Jesus", club: "Arsenal", year: 2023, fame: 3, lo: 70, hi: 79 },
+  { name: "Ferran Torres", club: "Barcelona", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Iñaki Williams", club: "Athletic Bilbao", year: 2021, fame: 3, lo: 68, hi: 78 },
+  { name: "Oyarzabal", club: "Real Sociedad", year: 2021, fame: 3, lo: 68, hi: 78 },
+  { name: "Gnabry", club: "Bayern", year: 2020, fame: 3, lo: 70, hi: 79 },
+  { name: "Guirassy", club: "Stuttgart", year: 2024, fame: 3, lo: 70, hi: 79 },
+  { name: "Kolo Muani", club: "Eintracht Frankfurt", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Retegui", club: "Atalanta", year: 2025, fame: 3, lo: 68, hi: 78 },
+  { name: "Jonathan David", club: "Lille", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Gonçalo Ramos", club: "Benfica", year: 2022, fame: 3, lo: 68, hi: 78 },
+  { name: "Santiago Giménez", club: "Feyenoord", year: 2024, fame: 3, lo: 68, hi: 78 },
+  { name: "Kyogo Furuhashi", club: "Celtic", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Garnacho", club: "Man United", year: 2024, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Mudryk", club: "Chelsea", year: 2023, fame: 1, lo: 55, hi: 66 },
+  { name: "Callum Wilson", club: "Newcastle", year: 2023, fame: 1, lo: 55, hi: 66 },
+]
+export const CATALOG_EU: Record<Sector, C[]> = { GOL: [...GOL_EU, ...NOVOS_EU_GOL, ...L24_EU_GOL, ...L31_EU_GOL, ...L35_EU_GOL, ...L37_EU_GOL, ...L40_EU_GOL, ...L41_EU_GOL, ...L42_EU_GOL, ...L45_EU_GOL, ...L46_EU_GOL, ...L48_EU_GOL, ...L49_EU_GOL, ...L50_EU_GOL, ...L51_EU_GOL], LAT: [...LAT_EU, ...L24_EU_LAT, ...L27_EU_LAT, ...L31_EU_LAT, ...L35_EU_LAT, ...L36_EU_LAT, ...L37_EU_LAT, ...L40_EU_LAT, ...L41_EU_LAT, ...L45_EU_LAT, ...L46_EU_LAT, ...L48_EU_LAT, ...L49_EU_LAT, ...L50_EU_LAT, ...L51_EU_LAT], ZAG: [...ZAG_EU, ...L24_EU_ZAG, ...L27_EU_ZAG, ...L29_EU_ZAG, ...L31_EU_ZAG, ...L33_EU_ZAG, ...L34_EU_ZAG, ...L35_EU_ZAG, ...L36_EU_ZAG, ...L37_EU_ZAG, ...L40_EU_ZAG, ...L41_EU_ZAG, ...L42_EU_ZAG, ...L44_EU_ZAG, ...L45_EU_ZAG, ...L46_EU_ZAG, ...L48_EU_ZAG, ...L49_EU_ZAG, ...L50_EU_ZAG, ...L51_EU_ZAG], MEI: [...MEI_EU, ...NOVOS_EU_MEI, ...L24_EU_MEI, ...L27_EU_MEI, ...L29_EU_MEI, ...L31_EU_MEI, ...L34_EU_MEI, ...L35_EU_MEI, ...L36_EU_MEI, ...L37_EU_MEI, ...L40_EU_MEI, ...L41_EU_MEI, ...L42_EU_MEI, ...L44_EU_MEI, ...L45_EU_MEI, ...L46_EU_MEI, ...L48_EU_MEI, ...L49_EU_MEI, ...L50_EU_MEI, ...L51_EU_MEI], ATA: [...ATA_EU, ...NOVOS_EU_ATA, ...L24_EU_ATA, ...L27_EU_ATA, ...L29_EU_ATA, ...L30_EU_ATA, ...L34_EU_ATA, ...L35_EU_ATA, ...L36_EU_ATA, ...L37_EU_ATA, ...L40_EU_ATA, ...L41_EU_ATA, ...L42_EU_ATA, ...L44_EU_ATA, ...L45_EU_ATA, ...L46_EU_ATA, ...L48_EU_ATA, ...L49_EU_ATA, ...L50_EU_ATA, ...L51_EU_ATA] }
 
 
 // ─── BARALHO "RESTO DO MUNDO" (dormente — ainda NÃO exposto na UI) ──────────
@@ -3357,10 +3526,10 @@ const GOL_WORLD: C[] = [
   { name: "Hugo Gatti", club: "Boca Juniors", year: 1980, fame: 3, lo: 74, hi: 82, bio: "'El Loco' — recordista de jogos no futebol argentino, provocador e adiantadíssimo. Um showman embaixo das traves." },
   { name: "Óscar Pérez", club: "Cruz Azul", year: 2000, fame: 3, lo: 71, hi: 80, bio: "'Conejo' — baixinho e eterno, foi convocado pra várias Copas do México ao longo de quase 20 anos de estrada." },
   { name: "Mohammed Al-Deayea", club: "Al-Hilal", year: 2002, fame: 3, lo: 73, hi: 81 },
-  { name: "Óscar Córdoba", club: "Boca Juniors", year: 2001, fame: 3, lo: 73, hi: 81, bio: "Muralha colombiana do Boca bi da Libertadores e campeão do Mundo (Intercontinental) contra o Real." },
+  { name: "Óscar Córdoba", club: "Boca Juniors", year: 2001, fame: 4, lo: 80, hi: 87, bio: "Muralha colombiana do Boca bi da Libertadores e campeão do Mundo (Intercontinental) contra o Real." },
   { name: "Vozinha", club: "Colo-Colo", year: 2026, fame: 5, lo: 87, hi: 94, folk: true, bio: "O goleiro-símbolo dos Tubarões Azuis de Cabo Verde, a muralha da seleção-surpresa que encantou a África, agora no Colo-Colo. LENDA por aclamação popular: quem viu, viu." },
-  { name: "Essam El-Hadary", club: "Al Ahly", year: 2008, fame: 3, lo: 69, hi: 77, bio: "Lenda egípcia e o jogador mais velho a atuar numa Copa do Mundo, aos 45 anos. Muralha multicampeã africana pelo Al Ahly." },
-  { name: "Nery Pumpido", club: "River Plate", year: 1986, fame: 3, lo: 74, hi: 81, bio: "Goleiro campeão do mundo com a Argentina em 1986, titular na campanha do México." },
+  { name: "Essam El-Hadary", club: "Al Ahly", year: 2008, fame: 4, lo: 80, hi: 87, bio: "Lenda egípcia e o jogador mais velho a atuar numa Copa do Mundo, aos 45 anos. Muralha multicampeã africana pelo Al Ahly." },
+  { name: "Nery Pumpido", club: "River Plate", year: 1986, fame: 4, lo: 79, hi: 86, bio: "Goleiro campeão do mundo com a Argentina em 1986, titular na campanha do México." },
   { name: "Tony Meola", club: "MetroStars", year: 1996, fame: 3, lo: 64, hi: 76 },
   { name: "Memo Ochoa", club: "América do México", year: 2009, fame: 3, lo: 73, hi: 82, folk: true, bio: "O homem que parou o Brasil sozinho na Copa de 2014 — nas Copas vira paredão: 5 mundiais de milagres." },
   { name: "Johnny Herrera", club: "U. de Chile", year: 2011, fame: 3, lo: 64, hi: 76, bio: "Ídolo-goleiro da U tricampeã — personalidade do tamanho do Estádio Nacional." },
@@ -3432,7 +3601,7 @@ const ATA_WORLD: C[] = [
   { name: "Sami Al-Jaber", club: "Al-Hilal", year: 1996, fame: 3, lo: 73, hi: 81 },
   { name: "Mahmoud El-Khatib", club: "Al Ahly", year: 1983, fame: 3, lo: 74, hi: 82, bio: "'Bibo' — o maior ídolo da história do Al Ahly e do futebol egípcio, artilheiro elegante e Bola de Ouro africana." },
   { name: "Hossam Hassan", club: "Al Ahly", year: 1998, fame: 3, lo: 73, hi: 81 },
-  { name: "Landon Donovan", club: "LA Galaxy", year: 2010, fame: 3, lo: 75, hi: 82, bio: "O maior nome da história do futebol dos EUA — decisivo nas Copas e maior artilheiro/garçom da seleção americana." },
+  { name: "Landon Donovan", club: "LA Galaxy", year: 2010, fame: 4, lo: 80, hi: 87, bio: "O maior nome da história do futebol dos EUA — decisivo nas Copas e maior artilheiro/garçom da seleção americana." },
   { name: "Masashi Nakayama", club: "Júbilo Iwata", year: 1998, fame: 3, lo: 64, hi: 76 },
   { name: "Zague", club: "América do México", year: 1993, fame: 3, lo: 65, hi: 77 },
   { name: "Bernabé Ferreyra", club: "River Plate", year: 1935, fame: 3, lo: 75, hi: 82, bio: "'La Fiera' — o chute mais temido dos anos 30, primeiro grande ídolo-artilheiro do River e recordista de gols da época." },
@@ -3469,7 +3638,7 @@ const NOVOS_WORLD_MEI: C[] = [
 ]
 const NOVOS_WORLD_ATA: C[] = [
   { name: 'Milton Caraglio', club: 'Cruz Azul', year: 2018, fame: 3, lo: 62, hi: 74, folk: true, bio: 'Centroavante argentino faro de área — e um nome que no Brasil rende piada garantida.' },
-  { name: 'Carlos Vela', club: 'LAFC', year: 2019, fame: 3, lo: 65, hi: 77, bio: 'Craque mexicano de canhota abençoada — recordista de gols numa temporada mágica pelo LAFC nos Estados Unidos.' },
+  { name: 'Carlos Vela', club: 'LAFC', year: 2019, fame: 4, lo: 80, hi: 87, bio: 'Craque mexicano de canhota abençoada — recordista de gols numa temporada mágica pelo LAFC nos Estados Unidos.' },
   { name: 'José Saturnino Cardozo', club: 'Toluca', year: 2003, fame: 3, lo: 71, hi: 80, bio: 'Maior artilheiro da história do Toluca e do Paraguai — faro de gol lendário no México.' },
   { name: 'Roberto Cabañas', club: 'América de Cali', year: 1986, fame: 3, lo: 71, hi: 80, bio: 'Atacante paraguaio dos anos 80 — Cosmos, América de Cali dos vices da Liberta e Copa 86.' },
 ]
@@ -3585,7 +3754,7 @@ const L35_WORLD_MEI: C[] = [
 ]
 const L35_WORLD_ATA: C[] = [
   { name: "Tevez", club: "Boca Juniors", year: 2003, fame: 4, lo: 79, hi: 85, bio: "\"El Apache\" em casa: campeão da Libertadores e do Mundial de 2003 com o Boca antes de vir pro Corinthians." },
-  { name: "Guillermo Barros Schelotto", club: "Boca Juniors", year: 2000, fame: 3, lo: 73, hi: 81, bio: "Ponta ídolo do Boca, parceiro de Palermo nas Libertadores de 2000, 2001 e 2003." },
+  { name: "Guillermo Barros Schelotto", club: "Boca Juniors", year: 2000, fame: 4, lo: 79, hi: 86, bio: "Ponta ídolo do Boca, parceiro de Palermo nas Libertadores de 2000, 2001 e 2003." },
   { name: "Diego Maradona", club: "Boca Juniors", year: 1981, fame: 5, lo: 92, hi: 97, bio: "O Maradona do Boca antes da Europa: campeão argentino de 1981 com o clube do coração, antes de ir pro Barcelona." },
   { name: "Hernán Crespo", club: "River Plate", year: 1996, fame: 3, lo: 76, hi: 85, promessa: true, bio: "\"Valdanito\" — campeão da Libertadores de 1996 com o River, fez os dois gols da final." },
   { name: "Marcelo Salas", club: "River Plate", year: 1997, fame: 4, lo: 77, hi: 84, bio: "\"El Matador\" — ídolo chileno no River campeão argentino antes de ir pra Lazio." },
@@ -3954,7 +4123,7 @@ const L45_WORLD_GOL: C[] = [
   { name: "Bento", club: "Al-Nassr", year: 2026, fame: 3, lo: 69, hi: 77 },
   { name: "Germán Burgos", club: "River Plate", year: 1998, fame: 3, lo: 69, hi: 77 },
   { name: "Roberto Abbondanzieri", club: "Boca Juniors", year: 2003, fame: 4, lo: 81, hi: 89 },
-  { name: "Franco Armani", club: "River Plate", year: 2018, fame: 3, lo: 72, hi: 80 },
+  { name: "Franco Armani", club: "River Plate", year: 2018, fame: 4, lo: 79, hi: 86 },
   { name: "Keylor Navas", club: "Saprissa", year: 2008, fame: 3, lo: 67, hi: 79 },
   { name: "Tim Howard", club: "MetroStars", year: 2002, fame: 3, lo: 72, hi: 79 },
   { name: "Sergio Romero", club: "Boca Juniors", year: 2023, fame: 3, lo: 72, hi: 79 },
@@ -4021,7 +4190,7 @@ const L49_WORLD_LAT: C[] = [
 ]
 const L49_WORLD_MEI: C[] = [
   { name: "Pity Martínez", club: "River Plate", year: 2018, fame: 4, lo: 80, hi: 86 },
-  { name: "Juan Fernando Quintero", club: "River Plate", year: 2018, fame: 3, lo: 74, hi: 82 },
+  { name: "Juan Fernando Quintero", club: "River Plate", year: 2018, fame: 4, lo: 79, hi: 86 },
   { name: "Leonardo Ponzio", club: "River Plate", year: 2018, fame: 3, lo: 72, hi: 80 },
   { name: "Leonardo Astrada", club: "River Plate", year: 1996, fame: 3, lo: 72, hi: 80 },
   { name: "Antonio Rattín", club: "Boca Juniors", year: 1962, fame: 4, lo: 80, hi: 87 },
@@ -4042,7 +4211,92 @@ const L49_WORLD_ATA: C[] = [
   { name: "Scocco", club: "Newell's Old Boys", year: 2013, fame: 3, lo: 74, hi: 82 },
   { name: "André-Pierre Gignac", club: "Tigres", year: 2017, fame: 4, lo: 80, hi: 87 },
 ]
-export const CATALOG_WORLD: Record<Sector, C[]> = { GOL: [...GOL_WORLD, ...NOVOS_WORLD_GOL, ...L24_WORLD_GOL, ...L32_WORLD_GOL, ...L35_WORLD_GOL, ...L38_WORLD_GOL, ...L40_WORLD_GOL, ...L42_WORLD_GOL, ...L45_WORLD_GOL, ...L48_WORLD_GOL, ...L49_WORLD_GOL], LAT: [...LAT_WORLD, ...NOVOS_WORLD_LAT, ...L24_WORLD_LAT, ...L32_WORLD_LAT, ...L40_WORLD_LAT, ...L42_WORLD_LAT, ...L45_WORLD_LAT, ...L49_WORLD_LAT], ZAG: [...ZAG_WORLD, ...NOVOS_WORLD_ZAG, ...L24_WORLD_ZAG, ...L32_WORLD_ZAG, ...L35_WORLD_ZAG, ...L40_WORLD_ZAG, ...L42_WORLD_ZAG, ...L45_WORLD_ZAG], MEI: [...MEI_WORLD, ...NOVOS_WORLD_MEI, ...L24_WORLD_MEI, ...L32_WORLD_MEI, ...L35_WORLD_MEI, ...L38_WORLD_MEI, ...L40_WORLD_MEI, ...L42_WORLD_MEI, ...L44_WORLD_MEI, ...L45_WORLD_MEI, ...L49_WORLD_MEI], ATA: [...ATA_WORLD, ...NOVOS_WORLD_ATA, ...L24_WORLD_ATA, ...L28_WORLD_ATA, ...L29_WORLD_ATA, ...L32_WORLD_ATA, ...L35_WORLD_ATA, ...L37_WORLD_ATA, ...L38_WORLD_ATA, ...L39_WORLD_ATA, ...L40_WORLD_ATA, ...L42_WORLD_ATA, ...L45_WORLD_ATA, ...L49_WORLD_ATA] }
+// 🌐 LOTE 50 (08/12, Diego: "pode publicar todos"): famosos que só existiam fora das salas online (Brasil Oficial, Super Mundial, Champions, regionais e seleções) entram no baralho Mundo. Mesma carta (nome|clube|ano) de lá, sem repetir pessoa no baralho.
+const L50_WORLD_GOL: C[] = [
+  { name: "Hugo Lloris", club: "LAFC", year: 2025, fame: 3, lo: 70, hi: 76, bio: "Do elenco do LAFC no Mundial de Clubes de 2025." },
+]
+const L50_WORLD_LAT: C[] = [
+  { name: "Antonio Valencia", club: "LDU Quito", year: 2019, fame: 3, lo: 68, hi: 78, bio: "Voltou ao Equador depois de uma década no Manchester United e fez 25 jogos pela LDU em 2019." },
+]
+const L50_WORLD_ZAG: C[] = [
+  { name: "Sergio Ramos", club: "Monterrey", year: 2025, fame: 3, lo: 72, hi: 77, bio: "Do elenco do Monterrey no Mundial de Clubes de 2025." },
+  { name: "Giorgio Chiellini", club: "LAFC", year: 2022, fame: 3, lo: 68, hi: 74, bio: "O italiano campeão da Euro que fechou a carreira no LAFC campeão da MLS de 2022." },
+  { name: "Yerry Mina", club: "Santa Fe", year: 2015, fame: 3, lo: 67, hi: 77, bio: "Zagueiro titular do Santa Fe campeão da Copa Sul-Americana de 2015, com 4 gols em 54 jogos no ano." },
+  { name: "Figueroa", club: "Palestino", year: 1978, fame: 4, lo: 80, hi: 90, bio: "Zagueiro lendário que ganhou a Copa Chile de 1977 e o Campeonato Chileno de 1978 pelo Palestino." },
+]
+const L50_WORLD_MEI: C[] = [
+  { name: "Moisés Caicedo", club: "Independiente del Valle", year: 2020, fame: 3, lo: 68, hi: 79, bio: "Volante cria do Del Valle: 6 gols e 2 assistências em 28 jogos em 2020, antes de ser vendido ao Brighton." },
+  { name: "Arrascaeta", club: "Defensor Sporting", year: 2014, fame: 3, lo: 69, hi: 79, bio: "Meia de 9 gols e 12 assistências em 38 jogos no Defensor semifinalista da Libertadores de 2014." },
+  { name: "Keisuke Honda", club: "Pachuca", year: 2018, fame: 3, lo: 70, hi: 76, bio: "O japonês do Pachuca que jogou o Mundial de Clubes de 2017." },
+  { name: "Freddie Ljungberg", club: "Seattle Sounders", year: 2009, fame: 3, lo: 68, hi: 74, bio: "O sueco ex-Arsenal na 1ª temporada do Seattle na MLS." },
+  { name: "Víctor Espárrago", club: "Nacional-URU", year: 1971, fame: 4, lo: 78, hi: 87, bio: "Meia do Nacional campeão da Libertadores e do Mundial de 1971, com três Copas do Mundo pelo Uruguai." },
+  { name: "Gary Medel", club: "Universidad Católica", year: 2008, fame: 3, lo: 66, hi: 77, bio: "Volante revelado na UC e eleito o jogador do ano do clube em 2008, antes de Boca, Sevilla e Inter." },
+]
+const L50_WORLD_ATA: C[] = [
+  { name: "Gareth Bale", club: "LAFC", year: 2022, fame: 3, lo: 68, hi: 74, bio: "O galês que empatou a final da MLS de 2022 no último lance da prorrogação, e o LAFC foi campeão nos pênaltis." },
+  { name: "Olivier Giroud", club: "LAFC", year: 2025, fame: 3, lo: 68, hi: 73, bio: "Do elenco do LAFC no Mundial de Clubes de 2025." },
+  { name: "Luis Díaz", club: "Junior Barranquilla", year: 2018, fame: 3, lo: 70, hi: 79, bio: "Ponta de 16 gols e 7 assistências em 59 jogos no Junior campeão do Finalización de 2018." },
+  { name: "Germán Cano", club: "Independiente Medellín", year: 2018, fame: 3, lo: 72, hi: 81, bio: "Artilheiro do campeonato colombiano de 2018 pelo DIM, com 34 gols em 50 jogos — o maior goleador da história do clube." },
+  { name: "Guerrero", club: "Alianza Lima", year: 2025, fame: 3, lo: 68, hi: 78, bio: "Paolo Guerrero voltou ao clube da base e, já com 41 anos, fez 18 gols em 38 jogos pelo Alianza em 2025." },
+  { name: "Claudio Pizarro", club: "Alianza Lima", year: 1999, fame: 3, lo: 68, hi: 79, bio: "Fez 25 gols em 44 jogos pelo Alianza (1997–99), com 5 num jogo só contra o Unión Minas, e foi pro Werder." },
+  { name: "Hirving Lozano", club: "Pachuca", year: 2017, fame: 3, lo: 72, hi: 78, bio: "\"Chucky\", o ponta mexicano que explodiu no Pachuca campeão da Concacaf de 2017." },
+  { name: "Washington", club: "Urawa Reds", year: 2006, fame: 3, lo: 73, hi: 79, bio: "Centroavante brasileiro, artilheiro e melhor jogador do Japão no título do Urawa em 2006." },
+  { name: "Obafemi Martins", club: "Seattle Sounders", year: 2014, fame: 3, lo: 72, hi: 78, bio: "Atacante nigeriano veloz, eleito na seleção da MLS pelo Seattle." },
+  { name: "Asamoah Gyan", club: "Al Ain", year: 2013, fame: 3, lo: 74, hi: 79, bio: "Centroavante ganês, artilheiro em série da liga dos Emirados pelo Al Ain." },
+  { name: "Waldemar Victorino", club: "Nacional-URU", year: 1980, fame: 4, lo: 79, hi: 88, bio: "Fez o gol do título da Libertadores de 1980 contra o Internacional e o da Copa Intercontinental contra o Nottingham Forest." },
+  { name: "Usuriaga", club: "Atlético Nacional", year: 1989, fame: 3, lo: 68, hi: 79, bio: "O \"Palomo\" fez o segundo gol do 2 a 0 sobre o Olimpia na volta da final da Libertadores de 1989, em Bogotá." },
+]
+// 🆕 Lote 51 (11/12, pedido do Diego): famosos de 2020–2026 que ainda não tinham carta — sem lenda, todas as categorias
+const L51_WORLD_GOL: C[] = [
+  { name: "Rochet", club: "Nacional-URU", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Al-Owais", club: "Al-Hilal", year: 2022, fame: 3, lo: 68, hi: 78 },
+]
+const L51_WORLD_LAT: C[] = [
+  { name: "Frank Fabra", club: "Boca Juniors", year: 2022, fame: 1, lo: 55, hi: 66 },
+  { name: "Casco", club: "River Plate", year: 2021, fame: 1, lo: 55, hi: 66 },
+  { name: "Saud Abdulhamid", club: "Al-Hilal", year: 2022, fame: 1, lo: 55, hi: 66 },
+]
+const L51_WORLD_ZAG: C[] = [
+  { name: "Al-Bulaihi", club: "Al-Hilal", year: 2022, fame: 1, lo: 55, hi: 66 },
+]
+const L51_WORLD_MEI: C[] = [
+  { name: "James Rodríguez", club: "León", year: 2025, fame: 3, lo: 68, hi: 78 },
+  { name: "Al-Dawsari", club: "Al-Hilal", year: 2022, fame: 3, lo: 68, hi: 78 },
+  { name: "Riqui Puig", club: "LA Galaxy", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Diego Valdés", club: "América do México", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Luciano Acosta", club: "FC Cincinnati", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Igor Coronado", club: "Al-Ittihad", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Mastantuono", club: "River Plate", year: 2025, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Echeverri", club: "River Plate", year: 2024, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Enzo Fernández", club: "River Plate", year: 2022, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Valentín Barco", club: "Boca Juniors", year: 2023, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Zenón", club: "Boca Juniors", year: 2024, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Cristian Medina", club: "Boca Juniors", year: 2023, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Thiago Almada", club: "Atlanta United", year: 2022, fame: 3, lo: 70, hi: 81, promessa: true },
+  { name: "Reus", club: "LA Galaxy", year: 2025, fame: 1, lo: 55, hi: 66 },
+  { name: "Forsberg", club: "New York Red Bulls", year: 2024, fame: 1, lo: 55, hi: 66 },
+  { name: "Jordan Henderson", club: "Al-Ettifaq", year: 2023, fame: 1, lo: 55, hi: 66 },
+  { name: "Shaqiri", club: "Chicago Fire", year: 2022, fame: 1, lo: 55, hi: 66 },
+  { name: "Guardado", club: "León", year: 2024, fame: 1, lo: 55, hi: 66 },
+  { name: "Edwin Cardona", club: "Racing", year: 2023, fame: 1, lo: 55, hi: 66 },
+]
+const L51_WORLD_ATA: C[] = [
+  { name: "Son Heung-min", club: "LAFC", year: 2025, fame: 4, lo: 80, hi: 89 },
+  { name: "Julián Álvarez", club: "River Plate", year: 2022, fame: 4, lo: 80, hi: 89 },
+  { name: "Thomas Müller", club: "Vancouver Whitecaps", year: 2025, fame: 3, lo: 70, hi: 79 },
+  { name: "Bouanga", club: "LAFC", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Merentiel", club: "Boca Juniors", year: 2024, fame: 3, lo: 68, hi: 78 },
+  { name: "Hamdallah", club: "Al-Ittihad", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Ighalo", club: "Al-Hilal", year: 2022, fame: 3, lo: 68, hi: 78 },
+  { name: "Berterame", club: "Monterrey", year: 2024, fame: 3, lo: 68, hi: 78 },
+  { name: "Driussi", club: "Austin FC", year: 2023, fame: 3, lo: 68, hi: 78 },
+  { name: "Facundo Torres", club: "Orlando City", year: 2024, fame: 3, lo: 68, hi: 78 },
+  { name: "Marega", club: "Al-Hilal", year: 2022, fame: 1, lo: 55, hi: 66 },
+  { name: "Benteke", club: "DC United", year: 2024, fame: 1, lo: 55, hi: 66 },
+  { name: "Bernardeschi", club: "Toronto", year: 2023, fame: 1, lo: 55, hi: 66 },
+  { name: "Carrasco", club: "Al-Shabab", year: 2024, fame: 1, lo: 55, hi: 66 },
+]
+export const CATALOG_WORLD: Record<Sector, C[]> = { GOL: [...GOL_WORLD, ...NOVOS_WORLD_GOL, ...L24_WORLD_GOL, ...L32_WORLD_GOL, ...L35_WORLD_GOL, ...L38_WORLD_GOL, ...L40_WORLD_GOL, ...L42_WORLD_GOL, ...L45_WORLD_GOL, ...L48_WORLD_GOL, ...L49_WORLD_GOL, ...L50_WORLD_GOL, ...L51_WORLD_GOL], LAT: [...LAT_WORLD, ...NOVOS_WORLD_LAT, ...L24_WORLD_LAT, ...L32_WORLD_LAT, ...L40_WORLD_LAT, ...L42_WORLD_LAT, ...L45_WORLD_LAT, ...L49_WORLD_LAT, ...L50_WORLD_LAT, ...L51_WORLD_LAT], ZAG: [...ZAG_WORLD, ...NOVOS_WORLD_ZAG, ...L24_WORLD_ZAG, ...L32_WORLD_ZAG, ...L35_WORLD_ZAG, ...L40_WORLD_ZAG, ...L42_WORLD_ZAG, ...L45_WORLD_ZAG, ...L50_WORLD_ZAG, ...L51_WORLD_ZAG], MEI: [...MEI_WORLD, ...NOVOS_WORLD_MEI, ...L24_WORLD_MEI, ...L32_WORLD_MEI, ...L35_WORLD_MEI, ...L38_WORLD_MEI, ...L40_WORLD_MEI, ...L42_WORLD_MEI, ...L44_WORLD_MEI, ...L45_WORLD_MEI, ...L49_WORLD_MEI, ...L50_WORLD_MEI, ...L51_WORLD_MEI], ATA: [...ATA_WORLD, ...NOVOS_WORLD_ATA, ...L24_WORLD_ATA, ...L28_WORLD_ATA, ...L29_WORLD_ATA, ...L32_WORLD_ATA, ...L35_WORLD_ATA, ...L37_WORLD_ATA, ...L38_WORLD_ATA, ...L39_WORLD_ATA, ...L40_WORLD_ATA, ...L42_WORLD_ATA, ...L45_WORLD_ATA, ...L49_WORLD_ATA, ...L50_WORLD_ATA, ...L51_WORLD_ATA] }
 
 // ─── BARALHO COMBINADO: TRÊS baralhos juntos (BR + Europa + Resto do Mundo) ──
 // A CARREIRA usa sempre este (mais cartas reais = menos perna-de-pau preenchendo).
@@ -4253,8 +4507,14 @@ export const OLD_NAME: Record<string, string> = {
   'História dos Gigantes': 'Real Domingueira', // 🧔⚽ batismo do will.a.n (16/11): assumiu o assento da Várzea que era do bot Real Domingueira — save antigo com Real Domingueira vira História dos Gigantes ao abrir.
   'Ceará SP Club': 'Barcelona da Vila', // 👑⚫ batismo do lucasnicodemosqq (19/11): assumiu o assento da Várzea que era do bot Barcelona da Vila — save antigo com Barcelona da Vila vira Ceará SP Club ao abrir.
   'Império FC': 'Juventude do Churrasco', // 👑🦡 batismo do leodicasttro (20/11): assumiu o assento da Várzea que era do bot Juventude do Churrasco — save antigo com Juventude do Churrasco vira Império FC ao abrir.
-  'Lavras FC': 'Galáticos do Bairro', // 🐆👑 batismo do hugopereirabrito (16/11): assumiu o assento da Várzea que era do bot Galáticos do Bairro — save antigo com Galáticos do Bairro vira Lavras FC ao abrir.
+  'Lavras FC': 'Canelada Real', // 🐆👑 26/11: batismo de lavrasfc.pro (exceção do Diego: mesma arte do Eight8 FC), no assento do bot Canelada Real
+  'Eight8 FC': 'Galáticos do Bairro', // 🔁 25/11: era 'Lavras FC' (o dono renomeou; Lavras FC ficou livre e NÃO entra na corrente, senão quem criar um Lavras FC herdaria o escudo). 🐆👑 batismo do hugopereirabrito (16/11): assumiu o assento da Várzea que era do bot Galáticos do Bairro — save antigo com Galáticos do Bairro vira Lavras FC ao abrir.
   'Cabuloso JP': 'Descampado EC', // 🦊👑 batismo FUNDADOR do rafaelazevedo455 (21/11): assumiu o assento da Várzea que era do bot Descampado EC — save antigo com Descampado EC vira Cabuloso JP ao abrir.
+  'Vila Yolanda FC': 'Boleiros da Brisa', // 🐷💚 batismo FUNDADOR do vf291204 (30/11): assumiu o assento da Várzea que era do bot Boleiros da Brisa — save antigo com Boleiros da Brisa vira Vila Yolanda FC ao abrir.
+  'Sporting Alagoas': 'Campo de Terra SC', // 🦅💚 batismo do marcelinho77augusto77 (11/12): assumiu o assento da Várzea que era do bot Campo de Terra SC — save antigo com Campo de Terra SC vira Sporting Alagoas ao abrir.
+  'Femininos FC': 'Society do Zé', // 👑🍷 batismo FUNDADOR do matheusferrettia (02/12): assumiu o assento da Várzea que era do bot Society do Zé — save antigo com Society do Zé vira Femininos FC ao abrir.
+  'Sport Clube Betasso': 'Falta Técnica FC', // 🎸👑 batismo FUNDADOR do caiomooca2013 (23/11): assumiu o assento da Várzea que era do bot Falta Técnica FC — save antigo com Falta Técnica FC vira Sport Clube Betasso ao abrir.
+  'Pirituba SF': 'Doze Contra Onze', // 🐸👑 batismo FUNDADOR do pedrosilveira0810 (23/11): assumiu o assento da Várzea que era do bot Doze Contra Onze — save antigo com Doze Contra Onze vira Pirituba SF ao abrir.
   'Tunaldo FC': 'Espeto Corrido FC', // ⚫⚓ batismo do faertes9 (22/11): assumiu o assento da Várzea que era do bot Espeto Corrido FC — save antigo com Espeto Corrido FC vira Tunaldo FC ao abrir.
   'Obelisko FC': 'Trave Torta EC', // 👁️👑 batismo FUNDADOR do felipefazzio (18/11): assumiu o assento da Várzea que era do bot Trave Torta EC — save antigo com Trave Torta EC vira Obelisko FC ao abrir.
   'Duarte FC': 'Ressaca United', // 🧤👑 batismo FUNDADOR do luizfelipeduarte212 (18/11): assumiu o assento da Várzea que era do bot Ressaca United — save antigo com Ressaca United vira Duarte FC ao abrir.
@@ -4345,7 +4605,7 @@ export const VARZEA_TEAMS: CareerTeam[] = [
   { name: 'Lucas', team: 'Cabritiiin F.C' }, // 🐐👑 clube BATIZADO por apoiador (lucassaboia14 — Cabritiiin F.C, ex-Unidos da Resenha, Várzea; plano FUNDADOR nº101 + sócio nº89; coração CEARÁ; escudo do bode de coroa e óculos escuros, mascote O Cabritiiin; azul #0159C7 + branco #F6F6F6 MEDIDOS na camisa, 13/11). `OLD_NAME` leva save antigo pro nome novo. ⚠️ Memória do repo: no POST não se diz de quem era o assento (regra 05/09).
   { name: 'Sérgio', team: 'Leões da Tuf EC' }, // 🦁🇧🇷 clube BATIZADO por apoiador (sergioricardocf16 — Leões da Tuf EC, ex-Chuteira Rachada FC e ex-EhuLaion FC, Várzea; batismo dado pelo Diego; sócio nº90; escudo do leão de boné fazendo o L, mascote O Leão da Tuf; branco #FEFEFE + vermelho #E90201 MEDIDOS na camisa, 14/11). `OLD_NAME` leva save antigo pro nome novo. ⚠️ Memória do repo: no POST não se diz de quem era o assento (regra 05/09).
   { name: 'Leo', team: 'Reffatti FC' }, // 🎮👑 clube BATIZADO por apoiador (leoreffattig — Reffatti FC, ex-Atlético Pelada, Várzea; batismo; sócio nº91; escudo do streamer de boné, fone e coroa apontando, mascote O Reffatti; branco #F9F4FB + verde-neon #2AF604 MEDIDOS na camisa, 15/11). `OLD_NAME` leva save antigo pro nome novo. ⚠️ Memória do repo: no POST não se diz de quem era o assento (regra 05/09).
-  { name: 'Hugo', team: 'Lavras FC' }, // 🐆👑 clube BATIZADO por apoiador (hugopereirabrito — Lavras FC, ex-Galáticos do Bairro, Várzea; batismo; escudo preto e dourado da pantera, mascote A Pantera; preto #0A0806 + dourado #F3AD03 MEDIDOS na camisa, 16/11).
+  { name: 'Hugo', team: 'Eight8 FC' }, // 🔁 25/11: ex-Lavras FC (renomeado pelo dono). // 🐆👑 clube BATIZADO por apoiador (hugopereirabrito — Lavras FC, ex-Galáticos do Bairro, Várzea; batismo; escudo preto e dourado da pantera, mascote A Pantera; preto #0A0806 + dourado #F3AD03 MEDIDOS na camisa, 16/11).
   { name: 'Will', team: 'História dos Gigantes' }, // 🧔⚽ clube BATIZADO por apoiador (will.a.n — História dos Gigantes, ex-Real Domingueira, Várzea; batismo; escudo da bola de capotão 'do futebol', mascote O Vovô Gigante; creme #FEE9BD + marrom #7A2B06 MEDIDOS na camisa, 16/11). ⚠️ No POST não se diz de quem era o assento (regra 05/09).
   { name: 'Felipe', team: 'Duarte FC' }, // 🧤👑 clube BATIZADO por apoiador (luizfelipeduarte212 — Duarte FC, ex-Ressaca United, Várzea; plano FUNDADOR nº102 + sócio nº94; coração ATLÉTICO MINEIRO; escudo do goleiro de luva erguida com o galo, mascote O Paredão; preto #101010 + branco #F1F1F0 MEDIDOS na camisa, dourado de 3ª cor, 18/11). `OLD_NAME` leva save antigo pro nome novo. ⚠️ Memória do repo: no POST não se diz de quem era o assento (regra 05/09).
   { name: 'Felipe', team: 'Obelisko FC' }, // 👁️👑 clube BATIZADO por apoiador (felipefazzio — Obelisko FC, ex-Trave Torta EC, Várzea; plano FUNDADOR nº103 + sócio nº95; coração FLAMENGO; escudo do colosso azul com moldura dourada e o Olho de Hórus, faixa ATORMENTADOR; mascote O Atormentador; preto #0F0E18 + roxo #862EE0 MEDIDOS na camisa, azul de 3ª cor, 18/11). `OLD_NAME` leva save antigo pro nome novo. ⚠️ Memória do repo: no POST não se diz de quem era o assento (regra 05/09).
@@ -4356,12 +4616,12 @@ export const VARZEA_TEAMS: CareerTeam[] = [
   { name: 'Russo', team: 'Várzea Legends' },
   { name: 'Rafael', team: 'Cabuloso JP' }, // 🦊👑 clube BATIZADO por apoiador (rafaelazevedo455 — Cabuloso JP, ex-Descampado EC, Várzea; plano FUNDADOR nº104 + sócio nº98; coração CRUZEIRO; escudo azul com coroa, a raposa e as estrelas do Cruzeiro do Sul; mascote A Raposa Cabulosa; azul #00208C + branco #EFEEF0 MEDIDOS na camisa, 21/11). ⚠️ No POST não se diz de quem era o assento (regra 05/09).
   { name: 'Tunaldo', team: 'Tunaldo FC' }, // ⚫⚓ clube BATIZADO por apoiador (faertes9 — Tunaldo FC, ex-Espeto Corrido FC, Várzea; batismo; coração CORINTHIANS; escudo preto e prata com coroa, o Tunaldo de boné dos Gaviões e a âncora; mascote O Craque Tunaldo; preto #0F0F0F + cinza #706F6F MEDIDOS na camisa, 22/11)
-  { name: 'Mudinho', team: 'Society do Zé' },
-  { name: 'Alemão', team: 'Campo de Terra SC' },
-  { name: 'Peixe', team: 'Boleiros da Brisa' },
-  { name: 'Torto', team: 'Canelada Real' },
-  { name: 'Sombra', team: 'Falta Técnica FC' },
-  { name: 'Girino', team: 'Doze Contra Onze' },
+  { name: 'Matheus', team: 'Femininos FC' }, // 👑🍷 clube BATIZADO por apoiador (matheusferrettia — Femininos FC, ex-Society do Zé, Várzea; plano FUNDADOR nº108 + sócio nº104, manual pelo Diego; escudo preto e dourado com coroa, a mesa da ceia e a bola; mascote O Pensador; preto #140F0B + dourado #F8B703 MEDIDOS na camisa, 02/12). ⚠️ No POST não se diz de quem era o assento (regra 05/09).
+  { name: 'Marcelo', team: 'Sporting Alagoas' }, // 🦅💚 clube BATIZADO por apoiador (marcelinho77augusto77 — Sporting Alagoas "SCA", ex-Campo de Terra SC, Várzea; Batismo de 11/12 por Pix, sem número de fundador; escudo verde com o leão dourado; mascote a Águia do SCA; verde-escuro #013311 + verde-claro #10B810 MEDIDOS na camisa; coração Palmeiras). ⚠️ No POST não se diz de quem era o assento (regra 05/09).
+  { name: 'Gobato', team: 'Vila Yolanda FC' }, // 🐷💚 clube BATIZADO por apoiador (vf291204 — Vila Yolanda FC, ex-Boleiros da Brisa, Várzea; plano FUNDADOR nº107 + sócio nº103; coração PALMEIRAS; escudo verde com a estrela vermelha e o P; mascote Gobato; verde #025221 + branco #F2F2F1 MEDIDOS na camisa, 30/11). ⚠️ No POST não se diz de quem era o assento (regra 05/09).
+  { name: 'Lavras', team: 'Lavras FC' }, // 🐆👑 clube BATIZADO por apoiador (lavrasfc.pro — Lavras FC, ex-Canelada Real, Várzea; batismo, 26/11). Exceção do Diego: mesma arte (escudo/Pantera/manto) do Eight8 FC.
+  { name: 'Beto', team: 'Sport Clube Betasso' }, // 🎸👑 clube BATIZADO por apoiador (caiomooca2013 — Sport Clube Betasso, ex-Falta Técnica FC, Várzea; plano FUNDADOR nº106 + sócio nº101; coração CORINTHIANS / Juventus-SP; escudo grená com o Beto, a lata e o violão; mascote Apenas um Beto; grená #890329 + branco #F7F4F4)
+  { name: 'Pedro', team: 'Pirituba SF' }, // 🐸👑 clube BATIZADO por apoiador (pedrosilveira0810 — Pirituba SF, ex-Doze Contra Onze, Várzea; plano FUNDADOR nº105 + sócio nº100; coração CORINTHIANS; escudo azul e rosa com coroa e o Pererecão de boné; mascote Pererecão; azul #0199F6 + rosa #FC22BC)
 ]
 // times EXTRAS de Série D (só na escada): completam a D quando rivais escolhidos
 // pelo usuário "ocupam" nomes da lista D original (eles começam na Várzea junto).

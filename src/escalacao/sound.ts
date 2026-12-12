@@ -164,6 +164,31 @@ export function playMp3Gala(url: string, ms: number): () => void {
   } catch { /* ignora */ }
   return () => { ts.forEach(clearTimeout); try { a?.pause() } catch { /* ignora */ } a = null }
 }
+// 🚁 HÉLICE DO HELICÓPTERO (23/11, Diego: *"deixa barulho de hélice chegando do helicóptero"*) — gala do Neymarzetti.
+// Sintetizado (0 KB): ruído grave batido pelas pás (~13 batidas/s) + um "tum" de rotor. O volume segue a cena: chega de
+// longe (sobe), fica forte parado em cima, se afasta e passa de novo puxando a faixa. `marcas` = [ms, volume 0–1].
+export function playHelicoptero(ms: number, marcas: [number, number][]): () => void {
+  const c = ac(); if (!c || !master) return () => {}
+  const nos: AudioScheduledSourceNode[] = []
+  try {
+    const t = c.currentTime + 0.02, dur = ms / 1000
+    const buf = c.createBuffer(1, Math.floor(c.sampleRate * 2), c.sampleRate), d = buf.getChannelData(0)
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
+    const ru = c.createBufferSource(); ru.buffer = buf; ru.loop = true
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420; lp.Q.value = 0.7
+    const pa = c.createGain(); pa.gain.value = 0.35 // batida das pás: o LFO soma em cima de 0,35
+    const lfo = c.createOscillator(); lfo.type = 'square'; lfo.frequency.setValueAtTime(11, t); lfo.frequency.linearRampToValueAtTime(14, t + 2)
+    const lg = c.createGain(); lg.gain.value = 0.65; lfo.connect(lg); lg.connect(pa.gain)
+    const tum = c.createOscillator(); tum.type = 'sine'; tum.frequency.value = 58
+    const tg = c.createGain(); tg.gain.value = 0.25; tum.connect(tg); tg.connect(pa)
+    const env = c.createGain(); env.gain.setValueAtTime(0.0001, t)
+    for (const [m, v] of marcas) env.gain.linearRampToValueAtTime(Math.max(0.0001, v * 0.9), t + m / 1000)
+    env.gain.linearRampToValueAtTime(0.0001, t + dur)
+    ru.connect(lp); lp.connect(pa); pa.connect(env); env.connect(master)
+    for (const n of [ru, lfo, tum]) { n.start(t); n.stop(t + dur + 0.05); nos.push(n) }
+  } catch { /* ignora */ }
+  return () => { for (const n of nos) { try { n.stop() } catch { /* já parou */ } } }
+}
 // ─── 🔊 SONS NOVOS (19/11, Diego: *"analise tudo… pode fazer tudo"*) ───────────────────────────────────
 // Todos sintetizados (0 KB), no MESMO mudo/volume dos outros. Quem chama decide PRA QUEM toca (regra: martelo só pra
 // quem ganha; sirene só pra quem levou o golpe…). Lista e onde cada um toca: docs/pendencias.md (19/11, sons).
@@ -265,6 +290,9 @@ const SFX_GOL = 'sfx/gol-torcida-v1.mp3'
 // O arquivo vai pro mesmo padrão do original (mono 32 kHz 56 kbps, mesmo volume médio −20,6 dB).
 // Nova conta = uma linha aqui + o arquivo em `public/sfx/`.
 const AMBIENTE_CARREIRA_POR_EMAIL: Record<string, string> = {
+  'vf291204@gmail.com': 'sfx/torcida-vilayolanda-v1.mp3', // 🐷💚 Vila Yolanda FC (30/11, Fundador): "Mancha Verde" do 55s ao 1:10 do áudio que o Diego mandou (carreira em casa + sala + gala única)
+  'caiomooca2013@gmail.com': 'sfx/torcida-gavioes-v1.mp3', // 🎸👑 Sport Clube Betasso (23/11, Fundador): o MESMO canto do Corinthians do Gaviões SCCP (pedido do Diego)
+  'pedrosilveira0810@gmail.com': 'sfx/torcida-gavioes-v1.mp3', // 🐸👑 Pirituba SF (23/11, Fundador): o MESMO canto do Corinthians do Gaviões SCCP (pedido do Diego — ele é corintiano)
   'luizfelipeduarte212@gmail.com': 'sfx/torcida-galo-duarte-v1.mp3', // 🧤🐓 Duarte FC (22/11, Fundador): os 14 primeiros segundos do canto do Galo que o Diego mandou (carreira em casa + sala + gala única)
   'rafaelazevedo455@gmail.com': 'sfx/torcida-cabuloso-v1.mp3', // 🦊👑 Cabuloso JP (22/11, Fundador): os 14 primeiros segundos do vídeo que o Diego mandou (carreira em casa + gala única)
   'ccaonta@gmail.com': 'sfx/torcida-chelsao-v1.mp3', // 🦁🔵 Chelsão da Massa FC (21/11, Batismo): os 14 primeiros segundos do canto do Chelsea que o Diego mandou (carreira + gala padrão)
@@ -286,7 +314,7 @@ const AMBIENTE_CARREIRA_POR_EMAIL: Record<string, string> = {
 // 🏠 o MESMO canto, pela mascote do batismo (é o que o servidor devolve de cada assento da sala, `esc_mimos_sala`) — pro VISITANTE
 // ouvir o canto do dono da casa. ⚠️ Canto novo = uma linha em cima (e-mail) E uma aqui (mascote), com o MESMO arquivo.
 const CANTO_POR_MASCOTE: Record<string, string> = {
-  duarte_paredao: 'sfx/torcida-galo-duarte-v1.mp3', cabuloso_raposa: 'sfx/torcida-cabuloso-v1.mp3', chelsao_leao: 'sfx/torcida-chelsao-v1.mp3', obelisko_atormentador: 'sfx/torcida-obelisko-v1.mp3',
+  vilayolanda_gobato: 'sfx/torcida-vilayolanda-v1.mp3', betasso_beto: 'sfx/torcida-gavioes-v1.mp3', pirituba_pererecao: 'sfx/torcida-gavioes-v1.mp3', duarte_paredao: 'sfx/torcida-galo-duarte-v1.mp3', cabuloso_raposa: 'sfx/torcida-cabuloso-v1.mp3', chelsao_leao: 'sfx/torcida-chelsao-v1.mp3', obelisko_atormentador: 'sfx/torcida-obelisko-v1.mp3',
   monarca_rei: 'sfx/torcida-spfc-wen-v1.mp3', neymarfc_bode: 'sfx/torcida-spfc-wen-v1.mp3', intervale_lutador: 'sfx/torcida-spfc-wen-v1.mp3', wenmilan_diaba: 'sfx/torcida-spfc-wen-v1.mp3',
   piranhao_presidente: 'sfx/torcida-lulubaba-v1.mp3', lulubaba_goleiro: 'sfx/torcida-lulubaba-v1.mp3',
   guimaraes_saci: 'sfx/torcida-guimaraes-v1.mp3', cobra_arruda: 'sfx/torcida-geovany-v1.mp3', fabulous_aguia: 'sfx/torcida-fabulous-v1.mp3',
@@ -294,8 +322,9 @@ const CANTO_POR_MASCOTE: Record<string, string> = {
 }
 /** 🏆 FESTA DO CAMPEÃO das salas (23/10): toca o CANTO do clube pra quem é o campeão e tem canto próprio; pros outros
  *  (e pra quem não tem canto), o grito de gol da torcida. Respeita o mudo (playMp3). */
-export function playCampeao(souCampeao: boolean, ms: number): () => void {
-  const canto = souCampeao && emailDoSom ? AMBIENTE_CARREIRA_POR_EMAIL[emailDoSom] : undefined
+export function playCampeao(souCampeao: boolean, ms: number, cantoDoCampeao?: string): () => void {
+  // 🏆 01/12 (Diego + Futpoint, festa 3D): com `cantoDoCampeao`, a SALA TODA ouve o canto do clube campeão (não só o dono)
+  const canto = (souCampeao && emailDoSom ? AMBIENTE_CARREIRA_POR_EMAIL[emailDoSom] : undefined) ?? cantoDoCampeao
   return playMp3Gala(`${import.meta.env.BASE_URL}${canto ?? SFX_GOL}`, ms)
 }
 // 📣 CANTO NA GALA PADRÃO, POR CLUBE (21/11, Chelsão da Massa): a gala ÚNICA de cada Fundador toca o canto dentro do show dela
@@ -304,6 +333,8 @@ export function playCampeao(souCampeao: boolean, ms: number): () => void {
 const CANTO_DA_GALA_PADRAO: Record<string, string> = {
   'Chelsão da Massa FC': 'sfx/torcida-chelsao-v1.mp3',
 }
+/** 🏆 01/12: o canto do clube pela chave da mascote do batismo (o mesmo arquivo do e-mail) */
+export function cantoDaMascote(key: string | undefined | null): string | undefined { return key ? CANTO_POR_MASCOTE[key] : undefined }
 export function cantoDaGalaPadrao(clube: string): string | undefined { return CANTO_DA_GALA_PADRAO[clube] }
 /** 🛒 a Loja do Clube pergunta isto pra não vender canto a quem já tem (Tricolor do Arruda, 14/10) */
 export function temCantoProprio(email: string | null | undefined): boolean { return !!email && email.toLowerCase() in AMBIENTE_CARREIRA_POR_EMAIL }
@@ -362,7 +393,25 @@ const AMBIENTE_VOL = 0.5    // fica ao FUNDO; o master geral já corta tudo pra 
 const GOL_VOL = 0.95
 const DUCK = 0.35           // o ambiente cai pra 35% enquanto o gol toca
 
-let crowd: { gain: GainNode; spatial:GainNode;stop: () => void } | null = null
+let crowd: { gain: GainNode; spatial:GainNode;activity:GainNode;stop: () => void } | null = null
+const climaCampo2D = new Map<symbol, number>()
+const nivelClimaCampo2D = () => climaCampo2D.size ? Math.max(...climaCampo2D.values()) : 1
+/** Modula só o ambiente existente. Não abre outro áudio nem muda canto, mudo, master ou duck do gol. */
+export function criarClimaSonoroCampo2D() {
+  const id = Symbol('campo2d-clima')
+  let anterior: number | null = null
+  const aplicar = () => { try { if (crowd && ctx) crowd.activity.gain.setTargetAtTime(nivelClimaCampo2D(), ctx.currentTime, .35) } catch { /* som nunca interrompe partida */ } }
+  return {
+    update(valor: number | null) {
+      const nivel = valor == null || !Number.isFinite(valor) ? null : Math.round(Math.min(1.16, Math.max(0, valor)) * 25) / 25
+      if (nivel === anterior) return
+      anterior = nivel
+      if (nivel == null) climaCampo2D.delete(id); else climaCampo2D.set(id, nivel)
+      aplicar()
+    },
+    dispose() { climaCampo2D.delete(id); anterior = null; aplicar() },
+  }
+}
 const mapListeners=new Map<symbol,number>()
 const listenerLevel=()=>mapListeners.size&&crowdWanted<=mapListeners.size?Math.max(...mapListeners.values()):1
 /** Optional map listener uses the SAME cached crowd source. A downstream gain
@@ -395,11 +444,12 @@ function acendeCrowd() {
   // marca o lugar JÁ (síncrono), senão dois renders seguidos abrem duas torcidas
   const g = c.createGain()
   g.gain.value = 0.0001
-  const spatial=c.createGain();spatial.gain.value=Math.max(.0001,listenerLevel());g.connect(spatial);spatial.connect(master)
+  const spatial=c.createGain();spatial.gain.value=Math.max(.0001,listenerLevel())
+  const activity=c.createGain();activity.gain.value=nivelClimaCampo2D();g.connect(activity);activity.connect(spatial);spatial.connect(master)
   let src: AudioBufferSourceNode | null = null
   let morto = false
   crowd = {
-    gain: g,spatial,
+    gain: g,spatial,activity,
     stop: () => {
       morto = true
       try {

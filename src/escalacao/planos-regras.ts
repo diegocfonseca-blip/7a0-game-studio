@@ -34,7 +34,7 @@ export const LENDA_PRECO_ANTIGO = 44.9
 /** ⭐📅 26/10: os DOIS Craques mensais, no Pix recorrente da Vendria. Quem libera é o webhook (`esc_vendria_aplica`), pelo VALOR. */
 export const MENSAIS = {
   craque_salas: { preco: 9.9, link: 'https://app.vendria.com.br/c/5NdmF6I4FEuAFrhelEWUS0Ttft_aMNbG' },
-  craque_completo: { preco: 14.9, link: 'https://app.vendria.com.br/c/mfwRSubfQriKTXsTdkPerrMGJulG04GX' },
+  craque_completo: { preco: 15.9, link: '' }, // 💰 07/12 (Diego: "coloque o plano mensal do Lenda pra 15,90"). Era 16,90 desde 03/12; quem já assina mantém o valor.
 } as const
 export type PlanoUnico = keyof typeof PRECOS_UNICO
 /** 💛 PLANO DUPLO (16/10, Diego): 2 do MESMO plano — um pra quem paga, outro de presente — num Pix só, com 10% a menos
@@ -156,8 +156,8 @@ export function lerDireitos(raw: unknown): Direitos | null {
  * Se o banco não respondeu (`d` nulo), fica o legado: o jogo nunca TIRA nada por falta de rede.
  */
 export function tierEfetivo(legado: TierCor | null | undefined, d: Direitos | null): TierCor | null {
-  if (d && (d.craqueAtivo || d.batismo)) return 'ouro'
-  // ⭐📅 26/10: Craque mensal ativo = prata (quem já é ouro continua ouro — "quem já tem plano não muda nada")
+  if (d && (d.craqueAtivo || d.batismo || d.mensalPlano === 'craque_completo')) return 'ouro'
+  // 03/12: Salas continua prata. Completo vira Lenda; o identificador e os contratos antigos ficam intactos.
   if (d?.mensalPlano && legado !== 'ouro') return 'prata'
   return legado ?? null
 }

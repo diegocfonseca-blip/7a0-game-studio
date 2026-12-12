@@ -75,3 +75,10 @@ qa-tmp-*.html
 public/qa-tmp-*.json
 scripts/posts/video-vice/frames/
 scripts/posts/video-gta-gratis/frames/
+
+# pacote de referências do presidente 3D (gerado por monta-pacote-chatgpt.sh)
+scripts/mockups/presidente-3d/pacote-chatgpt/
+scripts/mockups/presidente-3d/pacote-chatgpt.zip
+scripts/mockups/presidente-3d/glb-bruto/
+scripts/mockups/presidente-3d/pacote-cabeca-completa/
+scripts/mockups/presidente-3d/pacote-cabeca-completa.zip

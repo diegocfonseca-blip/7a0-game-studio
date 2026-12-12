@@ -19,21 +19,26 @@ export function footballClock(){return clock}
 export function useFootballClock(){return useSyncExternalStore(fn=>{clockListeners.add(fn);return()=>{clockListeners.delete(fn)}},()=>clock,()=>null)}
 export function footballPlanRoom(s:EscState){
  return s.onlineMode==='online'&&s.sport!=='basquete'&&!s.careerOnline&&!s.careerIntent&&!s.co2&&!s.pokeLiga
-  &&!!s.roomId&&!s.ligaDraft&&!s.minhaLigaDraft
+  &&!!s.roomId&&(!s.ligaDraft||!!s.minhaLigaDraft) // ⚔️ 24/11: a Liga Draft (minhaLigaDraft) ganhou as táticas novas, a pedido do Diego
+  ||footballPlanQuick(s)
+}
+/** ⚔️ 25/11: Partida Rápida OFFLINE também tem o plano novo (postura · ataque · pressão alta · ritmo). Nunca carreira. */
+export function footballPlanQuick(s:EscState){
+ return s.onlineMode!=='online'&&s.sport!=='basquete'&&!s.careerOnline&&!s.careerIntent&&!s.co2&&!s.pokeLiga&&!s.roomId
 }
 export function footballTestRoom(s:EscState){
- return s.isHost&&s.youUid===FOOTBALL_OWNER_UID&&footballPlanRoom(s)
+ return s.isHost&&s.onlineMode==='online'&&s.youUid===FOOTBALL_OWNER_UID&&footballPlanRoom(s)&&!s.minhaLigaDraft // ordem ao vivo (teste) continua fora da Liga Draft
   &&s.managers.some((m,i)=>m.isHuman&&s.seatUids?.[i]===FOOTBALL_OWNER_UID)
   &&s.managers.every((m,i)=>!m.isHuman||TEST_ACCOUNTS.has(s.seatUids?.[i]??''))
 }
-export const footballPlanActor=(uid:string|undefined)=>uid===FOOTBALL_OWNER_UID||uid==='eb02f1d6-de80-4304-ab49-512342f3c7b7'
+export const footballPlanActor=(uid:string|undefined)=>!!uid&&/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(uid)
 export const footballPlanHost=(s:EscState)=>s.isHost&&footballPlanRoom(s)
-/** Host-authoritative competitions can carry a private player's plan in public rooms too. */
+/** A plan belongs to the human UID in this manager's actual seat. */
 export function promoteFootballPlans(s:EscState){
  if(!footballPlanHost(s))return
  for(const [seat,m] of s.managers.entries()){
   const plan=s.footballNextPlans?.[m.id]
-  if(m.isHuman&&footballPlanActor(s.seatUids?.[seat])&&validFootballPlan(plan)){
+  if(m.isHuman&&(footballPlanActor(s.seatUids?.[seat])||footballPlanQuick(s)&&seat===s.youIdx)&&validFootballPlan(plan)){
    s.footballPlans={...s.footballPlans,[m.id]:{...plan,mark:null}};s.tactics[m.id]=plan.posture
   }
  }

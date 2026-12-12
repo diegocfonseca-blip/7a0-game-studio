@@ -1,3 +1,4 @@
+import {dealDescription,type CareerDeal} from './career-transfer-history'
 // ─── 📰 O MARTELO DA CENTRAL — as notícias do meio da temporada (03/10) ──────
 //
 // A Central Legends (a "home" do modo carreira) tem um jornal que sai TODA rodada,
@@ -20,7 +21,7 @@ export type TimeLinha = { name: string; pts: number; w: number; d: number; l: nu
 export type Formas = Record<string, string>
 export type Artilheiro = { name: string; teamName: string; goals: number; you: boolean }
 export type Garcom = { name: string; teamName: string; assists: number; you: boolean }
-export type Contratacao = { name: string; teamName: string; paid: number; you: boolean }
+export type Contratacao = { name: string; teamName: string; paid: number; you: boolean;deal?:CareerDeal;club?:string;year?:number }
 export type EntradaJornal = {
   round: number
   divName: string
@@ -53,7 +54,7 @@ export type EntradaJornal = {
   /** 🏆 copas chegando: faltam N rodadas · é na próxima temporada · é nesta temporada */
   copaChegando?: { nome: [string, string]; rodadasFaltam?: number; proximaTemporada?: boolean; esteAno?: boolean }[]
 }
-export type Noticia = { emoji: string; pt: string; en: string; tag: [string, string] }
+export type Noticia = { emoji: string; pt: string; en: string; tag: [string, string];deal?:CareerDeal }
 export type Jornal = { manchete: { pt: string; en: string; sub: [string, string] } | null; noticias: Noticia[] }
 
 const ord = (n: number) => `${n}º`
@@ -74,7 +75,10 @@ export function redacaoDaCentral(e: EntradaJornal): Jornal {
   // (título/Z4, lesão, cria, copa chegando) vem antes do noticiário geral — senão a lesão
   // do seu titular ficava de fora e sobrava "Série B: fulano lidera".
   const fila: { pri: number; n: Noticia }[] = []
-  const noticias = { push: (n: Noticia, pri = 5) => { fila.push({ pri, n }) } }
+  const noticias = { push: (n: Noticia, pri = 5) => {
+    const deal=['💰','💸'].includes(n.emoji)?[e.maiorLance,e.maisCaro].find(m=>m?.deal&&n.pt.includes(m.name))?.deal:undefined
+    fila.push({pri,n:deal?{...n,pt:`${n.pt} ${dealDescription(deal)}`,en:`${n.en} ${dealDescription(deal,true)}`,deal}:n})
+  } }
   const t = e.tabela
   // 18/11: tabela toda zerada = nenhum jogo revelado ainda (rodada ao vivo, ou o seu time folgou) — nada de "briga no topo com 0 pontos"
   if (!t.length || e.round < 1 || t.every(x => x.pts === 0)) return { manchete: null, noticias: [] }
@@ -128,7 +132,7 @@ export function redacaoDaCentral(e: EntradaJornal): Jornal {
   const a1 = e.artilheiros[0], a2 = e.artilheiros[1]
   if (a1 && a1.goals > 0) {
     if (a1.you) noticias.push({ emoji: '⚽', pt: `Seu ${a1.name} é o artilheiro da ${e.divName} com ${a1.goals} gol${a1.goals > 1 ? 's' : ''}${a2 ? ` — ${a2.name} (${a2.teamName}) tem ${a2.goals}` : ''}.`, en: `Your ${a1.name} is ${e.divNameEn}'s top scorer with ${a1.goals} goal${a1.goals > 1 ? 's' : ''}${a2 ? ` — ${a2.name} (${a2.teamName}) has ${a2.goals}` : ''}.`, tag: ['artilharia', 'top scorers'] }, 3)
-    else if (a2 && a1.goals - a2.goals <= 2 && a2.goals > 0) noticias.push({ emoji: '⚽', pt: `${a2.name} chega a ${a2.goals} gols e encosta no artilheiro ${a1.name} (${a1.goals}).`, en: `${a2.name} reaches ${a2.goals} goals and closes in on top scorer ${a1.name} (${a1.goals}).`, tag: ['artilharia', 'top scorers'] }, 3)
+    else if (a2 && a1.goals - a2.goals <= 2 && a2.goals > 0) noticias.push({ emoji: '⚽', pt: a2.goals === a1.goals ? `${a2.name} e ${a1.name} dividem a artilharia da ${e.divName} com ${a1.goals} gol${a1.goals > 1 ? 's' : ''}.` : `${a2.name} chega a ${a2.goals} gol${a2.goals > 1 ? 's' : ''} e encosta no artilheiro ${a1.name} (${a1.goals}).`, en: a2.goals === a1.goals ? `${a2.name} and ${a1.name} share ${e.divNameEn}'s top-scorer spot with ${a1.goals} goal${a1.goals > 1 ? 's' : ''}.` : `${a2.name} reaches ${a2.goals} goal${a2.goals > 1 ? 's' : ''} and closes in on top scorer ${a1.name} (${a1.goals}).`, tag: ['artilharia', 'top scorers'] }, 3)
     else noticias.push({ emoji: '⚽', pt: `${a1.name} (${a1.teamName}) lidera a artilharia da ${e.divName} com ${a1.goals} gol${a1.goals > 1 ? 's' : ''}.`, en: `${a1.name} (${a1.teamName}) leads ${e.divNameEn}'s scoring charts with ${a1.goals} goal${a1.goals > 1 ? 's' : ''}.`, tag: ['artilharia', 'top scorers'] }, 3)
   }
   // ── 🅰️ garçons (o que vale pro gol vale pra assistência — regra de 19/09) ──

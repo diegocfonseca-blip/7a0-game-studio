@@ -55,7 +55,7 @@ Deno.serve(async (req) => {
 
   const adm = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
   const { data: ped, error } = await adm.rpc('esc_mp_criar_pedido', { p_email: email, p_produto: produto, p_telefone: telefone || null, p_ref: ref })
-  if (error || !ped?.[0]) return resp(409, { erro: /JA_TEM/.test(error?.message ?? '') ? 'ja_tem' : 'pedido' })
+  if (error || !ped?.[0]) return resp(409, { erro: /OFERTA_ENCERRADA_LENDA_MENSAL/.test(error?.message ?? '') ? 'plano_encerrado' : /JA_TEM/.test(error?.message ?? '') ? 'ja_tem' : 'pedido' })
   const { pedido_id, valor } = ped[0] as { pedido_id: string; valor: number }
 
   const r = await fetch('https://api.mercadopago.com/v1/payments', {

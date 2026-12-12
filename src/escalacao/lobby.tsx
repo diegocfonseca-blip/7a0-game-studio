@@ -1,9 +1,11 @@
 import { NBA_MUNDO_TOTAL } from './data-basquete-mundo'
+import { setFutsalModo } from './futsal-modo'
 import { LinhaComunidadeChat } from './links-comunidade' // 📲🎮 23/11: WhatsApp + Discord no chat
 import {CriacaoSala,ErroPrazoCriacao,leCriacaoPendente,gravaCriacaoPendente,limpaCriacaoPendente,novoIdCriacao} from './criacao-sala'
 import {PrivateRoomChat} from './private-room-chat'
 import {useOnlineRoomPresentation as useOwnerPresentation} from './presentation-release'
 import {OwnerOnlineHeader,OwnerOnlineProvider,OwnerSlot,OwnerWaitingLayout} from './owner-online-visual'
+import {useFootballChatDock} from './football-match-navigation'
 import { useState, useEffect, useRef, useCallback, createContext, useContext } from 'react'
 import { SeloCla } from './cla' // ⚔️ 21/10: clãs
 import { nomeOfensivo } from './nome-ofensivo' // 🚫 21/10
@@ -48,12 +50,12 @@ type DeckChoice = DeckCarreira | 'world'
 import { TIMES_ELITE } from './data'
 import { lerRegras, resumoRegra, RegrasDaLiga, type LigaRegras } from './ligahub' // ⚖️🏆 regras + sala de troféus moram no LigaHub agora
 import { COPAS_REGIONAIS, clubesDaCopa, ehCopaRegional, type CopaRegionalId } from './copa-regional'
-import { useKingsLiberada, useViceCity, BASQUETE_LIGAS_ONLINE, BASQUETE_CARREIRA_ONLINE, useSportUnlocked } from './sport'
+import { useFutsal, useKingsLiberada, useConquistasLiberado, usePregaoNovo, useViceCity, BASQUETE_LIGAS_ONLINE, BASQUETE_CARREIRA_ONLINE, useSportUnlocked } from './sport'
 // 👑 13/11 (Diego: *"limite a 10… se por da Kings deixe com 10 times apenas… jogadores padrão aí tudo bem"*): a sala com o BARALHO da
 // Kings tem no máximo 10 pessoas — com mais, faltava zagueiro de verdade e o jogo completava com jogador de mentira (sala FDBQPN, 16 pessoas).
 // Mais nomes da Kings no baralho = sobe este número (pra 20 faltam ~53: +4 GOL, +18 ZAG, +16 MEI, +15 ATA).
 const KINGS_SALA_MAX = 10
-import { useLigaLiberada, useSalaElencoLiberada, useChampionsLiberada, useRegionalLiberada, useCriarSala2, usePreviewComum, useMundoLiberado, useClubesLiberado, planos2Liberado } from './sport'
+import { useLigaLiberada, useSalaElencoLiberada, useChampionsLiberada, useRegionalLiberada, useCriarSala2, useCriarPassos, usePreviewComum, useMundoLiberado, useClubesLiberado, planos2Liberado } from './sport'
 // 🌍 COPA DO MUNDO ONLINE (31/08): o torneio é o MESMO da carreira — este
 // arquivo só resolve várias pessoas escolhendo seleção ao mesmo tempo. A Copa
 // NÃO passa pelo motor do leilão: a sala fica em `waiting` e ela é uma tela por
@@ -74,17 +76,23 @@ import type { RegrasDraft } from './liga-draft'
  * não"*). A trava do banco (`esc_liga_limite_gratis`) continua: o grátis segue sem entrar numa 2ª liga do mesmo tipo e lê o recado de
  * antes (`LIGA_LIMITE`). Religar = true. */
 const AVISO_TROCA_LIGA = false
+import { barradoNoChat, avisoBarrado, limpaOfensa } from './chat-filtro' // 🚫 chat sem link e sem divulgação de outro jogo (07/12)
 import { tr, getLang } from './lang' // 🌐 BR/EN do futebol (botão no header)
 import { ChatCracha, ChatCita, ChatRespondendo, citacao, reValido, type ChatRe } from './chat-sala'
-import { getSport, useSport, usePregaoAberto, useEnvelopeUnicoLiberado, useAmigos, useLigaVice, useLigaDraftLiberada, useMinhaLigaDraft, useRelampagoLiberado, useTurnoUnicoLiberado, useEuroLiberada, useAmericaLiberada, useLibertaSalaLiberada, useCarreiraOnline2, useCampo2DLiberado, useTroca2DSala, useSalasVisualNovo, useSalasListaNova, useSalasEsperaNova, useTelaPC, useCasaLucaLiberada } from './sport'
-import { Co2Painel } from './co2-telas'
+import { getSport, useSport, usePregaoAberto, useEnvelopeUnicoLiberado, useAmigos, useLigaVice, useLigaDraftLiberada, useMinhaLigaDraft, useRelampagoLiberado, useTurnoUnicoLiberado, useEuroLiberada, useAmericaLiberada, useLibertaSalaLiberada, useSuperMundialLiberado, CHAMPIONS_SALA_GERAL, useCarreiraOnline2, useCampo2DLiberado, useTroca2DSala, useSalasVisualNovo, useSalasListaNova, useSalasEsperaNova, useTelaPC, useCasaLucaLiberada } from './sport'
+import { FantasyCartao } from './fantasy/fantasy-tela' // 🔨 11/12 Leilão Fantasy (teste)
+import { useFantasy } from './sport'
+import { Co2Painel, Co2Criar, Co2Espera, Co2Regras, Co2SuasCarreiras, type Co2LayoutProps, type Co2Criada, type Co2Cfg } from './co2-telas'
+import { co2Fechar, co2DaSala, co2PodeEntrar, co2Sair, co2Excluir } from './co2'
 import { montaCarry, type EntradaLiga } from './liga-draft' // 📋 Liga Draft (19/10)
 import { PerfilPublico, contaValida, ComPerfil, MeusAmigos, marcaSalaEspera, useMeuRival, EVENTO_ENTRAR_SALA, EVENTO_PERFIL_ABERTO } from './amigos'
+import { TemaEscudoSala, temaEscudoDaSala, temaEscudoDoAnfitriao } from './tema-escudo-sala'
 import { TemaFundo, MiniTemaSala, temaValido, useTemasDaConta, releMeusTemas, type TemaSalaId } from './temas-sala' // 🎨 18/10: tema do clube na sala de espera // 👥 18/10: amigos + perfil (só a conta do Diego por enquanto) // 🏀 qual esporte a pessoa está jogando (separa as salas)
 import { COMUNIDADE_LINK } from './comunidade' // 📲 comunidade do WhatsApp (11/10)
 import { ConfirmaEmail } from './confirma-email' // 📱✉️ 30/10
 import { registraAparelho } from './analytics'
 import { VitrineSalas } from './vitrine-salas' // 🏆📊🖋️ embaixo do Atualizar lista (13/10)
+import { pixel } from './pixel' // 📈 pixel da Meta (06/12)
 
 // A Escalação usa as mesmas tabelas do Draft (game_rooms/room_players).
 // Marcamos a sala como nossa via game_state.__game pra não colidir com o Draft.
@@ -134,7 +142,8 @@ const perkFromName = (n: string): ApoioPerk | null =>
 type GS = EscState & { __game?: string; pregaoAberto?: boolean; formation?: FormationKey; roomName?: string; locked?: boolean; pwHash?: string; stream?: boolean; manual?: boolean; mode?: 'rapido' | 'carreira' | 'elenco' | 'liga' | 'mundo'; copaMundo?: CopaFicha; mundoNaLiga?: boolean; ligaAt?: string; ligaRegras?: unknown; ligaAdmins?: string[]; bafoSemCarta?: boolean; deck?: DeckChoice; deckSala?: DeckChoice; ligaFechada?: boolean; rivals?: number; rivalTeams?: string[]; holandes?: boolean; clubes?: boolean; liveUrl?: string; nbaTam?: 30 | 20 | 10; nbaFormato?: 'liga' | 'playoffs' }
 
 /** 🧱🏳️📅 o nome do tipo de pacote da sala (31/10): Clubes · Seleções, e "por década" quando for */
-function tipoPacote(gs: { clubes?: boolean; pacSelecao?: boolean; pacDecada?: boolean } | undefined, curto = false): string {
+function tipoPacote(gs: { clubes?: boolean; pacSelecao?: boolean; pacDecada?: boolean; pacConquistas?: boolean } | undefined, curto = false): string {
+  if (gs?.pacConquistas) return tr('📜 Currículo', '📜 Track Record') // 🏅 25/11
   const base = gs?.pacSelecao ? tr('🏳️ Seleções', '🏳️ Nations') : tr('🧱 Clubes', '🧱 Clubs')
   return gs?.pacDecada ? `${base}${curto ? ' 🕰️' : tr(' · por década', ' · by decade')}` : base
 }interface RoomInfo { id: string; code: string; host_id: string; max_players: number; status: string; game_state?: GS; updated_at?: string; liga_dono?: string | null; liga_vice?: string | null } // ⭐ liga_dono/liga_vice: vice das Minhas Ligas (19/10)
@@ -174,9 +183,10 @@ function LobbyChatDock({ open, setOpen, unread, msgs, myUid, listRef, onSend, pr
 }) {
   const [text, setText] = useState('')
   const [resp, setResp] = useState<ChatRe | null>(null)
+  const dockEspera = useFootballChatDock(roomId, privateChat) // 💬 28/11: no computador o chat entra na coluna da direita da sala de espera (não flutua por cima)
   useEffect(() => { const f = () => setOpen(false); window.addEventListener(EVENTO_PERFIL_ABERTO, f); return () => window.removeEventListener(EVENTO_PERFIL_ABERTO, f) }, [setOpen]) // 👥 abriu perfil pelo chat → fecha o chat
   const send = (t: string) => { if (!t.trim()) return; onSend(t, resp ?? undefined); setText(''); setResp(null) }
-  if(privateChat)return <PrivateRoomChat key={roomId} roomId={roomId} roomName={roomName||tr('Sala','Room')} people={people} open={open} setOpen={setOpen} unread={unread} messages={msgs} isMine={m=>!!myUid&&m.uid===myUid} onSend={onSend}/>
+  if(privateChat)return <PrivateRoomChat key={roomId} footballDock={dockEspera} roomId={roomId} roomName={roomName||tr('Sala','Room')} people={people} open={open} setOpen={setOpen} unread={unread} messages={msgs} isMine={m=>!!myUid&&m.uid===myUid} onSend={onSend}/>
   return (
     <>
       {!open && (
@@ -797,6 +807,10 @@ export function EscLobby() {
   // (36 clubes = pregão de ~40 min; Diego topou o teto de 20 clubes).
   const pregaoAbertoOk = usePregaoAberto()
   const [rapidoPregao, setRapidoPregao] = useState(false)
+  // 🃏 26/11 (Diego: *"dê opção ao usuário… quer com uma carta ou duas qd tiver escolhido 20"*): em sala de 20, o pregão aberto
+  // abre DUAS cartas na mesa (regra de 17/10); quem cria pode preferir UMA. Padrão = duas, como sempre foi.
+  const [paUma, setPaUma] = useState(false)
+  const pregaoNovoOk = usePregaoNovo() || true // 🔨 27/11 (Diego: *"sim"*): a escolha de uma/duas cartas na sala grande vale pra TODOS
   const envUnicoOk = useEnvelopeUnicoLiberado() // ⚡ envelope único (28/10): só a conta do Diego por enquanto
   const [rapidoEnvUnico, setRapidoEnvUnico] = useState(false)
   // 🧱 LEILÃO DE CLUBES (27/09, em teste): o lote é um setor de clube e no fim vem a
@@ -806,11 +820,16 @@ export function EscLobby() {
   // 👑 11/11 (Diego: *"sim"* pra Kings nas salas online): só no Rápido e só pras contas da Kings (`useKingsLiberada`)
   const kingsVe = useKingsLiberada()
   const [kingsSala, setKingsSala] = useState(false)
+  // ⚽🟦 06/12: FUTSAL (5 por time) — só Diego + Futpoint criam por enquanto
+  const futsalVe = useFutsal()
+  const [futsalSala, setFutsalSala] = useState(false)
   const [kingsBarSala, setKingsBarSala] = useState(true) // jogadores DA Kings League (padrão) ou os de sempre
   // 🌴 VICE CITY (19/11): sala rápida de Pregão aberto com cartas de golpe — só na conta do Diego até ele liberar (`useViceCity`)
   const viceVe = useViceCity()
   const [viceSala, setViceSala] = useState(false)
   const [pacSelecao, setPacSelecao] = useState(false) // 🏳️ leilão de Seleções (31/10, em teste): pacote = setor de uma SELEÇÃO
+  const [pacConquistas, setPacConquistas] = useState(false) // 🏅 25/11: Leilão de Conquistas (só Diego + Futpoint)
+  const conqVe = useConquistasLiberado()
   const [pacDecada, setPacDecada] = useState(false) // 📅 por década (31/10, em teste): pacote = clube/seleção numa década
   // 🃏 BAFO: o host decide se a partida vale carta (padrão) ou se é amistoso.
   // Ausente/antigo = VALENDO — é a identidade do modo; só o "não" é gravado.
@@ -823,11 +842,13 @@ export function EscLobby() {
   const [copaEstanteVer, setCopaEstanteVer] = useState(0) // 🏆 relê a estante quando entra troféu novo
 
   const [draftCopa, setDraftCopa] = useState<'liga' | 'liga_copa'>('liga') // 📋🏆 14/11 (Diego): Liga Draft pode ter a Copa dos 8 depois da liga — SÓ a Copa dos 8
-  const [rapidoCopaMode, setRapidoCopaMode] = useState<'liga' | 'liga_copa' | 'liga_liberta' | 'liga_champions' | 'champions' | 'relampago' | 'liga_mundo' | 'liga_euro' | 'liga_america' | 'liga_libsala' | 'liga_riosp' | 'liga_sulminas' | 'liga_nordeste'>('liga_copa') // 🏆 o que acontece DEPOIS da liga: só a tabela · Copa dos 8 (padrão) · Libertadores · 🌍 Copa do Mundo
+  const [rapidoCopaMode, setRapidoCopaMode] = useState<'liga' | 'liga_copa' | 'liga_liberta' | 'liga_champions' | 'champions' | 'relampago' | 'liga_mundo' | 'liga_euro' | 'liga_america' | 'liga_libsala' | 'liga_mundialsala' | 'liga_champsala' | 'supermundial' | 'liga_riosp' | 'liga_sulminas' | 'liga_nordeste'>('liga_copa') // 🏆 o que acontece DEPOIS da liga: só a tabela · Copa dos 8 (padrão) · Libertadores · 🌍 Copa do Mundo
+  const [sorteioClubesSel, setSorteioClubesSel] = useState(true) // 🎲 09/12 (Diego): sorteio já vem marcado. 28/11: clubes por SORTEIO AO VIVO nas convocadas de clube (o dono escolhe)
   const [relampagoChave, setRelampagoChave] = useState<16 | 32>(16) // ⚡ Relâmpago (28/10): chave de 16 ou 32, o dono escolhe
   const relampagoOn = useRelampagoLiberado() // ⚡ só a conta do Diego cria, por enquanto
   const americaOn = useAmericaLiberada() // 🌎 19/11: Liga + Copa América (só a conta do Diego por enquanto)
   const libSalaOn = useLibertaSalaLiberada() // 🏆 19/11: Liga + Libertadores com clubes reais (só a conta do Diego por enquanto)
+  const supMunOn = useSuperMundialLiberado() // 🌍 26/11: Super Mundial + Liga + Champions convocada (só Diego e Futpoint)
   const euroOn = useEuroLiberada() // 🇪🇺 31/10: Liga + Eurocopa (24 seleções) — liberada pra todos com selo NOVO
   // 🌐 CARREIRA ONLINE: o host escolhe os rivais CPU do leilão (igual offline).
   // Quantidade + quais times da Série D (vazio = padrões).
@@ -839,6 +860,9 @@ export function EscLobby() {
     return next.length > careerRivals ? next.slice(next.length - careerRivals) : next
   })
   const previewComum = usePreviewComum() // 👁️ ver as telas de quem NÃO é Lenda (só as contas do Diego)
+  const criarPassos = useCriarPassos() // 🧭 09/12: criar sala passo a passo (mockup criar-sala-passos.png)
+  // 🧭 09/12 (Diego: *"deixar já pré apertado na liga + champions"*): no passo a passo a sala nasce com a ⭐ Liga + Champions (convocando)
+  useEffect(() => { if (criarPassos && getSport() !== 'basquete') setRapidoCopaMode(m => m === 'liga_copa' ? 'liga_champsala' : m) }, [criarPassos])
   const criar2 = useCriarSala2() // 🔨 tela de criar sala v2 (só a conta do Diego, 29/08)
   // ⭐ 26/10 (Diego, print: *"aqui não é Lenda… é qualquer plano, quem tem plano mesmo que seja o de 9,90"*): criar Minhas Ligas é de
   // QUALQUER plano pago (a régua `ehPagante`: Craque/Lenda, batismo, fundador, sócio…). Antes era só o Lenda (tier ouro).
@@ -865,7 +889,7 @@ export function EscLobby() {
   // 🏟️ TIMES NA LIGA 10 · 20 (04/11): rápido e Minhas Ligas COM bots, futebol, fora da Liga Draft (a Minha Liga Draft já tem o
   // seletor dela, que usa o MESMO `ligaTamanho`). Relâmpago e Só Champions mostram o 10 travado (não têm liga).
   const tam10Mostra = !nbaSala && (roomMode === 'rapido' || (roomMode === 'liga' && !ehDraft && ligaComBots))
-  const tam10Travado = rapidoCopaMode === 'relampago' || rapidoCopaMode === 'champions'
+  const tam10Travado = rapidoCopaMode === 'relampago' || rapidoCopaMode === 'champions' || rapidoCopaMode === 'supermundial'
   // 🌴 19/11 (Diego: *"n era 10 pregão e 20 Tocaia?"*): Vice City é Pregão aberto = liga de 10 times, sempre (20 fica travado)
   // 🌴 19/11 (Diego: "inclua a opção de 20 times… mantendo o 10 como padrão já escolhido"): o Vice City não força mais 10 — só nasce em 10
   const viceAqui = roomMode === 'rapido' && viceSala && viceVe && !nbaSala
@@ -875,6 +899,7 @@ export function EscLobby() {
   const chaveModo = (m: { v: string; draft?: boolean; minha?: boolean; kings?: boolean; vice?: boolean }) => m.vice ? 'vice' : m.kings ? 'kings' : m.v === 'liga' ? (m.minha ? 'liga-minha' : m.draft ? 'liga-draft' : 'liga') : m.v
   const amigosOn = useAmigos() // 👥 18/10: amigos + perfil (pra todos desde 19/10)
   const co2On = useCarreiraOnline2() // 🌐 carreira online v2 (19/10, só Diego)
+  const fantasyOn = useFantasy() // 🔨 11/12 Leilão Fantasy (só Diego + Futpoint)
   const [perfilUid, setPerfilUid] = useState<string | null>(null)
   const [verAmigos, setVerAmigos] = useState(false) // 👥 19/10: "Chamar amigos" na sala de espera abre a lista com 📣 CHAMAR
   const meuRival = useMeuRival() // 🔥 o rival ganha uma chama do lado do nome na lista de técnicos
@@ -887,6 +912,9 @@ export function EscLobby() {
   const [myLigas, setMyLigas] = useState<OpenRoom[]>([])
   // 📋 05/11 (Diego): quem NÃO tem plano joga em UMA Liga Draft por vez. Tentou entrar numa 2ª → aviso pedindo pra SAIR da
   // primeira (sim/não). Quem tem plano joga em quantas quiser. `trocaDraft` guarda pra onde ele queria ir e de qual liga sairia.
+  // 🚪 03/12: sem plano e já em outra carreira online → barra NA ENTRADA da sala de espera (antes só no começar, e a pessoa ficava de fora)
+  const [co2Barrado, setCo2Barrado] = useState<{ alvo: RoomInfo; pw?: string; outras: { id: string; nome: string; dono: boolean }[] } | null>(null)
+  const [co2Tirando, setCo2Tirando] = useState<string | null>(null)
   const [trocaDraft, setTrocaDraft] = useState<{ alvo: RoomInfo; pw?: string; draft: boolean; sair: { id: string; nome: string } } | null>(null)
   // 🏆 SELETOR "Aberta × Liga Fechada" — DESENHO RECUSADO, NÃO RELIGAR.
   // ⚠️ Recado pras próximas sessões (e pra mim mesmo, que errei nisso em 22/08):
@@ -931,12 +959,13 @@ export function EscLobby() {
   const [turnoUnicoSel, setTurnoUnicoSel] = useState(false)
   const turnoMostra = turnoOn && !nbaSala && formation !== 'kings' && !tam10Vale
     && (roomMode === 'rapido' || roomMode === 'liga')
-    && ((roomMode === 'liga' && ehDraft) || (rapidoCopaMode !== 'relampago' && rapidoCopaMode !== 'champions'))
+    && ((roomMode === 'liga' && ehDraft) || (rapidoCopaMode !== 'relampago' && rapidoCopaMode !== 'champions' && rapidoCopaMode !== 'supermundial'))
   const turnoVale = turnoMostra && turnoUnicoSel
   const [roomManual, setRoomManual] = useState(false)  // 🎮 modo manual: host controla o ritmo (auto = padrão)
   // 🎮 08/11 (Diego: *"no draft pode deixar já ativo o manual direto sem ter que apertar… no Liga da Turma mesma coisa"*): escolher
   // Liga da Turma ou Liga Draft já marca o Manual (quem não tem Manual continua no Auto — o envio só grava com `hasManual`). Dá pra desmarcar.
   useEffect(() => { if (roomMode === 'liga') setRoomManual(true) }, [roomMode])
+  const manualSalaOk = true // 🎮 07/12 (Diego): o Manual das SALAS é de todo dono de sala; o do plano é o Manual da CARREIRA
   const hasManual = useHasManual() // ⭐ 26/10: criar sala no Manual (e com o 2D) é do plano — a mesma régua do Modo Manual
   const [manualAviso, setManualAviso] = useState(false), [aviso2d, setAviso2d] = useState(false)
   const troca2dConta = useTroca2DSala() // 📺⚡ 05/11: o dono troca 2D ↔ rápido DEPOIS de criar (por enquanto só a conta do Diego)
@@ -948,16 +977,53 @@ export function EscLobby() {
   const [roomChat, setRoomChat] = useState(true)  // 💬 chat da sala: o host decide na criação (padrão = ligado)
   const [auctionSecs, setAuctionSecs] = useState(45) // ⏱️ tempo do leilão: 45 (padrão), outro nº, ou 0 = host avança no botão
   const [pwModal, setPwModal] = useState<RoomInfo | null>(null) // pedindo senha pra entrar
+  const [co2Aberta, setCo2Aberta] = useState(false) // 🌐 27/11: o cartão CARREIRA ONLINE em "O jogo" está escolhido (os blocos dela aparecem embaixo)
+  const [co2Auto, setCo2Auto] = useState(false) // 🏟️ 28/11: o dono apertou Começar na sala de espera → a carreira larga sozinha
+  const [co2Indo, setCo2Indo] = useState(false)
+  const [co2Erro, setCo2Erro] = useState('')
+  const [co2Volta, setCo2Volta] = useState(false) // ↩️ 02/12: veio do Voltar de "Suas carreiras" → cai direto na carreira
+  const [co2Espera, setCo2Espera] = useState<string | null>(null) // 🌐 27/11: a sala de espera da carreira online, como página
+  useEffect(() => { if (!co2Espera) setCo2Volta(false) }, [co2Espera]) // saiu da carreira por qualquer porta: o próximo Entrar não volta direto
   const [pwEntry, setPwEntry] = useState('')
   const [room, setRoom] = useState<RoomInfo | null>(null)
+  // ⚽🟦 06/12: a sala em que a pessoa está decide se as convocações são de futsal (5) ou de campo (11) — vale também na sala de espera
+  // e nas copas que rodam fora do motor da partida.
+  const formacaoDaSala = (room?.game_state as { formation?: string } | undefined)?.formation
+  useEffect(() => { if (room?.id) setFutsalModo(typeof formacaoDaSala === 'string' && formacaoDaSala.startsWith('fs-')) }, [room?.id, formacaoDaSala]) // (sem sala conhecida não mexe: a partida em andamento é quem manda)
   const [players, setPlayers] = useState<RoomPlayer[]>([])
   // 🚪🔊 21/11: plim quando ENTRA alguém na sala de espera (não toca na 1ª leitura nem quando alguém sai)
   const nGente = useRef(0)
   useEffect(() => { const n = players.length; if (phase === 'waiting' && nGente.current > 0 && n > nGente.current) playEntrou(); nGente.current = n }, [players.length]) // eslint-disable-line react-hooks/exhaustive-deps
   const [isHost, setIsHost] = useState(false)
+  // 🏟️ 28/11: sala de espera da CARREIRA ONLINE (sala normal do jogo, mode 'carreira2'). Quando o dono começa, a sala ganha
+  // `co2Iniciada` e cada convidado é levado pra carreira (vale pra qualquer conta que entrou na sala, não só as de teste).
+  const salaCo2Aqui = (room?.game_state?.mode as string | undefined) === 'carreira2'
+  // 🌐 05/12: quem entra pela LISTA de salas chega com um resumo da sala (só nome e modo). Na carreira online isso escondia as regras
+  // da carreira do convidado (ele via as de sala rápida) e atrasava a ida pra carreira. Uma leitura só, ao chegar na sala de espera.
+  useEffect(() => {
+    const g = room?.game_state as (GS & { co2Sala?: string }) | undefined
+    if (phase !== 'waiting' || !room?.id || !salaCo2Aqui || g?.co2Sala) return
+    let vivo = true
+    void supabase.from('game_rooms').select('game_state').eq('id', room.id).maybeSingle().then(({ data }) => {
+      const gs = (data as { game_state?: GS & { co2Sala?: string } } | null)?.game_state
+      if (vivo && gs?.co2Sala) setRoom(r => (r && r.id === room.id ? { ...r, game_state: gs } : r))
+    })
+    return () => { vivo = false }
+  }, [phase, room?.id, salaCo2Aqui]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const g = room?.game_state as (GS & { co2Sala?: string; co2Iniciada?: boolean }) | undefined
+    if (phase !== 'waiting' || (room?.game_state?.mode as string | undefined) !== 'carreira2' || !g?.co2Iniciada || !g.co2Sala) return
+    // Vale também para o dono que recarregou depois de registrar a turma, antes da largada.
+    setCo2Auto(isHost)
+    if (co2Espera !== g.co2Sala) setCo2Espera(g.co2Sala)
+  }, [room, phase, isHost, co2Espera])
   const [roomError, setRoomError] = useState('')
   const [bafoBarrado, setBafoBarrado] = useState<'entrar' | 'criar' | null>(null) // 🃏 21/11: sem cartas que fechem um time = não entra nem cria sala de Bafo (abre o banner explicando)
   const [limiteDia, setLimiteDia] = useState(false) // 🏟️ grátis já criou a sala do dia (14/10)
+  // 🏟️⏱️ 07/12 (Diego aprovou): avisa ANTES de montar a sala que a sala grátis do dia já foi usada (antes só aparecia no fim, depois de
+  // escolher tudo — a mesma pessoa batia ~7 vezes). Só LEITURA (`esc_sala_dia_status`); quem decide ainda é o gatilho do banco. Erro = não avisa.
+  const [salaDiaUsada, setSalaDiaUsada] = useState(false)
+  const [verCriarMesmoAssim, setVerCriarMesmoAssim] = useState(false)
   // 🕐 03/11: conta nova REPETIDA no mesmo aparelho espera 24 h pra criar sala (o banco decide: `esc_conta_nova_espera`).
   // contaNovaFim = quando libera (ms); null = sem espera. A 1ª conta do aparelho nunca vê isso.
   const [contaNovaFim, setContaNovaFim] = useState<number | null>(null)
@@ -1022,6 +1088,8 @@ export function EscLobby() {
   const lobbyListRef = useRef<HTMLDivElement>(null)
   const lobbyChanRef = useRef<ReturnType<typeof supabase.channel> | null>(null)
   const addLobbyChat = useCallback((e: LobbyMsg, mine: boolean) => {
+    if (!mine && (barradoNoChat(String(e?.text ?? '')) || (e?.re && barradoNoChat(String(e.re.text ?? ''))))) return // 🚫 o que chega de versão antiga com link/divulgação é descartado
+    e = { ...e, text: limpaOfensa(String(e?.text ?? '')), ...(e?.re ? { re: { ...e.re, text: limpaOfensa(String(e.re.text ?? '')) } } : {}) } // 🚫 10/12: preconceito/abuso vira ***
     setLobbyChat(prev => prev.some(x => x.id === e.id) ? prev : [...prev.slice(-60), e])
     if (!mine && !lobbyOpenRef.current) setLobbyUnread(u => Math.min(99, u + 1))
   }, [])
@@ -1029,11 +1097,25 @@ export function EscLobby() {
     lobbyOpenRef.current = open; setLobbyChatOpen(open)
     if (open) setLobbyUnread(0)
   }
+  useEffect(() => {
+    if (tab !== 'create' || !user?.id || limiteDia) return
+    let vivo = true
+    supabase.rpc('esc_sala_dia_status').then(({ data, error }) => {
+      if (!vivo || error) return
+      const usada = !!(data as { usada?: boolean } | null)?.usada
+      setSalaDiaUsada(usada)
+      if (usada) logApoio('🏟️ sala do dia já usada (aviso antes de montar)')
+    }, () => {})
+    return () => { vivo = false }
+  }, [tab, user?.id, limiteDia])
   const sendLobbyChat = (text: string, re?: ChatRe) => {
     const t = cutName(text.trim(), 160) // corte seguro (não parte emoji → nada de json inválido)
     if (!t) return
     const myName = players.find(p => p.user_id === user?.id)?.manager_name ?? 'Você'
-    const e: LobbyMsg = { id: Math.random().toString(36).slice(2), uid: user?.id ?? 'me', name: myName, text: t, ...(re ? { re } : {}) }
+    // 🚫 FILTRO (07/12, Diego): link ou divulgação de outro jogo não sai do aparelho — quem escreveu vê só o aviso
+    const barrado = barradoNoChat(t)
+    if (barrado) { addLobbyChat({ id: Math.random().toString(36).slice(2), uid: user?.id ?? 'me', name: myName, text: avisoBarrado(barrado, getLang() === 'en') }, true); return }
+    const e: LobbyMsg = { id: Math.random().toString(36).slice(2), uid: user?.id ?? 'me', name: myName, text: limpaOfensa(t), ...(re ? { re: { ...re, text: limpaOfensa(re.text) } } : {}) }
     addLobbyChat(e, true) // mostra o meu na hora (o canal não devolve o próprio broadcast)
     // 📉 ECO REMOVIDO (04/08, OK do Diego): mandava em 'chat' E 'emote' (dobro de
     // mensagem Realtime na fatura). Agora só 'chat'; o OUVINTE de 'emote' fica
@@ -1245,6 +1327,10 @@ export function EscLobby() {
           .eq('status', 'started').then(() => {}, () => {})
         rd.status = 'waiting'
       }
+      // 🚪 02/12 (Diego: "pq eu q tenho q decidir aonde entro"): a sala de espera de uma CARREIRA ONLINE que já começou não puxa
+      // ninguém sozinha ao abrir as salas — ela levava direto pro leilão da carreira. A carreira se abre por "Suas carreiras".
+      const gsW = rd.game_state as (GS & { co2Iniciada?: boolean }) | undefined
+      if (rd.status === 'waiting' && (gsW?.mode as string | undefined) === 'carreira2' && gsW?.co2Iniciada) { clearSavedRoom(); return }
       if (rd.status === 'waiting') {
         const { data: mySlot } = await supabase.from('room_players').select('*').eq('room_id', rd.id).eq('user_id', user.id).maybeSingle()
         if (!mySlot) { clearSavedRoom(); return }
@@ -1335,9 +1421,19 @@ export function EscLobby() {
       // aviso na hora; a exclusão da sala é a rede de segurança).
       .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'game_rooms', filter: `id=eq.${room.id}` }, () => { medeRecebida('espera', room.id, 'db:sala_apagada', null); setHostLeft(true) })
       .on('broadcast', { event: 'host_left' }, () => setHostLeft(true))
+      // 🏟️ 03/12 (Diego: "igual Liga Draft"): o dono começou a carreira online → todo mundo da sala vai junto NA HORA
+      // (antes o convidado só descobria pela leitura do banco, e às vezes nunca — o aviso do banco não traz o game_state)
+      .on('broadcast', { event: 'co2_comecou' }, ({ payload }: { payload: { sala?: string } }) => { if (payload?.sala) { setCo2Auto(false); setCo2Espera(payload.sala) } })
       // 🎨 o dono trocou o tema da sala (só o visual da espera)
       .on('broadcast', { event: 'tema' }, ({ payload }: { payload: { tema: string | null } }) => {
-        setRoom(prev => prev && prev.id === room.id ? { ...prev, game_state: { ...(prev.game_state as GS), tema: payload?.tema ?? undefined } as GS } : prev)
+        const tema = payload?.tema ?? undefined
+        const aplicar = () => setRoom(prev => prev?.id === room.id
+          ? { ...prev, game_state: { ...(prev.game_state as GS), tema } as GS }
+          : prev)
+        if (temaEscudoDaSala(tema)) {
+          void supabase.from('game_rooms').select('tema:game_state->>tema').eq('id', room.id).maybeSingle()
+            .then(({ data, error }) => { if (!error && data?.tema === tema) aplicar() })
+        } else aplicar()
       })
       // 🔁 o dono trocou o modo da liga: só os 4 campos do modo (o resto da sala não muda)
       .on('broadcast', { event: 'liga_modo' }, ({ payload }: { payload: { holandes: boolean; pregaoAberto: boolean; clubes: boolean; deckSala: string; copaMode?: string; mundoNaLiga?: boolean | null; euroNaLiga?: number | null; regionalNaLiga?: string | null; antes: string; depois: string } }) => {
@@ -1455,8 +1551,15 @@ export function EscLobby() {
   useEffect(() => {
     if (phase !== 'waiting' || !room || isHost) return
     const check = async () => {
-      const { data } = await supabase.from('game_rooms').select('updated_at').eq('id', room.id).maybeSingle()
+      const { data } = await supabase.from('game_rooms').select('updated_at, co2:game_state->co2Iniciada, co2Sala:game_state->>co2Sala').eq('id', room.id).maybeSingle()
       if (!data) { setHostLeft(true); return } // sala já foi encerrada pelo host
+      // 🏟️ 03/12 (convidado "Gol do bh7"): o dono COMEÇOU a carreira online e foi pra ela — o batimento desta sala de espera
+      // para de propósito. Antes isso virava "o host saiu" (e ainda apagava a sala); agora o convidado vai junto pra carreira.
+      const dc = data as { co2?: unknown; co2Sala?: string | null }
+      if ((room.game_state?.mode as string | undefined) === 'carreira2') {
+        if (dc.co2 === true && dc.co2Sala) { setCo2Auto(false); setCo2Espera(dc.co2Sala) }
+        return // sala de espera da carreira online nunca é apagada nem encerrada por esta vigia
+      }
       const beat = data.updated_at ? new Date(data.updated_at).getTime() : 0
       if (beat && Date.now() - beat > 180_000) {
         // 🏆 LIGA NUNCA É APAGADA POR ESTA VIGIA (bug achado em 29/08, na pergunta
@@ -1477,7 +1580,10 @@ export function EscLobby() {
         setHostLeft(true)
       }
     }
-    const iv = setInterval(check, 30_000)
+    // 🏟️ 03/12: na sala de espera da carreira online confere já e a cada 10 s (o convidado acompanha o dono que começou)
+    const co2Aqui = (room.game_state?.mode as string | undefined) === 'carreira2'
+    if (co2Aqui) void check()
+    const iv = setInterval(check, co2Aqui ? 10_000 : 30_000)
     return () => clearInterval(iv)
     // ⚠️ 09/11: pelo ID — com o objeto `room` o relógio recomeçava a cada aviso e a vigia nunca disparava
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1516,7 +1622,7 @@ export function EscLobby() {
     // 👑 lê o DONO junto com o estado: quem manda na sala é a linha do banco, NUNCA
     // a cópia que veio no evento (ver o `amHost` lá embaixo — foi o buraco do
     // "sumiu o COMEÇAR O LEILÃO" na live do marcelow, 05/09).
-    // 👑 O DONO NÃO RESTAURA POR CIMA DE SI MESMO (14/09, sala NX2ALC "Meia na
+    // 👑 O DONO NÃO RESTAURA POR CIMA DE SI MESMO (14/09, sala relatada "Meia na
     // Canela", 14 pessoas, modo stream). O que aconteceu, pela caixa-preta: o dono
     // apertou COMEÇAR (montou o jogo aqui, como host), e ~5 s depois chegou o ECO
     // do banco (`game_rooms` → 'started', o `.on('postgres_changes')` lá em cima),
@@ -1546,7 +1652,7 @@ export function EscLobby() {
     // host-autoritativo e as duas listas diferentes, o novato não conseguia jogar.
     // (O F5 resolvia porque zerava o estado vivo — foi o que a turma acabou fazendo.)
     // Na sala de espera não há jogo vivo, então não há nada que um eco possa atropelar;
-    // o caso que a guarda protege (sala NX2ALC, dono se rebaixando no eco da largada)
+    // o caso que a guarda protege (sala relatada, dono se rebaixando no eco da largada)
     // acontece com o dono DENTRO do pregão, e esse segue coberto.
     const emJogoVivo = jogo.screen !== 'lobby' && jogo.screen !== 'intro'
     const jaTocoAquiComoDono = emJogoVivo && jogo.onlineMode === 'online' && jogo.roomId === roomData.id && !!jogo.isHost
@@ -1770,12 +1876,14 @@ export function EscLobby() {
       // o aparelho dele preferia. Sala antiga não tem o campo → leilão cego.
       holandes: !!gs?.holandes,
       pregaoAberto: !!gs?.pregaoAberto, // 🔨 pregão aberto (17/10): escolha do dono gravada na sala
+      paUmaCarta: !!gs?.pregaoAberto && !!(gs as GS & { paUma?: boolean })?.paUma, // 🃏 26/11: uma carta na mesa mesmo em sala grande
       vice: !!gs?.pregaoAberto && !!(gs as GS & { vice?: boolean })?.vice, // 🌴 Vice City (19/11): pregão aberto com cartas de golpe
       viceCartas: (gs as GS & { viceCartas?: number })?.viceCartas, // 🃏 19/11: 3 · 4 · 5 cartas de golpe
       envUnico: !!(gs as GS & { envUnico?: boolean })?.envUnico, // ⚡ envelope único (28/10)
       clubes: !!gs?.clubes, // 🧱 leilão de clubes: escolha do host, gravada na sala
       selecao: !!gs?.clubes && !!(gs as GS & { pacSelecao?: boolean })?.pacSelecao, // 🏳️ 31/10
       decada: !!gs?.clubes && !!(gs as GS & { pacDecada?: boolean })?.pacDecada, // 📅 31/10
+      conquistas: !!gs?.clubes && !!(gs as GS & { pacConquistas?: boolean })?.pacConquistas, // 🏅 25/11
       career: gs?.mode === 'carreira',
       // 🏀 o ESPORTE da sala (14/09). Vem gravado no game_state de quem criou — é a
       // sala que manda, não o aparelho de quem entra. Sala de futebol não tem o
@@ -1902,6 +2010,7 @@ export function EscLobby() {
     // 🖥️ 08/11 (live do Reffatti): no PC o Chrome abre a janela de compartilhar do Windows, que não tem "copiar" —
     // o dono ficava sem o convite. Com mouse (PC) copia direto; o compartilhar nativo fica só no celular.
     const pc = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: fine)').matches
+    pixel('ShareRoom') // 📈 tocou em convidar (compartilhar no celular ou copiar no PC)
     if (!pc && typeof nav.share === 'function') {
       try { await nav.share(liga ? { title: 'Leilão Legends', text } : { title: 'Leilão Legends', text, url }); return } catch { /* usuário cancelou ou não suporta */ }
     }
@@ -1939,6 +2048,7 @@ export function EscLobby() {
     erro: tr('Não consegui abrir a sala agora. Tenta de novo em instantes.', 'Couldn\'t open the room right now. Try again in a moment.'),
   }
   async function copyCode(code: string) {
+    pixel('ShareRoom')
     if (await copiaTexto(code)) { setShareOk('code'); setTimeout(() => setShareOk(null), 2500) }
   }
 
@@ -1979,6 +2089,28 @@ export function EscLobby() {
     setLoading(false)
   }
 
+  // 🏟️ 28/11 (Diego: "na hora que eu aperto criar, já aparece a sala criada… igual liga draft, igual sala rápido… tem que entrar com
+  // senha"): a carreira online espera numa SALA NORMAL do jogo — a mesma sala de espera de sempre (nomes com a cor de cada um,
+  // provocações, áudios, chat, tema). A sala leva a marca `mode: 'carreira2'` + o id da carreira; na largada, quem estiver nela vira
+  // clube da carreira (`esc_carr_da_sala`) e todo mundo é levado pra carreira. A senha é a MESMA da carreira.
+  function temaInicialDaSala() {
+    const pronto = meusTemas.find(id => !id.startsWith('c:') && temaValido(id))
+    return pronto ?? (getSport() === 'futebol' && canLiga ? temaEscudoDoAnfitriao(nameOf()) : null)
+  }
+
+  async function criaSalaCo2(c: Co2Criada) {
+    if (!user) return
+    setLoading(true); setRoomError('')
+    try {
+      let code = randCode()
+      for (let i = 0; i < 5; i++) { const { data } = await supabase.from('game_rooms').select('id').eq('code', code).maybeSingle(); if (!data) break; code = randCode() }
+      const gs = { __game: tagAtual(), mode: 'carreira2', roomName: cutName(c.nome), formation: '4-3-3', locked: true, pwHash: hashPw(c.senha.trim().toLowerCase()), tema: temaInicialDaSala() ?? undefined, co2Sala: c.id, co2Codigo: c.codigo, co2Cfg: c.cfg }
+      await registraAparelho().catch(() => {})
+      const { data: rd, error } = await supabase.rpc('esc_criar_sala_segura', { p_id: novoIdCriacao(), p_code: code, p_max_players: 20, p_game_state: gs, p_nome: nameOf() })
+      if (error || !rd) { setRoomError(tr('A carreira foi criada, mas a sala de espera não abriu. Tente de novo em Testes e ferramentas (código ', 'The career was created, but the waiting room did not open. Try again in Tests and tools (code ') + c.codigo + ').'); setCo2Espera(c.id); return }
+      saveRoom((rd as RoomInfo).id); setRoom(rd as RoomInfo); setIsHost(true); setPhase('waiting'); setCo2Aberta(false); pixel('CreateRoom')
+    } finally { setLoading(false) }
+  }
   async function createRoom() {
     if (!user || criacaoRef.current) return
     const operacao=new CriacaoSala();criacaoRef.current=operacao
@@ -1990,7 +2122,7 @@ export function EscLobby() {
       saveRoom(rd.id);limpaCriacaoPendente(user.id,game)
       if(rd.status==='started'){setResumeRoom(rd);return}
       if(rd.status!=='waiting')throw new Error('A tentativa anterior já foi encerrada.')
-      setRoom(rd);setIsHost(true);setPhase('waiting')
+      setRoom(rd);setIsHost(true);setPhase('waiting');pixel('CreateRoom')
     }
     // Antes de qualquer limite ou POST, recupera só o UUID desta tentativa.
     // Nunca escolhe outra sala do dono ou reinicia uma partida já iniciada.
@@ -2028,7 +2160,7 @@ export function EscLobby() {
       // pra sempre e a tela final ainda salva — então por 3h a partida encerrada
       // contava como sala viva e ele não conseguia abrir a próxima.
       const abertas = ((minhas ?? []) as { code: string; mode: string | null; screen: string | null }[])
-        .filter(r => r.mode !== 'liga' && r.mode !== 'carreira' && r.screen !== 'end')
+        .filter(r => r.mode !== 'liga' && r.mode !== 'carreira' && r.mode !== 'carreira2' && r.screen !== 'end') // 🏟️ 28/11: sala de espera da carreira online não conta
       if (abertas.length >= 2) {
         // 🚪 O CAMINHO PRA DESTRAVAR, ALI MESMO (bug que o Diego relatou 24/08:
         // *"o usuário não estava mais com sala aberta e apareceu esse erro"*).
@@ -2134,12 +2266,13 @@ export function EscLobby() {
     // pra até 36 técnicos (sem duplas — dupla continua nos 20 times). Medido antes: o
     // baralho fecha 36 elencos sem jogador fake em qualquer baralho, no 4-3-3 e no 4-4-2.
     const soChampionsSala = !carreira && !elenco && !mundo && !roomDuplas && rapidoCopaMode === 'champions'
+    const soSuperMundialSala = !carreira && !elenco && !mundo && !roomDuplas && rapidoCopaMode === 'supermundial' // 🌍 26/11: até 32 pessoas
     // ⚡ RELÂMPAGO: a sala cabe o tamanho da chave (16 ou 32) — os bots completam o que faltar
     const relampagoSala = !carreira && !elenco && !mundo && !roomDuplas && rapidoCopaMode === 'relampago'
     // 🏟️ 04/11: liga de 10 times (rápido/Minhas Ligas com bots, ou a Minha Liga Draft de 10) — 10 técnicos (20 pessoas em duplas)
     const tam10Sala = !carreira && !elenco && !mundo && tam10Vale
     const turnoSala = !carreira && !elenco && !mundo && turnoVale // ⚡ 06/11: liga de 20 em turno único (19 rodadas, campo neutro)
-    const gs = { __game: tagAtual(), ...(getSport() === 'basquete' ? { sport: 'basquete' as const } : {}), formation, roomName: name, ...(locked ? { locked: true, pwHash } : {}), ...(roomStream ? { stream: true } : {}), ...(roomStream && plataformaDaLive(liveUrl) ? { liveUrl: liveUrl.trim() } : {}), ...((roomManual && hasManual && !carreira) ? { manual: true } : {}), ...(pode2d && room2d && getSport() !== 'basquete' ? { campo2d: true } : {}), ...(roomChat ? {} : { chatOff: true }), ...(roomStream && !rapidoHolandes && !rapidoPregao && auctionSecs !== 45 ? { auctionSecs } : {}), ...(carreira ? { mode: 'carreira', deck: careerDeck, deckSala: careerDeck, rivals: careerRivals, rivalTeams: careerRivalPicks } : { deck: rapidoDeck, deckSala: rapidoDeck, ...(mundo ? { mode: 'mundo', copaMode: 'liga' } : elenco ? { mode: 'elenco', copaMode: 'liga', ...(bafoValendo ? {} : { bafoSemCarta: true }) } : (rapidoCopaMode === 'liga_mundo' ? { copaMode: 'liga', mundoNaLiga: true } : rapidoCopaMode === 'liga_euro' ? { copaMode: 'liga', mundoNaLiga: true, euroNaLiga: 24 } : rapidoCopaMode === 'liga_america' ? { copaMode: 'liga', mundoNaLiga: true, euroNaLiga: 16 } : rapidoCopaMode === 'liga_libsala' ? { copaMode: 'liga', regionalNaLiga: 'liberta' } /* 🏆 19/11: a porta da regional, com a marca 'liberta' (ver liberta-sala-online.tsx) */ : regionalId(rapidoCopaMode) ? { copaMode: 'liga', regionalNaLiga: regionalId(rapidoCopaMode) } : { copaMode: rapidoCopaMode, ...(rapidoCopaMode === 'relampago' ? { relampagoChave } : {}) })), ...(rapidoDeck === 'br' && rapidoVarzea ? { varzea: true } : {}), ...((roomMode === 'rapido' || liga) && clubesOn && rapidoClubes ? { clubes: true, deck: 'todos', deckSala: 'todos', ...(getSport() !== 'basquete' && pacSelecao ? { pacSelecao: true } : {}), ...(getSport() !== 'basquete' && pacDecada ? { pacDecada: true } : {}) } : {}), ...((roomMode === 'rapido' || liga) && envUnicoOk && rapidoEnvUnico && !roomDuplas ? { envUnico: true } : (roomMode === 'rapido' || liga) && pregaoAbertoOk && rapidoPregao && rapidoCopaMode !== 'champions' ? { pregaoAberto: true } : (roomMode === 'rapido' || liga) && rapidoHolandes ? { holandes: true } : {}), ...(liga ? { mode: 'liga', ligaAt, ligaFechada: !ligaComBots } : {}), ...(roomDuplas && !mundo ? { duplasMode: true } : {}), ...(tam10Sala ? { tamanhoLiga: 10 } : {}) }), // 🏟️ 04/11: liga de 10 times
+    const gs = { __game: tagAtual(), ...(getSport() === 'basquete' ? { sport: 'basquete' as const } : {}), formation, roomName: name, ...(locked ? { locked: true, pwHash } : {}), ...(roomStream ? { stream: true } : {}), ...(roomStream && plataformaDaLive(liveUrl) ? { liveUrl: liveUrl.trim() } : {}), ...((roomManual && manualSalaOk && !carreira) ? { manual: true } : {}), ...(pode2d && room2d && getSport() !== 'basquete' ? { campo2d: true } : {}), ...(roomChat ? {} : { chatOff: true }), ...(roomStream && !rapidoHolandes && !rapidoPregao && auctionSecs !== 45 ? { auctionSecs } : {}), ...(carreira ? { mode: 'carreira', deck: careerDeck, deckSala: careerDeck, rivals: careerRivals, rivalTeams: careerRivalPicks } : { deck: rapidoDeck, deckSala: rapidoDeck, ...(mundo ? { mode: 'mundo', copaMode: 'liga' } : elenco ? { mode: 'elenco', copaMode: 'liga', ...(bafoValendo ? {} : { bafoSemCarta: true }) } : (rapidoCopaMode === 'liga_mundo' ? { copaMode: 'liga', mundoNaLiga: true } : rapidoCopaMode === 'liga_euro' ? { copaMode: 'liga', mundoNaLiga: true, euroNaLiga: 24 } : rapidoCopaMode === 'liga_america' ? { copaMode: 'liga', mundoNaLiga: true, euroNaLiga: 16 } : rapidoCopaMode === 'liga_mundialsala' ? { copaMode: 'liga', regionalNaLiga: 'mundial' } /* 🌍 26/11: Liga + Super Mundial (mesma porta da Liberta da sala) */ : rapidoCopaMode === 'liga_champsala' ? { copaMode: 'liga', regionalNaLiga: 'champions' } /* ⭐ 26/11: Liga + Champions convocando */ : rapidoCopaMode === 'liga_libsala' ? { copaMode: 'liga', regionalNaLiga: 'liberta' } /* 🏆 19/11: a porta da regional, com a marca 'liberta' (ver liberta-sala-online.tsx) */ : regionalId(rapidoCopaMode) ? { copaMode: 'liga', regionalNaLiga: regionalId(rapidoCopaMode) } : { copaMode: rapidoCopaMode, ...(rapidoCopaMode === 'relampago' ? { relampagoChave } : {}) })), ...(rapidoDeck === 'br' && rapidoVarzea ? { varzea: true } : {}), ...((roomMode === 'rapido' || liga) && clubesOn && rapidoClubes ? { clubes: true, deck: 'todos', deckSala: 'todos', ...(getSport() !== 'basquete' && pacSelecao ? { pacSelecao: true } : {}), ...(getSport() !== 'basquete' && pacDecada && !pacConquistas ? { pacDecada: true } : {}), ...(getSport() !== 'basquete' && pacConquistas && conqVe ? { pacConquistas: true } : {}) } : {}), ...((roomMode === 'rapido' || liga) && envUnicoOk && rapidoEnvUnico && !roomDuplas ? { envUnico: true } : (roomMode === 'rapido' || liga) && pregaoAbertoOk && rapidoPregao && rapidoCopaMode !== 'champions' && rapidoCopaMode !== 'supermundial' ? { pregaoAberto: true } : (roomMode === 'rapido' || liga) && rapidoHolandes ? { holandes: true } : {}), ...(liga ? { mode: 'liga', ligaAt, ligaFechada: !ligaComBots } : {}), ...(roomDuplas && !mundo ? { duplasMode: true } : {}), ...(tam10Sala ? { tamanhoLiga: 10 } : {}) }), // 🏟️ 04/11: liga de 10 times
       // 📋 LIGA DRAFT (19/10): o que é fixo no modo (caixa "Já vem pronto" do mockup) — jogador, baralho Todos, só a liga, solo
       ...(liga && ehDraft ? { ligaDraft: true, ...(ehMinha ? { minhaLigaDraft: true, ...(ligaComBots && ligaTamanho === 10 ? { tamanhoLiga: 10 } : {}), ...(draftPremiosSel ? { draftPremios: draftPremiosSel } : {}), ...(draftPiorSel ? { draftRegras: { piorPrimeiro: true } } : {}) } : {}), deck: ehMinha && !rapidoClubes ? rapidoDeck : 'todos', deckSala: ehMinha && !rapidoClubes ? rapidoDeck : 'todos', copaMode: draftCopa, ...(ehMinha ? {} : { clubes: undefined }), // 🧱 06/11: Liga Draft escolhe Jogador/Clubes/Seleções (clubes = baralho Todos)
       mundoNaLiga: undefined, euroNaLiga: undefined, regionalNaLiga: undefined, varzea: undefined, duplasMode: undefined } : {}), // 🇪🇺 10/11: a marca da Euro também sai (sobrava se a pessoa tinha tocado em Liga + Eurocopa antes)
@@ -2150,18 +2283,25 @@ export function EscLobby() {
       ...(getSport() === 'basquete' && roomMode === 'liga' ? { tamanhoLiga: undefined, ligaFechada: false } : {}) } // 🏀 18/11 sala NBA
     // 👑 11/11: sala da Kings — formação 'kings', a competição dela e o baralho escolhido; o que não vale na Kings sai do pacote
     if (kingsVe && kingsSala && roomMode === 'rapido' && getSport() !== 'basquete') Object.assign(gs as Record<string, unknown>, { formation: 'kings', copaMode: 'liga', kingsBaralho: kingsBarSala || undefined, clubes: undefined, pacSelecao: undefined, pacDecada: undefined, tamanhoLiga: undefined, turnoUnico: undefined, duplasMode: undefined, varzea: undefined, mundoNaLiga: undefined, euroNaLiga: undefined, regionalNaLiga: undefined, relampagoChave: undefined, ...(kingsBarSala ? {} : { deck: rapidoDeck, deckSala: rapidoDeck }) })
+    // ⚽🟦 06/12: sala de FUTSAL — a formação 'fs-2-2' liga tudo no motor (baralho Defesa/Ataque, 5 por time, quadra azul). Nesta 1ª
+    // entrega: leilão de JOGADOR e competições com o time do leilão (convocadas e pacotes de clube/seleção ficam pra 2ª entrega).
+    if (futsalVe && futsalSala && (roomMode === 'rapido' || roomMode === 'liga') && getSport() !== 'basquete' && (gs as { formation?: string }).formation !== 'kings' && !(gs as { ligaDraft?: boolean }).ligaDraft) // 🌴 07/12: Vice City também pode ser futsal (Diego: "pode fazer também")
+      Object.assign(gs as Record<string, unknown>, { formation: 'fs-2-2', varzea: undefined })
     // 🌴 19/11: sala Vice City — sempre Pregão aberto, sem duplas/clubes/Champions (o golpe acontece com uma carta por vez na mesa)
+    if (pregaoNovoOk && (gs as GS).pregaoAberto && paUma && !tam10Sala) Object.assign(gs as Record<string, unknown>, { paUma: true }) // 🃏 26/11: uma carta na mesa mesmo em sala de 20
     if (viceVe && viceSala && roomMode === 'rapido' && getSport() !== 'basquete') Object.assign(gs as Record<string, unknown>, { vice: true, viceCartas: viceCartasSel, pregaoAberto: true, holandes: undefined, envUnico: undefined, clubes: undefined, pacSelecao: undefined, pacDecada: undefined, duplasMode: undefined, ...(rapidoCopaMode === 'champions' || rapidoCopaMode === 'relampago' ? { copaMode: 'liga', relampagoChave: undefined } : {}) })
     // 🏀 19/10: sala de basquete não leva marca de competição de FUTEBOL. Os seletores ficam escondidos no basquete,
     // mas o valor deles fica guardado se a pessoa mexeu numa sala de futebol antes, sem sair da tela.
     // (🧱 Clubes vale no basquete desde 19/10 — o deck 'todos' que ele grava é ignorado: o basquete usa sempre a NBA.)
     if (getSport() === 'basquete') for (const k of ['mundoNaLiga', 'euroNaLiga', 'regionalNaLiga', 'varzea'] as const) delete (gs as Record<string, unknown>)[k]
+    // 🎲 28/11 (Diego): Libertadores/Champions/Super Mundial/regional convocadas — o dono escolhe tabela ou SORTEIO AO VIVO dos clubes
+    if (sorteioClubesSel && getSport() !== 'basquete' && ((gs as { regionalNaLiga?: string }).regionalNaLiga || (gs as { mundoNaLiga?: boolean }).mundoNaLiga)) Object.assign(gs as Record<string, unknown>, { sorteioClubes: true })
     // 🧯 TETO DE 2 LIGAS POR PESSOA (Diego, 20/08: *"ele só pode criar duas ligas
     // por usuário; pra criar mais tem que excluir outra"*). Liga é sala que fica
     // de pé pra sempre — sem teto, uma pessoa sozinha encheria o banco de ligas
     // abandonadas. O aviso diz o número e o caminho pra destravar.
     // 🏆📋 05/11 (Diego): o teto agora é POR PLANO e POR TIPO — ⭐ Craque Salas cria até 3 Ligas da Turma + 3 Ligas Draft; do
-    // ⭐ Craque Completo pra cima, até 4 + 4 (06/11; antes 2+2 e 3+3) (`limiteCriarLigas`). Entrar continua ilimitado pra quem paga. Quem já tem mais fica
+    // 👑 Lenda pra cima, até 4 + 4 (06/11; antes 2+2 e 3+3) (`limiteCriarLigas`). Entrar continua ilimitado pra quem paga. Quem já tem mais fica
     // com todas; só não cria outra. (Antes: 5 ligas no total pra qualquer plano, `MAX_LIGAS`.)
     if (liga) {
       const ehDraftNova = !!ehDraft
@@ -2172,7 +2312,7 @@ export function EscLobby() {
       if(erroLimite)throw erroLimite
       if ((count ?? 0) >= teto) {
         const tipo = ehDraftNova ? tr('Ligas Draft', 'Draft Leagues') : tr('Ligas da Turma', 'Crew Leagues')
-        const sobe = teto < 4 ? tr(' Com o ⭐ Craque Completo você cria até 4.', ' With ⭐ Star Complete you can create up to 4.') : ''
+        const sobe = teto < 4 ? tr(' Com o 👑 Lenda você cria até 4.', ' With 👑 Legend you can create up to 4.') : ''
         setRoomError(tr(`Seu plano cria até ${teto} ${tipo} e você já tem ${count}. Pra criar outra, exclua uma em "🏆 Suas ligas" (🗑️ Excluir).${sobe} Entrar na liga dos amigos é ilimitado.`,
           `Your plan creates up to ${teto} ${tipo} and you already have ${count}. To create another, delete one in "🏆 Your leagues" (🗑️ Delete).${sobe} Joining friends' leagues is unlimited.`))
         setLoading(false); return
@@ -2183,12 +2323,13 @@ export function EscLobby() {
     // 🎨 29/10 (Diego: *"já deixe no automático… todos que já têm tema do fundador mascote, cria sala e já vem com tema"*): quem tem
     // tema de CLUBE/MASCOTE na conta cria a sala já vestida com o 1º dele (o dono troca ou tira na sala de espera). Tema de time de
     // coração não entra sozinho — é escolha do dono.
-    { const auto = meusTemas.find(id => !id.startsWith('c:')); if (auto && temaValido(auto)) (gs as Record<string, unknown>).tema = auto }
+    const temaInicial = temaInicialDaSala()
+    if (temaInicial) (gs as Record<string, unknown>).tema = temaInicial
     await operacao.passo('identificar-aparelho',signal=>registraAparelho(signal))
     const tentativa={v:1 as const,id:pendente?.id??novoIdCriacao(),code,at:pendente?.at??Date.now()}
     if(!gravaCriacaoPendente(user.id,game,tentativa))throw new Error('CRIACAO_SEM_ARMAZENAMENTO')
     const { data: rd, error: re } = await operacao.passo('criar-sala-e-dono',signal=>supabase.rpc('esc_criar_sala_segura',{
-      p_id:tentativa.id,p_code:code,p_max_players:(viceVe && viceSala && roomMode === 'rapido' && getSport() !== 'basquete') ? (ligaTamanho === 20 ? 20 : 10) /* 🌴 Vice City: pregão aberto de UMA mesa */ : (kingsVe && kingsSala && kingsBarSala && roomMode === 'rapido' && getSport() !== 'basquete') ? KINGS_SALA_MAX /* 👑 13/11: baralho da Kings = 10 pessoas (o baralho fecha até 11 sem jogador de mentira) */ : tam10Sala ? (roomDuplas ? 20 : 10) : roomDuplas && !mundo ? MAX_PLAYERS * 2 : soChampionsSala ? MAX_PLAYERS_CHAMPIONS : relampagoSala ? relampagoChave : MAX_PLAYERS,
+      p_id:tentativa.id,p_code:code,p_max_players:(viceVe && viceSala && roomMode === 'rapido' && getSport() !== 'basquete') ? (ligaTamanho === 20 ? 20 : 10) /* 🌴 Vice City: pregão aberto de UMA mesa */ : (kingsVe && kingsSala && kingsBarSala && roomMode === 'rapido' && getSport() !== 'basquete') ? KINGS_SALA_MAX /* 👑 13/11: baralho da Kings = 10 pessoas (o baralho fecha até 11 sem jogador de mentira) */ : tam10Sala ? (roomDuplas ? 20 : 10) : roomDuplas && !mundo ? MAX_PLAYERS * 2 : soChampionsSala ? MAX_PLAYERS_CHAMPIONS : soSuperMundialSala ? 32 : relampagoSala ? relampagoChave : MAX_PLAYERS,
       p_game_state:gs,p_nome:nameOf()
     }).abortSignal(signal))
     if (re || !rd) {
@@ -2334,7 +2475,7 @@ export function EscLobby() {
     // Só rolando: o filtro de baixo trata ela igual liga (`ligaRolando`); fora de liga, some como antes.
     const list: RoomInfo[] = ((rooms ?? []) as unknown as SlimRow[]).map(r => ({
       id: r.id, code: r.code, host_id: r.host_id, max_players: r.max_players, status: r.status, updated_at: r.updated_at,
-      game_state: { __game: tagAtual(), roomName: r.gname ?? undefined, deck: (['br', 'eu', 'both', 'todos', 'world'].includes(r.gdeck ?? '') ? r.gdeck : undefined) as GS['deck'], varzea: r.gvarzea === 'true' || undefined, mode: (r.gmode ?? undefined) as GS['mode'], ligaAt: r.gat ?? undefined, careerOnline: r.gcareer === 'true' || undefined, manual: r.gmanual === 'true' || undefined, copaMode: (r.gcopa ?? undefined) as GS['copaMode'], ligaFechada: r.gliga === 'true' || undefined, locked: r.glocked === 'true' || undefined, stream: r.gstream === 'true' || undefined, pwHash: r.gpw ?? undefined, chatOff: r.gchat === 'true' || undefined, duplasMode: r.gduplas === 'true' || undefined, holandes: r.gholandes === undefined ? undefined : r.gholandes === 'true', clubes: ['true', 'selecao', 'decada', 'selecao_decada'].includes(r.gclubes ?? '') || undefined, pacSelecao: (r.gclubes ?? '').startsWith('selecao') || undefined, pacDecada: (r.gclubes ?? '').endsWith('decada') || undefined, // 🏳️🕰️ 01/11: o ls_clubes diz o tipo do pacote
+      game_state: { __game: tagAtual(), roomName: r.gname ?? undefined, deck: (['br', 'eu', 'both', 'todos', 'world'].includes(r.gdeck ?? '') ? r.gdeck : undefined) as GS['deck'], varzea: r.gvarzea === 'true' || undefined, mode: (r.gmode ?? undefined) as GS['mode'], ligaAt: r.gat ?? undefined, careerOnline: r.gcareer === 'true' || undefined, manual: r.gmanual === 'true' || undefined, copaMode: (r.gcopa ?? undefined) as GS['copaMode'], ligaFechada: r.gliga === 'true' || undefined, locked: r.glocked === 'true' || undefined, stream: r.gstream === 'true' || undefined, pwHash: r.gpw ?? undefined, chatOff: r.gchat === 'true' || undefined, duplasMode: r.gduplas === 'true' || undefined, holandes: r.gholandes === undefined ? undefined : r.gholandes === 'true', clubes: ['true', 'selecao', 'decada', 'selecao_decada', 'conquistas'].includes(r.gclubes ?? '') || undefined, pacSelecao: (r.gclubes ?? '').startsWith('selecao') || undefined, pacDecada: (r.gclubes ?? '').endsWith('decada') || undefined, pacConquistas: r.gclubes === 'conquistas' || undefined, /* 📜 30/11: selo CURRÍCULO na lista */ // 🏳️🕰️ 01/11: o ls_clubes diz o tipo do pacote
        ligaDraft: r.gdraft === 'true' || undefined, pregaoAberto: r.gpregao === 'true' || r.gpregao === 'vice' || undefined, vice: r.gpregao === 'vice' || undefined /* 🌴 19/11 selo Vice City */, envUnico: r.gpregao === 'unico' || undefined, liveUrl: plataformaDaLive(r.glive) ? (r.glive ?? undefined) : undefined, ...(r.gcopa2 === 'america' ? { mundoNaLiga: true, euroNaLiga: 16 } /* 🌎 19/11 */ : r.gcopa2 === 'euro' ? { mundoNaLiga: true, euroNaLiga: 24 } : r.gcopa2 === 'mundo' ? { mundoNaLiga: true } : r.gcopa2 ? { regionalNaLiga: r.gcopa2 } : {}) } as unknown as GS,
     }))
     const ids = list.map(r => r.id)
@@ -2352,6 +2493,16 @@ export function EscLobby() {
         const sem = new Set(((bf ?? []) as unknown as { id: string; sem: string | null }[]).filter(x => x.sem === 'true').map(x => x.id))
         for (const r of list) if (sem.has(r.id) && r.game_state) (r.game_state as GS).bafoSemCarta = true
       } catch { /* sem resposta: o selo fica como VALENDO, que é o padrão do modo */ }
+    }
+    // 🌐 03/12 (teste da carreira online): a sala de espera da carreira que JÁ COMEÇOU seguia na lista como aberta (a turma já está
+    // na carreira; quem entrasse ficava sozinho). Mesma leitura barata do Bafo: só as salas 'carreira2' (poucas) leem o campo.
+    const co2Ids = list.filter(r => (r.game_state?.mode as string | undefined) === 'carreira2').map(r => r.id)
+    if (co2Ids.length) {
+      try {
+        const { data: cv } = await supabase.from('game_rooms').select('id, ini:game_state->>co2Iniciada').in('id', co2Ids)
+        const comecou = new Set(((cv ?? []) as unknown as { id: string; ini: string | null }[]).filter(x => x.ini === 'true').map(x => x.id))
+        for (let i = list.length - 1; i >= 0; i--) if (comecou.has(list[i].id)) list.splice(i, 1)
+      } catch { /* sem resposta: a lista segue como sempre */ }
     }
     // "jogo rolando" só conta se alguém salvou recentemente: o host grava um
     // heartbeat a cada 3s enquanto a partida tá aberta numa aba de verdade.
@@ -2434,6 +2585,15 @@ export function EscLobby() {
         }
       } catch { /* a lista segue */ }
     }
+    // ⚽🟦 07/12 (Diego: "precisa de um selo simples, sem cor, de Futsal"): a lista magra não traz a formação — a mesma pergunta
+    // minúscula (só os ids) acha as salas de futsal pro selo. Sem resposta = sem selo, nada mais muda.
+    if (ids.length) {
+      try {
+        const { data: fs } = await supabase.from('game_rooms').select('id, fs:game_state->>formation').in('id', ids).like('game_state->>formation', 'fs-%')
+        const futsal = new Map((fs ?? []).map(x => [(x as { id: string }).id, (x as { fs: string }).fs]))
+        if (futsal.size) for (let i = 0; i < list.length; i++) { const f = futsal.get(list[i].id); if (f) list[i] = { ...list[i], game_state: { ...(list[i].game_state as GS), formation: f } as GS } }
+      } catch { /* a lista segue */ }
+    }
     // 🌴 19/11 (Diego: *"as salas abertas que tiver jogando tem que ter um selo de Vice City da cor temática"*): a mesma pergunta
     // minúscula (só os ids) marca a sala Vice City pro selo neon na lista.
     if (ids.length) {
@@ -2497,13 +2657,15 @@ export function EscLobby() {
   // troféus"*). Só o dono, só na sala de espera; quem grava é o banco (`esc_liga_modo`), que recusa partida rolando.
   type LanceLiga = 'envelope' | 'tocaia' | 'pregao'
   // 🏆 23/10: + `copa` — o que vem depois da liga (Diego: *"deixar a pessoa poder mudar as ligas também… igual já funciona ao criar salas"*)
-  type CopaLiga = 'liga' | 'liga_copa' | 'liga_liberta' | 'champions' | 'liga_mundo' | 'liga_euro' | 'liga_america' | 'liga_libsala' | 'liga_riosp' | 'liga_sulminas' | 'liga_nordeste'
+  type CopaLiga = 'liga' | 'liga_copa' | 'liga_liberta' | 'champions' | 'liga_mundo' | 'liga_euro' | 'liga_america' | 'liga_libsala' | 'liga_mundialsala' | 'liga_champsala' | 'liga_riosp' | 'liga_sulminas' | 'liga_nordeste'
   const copaDaLiga = (gs: GS | undefined): CopaLiga => {
     const g = gs as (GS & { mundoNaLiga?: boolean; euroNaLiga?: number; regionalNaLiga?: string }) | undefined
     if (g?.mundoNaLiga && Number(g?.euroNaLiga) === 16) return 'liga_america' // 🌎 19/11
     if (g?.mundoNaLiga && g?.euroNaLiga) return 'liga_euro' // 🇪🇺 31/10
     if (g?.mundoNaLiga) return 'liga_mundo'
     if (g?.regionalNaLiga === 'liberta') return 'liga_libsala' // 🏆 19/11
+    if (g?.regionalNaLiga === 'mundial') return 'liga_mundialsala' // 🌍 26/11
+    if (g?.regionalNaLiga === 'champions') return 'liga_champsala' // ⭐ 26/11
     if (g?.regionalNaLiga === 'riosp' || g?.regionalNaLiga === 'sulminas' || g?.regionalNaLiga === 'nordeste') return `liga_${g.regionalNaLiga}`
     const c = g?.copaMode
     return c === 'liga' || c === 'liga_liberta' || c === 'champions' ? c : 'liga_copa'
@@ -2663,28 +2825,39 @@ export function EscLobby() {
     } catch { setRoomError(tr('Não deu pra trocar agora — tente de novo.', 'Couldn\'t switch right now — try again.')) }
   }
   // 🎨 o dono escolhe o tema da sala (só os da conta dele). Lê o game_state na hora pra não pisar em nada da sala.
-  async function salvaTema(id: TemaSalaId | null) {
-    if (!room) return
+  async function salvaTema(id: TemaSalaId | 'escudo-plano' | null) {
+    if (!room || !isHost || !user) return
+    if (id === 'escudo-plano' && (!canLiga || nbaSala)) return
+    const novo = id === 'escudo-plano' ? temaEscudoDoAnfitriao(nameOf()) : id
+    if (id && !novo) return
     try {
-      const { data } = await supabase.from('game_rooms').select('game_state').eq('id', room.id).maybeSingle()
-      const gs = { ...((data?.game_state ?? {}) as Record<string, unknown>) }
-      if (id) gs.tema = id; else delete gs.tema
-      const { error } = await supabase.from('game_rooms').update({ game_state: gs }).eq('id', room.id)
-      if (error) { setRoomError(tr('Não deu pra trocar o tema agora — tente de novo.', 'Couldn\'t change the theme right now — try again.')); return }
-      setRoom(r => (r ? { ...r, game_state: { ...(r.game_state as GS), tema: id ?? undefined } as GS } : r))
-      lobbyChanRef.current?.send({ type: 'broadcast', event: 'tema', payload: { tema: id } })
+      const { data, error } = await supabase.rpc('esc_troca_tema_espera', { p_sala: room.id, p_tema: novo })
+      if (error || data !== true) {
+        setRoomError(tr('Não deu pra trocar o tema agora — tente de novo.', 'Couldn\'t change the theme right now — try again.'))
+        return
+      }
+      setRoom(r => r?.id === room.id ? { ...r, game_state: { ...(r.game_state as GS), tema: novo ?? undefined } as GS } : r)
+      lobbyChanRef.current?.send({ type: 'broadcast', event: 'tema', payload: { tema: novo } })
     } catch { setRoomError(tr('Não deu pra trocar o tema agora — tente de novo.', 'Couldn\'t change the theme right now — try again.')) }
   }
   function nomeCopaLiga(c: CopaLiga): string {
     const reg = regionalId(c)
     if (reg) return `${tr('Liga +', 'League +')} ${getLang() === 'en' ? COPAS_REGIONAIS[reg].nomeEn : COPAS_REGIONAIS[reg].nome}`
-    return ({ liga_copa: tr('🏆 Liga + Copa', '🏆 League + Cup'), liga_liberta: tr('🌎 Liga + Liberta', '🌎 League + Liberta'), champions: tr('⭐ Só Champions', '⭐ Champions only'), relampago: tr('⚡ Relâmpago', '⚡ Lightning'), liga_mundo: tr('🌐 Liga + Mundo', '🌐 League + World'), liga_euro: tr('🇪🇺 Liga + Eurocopa', '🇪🇺 League + Euro'), liga_america: tr('🌎 Liga + Copa América', '🌎 League + Copa América'), liga_libsala: tr('🏆 Liga + Libertadores', '🏆 League + Libertadores'), liga: tr('📊 Só liga', '📊 League only') } as Record<string, string>)[c] ?? ''
+    return ({ liga_champsala: tr('⭐ Liga + Champions', '⭐ League + Champions'), liga_mundialsala: tr('🌍 Liga + Super Mundial', '🌍 League + Super Club World Cup'), liga_copa: tr('🏆 Liga + Copa dos 8', '🏆 League + Cup of 8'), liga_liberta: tr('🌎 Liga + Liberta', '🌎 League + Liberta'), champions: tr('⭐ Só Champions', '⭐ Champions only'), relampago: tr('⚡ Relâmpago', '⚡ Lightning'), liga_mundo: tr('🌐 Liga + Copa do Mundo', '🌐 League + World Cup'), liga_euro: tr('🇪🇺 Liga + Eurocopa', '🇪🇺 League + Euro'), liga_america: tr('🌎 Liga + Copa América', '🌎 League + Copa América'), liga_libsala: tr('🏆 Liga + Libertadores', '🏆 League + Libertadores'), liga: tr('📊 Só liga', '📊 League only') } as Record<string, string>)[c] ?? ''
   }
   async function salvaModoLiga() {
     if (!room || !modoEdit) return
     const antes = rotuloModoLiga(room.game_state as GS).join(' · ')
     // 🏆 19/11: a função do banco (`esc_liga_modo2`) ainda não conhece a Libertadores de clubes reais — avisa o porquê em vez de
     // mandar e receber um "não deu" mudo. Pendência anotada em docs/pendencias.md (precisa de SQL novo, com o OK do Diego).
+    if (modoEdit.copa === 'liga_champsala' || copaDaLiga(room.game_state as GS) === 'liga_champsala') { // ⭐ 26/11: igual ao Super Mundial da sala, o servidor ainda não conhece
+      setRoomError(tr('⭐ Com a Liga + Champions, o modo desta liga ainda não troca por aqui. Pra jogar outra competição, crie uma sala nova.', '⭐ With League + Champions, this league\'s mode can\'t be changed here yet. To play another competition, create a new room.'))
+      return
+    }
+    if (modoEdit.copa === 'liga_mundialsala' || copaDaLiga(room.game_state as GS) === 'liga_mundialsala') { // 🌍 26/11: igual à Liberta da sala, o servidor ainda não conhece
+      setRoomError(tr('🌍 Com a Liga + Super Mundial, o modo desta liga ainda não troca por aqui. Pra jogar outra competição, crie uma sala nova.', '🌍 With League + Super Club World Cup, this league\'s mode can\'t be changed here yet. To play another competition, create a new room.'))
+      return
+    }
     if (modoEdit.copa === 'liga_libsala') {
       setRoomError(copaDaLiga(room.game_state as GS) === 'liga_libsala'
         ? tr('🏆 Com a Liga + Libertadores, o modo desta liga ainda não troca por aqui (falta um ajuste no servidor). Pra mudar o resto, escolha antes outra competição em "Depois da liga".', '🏆 With League + Libertadores, this league\'s mode can\'t be changed here yet (a server tweak is pending). To change the rest, first pick another competition under "After the league".')
@@ -2806,10 +2979,10 @@ export function EscLobby() {
   // 🙋 pedir vaga numa liga já começada (só quem tem plano; o banco confere de novo)
   async function pedirLiga(r: RoomInfo) {
     if (!user) return
-    if (direitosLiga != null && !canLiga) { setRoomError(tr('🔒 Pra entrar numa liga que já começou precisa de um plano (a partir do ⭐ Craque Salas). Com plano você entra em quantas ligas quiser.', '🔒 To join a league that already started you need a plan (from ⭐ Craque Salas up). With a plan you can join as many leagues as you want.')); return }
+    if (direitosLiga != null && !canLiga) { setRoomError(tr('🔒 Essa liga já começou: só quem tem plano pode pedir convite pra entrar (a partir do ⭐ Craque Salas). Antes de a liga começar, na sala de espera, entra todo mundo de graça.', '🔒 This league already started: only players with a plan can request an invite (from ⭐ Craque Salas up). Before a league starts, in the waiting room, anyone joins for free.')); return }
     const { data, error } = await supabase.rpc('esc_liga_pedir', { p_room: r.id, p_nome: nameOf() })
     const res = error ? 'erro' : String(data ?? 'erro')
-    if (res === 'plano') { setRoomError(tr('🔒 Pra entrar numa liga que já começou precisa de um plano (a partir do ⭐ Craque Salas).', '🔒 To join a league that already started you need a plan (from ⭐ Craque Salas up).')); return }
+    if (res === 'plano') { setRoomError(tr('🔒 Essa liga já começou: só quem tem plano pode pedir convite pra entrar (a partir do ⭐ Craque Salas).', '🔒 This league already started: only players with a plan can request an invite (from ⭐ Craque Salas up).')); return }
     if (res === 'ja') { setRoomError(tr('Você já é dessa liga — ela está em "🏆 Suas ligas".', 'You are already in that league — it is in "🏆 Your leagues".')); return }
     if (res === 'aceito') {
       // ✅ 06/11: o dono já aceitou — entra na FILA da sala (o banco deixa: pedido aceito) e o dono te põe no time escolhido na
@@ -2829,13 +3002,18 @@ export function EscLobby() {
     setAceitando({ room, ped, times: null, alvo: null })
     try {
       const { data } = await supabase.rpc('esc_liga_times', { p_room: room })
-      setAceitando(a => (a && a.ped.id === ped.id ? { ...a, times: (data ?? []) as TimeLiga[] } : a))
+      // 🚫 26/11 (Diego): removido que volta por convite entra num time NOVO — o que era dele some da lista (o banco também barra)
+      const rem = (await supabase.rpc('esc_liga_removidos_dono', { p_room: room }).then(r => r.data, () => null)) as Record<string, number> | null
+      const ant = rem?.[ped.user_id]
+      const times = ((data ?? []) as TimeLiga[]).filter(x => typeof ant !== 'number' || x.id !== ant)
+      setAceitando(a => (a && a.ped.id === ped.id ? { ...a, times } : a))
     } catch { setAceitando(a => (a ? { ...a, times: [] } : a)) }
   }
   async function respondePedido(ped: PedLiga, aceitar: boolean, alvo?: { bot?: number; uid?: string }) {
     const { data, error } = await supabase.rpc('esc_liga_responder', { p_id: ped.id, p_aceitar: aceitar, p_bot: alvo?.bot ?? null, p_uid: alvo?.uid ?? null })
     const res = error ? 'erro' : String(data ?? 'erro')
     if (res === 'plano') { setRoomError(tr('Essa pessoa não tem plano: ela não pode entrar numa liga que já começou.', 'This person has no plan: they cannot join a league that already started.')); return }
+    if (res === 'antigo') { setRoomError(tr('🚫 Esse era o time dele antes de ser removido — quem volta entra num time NOVO. Escolha outro.', '🚫 That was their team before being removed — whoever comes back joins a NEW team. Pick another.')); return }
     if (res !== 'ok') { setRoomError(tr('Não consegui salvar agora. Tenta de novo.', 'Couldn\'t save right now. Try again.')); return }
     setAceitando(null); setRoomError('')
     void fetchMyLigas()
@@ -2974,6 +3152,14 @@ export function EscLobby() {
         const outra = ((outras ?? []) as { id: string; code: string; host_id: string; liga_dono?: string | null; nome: string | null; draft: string | null; draft2: string | null; modo: string | null }[])
           .find(o => o.id !== rd.id && o.modo === 'liga' && (o.draft === 'true' || o.draft2 === 'true') === ehDraftAlvo && (o.liga_dono ?? o.host_id) !== user.id)
         if (outra) { setLoading(false); setTrocaDraft({ alvo: rd, pw, draft: ehDraftAlvo, sair: { id: outra.id, nome: outra.nome || outra.code } }); return }
+      }
+    }
+    const co2SalaAlvo = (rd.game_state?.mode as string | undefined) === 'carreira2' ? (rd.game_state as GS & { co2Sala?: string }).co2Sala : undefined
+    if (co2SalaAlvo && rd.host_id !== user.id) {
+      const { data: jaAqui } = await supabase.from('room_players').select('room_id').eq('room_id', rd.id).eq('user_id', user.id).maybeSingle()
+      if (!jaAqui) {
+        const pode = await co2PodeEntrar(co2SalaAlvo)
+        if (!pode.ok) { setLoading(false); setPwModal(null); setRoomError(""); setCo2Barrado({ alvo: rd, pw, outras: pode.outras }); return }
       }
     }
     if (rd.game_state?.__game !== tagAtual()) { setRoomError(tr('Essa sala é de outro jogo.', 'That room belongs to another game.')); setLoading(false); return }
@@ -3120,6 +3306,20 @@ export function EscLobby() {
       setRoomError(tr(`🔒 Sem plano, dá pra estar em 1 ${tipo} por vez — você já está na "${lim[2].trim()}". Saia dela (botão Sair da sala, dentro da liga) ou tenha qualquer plano ⭐ pra jogar em quantas quiser.`, `🔒 Without a plan you can be in 1 ${tipo} at a time — you are already in "${lim[2].trim()}". Leave it (Leave room, inside the league) or go ⭐ Craque to play in as many as you want.`))
       setLoading(false); return
     }
+    // 🌐 03/12: "uma carreira online por vez" agora é trava do BANCO (gatilho `esc_carr_entrada_trava`) — aqui abre o mesmo aviso
+    if (!insOk && /CO2_OUTRA_CARREIRA|outra carreira online/i.test(lastErr) && co2SalaAlvo) {
+      const pode = await co2PodeEntrar(co2SalaAlvo)
+      setLoading(false); setPwModal(null); setRoomError(""); setCo2Barrado({ alvo: rd, pw, outras: pode.outras }); return
+    }
+    if (!insOk && /LIGA_REMOVIDO/.test(lastErr)) { // 🚫 24/11: o dono removeu esta pessoa da liga — só volta com pedido novo aceito por ele
+      // 🙋 26/11 (Diego): pode pedir convite "como qualquer outra pessoa" — liga começada = só com plano — e volta num time NOVO
+      setLoading(false)
+      if (direitosLiga != null && !canLiga) { setRoomError(tr('🚫 Você foi removido desta liga pelo dono. Pra voltar, só pedindo convite — e como a liga já começou, só quem tem plano pode pedir (a partir do ⭐ Craque Salas). Se o dono aceitar, você entra num time novo.', '🚫 You were removed from this league by the owner. To come back you must request an invite — and since the league already started, only players with a plan can ask (from ⭐ Craque Salas up). If the owner accepts, you join a new team.')); return }
+      if (!window.confirm(tr('🚫 Você foi removido desta liga pelo dono.\n\nQuer pedir um convite pra voltar? Se ele aceitar, você entra num time NOVO na próxima temporada (não volta pro seu time antigo).', '🚫 You were removed from this league by the owner.\n\nRequest an invite to come back? If they accept, you join a NEW team next season (not your old team).'))) {
+        setRoomError(tr('🚫 Você foi removido desta liga pelo dono.', '🚫 You were removed from this league by the owner.')); return
+      }
+      await pedirLiga(rd); return
+    }
     if (!insOk && /LIGA_SO_PLANO/.test(lastErr)) { // 🔒 06/11: o banco barrou — liga que já jogou só recebe gente nova com plano
       setRoomError(tr('🔒 Essa liga já começou: pra entrar numa liga em andamento precisa de um plano (a partir do ⭐ Craque Salas). Com plano você entra em quantas quiser.', '🔒 This league already started: joining a league in progress needs a plan (from ⭐ Craque Salas up). With a plan you can join as many as you want.'))
       setLoading(false); return
@@ -3128,14 +3328,17 @@ export function EscLobby() {
     if (!insOk) { setRoomError(tr('Não consegui entrar: ', 'Couldn\'t join: ') + lastErr); setLoading(false); return }
     saveRoom(rd.id)
     setPwModal(null); setRoomError('')
-    setRoom(rd); setIsHost(false); setPhase('waiting'); setLoading(false)
+    setRoom(rd); setIsHost(false); setPhase('waiting'); setLoading(false); pixel('JoinRoom')
   }
 
   async function joinRoom() {
     if (!user || !joinCode.trim()) return
     setLoading(true); setRoomError('')
     const code = joinCode.trim().toUpperCase()
-    const { data: rd, error: re } = await supabase.from('game_rooms').select('*').eq('code', code).single()
+    let { data: rd, error: re } = await supabase.from('game_rooms').select('*').eq('code', code).maybeSingle()
+    // 🌐 05/12: a carreira online mostra, depois de começar, o código DELA (não o da sala de espera) — e esse código dava
+    // "Sala não encontrada". Agora os dois códigos entram: procura também a sala cuja carreira tem esse código.
+    if (!re && !rd) { const alt = await supabase.from('game_rooms').select('*').eq('game_state->>co2Codigo', code).limit(1).maybeSingle(); rd = alt.data; re = alt.error }
     if (re || !rd) { setRoomError(tr('Sala não encontrada.', 'Room not found.')); setLoading(false); return }
     if (rd.game_state?.__game !== tagAtual()) { setRoomError(tr('Esse código é de outro jogo.', 'That code belongs to another game.')); setLoading(false); return }
     await enterRoom(rd)
@@ -3260,7 +3463,7 @@ export function EscLobby() {
     // se perdesse (rede, canal do lobby piscando), a sala ficava no PIOR estado
     // possível: `started` no banco e SEM jogo dentro. O botão sumia (a sala já
     // "começou"), e "voltar pra sala" não fazia nada — porque não havia partida
-    // pra voltar. Foi exatamente o que travou a liga F1UALH.
+    // pra voltar. Foi exatamente o que travou a liga relatada.
     // Agora o dono monta o jogo NA HORA, com a linha fresca do banco. Se o eco
     // chegar depois, a guarda `jaIniciouRef` impede montar de novo.
     const { data: agora } = await supabase.from('game_rooms').select('*').eq('id', room.id).maybeSingle()
@@ -3458,7 +3661,11 @@ export function EscLobby() {
   // no monitor ela abre pra 900px junto com o jogo todo. Formulário NÃO: campo
   // de senha com 900px de largura fica ridículo e ainda dificulta a leitura.
   // 🎨 tema do clube (18/10): só na sala de espera, escolhido pelo dono — ver temas-sala.tsx
-  const temaSala = phase === 'waiting' && room ? temaValido((room.game_state as GS & { tema?: string })?.tema) : null
+  const temaSalvo = phase === 'waiting' ? (room?.game_state as (GS & { tema?: string }) | undefined)?.tema : undefined
+  const temaSala = temaSalvo ? temaValido(temaSalvo) : null
+  const temaEscudoAtivo = temaEscudoDaSala(temaSalvo)
+  const temaEscudoDisponivel = isHost && canLiga && !nbaSala && phase === 'waiting'
+    ? temaEscudoDaSala(temaEscudoDoAnfitriao(nameOf())) : null
   const meusTemas = useTemasDaConta(user?.email) // 🎨 os temas que ESTA conta pode pôr na sala (código + Loja)
   useEffect(() => { if (phase === 'waiting' && user?.email) releMeusTemas(user.email) }, [phase, user?.email]) // comprou agora na Loja → já aparece
   // 👀 VISITANTE (28/10): olhar pode; qualquer botão que não seja só de OLHAR (aba Salas abertas/Entrar, filtros,
@@ -3477,6 +3684,7 @@ export function EscLobby() {
     <OwnerOnlineProvider enabled={ownerAccount&&!nbaSala&&phase==='waiting'} state={escState} accountName={nameOf()}><div className={`${ownerAccount&&!nbaSala&&phase==='waiting'?'ov3 ov3-waiting ':''}tela-cheia flex flex-col justify-center px-5 py-10 relative ${!estreito && !recovering && (phase === 'menu' || phase === 'waiting') ? `online-room-art${!nbaSala?' ll-desktop-approved':''}` : ''}${onlineHub && phase === 'menu' && !estreito && !recovering ? ' ll-online-hub' : ''}${temaSala ? ` tema-sala tema-${temaSala.coracao ? 'coracao' : temaSala.id}` : ''}`} data-online-phase={phase} data-online-tab={tab} data-room-mode={room?.game_state?.mode} data-desk-criar={desk && phase === 'menu' && tab === 'create' ? '1' : undefined} style={{ backgroundColor: INK }}>
       {ownerAccount&&!nbaSala&&phase==='waiting'&&<OwnerOnlineHeader name={nameOf()} online onHome={onBack??(()=>dispatch({type:'GO_LOBBY'}))} onRooms={()=>{setTab('open');setPhase('menu')}}/>}
       {temaSala && <TemaFundo tema={temaSala} />}
+      {temaEscudoAtivo && <TemaEscudoSala tema={temaEscudoAtivo} />}
       {!(ownerAccount&&phase==='waiting')&&!nbaSala&&!estreito&&!recovering&&!(onlineHub&&phase==='menu')&&(phase==='menu'||phase==='waiting')&&<DesktopHeader onClickCapture={travaVisitante} name={user?.user_metadata?.display_name||undefined} links={phase==='menu'?[
         {label:tr('Salas abertas','Open rooms'),active:tab==='open'&&!showLeagues,onClick:()=>{setRoomError('');setShowLeagues(false);setTab('open')}},
         {label:tr('Criar sala','Create room'),free:false,active:tab==='create',onClick:()=>{setRoomError('');setShowLeagues(false);setTab('create')}},
@@ -3489,7 +3697,7 @@ export function EscLobby() {
           <span className="text-xl leading-none">←</span> Home
         </button>
       )}
-      <div className={`${estreito ? 'col-tela col-form' : 'col-tela'} space-y-5`} onClickCapture={travaVisitante}>{ownerAccount&&!nbaSala&&phase==='waiting'?<><OwnerWaitingLayout hasRules={room?.game_state?.mode!=='mundo'&&room?.game_state?.mode!=='elenco'} canTheme={isHost&&meusTemas.length>0} chatEnabled={!room?.game_state?.chatOff}>{children}</OwnerWaitingLayout><div className="ow-shop"><OnlineLobbyFooter enabled><button type="button" onClick={()=>dispatch({type:'GO_LOBBY'})}>{tr('← Menu inicial','← Main menu')}</button></OnlineLobbyFooter></div></>:children}</div>
+      <div className={`${estreito ? 'col-tela col-form' : 'col-tela'} space-y-5`} onClickCapture={travaVisitante}>{ownerAccount&&!nbaSala&&phase==='waiting'?<><OwnerWaitingLayout hasRules={room?.game_state?.mode!=='mundo'&&room?.game_state?.mode!=='elenco'} canTheme={isHost && (meusTemas.length > 0 || !!temaEscudoDisponivel)} chatEnabled={!room?.game_state?.chatOff} room={room?.id}>{children}</OwnerWaitingLayout><div className="ow-shop"><OnlineLobbyFooter enabled><button type="button" onClick={()=>dispatch({type:'GO_LOBBY'})}>{tr('← Menu inicial','← Main menu')}</button></OnlineLobbyFooter></div></>:children}</div>
     </div></OwnerOnlineProvider>
   )
 
@@ -3532,6 +3740,26 @@ export function EscLobby() {
     />
   }
 
+  // 01/12: a ponte também precisa montar vindo da sala de espera (relatada).
+  // Antes ficava DENTRO de phase === menu; começar só registrava os clubes no banco.
+  if (co2Espera && (co2On || salaCo2Aqui)) return (
+    // 🏟️ 28/11 (Diego: "deve criar a sala normal… mesmo fundo, mesmo padrão visual"): a carreira espera na MESMA sala de espera
+    // das salas online (fundo, cabeçalho, convite, técnicos, regras ao lado e o botão de começar)
+    <div className="fixed inset-0 z-[9998] overflow-y-auto" style={{ background: '#0b120e' }}>
+      <OwnerOnlineProvider enabled state={{ managers: [], youIdx: 0, quickCopa: null, onlineMode: 'online', screen: 'lobby' } as unknown as Parameters<typeof OwnerOnlineProvider>[0]['state']} accountName={nameOf()}>
+        <div className="ov3 ov3-waiting tela-cheia flex flex-col px-5 py-10 relative online-room-art ll-desktop-approved">
+          <OwnerOnlineHeader name={nameOf()} online onHome={() => { co2Fechar(); setCo2Espera(null); setCo2Auto(false); setPhase('menu') }} onRooms={() => { co2Fechar(); setCo2Espera(null); setCo2Auto(false); setTab('open'); setPhase('menu') }} />
+          <div className="col-tela space-y-5">
+            <OwnerWaitingLayout hasRules canTheme={false} chatEnabled={false}>
+              <Co2Espera salaId={co2Espera} autoIniciar={co2Auto} voltarDireto={co2Volta} onSair={() => { co2Fechar(); setCo2Espera(null); setCo2Auto(false); setCo2Volta(false); setPhase('menu') }} />
+            </OwnerWaitingLayout>
+          </div>
+        </div>
+      </OwnerOnlineProvider>
+    </div>
+  )
+
+
   if (phase === 'menu') {
     const TABS: { id: 'create' | 'open' | 'join'; label: string }[] = [
       { id: 'create', label: tr('Criar sala', 'Create room') }, { id: 'open', label: tr('Salas abertas', 'Open rooms') }, { id: 'join', label: tr('Entrar', 'Join') },
@@ -3549,7 +3777,7 @@ export function EscLobby() {
       if (filtroSala === 'clubes') return !!g?.clubes
       return !!g?.duplasMode
     })
-    const painelCarreiraTeste = co2On ? <Co2Painel nomeClube={stripEmoji(nameOf()).trim()} /> : null
+    const painelCarreiraTeste = co2On ? <Co2Painel nomeClube={stripEmoji(nameOf()).trim()} onAbre={id => setCo2Espera(id)} /> : null
     const blocoCarreiras = (<>
       {/* 🌐 CARREIRA ONLINE v2 (19/10) — só nas contas do Diego; caminho PRÓPRIO, nada das salas daqui */}
       {!onlineHub && painelCarreiraTeste}
@@ -3679,6 +3907,37 @@ export function EscLobby() {
       )}
 
       {/* 📋 05/11: grátis já está numa Liga Draft e tentou entrar em outra → sai da 1ª (sim) ou fica (não) */}
+      {co2Barrado && (
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,.55)' }} onClick={() => setCo2Barrado(null)}>
+          <div className="w-full max-w-[440px] rounded-2xl border-[3px] border-black p-4 space-y-3" style={{ background: '#F4ECD6', boxShadow: `4px 4px 0 ${INK}` }} onClick={e => e.stopPropagation()}>
+            <p className="font-black text-[19px] uppercase leading-tight" style={{ ...OSWALD, color: INK }}>{tr('🌐 Uma carreira online por vez', '🌐 One online career at a time')}</p>
+            <p className="text-[13.5px] font-bold leading-snug text-black/80">{tr('Sem plano você joga em 1 carreira online por vez. Você já está nesta aqui embaixo. Pra entrar na nova, saia dela (ou exclua, se for sua).', 'Without a plan you play 1 online career at a time. You are already in the one below. To join the new one, leave it (or delete it, if it is yours).')}</p>
+            <div className="space-y-2">
+              {co2Barrado.outras.map(o => (
+                <div key={o.id} className="flex items-center gap-2 rounded-xl border-2 border-black bg-white px-3 py-2">
+                  <span className="flex-1 min-w-0 font-black text-[14px] truncate" style={{ ...OSWALD, color: INK }}>🌐 {o.nome}{o.dono ? tr(' · você é o dono', ' · you own it') : ''}</span>
+                  <button disabled={!!co2Tirando} onClick={() => { void (async () => {
+                    const ok = window.confirm(o.dono ? tr(`Excluir a carreira "${o.nome}"? Ela some pra todo mundo que está nela e não dá pra desfazer.`, `Delete the career "${o.nome}"? It disappears for everyone in it and cannot be undone.`) : tr(`Sair da carreira "${o.nome}"? Seu clube fica com a máquina e você não volta mais pra ela.`, `Leave the career "${o.nome}"? Your club goes to the computer and you cannot come back.`))
+                    if (!ok) return
+                    setCo2Tirando(o.id)
+                    const r = o.dono ? await co2Excluir(o.id) : await co2Sair(o.id)
+                    setCo2Tirando(null)
+                    if (r !== 'ok') { setRoomError(tr('Não deu certo agora. Tente de novo em instantes.', 'It did not work now. Try again in a moment.')); return }
+                    const resto = co2Barrado.outras.filter(x => x.id !== o.id)
+                    if (resto.length) { setCo2Barrado({ ...co2Barrado, outras: resto }); return }
+                    const alvo = co2Barrado; setCo2Barrado(null)
+                    await enterRoom(alvo.alvo, alvo.pw)
+                  })() }} className="border-2 border-black rounded-lg px-2.5 py-1.5 font-black text-[12px] uppercase" style={{ ...OSWALD, background: o.dono ? '#C2452F' : '#FFC400', color: o.dono ? '#fff' : INK, boxShadow: `2px 2px 0 ${INK}` }}>
+                    {co2Tirando === o.id ? '…' : o.dono ? tr('🗑️ Excluir', '🗑️ Delete') : tr('🚪 Sair', '🚪 Leave')}
+                  </button>
+                </div>
+              ))}
+            </div>
+            <ApoieButton startScreen="choice" trigger={open => <button onClick={() => { logApoio('🌐 carreira online (2ª carreira) → ver os planos'); open() }} className="w-full border-2 border-black rounded-xl px-3 py-2.5 font-black text-sm uppercase" style={{ ...OSWALD, background: '#7C3AED', color: '#fff', boxShadow: `2px 2px 0 ${INK}` }}>{tr('⭐ Com plano, jogue várias ao mesmo tempo', '⭐ With a plan, play several at once')}</button>} />
+            <button onClick={() => setCo2Barrado(null)} className="w-full border-2 border-black rounded-xl px-3 py-2 font-black text-sm uppercase bg-white" style={{ ...OSWALD, color: INK, boxShadow: `2px 2px 0 ${INK}` }}>{tr('Voltar', 'Back')}</button>
+          </div>
+        </div>
+      )}
       {trocaDraft && (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,.55)' }} onClick={() => setTrocaDraft(null)}>
           <div className="w-full max-w-[420px] rounded-2xl border-[3px] border-black p-4 space-y-3" style={{ background: '#F4ECD6', boxShadow: `4px 4px 0 ${INK}` }} onClick={e => e.stopPropagation()}>
@@ -3961,6 +4220,8 @@ export function EscLobby() {
         </div>
       )}
 
+      {/* 🌐 01/12: as carreiras online logo depois de "Suas ligas" — ▶ Continuar igual à Liga Draft (só quem tem a carreira online) */}
+      {co2On && !(onlineHub && tab === 'create') && <Co2SuasCarreiras onlineHub={onlineHub} onAbre={(id, volta) => { setCo2Volta(!!volta); setCo2Espera(id) }} />}
       {/* 🗂️ visual novo: carreiras descem pro pé da página, pra as salas aparecerem primeiro */}
       {!salasNovo && blocoCarreiras}
       {/* Navegação visual: usa os destinos e a trava de visitantes existentes. */}
@@ -3988,8 +4249,13 @@ export function EscLobby() {
       </nav>
 
       {tab === 'create' && contaNovaFim && contaNovaFim > Date.now() && <ContaNovaLegenda fim={contaNovaFim} />}
-      {tab === 'create' && (() => {
+      {tab === 'create' && salaDiaUsada && !verCriarMesmoAssim && !limiteDia && <>
+        <LimiteSalaVenda onPagou={() => { setSalaDiaUsada(false); setVerCriarMesmoAssim(true) }} />
+        <button type="button" onClick={() => setVerCriarMesmoAssim(true)} style={{ display: 'block', margin: '4px auto 10px', background: 'none', border: 'none', color: 'rgba(255,255,255,.7)', fontSize: 12.5, fontWeight: 800, textDecoration: 'underline', cursor: 'pointer' }}>{tr('ver as opções de sala mesmo assim', 'see the room options anyway')}</button>
+      </>}
+      {tab === 'create' && !(salaDiaUsada && !verCriarMesmoAssim && !limiteDia) && (() => {
         const createV01 = onlineHub && criar2
+        const passosOn = criarPassos && createV01 // 🧭 09/12: uma decisão por tela
         const isCareer = canCareer && roomMode === 'carreira'
         const isElenco = salaElenco && roomMode === 'elenco'
         // 🔨 CRIAR SALA v2 (29/08) — "1 decisão + o botão". Ver o comentário do
@@ -4020,12 +4286,12 @@ export function EscLobby() {
           // 🔜 19/11 (Diego: *"coloque p todos só q rosa o fundo e em breve. N deixe apertarem"*): todo mundo VÊ o cartão (fundo rosa,
           // EM BREVE) mas não aperta; só quem `useViceCity` libera joga.
           ...(!nbaSala ? [{ v: 'rapido' as const, vice: true, ic: '🌴', nome: 'Vice City', frase: tr('Pregão aberto com cartas de golpe: roube, trave e ferre os rivais.', 'Open auction with heist cards: steal, block and wreck your rivals.'), on: viceVe, ...(viceVe ? { selo: tr('NOVO', 'NEW'), seloVerde: true } : {}) /* 🏷️ 21/11 (Diego: "vice City deixe como novo tb") */ }] : []),
-          { v: 'carreira', ic: '🌐', nome: tr('Carreira', 'Career'), frase: nbaSala ? tr('Street League → G League → NBA — sobe de andar.', 'Street League → G League → NBA — climb the tiers.') : tr('4 divisões + Várzea — sobe e cai.', '4 divisions + Várzea — up and down.'), on: canCareer, emTeste: true, estrela: true, meta: 7 },
           { v: 'elenco', ic: '🃏', nome: 'Bafo', frase: tr('Suas cartas de campeão em jogo: o campeão toma 1 de alguém.', 'Your champion cards at stake: the champion takes 1 from someone.'), on: salaElenco, selo: tr('NOVO', 'NEW'), seloVerde: true }, // 🏷️ 21/11 (Diego: "o bafo remova o selo roxo e coloque novo")
+          { v: 'carreira', ic: '🌐', nome: nbaSala ? tr('Carreira', 'Career') : tr('Carreira online', 'Online career'), frase: nbaSala ? tr('Street League → G League → NBA — sobe de andar.', 'Street League → G League → NBA — climb the tiers.') : tr('A carreira com os amigos: cada um com o seu clube.', 'Career with your friends: everyone runs a club.'), on: nbaSala ? canCareer : false, emTeste: true, estrela: true, meta: nbaSala ? 7 : 5 }, // 🌐 11/12 (Diego: "tem q aparecer p todos já o carreira online sem poder criar nada… botão de seguir no Instagram… meta de 5k"): no futebol é a VITRINE travada da carreira online (quem testa vê o cartão de verdade, abaixo)
         ]
         // 🏀 no BidLegends existem Rápido, Minhas ligas e a 🌐 Carreira (online do basquete).
         // O Bafo é do futebol — some da lista aqui pra não mostrar cartão que não abre.
-        const MODOS = TODOS_MODOS.filter(m => (m.v !== 'elenco' || salaElenco) && (m.v !== 'carreira' || nbaSala) /* 🙈 21/11 (Diego: "oculte esse carreira daí, não precisa deixar aparecendo"): só no futebol */ && (!nbaSala || ((m.v === 'rapido' || m.v === 'liga' || m.v === 'carreira') && !(m.draft && !m.minha))))
+        const MODOS = TODOS_MODOS.filter(m => (m.v !== 'elenco' || salaElenco) && (m.v !== 'carreira' || nbaSala || !co2On) /* 🌐 11/12: quem não testa a carreira online vê a vitrine travada dela */ /* 🙈 21/11 (Diego: "oculte esse carreira daí, não precisa deixar aparecendo"): só no futebol */ && (!nbaSala || ((m.v === 'rapido' || m.v === 'liga' || m.v === 'carreira') && !(m.draft && !m.minha))))
           // 🏀 18/11 (Diego: *"qd eu liberar p rapaziada vai ser rotineiro só p modo rápido.. liga da turma e liga draft ficará com selo em
           // breve, carreira online também"*): no basquete só o ⚡ Rápido cria sala; os outros aparecem com EM BREVE (sem configurar, sem criar).
           .map(m => nbaSala && ((m.v === 'liga' && !BASQUETE_LIGAS_ONLINE) || (m.v === 'carreira' && !BASQUETE_CARREIRA_ONLINE)) ? { ...m, on: false, emTeste: true, selo: undefined } : m) // 🃏 26/10 (Diego: "o bafo deixa oculto, pra não confundir"): o Bafo só aparece pra conta que já pode criar // 📋🏀 10/11: a Liga Draft de hoje (minha) também no basquete, com o baralho da NBA; a antiga continua só no futebol
@@ -4137,10 +4403,12 @@ export function EscLobby() {
                       a sala pode continuar aberta todos os dias"*). Sem isto escrito, o
                       dono criaria achando que é sala normal e só descobriria a regra na
                       hora de chamar a galera — e ia achar que o jogo escondeu a liga. */}
+{!passosOn && (<>
                   <p className="font-black text-[11px] uppercase tracking-wider text-white/55 mt-3 mb-1.5" style={OSWALD}>{tr('🔒 Senha da liga', '🔒 League password')} <span style={{ color: '#E8503A' }}>{tr('(obrigatória)', '(required)')}</span></p>
                   <input value={ligaPw} maxLength={24} onChange={e => setLigaPw(e.target.value)}
                     placeholder={tr('Escolha uma senha', 'Choose a password')}
                     className="w-full border-[2.5px] border-black rounded-lg px-2.5 py-2 font-black text-black text-sm bg-white" style={OSWALD} />
+                  </>)} {/* 🧭 12/12: no passo a passo a senha se escreve no passo da Sala, junto do Criar */}
                   <div className="mt-3 rounded-lg border-2 border-black p-2.5" style={{ background: 'rgba(0,0,0,.28)' }}>
                     <p className="font-black text-[11px] uppercase tracking-wider text-white/70 mb-1.5" style={OSWALD}>{tr('📋 Como a sua liga funciona', '📋 How your league works')}</p>
                     <p className="text-white/60 text-[10.5px] font-bold leading-relaxed">
@@ -4182,11 +4450,11 @@ export function EscLobby() {
         // 🇧🇷🌍 02/11: o mesmo nome do seletor (🌎 Todos), e na Liga Draft o baralho é o que foi escolhido (ela nunca é de Clubes)
         const rDeck = rapidoClubes && !ehMinha ? tr('🌎 Todos', '🌎 All') : rapidoDeck === 'eu' ? tr('🌍 Europa', '🌍 Europe') : rapidoDeck === 'world' ? tr('🌎 Mundo', '🌎 World') : rapidoDeck === 'both' ? tr('🌎 Todos', '🌎 All') : tr('🇧🇷 Brasil', '🇧🇷 Brazil')
         const rLeilao = rapidoEnvUnico && envUnicoOk && !roomDuplas ? tr('⚡ Envelope único', '⚡ Single envelope') : rapidoPregao && pregaoAbertoOk && rapidoCopaMode !== 'champions' ? tr('🔨 Pregão aberto', '🔨 Open auction') : rapidoHolandes ? `${MODO_EMOJI} ${tr(MODO_NOME.pt, MODO_NOME.en)}` : tr('✉️ Envelope cego', '✉️ Sealed bid')
-        const rCopa: Record<string, string> = { liga: tr('Só a liga', 'League only'), liga_copa: tr('Liga + Copa', 'League + Cup'), liga_liberta: tr('Liga + Liberta', 'League + Liberta'), liga_champions: tr('Liga + Champions', 'League + Champions'), champions: tr('Só Champions', 'Champions only'), relampago: tr('Mata-mata Relâmpago', 'Lightning Knockout'), liga_mundo: tr('Liga + Mundo', 'League + World Cup'), liga_riosp: tr('Liga + Rio×SP', 'League + Rio×SP'), liga_sulminas: tr('Liga + Sul-Minas', 'League + Sul-Minas'), liga_nordeste: tr('Liga + Nordeste', 'League + Nordeste'), liga_libsala: tr('Liga + Libertadores', 'League + Libertadores') }
+        const rCopa: Record<string, string> = { liga_champsala: tr('Liga + Champions', 'League + Champions'), supermundial: tr('Só Super Mundial', 'Super Club World Cup only'), liga_mundialsala: tr('Liga + Super Mundial', 'League + Super Club World Cup'), liga: tr('Só a liga', 'League only'), liga_copa: tr('Liga + Copa dos 8', 'League + Cup of 8'), liga_liberta: tr('Liga + Liberta', 'League + Liberta'), liga_champions: tr('Liga + Champions', 'League + Champions'), champions: tr('Só Champions', 'Champions only'), relampago: tr('Mata-mata Relâmpago', 'Lightning Knockout'), liga_mundo: tr('Liga + Copa do Mundo', 'League + World Cup'), liga_riosp: tr('Liga + Rio × São Paulo', 'League + Rio × São Paulo'), liga_sulminas: tr('Liga + Sul × Minas-Paraná', 'League + South × Minas-Paraná'), liga_nordeste: tr('Liga + Copa do Nordeste', 'League + Northeast Cup'), liga_libsala: tr('Liga + Libertadores', 'League + Libertadores') }
         // 👑 11/11: sala da Kings — os resumos dizem Kings (10 times, 2-2-2, a competição dela), não o padrão de 20 × 38 rodadas
         const kingsCriar = kingsVe && kingsSala && roomMode === 'rapido' && !nbaSala
         const resumoTime = kingsCriar ? [tr('👤 Solo', '👤 Solo'), kingsBarSala ? tr('👑 Jogadores da Kings', '👑 Kings players') : rDeck, '2-2-2'].join(' · ') : (ehDraft && roomMode === 'liga') ? [tr('👤 Solo', '👤 Solo'), ehMinha && rapidoClubes ? tipoPacote({ clubes: true, pacSelecao: pacSelecao && !nbaSala, pacDecada: pacDecada && !nbaSala }) : tr('🃏 Jogador', '🃏 Player'), nbaSala ? '🏀 NBA' : ehMinha && !rapidoClubes ? rDeck : tr('🌎 Todos', '🌎 All'), ...(nbaSala ? [] : [formation])].join(' · ') : [roomDuplas ? tr('🤝 Duplas', '🤝 Duos') : tr('👤 Solo', '👤 Solo'), rapidoClubes ? tipoPacote({ clubes: true, pacSelecao: pacSelecao && !nbaSala, pacDecada: pacDecada && !nbaSala }) : tr('🃏 Jogador', '🃏 Player'), nbaSala ? (roomMode === 'rapido' && nbaMundoSel ? tr('🌍 NBA + Mundo', '🌍 NBA + World') : '🏀 NBA') : rDeck, ...(nbaSala ? [] : [formation])].join(' · ') /* 🏀 basquete: baralho é sempre a NBA, e quinteto não tem formação */
-        const resumoPartida = [rLeilao, (ehDraft && roomMode === 'liga') ? tr('📊 Liga + 📋 draft', '📊 League + 📋 draft') : rCopa[rapidoCopaMode] ?? '', roomManual && hasManual ? tr('🎮 manual', '🎮 manual') : tr('⚡ auto', '⚡ auto')].filter(Boolean).join(' · ')
+        const resumoPartida = [rLeilao, (ehDraft && roomMode === 'liga') ? tr('📊 Liga + 📋 draft', '📊 League + 📋 draft') : rCopa[rapidoCopaMode] ?? '', roomManual && manualSalaOk ? tr('🎮 manual', '🎮 manual') : tr('⚡ auto', '⚡ auto')].filter(Boolean).join(' · ')
         const resumoSala = [roomLocked ? tr('🔒 com senha', '🔒 password') : tr('🔓 aberta', '🔓 open'), roomChat ? tr('💬 chat ligado', '💬 chat on') : tr('🔕 sem chat', '🔕 no chat'), roomStream ? tr('🎥 stream', '🎥 stream') : ''].filter(Boolean).join(' · ')
         const nomeModo = MODOS.find(m => chaveModo(m) === chaveSel)?.nome ?? ''
         const EXPLICA: Record<string, string> = {
@@ -4204,12 +4472,12 @@ export function EscLobby() {
         ]
         const createRows: [string, string][] = (roomMode === 'rapido' || roomMode === 'liga') ? [
           [tr('Modo', 'Mode'), nomeModo],
-          [tr('Leilão', 'Auction'), `${kingsCriar ? '👑 Kings League' : rapidoClubes ? tipoPacote({ clubes: true, pacSelecao, pacDecada }) : tr('Jogador', 'Player')} · ${rLeilao}`],
+          [tr('Leilão', 'Auction'), `${kingsCriar ? '👑 Kings League' : rapidoClubes ? tipoPacote({ clubes: true, pacSelecao, pacDecada, pacConquistas: pacConquistas && conqVe }) : tr('Jogador', 'Player')} · ${rLeilao}`],
           [tr('Time', 'Team'), nbaSala ? `${roomDuplas ? tr('Duplas', 'Duos') : tr('Solo', 'Solo')} · ${roomMode === 'rapido' && nbaMundoSel ? tr('🌍 NBA + Mundo', '🌍 NBA + World') : '🏀 NBA'}` : `${roomDuplas ? tr('Duplas', 'Duos') : tr('Solo', 'Solo')} · ${rDeck}${!rapidoClubes && rapidoDeck === 'br' ? ` · ${rapidoVarzea ? tr('Várzea', 'Grassroots') : tr('Todos', 'All')}` : ''}`],
           ...(nbaSala ? [] : [[tr('Formação', 'Formation'), kingsCriar ? '2-2-2' : formation] as [string, string]]), // 🏀 quinteto: sem formação
           [tr('Campeonato', 'Championship'), kingsCriar ? tr('10 times · 9 rodadas', '10 teams · 9 rounds') : nbaSala ? (roomMode === 'rapido' || roomMode === 'liga' ? tr(`${nbaTamSel} times · ${nbaTamSel === 30 ? 82 : nbaTamSel === 20 ? 38 : 36} jogos`, `${nbaTamSel} teams · ${nbaTamSel === 30 ? 82 : nbaTamSel === 20 ? 38 : 36} games`) : tr('Temporada da NBA', 'NBA season')) : rapidoCopaMode === 'relampago' ? tr(`${relampagoChave} times · Relâmpago`, `${relampagoChave} teams · Knockout`) : tr(`${tam10Vale ? 10 : 20} times · ${tam10Vale ? 18 : turnoVale ? 19 : 38} rodadas`, `${tam10Vale ? 10 : 20} teams · ${tam10Vale ? 18 : turnoVale ? 19 : 38} rounds`)],
           [tr('Depois da liga', 'After the league'), kingsCriar ? tr('Mata-mata da Kings', 'Kings knockouts') : nbaSala && (roomMode === 'rapido' || roomMode === 'liga') ? (nbaFormSel === 'liga' ? tr(`📊 Só a liga${ehDraft ? ' + draft' : ''}`, `📊 League only${ehDraft ? ' + draft' : ''}`) : tr(`🎟️ Play-In + Playoffs${ehDraft ? ' + draft' : ''}`, `🎟️ Play-In + Playoffs${ehDraft ? ' + draft' : ''}`)) : ehDraft ? tr('Liga + draft', 'League + draft') : nbaSala ? tr('🏀 Playoffs', '🏀 Playoffs') : rapidoCopaMode === 'liga_euro' ? tr('Liga + Eurocopa', 'League + Euro') : rCopa[rapidoCopaMode] ?? ''],
-          [tr('Partida', 'Match'), `${roomManual && hasManual ? tr('Manual', 'Manual') : tr('Automático', 'Automatic')} · ${room2d && pode2d ? (getSport() === 'basquete' ? tr('Quadra 2D', '2D court') : tr('Campo 2D', '2D pitch')) : tr('Placar padrão', 'Standard scoreboard')}`],
+          [tr('Partida', 'Match'), `${roomManual && manualSalaOk ? tr('Manual', 'Manual') : tr('Automático', 'Automatic')} · ${room2d && pode2d ? (getSport() === 'basquete' ? tr('Quadra 2D', '2D court') : tr('Campo 2D', '2D pitch')) : tr('Placar padrão', 'Standard scoreboard')}`],
           [tr('Entrada', 'Entry'), roomMode === 'liga' || roomLocked ? tr('Com senha', 'Password') : tr('Aberta', 'Open')],
           [tr('Conversa', 'Chat'), roomChat ? tr('Chat ligado', 'Chat on') : tr('Sem chat', 'No chat')],
           ...(roomStream ? [[tr('Transmissão', 'Stream'), tr('Modo Stream', 'Stream mode')] as [string, string]] : []),
@@ -4218,7 +4486,7 @@ export function EscLobby() {
           [tr('O leilão', 'The auction')]: rLeilao,
           [tr('O time', 'The team')]: resumoTime,
           [tr('O campeonato', 'The championship')]: (createRows.find(([label]) => label === tr('Campeonato', 'Championship'))?.[1] ?? '') + ` · ${nbaSala && (roomMode === 'rapido' || roomMode === 'liga') ? (nbaFormSel === 'liga' ? tr('📊 Só a liga', '📊 League only') : tr('🎟️ Play-In + Playoffs', '🎟️ Play-In + Playoffs')) + (ehDraft ? ' · 📋 Draft' : '') : ehDraft ? tr('📋 Draft', '📋 Draft') : nbaSala ? tr('🏀 Playoffs', '🏀 Playoffs') : rCopa[rapidoCopaMode] ?? ''}`,
-          [tr('A partida', 'The match')]: `${roomManual && hasManual ? tr('Manual', 'Manual') : tr('Automático', 'Automatic')} · ${room2d && pode2d ? (getSport() === 'basquete' ? tr('Quadra 2D', '2D court') : tr('Campo 2D', '2D pitch')) : tr('Placar padrão', 'Standard scoreboard')}`,
+          [tr('A partida', 'The match')]: `${roomManual && manualSalaOk ? tr('Manual', 'Manual') : tr('Automático', 'Automatic')} · ${room2d && pode2d ? (getSport() === 'basquete' ? tr('Quadra 2D', '2D court') : tr('Campo 2D', '2D pitch')) : tr('Placar padrão', 'Standard scoreboard')}`,
           [tr('A sala', 'The room')]: resumoSala,
           [tr('Os rivais', 'The rivals')]: tr('Ajuste quem joga com vocês', 'Choose who plays with you'),
         }
@@ -4235,8 +4503,8 @@ export function EscLobby() {
               {/* 🗂️ os modos ficam TODOS à vista pra todo mundo (23/10, Diego: "quero o novo que você fez pra todos no meu também") — acabou o recolher */}
               {/* 🖥️ no computador os modos ficam TODOS à vista, lado a lado (Diego: "ficam tudo abertas, sem recolher") */}
               <div className="ll-mode-grid" style={{ display: 'grid', gridTemplateColumns: desk ? (nbaSala?'repeat(auto-fill, minmax(200px, 1fr))':'repeat(2, minmax(0, 1fr))') : '1fr 1fr', gap: 8 }}>
-              {MODOS.map(m => {
-                const sel = chaveModo(m) === chaveSel // 📋 a Liga Draft e o Minhas Ligas são as duas 'liga'
+              {(passosOn ? [...MODOS].sort((a, b) => (chaveModo(a) === 'rapido' ? 0 : a.draft ? 1 : 2) - (chaveModo(b) === 'rapido' ? 0 : b.draft ? 1 : 2)) : MODOS).flatMap((m, iModo) => {
+                const sel = chaveModo(m) === chaveSel && !co2Aberta // 📋 a Liga Draft e o Minhas Ligas são as duas 'liga'
                 // 🔜 EM BREVE: modo que o PÚBLICO ainda não tem. O Diego tem acesso de
                 // teste, então pra ele o cartão continua clicável — mas leva o selo,
                 // porque ele pediu pra ver a tela como quem não pode jogar
@@ -4245,13 +4513,16 @@ export function EscLobby() {
                 const meta = !nbaSala ? m.meta : undefined // 📸 a meta é do Instagram do futebol
                 const viceCard = !!(m as { vice?: boolean }).vice
                 const viceTravado = viceCard && !viceVe // 🌴 EM BREVE pra todos: aparece, mas não aperta
-                return (
+                // 🧭 09/12 (passo a passo): a Sala Rápida vem grande com a faixa "recomendado"; os outros viram uma lista embaixo
+                if (passosOn && chaveModo(m) === 'rapido') m = { ...m, nome: tr('Sala Rápida', 'Quick Room'), topo: tr('👍 Recomendado pra começar', '👍 Recommended to start'), frase: tr('Leilão + campeonato numa noite só.', 'Auction + championship in one night.') }
+                const ouModo = passosOn && iModo === 1 ? [<p key="ou" className="ll-wiz-ou">{tr('OU UM MODO ESPECIAL', 'OR A SPECIAL MODE')}</p>] : []
+                return [...ouModo, (
                   // 👆 dá pra tocar mesmo no que ainda não abriu — é assim que a
                   // pessoa LÊ o que o modo é e fica sabendo que vem por aí. O que
                   // não aparece é a configuração (abaixo), porque configurar algo
                   // que não dá pra criar seria promessa falsa.
-                  <button aria-pressed={sel} key={chaveModo(m)} disabled={viceTravado} onClick={() => { if (viceTravado) return; setRoomMode(m.v); setLigaDraftSel(!!m.draft); setMinhaSel(!!m.minha); setKingsSala(!!m.kings); setViceSala(!!(m as { vice?: boolean }).vice); if ((m as { vice?: boolean }).vice && !viceSala) { setLigaTamanho(10); setTurnoUnicoSel(true); setViceCartasSel(3) } if (m.kings) { setRapidoClubes(false); setPacSelecao(false); setRoomDuplas(false) } if ((m as { vice?: boolean }).vice) { setRapidoClubes(false); setPacSelecao(false); setPacDecada(false); setRoomDuplas(false); setRapidoPregao(true); setRapidoHolandes(false); setRapidoEnvUnico(false); if (rapidoCopaMode === 'champions' || rapidoCopaMode === 'relampago') setRapidoCopaMode('liga') } }}
-                    data-mode={m.v} data-draft={!!m.draft} className="ll-mode-card relative w-full flex flex-col items-center justify-center text-center rounded-xl px-2 py-2 active:translate-y-0.5 overflow-hidden"
+                  <button aria-pressed={sel} key={chaveModo(m)} disabled={viceTravado} onClick={() => { if (viceTravado) return; setCo2Aberta(false); setRoomMode(m.v); setLigaDraftSel(!!m.draft); setMinhaSel(!!m.minha); if (m.minha && !minhaSel) setRapidoDeck('both') /* 📋 27/11 (Diego: *"deixe sempre marcado padrão c todos"*): a Liga Draft nasce no baralho Todos; dá pra trocar pra Brasil/Europa e o draft segue o escolhido */; setKingsSala(!!m.kings); setViceSala(!!(m as { vice?: boolean }).vice); if ((m as { vice?: boolean }).vice && !viceSala) { setLigaTamanho(10); setTurnoUnicoSel(true); setViceCartasSel(3) } if (m.kings) { setRapidoClubes(false); setPacSelecao(false); setRoomDuplas(false) } if ((m as { vice?: boolean }).vice) { setRapidoClubes(false); setPacSelecao(false); setPacDecada(false); setRoomDuplas(false); setRapidoPregao(true); setRapidoHolandes(false); setRapidoEnvUnico(false); if (rapidoCopaMode === 'champions' || rapidoCopaMode === 'relampago' || rapidoCopaMode === 'liga_champsala' || rapidoCopaMode === 'liga_mundialsala') setRapidoCopaMode('liga') } }}
+                    data-mode={m.v} data-chave={chaveModo(m)} data-draft={!!m.draft} className="ll-mode-card relative w-full flex flex-col items-center justify-center text-center rounded-xl px-2 py-2 active:translate-y-0.5 overflow-hidden"
                     style={{ background: viceCard ? (sel ? 'linear-gradient(135deg,#FF2E93,#FFC400)' : 'linear-gradient(135deg,#FF2E93,#FF7CC8)') : sel ? GOLD : CREAM, border: `2.5px solid ${INK}`, boxShadow: sel ? `2px 2px 0 ${INK}` : 'none', opacity: m.on || meta || viceCard ? 1 : 0.55, cursor: viceTravado ? 'not-allowed' : undefined, paddingTop: meta || m.topo ? 26 : undefined, minHeight: 64 }}>
                     {m.topo && !meta && <span className="absolute left-0 right-0 top-0 flex items-center justify-center gap-1" style={{ background: INK, color: GOLD, borderBottom: `2.5px solid ${INK}`, height: 19, fontSize: 10.5, letterSpacing: '.06em', textTransform: 'uppercase', ...OSWALD }}>{m.topo}</span>}
                     {meta && <span className="absolute left-0 right-0 top-0 flex items-center justify-center gap-1 text-white" style={{ background: '#7C3AED', borderBottom: `2.5px solid ${INK}`, height: 19, fontSize: 10.5, letterSpacing: '.06em', ...OSWALD }}>{tr(`LANÇA COM ${meta}K`, `LAUNCHES AT ${meta}K`)}<span style={{ fontSize: 11, lineHeight: 1 }}>👤</span>{tr('NO INSTA', 'ON INSTA')}</span>}
@@ -4264,11 +4535,26 @@ export function EscLobby() {
                       <span className="block text-[10.5px] font-semibold leading-tight mt-0.5" style={{ color: viceCard ? '#2a0016' : sel ? '#3b3000' : '#6b6250' }}>{m.frase}</span>
                     </span>
                   </button>
-                )
+                )]
               })}
+              {/* 🌐 27/11 (Diego: *"já faz logo… pra mim e Futpoint aparecer"*): a CARREIRA ONLINE vira um cartão em "O jogo", ao lado dos
+                  outros modos. Ela tem caminho próprio (regra de 19/10: não mexe nas salas daqui) — o cartão só abre o painel dela. */}
+              {co2On && !nbaSala && (
+                <button type="button" aria-pressed={co2Aberta} onClick={() => setCo2Aberta(true)} data-mode="carreira-online"
+                  className="ll-mode-card relative w-full flex flex-col items-center justify-center text-center rounded-xl px-2 py-2 active:translate-y-0.5 overflow-hidden"
+                  style={{ background: co2Aberta ? GOLD : CREAM, border: `2.5px solid ${INK}`, cursor: 'pointer', boxShadow: co2Aberta ? `3px 3px 0 ${INK}` : undefined }}>
+                  <span className="min-w-0">
+                    <span className="flex items-center justify-center gap-1.5 flex-wrap">
+                      <span className="text-black text-[14px] uppercase" style={OSWALD}>🌐 {tr('Carreira online', 'Online career')}</span>
+                      <span className="text-[8.5px] font-black border-2 border-black rounded px-1.5 leading-none py-0.5" style={{ background: GOLD, color: '#000', ...OSWALD }}>{tr('TESTE', 'TEST')}</span>
+                    </span>
+                    <span className="block text-[10.5px] font-semibold leading-tight mt-0.5" style={{ color: '#6b6250' }}>{tr('A carreira com os amigos: cada um com o seu clube, temporada após temporada.', 'Career with your friends: everyone runs a club, season after season.')}</span>
+                  </span>
+                </button>
+              )}
               </div>
               {/* 💬 a explicação do modo ESCOLHIDO, colada nele. Antes só a liga tinha. */}
-              <div className="rounded-xl border-2 border-black px-3 py-2.5 mt-2.5" style={{ background: CREAM }}>
+              <div className="ll-mode-explica rounded-xl border-2 border-black px-3 py-2.5 mt-2.5" style={{ background: CREAM }}>
                 {roomMode === 'elenco' && modoLiberado && !nbaSala ? (
                   // 🃏 21/11 (mockup aprovado: "Pode"): o Bafo explicado com o pacotinho do campeão + a regra de criar/entrar
                   <div className="flex items-center gap-3" style={{ color: INK }}>
@@ -4284,7 +4570,7 @@ export function EscLobby() {
                       </div>
                     </div>
                   </div>
-                ) : <p className="text-white/65 text-[11px] font-bold leading-snug">{viceVe && viceSala && roomMode === 'rapido' && !nbaSala ? tr('🌴 O Pregão aberto de sempre, com CARTAS DE GOLPE: cada um recebe as dele no sorteio, pra roubar, travar e ferrar os rivais. Todo golpe aparece pra sala. Quem leva golpe ganha ⭐ escondida; o 1º a chegar em 5 é pego pela polícia e no fim do pregão os 5 melhores dele viram Profissionais.', '🌴 The usual open auction, with HEIST CARDS: everyone gets theirs in the draw, to steal, block and wreck their rivals. Every hit is shown to the room. Whoever is hit gets a hidden ⭐; the first to reach 5 is caught by the police and, when the auction ends, their 5 best become Pros.') : minhaSel && roomMode === 'liga' ? tr('📋 A 1ª temporada é o leilão de sempre (todas as categorias). Depois de cada temporada vem o DRAFT: na ordem da tabela (o campeão primeiro), cada técnico aperta ✋ PRONTO e tem 45 s pra pegar 1 jogador livre de todo o jogo. Quem não der pronto ou deixar o tempo acabar PERDE A VEZ. Cada jogador é único na liga.', '📋 Season 1 is the usual auction (every category). After each season comes the DRAFT: in table order (champion first), each manager taps ✋ READY and has 45 s to take 1 free player from the whole game. Whoever is not ready or runs out of time LOSES THE TURN. Each player is unique in the league.') : ligaDraftSel && roomMode === 'liga' ? tr('📋 A 1ª temporada é o leilão de sempre, só com profissional e bom. Depois de cada temporada vem a NOITE DO DRAFT: cada técnico pega 1 jogador de todos do jogo, o campeão escolhe primeiro e cada escolha é anunciada pra sala inteira. Cada jogador é único na liga.', '📋 Season 1 is the usual auction, only with ex-pros and good players. After every season comes DRAFT NIGHT: each manager picks 1 player from the whole game, the champion picks first and every pick is announced to the whole room. Each player is unique in the league.') : kingsVe && kingsSala && roomMode === 'rapido' && !nbaSala ? tr('👑 A Kings League: o leilão de sempre com 7 por time (goleiro + 6), 10 times, e depois as regras da Kings — 1×1 até 7×7, dado, cartas, pênalti do presidente, match ball e shootout. 9 rodadas e o mata-mata.', '👑 The Kings League: the usual auction with 7 per team (keeper + 6), 10 teams, then the Kings rules — 1v1 up to 7v7, dice, cards, president penalty, match ball and shootout. 9 rounds and the knockouts.') : EXPLICA[roomMode]}</p>}
+                ) : <p className="text-white/65 text-[11px] font-bold leading-snug">{co2Aberta ? tr('🌐 A carreira de sempre, com a turma: cada um com o seu clube, temporada após temporada, no mesmo mundo pra todos.', '🌐 The usual career, with your crew: everyone with their own club, season after season, in the same world for all.') : viceVe && viceSala && roomMode === 'rapido' && !nbaSala ? tr('🌴 O Pregão aberto de sempre, com CARTAS DE GOLPE: cada um recebe as dele no sorteio, pra roubar, travar e ferrar os rivais. Todo golpe aparece pra sala. Quem leva golpe ganha ⭐ escondida; o 1º a chegar em 5 é pego pela polícia e no fim do pregão os 5 melhores dele viram Profissionais.', '🌴 The usual open auction, with HEIST CARDS: everyone gets theirs in the draw, to steal, block and wreck their rivals. Every hit is shown to the room. Whoever is hit gets a hidden ⭐; the first to reach 5 is caught by the police and, when the auction ends, their 5 best become Pros.') : minhaSel && roomMode === 'liga' ? tr('📋 A 1ª temporada é o leilão de sempre (todas as categorias). Depois de cada temporada vem o DRAFT: na ordem da tabela (o campeão primeiro), cada técnico aperta ✋ PRONTO e tem 45 s pra pegar 1 jogador livre de todo o jogo. Quem não der pronto ou deixar o tempo acabar PERDE A VEZ. Cada jogador é único na liga.', '📋 Season 1 is the usual auction (every category). After each season comes the DRAFT: in table order (champion first), each manager taps ✋ READY and has 45 s to take 1 free player from the whole game. Whoever is not ready or runs out of time LOSES THE TURN. Each player is unique in the league.') : ligaDraftSel && roomMode === 'liga' ? tr('📋 A 1ª temporada é o leilão de sempre, só com profissional e bom. Depois de cada temporada vem a NOITE DO DRAFT: cada técnico pega 1 jogador de todos do jogo, o campeão escolhe primeiro e cada escolha é anunciada pra sala inteira. Cada jogador é único na liga.', '📋 Season 1 is the usual auction, only with ex-pros and good players. After every season comes DRAFT NIGHT: each manager picks 1 player from the whole game, the champion picks first and every pick is announced to the whole room. Each player is unique in the league.') : kingsVe && kingsSala && roomMode === 'rapido' && !nbaSala ? tr('👑 A Kings League: o leilão de sempre com 7 por time (goleiro + 6), 10 times, e depois as regras da Kings — 1×1 até 7×7, dado, cartas, pênalti do presidente, match ball e shootout. 9 rodadas e o mata-mata.', '👑 The Kings League: the usual auction with 7 per team (keeper + 6), 10 teams, then the Kings rules — 1v1 up to 7v7, dice, cards, president penalty, match ball and shootout. 9 rounds and the knockouts.') : EXPLICA[roomMode]}</p>}
                 {roomMode === 'elenco' && modoLiberado && !nbaSala && <FaltamCartasBafo uid={user?.id} semPacote />}
                 {modoEscolhido?.emTeste && !(modoEscolhido.meta && !nbaSala && !modoLiberado) && (
                   <p className="text-[10.5px] font-bold leading-snug mt-1.5" style={{ color: '#C9A7FF' }}>
@@ -4297,7 +4583,7 @@ export function EscLobby() {
               {modoEscolhido?.meta && !nbaSala && !modoLiberado && (
                 <div className="rounded-xl border-[3px] p-3 mt-2" style={{ background: '#F3EDFF', borderColor: '#7C3AED', color: INK }}>
                   <p className="font-black text-[15px] uppercase leading-tight" style={{ ...OSWALD, color: '#5B21B6' }}>
-                    {roomMode === 'carreira' ? tr('🌐 A Carreira online chega com 7 mil seguidores', '🌐 Online Career arrives at 7K followers')
+                    {roomMode === 'carreira' ? tr(`🌐 A Carreira online chega com ${modoEscolhido.meta} mil seguidores`, `🌐 Online Career arrives at ${modoEscolhido.meta}K followers`)
                       : roomMode === 'elenco' ? tr('🃏 O Bafo chega com 3 mil seguidores', '🃏 Bafo arrives at 3K followers')
                       : tr('📋 A Liga Draft chega com 5 mil seguidores', '📋 Draft League arrives at 5K followers')}
                   </p>
@@ -4317,6 +4603,14 @@ export function EscLobby() {
                       ? <>📸 <b>Help us get there:</b> follow <a href="https://instagram.com/leilaolegendscom" target="_blank" rel="noreferrer" className="underline font-black">@leilaolegendscom</a> on Instagram and bring your friends. Hit {modoEscolhido.meta}K followers and it opens for everyone!</>
                       : <>📸 <b>Ajuda a gente a chegar lá:</b> siga o <a href="https://instagram.com/leilaolegendscom" target="_blank" rel="noreferrer" className="underline font-black">@leilaolegendscom</a> no Instagram e chame os amigos. Bateu {modoEscolhido.meta} mil seguidores, abre pra todo mundo!</>}
                   </p>
+                  {/* 📸 11/12 (Diego): botão GRANDE de seguir + "lá contamos todos os lançamentos" */}
+                  <a href="https://instagram.com/leilaolegendscom" target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 mt-2.5 rounded-xl border-[3px] border-black px-3 py-2.5 text-white uppercase no-underline active:translate-y-0.5"
+                    style={{ background: 'linear-gradient(45deg,#FEDA75,#FA7E1E,#D62976,#962FBF,#4F5BD5)', boxShadow: `3px 3px 0 ${INK}`, ...OSWALD, fontSize: 16, textShadow: '1px 1px 0 rgba(0,0,0,.35)' }}>
+                    📸 {tr('Seguir @leilaolegendscom', 'Follow @leilaolegendscom')}
+                  </a>
+                  <p className="text-[11.5px] font-bold leading-snug mt-2 text-center" style={{ color: '#5B21B6' }}>
+                    {tr('📣 Lá a gente conta primeiro todos os lançamentos, cartas novas e modos que estão chegando.', '📣 That is where we announce every launch first: new cards and the modes on the way.')}
+                  </p>
                   <p className="text-[12px] font-bold leading-snug mt-2">
                     {getLang() === 'en' ? <>✅ <b>Playing is FREE for everyone.</b> If a friend creates the room and gives you the code, you join and play like everyone else.</> : <>✅ <b>Jogar é GRÁTIS pra todo mundo.</b> Se um amigo criar a sala e te passar o código, você entra e joga igual a todos.</>}
                   </p>
@@ -4327,7 +4621,7 @@ export function EscLobby() {
               )}
               {/* 🏆 a configuração da liga vem AQUI, colada no modo — ela é do modo,
                   não é "o básico" da sala. */}
-              {modoLiberado && quadroLiga}
+              {modoLiberado && !passosOn && quadroLiga} {/* 🧭 12/12: no passo a passo o quadro da liga é um PASSO próprio ("A liga"), não um paredão embaixo dos cartões */}
             </div>
           )}
         </>)
@@ -4338,19 +4632,46 @@ export function EscLobby() {
         )
         let secN = criar2 ? 1 : 0
         const proxSec = () => ++secN // 🔢 os blocos numeram na ordem em que aparecem (cada modo mostra os seus)
+        // 🌐 27/11 (Diego: *"padrão de criação de sala igual as outras… igual liga draft"*): a carreira online escolhida em "O jogo"
+        // mostra os blocos DELA (mesmo Section das salas) e o botão no pé — nada das salas daqui muda.
+        if (co2Aberta && co2On && !nbaSala) {
+          // o MESMO esqueleto da Sala Rápida (blocos que abrem/fecham + faixa "SUA CARREIRA" presa embaixo) quando ele está ligado
+          const co2Layout = createV01 ? (p: Co2LayoutProps) => (
+            <OnlineCreateLayout enabled modes={modeChooser} rows={p.rows} summaries={p.summaries} name={p.name} button={p.button} rotulo={tr('SUA CARREIRA', 'YOUR CAREER')}
+              responsibility={null} errorKey={p.erro} error={p.erro && <p>{p.erro}</p>} notice={p.notice}>
+              <div className="cs-claro space-y-3">{p.children}</div>
+            </OnlineCreateLayout>
+          ) : undefined
+          return (
+          <ClaroCtx.Provider value>
+          <style>{CRIAR_CLARO_CSS}</style>
+          <div className="cs-claro space-y-3" style={!createV01 && desk ? { maxWidth: 760, margin: '0 auto' } : undefined}>
+            {!createV01 && modeChooser}
+            <Co2Criar nomeClube={stripEmoji(nameOf()).trim()} Secao={Section} Opcoes={Seg as unknown as Parameters<typeof Co2Criar>[0]['Opcoes']} Layout={co2Layout} primeiro={criar2 ? 2 : 1} onAbre={id => setCo2Espera(id)} onCriada={c => void criaSalaCo2(c)} />
+          </div>
+          </ClaroCtx.Provider>
+          )
+        }
         return (
         <ClaroCtx.Provider value>
         <style>{CRIAR_CLARO_CSS}</style>
-        <OnlineCreateLayout enabled={createV01} modes={modeChooser} rows={createRows} summaries={createSummaries}
+        <OnlineCreateLayout enabled={createV01} passos={passosOn} modes={modeChooser} rows={createRows} summaries={createSummaries}
           name={roomName.trim() || `${roomMode === 'liga' ? tr('Liga do', 'League of') : tr('Sala do', 'Room of')} ${nameOf()}`}
           button={botaoCriar} responsibility={<DonoResponsavel aberta={roomMode !== 'liga' && !roomLocked} />} errorKey={roomError}
-          error={roomError && <><p>{roomError}</p>{(roomError.includes('⭐ Craque') || roomError.includes('go ⭐ Craque')) && <button onClick={() => { window.location.href = `${window.location.origin}${window.location.pathname}?apoie=planos` }} className="underline font-black">{tr('⭐ VER OS PLANOS', '⭐ SEE THE PLANS')}</button>}</>}
+          error={roomError && <><p>{roomError}</p>{/⭐|\bplano\b|\ba plan\b/i.test(roomError) && <button onClick={() => { window.location.href = `${window.location.origin}${window.location.pathname}?apoie=planos` }} className="underline font-black">{tr('⭐ VER OS PLANOS', '⭐ SEE THE PLANS')}</button>}</>}
           notice={tr('Este modo ainda não abriu para criar sala.', 'This mode is not open for new rooms yet.')}>
         <div className={`cs-claro ${desk ? '' : 'space-y-3'}`} style={desk && !createV01 ? { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 330px', gap: 20, alignItems: 'start' } : undefined}>
         <div className="ll-create-main space-y-3">
           {!createV01 && modeChooser}
           {/* ① O BÁSICO — modo, nome, baralho, formação */}
           {(!criar2 || modoLiberado) && (<>
+          {/* 🧭 12/12 (Diego: "quando aperta liga draft aparece o próximo… ninguém desce… lá no final tá a senha"): no passo a passo a
+              configuração da liga (nome, dia/hora, bots, tamanho, prêmios, regras) vira o passo 2, "A liga" — a senha fica no passo da Sala. */}
+          {passosOn && roomMode === 'liga' && modoLiberado && (
+            <Section num={proxSec()} title={tr('A liga', 'The league')} icon="🏆" sub={tr('Nome, dia e hora, bots e prêmios', 'Name, day and time, bots and prizes')}>
+              {quadroLiga}
+            </Section>
+          )}
           {/* 🔨 O LEILÃO (26/10, criar sala em blocos): o jeito do lance e o que vai a leilão, juntos */}
           {(roomMode === 'rapido' || roomMode === 'liga') && !isCareer && (
             <Section num={proxSec()} title={tr('O leilão', 'The auction')} icon="🔨" sub={tr('Como os jogadores vão ser comprados', 'How the players get bought')}>
@@ -4359,6 +4680,16 @@ export function EscLobby() {
                   interruptor: desligado, a opção aparece com NOVO mas travada.
                   Mora ANTES do baralho (Diego 27/09): é o tipo que decide se o baralho pode ser escolhido.
                   🏀 19/10 (Diego: "quero da NBA"): no basquete o pacote é a POSIÇÃO de uma franquia ("Armadores dos Lakers"). */}
+              {/* ⚽🟦 06/12: FUTSAL (só Diego + Futpoint) — o mesmo leilão e as mesmas cartas, com 5 por time na quadra azul */}
+              {futsalVe && (roomMode === 'rapido' || roomMode === 'liga') && !nbaSala && !(kingsVe && kingsSala && roomMode === 'rapido') && !(ehDraft && roomMode === 'liga') && (
+                <SegField label={tr('Tamanho do time', 'Team size')}>
+                  <Seg options={[[false, tr('⚽ Campo · 11', '⚽ Football · 11')], [true, tr('🟦 Futsal · 5', '🟦 Futsal · 5')]] as [boolean, string][]} value={futsalSala} onSet={v => setFutsalSala(v)}
+                    selos={{ true: seloNovoDe('2026-12-07') }} selosBrilho={['true']} /> {/* 🟢 08/12 (Diego: "coloca selo de novo no futsal"): NOVO verde, some sozinho em 45 dias */}
+                  {futsalSala && <p className="text-[11px] font-semibold mt-1.5 leading-snug" style={{ color: '#6b6250' }}>
+                    {tr('🟦 Goleiro + 2 da Defesa (zagueiros e laterais juntos) + 2 do Ataque (meias e atacantes juntos). Todo mundo começa no 2-2 e troca a formação depois, na partida. Vale em toda competição: nas que convocam, você convoca 5.', '🟦 Keeper + 2 Defence (centre-backs and full-backs together) + 2 Attack (midfielders and forwards together). Everyone starts 2-2 and changes the shape later, in the match. Works in every competition: where you call up, you call up 5.')}
+                  </p>}
+                </SegField>
+              )}
               {/* 👑 11/11: na Kings, no lugar de Jogador/Clubes/Seleções, a escolha dos jogadores (da Kings ou os de sempre) */}
               {kingsVe && kingsSala && roomMode === 'rapido' && !nbaSala && (
                 <SegField label={tr('Jogadores', 'Players')}>
@@ -4373,12 +4704,12 @@ export function EscLobby() {
                   {/* 🏳️ 31/10: o 3º tipo, Seleções, é o MESMO motor do Clubes (pacote = setor de uma seleção). No basquete não existe. */}
                   <Seg options={(nbaSala
                       ? [['jogador', tr('🃏 Jogador (padrão)', '🃏 Player (standard)')], ['clubes', tr('🧱 Clubes', '🧱 Clubs')]]
-                      : [['jogador', tr('🃏 Jogador', '🃏 Player')], ['clubes', tr('🧱 Clubes', '🧱 Clubs')], ['selecoes', tr('🏳️ Seleções', '🏳️ Nations')]]) as ['jogador' | 'clubes' | 'selecoes', string][]}
-                    value={!rapidoClubes ? 'jogador' : pacSelecao && !nbaSala ? 'selecoes' : 'clubes'}
-                    onSet={v => { if (v === 'jogador') { setRapidoClubes(false); setPacSelecao(false) } else if (clubesOn) { setRapidoClubes(true); setPacSelecao(v === 'selecoes') } }}
-                    travados={clubesOn ? [] : ['clubes', 'selecoes']} /> {/* 🏷️ 05/11: sai o selo "em teste" das Seleções (Diego) */} {/* 🏷️ 12/10: selo NOVO tirado do Clubes (ordem do Diego) */}
+                      : [['jogador', tr('🃏 Jogador', '🃏 Player')], ['clubes', tr('🧱 Clubes', '🧱 Clubs')], ['selecoes', tr('🏳️ Seleções', '🏳️ Nations')], ...(conqVe ? [['conquistas', tr('📜 Currículo · NOVO', '📜 Track Record · NEW')]] : [])]) as ['jogador' | 'clubes' | 'selecoes' | 'conquistas', string][]}
+                    value={!rapidoClubes ? 'jogador' : pacConquistas && conqVe && !nbaSala ? 'conquistas' : pacSelecao && !nbaSala ? 'selecoes' : 'clubes'}
+                    onSet={v => { if (v === 'jogador') { setRapidoClubes(false); setPacSelecao(false); setPacConquistas(false) } else if (clubesOn) { setRapidoClubes(true); setPacSelecao(v === 'selecoes'); setPacConquistas(v === 'conquistas') } }}
+                    travados={clubesOn ? [] : ['clubes', 'selecoes', 'conquistas']} /> {/* 🏷️ 05/11: sai o selo "em teste" das Seleções (Diego) */} {/* 🏷️ 12/10: selo NOVO tirado do Clubes (ordem do Diego) */}
                   {/* 📅 ÉPOCA (31/10, em teste): todas as épocas misturadas ou o pacote preso numa década ("Meio do Milan · anos 90") */}
-                  {rapidoClubes && clubesOn && !nbaSala && (
+                  {rapidoClubes && clubesOn && !nbaSala && !(pacConquistas && conqVe) && (
                     <div className="mt-2">
                       <p className="text-[11px] uppercase mb-1.5" style={{ color: '#6b6250', letterSpacing: '.08em', ...OSWALD }}>{tr('Época', 'Era')}</p>
                       <Seg options={[[false, tr('🌍 Todas as épocas', '🌍 All eras')], [true, tr('🕰️ Por década', '🕰️ By decade')]] as [boolean, string][]} value={pacDecada} onSet={v => setPacDecada(v)} /> {/* 🏷️ 05/11: sai o selo "em teste" da Década (Diego) */}
@@ -4395,6 +4726,8 @@ export function EscLobby() {
                   <p className="text-white/45 text-[10.5px] font-bold mt-1.5 leading-snug">
                     {rapidoClubes && nbaSala
                       ? tr('🧱 Cada lote é uma POSIÇÃO de uma franquia (ex.: Armadores dos Lakers). Cada um leva um pacote por posição e, no fim, CONVOCA quem joga — 1 por posição, o seu quinteto (90s). Quem sobrar vai pros bots. Vale com envelope cego, Tocaia ou pregão aberto.', '🧱 Each lot is a franchise POSITION (e.g. Lakers Point Guards). Everyone takes one pack per position and, at the end, CALLS UP who plays — 1 per position, your starting five (90s). Leftovers go to the bots. Works with sealed bid, Ambush or open auction.')
+                      : rapidoClubes && pacConquistas && conqVe && !nbaSala
+                      ? tr('🏅 Cada lote é um pacote de CONQUISTA (ex.: Bola de Ouro, Campeão da Libertadores, Foi pra Arábia). Só aparece o tema e quantos vêm dentro — lenda ou bagre, só no martelo, e aí as cartas aparecem pra todos. No fim, cada um CONVOCA quem joga (90s). Vale com envelope cego, Tocaia ou pregão aberto.', '🏅 Each lot is an ACHIEVEMENT pack (e.g. Ballon d\'Or, Libertadores winner, Went to Saudi Arabia). Only the theme and how many are inside show — legend or flop, only at the hammer, when the cards are shown to everyone. At the end, everyone CALLS UP who plays (90s). Works with sealed bid, Ambush or open auction.')
                       : rapidoClubes && pacSelecao
                       ? (pacDecada
                         ? tr('🏳️🕰️ Cada lote é um SETOR de uma SELEÇÃO numa década (ex.: Ataque do Brasil · anos 90). Cada um leva um pacote por setor e, no fim, CONVOCA quem joga (90s). Usa os 3 baralhos juntos. Vale com envelope cego, Tocaia ou pregão aberto.', '🏳️🕰️ Each lot is a SECTOR of a NATIONAL TEAM in one decade (e.g. Attack of Brasil · the \'90s). Everyone takes one pack per sector and, at the end, CALLS UP who plays (90s). Uses all 3 decks. Works with sealed bid, Ambush or open auction.')
@@ -4437,6 +4770,15 @@ export function EscLobby() {
                       ? tr(`🐊 A leva inteira na tela com UM preço só, abrindo em ${nbaSala ? 50 : 100} e CAINDO na frente de todos. Quem apertar primeiro leva o jogador pelo preço que estiver na tela. Ninguém apertou até zerar? Vai pras sobras, como sempre.`, `🐊 The whole batch on screen with ONE price, opening at ${nbaSala ? 50 : 100} and DROPPING in front of everyone. First to tap takes the player at the price on screen. Nobody tapped before zero? Off to the leftovers, as always.`)
                       : tr('✉️ O leilão de sempre: cada um escreve seu lance escondido e o maior leva no martelo.', '✉️ The usual auction: everyone writes a secret bid and the highest wins at the hammer.')}
                   </p>
+                  {pregaoNovoOk && pregaoAbertoOk && rapidoPregao && rapidoCopaMode !== 'champions' && !tam10Vale && !(rapidoEnvUnico && envUnicoOk && !roomDuplas) && (
+                    <div className="mt-2.5">
+                      <p className="text-white/80 text-[11px] font-black uppercase tracking-wide mb-1" style={OSWALD}>{tr('Cartas na mesa (sala de 20)', 'Cards on the table (20-club room)')}</p>
+                      <Seg options={[[false, tr('🃏🃏 Duas juntas', '🃏🃏 Two at once')], [true, tr('🃏 Uma por vez', '🃏 One at a time')]] as [boolean, string][]} value={paUma} onSet={v => setPaUma(v)} />
+                      <p className="text-white/45 text-[10.5px] font-bold mt-1.5 leading-snug">{paUma
+                        ? tr('Uma carta por vez, mesmo com 20 clubes: todo mundo briga pela mesma carta (o pregão demora mais).', 'One card at a time, even with 20 clubs: everyone fights for the same card (the auction takes longer).')
+                        : tr('Com 11 clubes ou mais, saem DUAS cartas de posições diferentes, cada uma com o seu relógio (o pregão anda mais rápido).', 'With 11 clubs or more, TWO cards from different positions go up, each with its own clock (the auction moves faster).')}</p>
+                    </div>
+                  )}
                 </SegField>
               )}
             </Section>
@@ -4502,7 +4844,7 @@ export function EscLobby() {
             {!isCareer && roomMode !== 'mundo' && !(ehDraft && roomMode === 'liga') && !(kingsVe && kingsSala && roomMode === 'rapido') && !(viceVe && viceSala && roomMode === 'rapido' && !nbaSala) /* 🌴 Vice City: sem duplas */ && (
               <div>
                 <SegField label={tr('Quem comanda cada time', 'Who runs each team')}>
-                  <Seg options={[[false, '👤 Solo'], [true, tr('🤝 Duplas (beta)', '🤝 Duos (beta)')]] as [boolean, string][]} value={roomDuplas} onSet={v => setRoomDuplas(v)} />
+                  <Seg options={[[false, '👤 Solo'], [true, tr('🤝 Duplas (beta)', '🤝 Duos (beta)')]] as [boolean, string][]} value={roomDuplas} onSet={v => { setRoomDuplas(v); if (v && (rapidoCopaMode === 'champions' || rapidoCopaMode === 'supermundial' || rapidoCopaMode === 'relampago')) setRapidoCopaMode('liga_copa') /* 🤝 01/12: a competição escolhida não aceita dupla — volta pra Liga + Copa em vez de ficar escolhida escondida */ }} />
                 </SegField>
                 <p className="text-white/40 text-[10px] font-bold mt-1 leading-snug">
                   {roomDuplas
@@ -4534,7 +4876,7 @@ export function EscLobby() {
                   {/* 🇧🇷🌍 02/11 (Diego): a Liga Draft escolhe o baralho — e o draft também só oferece aquele baralho */}
                   <p className="text-white/70 text-[10.5px] font-black uppercase tracking-wider mt-1">{tr('Baralho', 'Deck')}</p>
                   <Seg options={[['br', tr('🇧🇷 Brasil', '🇧🇷 Brazil')], ['eu', tr('🌍 Europa', '🌍 Europe')], ['both', tr('🌎 Todos (BR+EU+Mundo)', '🌎 All (BR+EU+World)')]] as [DeckChoice, string][]} value={rapidoDeck} onSet={v => setRapidoDeck(v)} />
-                  <p className="text-white/55 text-[10px] font-bold leading-snug">{tr('O draft também só oferece jogadores desse baralho.', 'The draft also only offers players from this deck.')}</p>
+                  <p className="text-[10.5px] font-black leading-snug" style={{ color: '#FFC400' }}>{rapidoClubes ? tr('🧱 Com Clubes o baralho é sempre Todos (Brasil ou Europa sozinhos não fecham os pacotes).', '🧱 With Clubs the deck is always All (Brazil or Europe alone can\'t fill the packs).') : rapidoDeck === 'br' ? tr('🇧🇷 Brasil: no leilão E no draft só aparecem cartas do Brasil.', '🇧🇷 Brazil: the auction AND the draft only show Brazil cards.') : rapidoDeck === 'eu' ? tr('🌍 Europa: no leilão E no draft só aparecem cartas da Europa.', '🌍 Europe: the auction AND the draft only show Europe cards.') : tr('🌎 Todos: no leilão e no draft entram cartas do Brasil, da Europa e do Mundo.', '🌎 All: the auction and the draft use Brazil, Europe and World cards.')}</p>
                 </>) : <p className="text-white/70 text-[10.5px] font-bold leading-snug">🌎 {tr('Baralho Todos (Brasil + Europa + Mundo)', 'All decks (Brazil + Europe + World)')}</p>}
                 {ehMinha ? (<>
                   <p className="text-white/70 text-[10.5px] font-bold leading-snug">🔨 {tr('1ª temporada: o leilão de sempre, com todas as categorias', 'Season 1: the usual auction, every category')}</p>
@@ -4802,10 +5144,10 @@ export function EscLobby() {
                   {/* 🧩 Duas prateleiras, como no mockup aprovado (10/10): o que se joga COM O
                       SEU TIME do leilão e o que se joga CONVOCANDO (o time vem do país/clube). */}
                   {(() => {
-                    type ModoCopa = 'liga_copa' | 'liga_liberta' | 'champions' | 'relampago' | 'liga_mundo' | 'liga_euro' | 'liga_america' | 'liga_libsala' | 'liga' | 'liga_riosp' | 'liga_sulminas' | 'liga_nordeste'
+                    type ModoCopa = 'liga_copa' | 'liga_liberta' | 'champions' | 'supermundial' | 'relampago' | 'liga_mundo' | 'liga_euro' | 'liga_america' | 'liga_libsala' | 'liga_mundialsala' | 'liga_champsala' | 'liga' | 'liga_riosp' | 'liga_sulminas' | 'liga_nordeste'
                     // 🏆 19/11 (Diego: "não tem mais a libertadores na parte de cima… agora será só essa de convocar"): a Liberta antiga (time do leilão) saiu da prateleira
                     // 🔁 19/11, mais tarde (Diego: "volte a libertadores q tinha antes Tb sem convocar pra ter os dois"): voltou, na prateleira do SEU TIME
-                    const todas: [ModoCopa, string][] = [...(([['liga_copa', tr('🏆 Liga + Copa', '🏆 League + Cup')], ['liga_liberta', tr('🌎 Liga + Liberta', '🌎 League + Liberta')], ['champions', tr('⭐ Só Champions', '⭐ Champions only')], ['liga_mundo', tr('🌐 Liga + Mundo', '🌐 League + World')], ['liga', tr('📊 Só liga', '📊 League only')]]) as ['liga_copa' | 'liga_liberta' | 'champions' | 'liga_mundo' | 'liga', string][]),
+                    const todas: [ModoCopa, string][] = [...(([['liga_copa', tr('🏆 Liga + Copa dos 8', '🏆 League + Cup of 8')], ['liga_liberta', tr('🌎 Liga + Liberta', '🌎 League + Liberta')], ['champions', tr('⭐ Só Champions', '⭐ Champions only')], ['liga_mundo', tr('🌐 Liga + Copa do Mundo', '🌐 League + World Cup')], ['liga', tr('📊 Só liga', '📊 League only')]]) as ['liga_copa' | 'liga_liberta' | 'champions' | 'liga_mundo' | 'liga', string][]).filter(([v]) => !(v === 'champions' && roomDuplas)), // 🤝 01/12 (Diego): a ⭐ Só Champions (tabela de 36) não foi feita pra dupla — some com Duplas, igual Só Super Mundial e Relâmpago. A ⭐ Liga + Champions (convocar) continua.
                       // 🏟️ as copas regionais (liberadas pra todos em 11/10)
                       // ⚡ Relâmpago (28/10): só sala rápida, sem duplas, e por enquanto só a conta do Diego cria
                       // 🇪🇺 Liga + Eurocopa (31/10): na prateleira de CONVOCAR, selo NOVO
@@ -4816,24 +5158,48 @@ export function EscLobby() {
                       ...(getSport() !== 'basquete' ? [['liga_america', tr('🌎 Liga + Copa América', '🌎 League + Copa América')] as ['liga_america', string]] : []),
                       // 🏆 Liga + Libertadores (19/11): clubes REAIS, escolhidos na ordem da tabela, formato real. Só na conta do Diego até liberar.
                       ...(getSport() !== 'basquete' ? [['liga_libsala', tr('🏆 Liga + Libertadores', '🏆 League + Libertadores')] as ['liga_libsala', string]] : []),
+                      // 🌍 26/11: Liga + Super Mundial — os 32 clubes do Mundial de 2025, convocados. Só Diego e Futpoint por enquanto.
+                      ...(supMunOn && getSport() !== 'basquete' && !(viceVe && viceSala && roomMode === 'rapido') ? [['liga_mundialsala', tr('🌍 Liga + Super Mundial', '🌍 League + Super Club World Cup')] as ['liga_mundialsala', string]] : []),
+                      // ⭐ 26/11: Liga + Champions convocando — os 36 da Champions 2025–26 (fase de liga). Só Diego e Futpoint.
+                      ...((supMunOn || CHAMPIONS_SALA_GERAL) && getSport() !== 'basquete' && !(viceVe && viceSala && roomMode === 'rapido') ? [['liga_champsala', tr('⭐ Liga + Champions', '⭐ League + Champions')] as ['liga_champsala', string]] : []),
+                      // 🌍 26/11: Só Super Mundial — sem liga, o time do leilão no Mundial de Clubes de 2025 (até 32). Só Diego e Futpoint.
+                      ...(supMunOn && roomMode === 'rapido' && !roomDuplas && getSport() !== 'basquete' && !(viceVe && viceSala) ? [['supermundial', tr('🌍 Só Super Mundial', '🌍 Super Club World Cup only')] as ['supermundial', string]] : []),
                       ...(relampagoOn && roomMode === 'rapido' && !roomDuplas ? [['relampago', tr('⚡ Mata-mata Relâmpago', '⚡ Lightning Knockout')] as ['relampago', string]] : []),
                       ...(regionalOn ? (['riosp', 'sulminas', 'nordeste'] as const).map(id => [`liga_${id}`, `${tr('Liga +', 'League +')} ${getLang() === 'en' ? COPAS_REGIONAIS[id].nomeEn : COPAS_REGIONAIS[id].nome}`] as ['liga_riosp' | 'liga_sulminas' | 'liga_nordeste', string]) : [])]
                     if ((viceVe && viceSala && roomMode === 'rapido' && !nbaSala)) { for (let i = todas.length - 1; i >= 0; i--) if (todas[i][0] === 'champions' || todas[i][0] === 'relampago') todas.splice(i, 1) } // 🌴 Vice City: sem Champions e sem Relâmpago
-                    const convoca = (v: ModoCopa) => v === 'liga_mundo' || v === 'liga_euro' || v === 'liga_america' || v === 'liga_libsala' || regionalId(v) !== null
+                    const convoca = (v: ModoCopa) => v === 'liga_mundo' || v === 'liga_euro' || v === 'liga_america' || v === 'liga_libsala' || v === 'liga_mundialsala' || v === 'liga_champsala' || regionalId(v) !== null
                     const prateleira = (titulo: string, lista: [ModoCopa, string][]) => lista.length === 0 ? null : (
                       <>
-                        <p className="font-black mt-2 mb-1" style={{ fontSize: 10.5, letterSpacing: 1, color: 'rgba(255,255,255,.55)', ...OSWALD }}>{titulo}</p>
+                        {titulo && <p className="font-black mt-2 mb-1" style={{ fontSize: 10.5, letterSpacing: 1, color: 'rgba(255,255,255,.55)', ...OSWALD }}>{titulo}</p>}
                         <Seg options={lista}
                           value={rapidoCopaMode} onSet={v => setRapidoCopaMode(v)}
-                          travados={[...(championsOn && !(pregaoAbertoOk && rapidoPregao) ? [] : ['champions' as const]), ...regionalTravadas, ...(americaOn ? [] : ['liga_america' as const]), ...(libSalaOn ? [] : ['liga_libsala' as const])]}
-                          selos={{ liga_mundo: seloNovo(), liga_euro: tr('novo', 'new'), liga_america: americaOn ? tr('novo', 'new') : tr('em breve', 'soon'), liga_libsala: libSalaOn ? tr('novo', 'new') : tr('em breve', 'soon'), /* 🏷️ 28/10: saiu de 'em testes' (Diego) */ ...(!championsOn ? { champions: tr('em breve', 'soon') } : pregaoAbertoOk && rapidoPregao ? { champions: tr('fora do pregão', 'not in open') } : {}), ...(regionalOn ? Object.fromEntries((['riosp', 'sulminas', 'nordeste'] as const).map(id => [`liga_${id}`, clubesDaCopa(id).n < 2 ? tr('em breve', 'soon') : undefined])) : {}) }} /> {/* 🏷️ 18/10: sai o selo TESTE dos estaduais (ordem do Diego); "em breve" fica onde ainda não tem clube */}
+                          travados={[...(championsOn && !(pregaoAbertoOk && rapidoPregao) ? [] : ['champions' as const]), ...(pregaoAbertoOk && rapidoPregao ? ['supermundial' as const] : []), ...regionalTravadas, ...(americaOn ? [] : ['liga_america' as const]), ...(libSalaOn ? [] : ['liga_libsala' as const])]}
+                          selos={{ liga_champsala: tr('novo', 'new'), liga_mundialsala: tr('novo', 'new'), supermundial: pregaoAbertoOk && rapidoPregao ? tr('fora do pregão', 'not in open') : tr('novo', 'new'), liga_mundo: seloNovo(), liga_euro: tr('novo', 'new'), liga_america: americaOn ? tr('novo', 'new') : tr('em breve', 'soon'), liga_libsala: libSalaOn ? tr('novo', 'new') : tr('em breve', 'soon'), /* 🏷️ 28/10: saiu de 'em testes' (Diego) */ ...(!championsOn ? { champions: tr('em breve', 'soon') } : pregaoAbertoOk && rapidoPregao ? { champions: tr('fora do pregão', 'not in open') } : {}), ...(regionalOn ? Object.fromEntries((['riosp', 'sulminas', 'nordeste'] as const).map(id => [`liga_${id}`, clubesDaCopa(id).n < 2 ? tr('em breve', 'soon') : undefined])) : {}) }} /> {/* 🏷️ 18/10: sai o selo TESTE dos estaduais (ordem do Diego); "em breve" fica onde ainda não tem clube */}
                       </>
                     )
+                    // 🧭 09/12 (passo a passo, Diego: *"dá um destaque maior no convocando"*): o CONVOCANDO vem primeiro, no quadro com a faixa
+                    if (passosOn && todas.some(([v]) => convoca(v))) return <>
+                      <div className="ll-wiz-convoca"><b>{tr('🔥 O MAIS ESCOLHIDO · CONVOCANDO', '🔥 MOST PICKED · CALL-UP')}</b>
+                        <p>{tr('Depois da liga, cada um assume um clube ou seleção de verdade e convoca o time.', 'After the league, everyone takes a real club or national team and calls up the squad.')}</p>
+                        <div>{prateleira('', todas.filter(([v]) => convoca(v)))}</div></div>
+                      {prateleira(tr('⚽ COM O SEU TIME', '⚽ WITH YOUR TEAM'), todas.filter(([v]) => !convoca(v)))}
+                    </>
                     return <>
                       {prateleira(tr('⚽ COM O SEU TIME', '⚽ WITH YOUR TEAM'), todas.filter(([v]) => !convoca(v)))}
                       {prateleira(tr('📋 CONVOCANDO', '📋 CALL-UP'), todas.filter(([v]) => convoca(v)))}
                     </>
                   })()}
+                  {/* 🎲 28/11 (Diego: *"tem streamer ou gente que prefere sorteio"*): nas convocadas de CLUBE, o dono escolhe como cada um pega o clube */}
+                  {(rapidoCopaMode === 'liga_libsala' || rapidoCopaMode === 'liga_mundialsala' || rapidoCopaMode === 'liga_champsala' || rapidoCopaMode === 'liga_mundo' || rapidoCopaMode === 'liga_euro' || rapidoCopaMode === 'liga_america' || regionalId(rapidoCopaMode) !== null) && getSport() !== 'basquete' && (
+                    <div className="mt-2">
+                      <p className="font-black mb-1" style={{ fontSize: 10.5, letterSpacing: 1, color: 'rgba(255,255,255,.55)', ...OSWALD }}>{rapidoCopaMode === 'liga_mundo' || rapidoCopaMode === 'liga_euro' || rapidoCopaMode === 'liga_america' ? tr('🎲 COMO CADA UM PEGA A SELEÇÃO', '🎲 HOW EACH ONE GETS A NATION') : tr('🎲 COMO CADA UM PEGA O CLUBE', '🎲 HOW EACH ONE GETS A CLUB')}</p>
+                      <Seg options={[[false, tr('🏆 Pelo ranking da liga', '🏆 By league ranking')], [true, tr('🎲 Sorteio ao vivo', '🎲 Live draw')]] as [boolean, string][]}
+                        value={sorteioClubesSel} onSet={v => setSorteioClubesSel(v)} />
+                      <p className="text-white/45 text-[10.5px] font-bold mt-1 leading-snug">{sorteioClubesSel
+                        ? tr('Acabou a liga, você aperta INICIAR e a sala inteira vê o sorteio, um a um, com suspense. Só os técnicos de gente entram; os bots ficam com o que sobrar.', 'When the league ends you tap START and the whole room watches the draw, one by one, with suspense. Only human managers are in it; bots get what is left over.')
+                        : tr('O campeão da liga escolhe primeiro, e assim por diante (40 s cada).', 'The league champion picks first, and so on (40 s each).')}</p>
+                    </div>
+                  )}
                   {/* ⚡ Relâmpago: o dono escolhe o tamanho da chave (Diego 28/10: *"faz c 16 então msm e 32 a pessoa escolhe ao criar"*) */}
                   {rapidoCopaMode === 'relampago' && (
                     <div className="mt-2">
@@ -4851,7 +5217,16 @@ export function EscLobby() {
                       return getLang() === 'en'
                         ? <>{c.emoji} League over, the <b>top {v}</b> pick a club from the region in table order (<b>45s each</b> — miss it and you get the <b>worst club left</b>) and call up their 11 in <b>90s</b>. Two sides of {v / 2}: each club plays the {v / 2} of the <b>other side</b>, then crossed knockouts. The rest of the league sits this one out.</>
                         : <>{c.emoji} Acabou a liga, os <b>{v} primeiros</b> escolhem um clube da região na ordem da tabela (<b>45s cada</b> — quem não escolher fica com o <b>pior que sobrou</b>) e convocam os 11 em <b>90s</b>. Dois lados de {v / 2}: cada clube joga contra os {v / 2} do <b>outro lado</b>, depois mata-mata cruzado. O resto da liga fica de fora.</>
-                    })() : rapidoCopaMode === 'liga_libsala' ? (getLang() === 'en'
+                    })() : rapidoCopaMode === 'supermundial' ? (getLang() === 'en'
+                      ? <>🌍 <b>No league</b>: after the auction it goes straight to the <b>Super Club World Cup</b> in the 2025 format, with <b>your auction team</b>. The room fits up to <b>32 people</b>; the real clubs of that tournament fill the rest (Real Madrid, Chelsea, Flamengo, Auckland City…), each with its own cards. 8 groups of 4 in a single round, top 2 go through, and every knockout game is one-off.</>
+                      : <>🌍 <b>Sem liga</b>: acabou o leilão, vai direto pro <b>Super Mundial</b> no formato de 2025, com <b>o seu time do leilão</b>. A sala cabe até <b>32 pessoas</b>; os clubes de verdade daquele Mundial completam o resto (Real Madrid, Chelsea, Flamengo, Auckland City…), cada um com as cartas dele. 8 grupos de 4 em turno único, passam os 2 primeiros e todo o mata-mata é jogo único.</>)
+                    : rapidoCopaMode === 'liga_champsala' ? (getLang() === 'en'
+                      ? <>⭐ League over, <b>every team picks a real club from the 2025–26 Champions League</b> in table order (1st picks first; bots take the best one left) and calls up 11 from <b>that club's cards</b> — your auction squad sits this one out. <b>36 clubs</b> (the machine fills the rest), real format: a <b>single 36-club league phase</b> with 8 games each; 1st–8th go to the round of 16, 9th–24th play the <b>play-offs</b>, two legs up to the semis and a <b>one-off final</b>.</>
+                      : <>⭐ Acabou a liga, <b>cada time escolhe um clube de verdade da Champions 2025–26</b> na ordem da tabela (o 1º escolhe primeiro; o bot leva o melhor que sobrou) e convoca 11 das <b>cartas desse clube</b> — o time do leilão fica de fora. <b>36 clubes</b> (a máquina completa), formato real: <b>fase de liga numa tabela só</b> com 8 jogos cada; do 1º ao 8º vai pras oitavas, do 9º ao 24º joga o <b>playoff</b>, ida e volta até a semi e <b>final em jogo único</b>.</>)
+                    : rapidoCopaMode === 'liga_mundialsala' ? (getLang() === 'en'
+                      ? <>🌍 League over, <b>every team picks a real club from the 2025 Club World Cup</b> in table order (1st picks first; bots take the best one left) and calls up 11 from <b>that club's cards</b> — your auction squad sits this one out. <b>32 clubs</b> (the machine fills the rest), real format: 8 groups of 4 in a <b>single round</b>, top 2 go through, and <b>every knockout game is one-off</b> up to the final.</>
+                      : <>🌍 Acabou a liga, <b>cada time escolhe um clube de verdade do Mundial de Clubes de 2025</b> na ordem da tabela (o 1º escolhe primeiro; o bot leva o melhor que sobrou) e convoca 11 das <b>cartas desse clube</b> — o time do leilão fica de fora. <b>32 clubes</b> (a máquina completa), formato real: 8 grupos de 4 em <b>turno único</b>, passam os 2 primeiros e <b>todo o mata-mata é jogo único</b> até a final.</>)
+                    : rapidoCopaMode === 'liga_libsala' ? (getLang() === 'en'
                       ? <>🏆 League over, <b>every team picks a real South American club</b> in table order (1st picks first; bots take the best one left) and calls up 11 from <b>that club's cards</b> — your auction squad sits this one out. <b>32 clubs</b> (the machine fills the rest), real format: 8 groups home and away, top 2 go through, <b>two legs</b> in the round of 16, quarters and semis, and a <b>one-off final</b>.</>
                       : <>🏆 Acabou a liga, <b>cada time escolhe um clube sul-americano de verdade</b> na ordem da tabela (o 1º escolhe primeiro; o bot leva o melhor que sobrou) e convoca 11 das <b>cartas desse clube</b> — o time do leilão fica de fora. <b>32 clubes</b> (a máquina completa), formato real: 8 grupos em turno e returno, passam os 2 primeiros, <b>ida e volta</b> nas oitavas, quartas e semi, e <b>final em jogo único</b>.</>)
                     : rapidoCopaMode === 'liga_america' ? (getLang() === 'en'
@@ -4890,12 +5265,12 @@ export function EscLobby() {
                   vê a opção com a ⭐ e o porquê; jogar numa sala manual de outra pessoa continua grátis. */}
               {!roomStream && (
                 <SegField label={tr('Ritmo', 'Pace')}>
-                  <Seg options={[[false, '⚡ Auto'], [true, '⭐ 🎮 Manual']] as [boolean, string][]} value={roomManual && hasManual} onSet={v => { if (!v || hasManual) setRoomManual(v); else setManualAviso(true) }} />
-                  {roomManual && hasManual ? (
+                  <Seg options={[[false, '⚡ Auto'], [true, '🎮 Manual']] as [boolean, string][]} value={roomManual && manualSalaOk} onSet={v => { if (!v || manualSalaOk) setRoomManual(v); else setManualAviso(true) }} />
+                  {roomManual && manualSalaOk ? (
                     <p className="text-[11px] font-bold mt-1.5 leading-snug rounded-lg border-2 px-2.5 py-2" style={{ background: '#FDE8E3', borderColor: '#C2452F', color: INK }}>
                       {getLang() === 'en' ? <>⚠️ <b>Only use it with people you know.</b> In Manual, whoever created the room decides when each round starts. If they disappear, the room stops. With strangers, go with Auto.</> : <>⚠️ <b>Só use com gente que você conhece.</b> No Manual, quem criou a sala decide quando cada rodada começa. Se ele sumir, a sala para. Com desconhecidos, prefira o Auto.</>}
                     </p>
-                  ) : manualAviso && !hasManual ? (
+                  ) : manualAviso && !manualSalaOk ? (
                     <p className="text-[11px] font-bold mt-1.5 leading-snug rounded-lg border-2 px-2.5 py-2" style={{ background: '#F3EDFF', borderColor: '#7C3AED', color: INK }}>
                       {getLang() === 'en' ? <>⭐ <b>Creating a Manual room needs a plan.</b> Playing in someone else's Manual room is free.</> : <>⭐ <b>Criar sala no Manual é do plano.</b> Jogar na sala Manual de outra pessoa é grátis.</>}
                     </p>
@@ -4937,7 +5312,17 @@ export function EscLobby() {
                   perguntaria a senha DUAS VEZES — a mesma bronca que o Diego já deu
                   quando o nome da liga aparecia em dois lugares. No lugar, uma linha
                   dizendo a regra, pra ninguém achar que o jogo esqueceu a opção. */}
-              {roomMode === 'liga'
+              {roomMode === 'liga' && criarPassos && onlineHub && criar2
+                ? /* 🧭 12/12 (amigo do Diego não conseguia criar Liga Draft): no passo a passo o quadro da liga fica no passo 1 e aqui
+                     só dizia "a senha fica lá em cima" — quem passou direto chegava no fim sem senha e a criação parava. Agora a MESMA
+                     senha (ligaPw) se escreve aqui, no passo da sala. */
+                  <div className="rounded-xl border-2 border-black px-3 py-2.5" style={{ background: 'rgba(0,0,0,.28)' }}>
+                    <p className="font-black text-[12.5px] text-white" style={OSWALD}>{tr('🔒 Senha da liga', '🔒 League password')} <span style={{ color: '#E8503A' }}>{tr('(obrigatória)', '(required)')}</span></p>
+                    <input value={ligaPw} maxLength={24} onChange={e => setLigaPw(e.target.value)} placeholder={tr('Escolha uma senha', 'Choose a password')}
+                      className="w-full mt-1.5 border-[2.5px] border-black rounded-lg px-2.5 py-2 font-black text-black text-sm bg-white" style={OSWALD} />
+                    <p className="text-white/50 text-[10.5px] font-bold mt-1">{tr('Liga é sempre com senha: passe o código e a senha pra sua turma.', 'A league always has a password: give your crew the code and the password.')}</p>
+                  </div>
+                : roomMode === 'liga'
                 ? <div className="rounded-xl border-2 border-black px-3 py-2.5" style={{ background: 'rgba(0,0,0,.28)' }}>
                     <p className="font-black text-[12.5px] text-white" style={OSWALD}>{tr('🏆 A senha da liga fica lá em cima', '🏆 The league password is up there')}</p>
                     <p className="text-white/50 text-[10.5px] font-bold mt-0.5">{tr('No quadro da liga, junto com o dia e a hora. Liga é sempre com senha.', 'In the league box, next to the day and time. A league always has a password.')}</p>
@@ -5017,7 +5402,7 @@ export function EscLobby() {
             <div className="rounded-2xl p-3" style={{ background: INK }}>
               <p className="uppercase mb-2" style={{ fontSize: 12, letterSpacing: '.08em', color: GOLD, ...OSWALD }}>📋 {tr('Sua sala', 'Your room')}</p>
               <div className="flex flex-wrap gap-1.5 mb-3">
-                {[nomeModo, ...(roomMode === 'rapido' || roomMode === 'liga' ? [rLeilao] : []), ...(roomMode !== 'elenco' && !isCareer ? [(ehDraft && roomMode === 'liga' && !ehMinha) ? tr('🌎 Todos', '🌎 All') : rDeck, formation] : []), ...(!isCareer ? [(ehDraft && roomMode === 'liga') ? tr('📊 Liga + 📋 draft', '📊 League + 📋 draft') : rCopa[rapidoCopaMode] ?? ''] : []), ...(!isCareer ? [roomManual && hasManual ? tr('🎮 Manual', '🎮 Manual') : tr('⚡ Auto', '⚡ Auto')] : []), roomStream ? tr('🔴 Stream', '🔴 Stream') : '', roomMode === 'liga' || roomLocked ? tr('🔒 Com senha', '🔒 Password') : tr('🔓 Aberta', '🔓 Open')].filter(Boolean).map((t, i) => (
+                {[nomeModo, ...(roomMode === 'rapido' || roomMode === 'liga' ? [rLeilao] : []), ...(roomMode !== 'elenco' && !isCareer ? [(ehDraft && roomMode === 'liga' && !ehMinha) ? tr('🌎 Todos', '🌎 All') : rDeck, formation] : []), ...(!isCareer ? [(ehDraft && roomMode === 'liga') ? tr('📊 Liga + 📋 draft', '📊 League + 📋 draft') : rCopa[rapidoCopaMode] ?? ''] : []), ...(!isCareer ? [roomManual && manualSalaOk ? tr('🎮 Manual', '🎮 Manual') : tr('⚡ Auto', '⚡ Auto')] : []), roomStream ? tr('🔴 Stream', '🔴 Stream') : '', roomMode === 'liga' || roomLocked ? tr('🔒 Com senha', '🔒 Password') : tr('🔓 Aberta', '🔓 Open')].filter(Boolean).map((t, i) => (
                   <span key={i} className="uppercase" style={{ fontSize: 11, background: '#2b241a', color: CREAM, borderRadius: 7, padding: '3px 7px', ...OSWALD }}>{t}</span>
                 ))}
               </div>
@@ -5040,7 +5425,7 @@ export function EscLobby() {
               <div className="mt-3">{botaoCriar || (
                 <p className="text-[12px] font-bold leading-snug" style={{ color: '#5a5647' }}>{tr('🔜 Este modo ainda não abriu pra criar sala.', '🔜 This mode is not open for new rooms yet.')}</p>
               )}</div>
-              {roomError && <><p className="text-[12px] font-bold mt-2" style={{ color: '#B23B2E' }}>{roomError}</p>{(roomError.includes('⭐ Craque') || roomError.includes('go ⭐ Craque')) && <button onClick={() => { window.location.href = `${window.location.origin}${window.location.pathname}?apoie=planos` }} className="mt-1.5 w-full rounded-xl border-[3px] border-black font-black text-[14px] py-2.5 active:translate-y-0.5" style={{ background: 'linear-gradient(180deg,#FFE07A,#F5B301)', color: INK, boxShadow: `3px 3px 0 0 ${INK}`, ...OSWALD }}>{tr('⭐ VER OS PLANOS', '⭐ SEE THE PLANS')}</button>}</>}
+              {roomError && <><p className="text-[12px] font-bold mt-2" style={{ color: '#B23B2E' }}>{roomError}</p>{/⭐|\bplano\b|\ba plan\b/i.test(roomError) && <button onClick={() => { window.location.href = `${window.location.origin}${window.location.pathname}?apoie=planos` }} className="mt-1.5 w-full rounded-xl border-[3px] border-black font-black text-[14px] py-2.5 active:translate-y-0.5" style={{ background: 'linear-gradient(180deg,#FFE07A,#F5B301)', color: INK, boxShadow: `3px 3px 0 0 ${INK}`, ...OSWALD }}>{tr('⭐ VER OS PLANOS', '⭐ SEE THE PLANS')}</button>}</>}
               <p className="text-[11px] font-bold text-center mt-2" style={{ color: 'rgba(0,0,0,.5)' }}>{tr('o resumo acompanha o que você marca à esquerda', 'the summary follows what you pick on the left')}</p>
             </div>
           </aside>
@@ -5085,10 +5470,31 @@ export function EscLobby() {
             // 👑 11/11: sala da Kings se anuncia na lista (quem entra sabe que é outra regra)
             const deckLbl = (r.game_state as { formation?: string } | undefined)?.formation === 'kings' ? ((r.game_state as { kingsBaralho?: boolean }).kingsBaralho ? '👑 KINGS · jogadores da Kings' : '👑 KINGS') : (r.game_state?.deck === 'eu' ? 'EU' : r.game_state?.deck === 'world' ? tr('MUNDO', 'WORLD') : r.game_state?.deck === 'both' ? 'B/E/M' : 'BR') + ((r.game_state as GS)?.varzea ? ' 🥅' : '')
             // carreira tem ritmo/copa próprios — auto/manual e liga/copa valem só no rápido
-            const isCareerRoom = r.game_state?.mode === 'carreira' || (r.game_state as GS & { careerOnline?: boolean })?.careerOnline
+            const co2Room = (r.game_state?.mode as string | undefined) === 'carreira2' // 🌐 03/12: sala de espera da carreira online se anuncia como carreira
+            const isCareerRoom = r.game_state?.mode === 'carreira' || co2Room || (r.game_state as GS & { careerOnline?: boolean })?.careerOnline
             const ritmoLbl = r.game_state?.manual ? '🎮 manual' : '⚡ auto' // padrão = auto (igual nos dois idiomas)
             const regLbl = (r.game_state as GS & { regionalNaLiga?: string })?.regionalNaLiga
-            const copaLbl = (regLbl === 'liberta' ? tr('🏆 liga+libertadores', '🏆 league+libertadores') : ehCopaRegional(regLbl) ? `${tr('Liga + ', 'League + ')}${getLang() === 'en' ? COPAS_REGIONAIS[regLbl].nomeEn : COPAS_REGIONAIS[regLbl].nome}` : Number((r.game_state as GS & { euroNaLiga?: number })?.euroNaLiga) === 16 ? tr('🌎 liga+copa américa', '🌎 league+copa américa') : (r.game_state as GS & { mundoNaLiga?: boolean; euroNaLiga?: number })?.euroNaLiga ? tr('🇪🇺 liga+euro', '🇪🇺 league+euro') : (r.game_state as GS & { mundoNaLiga?: boolean })?.mundoNaLiga ? tr('🌐 liga+mundo', '🌐 league+world') : r.game_state?.copaMode === 'liga' ? tr('📊 só liga', '📊 league only') : r.game_state?.copaMode === 'liga_liberta' ? tr('🌎 liga+liberta', '🌎 league+liberta') : r.game_state?.copaMode === 'champions' ? tr('⭐ só champions', '⭐ champions only') : r.game_state?.copaMode === 'relampago' ? tr(`⚡ mata-mata relâmpago · ${(r.game_state as GS & { relampagoChave?: number })?.relampagoChave ?? 16}`, `⚡ lightning knockout · ${(r.game_state as GS & { relampagoChave?: number })?.relampagoChave ?? 16}`) : r.game_state?.copaMode === 'liga_champions' ? tr('⭐ liga+champions', '⭐ league+champions') : tr('🏆 liga+copa', '🏆 league+cup')) + ((r.game_state as GS & { tamanhoLiga?: number })?.tamanhoLiga === 10 ? tr(' · 🏟️ 10 times', ' · 🏟️ 10 teams') : '') + ((r.game_state as GS & { turnoUnico?: boolean; tamanhoLiga?: number })?.turnoUnico && (r.game_state as GS & { tamanhoLiga?: number })?.tamanhoLiga !== 10 ? tr(' · ⚡ 19 rodadas', ' · ⚡ 19 rounds') : '') // padrão = liga+copa · 🏟️ 04/11: selo da liga de 10
+            const copaLbl = (regLbl === 'champions' ? tr('⭐ liga+champions', '⭐ league+champions') : regLbl === 'mundial' ? tr('🌍 liga+super mundial', '🌍 league+super club world cup') : regLbl === 'liberta' ? tr('🏆 liga+libertadores', '🏆 league+libertadores') : ehCopaRegional(regLbl) ? `${COPAS_REGIONAIS[regLbl].emoji} ${tr('liga+', 'league+')}${(getLang() === 'en' ? COPAS_REGIONAIS[regLbl].nomeEn : COPAS_REGIONAIS[regLbl].nome).toLowerCase()}` : Number((r.game_state as GS & { euroNaLiga?: number })?.euroNaLiga) === 16 ? tr('🌎 liga+copa américa', '🌎 league+copa américa') : (r.game_state as GS & { mundoNaLiga?: boolean; euroNaLiga?: number })?.euroNaLiga ? tr('🇪🇺 liga+eurocopa', '🇪🇺 league+euro') : (r.game_state as GS & { mundoNaLiga?: boolean })?.mundoNaLiga ? tr('🌐 liga+copa do mundo', '🌐 league+world cup') : r.game_state?.copaMode === 'liga' ? tr('📊 só liga', '📊 league only') : r.game_state?.copaMode === 'liga_liberta' ? tr('🌎 liga+libertadores', '🌎 league+libertadores') : r.game_state?.copaMode === 'champions' ? tr('⭐ só champions', '⭐ champions only') : r.game_state?.copaMode === 'supermundial' ? tr('🌍 só super mundial', '🌍 super club world cup only') : r.game_state?.copaMode === 'relampago' ? tr(`⚡ mata-mata relâmpago · ${(r.game_state as GS & { relampagoChave?: number })?.relampagoChave ?? 16}`, `⚡ lightning knockout · ${(r.game_state as GS & { relampagoChave?: number })?.relampagoChave ?? 16}`) : r.game_state?.copaMode === 'liga_champions' ? tr('⭐ liga+champions', '⭐ league+champions') : tr('🏆 liga+copa dos 8', '🏆 league+cup of 8')) + ((r.game_state as GS & { tamanhoLiga?: number })?.tamanhoLiga === 10 ? tr(' · 🏟️ 10 times', ' · 🏟️ 10 teams') : '') + ((r.game_state as GS & { turnoUnico?: boolean; tamanhoLiga?: number })?.turnoUnico && (r.game_state as GS & { tamanhoLiga?: number })?.tamanhoLiga !== 10 ? tr(' · ⚡ 19 rodadas', ' · ⚡ 19 rounds') : '') // padrão = liga+copa · 🏟️ 04/11: selo da liga de 10
+            // 🏷️ 05/12 (Diego: *"tá super mundial em cima e embaixo liga mais super mundial repetindo… organizar os selos"*, mockup aprovado):
+            // os selos de cima dizem como é o LEILÃO; a competição aparece UMA vez, nesta etiqueta da linha de baixo. Super Mundial e
+            // Champions levam a cor delas aqui (era um selo dourado a mais lá em cima); as outras ficam brancas.
+            const copaCor = regLbl === 'mundial' || r.game_state?.copaMode === 'supermundial' ? { background: 'linear-gradient(90deg,#FFE27A,#D4A017)', color: '#000' }
+              : regLbl === 'champions' || r.game_state?.copaMode === 'champions' || r.game_state?.copaMode === 'liga_champions' ? { background: '#1E3A8A', color: '#fff' }
+              // 🎨 05/12 (Diego: *"Copa dos 8 coloque verde… Copa do Mundo coloque cor, Eurocopa também e Copa América também"*): as cores
+              // vêm do tema de cada competição (competicoes-visual.tsx)
+              : Number((r.game_state as GS & { euroNaLiga?: number })?.euroNaLiga) === 16 ? { background: '#1f7fc9', color: '#fff' } // 🌎 Copa América
+              : (r.game_state as GS & { euroNaLiga?: number })?.euroNaLiga ? { background: '#061a52', color: '#FFE14D' } // 🇪🇺 Eurocopa
+              : (r.game_state as GS & { mundoNaLiga?: boolean })?.mundoNaLiga ? { background: 'linear-gradient(90deg,#0E5B2A,#1B7A3D 55%,#c9a000)', color: '#fff' } // 🌐 Copa do Mundo
+              : !regLbl && (!r.game_state?.copaMode || r.game_state.copaMode === 'liga_copa') ? { background: '#1B7A3D', color: '#fff' } // 🏆 Copa dos 8
+              // 🎨 05/12 (Diego: *"já disse que quero todas as competições"*): toda competição com a cor do tema dela, nenhuma branca
+              : regLbl === 'liberta' || r.game_state?.copaMode === 'liga_liberta' ? { background: '#0B0B0B', color: '#C9A227' } // 🏆 Libertadores
+              : regLbl === 'riosp' ? { background: 'linear-gradient(90deg,#1E88E5,#64B5F6 48%,#5c5c5c 52%,#2B2B2B)', color: '#fff' } // 🏖️🏙️ Rio × São Paulo
+              : regLbl === 'sulminas' ? { background: '#2e7d32', color: '#FFC400' } // 🧉 Sul × Minas-Paraná
+              : regLbl === 'nordeste' ? { background: '#F08A2E', color: '#3a1a06' } // 🌵 Copa do Nordeste
+              : r.game_state?.copaMode === 'relampago' ? { background: '#5b34d6', color: '#FFE14D' } // ⚡ Mata-mata Relâmpago
+              : r.game_state?.copaMode === 'liga' ? { background: '#3a3220', color: '#F4ECD6' } // 📊 Só liga
+              : { background: '#F4ECD6', color: '#000' }
+            const copaEtq = <span className="inline-block uppercase align-middle" style={{ ...OSWALD, ...copaCor, fontSize: 10.5, fontWeight: 900, border: '2px solid #000', borderRadius: 7, padding: '1px 7px', lineHeight: 1.25 }}>{copaLbl.replace(/\bliga\+/i, m => m[0] === 'L' ? 'Liga + ' : 'liga + ').replace(/\bleague\+/i, 'league + ')}</span>
             const ligaFechadaRoom = !!(r.game_state as GS & { ligaFechada?: boolean })?.ligaFechada // 🏆 liga só com a galera
             const duplasRoom = !!(r.game_state as GS & { duplasMode?: boolean })?.duplasMode // 🤝 sala de duplas
             const ligaRoom = r.game_state?.mode === 'liga' // 🏆 liga: sala que fica de pé, com dia marcado
@@ -5139,6 +5545,9 @@ export function EscLobby() {
                     {((r.game_state as { vice?: boolean; viceCity?: boolean } | undefined)?.vice || (r.game_state as { viceCity?: boolean } | undefined)?.viceCity) && (
                       <span className="shrink-0 text-[9px] font-black px-1.5 py-0.5 rounded border-2 border-black leading-none" style={{ background: 'linear-gradient(90deg,#ff4fd8,#7a1d7e)', color: '#fff', boxShadow: '0 0 6px #ff4fd8, 2px 2px 0 #000', textShadow: '0 0 4px #4ff3ff', ...OSWALD }} title="Vice City">🌴 VICE CITY</span>
                     )}
+                    {/* 🌍 05/12 (Diego: "selinho nas salas abertas com nome de super mundial… dourado"): Liga + Super Mundial ou Só Super Mundial */}
+                    {String((r.game_state as { formation?: string } | undefined)?.formation ?? '').startsWith('fs-') && <span className="shrink-0 text-[9px] font-black px-1.5 py-0.5 rounded border-2 border-black leading-none" style={{ background: '#fff', color: '#000', ...OSWALD }} title="Futsal">FUTSAL</span>}
+                    {/* 🏷️ 05/12: o selo dourado do Super Mundial saiu daqui — a competição mora na etiqueta da linha de baixo (copaEtq) */}
                     {duplasRoom && (
                       <span className="shrink-0 text-[9px] font-black px-1.5 py-0.5 rounded border-2 border-black leading-none" style={{ background: PURPLE, color: '#fff', ...OSWALD }} title={tr('Sala de duplas: cada time é comandado por 2 pessoas', 'Duos room: each team is run by 2 people')}>{tr('🤝 DUPLAS', '🤝 DUOS')}</span>
                     )}
@@ -5167,7 +5576,7 @@ export function EscLobby() {
                       <span className="shrink-0 text-[9px] font-black px-1.5 py-0.5 rounded border-2 border-black leading-none" style={{ background: '#fff', color: '#000', ...OSWALD }} title={tr('Às cegas: cada um escreve o lance no envelope e só abre no martelo. É o pregão de sempre.', 'Sealed bid: everyone writes their bid in an envelope and it only opens at the hammer. The usual auction.')}>{tr('✉️ ÀS CEGAS', '✉️ SEALED')}</span>
                     ))}
                   </p>
-                  <p className="ll-hub-room-info text-black/60 text-xs font-bold mt-0.5">{onlineHub ? <>{duplasRoom ? <>{r.count} {r.count === 1 ? tr('pessoa', 'person') : tr('pessoas', 'people')} · </> : !salasLista ? <>{r.count}/{r.max_players} · </> : null}{ligaFechadaRoom && <>{tr('Sem bots', 'No bots')} · </>}{!isCareerRoom && !mundoRoom && <>{ritmoLbl} · {copaLbl}</>}{r.game_state?.stream ? ' · stream' : ''}</> : <>{salasLista && !duplasRoom ? '' : <>👥 {r.count}{duplasRoom ? ` ${r.count === 1 ? tr('pessoa', 'person') : tr('pessoas', 'people')}` : `/${r.max_players}`} · </>}{r.code}{ligaFechadaRoom ? tr(' · 🚫 sem bots', ' · 🚫 no bots') : ''}{!isCareerRoom && !mundoRoom ? ` · ${ritmoLbl} · ${copaLbl}` : ''}{r.game_state?.locked ? tr(' · fechada', ' · locked') : ''}{r.game_state?.stream ? ' · stream' : ''}{live ? tr(' · 🔴 jogo rolando', ' · 🔴 game on') : ''}</>}</p>
+                  <p className="ll-hub-room-info text-black/60 text-xs font-bold mt-0.5">{onlineHub ? <>{duplasRoom ? <>{r.count} {r.count === 1 ? tr('pessoa', 'person') : tr('pessoas', 'people')} · </> : !salasLista ? <>{r.count}/{r.max_players} · </> : null}{ligaFechadaRoom && <>{tr('Sem bots', 'No bots')} · </>}{!isCareerRoom && !mundoRoom && <>{copaEtq} · {ritmoLbl}</>}{co2Room && tr('🌐 carreira online', '🌐 online career')}{r.game_state?.stream ? ' · stream' : ''}</> : <>{salasLista && !duplasRoom ? '' : <>👥 {r.count}{duplasRoom ? ` ${r.count === 1 ? tr('pessoa', 'person') : tr('pessoas', 'people')}` : `/${r.max_players}`} · </>}{r.code}{ligaFechadaRoom ? tr(' · 🚫 sem bots', ' · 🚫 no bots') : ''}{!isCareerRoom && !mundoRoom ? <> · {copaEtq} · {ritmoLbl}</> : ''}{r.game_state?.locked ? tr(' · fechada', ' · locked') : ''}{r.game_state?.stream ? ' · stream' : ''}{live ? tr(' · 🔴 jogo rolando', ' · 🔴 game on') : ''}</>}</p>
                   {/* 👑 31/10: quem pode entrar, sem precisar adivinhar pelo cadeado */}
                   <span className="inline-block mt-1 uppercase" style={{ fontSize: 10.5, fontWeight: 900, borderRadius: 7, padding: '2px 7px', ...OSWALD, ...(r.game_state?.locked ? { background: INK, color: GOLD } : { background: GREEN, color: '#fff' }) }}>{r.game_state?.locked ? tr('🔒 Só amigos · precisa da senha', '🔒 Friends only · password needed') : tr('🔓 Aberta · qualquer um entra', '🔓 Open · anyone can join')}</span>
                   {ligaRoom && (
@@ -5284,7 +5693,7 @@ export function EscLobby() {
         </aside>}
       </div>}
 
-      {!pwModal && roomError && !(onlineHub && criar2 && tab === 'create') && <><p className="text-red-400 text-sm font-bold">{roomError}</p>{(roomError.includes('⭐ Craque') || roomError.includes('go ⭐ Craque')) && <button onClick={() => { window.location.href = `${window.location.origin}${window.location.pathname}?apoie=planos` }} className="mt-1.5 w-full rounded-xl border-[3px] border-black font-black text-[14px] py-2.5 active:translate-y-0.5" style={{ background: 'linear-gradient(180deg,#FFE07A,#F5B301)', color: INK, boxShadow: `3px 3px 0 0 ${INK}`, ...OSWALD }}>{tr('⭐ VER OS PLANOS', '⭐ SEE THE PLANS')}</button>}</>}
+      {!pwModal && roomError && !(onlineHub && criar2 && tab === 'create') && <><p className="text-red-400 text-sm font-bold">{roomError}</p>{/⭐|\bplano\b|\ba plan\b/i.test(roomError) && <button onClick={() => { window.location.href = `${window.location.origin}${window.location.pathname}?apoie=planos` }} className="mt-1.5 w-full rounded-xl border-[3px] border-black font-black text-[14px] py-2.5 active:translate-y-0.5" style={{ background: 'linear-gradient(180deg,#FFE07A,#F5B301)', color: INK, boxShadow: `3px 3px 0 0 ${INK}`, ...OSWALD }}>{tr('⭐ VER OS PLANOS', '⭐ SEE THE PLANS')}</button>}</>}
       {confirmaEmail && <ConfirmaEmail onLiberado={() => { setConfirmaEmail(false); void createRoom() }} onVerSalas={() => { setConfirmaEmail(false); setTab('open') }} />}
       {contaNovaBox && contaNovaFim && <ContaNova24h fim={contaNovaFim} onVerSalas={() => { setContaNovaBox(false); setTab('open') }} />}
       {/* 🏟️💳 03/11 (mockup scripts/mockups/limite-sala-venda.png, Diego: "Sim pode fazer e publicar"): o limite da sala virou tela de
@@ -5327,7 +5736,7 @@ export function EscLobby() {
                 ))}
                 {humans.length === 0 && <p className="text-black/40 text-xs italic">{tr('Sem técnicos humanos salvos.', 'No human managers saved.')}</p>}
               </div>
-              {roomError && <><p className="text-red-500 text-xs font-bold mb-2">{roomError}</p>{(roomError.includes('⭐ Craque') || roomError.includes('go ⭐ Craque')) && <button onClick={() => { window.location.href = `${window.location.origin}${window.location.pathname}?apoie=planos` }} className="mt-1.5 w-full rounded-xl border-[3px] border-black font-black text-[14px] py-2.5 active:translate-y-0.5" style={{ background: 'linear-gradient(180deg,#FFE07A,#F5B301)', color: INK, boxShadow: `3px 3px 0 0 ${INK}`, ...OSWALD }}>{tr('⭐ VER OS PLANOS', '⭐ SEE THE PLANS')}</button>}</>}
+              {roomError && <><p className="text-red-500 text-xs font-bold mb-2">{roomError}</p>{/⭐|\bplano\b|\ba plan\b/i.test(roomError) && <button onClick={() => { window.location.href = `${window.location.origin}${window.location.pathname}?apoie=planos` }} className="mt-1.5 w-full rounded-xl border-[3px] border-black font-black text-[14px] py-2.5 active:translate-y-0.5" style={{ background: 'linear-gradient(180deg,#FFE07A,#F5B301)', color: INK, boxShadow: `3px 3px 0 0 ${INK}`, ...OSWALD }}>{tr('⭐ VER OS PLANOS', '⭐ SEE THE PLANS')}</button>}</>}
               {salasPresas.length > 0 && (
                 <button onClick={() => encerrarSalasPresas()} disabled={encerrando}
                   className="w-full border-[3px] border-black rounded-xl py-2.5 font-black text-xs uppercase mt-2"
@@ -5402,7 +5811,7 @@ export function EscLobby() {
             <input autoFocus type="text" value={pwEntry} onChange={e => setPwEntry(e.target.value)} maxLength={20}
               placeholder={tr('Senha', 'Password')} onKeyDown={e => e.key === 'Enter' && enterRoom(pwModal, pwEntry)}
               className="w-full border-[3px] border-black rounded-xl px-3 py-2 font-black text-black bg-white" />
-            {roomError && <><p className="text-red-500 text-xs font-bold mt-1">{roomError}</p>{(roomError.includes('⭐ Craque') || roomError.includes('go ⭐ Craque')) && <button onClick={() => { window.location.href = `${window.location.origin}${window.location.pathname}?apoie=planos` }} className="mt-1.5 w-full rounded-xl border-[3px] border-black font-black text-[14px] py-2.5 active:translate-y-0.5" style={{ background: 'linear-gradient(180deg,#FFE07A,#F5B301)', color: INK, boxShadow: `3px 3px 0 0 ${INK}`, ...OSWALD }}>{tr('⭐ VER OS PLANOS', '⭐ SEE THE PLANS')}</button>}</>}
+            {roomError && <><p className="text-red-500 text-xs font-bold mt-1">{roomError}</p>{/⭐|\bplano\b|\ba plan\b/i.test(roomError) && <button onClick={() => { window.location.href = `${window.location.origin}${window.location.pathname}?apoie=planos` }} className="mt-1.5 w-full rounded-xl border-[3px] border-black font-black text-[14px] py-2.5 active:translate-y-0.5" style={{ background: 'linear-gradient(180deg,#FFE07A,#F5B301)', color: INK, boxShadow: `3px 3px 0 0 ${INK}`, ...OSWALD }}>{tr('⭐ VER OS PLANOS', '⭐ SEE THE PLANS')}</button>}</>}
             {salasPresas.length > 0 && (
                 <button onClick={() => encerrarSalasPresas()} disabled={encerrando}
                   className="w-full border-[3px] border-black rounded-xl py-2.5 font-black text-xs uppercase mt-2"
@@ -5420,7 +5829,7 @@ export function EscLobby() {
         </div>
       )}
       {salasNovo && <div className="space-y-5">{blocoCarreiras}</div>}
-      {onlineHub ? (co2On || souCriador) && <OnlineLobbyTools>{painelCarreiraTeste}<AdminButton /></OnlineLobbyTools> : <AdminButton />}
+      {onlineHub ? (co2On || souCriador || fantasyOn) && <OnlineLobbyTools>{painelCarreiraTeste}<FantasyCartao /><AdminButton /></OnlineLobbyTools> : <><FantasyCartao /><AdminButton /></>}
       <OnlineLobbyFooter enabled={onlineHub}>
       {!visitante && <button onClick={() => { if (!window.confirm(tr('Sair da conta? Você vai precisar entrar de novo (e-mail/senha ou Google) da próxima vez.', 'Sign out? You will need to sign in again (e-mail/password or Google) next time.'))) return; clearSavedRoom(); logout() }} className="text-white/30 text-xs underline w-full text-center">{tr('Sair da conta', 'Sign out')}</button>}
       {!onlineHub && <button onClick={() => { clearSavedRoom(); dispatch({ type: 'GO_LOBBY' }) }} className="text-white/40 text-sm underline w-full text-center">{tr('← Menu inicial', '← Main menu')}</button>}
@@ -5467,6 +5876,26 @@ export function EscLobby() {
     // é cada um escolher a seleção e convocar os 11. Por isso ela tem painel
     // próprio e NÃO mostra o botão de começar o leilão.
     const ehMundoSala = room.game_state?.mode === 'mundo'
+    const ehCo2Sala = (room.game_state?.mode as string | undefined) === 'carreira2' && !!(room.game_state as GS & { co2Sala?: string }).co2Sala // 🏟️ 28/11: sala de espera da carreira online
+    const comecaCo2Sala = async () => {
+      const gsC = room.game_state as GS & { co2Sala?: string }
+      if (!gsC.co2Sala || co2Indo) return
+      setCo2Indo(true); setCo2Erro('')
+      try {
+        const r = await co2DaSala(gsC.co2Sala, room.id)
+        if (r.erro || !r.ok) { setCo2Erro(r.erro === 'comecou' ? tr('Essa carreira já começou.', 'This career already started.') : tr('Não deu pra começar agora. Tenta de novo.', 'Could not start right now. Try again.')); return }
+        if (r.pulados?.length) window.alert(tr(`Ficaram de fora (sem plano e já estão em outra carreira online): ${r.pulados.join(', ')}.`, `Left out (no plan and already in another online career): ${r.pulados.join(', ')}.`))
+        // 🚪 03/12: se ninguém além do dono entrou, NÃO abre a carreira (era a "2ª sala de espera" com 'chame pelo menos 1 amigo'): fica aqui
+        if (!r.adicionados && r.pulados?.length && players.length <= (r.pulados.length + 1)) { setCo2Erro(tr('Ninguém pôde entrar ainda. Chame quem tem vaga e comece de novo.', 'Nobody could join yet. Invite someone eligible and start again.')); return }
+        // avisa a sala inteira: todo mundo vai pra carreira (a sala de espera fica de lado)
+        const { error } = await supabase.from('game_rooms').update({ game_state: { ...room.game_state, co2Iniciada: true } }).eq('id', room.id)
+        if (error) { setCo2Erro(tr('Os clubes foram registrados, mas não consegui abrir a carreira agora. Tenta de novo nesta sala.', 'The clubs were registered, but the career could not open. Try again in this room.')); return }
+        lobbyChanRef.current?.send({ type: 'broadcast', event: 'co2_comecou', payload: { sala: gsC.co2Sala } })
+        setCo2Auto(true); setCo2Espera(gsC.co2Sala)
+      } catch {
+        setCo2Erro(tr('A conexão falhou ao começar. Seus clubes continuam nesta sala; tente novamente.', 'The connection failed while starting. Your clubs remain in this room; try again.'))
+      } finally { setCo2Indo(false) }
+    }
     const copaFicha = (room.game_state as GS)?.copaMundo ?? null
     const minhaCopa = (players.find(p => p.user_id === user?.id)?.copa ?? null) as CopaPick | null
     const copaProntos = players.filter(p => copaPickOk(p.copa)).map(p => ({ nome: stripEmoji(p.manager_name).trim() || tr('Técnico', 'Manager'), pais: (p.copa as CopaPick).pais }))
@@ -5540,18 +5969,20 @@ export function EscLobby() {
     // 🗂️ visual novo (só na conta do Diego): os selos das regras da sala numa linha só, lidos do game_state que já está na mão
     const gsSala = (room.game_state as GS & { holandes?: boolean; duplasMode?: boolean; mundoNaLiga?: boolean; regionalNaLiga?: string })
     const regLbl = gsSala?.regionalNaLiga
-    const selosSala: string[] = salasEspera && !ehMundoSala && !elencoOn ? [
+    const selosSala: string[] = salasEspera && !ehMundoSala && !elencoOn && !ehCo2Sala ? [
       (gsSala as GS & { envUnico?: boolean })?.envUnico ? tr('⚡ Envelope único', '⚡ Single envelope') : (gsSala as GS & { vice?: boolean })?.vice ? '🌴 Vice City' : gsSala?.pregaoAberto ? tr('🔨 Pregão aberto', '🔨 Open auction') : gsSala?.holandes ? `${MODO_EMOJI} ${tr(MODO_NOME.pt, MODO_NOME.en)}` : tr('✉️ Envelope cego', '✉️ Sealed bid'),
-      regLbl === 'liberta' ? tr('🏆 Liga + Libertadores', '🏆 League + Libertadores')
+      regLbl === 'champions' ? tr('⭐ Liga + Champions', '⭐ League + Champions') : regLbl === 'mundial' ? tr('🌍 Liga + Super Mundial', '🌍 League + Super Club World Cup')
+        : regLbl === 'liberta' ? tr('🏆 Liga + Libertadores', '🏆 League + Libertadores')
         : ehCopaRegional(regLbl) ? `${tr('Liga + ', 'League + ')}${getLang() === 'en' ? COPAS_REGIONAIS[regLbl].nomeEn : COPAS_REGIONAIS[regLbl].nome}`
         : gsSala?.mundoNaLiga && Number((gsSala as GS & { euroNaLiga?: number }).euroNaLiga) === 16 ? tr('🌎 Liga + Copa América', '🌎 League + Copa América')
         : gsSala?.mundoNaLiga && (gsSala as GS & { euroNaLiga?: number }).euroNaLiga ? tr('🇪🇺 Liga + Eurocopa', '🇪🇺 League + Euro')
-        : gsSala?.mundoNaLiga ? tr('🌍 Liga + Mundo', '🌍 League + World Cup')
-        : gsSala?.copaMode === 'liga' ? tr('🏆 Só a liga', '🏆 League only') : gsSala?.copaMode === 'champions' ? tr('⭐ Só Champions', '⭐ Champions only') : gsSala?.copaMode === 'relampago' ? tr(`⚡ Mata-mata Relâmpago · chave de ${gsSala?.relampagoChave ?? 16}`, `⚡ Lightning Knockout · ${gsSala?.relampagoChave ?? 16}-team draw`)
-        : gsSala?.copaMode === 'liga_liberta' ? tr('🏆 Liga + Liberta', '🏆 League + Liberta') : gsSala?.copaMode === 'liga_champions' ? tr('🏆 Liga + Champions', '🏆 League + Champions') : tr('🏆 Liga + Copa', '🏆 League + Cup'),
+        : gsSala?.mundoNaLiga ? tr('🌍 Liga + Copa do Mundo', '🌍 League + World Cup')
+        : gsSala?.copaMode === 'liga' ? tr('🏆 Só a liga', '🏆 League only') : gsSala?.copaMode === 'champions' ? tr('⭐ Só Champions', '⭐ Champions only') : gsSala?.copaMode === 'supermundial' ? tr('🌍 Só Super Mundial', '🌍 Super Club World Cup only') : gsSala?.copaMode === 'relampago' ? tr(`⚡ Mata-mata Relâmpago · chave de ${gsSala?.relampagoChave ?? 16}`, `⚡ Lightning Knockout · ${gsSala?.relampagoChave ?? 16}-team draw`)
+        : gsSala?.copaMode === 'liga_liberta' ? tr('🏆 Liga + Libertadores', '🏆 League + Libertadores') : gsSala?.copaMode === 'liga_champions' ? tr('🏆 Liga + Champions', '🏆 League + Champions') : tr('🏆 Liga + Copa dos 8', '🏆 League + Cup of 8'),
       gsSala?.manual ? tr('🎮 Manual', '🎮 Manual') : tr('⚡ Auto', '⚡ Auto'),
       gsSala?.clubes ? tipoPacote(gsSala as GS & { pacSelecao?: boolean; pacDecada?: boolean }) : String(gsSala?.deck) === 'eu' ? 'EU' : String(gsSala?.deck) === 'world' ? tr('🌎 Mundo', '🌎 World') : String(gsSala?.deck) === 'both' || String(gsSala?.deck) === 'todos' ? 'B/E/M' : '🇧🇷 BR',
       ...(gsSala?.duplasMode ? [tr('🤝 Duplas', '🤝 Duos')] : []),
+      ...((gsSala as GS & { sorteioClubes?: boolean })?.sorteioClubes ? [tr('🎲 Sorteio ao vivo', '🎲 Live draw')] : []), // 🎲 28/11
       ...((gsSala as GS & { tamanhoLiga?: number })?.tamanhoLiga === 10 ? [tr('🏟️ 10 times', '🏟️ 10 teams')] : []), // 🏟️ 04/11
       ...((gsSala as GS & { turnoUnico?: boolean; tamanhoLiga?: number })?.turnoUnico && (gsSala as GS & { tamanhoLiga?: number })?.tamanhoLiga !== 10 ? [tr('⚡ 19 rodadas · só ida', '⚡ 19 rounds · one leg')] : []), // ⚡ 06/11
     ] : []
@@ -5572,6 +6003,9 @@ export function EscLobby() {
             <span className="block text-[9px] font-black uppercase text-black/50">{tr('toque pra copiar', 'tap to copy')}</span>
           </button>
         </div></OwnerSlot>
+        {ehCo2Sala && <OwnerSlot name="wait-rules"><div className="ll-wait-rules rounded-xl border-2 px-3 py-3" style={{ background: '#FFF7DB', borderColor: INK, color: INK }}>
+          <Co2Regras cfg={(room.game_state as GS & { co2Cfg?: Co2Cfg }).co2Cfg ?? null} />
+        </div></OwnerSlot>}
         {selosSala.length > 0 && (
           <OwnerSlot name="wait-rules"><div className="ll-wait-rules rounded-xl border-2 px-2 py-2" style={{ background: 'rgba(255,255,255,.08)', borderColor: 'rgba(255,255,255,.25)' }}>
             <div className="flex flex-wrap items-center gap-1.5">
@@ -5619,13 +6053,14 @@ export function EscLobby() {
       {/* 🎨 TEMA DO CLUBE (18/10): só o dono, e só se a conta dele tiver tema (batismo).
           🖼️ 29/10 (mockup `tema-sala-achar.png`): em DOURADO, com a miniatura de cada tema e o "✓ NA SALA" — o dono não percebia que
           tinha tema. Até 3 temas cabem numa linha; com mais, quebra (o "Sem tema" vai por último). */}
-      {isHost && meusTemas.length > 0 && (
+      {isHost && (meusTemas.length > 0 || temaEscudoDisponivel) && (
         <OwnerSlot name="wait-themes"><div className="ll-room-themes rounded-2xl border-[3px] border-black p-2.5" style={{ background: 'linear-gradient(135deg,#FFE79A,#FFC400)', boxShadow: `4px 4px 0 ${INK}`, color: INK }}>
-          <p className="font-black text-[14px] uppercase leading-tight" style={OSWALD}>{meusTemas.length === 1 ? tr('🎨 Você tem 1 tema · vista a sala', '🎨 You have 1 theme · dress the room') : tr(`🎨 Você tem ${meusTemas.length} temas · vista a sala`, `🎨 You have ${meusTemas.length} themes · dress the room`)}</p>
+          <p className="font-black text-[14px] uppercase leading-tight" style={OSWALD}>{tr('🎨 Tema da sala', '🎨 Room theme')}</p>
           <p className="text-[11px] font-bold mb-2" style={{ color: 'rgba(12,12,12,.75)' }}>{tr('Toque num tema. Todo mundo que entrar vê a sala com ele.', 'Tap a theme. Everyone who joins sees the room with it.')}</p>
           <div className="flex flex-wrap gap-1.5">
+            {temaEscudoDisponivel && <TemaEscudoSala tema={temaEscudoDisponivel} ativo={!!temaEscudoAtivo} aoEscolher={() => void salvaTema('escudo-plano')} />}
             {meusTemas.map(id => <div key={id} style={{ flex: '1 1 30%', minWidth: 96, display: 'flex' }}><MiniTemaSala tema={temaValido(id)} ativo={temaSala?.id === id} onClick={() => void salvaTema(id)} /></div>)}
-            <div style={{ flex: '1 1 30%', minWidth: 96, display: 'flex' }}><MiniTemaSala tema={null} ativo={!temaSala} onClick={() => void salvaTema(null)} /></div>
+            <div style={{ flex: '1 1 30%', minWidth: 96, display: 'flex' }}><MiniTemaSala tema={null} ativo={!temaSala && !temaEscudoAtivo} onClick={() => void salvaTema(null)} /></div>
           </div>
         </div></OwnerSlot>
       )}
@@ -5799,7 +6234,7 @@ export function EscLobby() {
             {mandaNaLiga && !modoEdit && turnoOn && getSport() !== 'basquete' && (() => {
               // ⚡ 38 × 19 rodadas (06/11): só com liga de 20 (liga de 10 já tem as 18 dela; Relâmpago/Só Champions não têm liga)
               const gt = gs as GS & { turnoUnico?: boolean; tamanhoLiga?: number }
-              if (gt?.tamanhoLiga === 10 || gt?.copaMode === 'champions' || gt?.copaMode === 'relampago' || gt?.formation === 'kings') return null
+              if (gt?.tamanhoLiga === 10 || gt?.copaMode === 'champions' || gt?.copaMode === 'relampago' || gt?.copaMode === 'supermundial' || gt?.formation === 'kings') return null
               const agora = gt?.turnoUnico === true
               return (
                 <div className="mt-2">
@@ -5917,7 +6352,7 @@ export function EscLobby() {
         </button>
       )}
       {ehMundoSala && copaFicha && (copaAberta || privateOnline) && (
-        <CopaDaSala ficha={copaFicha} roomId={room.id} meuUid={user?.id} souDono={isHost} visible={copaAberta}
+        <CopaDaSala ficha={copaFicha} roomId={room.id} meuUid={user?.id} souDono={isHost} visible={copaAberta} salaPropria
           aoCampeao={(nome, pais) => {
             // 🏆 um grava, todos leem: o DONO escreve o troféu na estante da sala
             // (é ele que o banco deixa editar depois) e a lista relê pra todo mundo.
@@ -5967,7 +6402,7 @@ export function EscLobby() {
             const gala = !duplasOn && getSport() !== 'basquete' ? (galaDaConta?.mapa.get(p.user_id) ?? null) : null // 📧 pela CONTA, nunca pelo nome
             return (<PodioMoldura key={p.user_id} pos={posPodio(p.user_id)}>{/* 🏆 top 3 da semana: moldura de metal POR FORA (15/10) — pela CONTA desde 19/10 */}
             <div className={duplasOn ? 'rounded-xl border-2 border-black/15 p-2' : gala ? 'gala-linha' : salasEspera && !elencoOn ? 'rounded-xl border-2 border-black px-1.5 py-1.5 bg-white h-full' : ''} style={duplasOn ? { background: '#fff' } : undefined}>
-              <div className="flex items-center gap-3" style={gala ? { position: 'relative', zIndex: 1 } : undefined}>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1" style={gala ? { position: 'relative', zIndex: 1 } : undefined}>
                 {gala ? <GalaEscudoBotao clube={gala} souEu={souEu} /> : (() => { const pkAv = pk ?? APOIO_PERKS.bege; const bolinha = (
                   <div className="w-8 h-8 rounded-full border-2 border-black flex items-center justify-center text-sm font-black"
                     style={{ background: pkAv.grad, position: 'relative', overflow: 'hidden', color: '#0C0C0C' }}>
@@ -5975,7 +6410,7 @@ export function EscLobby() {
                     {pkAv.holo > 0 && <ApoioSheen holo={pkAv.holo} dur={2.6} />}
                   </div>
                 ); return getSport() === 'basquete' ? bolinha : <PresidenteDaConta uid={p.user_id} size={40} reserva={bolinha} /> /* 🧑‍💼 16/10: a PESSOA = o presidente dela (Craque+); sem boneco, a bolinha de sempre */ })()}
-                <div className="flex-1 min-w-0 flex flex-col items-start">{/* ⚔️ 21/10: o selo do clã vai na linha de BAIXO do nome (sem tirar nada do lugar) */}
+                <div className="flex-1 min-w-[72px] flex flex-col items-start">{/* 📱 05/12: largura mínima + linha que quebra — no celular o selo DONO caía em cima do nome */}{/* ⚔️ 21/10: o selo do clã vai na linha de BAIXO do nome (sem tirar nada do lugar) */}
                 {amigosOn && !duplasOn && contaValida(p.user_id)
                   ? <button onClick={() => setPerfilUid(p.user_id)} className="font-black text-black text-sm text-left underline decoration-dotted underline-offset-2" style={pk && !gala ? { color: ownerAccount ? ({ouro:'#85620d',prata:'#58616f',roxo:'#6b30a0',verde:'#236e40',bege:'#6b6048'} as const)[pk.tier] : pk.solid } : undefined}>{meuRival?.uid === p.user_id && <span title={tr('Seu rival', 'Your rival')} className="no-underline">🔥 </span>}<NomeComFake nome={p.manager_name} /></button>/* 👥 toque no nome = perfil (adicionar amigo) */
                   : <span className="font-black text-black text-sm" style={pk && !gala ? { color: ownerAccount ? ({ouro:'#85620d',prata:'#58616f',roxo:'#6b30a0',verde:'#236e40',bege:'#6b6048'} as const)[pk.tier] : pk.solid } : undefined}>{duplasOn && par ? (p.dupla_name || nomeAutoDupla(p.manager_name, par.manager_name)) : <NomeComFake nome={p.manager_name} />}</span>}
@@ -5999,7 +6434,7 @@ export function EscLobby() {
                   {mandaNaLiga && p.user_id !== room.liga_dono && (p.user_id === room.liga_vice
                     ? <button onClick={() => void marcarVice(null)} className="shrink-0 text-[10px] font-black uppercase border-2 border-black rounded-lg px-2 py-0.5 bg-white active:translate-y-0.5" style={OSWALD}>{tr('Tirar vice', 'Remove vice')}</button>
                     : <button onClick={() => void marcarVice(p.user_id)} className="shrink-0 text-[10px] font-black uppercase border-2 border-black rounded-lg px-2 py-0.5 text-white active:translate-y-0.5" style={{ background: '#7C3AED', boxShadow: '2px 2px 0 #000', ...OSWALD }}>⭐ {tr('Fazer vice', 'Make vice')}</button>)}
-                </>) : p.user_id === room.host_id && <span className="text-[10px] font-black uppercase bg-yellow-400 border border-black px-2 py-0.5 rounded-full shrink-0">{salasEspera && !duplasOn ? '👑' : 'HOST'}</span>}
+                </>) : p.user_id === room.host_id && <span className="text-[10px] font-black uppercase bg-yellow-400 border border-black px-2 py-0.5 rounded-full shrink-0">{(room.game_state?.mode as string | undefined) === 'carreira2' ? tr('👑 DONO', '👑 OWNER') : salasEspera && !duplasOn ? '👑' : 'HOST'}</span>}
                 {isHost && p.user_id !== user?.id && p.user_id !== room.liga_dono && (
                   <button onClick={() => kickFromRoom(p)} aria-label={`${tr('Remover', 'Remove')} ${p.manager_name}`}
                     className="shrink-0 w-6 h-6 rounded-full border border-black/20 text-black/40 font-black text-xs leading-none active:opacity-60"
@@ -6195,7 +6630,7 @@ export function EscLobby() {
       {!chatOff && (() => {
         const carreira = room.game_state?.mode === 'carreira'
         const hostName = players.find(p => p.player_index === 0)?.manager_name ?? 'host'
-        const abrir = carreira ? tr('começa logo a carreira!', 'start the career already!') : tr('abre o pregão!', 'open the auction!')
+        const abrir = carreira || ehCo2Sala ? tr('começa logo a carreira!', 'start the career already!') : tr('abre o pregão!', 'open the auction!')
         const jabs = isHost
           ? [
               { ic: '😏', tx: tr('Calma que já vai começar…', 'Easy, it\'s about to start…') },
@@ -6276,7 +6711,7 @@ export function EscLobby() {
         // "aguardando…" sem saber o quê.
         const ligaOnSala = room.game_state?.mode === 'liga'
         const donoNaSala = players.some(p => p.user_id === room.host_id)
-        const waitMsg = carreira ? tr('Aguardando o host começar a carreira…', 'Waiting for the host to start the career…') : elencoOn ? tr('Aguardando o host começar o Bafo…', 'Waiting for the host to start Bafo…')
+        const waitMsg = carreira || ehCo2Sala ? tr('Aguardando o dono começar a carreira…', 'Waiting for the owner to start the career…') : elencoOn ? tr('Aguardando o host começar o Bafo…', 'Waiting for the host to start Bafo…')
           : ligaOnSala ? (donoNaSala ? tr('👑 O dono da liga já está aqui — ele abre o pregão quando quiser.', '👑 The league owner is here — they open the auction whenever they want.') : tr('👑 O dono da liga ainda não chegou. Só ele abre o pregão — chame no zap!', '👑 The league owner hasn\'t arrived yet. Only they open the auction — give them a call!'))
           : tr('Aguardando o host abrir o pregão…', 'Waiting for the host to open the auction…')
         const esperaLabel = elencoOn ? (bafoConvocando ? tr('🃏 Convocação rolando…', '🃏 Call-up in progress…') : `${tr('Aguardando…', 'Waiting…')} (${bafoAptos.length}/2 ${tr('aptos', 'eligible')})`) : duplasOn ? tr('Aguardando…', 'Waiting…') : `${tr('Aguardando…', 'Waiting…')} (${players.length}/2 ${tr('mín', 'min')})`
@@ -6289,6 +6724,16 @@ export function EscLobby() {
           void supabase.from('room_players').update({ bafo: { ...eu, pronto: false, conv: { t0: Date.now() } } }).eq('room_id', room.id).eq('user_id', user.id).then(() => {}, () => {})
         }
         if (ehMundoSala) return null // 🌍 a Copa tem o botão dela no painel de cima
+        // 🏟️ 28/11: sala de espera da CARREIRA ONLINE — o botão é o de começar a carreira (quem está na sala vira clube dela)
+        if (ehCo2Sala) {
+          if (!isHost) return <p className="text-white/60 text-sm font-bold text-center py-3">{tr('🌐 Aguardando o dono começar a carreira…', '🌐 Waiting for the owner to start the career…')}</p>
+          const doisOuMais = players.length >= 2
+          return <>
+            <Big onClick={() => void comecaCo2Sala()} disabled={!doisOuMais || co2Indo} color={doisOuMais ? GREEN : '#ccc'} fundo={doisOuMais && temaSala ? temaSala.botao : undefined}><span style={{ color: doisOuMais ? (temaSala ? temaSala.botaoTxt : '#fff') : '#000' }}>{!doisOuMais ? tr('⏳ Chame pelo menos 1 amigo', '⏳ Invite at least 1 friend') : co2Indo ? tr('Começando…', 'Starting…') : tr('🌐 Começar a carreira!', '🌐 Start the career!')}</span></Big>
+            <p className="text-white/60 text-[11.5px] font-bold text-center leading-snug mt-1.5 px-2">{tr('Quem estiver na sala quando você apertar entra na carreira, com o nome do seu clube. Depois de começar, só com plano e pedido aceito.', 'Whoever is in the room when you press joins the career with their club name. After it starts, only with a plan and an accepted request.')}</p>
+            {co2Erro && <p className="text-[11.5px] font-black text-center mt-1" style={{ color: '#FF9A88' }}>{co2Erro}</p>}
+          </>
+        }
         // ⭐ VICE DA LIGA (19/10): mockup `scripts/mockups/liga-vice.png`
         if (ligaViceOn && ligaOnSala && room.liga_vice && user) {
           const souVice = room.liga_vice === user.id
@@ -6349,7 +6794,7 @@ export function EscLobby() {
         // nada. Mesmo desenho pra coisas opostas assusta quem tem meses de estante
         // pra perder — e medo de apertar botão é o que faz a pessoa deixar a aba
         // aberta a noite toda.
-        const rotuloSair = ehLiga ? tr('✅ Guardar e sair', '✅ Save and leave') : !souDonoAqui ? tr('🚪 Sair da sala', '🚪 Leave the room') : tr('🚪 Sair e encerrar a sala', '🚪 Leave and close the room')
+        const rotuloSair = ehLiga ? tr('✅ Guardar e sair', '✅ Save and leave') : ehCo2Sala ? (souDonoAqui ? tr('🚪 Sair (a carreira fica guardada)', '🚪 Leave (the career is kept)') : tr('🚪 Sair da carreira', '🚪 Leave the career')) : !souDonoAqui ? tr('🚪 Sair da sala', '🚪 Leave the room') : tr('🚪 Sair e encerrar a sala', '🚪 Leave and close the room')
         return (
           <div className={ownerAccount?'ow-native-exit space-y-1.5':'space-y-1.5'}>
             {ehLiga && (isHost || mandaNaLiga) ? (
@@ -6371,6 +6816,8 @@ export function EscLobby() {
                 ? (isHost
                   ? (getLang() === 'en' ? <>Close the app whenever you like: <b>your league is saved</b>, trophies included, and comes back in 🏆 My leagues. Only <b>🗑️ Delete</b> erases the league and the shelf — for everyone, no way back.</> : <>Pode fechar o app à vontade: <b>sua liga fica guardada</b>, com os troféus, e volta em 🏆 Minhas ligas. Só <b>🗑️ Excluir</b> apaga a liga e a estante — pra todo mundo, sem volta.</>)
                   : <>{tr('Você volta quando quiser — é só o código.', 'Come back whenever you like — all it takes is the code.')}</>)
+                : (room.game_state?.mode as string | undefined) === 'carreira2'
+                  ? <>{tr('A carreira fica guardada: dá pra voltar por 🌐 Suas carreiras.', 'The career stays saved: come back via 🌐 Your careers.')}</>
                 : (souDonoAqui
                   ? (getLang() === 'en' ? <>A quick room <b>doesn't exist without its owner</b>: when you leave, it closes for everyone.</> : <>Sala rápida <b>não existe sem o dono</b>: ao sair, ela é encerrada pra todo mundo.</>)
                   : <>{tr('Você volta quando quiser — é só o código.', 'Come back whenever you like — all it takes is the code.')}</>)}

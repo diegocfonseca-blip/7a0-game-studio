@@ -13,7 +13,9 @@ const ler = (f: string) => readFileSync(f, 'utf8')
 // ─── A) 50% nos mensais ───
 assert.equal(CORACAO_DESCONTO, 0.5)
 assert.equal(precoCoracaoCentavos(990), 495)
-assert.equal(precoCoracaoCentavos(1490), 745)
+assert.equal(precoCoracaoCentavos(1490), 745) // conta antiga continua válida
+assert.equal(precoCoracaoCentavos(1690), 845)
+assert.equal(precoCoracaoCentavos(1590), 795)
 for (const pl of Object.keys(MENSAIS) as (keyof typeof MENSAIS)[]) {
   const cheio = precoMensal(pl, false), meio = precoMensal(pl, true)
   assert.equal(cheio, MENSAIS[pl].preco)
@@ -88,9 +90,9 @@ assert.ok(/let seloCoracao = false/.test(apoio), 'o selo começa DESLIGADO')
 assert.ok(/esc_coracao_prefs[\s\S]{0,120}selo boolean not null default false/.test(mig), 'no banco o selo também começa desligado')
 assert.ok(!/Plano Coração|Heart Plan/.test(apoio.slice(apoio.indexOf('export const SELO_CORACAO'), apoio.indexOf('export const SELO_CORACAO') + 60)), 'o selo não diz "Plano Coração"')
 const sport = ler('src/escalacao/sport.ts')
-assert.ok(/const CASA_LUCA_GERAL = false/.test(sport) && /CASA_LUCA_TESTERS = new Set\(\['diego\.c\.fonseca@gmail\.com'\]\)/.test(sport), 'trava só na conta do Diego')
+assert.ok(/const CASA_LUCA_GERAL = true/.test(sport) && /CASA_LUCA_TESTERS = new Set\(\['diego\.c\.fonseca@gmail\.com'\]\)/.test(sport), 'Casa Luca pública conforme autorização de 07/11')
 assert.ok(/aberto boolean not null default false/.test(mig), 'no banco também começa fechado')
-ok('selo 💙 desligado por padrão e sem dizer o plano; tudo travado só pro Diego (tela e banco)')
+ok('selo 💙 desligado por padrão e sem dizer o plano; acesso público autorizado; selo opcional')
 
 // ─── regra do repo ───
 for (const proibido of [/drop\s+policy/i, /\brevoke\b/i, /\bdelete\b/i]) assert.ok(!proibido.test(mig) /* nem em comentário: a ferramenta cancela */, `migration com ${proibido}`)

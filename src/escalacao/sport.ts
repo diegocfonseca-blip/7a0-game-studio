@@ -239,6 +239,109 @@ function applyLojaUnlock(email?: string | null): void {
   lojaOk = u
   listeners.forEach(fn => { try { fn() } catch { /* ignora */ } })
 }
+
+// 🏆📊 RANKING POR DIVISÕES (07/12, Diego: "consegue fazer tudo mas só p minha conta por enquanto"): Série A–D + Várzea de 20
+// e a Fila; sobe 4 / cai 4 toda segunda. Banco: `esc_div_painel` (migration 20261207200000_ranking_divisoes.sql). Prêmio ainda
+// NÃO é entregue (`esc_div_premios_ligado` = false). Liberar geral = DIVISOES_GERAL = true (e ligar os prêmios no banco).
+const DIVISOES_GERAL = true // 🟢 07/12: Diego "pod publicar pra todos"
+const DIVISOES_TESTERS = new Set(['diego.c.fonseca@gmail.com', 'gfpicolo13@gmail.com']) // + Futpoint FC (07/12, Diego: "só p mim e futpoint")
+let divisoesOk = DIVISOES_GERAL
+function applyDivisoes(email?: string | null): void {
+  const u = DIVISOES_GERAL || (!!email && DIVISOES_TESTERS.has(email.toLowerCase()))
+  if (u === divisoesOk) return
+  divisoesOk = u
+  listeners.forEach(fn => { try { fn() } catch { /* ignora */ } })
+}
+// 🏆📣 11/12 SEGUNDA DO RANKING POR DIVISÕES (Diego: "Ok pode fazer tudo isso", mockup ranking-divisoes-segunda-v2.png): prêmio do
+// top 4 (cartas + moedas pra carreira), aviso de quem caiu/entrou/saiu, selo do campeão, zoeira entre amigos e taças no perfil.
+// Banco: migration 20261211060000_div_segunda.sql (o banco também só paga as contas de `esc_div_testers()` enquanto
+// `esc_div_premios_ligado()` = false). Liberar geral = DIV_SEGUNDA_GERAL = true + ligar os prêmios no banco.
+const DIV_SEGUNDA_GERAL = true // 🟢 11/12: Diego "pode ativar e publicar… p todos… se não quem ganhar não leva"
+const DIV_SEGUNDA_TESTERS = new Set(['diego.c.fonseca@gmail.com'])
+let divSegundaOk = DIV_SEGUNDA_GERAL
+function applyDivSegunda(email?: string | null): void {
+  const u = DIV_SEGUNDA_GERAL || (!!email && DIV_SEGUNDA_TESTERS.has(email.toLowerCase()))
+  if (u === divSegundaOk) return
+  divSegundaOk = u
+  listeners.forEach(fn => { try { fn() } catch { /* ignora */ } })
+}
+export function divSegundaLiberada(): boolean { return divSegundaOk }
+export function useDivSegunda(): boolean {
+  const [, force] = useState(0)
+  useEffect(() => onSportChange(() => force(n => n + 1)), [])
+  return divSegundaOk
+}
+// 🔨 11/12 LEILÃO FANTASY (Diego: "podemos começar a fazer já tudo só p mim e futpoint"): liga de amigos com a Série A 2027,
+// rodada todo dia às 21h. Banco: migration 20261211080000_leilao_fantasy.sql (o banco também trava em `esc_fantasy_pode()`).
+const FANTASY_GERAL = false
+const FANTASY_TESTERS = new Set(['diego.c.fonseca@gmail.com', 'gfpicolo13@gmail.com'])
+let fantasyOk = FANTASY_GERAL
+function applyFantasy(email?: string | null): void {
+  const u = FANTASY_GERAL || (!!email && FANTASY_TESTERS.has(email.toLowerCase()))
+  if (u === fantasyOk) return
+  fantasyOk = u
+  listeners.forEach(fn => { try { fn() } catch { /* ignora */ } })
+}
+export function useFantasy(): boolean {
+  const [, force] = useState(0)
+  useEffect(() => onSportChange(() => force(n => n + 1)), [])
+  return fantasyOk
+}
+// 🔎 08/12 AJUSTES DA HOME PRO GOOGLE (Diego: "pode publicar na minha conta apenas p eu ver por enquanto"): foto da vitrine sem
+// escudo (home-leilao-v08.webp), "Como jogar" do topo → /como-jogar/ e 3 selos no rodapé. Liberar geral = HOME_GOOGLE_GERAL = true.
+const HOME_GOOGLE_GERAL = true // 🟢 08/12: Diego "pode liberar o 1"
+const HOME_GOOGLE_TESTERS = new Set(['diego.c.fonseca@gmail.com'])
+let homeGoogleOk = HOME_GOOGLE_GERAL
+function applyHomeGoogle(email?: string | null): void {
+  const u = HOME_GOOGLE_GERAL || (!!email && HOME_GOOGLE_TESTERS.has(email.toLowerCase()))
+  if (u === homeGoogleOk) return
+  homeGoogleOk = u
+  listeners.forEach(fn => { try { fn() } catch { /* ignora */ } })
+}
+// 🚪 09/12 FIM DAS COPAS IGUAL AO DA LIGA (Diego: "esses daqui me parecem melhores a serem copiados… Pode"): Copa do Mundo,
+// Libertadores, Champions, Mundial e regionais acabam, a festa do campeão passa (e o pacote do campeão é aberto) e a tela fecha
+// sozinha — todo mundo cai no fim padrão da sala, sem o "Voltar à sala". Só Diego + Futpoint até ele mandar liberar.
+const FIM_AUTO_COPA_GERAL = true // 🟢 09/12: Diego "seria p todos e N só p mim e futpoint"
+const FIM_AUTO_COPA_TESTERS = new Set(['diego.c.fonseca@gmail.com', 'gfpicolo13@gmail.com'])
+let fimAutoCopaOk = FIM_AUTO_COPA_GERAL
+function applyFimAutoCopa(email?: string | null): void {
+  const u = FIM_AUTO_COPA_GERAL || (!!email && FIM_AUTO_COPA_TESTERS.has(email.toLowerCase()))
+  if (u === fimAutoCopaOk) return
+  fimAutoCopaOk = u
+  listeners.forEach(fn => { try { fn() } catch { /* ignora */ } })
+}
+export function useFimAutoCopa(): boolean {
+  const [, force] = useState(0)
+  useEffect(() => onSportChange(() => force(n => n + 1)), [])
+  return fimAutoCopaOk
+}
+// 🧭 09/12 CRIAR SALA PASSO A PASSO (Diego, depois de uma live: *"quem não entende do jogo entra lá pra criar a sala, não entende
+// nada"* → *"E se for passo a passo… a cada passo uma decisão"*). Mockup `scripts/mockups/criar-sala-passos.png`. Os blocos de sempre,
+// um por tela (Jogo → Leilão → Time → … → Sala), com Voltar/Próximo; nada de opção nova. false = volta a tela de blocos abertos.
+const CRIAR_PASSOS_GERAL = true
+const CRIAR_PASSOS_TESTERS = new Set(['diego.c.fonseca@gmail.com', 'gfpicolo13@gmail.com'])
+let criarPassosOk = CRIAR_PASSOS_GERAL
+function applyCriarPassos(email?: string | null): void {
+  const u = CRIAR_PASSOS_GERAL || (!!email && CRIAR_PASSOS_TESTERS.has(email.toLowerCase()))
+  if (u === criarPassosOk) return
+  criarPassosOk = u
+  listeners.forEach(fn => { try { fn() } catch { /* ignora */ } })
+}
+export function useCriarPassos(): boolean {
+  const [, force] = useState(0)
+  useEffect(() => onSportChange(() => force(n => n + 1)), [])
+  return criarPassosOk
+}
+export function useHomeGoogle(): boolean {
+  const [, force] = useState(0)
+  useEffect(() => onSportChange(() => force(n => n + 1)), [])
+  return homeGoogleOk
+}
+export function useDivisoesLiberado(): boolean {
+  const [, force] = useState(0)
+  useEffect(() => onSportChange(() => force(n => n + 1)), [])
+  return divisoesOk
+}
 export function lojaLiberada(): boolean { return lojaOk }
 export function useLojaLiberada(): boolean {
   const [, force] = useState(0)
@@ -362,10 +465,16 @@ export function useKingsLiberada(): boolean {
 const VICE_CITY_TESTERS = new Set(['diego.c.fonseca@gmail.com', 'gfpicolo13@gmail.com']) // + Futpoint FC (19/11, Diego: "publique p mim e futpoint testarmos")
 export const VICE_CITY_GERAL = true // 🟢 19/11: liberado pra todos (Diego: "Pode publicar p todos já")
 let viceOk = VICE_CITY_GERAL
+// 🎬 03/12 (Diego: *"faça p mim e futpoint apenas"*): cada carta de golpe vira CENA entre os escudos (mockup `scripts/mockups/vice-cenas-top4.webm`).
+// Quem não está na lista continua vendo a faixa de texto de sempre. Liberar pra todos = `VICE_CENAS_GERAL = true`.
+const VICE_CENAS_TESTERS = new Set(['diego.c.fonseca@gmail.com', 'gfpicolo13@gmail.com'])
+export const VICE_CENAS_GERAL = true // 🟢 03/12: "Publique pra todos já"
+let viceCenasOk = VICE_CENAS_GERAL
 function applyVice(email?: string | null): void {
   const u = VICE_CITY_GERAL || (!!email && VICE_CITY_TESTERS.has(email.toLowerCase()))
-  if (u === viceOk) return
-  viceOk = u
+  const c = VICE_CENAS_GERAL || (!!email && VICE_CENAS_TESTERS.has(email.toLowerCase()))
+  if (u === viceOk && c === viceCenasOk) return
+  viceOk = u; viceCenasOk = c
   listeners.forEach(fn => { try { fn() } catch { /* ignora */ } })
 }
 // 🧭 FLUXO NOVO DA CENTRAL (19/11, mockup `scripts/mockups/fluxo-central-jogo.png`, aprovado: *"pode aprovar pra todos e ver o 3D
@@ -450,6 +559,13 @@ export function useViceCity(): boolean {
   const [, force] = useState(0)
   useEffect(() => onSportChange(() => force(n => n + 1)), [])
   return viceOk
+}
+/** 🆕 03/12: as cartas novas (Esconderijo, Lucia meu amor) só saem nas salas que rodam no aparelho do Diego/Futpoint */
+export function viceCartasTeste(): boolean { return viceCenasOk }
+export function useViceCenas(): boolean {
+  const [, force] = useState(0)
+  useEffect(() => onSportChange(() => force(n => n + 1)), [])
+  return viceCenasOk
 }
 
 // ⚡ MODO POKÉMON na Partida Rápida (25/10) — Diego e Futpoint FC, em teste (`docs/conceito-pokemon.md`). Pikachu & cia são
@@ -553,6 +669,116 @@ export function useEnvelopeUnicoLiberado(): boolean {
   const [, force] = useState(0)
   useEffect(() => onSportChange(() => force(n => n + 1)), [])
   return envelopeUnicoOk
+}
+// 🏅 LEILÃO DE CONQUISTAS (25/11, Diego: "faça esse novo modo tb mas por enquanto p mim e futpoint so"). 4ª variante do
+// Leilão de Clubes (pacote = tema: Bola de Ouro, Foi pra Arábia…). Só eles VEEM e CRIAM; quem entrar na sala joga normal.
+// Liberar geral = CONQUISTAS_GERAL = true.
+const CONQUISTAS_GERAL = true // 🟢 30/11: liberado pra todos com o nome 📜 Currículo (Diego: "Libera p todos currículo já e publique")
+const CONQUISTAS_TESTERS = new Set(['diego.c.fonseca@gmail.com', 'gfpicolo13@gmail.com']) // Diego + Futpoint FC
+let conquistasOk = CONQUISTAS_GERAL
+function applyConquistas(email?: string | null): void {
+  const u = CONQUISTAS_GERAL || (!!email && CONQUISTAS_TESTERS.has(email.toLowerCase()))
+  if (u === conquistasOk) return
+  conquistasOk = u
+  listeners.forEach(fn => { try { fn() } catch { /* ignora */ } })
+}
+export function useConquistasLiberado(): boolean {
+  const [, force] = useState(0)
+  useEffect(() => onSportChange(() => force(n => n + 1)), [])
+  return conquistasOk
+}
+// 🔨 PREGÃO ABERTO DE CARA NOVA (26/11, Diego: *"Faz só na minha conta, pra eu ver"*): palco da virada, carimbo nas duas cartas,
+// últimas marteladas, quem ainda precisa, teclado no PC, tudo na tela do celular, martelo pra sala toda e a escolha de uma/duas
+// cartas ao criar a sala. Só na conta dele; o resto segue no pregão de hoje. Liberar geral = PREGAO_NOVO_GERAL = true.
+const PREGAO_NOVO_GERAL = false
+const PREGAO_NOVO_TESTERS = new Set(['diego.c.fonseca@gmail.com'])
+let pregaoNovoOk = PREGAO_NOVO_GERAL
+function applyPregaoNovo(email?: string | null): void {
+  const u = PREGAO_NOVO_GERAL || (!!email && PREGAO_NOVO_TESTERS.has(email.toLowerCase()))
+  if (u === pregaoNovoOk) return
+  pregaoNovoOk = u
+  listeners.forEach(fn => { try { fn() } catch { /* ignora */ } })
+}
+export function usePregaoNovo(): boolean {
+  const [, force] = useState(0)
+  useEffect(() => onSportChange(() => force(n => n + 1)), [])
+  return pregaoNovoOk
+}
+// 🌍 SUPER MUNDIAL + LIGA + CHAMPIONS CONVOCADA (26/11, Diego: *"primeiro vai ser só pra minha conta… e pro Footpoint"*): as
+// competições novas da sala — Liga + Super Mundial (convoca clube do Mundial de 2025), Só Super Mundial (time do leilão) e
+// Liga + Champions (convoca clube da última Champions). Só eles VEEM e CRIAM; quem entrar na sala joga normal.
+// Liberar geral = SUPER_MUNDIAL_GERAL = true.
+const SUPER_MUNDIAL_GERAL = true // 🟢 05/12 (Diego: "Quero q lance o supermundial pra todos já"). false = volta só Diego + Futpoint
+// ⭐ 26/11 (Diego: *"pode publicar já a Champions com a Liga… convocando… selo de novo"*): a LIGA + CHAMPIONS convocando sai da
+// trava e vale pra TODOS. O Super Mundial (os dois modos) segue só Diego + Futpoint. Desligar = false.
+export const CHAMPIONS_SALA_GERAL = true
+const SUPER_MUNDIAL_TESTERS = new Set(['diego.c.fonseca@gmail.com', 'gfpicolo13@gmail.com']) // Diego + Futpoint FC
+let superMundialOk = SUPER_MUNDIAL_GERAL
+function applySuperMundial(email?: string | null): void {
+  const u = SUPER_MUNDIAL_GERAL || (!!email && SUPER_MUNDIAL_TESTERS.has(email.toLowerCase()))
+  if (u === superMundialOk) return
+  superMundialOk = u
+  listeners.forEach(fn => { try { fn() } catch { /* ignora */ } })
+}
+export function useSuperMundialLiberado(): boolean {
+  const [, force] = useState(0)
+  useEffect(() => onSportChange(() => force(n => n + 1)), [])
+  return superMundialOk
+}
+// ⚽🟦 FUTSAL (06/12, mockup `scripts/mockups/futsal/futsal.png`, Diego: *"pode fazer… primeiro faça pra mim e pro Futpoint só"*):
+// a opção "Futsal (5 por time)" na criação de sala. Quem ENTRA numa sala de futsal joga normalmente (a trava é só de quem cria).
+// Liberar geral = FUTSAL_GERAL = true.
+const FUTSAL_GERAL = true // 🟢 07/12 (Diego: "Pode" — liberar pra todos antes do post). false = volta só Diego + Futpoint
+const FUTSAL_TESTERS = new Set(['diego.c.fonseca@gmail.com', 'gfpicolo13@gmail.com'])
+let futsalOk = FUTSAL_GERAL
+function applyFutsal(email?: string | null): void {
+  const u = FUTSAL_GERAL || (!!email && FUTSAL_TESTERS.has(email.toLowerCase()))
+  if (u === futsalOk) return
+  futsalOk = u
+  listeners.forEach(fn => { try { fn() } catch { /* ignora */ } })
+}
+export function useFutsal(): boolean {
+  const [, force] = useState(0)
+  useEffect(() => onSportChange(() => force(n => n + 1)), [])
+  return futsalOk
+}
+// 👀 DUPLA VÊ A CONVOCAÇÃO AO VIVO (05/12, Diego: *"pode fazer já"* · *"só não quero bugs"*): quem convoca SEMPRE grava o rascunho
+// (coluna própria, ninguém mais lê); quem VÊ o campinho ao vivo começa só Diego + Futpoint. Liberar geral = DUPLA_AO_VIVO_GERAL = true.
+const DUPLA_AO_VIVO_GERAL = true // 🟢 05/12 (Diego: "Pode p todos já"). false = volta só Diego + Futpoint
+const DUPLA_AO_VIVO_TESTERS = new Set(['diego.c.fonseca@gmail.com', 'gfpicolo13@gmail.com'])
+let duplaAoVivoOk = DUPLA_AO_VIVO_GERAL
+function applyDuplaAoVivo(email?: string | null): void {
+  const u = DUPLA_AO_VIVO_GERAL || (!!email && DUPLA_AO_VIVO_TESTERS.has(email.toLowerCase()))
+  if (u === duplaAoVivoOk) return
+  duplaAoVivoOk = u
+  listeners.forEach(fn => { try { fn() } catch { /* ignora */ } })
+}
+export function useDuplaAoVivo(): boolean {
+  const [, force] = useState(0)
+  useEffect(() => onSportChange(() => force(n => n + 1)), [])
+  return duplaAoVivoOk
+}
+// 🎬 CENAS COM FESTA NAS SALAS ONLINE (01/12, mockup `scripts/mockups/cenas-sala-online.png`, Diego: "faz esses 4 aqui" + "é somente o
+// trecho do vídeo"): trechos GRAVADOS das cenas 3D da carreira (ônibus chegando, festa no pódio) tocando como vídeo na sala — abertura
+// da liga (rodada 1, o dono segura a largada até o fim do trecho ou o PULAR), túnel da final das copas e o fundo da animação de
+// campeão (liga e copas). Nenhum 3D roda na sala. Começa só Diego + Futpoint; liberar geral = CENAS_SALA_GERAL = true.
+const CENAS_SALA_GERAL = true // 🟢 01/12 (Diego: "publique já pra todo mundo… da chegada da final e também do campeão"). false = volta só Diego + Futpoint
+const CENAS_SALA_TESTERS = new Set(['diego.c.fonseca@gmail.com', 'gfpicolo13@gmail.com'])
+let cenasSalaOk = CENAS_SALA_GERAL
+let cenasSalaQA = false // 🧪 só a bancada local liga (via __cenasSalaQA, que nem existe no build)
+function applyCenasSala(email?: string | null): void {
+  const u = CENAS_SALA_GERAL || cenasSalaQA || (!!email && CENAS_SALA_TESTERS.has(email.toLowerCase()))
+  if (u === cenasSalaOk) return
+  cenasSalaOk = u
+  listeners.forEach(fn => { try { fn() } catch { /* ignora */ } })
+}
+export const cenasSalaLiberadas = () => cenasSalaOk
+// 🧪 só na bancada local (some do build): liga as cenas pra testar sem logar
+if (import.meta.env.DEV && typeof window !== 'undefined') (window as unknown as Record<string, unknown>).__cenasSalaQA = () => { cenasSalaQA = true; cenasSalaOk = true; listeners.forEach(fn => { try { fn() } catch { /* */ } }) }
+export function useCenasSala(): boolean {
+  const [, force] = useState(0)
+  useEffect(() => onSportChange(() => force(n => n + 1)), [])
+  return cenasSalaOk
 }
 // ⚡ TURNO ÚNICO NA LIGA DE 20 (06/11, pedido aprovado pelo Diego): quem CRIA a sala (Rápido, 🏆 Liga da Turma, 📋 Liga Draft)
 // escolhe 38 rodadas (ida e volta, padrão) ou 19 rodadas (só ida, TODO jogo em campo neutro). Começa só na conta do Diego (CRIAR a
@@ -1218,13 +1444,30 @@ export function useAmigos(): boolean {
 // Cada aparelho roda a carreira SOLO do próprio clube; os outros clubes chegam pelas gavetas (`carreira-online-v2.ts`,
 // `co2.ts`). Lista do que falta: `docs/carreira-online-checklist.md`. Pra todos: CO2_GERAL = true (não antes do OK dele).
 const CO2_GERAL = false
-const CO2_TESTERS = new Set(['diego.c.fonseca@gmail.com', 'diego.c.fonseca2@gmail.com'])
+const CO2_TESTERS = new Set(['diego.c.fonseca@gmail.com', 'diego.c.fonseca2@gmail.com', 'gfpicolo13@gmail.com']) // + Futpoint FC (27/11, Diego: "só p minha conta e do Futpoint")
 let co2Ok = CO2_GERAL
 function applyCo2(email?: string | null): void {
   const u = CO2_GERAL || (!!email && CO2_TESTERS.has(email.toLowerCase()))
   if (u === co2Ok) return
   co2Ok = u
   listeners.forEach(fn => { try { fn() } catch { /* ignora */ } })
+}
+// 🔓 LIBERTADORES/CHAMPIONS DESDE A T1 NA CARREIRA TRADICIONAL (27/11, Diego: *"inclusive na tradicional também… de início já"* →
+// *"faça tudo mas só p minha conta e do Futpoint"*). Os outros seguem na temporada 40. Pra todos: INTL_T1_GERAL = true.
+const INTL_T1_GERAL = false
+const INTL_T1_TESTERS = new Set(['diego.c.fonseca@gmail.com', 'diego.c.fonseca2@gmail.com', 'gfpicolo13@gmail.com'])
+let intlT1Ok = INTL_T1_GERAL
+function applyIntlT1(email?: string | null): void {
+  const u = INTL_T1_GERAL || (!!email && INTL_T1_TESTERS.has(email.toLowerCase()))
+  if (u === intlT1Ok) return
+  intlT1Ok = u
+  listeners.forEach(fn => { try { fn() } catch { /* ignora */ } })
+}
+export function intlT1Liberado(): boolean { return intlT1Ok }
+export function useIntlT1(): boolean {
+  const [, force] = useState(0)
+  useEffect(() => onSportChange(() => force(n => n + 1)), [])
+  return intlT1Ok
 }
 export function useCarreiraOnline2(): boolean {
   const [, force] = useState(0)
@@ -1680,8 +1923,8 @@ export function useCasaLucaLiberada(): boolean {
   return casaLucaOk
 }
 
-supabase.auth.getUser().then(({ data }) => { applyEuro(data?.user?.email); applyTurnoUnico(data?.user?.email); applyUnlock(data?.user?.email); applyTemaUnlock(data?.user?.email); applyAgenciaUnlock(data?.user?.email); applyRevealCinema(data?.user?.email); applyPenTest(data?.user?.email); applyFormacoes15(data?.user?.email); applyAliciarJog(data?.user?.email); applyCopaBrasilUnlock(data?.user?.email); if (internacionalCarreiraAuthVersion === 0) authorizeInternacionalCarreira(data?.user, 0); applySalaElencoUnlock(data?.user?.email); applyLigaUnlock(data?.user?.email); applyLigaFechadaUnlock(data?.user?.email); applyLibertaUnlock(data?.user?.email); applyChampionsUnlock(data?.user?.email); applyRegionalUnlock(data?.user?.email); applyHomeNovaUnlock(data?.user?.email); applyHomeIlustradaUnlock(data?.user?.email); applyBarraCarrUnlock(data?.user?.email); applyCentralUnlock(data?.user?.email); applyPregaoUnlock(data?.user?.email); applyFimTempUnlock(data?.user?.email); applyPilulasUnlock(data?.user?.email); applyCriar2(data?.user?.email); applyPreviewComum(data?.user?.email); applySalao(data?.user?.email); applyMundo(data?.user?.email); applyLojaUnlock(data?.user?.email); applyElenco27(data?.user?.email); applyClubesUnlock(data?.user?.email); applyPregaoAberto(data?.user?.email); applyAmigos(data?.user?.email); applyColecoesUnlock(data?.user?.email); applyPlanos2(data?.user?.email); applyPixMp(data?.user?.email); applyEconBots(data?.user?.email); applySaf2(data?.user?.email); applyBotBanco(data?.user?.email); applyKings(data?.user?.email); applyPokemon(data?.user?.email); applyLigaDraft(data?.user?.email); applyRelampago(data?.user?.email); applyEnvelopeUnico(data?.user?.email); applyCampo2D(data?.user?.email); applySalasVisual(data?.user?.email); applyCalendario(data?.user?.email); applyDesktopNovo(data?.user?.email); applyColetiva(data?.user?.email); applyLigaVice(data?.user?.email); applyCo2(data?.user?.email); applyRaioX(data?.user?.email); applyMinhaLigaDraft(data?.user?.email); applyCasaLuca(data?.user?.email); applyFanZone(data?.user?.email); applyStatsPlacar(data?.user?.email); applyRadioPedaco(data?.user?.email); applyVice(data?.user?.email); applyMapa3d(data?.user?.email); applyJanelaNova(data?.user?.email); applyFluxoCentral(data?.user?.email); applyCentralDireta(data?.user?.email) }, () => { applyColecoesUnlock(null); if (internacionalCarreiraAuthVersion === 0) applyInternacionalCarreira(null) })
-supabase.auth.onAuthStateChange((_event, s) => { applyEuro(s?.user?.email); applyTurnoUnico(s?.user?.email); applyUnlock(s?.user?.email); applyTemaUnlock(s?.user?.email); applyAgenciaUnlock(s?.user?.email); applyRevealCinema(s?.user?.email); applyPenTest(s?.user?.email); applyFormacoes15(s?.user?.email); applyAliciarJog(s?.user?.email); applyCopaBrasilUnlock(s?.user?.email); verifyInternacionalCarreira(s?.user); applySalaElencoUnlock(s?.user?.email); applyLigaUnlock(s?.user?.email); applyLigaFechadaUnlock(s?.user?.email); applyLibertaUnlock(s?.user?.email); applyChampionsUnlock(s?.user?.email); applyRegionalUnlock(s?.user?.email); applyHomeNovaUnlock(s?.user?.email); applyHomeIlustradaUnlock(s?.user?.email); applyBarraCarrUnlock(s?.user?.email); applyCentralUnlock(s?.user?.email); applyPregaoUnlock(s?.user?.email); applyFimTempUnlock(s?.user?.email); applyPilulasUnlock(s?.user?.email); applyCriar2(s?.user?.email); applyPreviewComum(s?.user?.email); applySalao(s?.user?.email); applyMundo(s?.user?.email); applyLojaUnlock(s?.user?.email); applyElenco27(s?.user?.email); applyClubesUnlock(s?.user?.email); applyPregaoAberto(s?.user?.email); applyAmigos(s?.user?.email); applyColecoesUnlock(s?.user?.email); applyPlanos2(s?.user?.email); applyPixMp(s?.user?.email); applyEconBots(s?.user?.email); applySaf2(s?.user?.email); applyBotBanco(s?.user?.email); applyKings(s?.user?.email); applyPokemon(s?.user?.email); applyLigaDraft(s?.user?.email); applyRelampago(s?.user?.email); applyEnvelopeUnico(s?.user?.email); applyCampo2D(s?.user?.email); applySalasVisual(s?.user?.email); applyCalendario(s?.user?.email); applyDesktopNovo(s?.user?.email); applyColetiva(s?.user?.email); applyLigaVice(s?.user?.email); applyCo2(s?.user?.email); applyRaioX(s?.user?.email); applyMinhaLigaDraft(s?.user?.email); applyCasaLuca(s?.user?.email); applyFanZone(s?.user?.email); applyStatsPlacar(s?.user?.email); applyRadioPedaco(s?.user?.email); applyVice(s?.user?.email); applyMapa3d(s?.user?.email); applyJanelaNova(s?.user?.email); applyFluxoCentral(s?.user?.email); applyCentralDireta(s?.user?.email) })
+supabase.auth.getUser().then(({ data }) => { applyEuro(data?.user?.email); applyTurnoUnico(data?.user?.email); applyUnlock(data?.user?.email); applyTemaUnlock(data?.user?.email); applyAgenciaUnlock(data?.user?.email); applyRevealCinema(data?.user?.email); applyPenTest(data?.user?.email); applyFormacoes15(data?.user?.email); applyAliciarJog(data?.user?.email); applyCopaBrasilUnlock(data?.user?.email); if (internacionalCarreiraAuthVersion === 0) authorizeInternacionalCarreira(data?.user, 0); applySalaElencoUnlock(data?.user?.email); applyLigaUnlock(data?.user?.email); applyLigaFechadaUnlock(data?.user?.email); applyLibertaUnlock(data?.user?.email); applyChampionsUnlock(data?.user?.email); applyRegionalUnlock(data?.user?.email); applyHomeNovaUnlock(data?.user?.email); applyHomeIlustradaUnlock(data?.user?.email); applyBarraCarrUnlock(data?.user?.email); applyCentralUnlock(data?.user?.email); applyPregaoUnlock(data?.user?.email); applyFimTempUnlock(data?.user?.email); applyPilulasUnlock(data?.user?.email); applyCriar2(data?.user?.email); applyPreviewComum(data?.user?.email); applySalao(data?.user?.email); applyMundo(data?.user?.email); applyLojaUnlock(data?.user?.email); applyElenco27(data?.user?.email); applyClubesUnlock(data?.user?.email); applyPregaoAberto(data?.user?.email); applyAmigos(data?.user?.email); applyColecoesUnlock(data?.user?.email); applyPlanos2(data?.user?.email); applyPixMp(data?.user?.email); applyEconBots(data?.user?.email); applySaf2(data?.user?.email); applyBotBanco(data?.user?.email); applyKings(data?.user?.email); applyPokemon(data?.user?.email); applyLigaDraft(data?.user?.email); applyRelampago(data?.user?.email); applyEnvelopeUnico(data?.user?.email); applyCampo2D(data?.user?.email); applySalasVisual(data?.user?.email); applyCalendario(data?.user?.email); applyDesktopNovo(data?.user?.email); applyColetiva(data?.user?.email); applyLigaVice(data?.user?.email); applyCo2(data?.user?.email); applyIntlT1(data?.user?.email); applyRaioX(data?.user?.email); applyMinhaLigaDraft(data?.user?.email); applyCasaLuca(data?.user?.email); applyFanZone(data?.user?.email); applyStatsPlacar(data?.user?.email); applyRadioPedaco(data?.user?.email); applyVice(data?.user?.email); applyMapa3d(data?.user?.email); applyJanelaNova(data?.user?.email); applyFluxoCentral(data?.user?.email); applyCentralDireta(data?.user?.email); applyConquistas(data?.user?.email); applyPregaoNovo(data?.user?.email); applySuperMundial(data?.user?.email); applyCenasSala(data?.user?.email); applyDuplaAoVivo(data?.user?.email); applyFutsal(data?.user?.email); applyDivisoes(data?.user?.email); applyHomeGoogle(data?.user?.email); applyFimAutoCopa(data?.user?.email); applyCriarPassos(data?.user?.email); applyDivSegunda(data?.user?.email); applyFantasy(data?.user?.email) }, () => { applyColecoesUnlock(null); if (internacionalCarreiraAuthVersion === 0) applyInternacionalCarreira(null) })
+supabase.auth.onAuthStateChange((_event, s) => { applyEuro(s?.user?.email); applyTurnoUnico(s?.user?.email); applyUnlock(s?.user?.email); applyTemaUnlock(s?.user?.email); applyAgenciaUnlock(s?.user?.email); applyRevealCinema(s?.user?.email); applyPenTest(s?.user?.email); applyFormacoes15(s?.user?.email); applyAliciarJog(s?.user?.email); applyCopaBrasilUnlock(s?.user?.email); verifyInternacionalCarreira(s?.user); applySalaElencoUnlock(s?.user?.email); applyLigaUnlock(s?.user?.email); applyLigaFechadaUnlock(s?.user?.email); applyLibertaUnlock(s?.user?.email); applyChampionsUnlock(s?.user?.email); applyRegionalUnlock(s?.user?.email); applyHomeNovaUnlock(s?.user?.email); applyHomeIlustradaUnlock(s?.user?.email); applyBarraCarrUnlock(s?.user?.email); applyCentralUnlock(s?.user?.email); applyPregaoUnlock(s?.user?.email); applyFimTempUnlock(s?.user?.email); applyPilulasUnlock(s?.user?.email); applyCriar2(s?.user?.email); applyPreviewComum(s?.user?.email); applySalao(s?.user?.email); applyMundo(s?.user?.email); applyLojaUnlock(s?.user?.email); applyElenco27(s?.user?.email); applyClubesUnlock(s?.user?.email); applyPregaoAberto(s?.user?.email); applyAmigos(s?.user?.email); applyColecoesUnlock(s?.user?.email); applyPlanos2(s?.user?.email); applyPixMp(s?.user?.email); applyEconBots(s?.user?.email); applySaf2(s?.user?.email); applyBotBanco(s?.user?.email); applyKings(s?.user?.email); applyPokemon(s?.user?.email); applyLigaDraft(s?.user?.email); applyRelampago(s?.user?.email); applyEnvelopeUnico(s?.user?.email); applyCampo2D(s?.user?.email); applySalasVisual(s?.user?.email); applyCalendario(s?.user?.email); applyDesktopNovo(s?.user?.email); applyColetiva(s?.user?.email); applyLigaVice(s?.user?.email); applyCo2(s?.user?.email); applyIntlT1(s?.user?.email); applyRaioX(s?.user?.email); applyMinhaLigaDraft(s?.user?.email); applyCasaLuca(s?.user?.email); applyFanZone(s?.user?.email); applyStatsPlacar(s?.user?.email); applyRadioPedaco(s?.user?.email); applyVice(s?.user?.email); applyMapa3d(s?.user?.email); applyJanelaNova(s?.user?.email); applyFluxoCentral(s?.user?.email); applyCentralDireta(s?.user?.email); applyConquistas(s?.user?.email); applyPregaoNovo(s?.user?.email); applySuperMundial(s?.user?.email); applyCenasSala(s?.user?.email); applyDuplaAoVivo(s?.user?.email); applyFutsal(s?.user?.email); applyDivisoes(s?.user?.email); applyHomeGoogle(s?.user?.email); applyFimAutoCopa(s?.user?.email); applyCriarPassos(s?.user?.email); applyDivSegunda(s?.user?.email); applyFantasy(s?.user?.email) })
 
 export function isSportUnlocked(): boolean { return unlocked }
 

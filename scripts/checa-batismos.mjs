@@ -91,8 +91,14 @@ const BATISMOS = [
   ['will.a.n@hotmail.com', 'História dos Gigantes'], // 🧔⚽ Várzea (16/11, batismo) — no assento do bot Real Domingueira
   ['lucasnicodemosqq@gmail.com', 'Ceará SP Club'], // 👑⚫ Várzea (19/11, batismo) — no assento do bot Barcelona da Vila
   ['leodicasttro@hotmail.com', 'Império FC'], // 👑🦡 Várzea (20/11, batismo) — no assento do bot Juventude do Churrasco
+  ['vf291204@gmail.com', 'Vila Yolanda FC'], // 🐷💚 Várzea (30/11, Fundador) — no assento do bot Boleiros da Brisa
+  ['marcelinho77augusto77@gmail.com', 'Sporting Alagoas'], // 🦅💚 Várzea (11/12, Batismo) — no assento do bot Campo de Terra SC
+  ['matheusferrettia@gmail.com', 'Femininos FC'], // 👑🍷 Várzea (02/12, Fundador) — no assento do bot Society do Zé
+  ['caiomooca2013@gmail.com', 'Sport Clube Betasso'], // 🎸👑 Várzea (23/11, Fundador) — no assento do bot Falta Técnica FC
+  ['pedrosilveira0810@gmail.com', 'Pirituba SF'], // 🐸👑 Várzea (23/11, Fundador) — no assento do bot Doze Contra Onze
   ['faertes9@gmail.com', 'Tunaldo FC'], // ⚫⚓ Várzea (22/11, batismo) — no assento do bot Espeto Corrido FC
-  ['hugopereirabrito@gmail.com', 'Lavras FC'], // 🐆👑 Várzea (16/11, batismo) — no assento do bot Galáticos do Bairro
+  ['lavrasfc.pro@gmail.com', 'Lavras FC'], // 🐆👑 Várzea (26/11, batismo, exceção: mesma arte do Eight8 FC) — no assento do bot Canelada Real
+  ['hugopereirabrito@gmail.com', 'Eight8 FC'], // 🔁 25/11: ex-Lavras FC // 🐆👑 Várzea (16/11, batismo) — no assento do bot Galáticos do Bairro
   ['rafaelazevedo455@gmail.com', 'Cabuloso JP'], // 🦊👑 Várzea (21/11, Fundador) — no assento do bot Descampado EC
   ['felipefazzio@gmail.com', 'Obelisko FC'], // 👁️👑 Várzea (18/11, Fundador) — no assento do bot Trave Torta EC
   ['luizfelipeduarte212@gmail.com', 'Duarte FC'], // 🧤👑 Várzea (18/11, Fundador) — no assento do bot Ressaca United
@@ -153,11 +159,12 @@ const FORA_DA_PIRAMIDE = new Set(['msb102010@hotmail.com', 'silviovicente87@gmai
 const SOCIOS = [
   ['gfpicolo13@gmail.com', 'Futpoint FC'], ['erosreis@outlook.com.br', 'Eros FC'],
   ['feehcamp11@gmail.com', 'Marinheiros AS'],
+  ['mickael.mearepresentacoes@gmail.com', 'Daddy & Alice'], // 🎩🐇 Fundador nº33 (08/08, ex-Dérick FC) — arte nova 10/12; sem assento na pirâmide, igual ao Futpoint
 ]
 
 // 🖋 REGRA NOVA (14/10, Diego): *"melhor deixar fundador só qm faz o fundador… mas qm já tem número de fundador deixe como
 // está"*. Batismo de 79,90 feito daqui pra frente NÃO ganha número — entra aqui. (Quem compra o plano Fundador ganha.)
-const SEM_FUNDADOR = new Set(['faertes9@gmail.com', 'klebim877@gmail.com', 'silviovicente87@gmail.com', 'danicorreafilho@gmail.com', 'pedroglima50@gmail.com', 'ccaonta@gmail.com', 'caelborba@gmail.com', 'oluisantonio.contato@gmail.com', 'sergioricardocf16@gmail.com', 'leoreffattig@gmail.com', 'hugopereirabrito@gmail.com', 'will.a.n@hotmail.com', 'lucasnicodemosqq@gmail.com', 'leodicasttro@hotmail.com'])
+const SEM_FUNDADOR = new Set(['marcelinho77augusto77@gmail.com', 'lavrasfc.pro@gmail.com', 'faertes9@gmail.com', 'klebim877@gmail.com', 'silviovicente87@gmail.com', 'danicorreafilho@gmail.com', 'pedroglima50@gmail.com', 'ccaonta@gmail.com', 'caelborba@gmail.com', 'oluisantonio.contato@gmail.com', 'sergioricardocf16@gmail.com', 'leoreffattig@gmail.com', 'hugopereirabrito@gmail.com', 'will.a.n@hotmail.com', 'lucasnicodemosqq@gmail.com', 'leodicasttro@hotmail.com'])
 const olha = ([email, clube], ehSocio) => {
   const k = chave(clube); const falta = []
   if (!LOGOS.has(k)) falta.push('escudo próprio')

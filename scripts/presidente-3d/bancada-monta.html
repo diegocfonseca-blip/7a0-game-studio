@@ -1,0 +1,104 @@
+<!doctype html><html><body style="margin:0;background:#F4ECD6;overflow:hidden">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+const q=new URLSearchParams(location.search);
+const W=innerWidth,H=innerHeight;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);document.body.appendChild(r.domElement);
+const s=new THREE.Scene();s.background=new THREE.Color('#F4ECD6');
+s.add(new THREE.HemisphereLight(0xffffff,0x998866,2.2));const d=new THREE.DirectionalLight(0xffffff,1.6);d.position.set(2,3,4);s.add(d);
+const L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);
+const load=n=>new Promise((ok,er)=>L.load('g/'+n+'.glb',g=>ok(g.scene),undefined,er));
+// normaliza: pés no chão (y=0), centrado em x/z; devolve {obj, largura (envergadura das mãos), altura}
+function norm(o){const b=new THREE.Box3().setFromObject(o),c=b.getCenter(new THREE.Vector3());o.position.set(-c.x,-b.min.y,-c.z);const g=new THREE.Group();g.add(o);g.updateMatrixWorld(true);return{g,larg:b.max.z-b.min.z,alt:b.max.y-b.min.y}}
+function pixels(tex){const im=tex.image,c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);return{d:x.getImageData(0,0,c.width,c.height).data,w:c.width,h:c.height}}
+function cor(px,u,v){u=u-Math.floor(u);v=v-Math.floor(v);const x=Math.min(px.w-1,Math.floor(u*px.w)),y=Math.min(px.h-1,Math.floor(v*px.h)),i=(y*px.w+x)*4;return[px.d[i],px.d[i+1],px.d[i+2]]}
+const ehPele=([r,g,b])=>{const mx=Math.max(r,g,b),mn=Math.min(r,g,b);return r>120&&r>g+12&&g>b+8&&mx-mn>28&&mx-mn<140&&g>70};
+const ehBranco=([r,g,b])=>Math.min(r,g,b)>105&&Math.max(r,g,b)-Math.min(r,g,b)<42;
+// percorre triângulos de um boneco normalizado e devolve um grupo só com os que passam em `fica(y, cores, raio)`
+function filtra(raiz,escala,fica,eixo){const out=new THREE.Group();raiz.updateMatrixWorld(true);
+ raiz.traverse(m=>{if(!m.isMesh)return;const geo=m.geometry,pos=geo.attributes.position,uv=geo.attributes.uv,idx=geo.index,px=pixels(m.material.map),v=new THREE.Vector3(),keep=[];
+  const n=idx?idx.count:pos.count,gi=i=>idx?idx.getX(i):i;
+  for(let t=0;t<n;t+=3){const a=gi(t),b=gi(t+1),c=gi(t+2);let y=0,x=0,z=0;for(const k of[a,b,c]){v.fromBufferAttribute(pos,k).applyMatrix4(m.matrixWorld);y+=v.y/3;x+=v.x/3;z+=v.z/3}
+   const cu=(uv.getX(a)+uv.getX(b)+uv.getX(c))/3,cv=(uv.getY(a)+uv.getY(b)+uv.getY(c))/3;
+   const cs=[cor(px,cu,cv),cor(px,uv.getX(a),uv.getY(a)),cor(px,uv.getX(b),uv.getY(b)),cor(px,uv.getX(c),uv.getY(c))];
+   const nPele=cs.filter(ehPele).length,pele=nPele>=2,branco=cs.filter(ehBranco).length>=2;
+   const raio=Math.hypot(x-(eixo?eixo.x:0),z-(eixo?eixo.z:0))/escala;
+   if(fica(y/escala,pele,branco,raio,nPele,x/escala,[x,y,z]))keep.push(a,b,c)}
+  const g2=geo.clone();g2.setIndex(keep);const mm=new THREE.Mesh(g2,eixo&&eixo.semPele?semPele(m.material):m.material);mm.applyMatrix4(m.matrixWorld);out.add(mm)});
+ return out}
+function semPele(mat){const im=mat.map.image,c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
+ const d=x.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4){if(ehPele([p[i],p[i+1],p[i+2]]))p[i+3]=0}x.putImageData(d,0,0);
+ const t=new THREE.CanvasTexture(c);t.flipY=mat.map.flipY;t.colorSpace=mat.map.colorSpace;t.wrapS=mat.map.wrapS;t.wrapT=mat.map.wrapT;
+ const m=mat.clone();m.map=t;m.transparent=false;m.alphaTest=0.5;return m}
+// A barba do Tripo é praticamente pintura na cabeça. Então copiamos essa pintura pra textura da cabeça que estiver no boneco:
+// pra cada pixel do rosto do boneco, acha o ponto mais próximo na cabeça do boneco da barba e copia a cor se for barba.
+function pintaBarba(alvo,fonte,alt){
+ const Y0=0.835*alt,Y1=0.94*alt,cel=0.004*alt,mapa=new Map(),ch=(x,y,z)=>Math.round(x/cel)+','+Math.round(y/cel)+','+Math.round(z/cel);
+ const v=[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()],p=new THREE.Vector3();
+ fonte.updateMatrixWorld(true);
+ fonte.traverse(m=>{if(!m.isMesh)return;const g=m.geometry,pos=g.attributes.position,uv=g.attributes.uv,idx=g.index,px=pixels(m.material.map),n=idx?idx.count:pos.count,gi=i=>idx?idx.getX(i):i;
+  for(let t=0;t<n;t+=3){const k=[gi(t),gi(t+1),gi(t+2)];for(let i=0;i<3;i++)v[i].fromBufferAttribute(pos,k[i]).applyMatrix4(m.matrixWorld);
+   const cy=(v[0].y+v[1].y+v[2].y)/3,cx=(v[0].x+v[1].x+v[2].x)/3;if(cy<Y0||cy>Y1||cx<-0.02*alt)continue;
+   const lado=Math.max(v[0].distanceTo(v[1]),v[1].distanceTo(v[2]),v[2].distanceTo(v[0])),N=Math.max(2,Math.ceil(lado/(cel*0.5)));
+   for(let i=0;i<=N;i++)for(let j=0;j<=N-i;j++){const a=i/N,b=j/N,c=1-a-b;p.set(0,0,0).addScaledVector(v[0],a).addScaledVector(v[1],b).addScaledVector(v[2],c);
+    const u=uv.getX(k[0])*a+uv.getX(k[1])*b+uv.getX(k[2])*c,w=uv.getY(k[0])*a+uv.getY(k[1])*b+uv.getY(k[2])*c,co=cor(px,u,w);
+    const key=ch(p.x,p.y,p.z);if(!mapa.has(key))mapa.set(key,[p.x,p.y,p.z,co[0],co[1],co[2]])}}});
+ const perto=(x,y,z)=>{let best=null,bd=1e9;const ix=Math.round(x/cel),iy=Math.round(y/cel),iz=Math.round(z/cel);
+  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(let c=-1;c<=1;c++){const e=mapa.get((ix+a)+','+(iy+b)+','+(iz+c));if(!e)continue;const d=(e[0]-x)**2+(e[1]-y)**2+(e[2]-z)**2;if(d<bd){bd=d;best=e}}return best};
+ alvo.traverse(m=>{if(!m.isMesh)return;const g=m.geometry,pos=g.attributes.position,uv=g.attributes.uv,idx=g.index;if(!idx||!idx.count)return;
+  const im=m.material.map.image,c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x2=c.getContext('2d',{willReadFrequently:true});x2.drawImage(im,0,0);
+  const d=x2.getImageData(0,0,c.width,c.height),D=d.data,Wd=c.width,Hd=c.height;let mudou=0;
+  for(let t=0;t<idx.count;t+=3){const k=[idx.getX(t),idx.getX(t+1),idx.getX(t+2)];for(let i=0;i<3;i++)v[i].fromBufferAttribute(pos,k[i]).applyMatrix4(m.matrixWorld);
+   const cy=(v[0].y+v[1].y+v[2].y)/3,cx=(v[0].x+v[1].x+v[2].x)/3;if(cy<Y0||cy>Y1||cx<-0.02*alt)continue;
+   const U=k.map(i=>(uv.getX(i)-Math.floor(uv.getX(i)))*Wd),V=k.map(i=>(uv.getY(i)-Math.floor(uv.getY(i)))*Hd);
+   const x0=Math.max(0,Math.floor(Math.min(...U))-1),x1=Math.min(Wd-1,Math.ceil(Math.max(...U))+1),y0=Math.max(0,Math.floor(Math.min(...V))-1),y1=Math.min(Hd-1,Math.ceil(Math.max(...V))+1);
+   const den=(V[1]-V[2])*(U[0]-U[2])+(U[2]-U[1])*(V[0]-V[2]);if(Math.abs(den)<1e-9)continue;
+   for(let py=y0;py<=y1;py++)for(let pxx=x0;pxx<=x1;pxx++){const a=((V[1]-V[2])*(pxx+.5-U[2])+(U[2]-U[1])*(py+.5-V[2]))/den,b=((V[2]-V[0])*(pxx+.5-U[2])+(U[0]-U[2])*(py+.5-V[2]))/den,cc=1-a-b;
+    if(a<-0.02||b<-0.02||cc<-0.02)continue;const i4=(py*Wd+pxx)*4;if(!ehPele([D[i4],D[i4+1],D[i4+2]]))continue; // só pinta por cima de PELE (não mexe em cabelo/gola)
+    p.set(0,0,0).addScaledVector(v[0],a).addScaledVector(v[1],b).addScaledVector(v[2],cc);const e=perto(p.x,p.y,p.z);if(!e)continue;
+    const co=[e[3],e[4],e[5]];if(ehPele(co)||ehBranco(co))continue;D[i4]=co[0];D[i4+1]=co[1];D[i4+2]=co[2];mudou++}}
+  if(mudou){x2.putImageData(d,0,0);const tx=new THREE.CanvasTexture(c);tx.flipY=m.material.map.flipY;tx.colorSpace=m.material.map.colorSpace;tx.wrapS=m.material.map.wrapS;tx.wrapT=m.material.map.wrapT;m.material=m.material.clone();m.material.map=tx}})}
+function gradeDe(obj,alt,y0){const cel=0.006*alt,mapa=new Map(),v=[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()],p=new THREE.Vector3();obj.updateMatrixWorld(true);
+ obj.traverse(m=>{if(!m.isMesh)return;const g=m.geometry,pos=g.attributes.position,idx=g.index,n=idx?idx.count:pos.count,gi=i=>idx?idx.getX(i):i;
+  for(let t=0;t<n;t+=3){for(let i=0;i<3;i++)v[i].fromBufferAttribute(pos,gi(t+i)).applyMatrix4(m.matrixWorld);if((v[0].y+v[1].y+v[2].y)/3<y0*alt)continue;
+   const lado=Math.max(v[0].distanceTo(v[1]),v[1].distanceTo(v[2]),v[2].distanceTo(v[0])),N=Math.max(1,Math.ceil(lado/(cel*0.5)));
+   for(let i=0;i<=N;i++)for(let j=0;j<=N-i;j++){const a=i/N,b=j/N,c=1-a-b;p.set(0,0,0).addScaledVector(v[0],a).addScaledVector(v[1],b).addScaledVector(v[2],c);
+    const k=Math.round(p.x/cel)+','+Math.round(p.y/cel)+','+Math.round(p.z/cel);if(!mapa.has(k))mapa.set(k,[p.x,p.y,p.z])}}});
+ return(x,y,z)=>{let bd=1e9;const ix=Math.round(x/cel),iy=Math.round(y/cel),iz=Math.round(z/cel);
+  for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)for(let c=-2;c<=2;c++){const e=mapa.get((ix+a)+','+(iy+b)+','+(iz+c));if(!e)continue;const d=(e[0]-x)**2+(e[1]-y)**2+(e[2]-z)**2;if(d<bd)bd=d}return Math.sqrt(bd)/alt}}
+const CORTE=0.862; // logo abaixo do queixo
+(async()=>{
+ const roupa=q.get('roupa')||'roupa-camiseta-branca',cab=q.get('cabelo'),bar=q.get('barba');
+ const base=norm(await load('roupa-camiseta-branca'));
+ const R=norm(await load(roupa));const boneco=new THREE.Group();
+ const usa=async nome=>{const P=norm(await load(nome));const e=base.larg/P.larg;P.g.scale.setScalar(e);P.g.updateMatrixWorld(true);return P};
+ // CABEÇA: sem barba é a da própria roupa (inteira, sem emenda); com barba é a cabeça INTEIRA do boneco da barba (barba já vem nela).
+ let cabeca;
+ if(bar){boneco.add(filtra(R.g,base.alt,(y,pele,branco,raio)=>!((y>CORTE&&pele)||(y>CORTE+0.02&&raio<0.09))));
+  const P=await usa(bar);cabeca=filtra(P.g,base.alt,(y,pele,branco)=>y>=CORTE&&!branco);boneco.add(cabeca)}
+ else{boneco.add(R.g);cabeca=R.g}
+ // CABELO: casca de cabelo do boneco do cabelo por cima da cabeça. Pra careca não furar o cabelo, o crânio de baixo encolhe um pouco.
+ if(cab){boneco.updateMatrixWorld(true);
+  if(cabeca===R.g){boneco.remove(R.g);cabeca=filtra(R.g,base.alt,()=>true);boneco.add(cabeca)}
+  const alt=base.alt,cy=0.94*alt,v=new THREE.Vector3();
+  cabeca.traverse(m=>{if(!m.isMesh)return;m.geometry=m.geometry.clone();const pos=m.geometry.attributes.position.clone();m.geometry.setAttribute('position',pos);const inv=m.matrixWorld.clone().invert();
+   for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(m.matrixWorld);const yn=v.y/alt;
+    // encolhe só o couro cabeludo: acima da testa, e atrás das orelhas; rosto e orelhas ficam
+    let f=0;if(yn>0.925)f=Math.min(1,(yn-0.925)/0.02);else if(v.x/alt<-0.02&&yn>0.885)f=Math.min(1,(-v.x/alt-0.02)/0.02);
+    if(f>0){const k=1-0.20*f;v.x*=k;v.z*=k;v.y=cy+(v.y-cy)*k;v.applyMatrix4(inv);pos.setXYZ(i,v.x,v.y,v.z)}}
+   pos.needsUpdate=true});
+  boneco.updateMatrixWorld(true);const dist=gradeDe(cabeca,alt,0.78);const P=await usa(cab);
+  boneco.add(filtra(P.g,alt,(y,pele,branco,raio,nP,x,c)=>{if(y<0.62||raio>0.15||branco)return false;const d=dist(c[0],c[1],c[2]);
+   const couro=y>0.925||(x<-0.02&&y>0.885);return d>0.0085||(couro&&d>0.002)||(!pele&&d>0.002&&y>0.80)}))}
+ const piv=new THREE.Group();piv.add(boneco);s.add(piv);
+ const zoom=q.get('zoom'),alt=base.alt;
+ const N=4,o=-Math.PI/2,angs=[o,o+Math.PI/4,o+Math.PI/2,o+Math.PI];r.autoClear=false;r.clear();
+ for(let i=0;i<N;i++){const cam=new THREE.PerspectiveCamera(30,(W/N)/H,0.01,100);
+  if(zoom){cam.position.set(0,alt*0.90,alt*0.85);cam.lookAt(0,alt*0.90,0)}else{cam.position.set(0,alt*0.5,alt*2.2);cam.lookAt(0,alt*0.5,0)}
+  piv.rotation.y=angs[i];r.setViewport(i*W/N,0,W/N,H);r.setScissor(i*W/N,0,W/N,H);r.setScissorTest(true);r.render(s,cam)}
+ document.title='ok';
+})().catch(e=>{document.title='erro '+e;console.error(e)});
+</script></body></html>

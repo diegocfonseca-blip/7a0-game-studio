@@ -1,7 +1,12 @@
 import {withCupPlans} from './copa-planos'
+import { QuemEJogador } from './quem-e-jogador'
+import { tamTime } from './futsal-modo'
+import './copa-lado.css'
+import { AbasCopaAntiga } from './copa-abas-antiga'
 import {FootballLibertaCupView} from './football-cup-liberta'
+import { FimCopaCtx } from './football-cup-view'
 import type {CupPenaltyPresentation} from './football-cup-world'
-import { useOwnerLayout,useOwnerFootballPilot, OwnerPlayback, OwnerChampionBanner } from './owner-online-visual'
+import { useOwnerLayout,useOwnerFootballPilot,useOwnerFootballAvailable, OwnerPlayback, OwnerChampionBanner, CampeaoCinemaDe } from './owner-online-visual'
 import { MASCOTES, mascoteKeyDoTime } from './mascotes'
 // ─── 🏆 LIGA + LIBERTADORES NA SALA ONLINE (Diego 19/11) ──────────────────────
 //
@@ -37,14 +42,18 @@ import { tr, getLang, ordinal } from './lang'
 import { agoraSala } from './relogio'
 import { CompetitionStage, CompetitionMatch, AberturaCopa, ResumoFase, ArtilheiroCopaCard, type AberturaFase, type ArtilheiroLinha } from './online-match-visual'
 import { RESUMO_MS, respiroAntes } from './copa-passos'
+import { finalSegura } from './cenas-sala' // 🚌⏸️ 02/12: o dono espera os ônibus da final
 import './online-match-visual.css'
 import { Penaltis2D } from './campo2d-penaltis-react'
 import type { ConfigPenaltisCampo, EstadoPenaltisCampo } from './campo2d-penaltis'
 import { LiveScoreCard, PensShootout, pensRevealDelay, useApitoDeLargada, FaixaPlacarMini, usePlacarFora } from './pyramidseason'
-import { ChatWidget, GiroDaRodada, TrocaCampo2DSala, CardCollectPrompt } from './screens'
+import { SoNoManual, ChatWidget, GiroDaRodada, TrocaCampo2DSala, CardCollectPrompt } from './screens'
 import { startCrowd, stopCrowd } from './sound'
+import { corDoClubeReal } from './cores-clubes-reais' // 🎽 26/11: camisa do clube no Campo 2D
 import { SeloClube } from './selo-clube'
-import { CMModal, ConvocacaoScreen, type Formation } from './copa-mundo'
+import { clubesLiberta as _clubesS, melhorClubeLiberta as _melhorS, paisDoClubeLiberta } from './liberta-sala'
+import { SorteioAoVivo, PalcoAntesDoSorteio, montaSorteio, urnaDeClubes, ehDadosSorteio, duracaoSorteioMs, pistaDoPais, pistaDoCraque, type DadosSorteio } from './sorteio-clubes'
+import { CMModal, ConvocacaoScreen, ConvocacaoAoVivo, useGravaRascunho, rascunhoValido, type Formation } from './copa-mundo'
 import { RelogioConvocacao, SEG_CONVOCA_SALA } from './relogio-convocacao'
 import { NaoSai, useChamaNaVez, CartaoSuaVez, AvisoDupla } from './proxima-competicao'
 import { quemAgePorAssento, minhaDuplaNaCopa, duplaDoAssento, quemAgePeloEstado, soQuemEstaNaSala, minhaDuplaPeloEstado, duplaDoAssentoPeloEstado, type DuplaDoEstado } from './dupla-copa'
@@ -72,12 +81,12 @@ const SEG_CONVOCA = SEG_CONVOCA_SALA
 
 type Pick = PickLiberta
 const temClube = (p?: Pick | null): p is Pick => !!p && typeof p.pais === 'string' && !!p.pais
-const temTime = (p?: Pick | null) => !!p && Array.isArray(p.xiKeys) && p.xiKeys.length === 11
+const temTime = (p?: Pick | null) => !!p && Array.isArray(p.xiKeys) && p.xiKeys.length === tamTime()
 const chaveCarta = (c: { name: string; club: string; year: number }) => `${c.name}|${c.club}|${c.year}`
 
-type Fase = 'aviso' | 'bandeira' | 'banner' | 'convocacao' | 'torneio'
+type Fase = 'aviso' | 'sorteio' | 'bandeira' | 'banner' | 'convocacao' | 'torneio'
 interface LinhaFase { edicao: number; seed: number; fase: Fase; vez_uid: string | null; ate: string | null; times: TimeLiberta[] | null; campeao: string | null }
-interface LinhaSala { user_id: string; player_index: number; manager_name: string; copa: Pick | null; dupla_partner_of?: string | null; dupla_categories?: Record<string, string> | null }
+interface LinhaSala { user_id: string; player_index: number; manager_name: string; copa: Pick | null; dupla_partner_of?: string | null; dupla_categories?: Record<string, string> | null; copa_rascunho?: unknown }
 
 const segundosAte = (ate?: string | null) => (ate ? Math.max(0, Math.ceil((new Date(ate).getTime() - agoraSala()) / 1000)) : 0)
 
@@ -115,8 +124,12 @@ function useRelogioLiberta(roomId: string, edicao: number, seed: number, isHost:
   }, [roomId, edicao, seed, isHost, semBanco])
   useEffect(() => {
     void rpc(isHost ? 'init' : 'read')
-    const iv = setInterval(() => { void rpc(isHost && !atual.current ? 'init' : 'read') }, 2000)
-    return () => clearInterval(iv)
+    // 📡 02/12 (vigia: 2 convidados da Sala do Pio com ~1.800 leituras/h do relógio cada): não pergunta com a aba escondida (ao voltar,
+    // o 'visibilitychange' lê na hora) nem depois que a copa ACABOU (o relógio parado no último passo não muda mais).
+    const iv = setInterval(() => { if (typeof document !== 'undefined' && document.hidden) return; const r = atual.current; if (r && !r.running && r.step >= LIB.FIM) return; void rpc(isHost && !atual.current ? 'init' : 'read') }, 2000)
+    const volta = () => { if (!document.hidden) void rpc('read') }
+    document.addEventListener('visibilitychange', volta)
+    return () => { clearInterval(iv); document.removeEventListener('visibilitychange', volta) }
   }, [rpc, isHost])
   useEffect(() => {
     const t = setInterval(() => {
@@ -126,7 +139,7 @@ function useRelogioLiberta(roomId: string, edicao: number, seed: number, isHost:
       if (!isHost || !r) return
       const pronto2D = r.running ? true : prepara2D()
       if (r.running) { const due = fimDoPassoMs(r, doisDDoPasso(r) ?? doisD, extra.current(r.step)); if (agora >= due && !seguraPelaDisputa(due, agora)) void rpc('finish') }
-      else if (!r.manual && r.step < LIB.FIM && agora >= Date.parse(r.updated_at) + respiroAntes(libRodaBola(r.step + 1), r.step, libComResumo(r.step + 1)) && pronto2D) void rpc('next')
+      else if (!r.manual && r.step < LIB.FIM && agora >= Date.parse(r.updated_at) + respiroAntes(libRodaBola(r.step + 1), r.step, libComResumo(r.step + 1), r.step + 1 === LIB.FINAL) && pronto2D && !finalSegura()) void rpc('next') // 🚌⏸️ 02/12: os ônibus da final seguram o apito até acabar (ou o dono pular)
     }, 250)
     return () => clearInterval(t)
   }, [isHost, rpc, doisD, prepara2D])
@@ -193,7 +206,9 @@ export function EscolheClube({ pegos, seg, aoConfirmar }: { pegos: Map<string, s
 }
 
 // ─── 🚪 O PORTÃO: o que a sala vê quando a liga acaba ─────────────────────────
-export function LibertaSalaGate({ roomId, souDono, meuUid, classificacao, matchSeed, aoStatus, seasonNo = 1, aoRemover, assentos, duplas }: {
+export function LibertaSalaGate({ roomId, souDono, meuUid, classificacao, matchSeed, aoStatus, seasonNo = 1, aoRemover, assentos, duplas, sorteio = false }: {
+  /** 🎲 28/11: o dono escolheu SORTEIO AO VIVO na criação (marca `sorteioClubes` da sala) */
+  sorteio?: boolean
   assentos?: string[]
   duplas?: Record<number, DuplaDoEstado>
   roomId: string
@@ -223,7 +238,7 @@ export function LibertaSalaGate({ roomId, souDono, meuUid, classificacao, matchS
   const ler = useCallback(async () => {
     try {
       const [{ data: pls, error: e1 }, { data: fs, error: e2 }] = await Promise.all([
-        supabase.from('room_players').select('user_id, player_index, manager_name, copa, dupla_partner_of, dupla_categories').eq('room_id', roomId),
+        supabase.from('room_players').select('user_id, player_index, manager_name, copa, dupla_partner_of, dupla_categories, copa_rascunho').eq('room_id', roomId),
         supabase.from('esc_copa_salas').select('edicao, seed, fase, vez_uid, ate, times, campeao').eq('room_id', roomId).eq('edicao', edicao).limit(1),
       ])
       if (e1 || e2 || !pls || !fs) return null
@@ -260,18 +275,26 @@ export function LibertaSalaGate({ roomId, souDono, meuUid, classificacao, matchS
   }, [porEstado, assentos, duplas, linhas, meuUid, presentes])
   const euUid = dupla?.age ?? meuUid
   const soAssisto = !!dupla && dupla.age !== meuUid
+  // 👀 05/12: dupla — quem convoca grava o rascunho; o parceiro só lê e vê o campinho ao vivo
+  const gravaRascunho = useGravaRascunho(roomId, meuUid, !!dupla && !soAssisto)
+  const rascunhoDupla = soAssisto && dupla ? rascunhoValido(linhas.find(l => l.user_id === dupla.age)?.copa_rascunho) : null
   const nomeDe = useMemo(() => new Map(linhas.map(l => [l.user_id, semEmoji(l.manager_name)])), [linhas])
   const picks = useMemo(() => { const m = new Map<string, Pick>(); for (const l of linhas) if (temClube(l.copa)) m.set(l.user_id, l.copa); return m }, [linhas])
   // a FILA: TODOS os times da liga entram (32 vagas ≥ a liga), mas só GENTE escolhe na tela; o bot leva o melhor que sobrou na ficha
   const classificados = useMemo(() => classificacao.slice(0, LIBERTA_VAGAS), [classificacao])
   const fila = useMemo(() => classificados.filter(c => c.humano && uidDe.has(c.id)).map((c, i) => ({ ...c, uid: uidDe.get(c.id)!, vez: i + 1 })), [classificados, uidDe])
+  // 🎲 sorteio ao vivo (28/11): a urna = os N clubes mais fortes (N = técnicos de gente); bot nunca aparece
+  const clubesForteS = useMemo(() => _clubesS(), []) // eslint-disable-line react-hooks/exhaustive-deps
+  const nomeClubeS = (c: string) => c
+  const pistasS = (c: string) => [pistaDoPais(paisDoClubeLiberta(c)), pistaDoCraque(c)].filter((x): x is string => !!x)
+  const dadosSorteio: DadosSorteio | null = fase?.fase === 'sorteio' && ehDadosSorteio(fase.times as unknown) ? fase.times as unknown as DadosSorteio : null
   const pegos = useMemo(() => { const m = new Map<string, string>(); for (const f of fila) { const p = picks.get(f.uid); if (p) m.set(p.pais, f.nome) } return m }, [fila, picks])
   const seg = segundosAte(fase?.ate)
   const minha = euUid ? picks.get(euUid) ?? null : null
   const souAVez = !soAssisto && fase?.fase === 'bandeira' && fase.vez_uid === meuUid && !minha
   const minhaFila = fila.find(f => f.uid === euUid)
   const antesDeMim = minhaFila ? fila.filter(f => f.vez < minhaFila.vez && !picks.get(f.uid)).length : 0
-  const mostraNaoSai = !!minhaFila && !minha && !souAVez && (!fase || fase.fase === 'aviso' || fase.fase === 'bandeira')
+  const mostraNaoSai = !!minhaFila && !minha && !souAVez && (!fase || fase.fase === 'aviso' || fase.fase === 'bandeira') && !sorteio
   const chama = useChamaNaVez(soAssisto ? null : souAVez ? `vez-${fase?.edicao}` : fase?.fase === 'convocacao' && minha && !temTime(minha) ? `convoca-${fase?.edicao}` : null)
 
   // ─── 👑 só o DONO empurra a fase (a vez, o prazo, o castigo de quem dormiu) ───
@@ -285,6 +308,26 @@ export function LibertaSalaGate({ roomId, souDono, meuUid, classificacao, matchS
     const filaAgora = classificados.filter(c => c.humano).map(c => ({ id: c.id, uid: uid.get(c.id) })).filter((x): x is { id: number; uid: string } => !!x.uid)
     const venceu = f.ate ? agoraSala() >= new Date(f.ate).getTime() : true
     const grava = (o: Record<string, unknown>) => supabase.from('esc_copa_salas').update(o).eq('room_id', roomId).eq('edicao', f.edicao)
+    if (f.fase === 'sorteio') {
+      // 🎲 acabou o tempo do sorteio: carimba o clube de cada um (o mesmo campo da escolha) e segue pro banner
+      if (!venceu) return
+      const d = ehDadosSorteio(f.times as unknown) ? f.times as unknown as DadosSorteio : null
+      for (const par of d?.sorteio ?? []) {
+        if (pk.has(par.uid)) continue
+        await supabase.from('room_players').update({ copa: { pais: par.clube, form: '4-3-3', xiKeys: [] } }).eq('room_id', roomId).eq('user_id', par.uid)
+        pk.set(par.uid, { pais: par.clube, form: '4-3-3', xiKeys: [] } as Pick)
+      }
+      // quem chegou depois do sorteio (ou ficou de fora dele) leva o melhor clube que sobrou — nunca fica sem clube
+      for (const x of filaAgora) {
+        if (pk.has(x.uid)) continue
+        const pegosS = new Set([...pk.values()].map(p => p.pais))
+        const cl = _melhorS(pegosS)
+        await supabase.from('room_players').update({ copa: { pais: cl, form: '4-3-3', xiKeys: [] } }).eq('room_id', roomId).eq('user_id', x.uid)
+        pk.set(x.uid, { pais: cl, form: '4-3-3', xiKeys: [] } as Pick)
+      }
+      await grava({ fase: 'banner', vez_uid: null, times: null, ate: new Date(Date.now() + SEG_BANNER * 1000).toISOString() })
+      return
+    }
     if (f.fase === 'aviso') {
       if (!venceu) return
       const primeiro = filaAgora.find(x => !pk.has(x.uid))
@@ -324,6 +367,16 @@ export function LibertaSalaGate({ roomId, souDono, meuUid, classificacao, matchS
       if ((fs ?? []).length > 0) { await ler(); return } // 🛡️ uma copa por temporada
       if (edicao > 1) await supabase.from('room_players').update({ copa: null }).eq('room_id', roomId) // temporada nova, clubes novos
       const primeiro = fila[0]?.uid ?? null
+      if (sorteio && fila.length) {
+        // 🎲 o DONO sorteia uma vez só e grava tudo: todo aparelho mostra o mesmo sorteio no mesmo tempo
+        const dados = montaSorteio(fila.map(x => x.uid), clubesForteS, Date.now() + 1000)
+        const { error: eS } = await supabase.from('esc_copa_salas').insert({
+          room_id: roomId, edicao, seed: Math.floor(Math.random() * 1e9), times: dados, fase: 'sorteio', vez_uid: null,
+          ate: new Date(Date.parse(dados.desde) + duracaoSorteioMs(dados.sorteio.length)).toISOString(),
+        })
+        if (eS) { setErro(tr('Não consegui começar o sorteio agora. Tenta de novo em instantes.', "Couldn't start the draw right now. Try again in a moment.")); return }
+        await ler(); return
+      }
       const { error: e2 } = await supabase.from('esc_copa_salas').insert({
         room_id: roomId, edicao, seed: Math.floor(Math.random() * 1e9), times: null,
         fase: primeiro ? 'aviso' : 'convocacao', vez_uid: null,
@@ -339,7 +392,7 @@ export function LibertaSalaGate({ roomId, souDono, meuUid, classificacao, matchS
   }
   async function gravaTime(xiKeys: string[], form: Formation, parcial = false) {
     if (!meuUid || !minha || soAssisto) return
-    if (!parcial && xiKeys.length !== 11) return
+    if (!parcial && xiKeys.length !== tamTime()) return
     try { await supabase.from('room_players').update({ copa: { ...minha, form, xiKeys } }).eq('room_id', roomId).eq('user_id', meuUid); await ler() } catch { /* idem */ }
   }
 
@@ -361,10 +414,10 @@ export function LibertaSalaGate({ roomId, souDono, meuUid, classificacao, matchS
   }
 
   const daVezNome = fase?.vez_uid ? nomeDe.get(fase.vez_uid) ?? tr('alguém', 'someone') : ''
-  const status = fase?.fase === 'aviso' ? `${tr('A escolha dos clubes começa em', 'Club picks start in')} ${seg}s`
+  const status = fase?.fase === 'sorteio' ? tr('🎲 Sorteio ao vivo dos clubes', '🎲 Live club draw') : !fase && sorteio ? tr('🎲 Esperando o dono iniciar o sorteio', '🎲 Waiting for the host to start the draw') : fase?.fase === 'aviso' ? `${tr('A escolha dos clubes começa em', 'Club picks start in')} ${seg}s`
     : fase?.fase === 'bandeira' ? (souAVez ? tr('É a sua vez de escolher o clube', 'Your turn to pick a club') : `${daVezNome} ${tr('está escolhendo o clube', 'is picking a club')} · ${seg}s`)
     : fase?.fase === 'banner' ? `${tr('A convocação abre em', 'Call-up opens in')} ${seg}s`
-    : fase?.fase === 'convocacao' ? (temTime(minha) ? tr('Seu time está convocado · esperando a turma', 'Your team is called up · waiting for the crew') : soAssisto ? `${dupla!.nomeAge} ${tr('está convocando pela dupla', 'is calling up for your duo')} · ${seg}s` : `${tr('Convoque os seus 11', 'Call up your 11')} · ${seg}s`)
+    : fase?.fase === 'convocacao' ? (temTime(minha) ? tr('Seu time está convocado · esperando a turma', 'Your team is called up · waiting for the crew') : soAssisto ? `${dupla!.nomeAge} ${tr('está convocando pela dupla', 'is calling up for your duo')} · ${seg}s` : `${tr('Convoque o seu time', 'Call up your team')} · ${seg}s`)
     : fase?.fase === 'torneio' ? tr('Competição em andamento', 'Competition in progress')
     : tr('Aguardando o dono abrir a Libertadores', 'Waiting for the host to open the Libertadores')
   const detalhe = tr('32 clubes de verdade · 8 grupos · oitavas, quartas e semi em ida e volta · final em jogo único', '32 real clubs · 8 groups · two-legged round of 16, quarters and semis · one-off final')
@@ -376,9 +429,10 @@ export function LibertaSalaGate({ roomId, souDono, meuUid, classificacao, matchS
       {chama.aberto?.startsWith('vez') && <CartaoSuaVez titulo={tr('Sua vez de escolher!', 'Your turn to pick!')} texto={`${NOME} · ${en ? `you have ${SEG_ESCOLHA}s to pick your club` : `você tem ${SEG_ESCOLHA}s pra pegar o clube`}`} botao={tr('Escolher meu clube', 'Pick my club')} aoFechar={chama.fechar} />}
       <CompetitionStage kind="liberta" title={tr('A LIGA TERMINOU · PRÓXIMA COMPETIÇÃO', 'THE LEAGUE IS OVER · NEXT COMPETITION')} phase={NOME} detail={detalhe} status={status}>
         <div className="ll26-cup-entry">
+        {fase?.fase === 'convocacao' && temTime(minha) && <QuemEJogador />}{/* 🃏 07/12 (Diego: "seja pra 5 ou 11… deve aparecer também aqueles quiz"): o mesmo joguinho da Copa do Mundo e das regionais, enquanto a turma convoca */}
           {soAssisto && dupla && <AvisoDupla quem={dupla.nomeAge} />}
           {mostraNaoSai && <NaoSai minhaVez={minhaFila!.vez} antes={antesDeMim} fase={fase?.fase} seg={seg} segPorVez={SEG_ESCOLHA} />}
-          {!!fila.length && fase?.fase !== 'torneio' && fase?.fase !== 'convocacao' && (
+          {!!fila.length && fase?.fase !== 'torneio' && fase?.fase !== 'convocacao' && !(sorteio && (!fase || fase.fase === 'sorteio')) && (
             <div className="ll27-fila">
               <h3>{tr('ORDEM DA ESCOLHA (PELA TABELA DA LIGA)', 'PICK ORDER (BY THE LEAGUE TABLE)')}</h3>
               {fila.map(f => {
@@ -396,20 +450,22 @@ export function LibertaSalaGate({ roomId, souDono, meuUid, classificacao, matchS
               })}
             </div>
           )}
-          {!fase && lido && (souDono
+          {!fase && lido && sorteio && <PalcoAntesDoSorteio nTecnicos={fila.length} urna={urnaDeClubes(clubesForteS, fila.length)} souDono={souDono} comecando={comecando} aoIniciar={() => { void comecar() }} nomeClube={nomeClubeS} />}
+          {dadosSorteio && <SorteioAoVivo dados={dadosSorteio} meuUid={euUid} nomeClube={nomeClubeS} pistas={pistasS} nomeDe={u => nomeDe.get(u) ?? tr('Técnico', 'Manager')} />}
+          {!fase && lido && !sorteio && (souDono
             ? <>
                 <button className="ll27-portao-botao" disabled={comecando} onClick={() => { void comecar() }}>{comecando ? tr('⏳ Começando…', '⏳ Starting…') : tr('COMEÇAR A 🏆 LIBERTADORES', 'START THE 🏆 LIBERTADORES')}</button>
                 <p style={{ fontSize: 11, fontWeight: 700, color: 'rgba(0,0,0,.6)', margin: '8px 2px 0', lineHeight: 1.45 }}>
-                  {en ? <>From then on the clock runs: <b>{SEG_ESCOLHA}s</b> for each one to pick a club, in table order, then <b>{SEG_CONVOCA}s</b> for everyone to call up their 11 together.</>
-                    : <>A partir daí o relógio corre: <b>{SEG_ESCOLHA}s</b> pra cada um escolher o clube, na ordem da tabela, e depois <b>{SEG_CONVOCA}s</b> pra todo mundo convocar os 11 junto.</>}
+                  {en ? <>From then on the clock runs: <b>{SEG_ESCOLHA}s</b> for each one to pick a club, in table order, then <b>{SEG_CONVOCA}s</b> for everyone to call up their team together.</>
+                    : <>A partir daí o relógio corre: <b>{SEG_ESCOLHA}s</b> pra cada um escolher o clube, na ordem da tabela, e depois <b>{SEG_CONVOCA}s</b> pra todo mundo convocar o time junto.</>}
                 </p>
               </>
             : <p className="ll27-portao-aviso">{tr('⏳ O dono da sala abre a Libertadores — segura aí.', '⏳ The room owner opens the Libertadores — hang on.')}</p>)}
           <details className="ll26-format" style={{ marginTop: fase ? 0 : 6 }}>
             <summary>{tr('REGULAMENTO', 'FORMAT')}</summary>
             <p>{en
-              ? `${LIBERTA_VAGAS} real South American clubs. Every league team picks a club in table order (bots take the best one left) and calls up 11 from that club's cards; the machine fills the rest with the strongest clubs nobody picked. 8 groups of 4, home and away (6 rounds); the top 2 go through. Round of 16: group winner × runner-up of another group (draw), 2nd leg at the winner's home. Round of 16, quarters and semis over two legs (aggregate; level = penalties, no away goals). One-off final, draw = penalties. Tiebreak: points → wins → goal difference → goals.`
-              : `${LIBERTA_VAGAS} clubes sul-americanos de verdade. Todo time da liga escolhe um clube na ordem da tabela (o bot leva o melhor que sobrou) e convoca 11 das cartas dele; a máquina completa com os clubes mais fortes que ninguém pegou. 8 grupos de 4, turno e returno (6 rodadas); passam os 2 primeiros. Oitavas: 1º de grupo × 2º de outro grupo (sorteio), volta na casa do 1º. Oitavas, quartas e semi em ida e volta (soma dos gols; empate = pênaltis, sem gol fora). Final em jogo único, empate = pênaltis. Desempate: pontos → vitórias → saldo → gols.`}</p>
+              ? `${LIBERTA_VAGAS} real South American clubs. Every league team picks a club in table order (bots take the best one left) and calls up a team from that club's cards; the machine fills the rest with the strongest clubs nobody picked. 8 groups of 4, home and away (6 rounds); the top 2 go through. Round of 16: group winner × runner-up of another group (draw), 2nd leg at the winner's home. Round of 16, quarters and semis over two legs (aggregate; level = penalties, no away goals). One-off final, draw = penalties. Tiebreak: points → wins → goal difference → goals.`
+              : `${LIBERTA_VAGAS} clubes sul-americanos de verdade. Todo time da liga escolhe um clube na ordem da tabela (o bot leva o melhor que sobrou) e convoca o time com as cartas dele; a máquina completa com os clubes mais fortes que ninguém pegou. 8 grupos de 4, turno e returno (6 rodadas); passam os 2 primeiros. Oitavas: 1º de grupo × 2º de outro grupo (sorteio), volta na casa do 1º. Oitavas, quartas e semi em ida e volta (soma dos gols; empate = pênaltis, sem gol fora). Final em jogo único, empate = pênaltis. Desempate: pontos → vitórias → saldo → gols.`}</p>
           </details>
           {fase?.fase === 'bandeira' && (souAVez
             ? <EscolheClube pegos={pegos} seg={seg} aoConfirmar={c => { void gravaClube(c) }} />
@@ -427,18 +483,18 @@ export function LibertaSalaGate({ roomId, souDono, meuUid, classificacao, matchS
                 {fase.fase === 'aviso'
                   ? (en ? <>One at a time, in <b>league table order</b>: each one has <b>{SEG_ESCOLHA} seconds</b> to pick a club.<br />⚠️ Didn't pick in time? The system gives you the <b>worst club left</b>.</>
                     : <>Um de cada vez, na <b>ordem da tabela da liga</b>: cada um tem <b>{SEG_ESCOLHA} segundos</b> pra escolher o clube.<br />⚠️ Não escolheu no tempo? O sistema te dá o <b>pior clube que sobrou</b>.</>)
-                  : (en ? <>Now you have <b>{SEG_CONVOCA} seconds</b> to call up <b>11 players</b> from your club.<br />⚠️ Whoever doesn't call up enters with the <b>worst 11</b>.</>
-                    : <>Agora você tem <b>{SEG_CONVOCA} segundos</b> pra convocar <b>11 jogadores</b> do seu clube.<br />⚠️ Quem não convocar entra com os <b>11 piores</b>.</>)}
+                  : (en ? <>Now you have <b>{SEG_CONVOCA} seconds</b> to call up <b>{tamTime()} players</b> from your club.<br />⚠️ Whoever doesn't call up enters with the <b>worst {tamTime()}</b>.</>
+                    : <>Agora você tem <b>{SEG_CONVOCA} segundos</b> pra convocar <b>{tamTime()} jogadores</b> do seu clube.<br />⚠️ Quem não convocar entra com os <b>{tamTime()} piores</b>.</>)}
               </p>
               <Barra seg={seg} total={fase.fase === 'aviso' ? SEG_AVISO : SEG_BANNER} cor="#fff" />
             </div>
           )}
           {fase?.fase === 'convocacao' && (
             <div className="ll27-convoca">
-              <h3>{temTime(minha) ? tr('✅ TIME CONVOCADO', '✅ TEAM CALLED UP') : soAssisto ? (en ? `⏳ ${dupla!.nomeAge.toUpperCase()} IS CALLING UP THE 11` : `⏳ ${dupla!.nomeAge.toUpperCase()} ESTÁ CONVOCANDO OS 11`) : tr('⚽ CONVOQUE OS 11', '⚽ CALL UP THE 11')}</h3>
+              <h3>{temTime(minha) ? tr('✅ TIME CONVOCADO', '✅ TEAM CALLED UP') : soAssisto ? (en ? `⏳ ${dupla!.nomeAge.toUpperCase()} IS CALLING UP THE ${tamTime()}` : `⏳ ${dupla!.nomeAge.toUpperCase()} ESTÁ CONVOCANDO OS ${tamTime()}`) : tr(`⚽ CONVOQUE OS ${tamTime()}`, `⚽ CALL UP THE ${tamTime()}`)}</h3>
               <RelogioConvocacao seg={seg} total={SEG_CONVOCA} />
               {minha && !temTime(minha) && !soAssisto && <div style={{ marginTop: 10 }}><button className="ll27-portao-botao verde" onClick={() => setConvocaAberta(true)}>{tr('⚽ VOLTAR PRA CONVOCAÇÃO', '⚽ BACK TO THE CALL-UP')}</button></div>}
-              {temTime(minha) && <p className="ll27-portao-aviso" style={{ marginTop: 8 }}><SeloClube clube={minha!.pais} size={22} /> <b>{minha!.pais}</b> {tr('com 11 no papel. A Libertadores começa quando o tempo acabar (ou quando todo mundo terminar).', 'with 11 on paper. The Libertadores starts when time runs out (or when everyone finishes).')}</p>}
+              {temTime(minha) && <p className="ll27-portao-aviso" style={{ marginTop: 8 }}><SeloClube clube={minha!.pais} size={22} /> <b>{minha!.pais}</b> {tr(`com ${tamTime()} no papel. A Libertadores começa quando o tempo acabar (ou quando todo mundo terminar).`, `with ${tamTime()} on paper. The Libertadores starts when time runs out (or when everyone finishes).`)}</p>}
             </div>
           )}
           {!!erro && <p style={{ fontSize: 11, fontWeight: 800, color: '#B23B2E', margin: '8px 2px 0', lineHeight: 1.4 }}>{erro}</p>}
@@ -457,10 +513,11 @@ export function LibertaSalaGate({ roomId, souDono, meuUid, classificacao, matchS
         </div>
       </CompetitionStage>
 
+      {fase?.fase === 'convocacao' && soAssisto && dupla && minha && !temTime(minha) && <ConvocacaoAoVivo pais={minha.pais} poolPronto={poolDoClube(minha.pais)} emblema={<SeloClube clube={minha.pais} size={26} />} rascunho={rascunhoDupla} nomeAge={dupla.nomeAge} seg={seg} />}
       {/* a convocação (a MESMA tela da Copa do Mundo, com o elenco do clube) abre sozinha */}
       {fase?.fase === 'convocacao' && convocaAberta && minha && !temTime(minha) && !soAssisto && (
         <CMModal>
-          <ConvocacaoScreen pais={minha.pais} poolPronto={poolDoClube(minha.pais)} emblema={<SeloClube clube={minha.pais} size={30} />} rotuloTime={tr('seu clube', 'your club')} prazoSeg={seg}
+          <ConvocacaoScreen pais={minha.pais} poolPronto={poolDoClube(minha.pais)} emblema={<SeloClube clube={minha.pais} size={30} />} rotuloTime={tr('seu clube', 'your club')} prazoSeg={seg} aoMudar={gravaRascunho}
             fecharam={{ total: picks.size, nomes: [...picks].filter(([, p]) => temTime(p)).map(([u]) => nomeDe.get(u) ?? '').filter(Boolean) }}
             onBack={() => setConvocaAberta(false)}
             aoEstourar={(parcial, f) => { setConvocaAberta(false); void gravaTime(parcial.map(chaveCarta), f, true) }}
@@ -510,6 +567,7 @@ export function LibertaSalaTorneio({ ficha, roomId, meuUid, souDono, aoCampeao, 
   const mundoRef = useRef<MundoLiberta | null>(null)
   const festaKey = `esc-festa-libsala-${roomId}-${ficha.edicao}`
   const [festaVista, setFestaVista] = useState(() => { try { return sessionStorage.getItem(festaKey) === '1' } catch { return false } })
+  const [pacoteSt, setPacoteSt] = useState<string>('checking') // 🚪 09/12: status do pacote do campeão (fim automático da copa)
   const temGente = (h: number, a: number) => !!(entrants[h].humano || entrants[a].humano)
   // 🥅 o tempo dos pênaltis entra no `extra` do passo: só na VOLTA (agregado empatado) e na final
   const extraDoPasso = (s: number) => {
@@ -566,6 +624,7 @@ export function LibertaSalaTorneio({ ficha, roomId, meuUid, souDono, aoCampeao, 
 
   const ownerVisual = useOwnerLayout()
   const cupPilot=useOwnerFootballPilot()
+  const cupFeatures=useOwnerFootballAvailable()
   const done = step >= LIB.FIM
   const finalVista = step >= LIB.FINAL && liveDone
   const avisou = useRef(false)
@@ -587,7 +646,7 @@ export function LibertaSalaTorneio({ ficha, roomId, meuUid, souDono, aoCampeao, 
 
   const live = (h: number, a: number, ev: GolRegional[], pen?: CupPenaltyPresentation) => (
     <PlacarQueGruda min={Math.min(93, liveMin)} fim={liveDone} home={entrants[h].pais} away={entrants[a].pais} goals={golsAte(ev)} youIsHome={isYou(h)}>
-      <LiveScoreCard broadcastTransition={cupPilot?abertura:undefined} penaltyPanel={pen?.panel} neutro={!isYou(h)&&!isYou(a)} disputaPenaltis={pen?.sessao} estadoPenaltis={pen?.estado} enhancedOnline displayMinute={relogio ? liveMin : undefined} homeName={entrants[h].pais} awayName={entrants[a].pais} homeColor={GREEN} awayColor="#C2452F"
+      <LiveScoreCard broadcastTransition={cupPilot?abertura:undefined} penaltyPanel={pen?.panel} neutro={!isYou(h)&&!isYou(a)} disputaPenaltis={pen?.sessao} estadoPenaltis={pen?.estado} enhancedOnline displayMinute={relogio ? liveMin : undefined} homeName={entrants[h].pais} awayName={entrants[a].pais} homeColor={c2d ? corDoClubeReal(entrants[h].pais) : GREEN} awayColor={c2d ? corDoClubeReal(entrants[a].pais) : "#C2452F"}
         homeOwner={dono(h)} awayOwner={dono(a)} homeEmblem={sel(h, 58)} awayEmblem={sel(a, 58)}
         youIsHome={isYou(h)} goals={ev} roundKey={step} roundMs={roundMs} finished={liveDone} footTint={{ bg: '#FFF3C2', border: '#f0d98a', holo: 0.5 }} elencos={{ casa: entrants[h].xi, fora: entrants[a].xi }} />
     </PlacarQueGruda>
@@ -658,10 +717,11 @@ export function LibertaSalaTorneio({ ficha, roomId, meuUid, souDono, aoCampeao, 
               : <><option value={0.25}>¼×</option><option value={0.5}>½×</option><option value={1}>Normal</option><option value={2}>2×</option><option value={3}>3×</option><option value={4}>4×</option></>}
           </select>
         </div>
-        <div className="ll27-world-rhythm ll31-tournament-actions">
+        {/* 🎮 07/12 (Diego): Próxima/Pular só no MANUAL (ou sala Stream) — no automático o painel não tem botão de pular */}
+          <SoNoManual manual={!!relogio.row.manual}><div className="ll27-world-rhythm ll31-tournament-actions">
           <button className="primary" disabled={relogio.busy || !liveDone || done} onClick={() => void relogio.command('next')}>{proximoRotulo}</button>
           <button disabled={relogio.busy} onClick={() => void relogio.command(relogio.row?.running ? 'skip' : 'next')}>{tr('PULAR', 'SKIP')}</button>
-        </div>
+        </div></SoNoManual>
       </> : <p style={{ fontSize: 11, fontWeight: 700, margin: 0 }}>{tr('Ritmo da sala', 'Room pace')}: {relogio.row.manual ? 'manual' : tr('automático', 'auto')} · {c2d ? vel2dBanco(relogio.row.manual, relogio.row.vel2d) : relogio.row.speed}× · {tr('controlado pelo host', 'controlled by the host')}</p>}
       {!done && <TrocaCampo2DSala />}
     </section>
@@ -688,7 +748,7 @@ export function LibertaSalaTorneio({ ficha, roomId, meuUid, souDono, aoCampeao, 
     const lista = [...meus, ...outros.slice(0, proxPasso === LIB.OIT_IDA ? 8 : 5)] // 🎲 antes das oitavas, o sorteio inteiro
     const confrontos = lista.map(j => ({ home: entrants[j.h].pais, away: entrants[j.a].pais, mine: isYou(j.h) || isYou(j.a), homeCrest: sel(j.h, 30), awayCrest: sel(j.a, 30) }))
     const comResumo = libComResumo(proxPasso)
-    const respiro = respiroAntes(true, step, comResumo)
+    const respiro = respiroAntes(true, step, comResumo, proxPasso === LIB.FINAL)
     const seg = relogio?.row ? (relogio.row.manual ? null : Math.max(0, Math.ceil((Date.parse(relogio.row.updated_at) + respiro - relogio.now) / 1000))) : null
     const espera = relogio?.row?.manual ? (relogio.isHost ? tr('▶️ Dê a largada nos controles', '▶️ Kick off from the controls') : tr('⏳ O host dá a largada', '⏳ The host kicks off')) : tr('⚽ Já vai rolar…', '⚽ About to kick off…')
     const total = Math.ceil(respiro / 1000)
@@ -706,7 +766,7 @@ export function LibertaSalaTorneio({ ficha, roomId, meuUid, souDono, aoCampeao, 
       return <ResumoFase titulo={titulo} passaram={passaram} cairam={cairam} proxima={proxima} seg={seg} total={total} cor={OURO_LIB} espera={espera} />
     }
     // 🎬 TÚNEL DA FINAL na paleta da Libertadores
-    if (proxPasso === LIB.FINAL) return <TunelFinal comp="liberta" seg={seg} total={total} espera={espera} casa={{ nome: entrants[mundo.final.h].pais, crest: sel(mundo.final.h, 92) }} fora={{ nome: entrants[mundo.final.a].pais, crest: sel(mundo.final.a, 92) }} />
+    if (proxPasso === LIB.FINAL) return <TunelFinal onibus podePular={!!relogio?.isHost} comp="liberta" seg={seg} total={total} espera={espera} casa={{ nome: entrants[mundo.final.h].pais, crest: sel(mundo.final.h, 92) }} fora={{ nome: entrants[mundo.final.a].pais, crest: sel(mundo.final.a, 92) }} />
     return <AberturaCopa fases={fases} confrontos={confrontos} mais={Math.max(0, jogosProx.length - lista.length)} seg={seg} total={total} cor={OURO_LIB} espera={espera} />
   })() : null
 
@@ -723,37 +783,41 @@ export function LibertaSalaTorneio({ ficha, roomId, meuUid, souDono, aoCampeao, 
   )
 
   const cupPlan=meuUid&&relogio?.row?{key:`${roomId}:${ficha.edicao}:${ficha.seed}:${meuUid}`,uid:meuUid,step,minute:liveMin,running:relogio.row.running,duration:relogio.row.duration_ms,hasMatch:jogosDoPasso(mundo,step).some(g=>isYou(g.h)||isYou(g.a)),enabled:tat.plansEnabled&&tat.pronto,rows:tat.planos,legacy:tat.minha,activePosture:qual?.(entrants.findIndex(e=>e.you),step)??'equilibrio',send:tat.enviarPlano}:undefined
-  if(cupPilot)return <Campo2DDoPassoCtx.Provider value={doisDDoPasso(relogio?.row)}><TemaCompCtx.Provider value="liberta"><FootballLibertaCupView world={mundo} entrants={entrants} step={step} minute={liveMin} finished={liveDone} field={c2d} renderMatch={(g,pc)=>live(g.h,g.a,g.ev,pc)} transition={abertura} controls={controles} tactics={comTatica&&relogio?.row&&!!meuUid&&ficha.times.some(t=>t.uid===meuUid)&&step<=LIB.FINAL?<CartaoTaticaCopa plan={cupPlan} minha={tat.minha} podeEscolher={tat.podeEscolher} aviso={tat.aviso} onEscolher={t=>void tat.escolher(t)}/>:null} onClose={aoFechar} tournamentKey={`liberta:${roomId}:${ficha.seed}:${ficha.edicao}`} ceremony={<>
-    {finalVista&&isYou(mundo.campeao)&&<CardCollectPrompt motivo="Libertadores" seasonKey={`libsala:${roomId}:${ficha.seed}:${ficha.edicao}`} origin="online"/>}
+  // 🚪 09/12: fim pronto = copa acabou + festa vista + pacote do campeão aberto (a tela volta sozinha pra sala — football-cup-view)
+  const fimPronto = done && festaVista && (!isYou(mundo.campeao) || pacoteSt === 'revealed' || pacoteSt === 'noauth')
+  if(cupPilot)return <Campo2DDoPassoCtx.Provider value={doisDDoPasso(relogio?.row)}><TemaCompCtx.Provider value="liberta"><FimCopaCtx.Provider value={fimPronto}><FootballLibertaCupView done={done} world={mundo} entrants={entrants} step={step} minute={liveMin} finished={liveDone} field={c2d} renderMatch={(g,pc)=>live(g.h,g.a,g.ev,pc)} transition={abertura} controls={controles} tactics={comTatica&&relogio?.row&&!!meuUid&&ficha.times.some(t=>t.uid===meuUid)&&step<=LIB.FINAL?<CartaoTaticaCopa plan={cupPlan} minha={tat.minha} podeEscolher={tat.podeEscolher} aviso={tat.aviso} onEscolher={t=>void tat.escolher(t)}/>:null} onClose={aoFechar} tournamentKey={`liberta:${roomId}:${ficha.seed}:${ficha.edicao}`} ceremony={<>
+    {finalVista&&isYou(mundo.campeao)&&<CardCollectPrompt motivo="Libertadores" seasonKey={`libsala:${roomId}:${ficha.seed}:${ficha.edicao}`} origin="online" onStatus={setPacoteSt}/>}
     {done && !festaVista && <FestaCampeao comp="liberta" nome={entrants[mundo.campeao].pais} crest={sel(mundo.campeao, 150)}
         mascote={ownerVisual ? MASCOTES[mascoteKeyDoTime(entrants[mundo.campeao].club) ?? ''] : undefined} lendas={ownerVisual ? entrants[mundo.campeao].xi.filter(c => c.fame >= 5).map(c => ({ nome: c.name, club: c.club, year: c.year })) : undefined} souCampeao={isYou(mundo.campeao)} souVice={isYou(mundo.final.h) || isYou(mundo.final.a)} onDone={() => { setFestaVista(true); try { sessionStorage.setItem(festaKey, '1') } catch { /* segue */ } }}
         artilheiro={(() => { const r = artilhariaLiberta(mundo)[0]; return r && r.goals > 0 ? { nome: r.name, time: entrants[r.team].pais, n: r.goals } : null })()}
         garcom={(() => { const r = garconsLiberta(mundo)[0]; return r && r.assists > 0 ? { nome: r.name, time: entrants[r.team].pais, n: r.assists } : null })()} />}
-    {done&&<OwnerChampionBanner title={NOME} name={entrants[mundo.campeao].pais} crest={sel(mundo.campeao,52)} trophy={<Trofeu comp="liberta" size={160}/>} own={isYou(mundo.campeao)} legends={entrants[mundo.campeao].xi.filter(c=>c.fame>=5).map(c=>({nome:c.name,club:c.club,year:c.year}))} mascot={MASCOTES[mascoteKeyDoTime(entrants[mundo.campeao].club)??'']}/>}
-  </>}/></TemaCompCtx.Provider></Campo2DDoPassoCtx.Provider>
+    {done&&<OwnerChampionBanner uid={entrants[mundo.campeao].uid} title={NOME} name={entrants[mundo.campeao].pais} crest={sel(mundo.campeao,52)} trophy={<Trofeu comp="liberta" size={160}/>} own={isYou(mundo.campeao)} legends={entrants[mundo.campeao].xi.filter(c=>c.fame>=5).map(c=>({nome:c.name,club:c.club,year:c.year}))} mascot={MASCOTES[mascoteKeyDoTime(entrants[mundo.campeao].club)??'']}/>}
+  </>}/></FimCopaCtx.Provider></TemaCompCtx.Provider></Campo2DDoPassoCtx.Provider>
   return (
     <Campo2DDoPassoCtx.Provider value={doisDDoPasso(relogio?.row)}>
     <TemaCompCtx.Provider value="liberta">
+      <AbasCopaAntiga entrants={entrants} crest={(i, n) => sel(i, n)} chave={`libsala:${roomId}:${ficha.seed}:${ficha.edicao}:${step}`}
+        jogosVistos={Array.from({ length: Math.min(step, LIB.FINAL) }, (_, k) => k + 1).filter(p => p < step || liveDone).flatMap(p => jogosDoPasso(mundo, p).map(j => ({ h: j.h, a: j.a, ev: j.ev })))}>
       <CompetitionStage kind="liberta" title={NOME.toUpperCase()} phase={etapa} detail={tr('8 grupos em turno e returno · ida e volta até a semi · final única', '8 groups home and away · two legs until the semis · one-off final')}>{abertura}</CompetitionStage>
       <GiroDaRodada cinema />
       {/* ⚔️ o cartão de tática — só pra quem tem clube nesta copa e enquanto ainda falta jogo (igual às regionais) */}
-      {comTatica && relogio?.row && !!meuUid && ficha.times.some(t => t.uid === meuUid) && relogio.row.step < LIB.FINAL && <CartaoTaticaCopa minha={tat.minha} podeEscolher={tat.podeEscolher} aviso={tat.aviso} onEscolher={t => void tat.escolher(t)} />}
+      <div className="copa-partida">{comTatica && relogio?.row && !!meuUid && ficha.times.some(t => t.uid === meuUid) && (cupFeatures ? relogio.row.step <= LIB.FINAL : relogio.row.step < LIB.FINAL) && <CartaoTaticaCopa plan={cupPlan} minha={tat.minha} podeEscolher={tat.podeEscolher} aviso={tat.aviso} onEscolher={t => void tat.escolher(t)} />}</div>
       {/* FASE DE GRUPOS: o meu jogo ao vivo em cima, as 8 tabelas inteiras, os outros jogos da rodada */}
       {step >= 1 && step <= LIB.RODADAS && (() => {
         const rod = mundo.rodadas[rodadaAtual - 1]
         const meu = rod.find(j => isYou(j.h) || isYou(j.a))
         return <>
-          {meu && live(meu.h, meu.a, meu.ev)}
-          {controles}
-          {grupos}
-          <p style={{ ...OSWALD, fontWeight: 900, fontSize: 13, color: GOLD, margin: '4px 0 6px' }}>{tr('⚽ JOGOS DA RODADA', '⚽ MATCHES OF THE ROUND')} {rodadaAtual}</p>
+          {meu && <div className={liveDone ? 'copa-partida' : 'copa-jogo-fixo'}>{live(meu.h, meu.a, meu.ev)}</div>}
+          <div className="copa-partida">{controles}</div>
+          <div data-aba="copa">{grupos}</div>
+          <div className="copa-partida"><p style={{ ...OSWALD, fontWeight: 900, fontSize: 13, color: GOLD, margin: '4px 0 6px' }}>{tr('⚽ JOGOS DA RODADA', '⚽ MATCHES OF THE ROUND')} {rodadaAtual}</p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 6, marginBottom: 10 }}>
             {rod.filter(j => j !== meu).map((j, k) => jogoLinha(j.h, j.a, j.ev, `r${k}`, liveDone ? tr('ENCERRADO', 'FULL TIME') : `${Math.min(90, liveMin)}′ · ${tr('AO VIVO', 'LIVE')}`))}
-          </div>
-          {step === LIB.RODADAS && liveDone && quadroFase('oitavas', mundo.ko[0].ties, false, false)}
+          </div></div>
+          {step === LIB.RODADAS && liveDone && <div data-aba="copa">{quadroFase('oitavas', mundo.ko[0].ties, false, false)}</div>}
         </>
       })()}
-      {step === 0 && <>{controles}{grupos}</>}
+      {step === 0 && <><div className="copa-partida">{controles}</div><div data-aba="copa">{grupos}</div></>}
       {/* MATA-MATA (ida e volta) */}
       {fase && (() => {
         const volta = (step - LIB.OIT_IDA) % 2 === 1
@@ -765,24 +829,24 @@ export function LibertaSalaTorneio({ ficha, roomId, meuUid, souDono, aoCampeao, 
           // agregado do ponto de vista do mandante da VOLTA (t.a): ida (fora) + volta (casa)
           return `${tr('agregado', 'agg.')} ${t.ida.ga + golsDe(g, true)}×${t.ida.gh + golsDe(g, false)}`
         }
-        return <>
+        return <><div className="copa-ko-grid copa-partida">
           {meu && <>
             {meu.tie && volta && <p className="ll27-portao-aviso" style={{ marginBottom: 6 }}>{tr('Ida', '1st leg')}: {entrants[meu.tie.h].pais} {meu.tie.ida.gh}×{meu.tie.ida.ga} {entrants[meu.tie.a].pais} · <b>{ag(meu)}</b></p>}
-            <Penaltis2D config={volta && meu.tie ? cfgPen2D(meu.h, meu.a, meu.tie.pen, `${meu.h}:${meu.a}`) : undefined} ativo={liveMin >= 93 && volta && !!meu.tie?.pen}>{pc => <>
+            <div className={liveDone ? undefined : 'copa-jogo-fixo'}><Penaltis2D config={volta && meu.tie ? cfgPen2D(meu.h, meu.a, meu.tie.pen, `${meu.h}:${meu.a}`) : undefined} ativo={liveMin >= 93 && volta && !!meu.tie?.pen}>{pc => <>
               {live(meu.h, meu.a, meu.ev, pc)}
               {liveMin >= 93 && volta && meu.tie?.pen && blocoPen(meu.h, meu.a, meu.tie.pen, tr('AGREGADO EMPATADO — DECISÃO NOS PÊNALTIS', 'AGGREGATE LEVEL — DECIDED ON PENALTIES'), false, pc.estado)}
-            </>}</Penaltis2D>
+            </>}</Penaltis2D></div>
           </>}
           {controles}
-          <p style={{ ...OSWALD, fontWeight: 900, fontSize: 13, color: GOLD, margin: '4px 0 6px' }}>{nomeFase(fase.tipo)} · {volta ? tr('VOLTA', '2ND LEG') : tr('IDA', '1ST LEG')}</p>
+          <div className="copa-outros-lado"><p style={{ ...OSWALD, fontWeight: 900, fontSize: 13, color: GOLD, margin: '4px 0 6px' }}>{nomeFase(fase.tipo)} · {volta ? tr('VOLTA', '2ND LEG') : tr('IDA', '1ST LEG')}</p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 6, marginBottom: 10 }}>
             {jogos.filter(j => j !== meu).map((j, i) => jogoLinha(j.h, j.a, j.ev, `k${i}`, `${liveDone ? tr('ENCERRADO', 'FULL TIME') : `${Math.min(90, liveMin)}′ · ${tr('AO VIVO', 'LIVE')}`}${volta ? ` · ${ag(j)}` : ` · ${tr('IDA', '1ST LEG')}`}`, volta ? j.tie?.pen : undefined))}
-          </div>
-          {quadroFase(fase.tipo, fase.ties, volta || liveDone, volta && liveDone)}
-        </>
+          </div></div>
+        </div>
+          <div data-aba="copa">{quadroFase(fase.tipo, fase.ties, volta || liveDone, volta && liveDone)}</div></>
       })()}
       {/* PARADA ANTES DA FINAL */}
-      {step === LIB.PAUSA && <>
+      {step === LIB.PAUSA && <div className="copa-partida">
         {controles}
         <div style={{ ...box('#0B0B0B'), color: '#F2E6C8', padding: 14, marginBottom: 10, textAlign: 'center' }}>
           <p style={{ ...OSWALD, fontWeight: 900, fontSize: 13, margin: '0 0 8px', color: OURO_LIB }}>{tr('🏆 A FINAL · JOGO ÚNICO', '🏆 THE FINAL · ONE-OFF')}</p>
@@ -790,23 +854,23 @@ export function LibertaSalaTorneio({ ficha, roomId, meuUid, souDono, aoCampeao, 
             {sel(mundo.final.h, 40)} {entrants[mundo.final.h].pais} <span style={{ color: OURO_LIB }}>×</span> {entrants[mundo.final.a].pais} {sel(mundo.final.a, 40)}
           </div>
         </div>
-      </>}
+      </div>}
       {/* A FINAL */}
       {step === LIB.FINAL && (() => {
         const f = mundo.final
-        return <>
-          <Penaltis2D config={cfgPen2D(f.h, f.a, f.pen, 'final')} ativo={liveMin >= 93 && !!f.pen}>{pc => <>
+        return <div className="copa-partida">
+          <div className={liveDone ? undefined : 'copa-jogo-fixo'}><Penaltis2D config={cfgPen2D(f.h, f.a, f.pen, 'final')} ativo={liveMin >= 93 && !!f.pen}>{pc => <>
             {live(f.h, f.a, f.ev, pc)}
             {liveMin >= 93 && f.pen && blocoPen(f.h, f.a, f.pen, `${f.g[0]}×${f.g[1]} ${tr('NO TEMPO NORMAL — DECISÃO NOS PÊNALTIS', 'AFTER 90 MINUTES — DECIDED ON PENALTIES')}`, true, pc.estado)}
-          </>}</Penaltis2D>
+          </>}</Penaltis2D></div>
           {controles}
-        </>
+        </div>
       })()}
       {/* fases que já passaram, recolhidas */}
-      {mundo.ko.map((f, i) => step > LIB.OIT_IDA + 2 * i + 1 && (
+      <div data-aba="copa">{mundo.ko.map((f, i) => step > LIB.OIT_IDA + 2 * i + 1 && (
         <details key={f.tipo} className="ll26-bracket-history"><summary>{nomeFase(f.tipo)} · {tr('RESULTADOS', 'RESULTS')}</summary>{quadroFase(f.tipo, f.ties, true, true)}</details>
       ))}
-      {step > LIB.RODADAS && <details className="ll26-bracket-history"><summary>{tr('FASE DE GRUPOS · AS 8 TABELAS', 'GROUP STAGE · ALL 8 TABLES')}</summary>{grupos}</details>}
+      {step > LIB.RODADAS && <details className="ll26-bracket-history"><summary>{tr('FASE DE GRUPOS · AS 8 TABELAS', 'GROUP STAGE · ALL 8 TABLES')}</summary>{grupos}</details>}</div>
       {done && controles}
       {/* CERIMÔNIA */}
       {finalVista && isYou(mundo.campeao) && <CardCollectPrompt
@@ -821,7 +885,8 @@ export function LibertaSalaTorneio({ ficha, roomId, meuUid, souDono, aoCampeao, 
         const art = artilhariaLiberta(mundo).slice(0, 3)
         const linhaFinal = `${entrants[fin.h].pais} ${fin.g[0]}×${fin.g[1]} ${entrants[fin.a].pais}${fin.pen ? ` (${tr('pên.', 'pens')} ${fin.pen[0]}×${fin.pen[1]})` : ''}`
         return <>
-          {ownerVisual ? <OwnerChampionBanner title={NOME} name={entrants[c].pais} crest={sel(c, 52)} trophy={<Trofeu comp="liberta" size={210} />} own={isYou(c)} legends={entrants[c].xi.filter(x => x.fame >= 5).map(x => ({ nome: x.name, club: x.club, year: x.year }))} mascot={MASCOTES[mascoteKeyDoTime(entrants[c].club) ?? '']} line={`${tr('Final', 'Final')}: ${linhaFinal}`} /> : (
+          <CampeaoCinemaDe sala comp={'liberta'} uid={entrants[c].uid} tecnico={entrants[c].humano?entrants[c].club:undefined} title={NOME} name={entrants[c].pais} crest={sel(c, 52)} legends={entrants[c].xi.filter(x => x.fame >= 5).map(x => ({ nome: x.name, club: x.club, year: x.year }))} mascot={MASCOTES[mascoteKeyDoTime(entrants[c].club) ?? '']}/>
+          {ownerVisual ? <OwnerChampionBanner uid={entrants[c].uid} title={NOME} name={entrants[c].pais} crest={sel(c, 52)} trophy={<Trofeu comp="liberta" size={210} />} own={isYou(c)} legends={entrants[c].xi.filter(x => x.fame >= 5).map(x => ({ nome: x.name, club: x.club, year: x.year }))} mascot={MASCOTES[mascoteKeyDoTime(entrants[c].club) ?? '']} line={`${tr('Final', 'Final')}: ${linhaFinal}`} /> : (
           <div style={{ ...box(isYou(c) ? `linear-gradient(150deg,#FFE79A,${GOLD} 55%,#E8A200)` : '#fff'), color: INK, padding: 14, marginBottom: 10, textAlign: 'center' }}>
             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-end', gap: 10 }}>{sel(c, 70)}<Trofeu comp="liberta" size={64} /></div>
             <p style={{ ...OSWALD, fontWeight: 900, fontSize: 19, margin: '6px 0 0', textTransform: 'uppercase' }}>{entrants[c].pais} {tr('CAMPEÃO DA LIBERTADORES!', 'LIBERTADORES CHAMPION!')}</p>
@@ -832,8 +897,9 @@ export function LibertaSalaTorneio({ ficha, roomId, meuUid, souDono, aoCampeao, 
           <ArtilheiroCopaCard titulo={tr('ARTILHEIRO DA LIBERTADORES', 'LIBERTADORES TOP SCORER')} linhas={art.map((r): ArtilheiroLinha => { const carta = entrants[r.team].xi.find(x => x.name === r.name); return { nome: r.name, clube: entrants[r.team].pais, carta: carta ? `${carta.club} ${carta.year}` : undefined, gols: r.goals, crest: sel(r.team, 40), meu: isYou(r.team) } })} />
         </>
       })()}
-      <FraseCopa />
-      <button className="ll31-back-room" onClick={aoFechar} style={{ width: '100%', border: `3px solid ${INK}`, borderRadius: 14, padding: 12, ...OSWALD, fontWeight: 900, fontSize: 14, background: done ? GREEN : '#fff', color: done ? '#fff' : INK, boxShadow: `4px 4px 0 0 ${INK}`, cursor: 'pointer' }}>{tr('VOLTAR À SALA', 'BACK TO THE ROOM')}</button>
+      <div className="copa-fim"><FraseCopa />
+      <button className="ll31-back-room" onClick={aoFechar} style={{ width: '100%', border: `3px solid ${INK}`, borderRadius: 14, padding: 12, ...OSWALD, fontWeight: 900, fontSize: 14, background: done ? GREEN : '#fff', color: done ? '#fff' : INK, boxShadow: `4px 4px 0 0 ${INK}`, cursor: 'pointer' }}>{tr('VOLTAR À SALA', 'BACK TO THE ROOM')}</button></div>
+      </AbasCopaAntiga>
     </TemaCompCtx.Provider>
     </Campo2DDoPassoCtx.Provider>
   )

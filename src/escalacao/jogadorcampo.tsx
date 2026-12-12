@@ -76,7 +76,7 @@ export function JogadorNoCampo({
 }) {
   const foto = fotoDoJogador(nome)
   const preview = useOnlinePreview()
-  const avatarPreview = (rosto ?? preview) && ['GOL', 'LAT', 'ZAG', 'MEI', 'ATA'].includes(tag) && !!avatarLote1(nome, avatarIdentity?.club ?? clube, avatarIdentity?.year ?? ano)
+  const avatarPreview = (rosto ?? preview) && ['GOL', 'LAT', 'ZAG', 'MEI', 'ATA', 'DEF' /* ⚽🟦 futsal: a Defesa */].includes(tag) && !!avatarLote1(nome, avatarIdentity?.club ?? clube, avatarIdentity?.year ?? ano)
   const d = Math.round(alt * 0.66)
   return (
     <div

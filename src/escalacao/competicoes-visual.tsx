@@ -1,4 +1,4 @@
-import {useOwnerLayout,OwnerChampionBanner} from './owner-online-visual'
+import {useOwnerLayout,OwnerChampionBanner,CampeaoCinemaDe} from './owner-online-visual'
 // 🏆 A CARA DE CADA CAMPEONATO (23/10, mockups `campeonatos-paletas-trofeus.png` e `tunel-final-cores.png`, Diego:
 // *"cor do campeonato, pode fazer o túnel da final e o campeão"*). Cada competição tem paleta, frase e troféu
 // próprios, inspirados na de verdade (sem logo oficial) — Liga Legends e Copa dos 8 são nossas.
@@ -6,18 +6,22 @@ import {useOwnerLayout,OwnerChampionBanner} from './owner-online-visual'
 //  · `FestaCampeao`: a festa do fim, por cima da tela de fim (toque pula, fecha sozinha). Som: canto do clube pra quem
 //    é o campeão e tem canto; pros outros, o grito de gol.
 // Zero mensagem nova: tudo sai do que cada aparelho já tem.
-import { createContext, useContext, useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import {CAMPEAO_CINEMA_MS, cinemaDoTitulo, marcaFestaAntiga, useFilaDoCinemaVazia, type TemaCampeao} from './campeao-cinema'
+import {ehBasquete} from './marca'
 import { tr } from './lang'
-import { playCampeao, playEliminado } from './sound'
+import { playCampeao, playEliminado, cantoDaMascote, cantoDaGalaPadrao } from './sound'
+import { mascoteKeyDoTime } from './mascotes'
 import { legendAvatar } from './legend-avatars'
 import estadioArt from './img/online-estadio-v25.webp'
-import { useTelaPC } from './sport'
+import { useTelaPC, useCenasSala } from './sport'
+import { CenaFinal3D, soltaFinal, useFinalSegura } from './cenas-sala' // 🚌 01/12: os dois ônibus da final, em 3D (Diego + Futpoint)
 
 const INK = '#0C0C0C'
 const OSW: CSSProperties = { fontFamily: 'Oswald, sans-serif', fontWeight: 900, textTransform: 'uppercase' }
 
-export type CompId = 'liga' | 'copa8' | 'liberta' | 'sula' | 'champions' | 'mundo' | 'euro' | 'america' | 'mundial' | 'riosp' | 'sulminas' | 'nordeste' | 'relampago'
+export type CompId = 'liga' | 'copa8' | 'liberta' | 'sula' | 'champions' | 'mundo' | 'euro' | 'america' | 'mundial' | 'supermundial' | 'riosp' | 'sulminas' | 'nordeste' | 'relampago'
   // 🏆 carreira (24/10): as 5 divisões, a Copa e a Supercopa — o troféu é a arte da Sala de Troféus (`public/trofeus-v137/`)
   | 'carV' | 'carD' | 'carC' | 'carB' | 'carA' | 'copabr' | 'supercopa'
 interface Comp {
@@ -42,6 +46,9 @@ export const COMPS: Record<CompId, Comp> = {
   // 🌎 COPA AMÉRICA (19/11): o azul-celeste e o amarelo do continente, a taça de prata no pedestal de madeira (a real).
   america: { nome: ['Copa América', 'Copa América'], bg: 'radial-gradient(ellipse at 50% 38%,#1f7fc9,#07264a 72%)', titulo: '#FFFFFF', sub: '#FFE14D', vsBg: '#FFE14D', vsInk: '#07264a', faixaBg: '#FFE14D', faixaInk: '#07264a', frase: ['a taça do continente', 'the trophy of the continent'], campeao: ['campeão da América', 'champion of the Americas'], conf: ['#FFE14D', '#1f7fc9', '#FFFFFF', '#C2452F'], extra: 'estrelas' },
   mundial: { nome: ['Mundial de Clubes', 'Club World Cup'], bg: 'radial-gradient(ellipse at 50% 40%,#4a3a08,#111 72%)', titulo: '#FFC400', sub: '#F4ECD6', vsBg: '#FFC400', vsInk: INK, faixaBg: '#FFC400', faixaInk: INK, frase: ['o planeta dos campeões', 'the planet of champions'], campeao: ['dono do planeta', 'owner of the planet'], conf: ['#FFC400', '#8C6A00', '#F4ECD6', '#fff'] },
+  // 🌍 SUPER MUNDIAL (26/11, Diego: *"troféu do Super Mundial tem que ser o troféu verdadeiro"*): o troféu de 2025 (FIFA + Tiffany) é
+  // um DISCO de ouro de ~60 cm com o mapa-múndi gravado e os planetas na posição da fundação da FIFA — noite dourada e o disco no centro.
+  supermundial: { nome: ['Super Mundial', 'Super Club World Cup'], bg: 'radial-gradient(ellipse at 50% 38%,#6b5010,#0d0a03 72%)', titulo: '#FFE08A', sub: '#F4ECD6', vsBg: '#FFC400', vsInk: INK, faixaBg: '#FFC400', faixaInk: INK, frase: ['o disco de ouro do planeta', 'the planet\'s golden disc'], campeao: ['campeão do Super Mundial', 'Super Club World Cup champion'], conf: ['#FFC400', '#FFE08A', '#F4ECD6', '#C98A00'], extra: 'estrelas' },
   riosp: { nome: ['Rio × São Paulo', 'Rio × São Paulo'], bg: 'linear-gradient(90deg,#1E88E5 0%,#64B5F6 48%,#5c5c5c 52%,#2B2B2B 100%)', titulo: '#FFFFFF', sub: '#F4ECD6', vsBg: '#F4ECD6', vsInk: INK, faixaBg: '#F4ECD6', faixaInk: INK, frase: ['biscoito × bolacha', 'biscoito × bolacha'], campeao: ['biscoito, bolacha e a taça', 'biscoito, bolacha and the cup'], conf: ['#1E88E5', '#F4ECD6', '#9E9E9E', '#fff'] },
   sulminas: { nome: ['Sul × Minas-Paraná', 'South × Minas-Paraná'], bg: 'radial-gradient(ellipse at 50% 40%,#2e7d32,#0E3B1A 72%)', titulo: '#FFC400', sub: '#F4ECD6', vsBg: '#FFC400', vsInk: '#0E3B1A', faixaBg: '#FFC400', faixaInk: INK, frase: ['chimarrão × pão de queijo', 'mate × cheese bread'], campeao: ['rei do sul e das gerais', 'king of the south'], conf: ['#FFC400', '#2FBF5A', '#F4ECD6', '#6D4C41'] },
   nordeste: { nome: ['Copa do Nordeste', 'Northeast Cup'], bg: 'radial-gradient(ellipse at 50% 30%,#F08A2E,#7A3B12 75%)', titulo: '#FFF3B0', sub: '#FFE79A', vsBg: '#FFC400', vsInk: '#7A3B12', faixaBg: '#FFC400', faixaInk: '#3a1a06', frase: ['sol, cordel e forró', 'sun, cordel and forró'], campeao: ['rei do nordeste', 'king of the northeast'], conf: ['#FFC400', '#E86A1C', '#1B7A3D', '#fff'], extra: 'sol' },
@@ -80,6 +87,9 @@ export function Trofeu({ comp, size = 120, sombra = 4 }: { comp: CompId; size?: 
     america: <><path d="M28 146 H92 L88 162 H32 Z" fill={`url(#${id}m)`} {...S} /><path d="M36 132 H84 L80 146 H40 Z" fill={`url(#${id}m)`} {...S} /><rect x="44" y="137" width="32" height="5" fill="#FFE14D" stroke={INK} strokeWidth={1.5} /><path d="M52 132 L55 112 H65 L68 132 Z" fill={pr} {...S} /><path d="M38 38 H82 C82 82,74 104,60 112 C46 104,38 82,38 38 Z" fill={pr} {...S} /><path d="M40 48 C22 46,20 84,44 90 M80 48 C98 46,100 84,76 90" fill="none" {...S} /><ellipse cx="60" cy="38" rx="22" ry="6" fill="#c9d1da" {...S} /><path d="M50 56 C52 80,55 96,58 106" stroke="#fff" strokeWidth={4} strokeLinecap="round" opacity={.7} /></>,
     liberta: <><path d="M30 140 H90 L84 162 H36 Z" fill={`url(#${id}m)`} {...S} /><rect x="40" y="146" width="40" height="8" fill="#C9A227" stroke={INK} strokeWidth={1.5} /><path d="M52 140 L55 118 H65 L68 140 Z" fill={pr} {...S} /><path d="M36 58 H84 C84 92,74 112,60 118 C46 112,36 92,36 58 Z" fill={pr} {...S} /><path d="M38 64 C24 62,24 88,42 92 M82 64 C96 62,96 88,78 92" fill="none" {...S} /><circle cx="60" cy="24" r="7" fill={pr} {...S} /><path d="M60 31 L60 46 M60 36 L50 44 M60 36 L70 30 M60 46 L52 56 M60 46 L70 56" stroke={INK} strokeWidth={4} strokeLinecap="round" /><circle cx="72" cy="56" r="4" fill="#fff" stroke={INK} strokeWidth={2} /></>,
     mundial: <><rect x="36" y="142" width="48" height="18" rx="4" fill="#111" {...S} /><path d="M48 142 C40 112,46 92,60 84 C74 92,80 112,72 142 Z" fill={o} {...S} /><circle cx="60" cy="56" r="30" fill="none" stroke={o} strokeWidth={10} /><circle cx="60" cy="56" r="30" fill="none" stroke={INK} strokeWidth={2} /><circle cx="60" cy="56" r="17" fill={o} {...S} /></>,
+    // 🌍 Super Mundial (28/11, pelas fotos do troféu real que o Diego mandou): aro LARGO de fora, disco gravado com rosácea no meio,
+    // um anel inclinado passando na frente e atrás do disco, e o pé em cúpula preta com aro dourado. Sem logo; só o "CLUB WORLD CUP" no alto do aro (pedido dele).
+    supermundial: <><path d="M24 142 C24 122,38 112,60 112 C82 112,96 122,96 142 Z" fill="#141414" {...S} /><path d="M40 122 C46 118,52 117,58 117" stroke="#4a4a4a" strokeWidth={3} strokeLinecap="round" fill="none" /><rect x="22" y="140" width="76" height="13" rx="5" fill={o} {...S} /><path d="M28 146.5 H92" stroke="#9a6a00" strokeWidth={1.5} /><ellipse cx="60" cy="64" rx="34" ry="25" transform="rotate(-24 60 64)" fill="none" stroke={INK} strokeWidth={11} /><ellipse cx="60" cy="64" rx="34" ry="25" transform="rotate(-24 60 64)" fill="none" stroke={o} strokeWidth={6} /><circle cx="60" cy="64" r="27" fill={o} {...S} /><g fill="none" stroke="#8a5d00" strokeWidth={1.3}><circle cx="69.0" cy="64.0" r="9" /><circle cx="66.4" cy="70.4" r="9" /><circle cx="60.0" cy="73.0" r="9" /><circle cx="53.6" cy="70.4" r="9" /><circle cx="51.0" cy="64.0" r="9" /><circle cx="53.6" cy="57.6" r="9" /><circle cx="60.0" cy="55.0" r="9" /><circle cx="66.4" cy="57.6" r="9" /><path d="M60 52 L70 64 L60 76 L50 64 Z" /><circle cx="60" cy="64" r="22" /></g><circle cx="60" cy="64" r="2.6" fill="#8a5d00" /><path d="M60 64 m-34 0 a34 25 0 0 0 68 0" transform="rotate(-24 60 64)" fill="none" stroke={INK} strokeWidth={11} /><path d="M60 64 m-34 0 a34 25 0 0 0 68 0" transform="rotate(-24 60 64)" fill="none" stroke={o} strokeWidth={6} /><circle cx="60" cy="64" r="48" fill="none" stroke={INK} strokeWidth={16} /><circle cx="60" cy="64" r="48" fill="none" stroke={o} strokeWidth={11} /><path d="M18.3 83.4 L14.7 85.1 M15.7 76.2 L11.8 77.3 M14.2 68.6 L10.3 69.1 M14.1 61.0 L10.1 60.7 M15.3 53.3 L11.4 52.4 M104.8 53.7 L108.7 52.8 M105.9 61.3 L109.9 61.0 M105.7 69.0 L109.7 69.4 M104.3 76.5 L108.1 77.6 M101.6 83.7 L105.2 85.4 M97.7 90.4 L101.0 92.7" stroke="#8a5d00" strokeWidth={1.5} strokeLinecap="round" fill="none" /><path id={`${id}t`} d="M15.8 64 A44.2 44.2 0 0 1 104.2 64" fill="none" /><text fontFamily="Oswald, sans-serif" fontWeight={700} fontSize={8} letterSpacing={0.6} fill="#6b4a00"><textPath href={`#${id}t`} startOffset="50%" textAnchor="middle">CLUB WORLD CUP</textPath></text></>,
     liga: <><rect x="34" y="140" width="52" height="20" rx="4" fill={INK} {...S} /><path d="M50 140 L54 112 H66 L70 140 Z" fill={o} {...S} /><path d="M30 40 H90 C90 82,78 106,60 112 C42 106,30 82,30 40 Z" fill={o} {...S} /><path d="M32 48 C14 46,14 80,36 84 M88 48 C106 46,106 80,84 84" fill="none" {...S} /><path d="M60 58 l6 12 13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2z" fill="#fff" stroke={INK} strokeWidth={2} /></>,
     copa8: <><rect x="34" y="140" width="52" height="20" rx="4" fill="#C2452F" {...S} /><path d="M50 140 L54 114 H66 L70 140 Z" fill={o} {...S} /><path d="M28 36 H92 L80 104 C74 112,46 112,40 104 Z" fill={o} {...S} /><text x="60" y="88" textAnchor="middle" fontFamily="Oswald" fontWeight={700} fontSize={46} fill={INK}>8</text></>,
     riosp: <><rect x="36" y="142" width="48" height="18" rx="4" fill="#1a1a1a" {...S} /><path d="M50 142 L54 120 H66 L70 142 Z" fill={pr} {...S} /><path d="M42 44 C34 70,36 104,60 120 C84 104,86 70,78 44 Z" fill={pr} {...S} /><path d="M44 52 C22 40,18 82,46 90 M76 52 C98 40,102 82,74 90" fill="none" {...S} /><path d="M40 40 H80 L76 30 H44 Z" fill={pr} {...S} /></>,
@@ -114,12 +124,16 @@ const css = `
 `
 
 /** 🎬 O TÚNEL DA FINAL: no lugar da abertura de fase quando a próxima é a final (mesmo relógio). */
-export function TunelFinal({ comp, casa, fora, seg, total, espera, nomeComp, onFechar }: {
+export function TunelFinal({ comp, casa, fora, seg, total, espera, nomeComp, onFechar, onibus, podePular = false }: {
   comp: CompId; casa: { nome: string; crest: ReactNode }; fora: { nome: string; crest: ReactNode }
   seg: number | null; total: number; espera?: string
   /** 🏆 carreira: o nome que o save usa (Copa do Brasil × Copa Legends) */ nomeComp?: [string, string]
   /** carreira: o toque que fecha a tela cheia também solta o relógio */ onFechar?: () => void
+  /** 🎬 01/12: sala online — os dois ônibus chegando no fundo do túnel (trecho gravado) */ onibus?: boolean
+  /** ⏭️ 02/12: o DONO da sala vê o PULAR (o jogo só começa quando os ônibus acabam ou ele pula) */ podePular?: boolean
 }) {
+  const cenas = useCenasSala() && !!onibus
+  const segurando = useFinalSegura()
   const c = nomeComp ? { ...COMPS[comp], nome: nomeComp } : COMPS[comp]
   const pc = useTelaPC()
   // 🎬 23/10 (Diego numa live: *"não vi nada disso"*): na contagem do automático o túnel vira TELA CHEIA por cima de tudo,
@@ -156,6 +170,25 @@ export function TunelFinal({ comp, casa, fora, seg, total, espera, nomeComp, onF
       </div>
     </div>
   )
+  // 🚌 01/12 (Diego + Futpoint): a chegada dos dois ônibus em 3D DENTRO do quadro (nada de tela cheia), com o VS embaixo
+  if (cenas) return (
+    <div style={{ position: 'relative', overflow: 'hidden', border: `4px solid ${INK}`, borderRadius: 22, boxShadow: `5px 5px 0 ${INK}`, background: `${c.bg}, url(${estadioArt}) center / cover`, color: '#fff', margin: '0 0 12px', aspectRatio: pc ? '16 / 9' : '4 / 3.6', maxHeight: '72vh', minHeight: 250 }}>
+      <style>{css}</style>
+      <CenaFinal3D comp={comp} casa={casa} fora={fora} />
+      {podePular && segurando && <button type="button" onClick={soltaFinal} style={{ position: 'absolute', zIndex: 3, top: 8, right: 8, border: `2px solid ${INK}`, borderRadius: 10, background: '#FFC400', color: INK, ...OSW, fontWeight: 800, fontSize: 12, padding: '4px 10px', cursor: 'pointer', boxShadow: `2px 2px 0 ${INK}` }}>{tr('Pular ›', 'Skip ›')}</button>}
+      <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg,#000b 0%,transparent 24%,transparent 58%,#000d 100%)', pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 8, textAlign: 'center', animation: 'tfZoom .5s both' }}>
+        <small style={{ ...OSW, fontSize: 11, letterSpacing: '.3em', color: c.sub }}>{tr(c.nome[0], c.nome[1])}</small>
+        <b style={{ ...OSW, display: 'block', fontSize: 34, lineHeight: 1, color: c.titulo, filter: 'drop-shadow(3px 3px 0 #000)' }}>{tr('Final', 'Final')}</b>
+      </div>
+      <div style={{ position: 'absolute', left: 8, right: 8, bottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
+        <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'flex-end' }}><b style={{ ...OSW, fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', filter: 'drop-shadow(2px 2px 0 #000)' }}>{casa.nome}</b><span style={{ flex: 'none', display: 'flex', transform: 'scale(.42)', transformOrigin: 'center', margin: -27 }}>{casa.crest}</span></div>
+        <span style={{ flex: 'none', width: 40, height: 40, borderRadius: '50%', border: `3px solid ${INK}`, background: c.vsBg, color: c.vsInk, ...OSW, fontSize: 16, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>VS</span>
+        <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 6 }}><span style={{ flex: 'none', display: 'flex', transform: 'scale(.42)', transformOrigin: 'center', margin: -27 }}>{fora.crest}</span><b style={{ ...OSW, fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', filter: 'drop-shadow(2px 2px 0 #000)' }}>{fora.nome}</b></div>
+      </div>
+      <p style={{ position: 'absolute', left: 0, right: 0, top: 62, ...OSW, fontSize: 13, margin: 0, textAlign: 'center', filter: 'drop-shadow(2px 2px 0 #000)' }}>{seg == null ? (espera ?? '') : <>⚽ {tr('A bola rola em', 'Kick-off in')} {seg}s</>}</p>
+    </div>
+  )
   if (seg == null || seg <= 0 || fechado) return cartao
   return <>
     {cartao}
@@ -175,7 +208,26 @@ export function TunelFinal({ comp, casa, fora, seg, total, espera, nomeComp, onF
 /** 🏆 A FESTA DO CAMPEÃO: por cima da tela de fim, ~5,5 s, toque pula. */
 /** ⚽🅰️ quem fez mais gols / deu mais passes na competição (pra festa) */
 export type DestaqueFesta = { nome: string; time: string; n: number }
-export function FestaCampeao({ comp, nome, crest, mascote, lendas = [], linha, souCampeao = false, souVice = false, onDone, artilheiro, garcom, nomeComp, penaltis = false, tema }: {
+// 🎬 01/12 (Diego pediu analisar a festa do campeão em todas as competições): a festa antiga (troféu + artilheiro) tocava ESCONDIDA atrás
+// do vídeo do campeão (que fica por cima) e sumia antes dele acabar. Agora ela espera o vídeo terminar; se o vídeo era do MESMO título
+// (mesma competição e mesmo clube), ela não toca — o mesmo teatro não aparece duas vezes. Quem está no visual novo não muda nada.
+const TEMA_DA_COMP: Partial<Record<CompId, TemaCampeao>> = { liga: 'liga', copa8: 'copa8', liberta: 'liberta', sula: 'copa8', champions: 'champions', mundo: 'mundo', euro: 'euro', america: 'america', mundial: 'mundialclubes', supermundial: 'mundialclubes', riosp: 'regional', sulminas: 'regional', nordeste: 'regional', relampago: 'relampago' }
+export function FestaCampeao(props: Parameters<typeof FestaCampeaoTela>[0]) {
+  const owner = useOwnerLayout()
+  const antiga = !owner
+  const vazia = useFilaDoCinemaVazia()
+  const [libera, setLibera] = useState(false)
+  useEffect(() => {
+    if (!antiga || libera || !vazia) return
+    if (cinemaDoTitulo(TEMA_DA_COMP[props.comp] ?? 'liga', props.nome)) props.onDone()
+    else setLibera(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [antiga, libera, vazia])
+  useLayoutEffect(() => { if (antiga && libera) return marcaFestaAntiga() }, [antiga, libera])
+  if (antiga && !libera) return null
+  return <FestaCampeaoTela {...props} />
+}
+function FestaCampeaoTela({ comp, nome, crest, mascote, lendas = [], linha, souCampeao = false, souVice = false, onDone, artilheiro, garcom, nomeComp, penaltis = false, tema }: {
   /** 🎨 10/11: o campeão é o dono da sala e a sala tem tema → o fundo da festa vira o tema, com o selo dele (todo mundo vê) */
   tema?: { fundo: string; selo: string; escudo: string } | null
   comp: CompId; nome: string; crest: ReactNode; mascote?: ReactNode
@@ -193,12 +245,16 @@ export function FestaCampeao({ comp, nome, crest, mascote, lendas = [], linha, s
 }) {
   const owner=useOwnerLayout()
   const c = nomeComp ? { ...COMPS[comp], nome: nomeComp } : COMPS[comp]
-  const DUR = 5600
+  const cinema=owner&&!ehBasquete()
+  const DUR = cinema?CAMPEAO_CINEMA_MS:5600
   const [saindo, setSaindo] = useState(false)
+  const cenasSala = useCenasSala()
   useEffect(() => {
-    const para = souVice && !souCampeao ? (playEliminado(), () => {}) : playCampeao(souCampeao, DUR)
-    const t1 = setTimeout(() => setSaindo(true), DUR - 450)
-    const t2 = setTimeout(onDone, DUR)
+    // 📣 01/12 (Diego + Futpoint): na festa 3D, a sala toda ouve o canto do clube campeão (se ele tiver um)
+    const canto = cenasSala ? cantoDaMascote(mascoteKeyDoTime(nome)) ?? cantoDaGalaPadrao(nome) : undefined
+    const para = souVice && !souCampeao ? (playEliminado(), () => {}) : playCampeao(souCampeao, DUR, canto)
+    const t1 = cinema?undefined:setTimeout(() => setSaindo(true), DUR - 450)
+    const t2 = cinema?undefined:setTimeout(onDone, DUR)
     return () => { para(); clearTimeout(t1); clearTimeout(t2) }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -206,6 +262,7 @@ export function FestaCampeao({ comp, nome, crest, mascote, lendas = [], linha, s
   const vis = lendas.slice(0, 3)
   // 🖥️ 23/10: no computador a festa ocupa a tela inteira (antes era a coluna de celular no meio)
   const pc = useTelaPC()
+  if(cinema)return <CampeaoCinemaDe comp={comp} title={tr(c.nome[0],c.nome[1])} name={nome} crest={crest} mascot={mascote} legends={lendas} onDone={onDone}/>
   if(owner)return createPortal(<div className="ov3-celebration" role="dialog" aria-label={tr('Comemoração do título','Title celebration')} onClick={onDone}><OwnerChampionBanner title={tr(c.nome[0],c.nome[1])} name={nome} crest={crest} trophy={<Trofeu comp={comp} size={210}/>} mascot={mascote} legends={lendas} own={souCampeao} line={linha} extra={<>{penaltis&&<span>{tr('NOS PÊNALTIS!','ON PENALTIES!')}</span>}{artilheiro&&<span>⚽ {artilheiro.nome} · {artilheiro.n} {tr('gols','goals')}</span>}{garcom&&<span>🅰 {garcom.nome} · {garcom.n} {tr('passes','assists')}</span>}</>}/><button type="button" onClick={e=>{e.stopPropagation();onDone()}}>{tr('Continuar','Continue')}</button></div>,document.body)
   return createPortal(
     <div role="dialog" aria-label={tr('Comemoração do título','Title celebration')} onClick={onDone} style={{ position: 'fixed', inset: 0, zIndex: 100040, display: 'flex', justifyContent: 'center', background: '#000', animation: saindo ? 'fcSai .45s both' : undefined, cursor: 'pointer' }}>

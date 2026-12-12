@@ -61,15 +61,22 @@ export function flashesFotografos(c: CenaArredores): boolean[] {
 export function desenhaFotografos(cx: CanvasRenderingContext2D, tr: Tr, R: number, c: CenaArredores) {
   const fl = flashesFotografos(c)
   FOTOGRAFOS.forEach(([fx, fy], i) => {
-    const [X, Y] = tr(fx, fy), r = R * 0.5
+    const [X, Y] = tr(fx, fy), r = R * 0.58
     const [cxL, cyL] = tr(fx + (34 - fx) * 0.04, fy < 0 ? 0.6 : L - 0.6) // a câmera aponta pro campo
     const ang = Math.atan2(cyL - Y, cxL - X)
-    cx.beginPath(); cx.ellipse(X, Y + r * 0.9, r * 0.9, r * 0.35, 0, 0, 7); cx.fillStyle = 'rgba(0,0,0,.28)'; cx.fill()
-    cx.beginPath(); cx.arc(X, Y, r, 0, 7); cx.fillStyle = '#FF7A1A'; cx.fill(); cx.lineWidth = 1.5; cx.strokeStyle = '#0C0C0C'; cx.stroke() // o colete
-    cx.beginPath(); cx.arc(X, Y, r * 0.5, 0, 7); cx.fillStyle = '#2a2a2a'; cx.fill() // a cabeça (de cima)
+    // 📸 06/12 (Diego: "bolinhas laranja não dá pra entender"): gente agachada de colete azul, com a câmera preta e a
+    // lente comprida CLARA apontada pro campo — lê como fotógrafo mesmo pequeno.
     cx.save(); cx.translate(X, Y); cx.rotate(ang)
-    cx.fillStyle = '#111'; cx.fillRect(r * 0.6, -r * 0.45, r * 0.9, r * 0.9) // o corpo da câmera
-    cx.fillRect(r * 1.4, -r * 0.28, r * 0.9, r * 0.56) // a lente
+    cx.fillStyle = 'rgba(0,0,0,.3)'; cx.beginPath(); cx.ellipse(-r * 0.2, r * 0.25, r * 1.3, r * 1.0, 0, 0, 7); cx.fill()
+    cx.fillStyle = '#0C0C0C'; cx.beginPath(); cx.roundRect(-r * 1.25, -r * 0.95, r * 1.7, r * 1.9, r * 0.5); cx.fill()
+    cx.fillStyle = '#2F5FB8'; cx.beginPath(); cx.roundRect(-r * 1.05, -r * 0.75, r * 1.3, r * 1.5, r * 0.4); cx.fill() // o colete
+    cx.fillStyle = '#fff'; cx.fillRect(-r * 0.75, -r * 0.75, r * 0.28, r * 1.5) // a faixa do colete
+    cx.fillStyle = '#0C0C0C'; cx.beginPath(); cx.arc(r * 0.05, 0, r * 0.62, 0, 7); cx.fill()
+    cx.fillStyle = '#c99872'; cx.beginPath(); cx.arc(r * 0.05, 0, r * 0.48, 0, 7); cx.fill() // a cabeça
+    cx.fillStyle = '#111'; cx.fillRect(r * 0.5, -r * 0.5, r * 0.75, r * 1.0) // o corpo da câmera
+    cx.fillStyle = '#0C0C0C'; cx.fillRect(r * 1.15, -r * 0.42, r * 1.5, r * 0.84)
+    cx.fillStyle = '#e9e6dc'; cx.fillRect(r * 1.25, -r * 0.3, r * 1.3, r * 0.6) // a lente comprida, clara
+    cx.fillStyle = '#111'; cx.fillRect(r * 2.35, -r * 0.42, r * 0.3, r * 0.84)
     cx.restore()
     if (fl[i]) {
       const [lx, ly] = [X + Math.cos(ang) * r * 2.2, Y + Math.sin(ang) * r * 2.2]

@@ -5,7 +5,7 @@
 import { type CSSProperties } from 'react'
 import { useT } from './lang'
 
-export const BANNER_INDICACAO_LIGADO = true
+export const BANNER_INDICACAO_LIGADO = false // 🔕 29/11 (Diego): saiu pra dar lugar ao banner do sorteio do Fundador
 const LINK = 'https://ig.me/m/leilaolegendscom' // abre o direct do Instagram do jogo
 const INK = '#0C0C0C', GOLD = '#FFC400', ROXO = '#7C3AED', VERDE = '#1B7A3D'
 const OSW: CSSProperties = { fontFamily: 'Oswald, sans-serif', textTransform: 'uppercase' }

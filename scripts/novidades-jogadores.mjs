@@ -36,6 +36,8 @@ const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Pau
 // a mudança nunca mais é reclamada nas próximas rodadas do comando.
 // Formato: `'<tipo>|<nome>'`, com um porquê do lado.
 const CALADOS = new Set([
+  'saiu|Kevin Keegan', // 08/12: a carta virou Hamburg 1979 (troca de clube, não saída)
+  'saiu|Marcel Desailly', // 08/12: a carta virou Milan 1994 (troca de clube, não saída)
   'saiu|Erazo', // 28/08: era carta DUPLICADA do Frickson Erazo (mesma pessoa, Flamengo 2014)
   'saiu|Alan Ruschel', // 28/08: tinha 2016 E 2017; ficou só a de 2016, senão o nome repetia no post da Chape
   // 03/09: NÃO é bug — é a MESMA carta trocando de clube/ano (Real Madrid 2002 →

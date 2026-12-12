@@ -18,7 +18,7 @@ import { ALTURA_DOMINIO_AEREO, prefereDominarLancamento } from './recepcao-aerea
 const grupoDe = (pos?: string): Grupo => (pos === 'GOL' ? 'GOL' : pos === 'LAT' ? 'LAT' : pos === 'ZAG' ? 'DEF' : pos === 'MEI' ? 'MEI' : 'ATA')
 const NEED: Record<string, Record<string, number>> = {
   '4-3-3': { GOL: 1, LAT: 2, ZAG: 2, MEI: 3, ATA: 3 }, '4-4-2': { GOL: 1, LAT: 2, ZAG: 2, MEI: 4, ATA: 2 }, '4-5-1': { GOL: 1, LAT: 2, ZAG: 2, MEI: 5, ATA: 1 },
-  '3-4-3': { GOL: 1, LAT: 2, ZAG: 1, MEI: 4, ATA: 3 }, '3-4-3z': { GOL: 1, LAT: 0, ZAG: 3, MEI: 4, ATA: 3 }, '5-3-2': { GOL: 1, LAT: 2, ZAG: 3, MEI: 3, ATA: 2 }, '4-2-4': { GOL: 1, LAT: 2, ZAG: 2, MEI: 2, ATA: 4 },
+  '3-4-3': { GOL: 1, LAT: 2, ZAG: 1, MEI: 4, ATA: 3 }, '3-4-3z': { GOL: 1, LAT: 0, ZAG: 3, MEI: 4, ATA: 3 }, '3-5-2z': { GOL: 1, LAT: 0, ZAG: 3, MEI: 5, ATA: 2 }, '5-3-2': { GOL: 1, LAT: 2, ZAG: 3, MEI: 3, ATA: 2 }, '4-2-4': { GOL: 1, LAT: 2, ZAG: 2, MEI: 2, ATA: 4 },
   '5-4-1': { GOL: 1, LAT: 2, ZAG: 3, MEI: 4, ATA: 1 },
 }
 /** os 11 pela formação do técnico (igual ao v1) */
@@ -160,7 +160,7 @@ const ESPERA: Record<TipoParada, number> = { saida: 0.9, lateral: 0.6, escanteio
 
 const zero2 = (): [number, number] => [0, 0]
 /** 🔁 uma troca/tática com o jogo rolando: `t` = instante do motor (segundos de jogo) */
-export interface AoVivoM2 { t: number; lado: Lado; sai?: string; entra?: CartaCampo; tatica?: number }
+export interface AoVivoM2 { t: number; lado: Lado; sai?: string; entra?: CartaCampo; tatica?: number; formacao?:string;lesao?:boolean;goleiroEmergencia?:string }
 
 export class Motor2 {
   t = 0
@@ -177,6 +177,8 @@ export class Motor2 {
   rede: { y0: number; t0: number } | null = null
   parada: Parada | null = null
   fim = false
+  /** 🤝 07/12: pra onde cada um anda depois do apito final (calculado uma vez) */
+  private fimAlvo?: { x: number; y: number }[]
   posseLado: Lado = 0
   /** ⏱️ quando a posse virou pela última vez (os primeiros segundos são TRANSIÇÃO: jogo direto; depois, posse montada: a bola roda) */
   posseDesde = 0
@@ -410,7 +412,7 @@ export class Motor2 {
       this.trocas[l] = null
       if (tr.tatica != null) this.taticaBase[l] = tr.tatica
       const velhos = this.atl.filter(a => a.lado === l)
-      const fora = this.expulsos.filter(n => n.lado === l).map(n => n.nome)
+      const fora = [...this.expulsos,...this.lesionados].filter(n => n.lado === l).map(n => n.nome)
       let novos = montaTime(l, tr.cartas.filter(c => !fora.includes(c.name)), tr.formacao, false, this.ajuste[l])
       if (novos.length > velhos.length) novos = [...novos.filter(a => a.nome), ...novos.filter(a => !a.nome)].slice(0, Math.max(velhos.length, novos.filter(a => a.nome).length)) // (sem o expulso, o montaTime completaria com um "sem nome")
       for (const a of novos) {
@@ -424,6 +426,8 @@ export class Motor2 {
     }
   }
   private expulsos: { lado: Lado; nome: string }[] = []
+  private goleirosEmergencia=new Map<Lado,string>()
+  private lesionados: {lado:Lado;nome:string}[]=[]
 
   // ── 🔁 TROCA COM O JOGO ROLANDO (23/11, Diego: *"o jogo é pausado na hora… podendo alterar apenas três jogadores… mesma coisa
   // serve pra tática"*). A troca entra numa AGENDA com o instante exato (t do motor): no passo em que o relógio chega nele, quem sai
@@ -436,16 +440,50 @@ export class Motor2 {
     while (this.agenda.length && this.t >= this.agenda[0].t - 1e-9) {
       const x = this.agenda.shift()!
       if (x.tatica != null) this.taticaBase[x.lado] = x.tatica
-      if (!x.sai || !x.entra) continue
+      if(x.lesao&&x.sai){
+        const injured=this.atl.find(p=>p.lado===x.lado&&p.nome===x.sai&&!p.expulso)
+        if(!injured)continue // substituted or sent off before the scheduled incident
+        this.lesionados.push({lado:x.lado,nome:x.sai})
+        this.emite({tipo:'lesao',lado:x.lado,a:x.sai})
+        if(!x.entra){
+          if(this.gkMao===injured)this.gkMao=null
+          if(this.toque1?.de===injured)this.toque1=null
+          for(const p of this.atl)if(p.marca===injured)p.marca=null
+          if(this.bola.dono===injured){this.bola.dono=null;this.bola.vx=this.bola.vy=0}
+          if(this.bola.lance?.para===injured)this.bola.lance.para=null
+          if(this.parada?.cobrador===injured)this.parada=null
+          this.atl=this.atl.filter(p=>p!==injured)
+          if(injured.grupo==='GOL'){const keeper=this.atl.find(p=>p.lado===x.lado&&p.nome===x.goleiroEmergencia);if(keeper){this.goleirosEmergencia.set(x.lado,keeper.nome);keeper.grupo='GOL';keeper.bx=34;keeper.dep=0}}
+          continue
+        }
+      }
+      if (!x.sai || !x.entra) { if(x.formacao)this.reorganiza(x.lado);continue }
       const a = this.atl.find(p => p.lado === x.lado && p.nome === x.sai && !p.expulso)
       if (!a || this.atl.some(p => p.lado === x.lado && p.nome === x.entra!.name)) continue
-      const { perfil: pf, forma } = perfilDoDia(x.entra, a.grupo, x.lado, this.ajuste[x.lado])
+      const emergency=this.goleirosEmergencia.get(x.lado)===a.nome
+      const { perfil: pf, forma } = perfilDoDia(x.entra, emergency?'GOL':x.formacao?grupoDe(x.entra.pos):a.grupo, x.lado, this.ajuste[x.lado])
+      if(emergency)this.goleirosEmergencia.set(x.lado,x.entra.name)
       a.nome = x.entra.name; a.carta = x.entra; a.estilo = pf.estilo; a.golpes = pf.golpes; a.pe = pf.pe; a.at = { ...pf.at }; a.base = pf.at; a.forma = forma; a.tend = pf.tend
       a.amarelos = 0; a.faltas = 0; a.atordoado = 0
       a.gas = this.ajuste[x.lado]?.condicaoUnica ? 1 : GAS_INICIO[Math.min(3, Math.max(0, -(x.entra.gasMod ?? 0)))]
       this.rende(a)
       this.subs.push({ lado: x.lado, sai: x.sai, entra: x.entra.name, t: this.t })
+      if(x.formacao)this.reorganiza(x.lado)
     }
+  }
+  /** Ajusta as âncoras sem recriar atletas, mover a bola ou reiniciar o relógio. */
+  private reorganiza(lado:Lado) {
+    const ativos=this.atl.filter(a=>a.lado===lado&&!a.expulso)
+    const por=(pos:string)=>ativos.filter(a=>(a.nome===this.goleirosEmergencia.get(lado)?'GOL':a.carta?.pos??a.carta?.sec)===pos)
+    const linha=(as:Atleta[],g:(i:number,n:number)=>Grupo,dep:number)=>as.forEach((a,i)=>{
+      const n=as.length,grupo=g(i,n),centro=n>1?Math.abs(i-(n-1)/2)/((n-1)/2):0
+      a.grupo=grupo;a.bx=n===1?34:n===2&&grupo==='ATA'?(i===0?22:46):9+50*i/(n-1)
+      a.dep=grupo==='MEI'?.45+centro*.3:grupo==='ATA'?dep-(1-centro)*.04:dep
+    })
+    const lats=por('LAT'),zags=por('ZAG'),defesa=lats.length>=2?[lats[0],...zags,...lats.slice(1)]:[...lats,...zags]
+    linha(por('GOL'),()=> 'GOL',0)
+    linha(defesa,(i,n)=>(lats.length>=2&&(i===0||i===n-1))||(lats.length===1&&i===0)?'LAT':'DEF',0)
+    linha(por('MEI'),()=> 'MEI',.52);linha(por('ATA'),()=> 'ATA',1)
   }
   /** as trocas que já valeram (o placar/súmula usa pra creditar gol de quem entrou) */
   subs: { lado: Lado; sai: string; entra: string; t: number }[] = []
@@ -469,12 +507,22 @@ export class Motor2 {
     this.t += dt
     this.passo++
     if (this.fim) {
-      // 🤝 APITO FINAL (25/10, filmado no 3D: todo mundo parava onde estava e ficava plantado): os 22 vão ANDANDO pro meio-campo se
-      // cumprimentar — passo de quem acabou de jogar (1,5 m/s), cada um pro seu lugar num bolo largo em volta do círculo central
+      // 🤝 APITO FINAL. 25/10: todo mundo ficava plantado onde estava → ia todo mundo pro meio-campo num bolo.
+      // 07/12 (Diego: *"os jogadores irem pro meio do campo tudo junto… parecendo guerra"*): cada um PARA perto de onde estava e
+      // anda devagar uns metros pro SEU lado do campo; o goleiro fica no gol dele. Só posição depois do apito: placar/eventos já fecharam.
+      if (!this.fimAlvo) {
+        const golDe = (lado: Lado) => this.atl.find(q => q.lado === lado && q.grupo === 'GOL')
+        this.fimAlvo = this.atl.map((p, i) => {
+          const gk = golDe(p.lado), dir = gk ? Math.sign(gk.y - L / 2) || (p.lado === 0 ? 1 : -1) : (p.lado === 0 ? 1 : -1)
+          if (p.grupo === 'GOL') return { x: clamp(p.x, W / 2 - 6, W / 2 + 6), y: dir > 0 ? L - 4 : 4 }
+          const jit = ((i * 37) % 11) / 10 - 0.5 // (espalha sem sorteio: não mexe no dado do jogo)
+          return { x: clamp(p.x + jit * 4, 3, W - 3), y: clamp(p.y + dir * (5 + ((i * 13) % 4)), 6, L - 6) }
+        })
+      }
       this.atl.forEach((p, i) => {
-        const ax = 34 + ((i % 6) - 2.5) * 2.6, ay = 52.5 + (Math.floor(i / 6) - 1.5) * 2.6 // (filmado: a 1,7 m virava bolo; 2,6 m é gente conversando)
+        const { x: ax, y: ay } = this.fimAlvo![i]
         const dx = ax - p.x, dy = ay - p.y, d = len(dx, dy)
-        const v = d > 1.2 ? 1.5 : 0
+        const v = d > 0.8 ? 1.0 : 0
         p.vx += ((dx / (d || 1)) * v - p.vx) * Math.min(1, dt * 4); p.vy += ((dy / (d || 1)) * v - p.vy) * Math.min(1, dt * 4)
         p.x = clamp(p.x + p.vx * dt, -1.5, W + 1.5); p.y = clamp(p.y + p.vy * dt, -2, L + 2)
         if (v > 0) { p.fx = dx / d; p.fy = dy / d }

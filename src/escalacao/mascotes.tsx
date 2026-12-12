@@ -89,6 +89,12 @@ import hgigantesMascoteImg from './img/hgigantes-mascote.webp' // 🧔 História
 import cearaspMascoteImg from './img/cearasp-mascote.webp' // 👑 Ceará SP Club (lucasnicodemosqq): arte própria do dono, 19/11
 import imperioMascoteImg from './img/imperio-mascote.webp' // 👑🦡 Império FC (leodicasttro): arte própria do dono, 20/11
 import tunaldoMascoteImg from './img/tunaldo-mascote.webp' // ⚫⚓ Tunaldo FC (faertes9, batismo de 22/11): arte própria do dono
+import vilayolandaMascoteImg from './img/vilayolanda-mascote.webp' // 🐷💚 Vila Yolanda FC (vf291204, Fundador de 30/11): arte própria do dono
+import daddyaliceMascoteImg from './img/daddyalice-mascote.webp' // 🎩🐇 Daddy & Alice in Borderland (mickael.mearepresentacoes, Fundador nº33): a Alice, arte do dono (10/12)
+import sportingAlagoasMascoteImg from './img/sporting-alagoas-mascote.webp' // 🦅💚 Sporting Alagoas (marcelinho77augusto77, Batismo de 11/12): arte própria do dono
+import femininosMascoteImg from './img/femininos-mascote.webp' // 👑🍷 Femininos FC (matheusferrettia, Fundador de 02/12): arte própria do dono
+import betassoMascoteImg from './img/betasso-mascote.webp' // 🎸👑 Sport Clube Betasso (caiomooca2013, Fundador de 23/11): arte própria do dono
+import piritubaMascoteImg from './img/pirituba-mascote.webp' // 🐸👑 Pirituba SF (pedrosilveira0810, Fundador de 23/11): arte própria do dono
 import lavrasMascoteImg from './img/lavras-mascote.webp' // 🐆 Lavras FC (hugopereirabrito): arte própria do dono, 16/11
 import cabritiiinMascoteImg from './img/cabritiiin-mascote.webp' // 🐐 Cabritiiin F.C (lucassaboia14): arte própria do dono, 13/11
 import duarteMascoteImg from './img/duarte-mascote.webp' // 🧤 Duarte FC (luizfelipeduarte212): arte própria do dono, 18/11
@@ -494,6 +500,36 @@ export const MASCOTES: Record<string, ReactNode> = {
   tunaldo_craque: (
     <img src={tunaldoMascoteImg} height={176} width={Math.round(176 * 196 / 440)} alt="O Craque Tunaldo — Tunaldo FC" style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
   ),
+  // 🐸👑 O PERERECÃO (mascote do Pirituba SF — pedrosilveira0810, Fundador de 23/11): o sapo azul de boné rosa virado, agachado na
+  // POSE DE SAPO (pedido do Diego, 23/11), com a camisa e o calção azul e rosa. Arte do próprio dono. 📏 424×440, 44 KB — altura 176. mascote_key = "pirituba_pererecao".
+  // 👑🍷 O PENSADOR (mascote do Femininos FC — matheusferrettia, Fundador de 02/12): o boleiro de cabelo platinado, mão no queixo,
+  // manto vermelho, sentado no barril com o pé na bola. Arte do próprio dono. 📏 275×440, 39 KB — altura 176. mascote_key = "femininos_pensador".
+  // 🎩🐇 A ALICE (mascote do Daddy & Alice in Borderland — mickael.mearepresentacoes, Fundador nº33): a menina de cachos e laço azul,
+  // vestido azul de avental com o ♠, meia listrada, piscando e apontando, com o pé na bola. Arte do dono. 📏 234×440, 39 KB — altura 176. mascote_key = "daddyalice_alice".
+  daddyalice_alice: (
+    <img src={daddyaliceMascoteImg} height={176} width={Math.round(176 * 234 / 440)} alt="Alice — Daddy & Alice in Borderland" style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
+  ),
+  // 🦅💚 A ÁGUIA DO SCA (mascote do Sporting Alagoas — marcelinho77augusto77, Batismo de 11/12): águia branca de asas verdes, braços
+  // dourados bombados, punho erguido, camisa listrada verde do SCA e o pé em cima da bola. Arte do dono. 📏 327×440, 44 KB — altura 176. mascote_key = "sportingalagoas_aguia".
+  sportingalagoas_aguia: (
+    <img src={sportingAlagoasMascoteImg} height={176} width={Math.round(176 * 327 / 440)} alt="Águia do SCA — Sporting Alagoas" style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
+  ),
+  femininos_pensador: (
+    <img src={femininosMascoteImg} height={176} width={Math.round(176 * 275 / 440)} alt="O Pensador — Femininos FC" style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
+  ),
+  // 🐷💚 O GOBATO (mascote do Vila Yolanda FC — vf291204, Fundador de 30/11): o porco verde bombado de punho erguido, camisa verde
+  // do Palmeiras Vila Yolanda e o pé em cima da bola na pedra. Arte do próprio dono. 📏 275×440, 41 KB — altura 176. mascote_key = "vilayolanda_gobato".
+  vilayolanda_gobato: (
+    <img src={vilayolandaMascoteImg} height={176} width={Math.round(176 * 275 / 440)} alt="Gobato — Vila Yolanda FC" style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
+  ),
+  // 🎸👑 APENAS UM BETO (mascote do Sport Clube Betasso — caiomooca2013, Fundador de 23/11): o próprio Beto de boné preto, tomando a
+  // lata, violão nas costas, pé em cima da bola, com o uniforme grená camisa 10. Arte do próprio dono. 📏 220×440, 36 KB — altura 176. mascote_key = "betasso_beto".
+  betasso_beto: (
+    <img src={betassoMascoteImg} height={176} width={Math.round(176 * 220 / 440)} alt="Apenas um Beto — Sport Clube Betasso" style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
+  ),
+  pirituba_pererecao: (
+    <img src={piritubaMascoteImg} height={176} width={Math.round(176 * 424 / 440)} alt="Pererecão — Pirituba SF" style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
+  ),
 
   cearasp_rei: (
     <img src={cearaspMascoteImg} height={176} width={Math.round(176 * 219 / 440)} alt="O Rei — Ceará SP Club" style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
@@ -501,7 +537,7 @@ export const MASCOTES: Record<string, ReactNode> = {
   // 🐆👑 A PANTERA (mascote do Lavras FC — hugopereirabrito, 16/11): pantera negra de braços cruzados, uniforme preto e dourado
   // com coroa. Arte do próprio dono. 📏 219×440, 27 KB — altura 176 (sombra do chão tirada). mascote_key = "lavras_pantera".
   lavras_pantera: (
-    <img src={lavrasMascoteImg} height={176} width={Math.round(176 * 219 / 440)} alt="A Pantera — Lavras FC" style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
+    <img src={lavrasMascoteImg} height={176} width={Math.round(176 * 219 / 440)} alt="A Pantera" style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
   ),
   // 🦁🇧🇷 O LEÃO DA TUF (mascote do Leões da Tuf EC — sergioricardocf16, 14/11): o leão de boné virado e moletom do clube, fazendo
   // o L, encostado no caixão. Arte do próprio dono. 📏 337×440, 43 KB — altura 176. mascote_key = "leoestuf_leao".
@@ -1470,10 +1506,52 @@ export const CARIMBO_GOL: Record<string, string> = {
   'Tunaldo F.C.': 'tunaldo_craque',
   'Tunaldo EC': 'tunaldo_craque',
   'Tunaldo SC': 'tunaldo_craque',
-  // 🐆 a Pantera carimba o gol do Lavras FC (hugopereirabrito, 16/11).
+  // 🐸👑 o Pererecão carimba o gol do Pirituba SF (pedrosilveira0810, 23/11).
+  'Pirituba SF': 'pirituba_pererecao',
+  // 🎩🐇 a Alice carimba o gol do Daddy & Alice in Borderland (mickael.mearepresentacoes, 10/12).
+  'Daddy & Alice in Borderland': 'daddyalice_alice',
+  'Daddy & Alice': 'daddyalice_alice',
+  'Daddy & Alice FC': 'daddyalice_alice',
+  'Daddy & Alice EC': 'daddyalice_alice',
+  'Daddy & Alice in Borderland FC': 'daddyalice_alice',
+  'Daddy & Alice in Borderland EC': 'daddyalice_alice',
+  // 🦅💚 a Águia carimba o gol do Sporting Alagoas (marcelinho77augusto77, 11/12).
+  'Sporting Alagoas': 'sportingalagoas_aguia',
+  'Sporting Alagoas FC': 'sportingalagoas_aguia',
+  'Sporting Alagoas EC': 'sportingalagoas_aguia',
+  'Sporting Alagoas SC': 'sportingalagoas_aguia',
+  // 👑🍷 o Pensador carimba o gol do Femininos FC (matheusferrettia, 02/12).
+  'Femininos FC': 'femininos_pensador',
+  'Femininos': 'femininos_pensador',
+  'Femininos EC': 'femininos_pensador',
+  'Femininos SC': 'femininos_pensador',
+  // 🐷💚 o Gobato carimba o gol do Vila Yolanda FC (vf291204, 30/11).
+  'Vila Yolanda FC': 'vilayolanda_gobato',
+  'Vila Yolanda': 'vilayolanda_gobato',
+  'Vila Yolanda EC': 'vilayolanda_gobato',
+  'Palmeiras Vila Yolanda': 'vilayolanda_gobato',
+  'Palmeiras Vila Yolanda FC': 'vilayolanda_gobato',
+  // 🎸👑 o Beto carimba o gol do Sport Clube Betasso (caiomooca2013, 23/11).
+  'Sport Clube Betasso': 'betasso_beto',
+  'Betasso': 'betasso_beto',
+  'Betasso FC': 'betasso_beto',
+  'Betasso EC': 'betasso_beto',
+  'Betasso SC': 'betasso_beto',
+  'Betasso Sport Clube': 'betasso_beto',
+  'SC Betasso': 'betasso_beto',
+  'Pirituba': 'pirituba_pererecao',
+  'Pirituba Sex Football': 'pirituba_pererecao',
+  'Pirituba FC': 'pirituba_pererecao',
+  'Pirituba EC': 'pirituba_pererecao',
+  'Pirituba S.F': 'pirituba_pererecao',
+  // 🐆 a Pantera carimba o gol do Eight8 FC (hugopereirabrito, ex-Lavras FC) (25/11: renomeado de Lavras FC → Eight8 FC a pedido do Diego; o nome Lavras FC ficou LIVRE pra qualquer um).
+  'Eight8 FC': 'lavras_pantera',
+  'Eight8': 'lavras_pantera',
+  'Eight8 EC': 'lavras_pantera',
+  'Eight8 SC': 'lavras_pantera',
+  // 🐆 Lavras FC (lavrasfc.pro, 26/11) — exceção do Diego: a MESMA Pantera do Eight8 FC
   'Lavras FC': 'lavras_pantera',
   'Lavras': 'lavras_pantera',
-  'Lavrasfc': 'lavras_pantera',
   'Lavras EC': 'lavras_pantera',
   'Lavras SC': 'lavras_pantera',
   // 🦁 o Leão da Tuf carimba o gol do Leões da Tuf EC (sergioricardocf16, 14/11).
@@ -1668,6 +1746,12 @@ export const MASCOTE_NOME: Record<string, string> = {
   hgigantes_vovo: 'O Vovô Gigante', // 🧔 História dos Gigantes (will.a.n, 16/11)
   cearasp_rei: 'O Rei', // 👑 Ceará SP Club (lucasnicodemosqq, 19/11)
   imperio_texugo: 'O Texugo Rei', // 👑🦡 Império FC (leodicasttro, 20/11)
+  vilayolanda_gobato: 'Gobato', // 🐷💚 Vila Yolanda FC (vf291204, Fundador de 30/11)
+  daddyalice_alice: 'Alice', // 🎩🐇 Daddy & Alice in Borderland (mickael.mearepresentacoes, Fundador nº33, 10/12)
+  sportingalagoas_aguia: 'Águia do SCA', // 🦅💚 Sporting Alagoas (marcelinho77augusto77, Batismo de 11/12) — nome provisório, falta o dono confirmar
+  femininos_pensador: 'O Pensador', // 👑🍷 Femininos FC (matheusferrettia, Fundador de 02/12)
+  betasso_beto: 'Apenas um Beto', // 🎸👑 Sport Clube Betasso (caiomooca2013, Fundador de 23/11)
+  pirituba_pererecao: 'Pererecão', // 🐸👑 Pirituba SF (pedrosilveira0810, Fundador de 23/11)
   tunaldo_craque: 'O Craque Tunaldo', // ⚫⚓ Tunaldo FC (faertes9, batismo de 22/11)
   lavras_pantera: 'A Pantera', // 🐆 Lavras FC (hugopereirabrito, 16/11)
   leoestuf_leao: 'O Leão da Tuf', // 🦁 Leões da Tuf EC (sergioricardocf16, 14/11)

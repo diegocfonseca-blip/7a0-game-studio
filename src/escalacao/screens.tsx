@@ -1,23 +1,31 @@
+import { BannerDivisoes } from './banner-divisoes' // 📊 07/12: banner da novidade das divisões (abre 1×, leva pro ranking)
+import { DivSegundaHome } from './div-segunda' // 🏆📣 11/12: a segunda do Ranking por divisões (prêmio, aviso, zoeira) — só testers
+import { corDoClubeReal } from './cores-clubes-reais'
+import {QuickMatchLayout,AuctionIdentity,AuctionPositions} from './shared-game-ui'
+import * as careerSaves from './salvamento/service'
+import { SaveHistory, SaveCopies } from './salvamento/dialogs'
+import {MatchPresentationClockContext,useMatchPresentationClock,matchPresentationMinute,matchPresentationRemaining,type MatchPresentationClock} from './match-presentation-clock'
 import {footballRoundStatus,footballNextFixture} from './football-round-status'
 import { LinhaComunidadeChat } from './links-comunidade' // 📲🎮 23/11: WhatsApp + Discord no chat
 import { VICE_TEMA_CSS, VICE_SALA_CSS, VICE_TELAS, ViceSalaDecor } from './vice-city-ui' // 🌴 19/11: o tema da sala Vice City
 import { salaDormindo } from './sala-dorme'
 import {PrivateRoomChat} from './private-room-chat'
-import {ownerOnlineScope,useOwnerOnlineVisual,useOwnerLayout,useOwnerMatchAd,OwnerOnlineProvider,OwnerOnlineHeader,OwnerSlot,OwnerTactics,OwnerPlayback,OwnerChampionBanner,OwnerRoomTarget,FootballChatTarget,FootballSidebarTarget,FootballMatchPlaceholder} from './owner-online-visual'
+import {CampeaoCinemaDe,ownerOnlineScope,useOwnerOnlineVisual,useOwnerLayout,useOwnerMatchAd,OwnerOnlineProvider,OwnerOnlineHeader,OwnerSlot,OwnerTactics,OwnerPlayback,OwnerChampionBanner,OwnerRoomTarget,FootballChatTarget,FootballSidebarTarget,FootballMatchPlaceholder} from './owner-online-visual'
 import {useFootballMatchPilotAccess} from './football-match-pilot'
 import {FootballTeamPanel,FootballRoundSummary,FootballRivalHistory,FootballSummaryPlacement,FootballCompetitionRivals,FootballDesktopLeaders,FootballRoundNotice,FootballOpponentBrowser,FootballNextOpponent} from './football-match-panels'
 import {useFootballChatDock} from './football-match-navigation'
 import {careerVisualV2,CareerVisualProvider,useCareerVisualV2} from './career-visual-v2'
-import { OnlineCreateLayout, OnlineCreateSection } from './online-create-layout' // 🧩 18/11: a Partida Rápida na moldura da criação de sala
+import { OnlineCreateSection } from './online-create-layout' // 🧩 18/11: a Partida Rápida na moldura da criação de sala
 import {CareerWelcome,CareerAuctionHint} from './career-start-guide'
 import { CompromissoCarreira } from './compromissos-carreira-ui'
-import { type CSSProperties, type ReactNode, Component, Fragment, createContext, useContext, useEffect, useMemo, useRef, useState, lazy, Suspense, useCallback } from 'react'
+import { type CSSProperties, type ReactNode, type ErrorInfo, Component, Fragment, createContext, useContext, useEffect, useMemo, useRef, useState, lazy, Suspense, useCallback } from 'react'
+import { registraQueda } from './quedas' // 🧾 03/12: queda da Copa da sala vai pro registro
 import { legendAvatar } from './legend-avatars' // ⭐ 22/10: rostinho das lendas apresentadas na Cerimônia
 import estadioCerArt from './img/online-estadio-v25.webp'
 import { TunelFinal, FestaCampeao, Trofeu, TemaCompCtx, FraseCopa, COMPS, type CompId } from './competicoes-visual' // 🏆 túnel da final e festa do campeão (23/10)
 import { nomeOfensivo } from './nome-ofensivo' // 🚫 21/10
 import { nomeDeTime } from './nome-time' // 🔤 21/10
-import { useCampo2DLigado, useQuadra2DLigada, bbSemQuadra, trocaCampo2D, marcaPago2D, useCampoNaTela } from './campo2d-modo'
+import { useCampo2DLigado, useQuadra2DLigada, bbSemQuadra, trocaCampo2D, marcaPago2D, useCampoNaTela, rapida2DGratis } from './campo2d-modo'
 import { DisputaShootoutCampo } from './campo2d-shootout' // 👑🥅 a conta do tempo do shootout da Kings
 import { usePenaltisCampo } from './campo2d-penaltis-react' // 🥅 disputa de pênaltis no campinho 2D (07/11)
 import { useCampo2DLiberado, useCampo2DTester, useDesktopNovo, useTroca2DSala } from './sport'
@@ -27,28 +35,32 @@ import { OPCOES_CORINGA, PLACAR_BOLA, PLACAR_DADO, PLACAR_DADO_FIM, PLACAR_DOBRO
 import { PixMP } from './pix-mp'
 import { CenaPontape, textoEntra, FaixaAvisoKings, CenaDado, CenaCarta, CenaDuelo, CenaEscolhaKings, cartaRotulo, FaixaEmCampo, FaixaEfeitos, KINGS_ARENA_CSS } from './kings-cenas'
 import type { MatchResult, CartaKingsInfo, ScorerRow } from './types'
+import { temaConquista } from './conquistas' // 🏅 Leilão de Conquistas (25/11)
 import { SeloPacote } from './selo-clube' // 🧱 selo estilo B dos clubes reais (28/09) · 🏳️ selo do pacote (31/10)
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { revealOffers, revealIdentityVisible } from './reveal-presentation'
 import './online-visual.css'
 import {requestOnlineDestination,type OnlineDestination} from './desktop-online-navigation'
+import { Co2SessaoNaHome } from './co2-agenda' // 🗓️ 03/12 carreira online: sessão marcada na home
 import {DesktopHeader,AuctionDesktopLayout,AuctionSlot} from './desktop-layout'
 import {MobileAuctionHeader} from './mobile-auction-header'
 import {useTelaPC, useRelampagoLiberado, previaCentral, euaOficialLiberado} from './sport'
+import { useFestaTocando } from './campeao-cinema' // 🎬 01/12: o pacote do campeão espera a festa
 import { SupportPlans, SupportFooter, SupportStory } from './support-plans'
 import { ApoieButtonV2 } from './apoie-v2'
 import onlinePackArt from './img/online-pacote-v20.webp'
 import type { Card, DuplaSeat, EscState, FormationKey, Manager, QuickCopaTie, Sector, Tactic, WonCard } from './types'
-import { FORMATIONS, SECTORS, rotuloFormacao, duplaPodeAgir, desfazParCruzado, type DuplaCat } from './types'
+import { FORMATIONS, SECTORS, rotuloFormacao, duplaPodeAgir, desfazParCruzado, ehFutsal, type DuplaCat } from './types'
+import { CampinhoFutsal } from './futsal-campinho'
 import { CATALOG_NBA, NBA_TOTAL } from './data-basquete'
 import { NBA_MUNDO_TOTAL, CATALOG_NBA_MUNDO } from './data-basquete-mundo'
 import { NBA_POS_ORDER } from './basquete-deck'
 import { listaNbaCarreiras, guardaAtivaNba, ativaNbaCarreira, apagaNbaCarreira, idDe as idNbaCarreira } from './nba-carreiras'
-import { copaMandoA, ordemSetores, assentoDoCracha, salaryOfCard, ehKings, ligaJogoNeutro, lanceEhGol, championsTabela, posicaoNaChave, useEsc, golsNoJogo, assistsNoJogo, openSlots, slotsCheio, totalHoles, xiHoles, sortedTable, topScorers, rivalryOf, monteMsDe, BATCH_SIZE, batchCount, DIVISION_LABEL, holPodeAgora, holPassoMs, holDono, HOL_ABERTURA, MODO_NOME, MODO_NOME_NASCEU, MODO_EMOJI, MODO_FISGOU, modoNomeDe, ENIGMA_EMOJI, ENIGMA_NOME, ENIGMA_LIGADO, dicaDoEnigma, buildCareerSave, nextDivision, monteBloqueio, mesmoDono, deletePyramidCloud, removeCareerFromCloud, listAllCareers, activateCareerSlot, deleteCareerSlot, stashActiveBeforeNew, careerSlotLimit, carregaFichasExtras, syncCareersWithCloud, carreiraAtivaPraAbrir, patchCareerCofre, fotoDaConexao, aplicaSaidasDeTroca } from './store'
+import { copaMandoA, ordemSetores, futsalAtivo, assentoDoCracha, salaryOfCard, ehKings, ligaJogoNeutro, lanceEhGol, championsTabela, posicaoNaChave, useEsc, golsNoJogo, assistsNoJogo, openSlots, slotsCheio, totalHoles, xiHoles, sortedTable, topScorers, rivalryOf, monteMsDe, BATCH_SIZE, batchCount, DIVISION_LABEL, holPodeAgora, holPassoMs, holDono, HOL_ABERTURA, MODO_NOME, MODO_NOME_NASCEU, MODO_EMOJI, MODO_FISGOU, modoNomeDe, ENIGMA_EMOJI, ENIGMA_NOME, ENIGMA_LIGADO, dicaDoEnigma, buildCareerSave, nextDivision, monteBloqueio, motivoCategoriaOficial, mesmoDono, deletePyramidCloud, removeCareerFromCloud, listAllCareers, activateCareerSlot, deleteCareerSlot, stashActiveBeforeNew, careerSlotLimit, carregaFichasExtras, syncCareersWithCloud, carreiraAtivaPraAbrir, patchCareerCofre, fotoDaConexao, aplicaSaidasDeTroca } from './store'
 import { AbaColecoes, AbaTrocas, type CartaDoAlbum } from './album-colecoes'
 import type { CareerSlot } from './store'
-import { useLimpezaCarreirasGratis, diasParaExcluir, useSalvarBloqueado, poolDraftEua, agenciaPendenteEua, trocaEua } from './store' // 🗑️ 18/11 · 🎓 Draft do EUA Oficial
+import { useLimpezaCarreirasGratis, diasParaExcluir, useSalvarBloqueado, poolDraftEua, agenciaPendenteEua, trocaEua, useEscTalvez } from './store' // 🗑️ 18/11 · 🎓 Draft do EUA Oficial
 import { luvaRenovacaoEua, EUA_RENOVA_ANOS } from './eua-agencia' // 🏀✍️ agência livre do EUA Oficial
 import { JanelaNuvemPlanos } from './nuvem-planos'
 import { temaDaFesta } from './temas-sala' // 🎨 10/11: tema da sala no fundo da festa de campeão do dono
@@ -63,6 +75,7 @@ import { AdminButton } from './admin'
 import { stripEmoji, myApoioPerk, APOIO_PERKS, ApoioSheen, logApoio, useHasManual, useTem2D, myFundadorN, useDireitos, loggedEmail, comCorDoNome } from './apoio'
 import { ehPagante } from './saf2' // 🔒 27/10: carreira grátis até a 50 — a MESMA régua de "tem plano" do resto do jogo
 import { travaCarreiraGratis, limiteGratis } from './carreira-gratis'
+import {carreiraSemLimite} from './carreira-regras'
 import { PRECOS_UNICO, precoSubida, precoTxt, planoFixo } from './planos-regras'
 import { usePrecoMeu } from './precos-servidor' // 💳 13/11: a tela mostra o preço que o Pix cobra (pergunta ao banco)
 import { LojaButton } from './loja-clube'
@@ -75,6 +88,7 @@ import {PresidenteFormulario} from './presidente-formulario'
 import { PregaoAberto } from './pregao-aberto'
 import {usePlanoConta,getPosseConta,visualCabeNaPosse} from './presidente-conta'
 import {PresidenteDaConta} from './presidente-avatar'
+import { BannerSorteio } from './banner-sorteio' // 🎁 29/11: sorteio do Fundador (some depois do último dia ou no ✕)
 import { ComPerfil, MeusAmigos, SinoAmigos, PedidosNaHome, zoeiraDoRival, EVENTO_PERFIL_ABERTO } from './amigos' // 👥 18/10: tocar no nome/foto no chat abre o perfil (só com amigos ligado)
 import {podeVestirComPosse,ROUPA_GRATIS} from './presidente-avulsas'
 import {aparenciaInicial,escolherPeca} from './presidente-aparencia'
@@ -102,6 +116,8 @@ import { pedaco } from './recarga'
 const CopaDaLigaLazy = lazy(pedaco(() => import('./copa-mundo-online').then(m => ({ default: m.CopaDaLigaGate }))))
 const CopaRegionalLazy = lazy(pedaco(() => import('./copa-regional-online').then(m => ({ default: m.CopaRegionalGate })))) // 🏟️ copas regionais (10/10)
 const LibertaSalaLazy = lazy(pedaco(() => import('./liberta-sala-online').then(m => ({ default: m.LibertaSalaGate })))) // 🏆 Liga + Libertadores com clubes reais (19/11)
+const MundialSalaLazy = lazy(pedaco(() => import('./mundial-sala-online').then(m => ({ default: m.MundialSalaGate })))) // 🌍 Liga + Super Mundial com os clubes de 2025 (26/11)
+const ChampionsSalaLazy = lazy(pedaco(() => import('./champions-sala-online').then(m => ({ default: m.ChampionsSalaGate })))) // ⭐ Liga + Champions com os clubes de 2025–26 (26/11)
 import { CampinhoKings } from './kings-campinho'
 import { pokeModo, pokeDe, nomeDoLote } from './pokemon-modo' // ⚡ modo Pokémon (25/10, só a conta do Diego)
 import { ChipsTipo, ArtePoke, TimePokemon } from './pokemon-arte'
@@ -109,8 +125,10 @@ import { LigaHub, gravaTemporadaSala, type ResultadoHumanoEntrada, type TituloSa
 import { useResumableRoom } from './lobby'
 import type { CartaRadio } from './radio' // 📻🧑 escalação pra rádio citar o jogador (14/10)
 import { EscalacaoMinha } from './minha-escalacao' // 📋🏆 Minha Liga Draft (01/11)
+import { TaticasLigaDraft } from './taticas-liga-draft' // ⚔️ 24/11
+import { footballPlanRoom, footballPlanQuick } from './football-live-tactics'
 import { playerColors, perkFromSelo, LiveScoreCard, useApitoDeLargada, PensShootout, pensRevealDelay, COPA_LEG_MS, AUTO_EXTRA_MS, FaixaPlacarMini, usePlacarFora, BbClubeOverlay } from './pyramidseason'
-import { useOnlinePreview } from './online-preview'
+import { useOnlinePreview,useOwnerPresentation as usePrivateOwnerPresentation } from './online-preview'
 import { useOnlineRoomPresentation as useOwnerPresentation } from './presentation-release'
 import { anotaTrava } from './caixa-preta'
 import { agoraSala } from './relogio' // ⏱️ toda contagem do online corre na hora do DONO da sala
@@ -129,7 +147,8 @@ import { Escudo, LOGOS_PRONTAS, escudoDe } from './escudos' // 🛡️ brasão d
 import { traduzGalera, ehMancheteGalera } from './giro-galera' // 🎤 giro da galera: tradução + o que segurar até o apito
 import { JornalDaSalaBloco } from './jornal-sala' // 📰 O MARTELO · edição da sala (fim do rápido online)
 import { ehCopaRegional, COPAS_REGIONAIS, type CopaRegionalId } from './copa-regional' // 🏟️ copas regionais (10/10)
-import { siteDoJogo, useSport, useSportUnlocked, useTemaLiberado, useAgenciaLiberada, useRevealCinema, useLibertaLiberada, useChampionsLiberada, useHomeNova, useHomeIlustrada, usePregaoLimpo, getSport, escadaLiberada, useColecoesLiberadas, colecoesLiberadas, usePlanos2, planos2Liberado, usePixMp, useKingsLiberada, usePokemonLiberado, usePregaoAberto, useEnvelopeUnicoLiberado, useAmigos, useViceCity, type Sport } from './sport'
+import {Formula1Tab,useFormula1Selected,closeFormula1} from './formula1-entry'
+import { siteDoJogo, useSport, useSportUnlocked, useTemaLiberado, useAgenciaLiberada, useRevealCinema, useLibertaLiberada, useChampionsLiberada, useHomeNova, useHomeIlustrada, usePregaoLimpo, getSport, escadaLiberada, useColecoesLiberadas, colecoesLiberadas, usePlanos2, planos2Liberado, usePixMp, useKingsLiberada, usePokemonLiberado, usePregaoAberto, useEnvelopeUnicoLiberado, useConquistasLiberado, useAmigos, useViceCity, type Sport } from './sport'
 import { BARALHO_TODO, sorteiaCarta } from './colecoes'
 import { novidadesDaVez, novTitulo, novTexto } from './novidades'
 import { BannerIndicacao } from './banner-indicacao'
@@ -137,9 +156,12 @@ import { PainelDonoLiga } from './painel-dono-liga'
 import { AvisoDaVez } from './aviso'
 import { MUDANCAS_JOGADORES } from './novidades-jogadores'
 import { useLang, useT, getLang, ordinal, tr } from './lang'
-import { useBrasilOficial } from './sport' // 🇧🇷 Brasil Oficial (15/11): por enquanto SÓ a conta do Diego
+import { useBrasilOficial, usePregaoNovo, useCenasSala } from './sport'
+import { useEsperaFestaCampeao } from './campeao-cinema'
+import { CenaAbertura, CENA_ABERTURA_MS, useFinalSegura } from './cenas-sala'
+import { ABERTURA_FINAL_MS } from './copa-passos' // 🎬 01/12: cenas gravadas nas salas online // 🇧🇷 Brasil Oficial (15/11): por enquanto SÓ a conta do Diego
 import { EscolhaCarreira, EscolhaClubeOficial } from './brasil-oficial-tela'
-import { FaixaProximaCompeticao, proximasCompeticoes, useCopasDaSala, RODADAS_DO_AVISO } from './proxima-competicao'
+import { FaixaProximaCompeticao, proximasCompeticoes, useCopasDaSala, avisoTodosNaCopa, RODADAS_DO_AVISO } from './proxima-competicao'
 import { ChatCracha, ChatCita, ChatRespondendo, citacao, reValido, type ChatRe } from './chat-sala'
 import { POS_LABELS, basketClockLabel } from './sportcfg'
 import { meuManto, mantoStripes, meuMantoAngle, meuMantoC3, meuMantoC3Buffer, useMeuSocio, nomeLivre, NOME_MSG } from './manto'
@@ -149,6 +171,7 @@ import { historiaSondagem } from './tecnicos' // 📰 historinha do setor TÉCNI
 import { JanelaConta } from './conta'
 import './home-ilustrada.css'
 import { HomeV03 } from './home-v03'
+import { PerfilNaHome } from './perfil-home' // 👤 02/12: cartão Meu perfil na home
 import './career-private.css'
 import careerSetupRoom from './img/career-setup-room-private.webp'
 import presidentCasual from './img/career-president-casual.webp'
@@ -164,6 +187,7 @@ import { PlacaGol, AviaoDaHome } from './patrocinio-visual' // 🏟️ placas at
 function secLabel(sport: Sport, pos: Sector, lang: 'pt' | 'en'): string {
   if (pokeModo()) return nomeDoLote(pos, lang === 'en') // ⚡ modo Pokémon: os setores viram LOTES misturados
   if (pos === 'LAT' && presModo()) return lang === 'en' ? '🎩 Presidents' : '🎩 Presidentes' // 🎩 Kings: a vaga 'LAT' é do presidente
+  if (futsalAtivo() && (pos === 'ZAG' || pos === 'ATA')) return pos === 'ZAG' ? (lang === 'en' ? '🛡️ Defence' : '🛡️ Defesa') : (lang === 'en' ? '🔥 Attack' : '🔥 Ataque') // ⚽🟦 futsal: as levas juntadas
   return POS_LABELS[sport][pos].plural[lang]
 }
 // 🎩 KINGS (12/11): a partida tem PRESIDENTES (a vaga 'LAT' é deles, e vem depois do ataque) — a MESMA régua do motor (`ordemSetores`)
@@ -173,6 +197,7 @@ const SECTOR_KEYS: Sector[] = ['GOL', 'LAT', 'ZAG', 'MEI', 'ATA']
 function posTag(pos: string): string {
   if (pokeModo() && (SECTOR_KEYS as string[]).includes(pos)) return `L${SECTOR_KEYS.indexOf(pos as Sector) + 1}` // ⚡ lote 1…5
   if (pos === 'LAT' && presModo()) return 'PRES' // 🎩 Kings
+  if (pos === 'ZAG' && futsalAtivo()) return 'DEF' // ⚽🟦 futsal
   return getSport() === 'basquete' && (SECTOR_KEYS as string[]).includes(pos)
     ? POS_LABELS.basquete[pos as Sector].tag : pos
 }
@@ -205,6 +230,8 @@ const GOLD = '#FFC400'
 // 🛡️ Diego (11/08): cor tem que bater com a do ESCUDO do time, não sortear separado
 // — puxa o fundo (c1) do mesmo gerador de escudo, qualquer nome (real ou fictício).
 const copaSideColor = (name: string): string => escudoDe(name).c1
+// 🎽 26/11: no Só Super Mundial o rival pode ser um CLUBE DE VERDADE (`clubeReal`) — veste a cor dele; bot comum segue no azul de sempre
+const corDoRealOuBot = (st: EscState, id: number): string => { const r = st.liberta?.times.find(t => t.id === id)?.clubeReal; return r ? corDoClubeReal(r) : '#3A7CA5' }
 type CopaFill = { bg: string; ink: string; holo: number }
 const _lum = (r: number, g: number, b: number) => 0.3 * r + 0.59 * g + 0.11 * b
 const _inkFor = (hex: string) => { const n = parseInt(hex.slice(1), 16); return _lum((n >> 16) & 255, (n >> 8) & 255, n & 255) > 150 ? '#0c0c0c' : '#ffffff' }
@@ -926,6 +953,7 @@ export function ChatWidget() {
 }
 
 export function GameFooter() {
+  const formula1=useFormula1Selected(),formula1Owner=usePrivateOwnerPresentation()
   const { state, dispatch } = useEsc()
   const privatePreview = useOnlinePreview()
   const ownerAccount = useOwnerPresentation()
@@ -942,6 +970,7 @@ export function GameFooter() {
   }
   // O onboarding privado já ocupa a tela inteira e tem navegação própria.
   // O rodapé geral embaixo duplicava a saída e quebrava a composição no celular.
+  if(formula1&&formula1Owner&&state.screen==='intro')return null
   if (privatePreview && state.careerIntent && state.screen === 'setup' && state.sport === 'basquete') return null
   if (careerVisualV2(state) || (state.screen === 'setup' && state.careerIntent && state.sport !== 'basquete')) return <footer className="csg-footer"><div className="csg-footer-inner"><div><strong>{state.sport === 'basquete' ? 'BIDLEGENDS' : 'LEILÃO LEGENDS'}</strong><p>{tr('Seu clube. Sua história. Uma temporada de cada vez.','Your club. Your story. One season at a time.')}</p></div><nav aria-label={tr('Links do rodapé','Footer links')}>{state.sport !== 'basquete' && <LojaButton naCarreira={state.screen!=='setup'}>{tr('Loja do clube','Club shop')} →</LojaButton>}<button type="button" onClick={goHome}>{tr('Menu inicial','Main menu')}</button><a href="https://instagram.com/leilaolegendscom" target="_blank" rel="noopener noreferrer">Instagram</a><a href="mailto:contato@leilaolegends.com">{tr('Contato','Contact')}</a></nav></div></footer>
   // The private lobby supplies its own shop card. Keep contact here, outside
@@ -1031,28 +1060,48 @@ export function Btn({ children, onClick, bg = GOLD, disabled = false, className 
 // botão do stepper de lance: toque = 1; segurar = repete e ACELERA (pra subir/
 // baixar rápido). O primeiro disparo sai no toque (igual clique), então tocar
 // e soltar rápido conta 1 só — não atrapalha quem só dá toquinhos.
+// 🐛 29/11 (relato no leilão: "segurando o + às vezes dá erro"): o botão ficava CONTANDO SOZINHO depois de soltar.
+// Quando o + trava no meio do aperto (bateu no teto do caixa/vagas), ele vira `disabled` — e botão desligado não
+// recebe o "soltou" do dedo: o relógio seguia rodando pra sempre (moedinha tocando, e o − não conseguia baixar porque
+// o + subia de novo). Agora: o dedo fica PRESO ao botão (pointer capture), o "soltou" é ouvido na janela inteira,
+// desligar/sair da tela/perder o foco para na hora, e a aceleração é suave (nunca mais rápido que ~14 por segundo).
 export function HoldButton({ onStep, disabled = false, className = '', style, children }: { onStep: () => void; disabled?: boolean; className?: string; style?: React.CSSProperties; children: React.ReactNode }) {
   const stepRef = useRef(onStep); stepRef.current = onStep
   const t = useRef<number | undefined>(undefined)
-  const stop = () => { if (t.current) { clearTimeout(t.current); t.current = undefined } }
-  useEffect(() => stop, [])
-  const begin = (e: React.PointerEvent) => {
+  const solta = useRef<(() => void) | null>(null)
+  const stop = useCallback(() => {
+    if (t.current) { clearTimeout(t.current); t.current = undefined }
+    if (solta.current) { solta.current(); solta.current = null }
+  }, [])
+  useEffect(() => stop, [stop])
+  useEffect(() => { if (disabled) stop() }, [disabled, stop]) // travou no meio do aperto → para JÁ
+  const begin = (e: React.PointerEvent<HTMLButtonElement>) => {
     e.preventDefault()
-    if (disabled) return
+    if (disabled || (e.pointerType === 'mouse' && e.button !== 0)) return
+    stop() // um aperto por vez (dois dedos não somam dois relógios)
+    try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* navegador sem captura: a janela ouve o soltar */ }
+    const fim = () => stop()
+    window.addEventListener('pointerup', fim); window.addEventListener('pointercancel', fim)
+    window.addEventListener('blur', fim); document.addEventListener('visibilitychange', fim)
+    solta.current = () => {
+      window.removeEventListener('pointerup', fim); window.removeEventListener('pointercancel', fim)
+      window.removeEventListener('blur', fim); document.removeEventListener('visibilitychange', fim)
+    }
     stepRef.current() // toque imediato
-    let delay = 320 // espera antes de começar a repetir (senão um toque vira vários)
-    const run = () => { stepRef.current(); delay = Math.max(38, delay - 26); t.current = window.setTimeout(run, delay) }
+    let delay = 380 // espera antes de começar a repetir (senão um toque vira vários)
+    const run = () => { stepRef.current(); delay = Math.max(70, Math.round(delay * 0.82)); t.current = window.setTimeout(run, delay) }
     t.current = window.setTimeout(run, delay)
   }
   return (
     <button
       onPointerDown={begin}
       onPointerUp={stop}
-      onPointerLeave={stop}
       onPointerCancel={stop}
+      onLostPointerCapture={stop}
+      onContextMenu={e => e.preventDefault()}
       disabled={disabled}
       className={className}
-      style={{ touchAction: 'manipulation', userSelect: 'none', ...style }}>
+      style={{ touchAction: 'manipulation', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', ...style }}>
       {children}
     </button>
   )
@@ -1060,12 +1109,14 @@ export function HoldButton({ onStep, disabled = false, className = '', style, ch
 
 const MobileAuctionHeaderContext = createContext(false)
 
-export function Shell({ children, bar, hideExit = false, className = '', wide = false, desk2 = false, auctionBudget }: { children: React.ReactNode; bar?: React.ReactNode; hideExit?: boolean; className?: string; auctionBudget?:{committed?:number;masked?:boolean}; /** 🖥️ tela larga (só o online da temporada usa): vira duas colunas a partir de 1100px — ver `.ll-desk` no online-visual.css. Em celular não muda NADA. */ wide?: boolean; /** 🖥️ o desenho de computador novo (23/10): coluna fixa à direita (`.ll-desk2`) */ desk2?: boolean }) {
+export function Shell({ children, bar, presentationHeader, hideExit = false, className = '', wide = false, desk2 = false, auctionBudget, presentationClock, pregaoPresentation = false }: { pregaoPresentation?: boolean; presentationHeader?:React.ReactNode; presentationClock?:MatchPresentationClock|null; children: React.ReactNode; bar?: React.ReactNode; hideExit?: boolean; className?: string; auctionBudget?:{committed?:number;masked?:boolean}; /** 🖥️ tela larga (só o online da temporada usa): vira duas colunas a partir de 1100px — ver `.ll-desk` no online-visual.css. Em celular não muda NADA. */ wide?: boolean; /** 🖥️ o desenho de computador novo (23/10): coluna fixa à direita (`.ll-desk2`) */ desk2?: boolean }) {
+  const pregaoNovoConta = usePregaoNovo() // 🔨 26/11: o pregão de cara nova (layout compacto no PC) — na conta do Diego, as duas mesas também
   const previewAccount = useOnlinePreview()
   // O CSS base do estúdio usa texto claro (creme). Como este jogo é todo em
   // fundos claros, forçamos texto escuro por padrão aqui — quem precisa de
   // branco (botões/fundos escuros) já define a cor explicitamente.
   const { state, dispatch, kickPlayer, leaveRoom: leaveRoomHard } = useEsc()
+  const pregaoNovo = pregaoNovoConta || (!!state.pa && !state.pa.duplo) // 🔨 27/11: mesa de UMA carta = cara nova pra todos
   const ownerVisual = useOwnerOnlineVisual(state)
   // 🌴 19/11: a sala do Vice City leva o pôr do sol neon do pregão pra revelação, temporada, copas e fim (só o fundo)
   const viceSala = !!state.viceCity && (VICE_TELAS as readonly string[]).includes(state.screen)
@@ -1107,7 +1158,7 @@ export function Shell({ children, bar, hideExit = false, className = '', wide = 
   const privateCareerShell = (previewAccount || publicCareerVisual(state)) && state.sport !== 'basquete' && state.careerOnline
   const desktopWidth = useTelaPC()
   const shellManager=state.managers[state.youIdx]
-  const auctionDesktop = !!shellManager && desktopWidth && ['auction','monte','cerimonia'].includes(state.screen)
+  const auctionDesktop = !pregaoPresentation && !!shellManager && desktopWidth && ['auction','monte','cerimonia'].includes(state.screen)
   const auctionMobile = !!shellManager && !!bar && !desktopWidth && state.screen === 'auction'
   const onlineNavigation=(destination:OnlineDestination)=>{requestOnlineDestination(destination);backToMenu()}
   const auctionTitle=state.phase==='holandes'?tr('Tocaia','Ambush'):state.phase==='pregao'?tr('Pregão aberto','Open auction'):state.euAberto?tr('Envelope único','Single envelope'):tr('Envelope cego','Sealed bid')
@@ -1135,10 +1186,10 @@ export function Shell({ children, bar, hideExit = false, className = '', wide = 
     return () => { ro.disconnect(); clearInterval(iv); solta() }
   }, [desktopWidth, state.screen])
   return (
-    <OwnerOnlineProvider enabled={ownerVisual} state={state} matchAd={<GiroDaRodada cinema doJogo/>}><CareerVisualProvider enabled={visualV2}><MobileAuctionHeaderContext.Provider value={auctionMobile}>
+    <MatchPresentationClockContext.Provider value={presentationClock??null}><OwnerOnlineProvider enabled={ownerVisual} state={state} matchAd={<GiroDaRodada cinema doJogo/>}><CareerVisualProvider enabled={visualV2}><MobileAuctionHeaderContext.Provider value={auctionMobile}>
     <div className={`min-h-screen pb-16 palco ${ownerVisual?'ov3':''} ${auctionDesktop?'ll-auction-shell':''} ${matchDesktop?'ll-shell-desktop':''} ${className} ${(previewAccount || publicOnlineVisual(state)) && ['season', 'liberta', 'champions'].includes(state.screen) ? 'll25-shell' : ''} ${privateCareerShell ? 'll-career-private-shell' : ''} ${privateAuctionShell ? 'll-career-auction-private' : ''}${visualV2 ? ' cv2-root cv2-auction' : ''}${viceSala ? ' vice-sala' : ''}`} style={{ backgroundColor: CREAM, color: INK }}>
       {viceSala && <><style>{VICE_TEMA_CSS + VICE_SALA_CSS}</style><ViceSalaDecor /></>}
-      {ownerVisual&&<OwnerOnlineHeader name={stripEmoji(shellManager?.name??'')} club={shellManager?.teamName} balance={(auctionDesktop||auctionMobile)&&state.phase!=='pregao'&&shellManager?<CoinCounter value={shellManager.money+pendingSpend(state,shellManager)}/>:undefined} online={state.onlineMode==='online'} onHome={state.onlineMode==='online'?backToMenu:leave} onRooms={()=>onlineNavigation('open')}/>}{!ownerVisual&&(auctionDesktop||matchDesktop)&&<DesktopHeader name={stripEmoji(state.managers[state.youIdx]?.name??'')} club={state.managers[state.youIdx]?.teamName} balance={auctionDesktop?<CoinCounter value={state.managers[state.youIdx].money+pendingSpend(state,state.managers[state.youIdx])}/>:undefined} links={state.onlineMode==='online'?[{label:tr('Salas abertas','Open rooms'),onClick:()=>onlineNavigation('open')},{label:tr('Criar sala','Create room'),onClick:()=>onlineNavigation('create')},{label:tr('Minhas ligas','My leagues'),onClick:()=>onlineNavigation('leagues')},{label:tr('Entrar','Join'),onClick:()=>onlineNavigation('join')}]:[]}/>}
+      {presentationHeader ?? ((ownerVisual||pregaoPresentation)&&<OwnerOnlineHeader name={stripEmoji(shellManager?.name??'')} club={shellManager?.teamName} balance={(auctionDesktop||auctionMobile)&&state.phase!=='pregao'&&shellManager?<CoinCounter value={shellManager.money+pendingSpend(state,shellManager)}/>:undefined} online={state.onlineMode==='online'} onHome={state.onlineMode==='online'?backToMenu:leave} onRooms={()=>onlineNavigation('open')}/>)}{!ownerVisual&&!pregaoPresentation&&(auctionDesktop||matchDesktop)&&<DesktopHeader name={stripEmoji(state.managers[state.youIdx]?.name??'')} club={state.managers[state.youIdx]?.teamName} balance={auctionDesktop?<CoinCounter value={state.managers[state.youIdx].money+pendingSpend(state,state.managers[state.youIdx])}/>:undefined} links={state.onlineMode==='online'?[{label:tr('Salas abertas','Open rooms'),onClick:()=>onlineNavigation('open')},{label:tr('Criar sala','Create room'),onClick:()=>onlineNavigation('create')},{label:tr('Minhas ligas','My leagues'),onClick:()=>onlineNavigation('leagues')},{label:tr('Entrar','Join'),onClick:()=>onlineNavigation('join')}]:[]}/>}
       {bar && !auctionDesktop && (
         <div className={`ll-shell-bar sticky top-0 z-20 border-b-[3px] border-black px-4 py-2.5${auctionMobile ? ' ll-auction-mobile-bar' : ''}`} style={{ backgroundColor: isReserveAuction ? '#EFE6FE' : auctionMobile ? '#fffaf0' : '#fff', color: INK }}>
           {isReserveAuction && (
@@ -1148,7 +1199,7 @@ export function Shell({ children, bar, hideExit = false, className = '', wide = 
           {bar}
         </div>
       )}
-      <div className={`ll-shell-content max-w-xl mx-auto px-4 pt-5 space-y-5${wide ? ' ll-desk' : ''}${wide && desk2 ? ' ll-desk2' : ''}`}><AuctionDesktopLayout enabled={auctionDesktop} bar={bar} title={isReserveAuction?`${reserveLabel} · ${auctionTitle}`:auctionTitle} description={auctionDescription} playersTitle={state.screen==='monte'?tr('Monte de jogadores','Player pile'):state.screen==='cerimonia'?tr('Revelação','Reveal'):state.phase==='pregao'?tr('Jogador na mesa','Player at auction'):undefined} budget={auctionDesktop?{balance:state.managers[state.youIdx].money+pendingSpend(state,state.managers[state.youIdx]),...auctionBudget}:undefined} slots={auctionDesktop&&['envelope','resq_envelope','holandes','pregao'].includes(state.phase)?ordemSetores().map(position=>({position:posTag(position),open:openSlots(state.managers[state.youIdx],position)})):undefined}>{children}</AuctionDesktopLayout></div>
+      <div className={`ll-shell-content max-w-xl mx-auto px-4 pt-5 space-y-5${wide ? ' ll-desk' : ''}${wide && desk2 ? ' ll-desk2' : ''}`}><AuctionDesktopLayout enabled={auctionDesktop} compacto={pregaoNovo&&state.phase==='pregao'} sideTitle={pregaoNovo&&state.phase==='pregao'?tr('🔨 Últimas marteladas','🔨 Latest hammers'):undefined} bar={bar} title={state.screen==='cerimonia'?tr('Revelação','Reveal'):state.screen==='monte'?tr('Monte final','Final pile'):isReserveAuction?`${reserveLabel} · ${auctionTitle}`:auctionTitle} description={state.screen==='cerimonia'?tr('Quem levou quem, e por quanto.','Who got whom, and for how much.'):state.screen==='monte'?tr('As sobras do pregão: cada um pega na sua vez.','The auction leftovers: everyone picks in turn.'):auctionDescription} sideTitle2={state.screen==='monte'?tr('Meu caixa','My cash'):undefined} playersTitle={state.screen==='monte'?tr('Monte de jogadores','Player pile'):state.screen==='cerimonia'?tr('Revelação','Reveal'):state.phase==='pregao'?tr('Jogador na mesa','Player at auction'):undefined} budget={auctionDesktop&&!(pregaoNovo&&state.phase==='pregao')?{balance:state.managers[state.youIdx].money+pendingSpend(state,state.managers[state.youIdx]),...auctionBudget}:undefined} slots={auctionDesktop&&['envelope','resq_envelope','holandes','pregao'].includes(state.phase)?ordemSetores().map(position=>({position:posTag(position),open:openSlots(state.managers[state.youIdx],position),...(state.leilaoClubes?{pacote:(()=>{const lote=state.managers[state.youIdx].squad.find(c=>c.pacote&&c.pos===position);return lote?nomePacote(lote as Card):null})()}:{})})):undefined}>{children}</AuctionDesktopLayout></div>
       {inGame && !hideExit && (
         <div ref={saidaRef} className="ll-shell-exit max-w-xl mx-auto px-4 pt-6 pb-4 text-center space-y-2">
           {state.onlineMode === 'online' ? (
@@ -1199,7 +1250,7 @@ export function Shell({ children, bar, hideExit = false, className = '', wide = 
         </div>
       )}
     </div>
-    </MobileAuctionHeaderContext.Provider></CareerVisualProvider></OwnerOnlineProvider>
+    </MobileAuctionHeaderContext.Provider></CareerVisualProvider></OwnerOnlineProvider></MatchPresentationClockContext.Provider>
   )
 }
 
@@ -1245,7 +1296,17 @@ function useNumerosAntes(chave: string): Map<string, [number, number]> | null {
   return ref.current.antes
 }
 
-export function Campinho({ m, small = false, bench = false, title, manto, mantoDir = 90, mantoC3 = null, mantoC3Buf = false }: { m: Manager; small?: boolean; bench?: boolean; title?: string; manto?: [string, string] | null; mantoDir?: number; mantoC3?: string | null; mantoC3Buf?: boolean }) {
+type CampinhoProps = { m: Manager; small?: boolean; bench?: boolean; title?: string; manto?: [string, string] | null; mantoDir?: number; mantoC3?: string | null; mantoC3Buf?: boolean }
+/** ⚽🟦 FUTSAL (07/12, Diego: "abas de elenco, todos devem ter o campo de futsal também"): todo campinho de time que joga com 5
+ *  vira a quadra azul — o seu, o dos rivais na aba Elenco, o do pregão. Futsal não tem banco (são só os 5). */
+export function Campinho(props: CampinhoProps) {
+  if (ehFutsal(props.m.formation)) return props.bench ? null : (<div>
+    {props.title && <p style={{ margin: '0 0 4px', fontFamily: 'Oswald, sans-serif', fontWeight: 900, fontSize: 12, textTransform: 'uppercase', textAlign: 'center' }}>{props.title}</p>}
+    <CampinhoFutsal elenco={props.m.squad.filter(c => !c.fake)} formacao={props.m.formation} tier={f => FAME_TIER[f] ?? FAME_TIER[1]} />
+  </div>)
+  return <CampinhoOnze {...props} />
+}
+function CampinhoOnze({ m, small = false, bench = false, title, manto, mantoDir = 90, mantoC3 = null, mantoC3Buf = false }: { m: Manager; small?: boolean; bench?: boolean; title?: string; manto?: [string, string] | null; mantoDir?: number; mantoC3?: string | null; mantoC3Buf?: boolean }) {
   const { state } = useEsc()
   const [g1, g2] = turfColors(state)
   // ⚽🅰️ SELOS NO CAMPINHO DO RÁPIDO (Diego 24/08: *"o campinho de gols coloque
@@ -1424,7 +1485,7 @@ function NbaCourt({ m }: { m: Manager }) {
 export function YourPitch(props:{small?:boolean}){return <AuctionSlot name="team"><YourPitchBody {...props}/></AuctionSlot>}
 
 function YourPitchBody({ small = false }: { small?: boolean }) {
-  const { state } = useEsc()
+  const { state, dispatch } = useEsc()
   const you = state.managers[state.youIdx]
   // SEM SPOILER: durante a revelação, os vencedores já estão decididos por
   // dentro — mas o campinho só mostra a carta DEPOIS que o martelo dela bateu
@@ -1471,6 +1532,8 @@ function YourPitchBody({ small = false }: { small?: boolean }) {
   // 👑 Kings League: o campinho de 7 (goleiro + 6) no lugar do de 11 — mesmo leilão, mesma regra anti-spoiler acima
   if (shown.formation === 'pokemon') return <TimePokemon elenco={shown.squad.filter(c => !c.fake)} pokeDe={pokeDe} /> // ⚡ as 6 vagas do time
   if (shown.formation === 'kings') return <CampinhoKings elenco={shown.squad.filter(c => !c.fake)} tier={f => FAME_TIER[f] ?? FAME_TIER[1]} />
+  // ⚽🟦 Futsal: a quadra azul com os 5 no desenho da formação; o dono troca o desenho ali mesmo (as vagas não mudam)
+  if (ehFutsal(shown.formation)) return <CampinhoFutsal elenco={shown.squad.filter(c => !c.fake)} formacao={shown.formation} tier={f => FAME_TIER[f] ?? FAME_TIER[1]} onTrocar={state.espectador ? undefined : f => dispatch({ type: 'SET_FUTSAL_FORMACAO', mgrId: you.id, formation: f })} />
   // 🧱 leilão de clubes: no pregão você junta PACOTES (um por setor), não jogadores —
   // o campinho de 11 ficaria com um clube inteiro espremido numa bolinha. Mostra a
   // lista dos 5 setores; o campinho de verdade aparece na convocação.
@@ -1546,6 +1609,9 @@ export function nomePacote(c: Card): string {
     return getLang() === 'en' ? `🏀 ${clube} ${pl.en}` : `🏀 ${pl.pt} dos ${clube}`
   }
   const t = SETOR_PACOTE[c.pos]
+  // 🏅 25/11: pacote de CONQUISTA — "🥇 Bola de Ouro · Meio" (o tema nunca diz se vem lenda ou bagre)
+  const tema = temaConquista(c.pacote?.conquista)
+  if (tema) return `${tema.emoji} ${getLang() === 'en' ? tema.en : tema.pt} · ${getLang() === 'en' ? t.en.replace(/ of$/, '') : t.pt}`
   const art = c.pacote?.selecao ? artigoPais(clube) : 'do'
   const dec = c.pacote?.decada ? ` · ${decadaTxt(c.pacote.decada)}` : ''
   return `${t.ic} ${getLang() === 'en' ? t.en : `${t.pt} ${art}`} ${clube}${dec}`
@@ -1582,7 +1648,9 @@ export function CardFace({ c, big = false, surprise = false, mudo = false, highl
       </div>
     )
   }
-  const pk = pokeDe(c.name) // ⚡ modo Pokémon: os TIPOS no lugar do selo da posição
+  const pk = pokeDe(c.name)
+  if (!pk && !c.presidente && !mudo && !surprise) return <AuctionIdentity badge={posTag(c.pos)} name={c.name} subtitle={`${c.club} · ${c.year}`} big={big} color={highlight ? PURPLE : claro ? '#fff' : INK} highlight={highlight} light={claro}/>
+  // ⚡ modo Pokémon: os TIPOS no lugar do selo da posição
   return (
     <div className="text-left">
       <div className="flex items-center gap-2">
@@ -1734,7 +1802,8 @@ function useResumableSolo() {
     setSaved(readLocal()) // pinta rápido com o que já está no aparelho
     // 🪜 logado: une TODAS as carreiras da nuvem com as do aparelho (cada save, o
     // seu; segue a conta em qualquer aparelho) e relê a ativa mais nova.
-    const pull = async () => { const ok = await syncCareersWithCloud(); if (alive && ok) setSaved(readLocal()) }
+    const off = careerSaves.subscribe(() => { if (alive) setSaved(readLocal()) })
+    const pull = async () => { await syncCareersWithCloud(); if (alive) setSaved(readLocal()) }
     pull()
     // aba parada há tempão? ao voltar o foco pra ela, puxa a conta de novo — assim
     // uma aba aberta há um mês pega a versão mais nova (fecha o furo da aba velha).
@@ -1742,7 +1811,7 @@ function useResumableSolo() {
     if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onFocus)
     if (typeof window !== 'undefined') window.addEventListener('focus', onFocus)
     return () => {
-      alive = false
+      alive = false; off()
       if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onFocus)
       if (typeof window !== 'undefined') window.removeEventListener('focus', onFocus)
     }
@@ -1754,11 +1823,10 @@ function useResumableSolo() {
     teamName: you?.teamName ?? 'Meu time',
     // ao CONTINUAR, puxa a conta primeiro e abre a versão MAIS NOVA daquele save —
     // nunca a cópia velha de uma aba parada.
-    resume: async () => { await syncCareersWithCloud(); if (colecoesLiberadas()) await aplicaSaidasDeTroca(saved.seed); dispatch({ type: 'RESUME_CAREER_SOLO', saved: readLocal() ?? saved }) }, // 🤝 carta de carreira trocada sai da Agência antes de abrir
+    resume: async () => { const st = await activateCareerSlot(saved.seed); if (!st) return; if (colecoesLiberadas()) await aplicaSaidasDeTroca(saved.seed); const updated=await activateCareerSlot(saved.seed); if(updated) dispatch({ type: 'RESUME_CAREER_SOLO', saved: updated }) }, // 🤝 carta de carreira trocada sai da Agência antes de abrir
     // descartar tira SÓ este save (não mexe nas outras carreiras da conta).
     discard: () => {
       const seed = saved.seed
-      try { localStorage.removeItem('esc-solo-career'); localStorage.removeItem('esc-solo-career-at') } catch { /* ignora */ }
       if (typeof seed === 'number') removeCareerFromCloud(seed); else deletePyramidCloud()
       setSaved(null)
     },
@@ -1876,7 +1944,7 @@ function NbaMinhasCarreiras({ onClose, comecaNova }: { onClose: () => void; come
           {!nomeando && <span style={{ fontSize: 11, fontWeight: 800, color: 'rgba(0,0,0,.5)', border: `2px solid ${INK}`, borderRadius: 999, padding: '2px 8px' }}>{list.length} / {lim}</span>}
           <button onClick={onClose} aria-label={t('Fechar', 'Close')} style={{ fontSize: 18, fontWeight: 900, border: 'none', background: 'transparent', cursor: 'pointer', lineHeight: 1 }}>✕</button>
         </div>
-        {aviso && <p className="ov3-surface" role="alert" style={{ background: '#FFE3DD', border: `2.5px solid ${INK}`, borderRadius: 12, padding: '9px 11px', fontSize: 12.5, fontWeight: 800, margin: '0 0 12px', lineHeight: 1.4 }}>{t('⚠️ Seu aparelho ficou sem espaço pra fazer essa troca. NADA foi apagado: você continua na carreira de antes. Apague uma carreira que não usa mais (🗑️) e tente de novo.', '⚠️ Your device ran out of room for this switch. NOTHING was deleted: you are still in the same career. Delete a career you no longer use (🗑️) and try again.')}</p>}
+        {aviso && <p className="ov3-surface" role="alert" style={{ background: '#FFE3DD', border: `2.5px solid ${INK}`, borderRadius: 12, padding: '9px 11px', fontSize: 12.5, fontWeight: 800, margin: '0 0 12px', lineHeight: 1.4 }}>{t('⚠️ Não foi possível confirmar a ação. Confira a conexão e o espaço do aparelho e tente novamente.', '⚠️ Could not confirm the action. Check your connection and device storage, then try again.')}</p>}
         {nomeando ? (<>
           <p style={{ fontSize: 12.5, fontWeight: 800, color: 'rgba(0,0,0,.6)', margin: '0 2px 8px', lineHeight: 1.4 }}>{t('Como vai se chamar o seu time? Ele começa na 🛝 Street League e sobe até a 💍 NBA.', 'What will your team be called? It starts in the 🛝 Street League and climbs to the 💍 NBA.')}</p>
           <input value={nome} onChange={e => { setNome(stripEmoji(e.target.value)); setNomeErr('') }} maxLength={24} autoFocus placeholder={t('Ex.: Garrafão do Zé', 'e.g. Downtown Bricklayers')}
@@ -1952,9 +2020,11 @@ function AvisoCarreiraGratis({ escuro = false }: { escuro?: boolean }) {
 function MinhasCarreiras({ onClose, onNew }: { onClose: () => void; onNew: () => void }) {
   const { dispatch } = useEsc()
   const [list, setList] = useState<{ slot: CareerSlot; active: boolean }[]>(() => listAllCareers())
+  const [loadingSaves,setLoadingSaves]=useState(true)
+  const [cloudUnavailable,setCloudUnavailable]=useState(false)
   // ☁️ 03/11: abriu a lista → confere a nuvem (só o carimbo, uns bytes) e redesenha se outro aparelho salvou depois.
   // Antes a lista era só a foto do aparelho na hora: quem abria logo depois de atualizar via a carreira velha.
-  useEffect(() => { let vivo = true; syncCareersWithCloud().then(ok => { if (vivo && ok) setList(listAllCareers()) }, () => {}); return () => { vivo = false } }, [])
+  useEffect(() => { let vivo = true; const off=careerSaves.subscribe(()=>{if(vivo)setList(listAllCareers())}); syncCareersWithCloud(true).then(ok => { if (vivo) { setList(listAllCareers());setLoadingSaves(false);setCloudUnavailable(!ok&&!!careerSaves.account()) } }, () => { if(vivo){setLoadingSaves(false);setCloudUnavailable(true)} }); return () => { vivo = false; off() } }, [])
   // 💾 17/10: a ficha extra comprada na Loja vem do banco; quando chega, a tela redesenha com o limite novo
   const [, setExtras] = useState(0)
   useEffect(() => { carregaFichasExtras().then(setExtras, () => {}) }, [])
@@ -1963,26 +2033,40 @@ function MinhasCarreiras({ onClose, onNew }: { onClose: () => void; onNew: () =>
   const [confirmKey, setConfirmKey] = useState<string | null>(null)
   // 🛡️ 06/10: se a troca não der pra fazer sem perder nada (aparelho sem espaço), NÃO troca e avisa
   const [avisoTroca, setAvisoTroca] = useState(false)
-  const open = (slot: CareerSlot, active: boolean) => {
-    const save = active ? slot.save : activateCareerSlot(slot.save.seed)
+  const [historySeed, setHistorySeed] = useState<number | null>(null)
+  const [busy, setBusy] = useState(false)
+  const open = async (slot: CareerSlot, _active: boolean) => {
+    if (busy) return
+    setBusy(true)
+    const save = await activateCareerSlot(slot.save.seed).catch(() => null)
+    setBusy(false)
     if (!save) { setAvisoTroca(true); setList(listAllCareers()); return }
     dispatch({ type: 'RESUME_CAREER_SOLO', saved: save })
   }
-  const del = (slot: CareerSlot) => {
-    deleteCareerSlot(slot.save.seed); setConfirmKey(null); setList(listAllCareers())
+  const del = async (slot: CareerSlot) => {
+    if (busy) return
+    setBusy(true)
+    const ok = await deleteCareerSlot(slot.save.seed).catch(() => false)
+    setBusy(false); if (!ok) setAvisoTroca(true)
+    setConfirmKey(null); setList(listAllCareers())
   }
   const t = useT() // 🌐 BR/EN
   return (
     <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 99998, background: 'rgba(0,0,0,.55)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', overflowY: 'auto', padding: '18px 12px' }}>
-      <div className="ov3-surface" onClick={e => e.stopPropagation()} style={{ width: '100%', maxWidth: 440, background: '#F4ECD6', border: `3px solid ${INK}`, borderRadius: 18, boxShadow: `5px 5px 0 0 ${INK}`, padding: 14 }}>
+      <div className="ov3-surface" onClick={e => e.stopPropagation()} style={{ width: '100%', maxWidth: 440, background: '#F4ECD6', color: INK, border: `3px solid ${INK}`, borderRadius: 18, boxShadow: `5px 5px 0 0 ${INK}`, padding: 14 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
           <p style={{ flex: 1, fontWeight: 900, fontSize: 18, ...OSWALD, margin: 0 }}>{t('🪜 Minhas Carreiras', '🪜 My Careers')}</p>
           <span style={{ fontSize: 11, fontWeight: 800, color: 'rgba(0,0,0,.5)', border: `2px solid ${INK}`, borderRadius: 999, padding: '2px 8px' }}>{list.length} / {careerSlotLimit(list.length)}</span>
           <button onClick={onClose} aria-label={t('Fechar', 'Close')} style={{ fontSize: 18, fontWeight: 900, border: 'none', background: 'transparent', cursor: 'pointer', lineHeight: 1 }}>✕</button>
         </div>
+        <p style={{fontSize:11,color:'#4a4740',lineHeight:1.4,margin:'0 0 12px'}}>{t('A lista reúne carreiras deste aparelho e da nuvem. Só as enviadas à nuvem podem continuar em outro aparelho.','This list includes device and cloud careers. Only careers uploaded to the cloud can continue on another device.')}</p>
+        {careerSaves.cloudRights()?.paid && <p style={{fontSize:11,color:'#4a4740',lineHeight:1.4,margin:'0 0 12px'}}>{t(`Seu plano inclui ${careerSaves.cloudRights()!.slots} fichas na nuvem. Cópias antigas deste aparelho continuam preservadas.`,`Your plan includes ${careerSaves.cloudRights()!.slots} cloud slots. Older copies on this device are kept.`)}</p>}
+        {historySeed !== null && <SaveHistory seed={historySeed} onClose={() => setHistorySeed(null)} onRestored={() => { setHistorySeed(null); setList(listAllCareers()) }} />}
         <AvisoCarreiraGratis />
-        {avisoTroca && <p className="ov3-surface" role="alert" style={{ background: '#FFE3DD', border: `2.5px solid ${INK}`, borderRadius: 12, padding: '9px 11px', fontSize: 12.5, fontWeight: 800, margin: '0 0 12px', lineHeight: 1.4 }}>{t('⚠️ Seu aparelho ficou sem espaço pra fazer essa troca. NADA foi apagado: você continua na carreira de antes. Apague uma carreira que não usa mais (🗑️) e tente de novo.', '⚠️ Your device ran out of room for this switch. NOTHING was deleted: you are still in the same career. Delete a career you no longer use (🗑️) and try again.')}</p>}
-        {list.length === 0 && <p style={{ textAlign: 'center', fontSize: 13, fontWeight: 700, color: '#5a5647', padding: '10px 0 14px' }}>{t('Nenhuma carreira ainda. Comece uma! 👇', 'No careers yet. Start one! 👇')}</p>}
+        {avisoTroca && <p className="ov3-surface" role="alert" style={{ background: '#FFE3DD', border: `2.5px solid ${INK}`, borderRadius: 12, padding: '9px 11px', fontSize: 12.5, fontWeight: 800, margin: '0 0 12px', lineHeight: 1.4 }}>{t('⚠️ Não foi possível confirmar a ação. Confira a conexão e o espaço do aparelho e tente novamente.', '⚠️ Could not confirm the action. Check your connection and device storage, then try again.')}</p>}
+        {loadingSaves && <p role="status" className="text-sm text-center py-3">{t('Conferindo suas carreiras…','Checking your careers…')}</p>}
+        {cloudUnavailable && <p role="alert" className="text-sm py-3">{t('Não foi possível conferir a nuvem agora. Isto não significa que seus saves foram apagados. Confira a conexão e abra esta lista novamente.','Could not check the cloud right now. This does not mean your saves were deleted. Check your connection and reopen this list.')}</p>}
+        {list.length === 0 && !loadingSaves && !cloudUnavailable && <p style={{ textAlign: 'center', fontSize: 13, fontWeight: 700, color: '#5a5647', padding: '10px 0 14px' }}>{t('Nenhuma carreira ainda. Comece uma! 👇', 'No careers yet. Start one! 👇')}</p>}
         {list.map(({ slot, active }, i) => {
           const you = slot.save.managers?.[slot.save.youIdx ?? 0]
           const div = (slot.save.careerPlacements?.['m' + (you?.id ?? 0)] as string) ?? slot.save.careerDivision ?? 'D'
@@ -1992,16 +2076,18 @@ function MinhasCarreiras({ onClose, onNew }: { onClose: () => void; onNew: () =>
             <div className="ov3-surface" key={String(slot.save.seed ?? i)} style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 10, background: '#fff', border: `2.5px solid ${INK}`, borderLeft: `7px solid ${DIV_COLOR[div] ?? '#8B8168'}`, borderRadius: 12, padding: '10px 11px', marginBottom: 9, marginTop: active ? 10 : 0, boxShadow: `3px 3px 0 0 ${INK}` }}>
               {active && <span style={{ position: 'absolute', top: -9, left: 12, background: GOLD, color: INK, fontSize: 9, fontWeight: 900, textTransform: 'uppercase', padding: '2px 7px', borderRadius: 6, border: `2px solid ${INK}`, ...OSWALD }}>{t('▶ última jogada', '▶ last played')}</span>}
               <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ fontWeight: 900, fontSize: 15.5, ...OSWALD, margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{tn}</p>
+                <p style={{ color: INK, fontWeight: 900, fontSize: 15.5, ...OSWALD, margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{tn}</p>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 3, flexWrap: 'wrap' }}>
                   <span style={{ fontSize: 9.5, fontWeight: 900, color: '#fff', background: DIV_COLOR[div] ?? '#8B8168', padding: '2px 7px', borderRadius: 6, ...OSWALD }}>SÉRIE {div}</span>
-                  <span style={{ fontSize: 11, fontWeight: 800, color: '#4a4740', ...OSWALD }}>{t('Temporada', 'Season')} {slot.save.seasonNo ?? 1}</span>
+                  <span style={{ fontSize: 11, fontWeight: 800, color: '#4a4740', ...OSWALD }}>{t('Temporada', 'Season')} {slot.save.seasonNo ?? 1} · {t('rodada','round')} {slot.save.round ?? 0}</span>
                 </div>
                 <span style={{ display: 'block', fontSize: 10.5, fontWeight: 700, color: '#8B8168', marginTop: 3 }}>💰 {t('caixa', 'till')} {caixa} · {t('jogou', 'played')} {agoLabel(slot.at)}</span>
+                <SaveCopies seed={slot.save.seed}/>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'flex-end', flexShrink: 0 }}>
-                <button onClick={() => open(slot, active)} style={{ background: GREEN, color: '#fff', border: `2px solid ${INK}`, borderRadius: 9, padding: '7px 11px', fontWeight: 900, fontSize: 12.5, ...OSWALD, boxShadow: `2px 2px 0 0 ${INK}`, cursor: 'pointer', whiteSpace: 'nowrap' }}>{t('▶️ Continuar', '▶️ Continue')}</button>
-                <button onClick={() => setConfirmKey(String(slot.save.seed ?? i))} aria-label={t('Apagar', 'Delete')} style={{ background: 'transparent', border: 'none', fontSize: 14, cursor: 'pointer', opacity: 0.7 }}>🗑️</button>
+                <button disabled={busy} onClick={() => open(slot, active)} style={{ background: GREEN, color: '#fff', border: `2px solid ${INK}`, borderRadius: 9, padding: '7px 11px', fontWeight: 900, fontSize: 12.5, ...OSWALD, boxShadow: `2px 2px 0 0 ${INK}`, cursor: 'pointer', whiteSpace: 'nowrap' }}>{t('▶️ Continuar', '▶️ Continue')}</button>
+                <button onClick={() => setHistorySeed(slot.save.seed)} className="text-[11px] underline">{t('Histórico', 'History')}</button>
+                <button disabled={busy} onClick={() => setConfirmKey(String(slot.save.seed ?? i))} aria-label={t('Apagar', 'Delete')} style={{ background: 'transparent', border: 'none', fontSize: 14, cursor: 'pointer', opacity: 0.7 }}>🗑️</button>
               </div>
             </div>
           )
@@ -2025,6 +2111,11 @@ function MinhasCarreiras({ onClose, onNew }: { onClose: () => void; onNew: () =>
         {(() => { const lim = careerSlotLimit(list.length); const cheio = list.length >= lim; return (<>
         <button onClick={onNew} disabled={cheio} style={{ width: '100%', background: cheio ? '#d8cfb5' : '#fff', border: `2.5px dashed ${INK}`, borderRadius: 12, padding: 12, fontWeight: 900, fontSize: 14, ...OSWALD, cursor: cheio ? 'default' : 'pointer', color: INK }}>{t('➕ Começar nova carreira', '➕ Start a new career')}{cheio ? ` (${t('fichas cheias', 'slots full')} ${list.length}/${lim})` : ''}</button>
         {cheio && <p style={{ fontSize: 10.5, fontWeight: 800, color: 'rgba(0,0,0,.55)', margin: '6px 2px 0', lineHeight: 1.45 }}>{t('🔒 Suas fichas de carreira estão cheias — apague uma carreira que não usa mais, compre uma 💾 ficha extra na 🛒 Loja do Clube, ou ganhe fichas apoiando: ⭐ Craque tem 2 · 👑 Lenda 4 · 🖋️ Batismo 4. (Quem já tinha mais que o limite não perde nada.)', '🔒 Your career slots are full — delete a career you no longer use, buy an 💾 extra slot in the 🛒 Club Shop, or earn slots by supporting: ⭐ Star has 2 · 👑 Legend 4 · 🖋️ Named club 4. (Whoever already had more than the limit loses nothing.)')}</p>}
+        {/* 💾 05/12 (Diego: "pontos furados… aguçar o usuário"): o aviso mandava pra Loja sem botão — agora tem o atalho pra ficha e pros planos */}
+        {cheio && <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+          <LojaButton ancora="loja-ficha" naCarreira style={{ flex: 1, background: GOLD, color: INK, border: `2.5px solid ${INK}`, borderRadius: 10, boxShadow: `2px 2px 0 ${INK}`, padding: '9px 6px', fontWeight: 900, fontSize: 13, ...OSWALD, cursor: 'pointer' }}>{t('💾 Ficha extra · R$ 9,99', '💾 Extra slot · R$ 9.99')}</LojaButton>
+          <ApoieButton startScreen="choice" trigger={open => <button onClick={() => { logApoio('🔒 fichas de carreira cheias → ver os planos'); open() }} style={{ flex: 1, background: '#fff', color: INK, border: `2.5px solid ${INK}`, borderRadius: 10, boxShadow: `2px 2px 0 ${INK}`, padding: '9px 6px', fontWeight: 900, fontSize: 13, ...OSWALD, cursor: 'pointer' }}>{t('⭐ Ver os planos', '⭐ See the plans')}</button>} />
+        </div>}
       </>) })()}
         <p style={{ fontSize: 10, fontWeight: 700, color: 'rgba(0,0,0,.45)', textAlign: 'center', margin: '9px 2px 0' }}>{t('Começar uma nova NÃO apaga as outras. Trocar de save também não — só o 🗑️ apaga.', 'Starting a new one does NOT delete the others. Switching saves doesn\'t either — only 🗑️ deletes.')}</p>
       </div>
@@ -2038,24 +2129,7 @@ function MinhasCarreiras({ onClose, onNew }: { onClose: () => void; onNew: () =>
 // COR ATIVA: verde do futebol · telha/vermelho do basquete — ambas da paleta
 // oficial (nada de cor nova inventada).
 function SportTabs() {
-  const [sport, setSport] = useSport()
-  const t = useT()
-  const tab = (s: Sport, emoji: string, label: string, activeBg: string) => {
-    const active = sport === s
-    return (
-      <button onClick={() => setSport(s)} aria-pressed={active}
-        className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border-[3px] border-black py-2.5 active:translate-y-0.5"
-        style={{ background: active ? activeBg : '#fff', color: active ? '#fff' : 'rgba(0,0,0,.4)', boxShadow: active ? `3px 3px 0 0 ${INK}` : 'none', fontWeight: 900, textTransform: 'uppercase', letterSpacing: .5, fontSize: 14, ...OSWALD }}>
-        <span style={{ fontSize: 19, lineHeight: 1 }}>{emoji}</span>{label}
-      </button>
-    )
-  }
-  return (
-    <div className="flex gap-2 pt-3">
-      {tab('futebol', '⚽', t('Futebol', 'Soccer'), GREEN)}
-      {tab('basquete', '🏀', t('Basquete', 'Basketball'), '#C2452F')}
-    </div>
-  )
+  return <div className="ll-sport-tabs-legacy"><SeletorEsporte/></div>
 }
 
 // 🌐 BOTÃO BR/EN — canto direito do header do BidLegends (regra do Diego). Só
@@ -2094,16 +2168,17 @@ function LangToggle() {
 // ⚽🏀 SELETOR DE ESPORTE (20/10, Diego: "melhor visualmente o seletor de troca… que só eu vejo"): a MESMA pílula nas duas
 // homes, logo abaixo da marca — o esporte em que você está fica pintado (verde futebol · vermelho basquete, as cores das
 // abas aprovadas). Só aparece pra conta liberada no basquete; quem chama já confere isso.
-function SeletorEsporte() {
+export function SeletorEsporte() {
   const [sport, setSportSel] = useSport()
+  const formula1 = useFormula1Selected()
   const t = useT()
   const seg = (s: Sport, rotulo: string, cor: string) => (
-    <button aria-pressed={sport === s} onClick={() => setSportSel(s)} style={sport === s ? { background: cor, color: '#fff' } : undefined}>{rotulo}</button>
+    <button aria-pressed={!formula1 && sport === s} onClick={() => { closeFormula1(); setSportSel(s) }} style={!formula1 && sport === s ? { background: cor, color: '#fff' } : undefined}>{rotulo}</button>
   )
-  return <div className="ll-seletor-esporte" role="group" aria-label={t('Escolher o jogo', 'Choose the game')}>{seg('futebol', t('⚽ FUTEBOL', '⚽ SOCCER'), GREEN)}{seg('basquete', t('🏀 BASQUETE', '🏀 BASKETBALL'), '#C2452F')}</div>
+  return <div className="ll-seletor-esporte" role="group" aria-label={t('Escolher o jogo', 'Choose the game')}>{seg('futebol', t('⚽ FUTEBOL', '⚽ SOCCER'), GREEN)}{seg('basquete', t('🏀 BASQUETE', '🏀 BASKETBALL'), '#C2452F')}<Formula1Tab/></div>
 }
 
-function BidLegendsHome() {
+function BidLegendsHome({ racing = false, onQuick, resume, heroArt }: { racing?: boolean; onQuick?: () => void; resume?: React.ReactNode; heroArt?:React.ReactNode } = {}) {
   const t = useT()
   const { dispatch } = useEsc()
   const nbaSolo = useResumableNbaCareer() // 🏀 carreira do basquete salva (continuar)
@@ -2116,33 +2191,38 @@ function BidLegendsHome() {
   const [carreiras, setCarreiras] = useState<null | 'lista' | 'nova'>(null) // 🪜 Minhas Carreiras do basquete (lista ou já no passo do nome)
   if (verSalao) return <Suspense fallback={<p className="p-6">{t('Carregando…', 'Loading…')}</p>}><SalaoLazy voltar={() => setVerSalao(false)} /></Suspense>
   // 🏀 09/11: a MESMA home v03 do futebol (Diego: "tudo igual do futebol pro basquete"); só troca marca, arte e textos.
-  return <HomeV03 bb
+  return <HomeV03 bb={!racing} racing={racing} heroArt={heroArt}
     onCareer={() => setCarreiras(listaNbaCarreiras().length ? 'lista' : 'nova')}
     onCareers={() => setCarreiras('lista')}
-    onQuick={() => dispatch({ type: 'GO_SETUP' })}
+    onQuick={onQuick ?? (() => dispatch({ type: 'GO_SETUP' }))}
     onOnline={destination => { requestOnlineDestination(destination); dispatch({ type: 'GO_LOBBY_ONLINE' }) }}
-    onAccount={() => setContaAberta(true)} onAlbum={() => dispatch({ type: 'GO_ALBUM' })} onManual={() => setShowManual(true)}
+    onAccount={() => setContaAberta(true)} onAlbum={() => { if (racing) closeFormula1(); dispatch({ type: 'GO_ALBUM' }) }} onManual={() => setShowManual(true)}
     onFriends={amigosOn ? () => setVerAmigos(true) : undefined}
+    profile={<PerfilNaHome onAccount={() => setContaAberta(true)} onAlbum={() => { if (racing) closeFormula1(); dispatch({ type: 'GO_ALBUM' }) }} onFriends={amigosOn ? () => setVerAmigos(true) : undefined} />}
     onHall={() => { setVerSalao(true); window.scrollTo(0, 0) }}
     language={<LangToggle />}
     sportSwitcher={<SeletorEsporte />}
     notifications={amigosOn ? <SinoAmigos onAbrirAmigos={() => setVerAmigos(true)} /> : undefined}
-    title={<h1>{t('O SEU QUINTETO', 'YOUR FIVE')}<br /> {t('COMEÇA', 'STARTS')} <em>{t('NO LANCE.', 'WITH A BID.')}</em></h1>}
-    resume={(resumable || nbaSolo) ? <>
+    title={racing ? <h1>{t('SUA ESCUDERIA', 'YOUR TEAM')}<br /> {t('COMEÇA', 'STARTS')} <em>{t('NO LANCE.', 'WITH A BID.')}</em></h1> : <h1>{t('O SEU QUINTETO', 'YOUR FIVE')}<br /> {t('COMEÇA', 'STARTS')} <em>{t('NO LANCE.', 'WITH A BID.')}</em></h1>}
+    resume={racing ? resume : (resumable || nbaSolo) ? <>
       {resumable && <><button type="button" onClick={resumable.resume}>{t('CONTINUAR SALA', 'RESUME ROOM')} {resumable.code}</button><button type="button" onClick={resumable.leave}>{t('SAIR DA SALA', 'LEAVE ROOM')}</button></>}
       {nbaSolo && <><button type="button" onClick={nbaSolo.resume}>{t('CONTINUAR', 'CONTINUE')} · {nbaSolo.teamName} · T{nbaSolo.seasonNo}</button>
       <button type="button" onClick={() => setCarreiras('lista')}>{t('MINHAS CARREIRAS', 'MY CAREERS')}</button></>}
     </> : undefined}
-    notices={amigosOn ? <PedidosNaHome onAbrirAmigos={() => setVerAmigos(true)} /> : undefined}
+    notices={<><Co2SessaoNaHome onEntrar={() => { requestOnlineDestination('leagues'); dispatch({ type: 'GO_LOBBY_ONLINE' }) }} />{amigosOn && <PedidosNaHome onAbrirAmigos={() => setVerAmigos(true)} />}</>}
     shop={<LojaButton className="hv3-extra hv3-shop"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 10h18l-2-6H5l-2 6Zm2 0v10h14V10M9 20v-6h6v6M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0" /></svg><span className="hv3-text"><strong>{t('LOJA DO CLUBE', 'CLUB SHOP')}</strong><small>{t('Planos, identidade do clube, moedas e muito mais.', 'Plans, club identity, coins and more.')}</small></span><span aria-hidden="true">→</span></LojaButton>}
     overlays={<>
       {contaAberta && <JanelaConta titulo={t('MINHA CONTA', 'MY ACCOUNT')} onPronto={() => setContaAberta(false)} onFechar={() => setContaAberta(false)} />}
       {verAmigos && <MeusAmigos onClose={() => setVerAmigos(false)} />}
-      {showManual && <ManualDoTecnico onClose={() => setShowManual(false)} limpo bb />}
+      {showManual && (racing ? <div className="fixed inset-0 z-[100010] bg-black/70 grid place-items-center p-4" role="dialog" aria-modal="true" aria-label={t('Como jogar Fórmula 1','How to play Formula 1')}><Box bg={CREAM} className="p-5 max-w-lg space-y-4"><h2 className="font-black text-2xl" style={OSWALD}>{t('LEILÃO, ESCUDERIA E PISTA','AUCTION, TEAM AND TRACK')}</h2><p>{t('100 moedas por escuderia. Compre dois pilotos e um modelo histórico de carro, que equipa a dupla. As categorias e notas só se revelam depois da compra.','100 coins per team. Buy two drivers and a historic car model for both. Ratings and tiers are revealed after purchase.')}</p><p>{t('Escolha pneus e ritmo para cada piloto. Na corrida seca, use dois compostos. Você pode chamar cada carro aos boxes durante a corrida.','Choose tyres and pace for each driver. Use two compounds in a dry race. Call each car into the pits during the race.')}</p><Btn onClick={() => setShowManual(false)}>{t('Entendi','Got it')}</Btn></Box></div> : <ManualDoTecnico onClose={() => setShowManual(false)} limpo bb />)}
       {carreiras && <NbaMinhasCarreiras comecaNova={carreiras === 'nova'} onClose={() => setCarreiras(null)} />}
     </>}
   />
 }
+export function Formula1Home({onQuick,resume,heroArt}:{onQuick:()=>void;resume?:React.ReactNode;heroArt?:React.ReactNode}) {
+  return <BidLegendsHome racing onQuick={onQuick} resume={resume} heroArt={heroArt}/>
+}
+
 // 🗑️ A TELA CHEIA DE LOGIN DA CARREIRA SAIU (Diego 16/08, plano-crescimento §1).
 // Ela ocupava a tela inteira e o botão de entrar disparava GO_LOBBY_ONLINE —
 // jogava a pessoa no lobby das salas online e, depois de criar a conta, NADA a
@@ -2244,18 +2324,18 @@ function Duvidas() {
       {planos2Liberado() ? <>
       There are <b>4</b>, and all the details are in the <b>💛 Support</b> button:<br /><br />
       ⚽ <b>Free — R$ 0.</b> Career, Quick Play, public rooms and your friends\' rooms and leagues.<br />
-      🎫 <b>Member — R$ 9.90 a month.</b> Manual Mode, levels and scout up to Legend, premium look, 4 careers, create rooms and My Leagues, VIP group.<br />
+      👑 <b>Legend — R$ 15.90 a month for new subscriptions; existing prices kept.</b> Career Manual Mode, levels and scout up to Legend, premium look, 4 careers, create rooms and My Leagues, VIP group.<br />
       🖋️ <b>Club Naming — R$ 79.90, one time.</b> <b>Everything in Member, forever</b>, plus your club (crest, mascot, kit, stadium) in Série A.<br />
       🖋️✨ <b>Legend Naming — R$ 89.90, one time.</b> Everything in Club Naming + a unique grand entrance + a crowd chant in Career.<br /><br />
       Already bought Star, Legend, Membership or a Naming before? <b>You keep all of it, forever.</b><br /><br />
       </> : <>
       All the details are in the <b>💛 Support</b> button:<br /><br />
       ⭐ <b>Craque Salas (Star Rooms) — R$ 9.90 a month.</b> Unlimited rooms, 2D Pitch, Crew League and Draft League, your president, your clan and a silver name.<br />
-      ⭐ <b>Craque Completo (Star Complete) — R$ 14.90 a month.</b> Everything in Star Rooms + Manual Mode and levels up to Star.<br />
-      👑 <b>Lenda (Legend) — R$ 59.90, one time.</b> Gets <b>everything from both Stars, forever</b>, and more.<br />
+      👑 <b>Lenda (Legend) — R$ 15.90 a month for new subscriptions.</b> Everything in Star Rooms + gold name, Career Manual Mode, levels and scout up to Legend, and 4 saved careers. Existing subscribers keep their price.<br />
+      👑 <b>Lifetime Legend:</b> no longer sold. Existing owners keep every benefit, with no monthly fee.<br />
       🖋️ <b>Batismo (Club Naming) — R$ 79.90, one time.</b> Gets <b>everything from Legend</b>, plus the club with crest, mascot, kit and stadium.<br />
       🖋️ <b>Fundador (Founder) — R$ 99.90, one time.</b> Everything in Club Naming, with the club in <b>Série A</b> + an exclusive grand entrance + a crowd chant in Career + a Founder number.<br /><br />
-      Moving up a plan? <b>You only pay the difference.</b> Already have the one-off Star? <b>It stays yours.</b><br /><br />
+      Upgrading a permanent plan? <b>The price considers your existing permanent plan.</b> Monthly payments do not become credit. Already have the one-off Star? <b>It stays yours.</b><br /><br />
       </>}
       No plan gives an advantage on the pitch — <b>the game is the same for everyone</b>. What changes is colour, shine, story and perks.
     </>],
@@ -2312,18 +2392,18 @@ function Duvidas() {
       {planos2Liberado() ? <>
       São <b>4</b>, e todos os detalhes estão no botão <b>💛 Apoiar</b>:<br /><br />
       ⚽ <b>Gratuito — R$ 0.</b> Carreira, Jogo Rápido, salas públicas e as salas e ligas dos amigos.<br />
-      🎫 <b>Sócio — R$ 9,90 por mês.</b> Modo Manual, nível e olheiro até Lenda, visual premium, 4 carreiras, cria salas e Minhas Ligas, grupo VIP.<br />
+      👑 <b>Lenda — R$ 15,90 por mês para novos assinantes; valores atuais mantidos.</b> Modo Manual da carreira, nível e olheiro até Lenda, visual premium, 4 carreiras, cria salas e Minhas Ligas, grupo VIP.<br />
       🖋️ <b>Batismo — R$ 79,90, uma vez só.</b> <b>Tudo do Sócio, pra sempre</b>, mais o seu clube (escudo, mascote, manto, estádio) na Série A.<br />
       🖋️✨ <b>Batismo Lenda — R$ 89,90, uma vez só.</b> Tudo do Batismo + entrada de gala única + canto de torcida na Carreira.<br /><br />
       Já comprou Craque, Lenda, Sócio ou Batismo antes? <b>Continua tudo seu, pra sempre.</b><br /><br />
       </> : <>
       Os detalhes estão no botão <b>💛 Apoiar</b>:<br /><br />
       ⭐ <b>Craque Salas — R$ 9,90 por mês.</b> Salas à vontade, Campo 2D, Liga da Turma e Liga Draft, seu presidente, seu clã e nome prata.<br />
-      ⭐ <b>Craque Completo — R$ 14,90 por mês.</b> Tudo do Craque Salas + Modo Manual e nível até Craque.<br />
-      👑 <b>Lenda — R$ 59,90, uma vez só.</b> Ganha <b>tudo dos dois Craques, pra sempre</b>, e mais.<br />
+      👑 <b>Lenda — R$ 15,90 por mês para novas assinaturas.</b> Tudo do Craque Salas + nome dourado, Modo Manual da carreira, nível e olheiro até Lenda e 4 carreiras salvas. Quem já assina mantém o valor.<br />
+      👑 <b>Lenda vitalício:</b> saiu de venda. Quem já tem mantém todos os benefícios, sem mensalidade.<br />
       🖋️ <b>Batismo — R$ 79,90, uma vez só.</b> Ganha <b>tudo do Lenda</b>, mais o clube com escudo, mascote, manto e estádio.<br />
       🖋️ <b>Fundador — R$ 99,90, uma vez só.</b> Tudo do Batismo, com o clube na <b>Série A</b> + entrada de gala exclusiva + canto da torcida (na Carreira, nos jogos, e no online, junto com a gala) + número de Fundador.<br /><br />
-      Quer subir de plano? <b>Paga só a diferença.</b> Já tem o Craque de uma vez? <b>Continua seu.</b><br /><br />
+      Quer subir um plano permanente? <b>O preço considera o permanente que você já tem.</b> Mensalidades não viram crédito. Já tem o Craque de uma vez? <b>Continua seu.</b><br /><br />
       </>}
       Nenhum plano dá vantagem dentro das quatro linhas — <b>o jogo é igual pra todos</b>. O que muda é cor, brilho, história e mimos.
     </>],
@@ -2500,6 +2580,7 @@ function HomeIlustradaDiego({ resumable, solo, onCareer, onCareers, onOnline, on
     onOnline={destination => { requestOnlineDestination(destination); onOnline() }}
     onAccount={() => setContaAberta(true)} onAlbum={onAlbum} onManual={onManual}
     onFriends={amigosOn ? () => setVerAmigos(true) : undefined}
+    profile={<PerfilNaHome onAccount={() => setContaAberta(true)} onAlbum={onAlbum} onFriends={amigosOn ? () => setVerAmigos(true) : undefined} />}
     onHall={() => { setVerSalao(true); window.scrollTo(0, 0) }}
     language={<LangToggle />}
     sportSwitcher={bbOn ? <SeletorEsporte /> : undefined}
@@ -2509,7 +2590,7 @@ function HomeIlustradaDiego({ resumable, solo, onCareer, onCareers, onOnline, on
       {resumable && <><button type="button" onClick={resumable.resume}>{t('CONTINUAR SALA', 'RESUME ROOM')} {resumable.code}</button><button type="button" onClick={resumable.leave}>{t('SAIR DA SALA', 'LEAVE ROOM')}</button></>}
       {solo && <><button type="button" onClick={solo.resume}>{t('CONTINUAR', 'CONTINUE')} · {solo.teamName} · T{solo.seasonNo}</button><button type="button" onClick={onCareers}>{t('MINHAS CARREIRAS', 'MY CAREERS')}</button></>}
     </> : undefined}
-    notices={<><PacotesDevidos /><BannerIndicacao />{amigosOn && <PedidosNaHome onAbrirAmigos={() => setVerAmigos(true)} />}</>}
+    notices={<><PacotesDevidos /><PacotesPremioSemana /><DivSegundaHome onRanking={() => { requestOnlineDestination('open'); onOnline() }} /><BannerDivisoes onIr={() => { requestOnlineDestination('open'); onOnline() }} /><BannerSorteio /><BannerIndicacao /><Co2SessaoNaHome onEntrar={() => { requestOnlineDestination('leagues'); onOnline() }} />{amigosOn && <PedidosNaHome onAbrirAmigos={() => setVerAmigos(true)} />}</>}
     shop={<LojaButton className="hv3-extra hv3-shop"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 10h18l-2-6H5l-2 6Zm2 0v10h14V10M9 20v-6h6v6M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0" /></svg><span className="hv3-text"><strong>{t('LOJA DO CLUBE', 'CLUB SHOP')}</strong><small>{t('Planos, identidade do clube, moedas e muito mais.', 'Plans, club identity, coins and more.')}</small></span><span aria-hidden="true">→</span></LojaButton>}
     overlays={<>
       {contaAberta && <JanelaConta titulo={t('MINHA CONTA', 'MY ACCOUNT')} onPronto={() => setContaAberta(false)} onFechar={() => setContaAberta(false)} />}
@@ -3055,6 +3136,8 @@ export function EscSetup() {
   const [tamLiga, setTamLiga] = useState<20 | 10>(20)
   const [pacSel, setPacSel] = useState(false) // 🏳️ pacote de Seleções
   const [pacDec, setPacDec] = useState(false) // 🕰️ pacote por década
+  const [pacConq, setPacConq] = useState(false) // 🏅 25/11: Leilão de Conquistas (só Diego + Futpoint)
+  const conqOn = useConquistasLiberado()
   const c2dLigadoSetup = useCampo2DLigado()
   const c2dSetup = useCampo2DTester() && RITMO2D_TESTE // ⏩📺 05/11: teste do ritmo do 2D (só aparece com o 2D ligado — conta do Diego)
   const semManual2d = useRitmo2dSemManual()
@@ -3063,6 +3146,8 @@ export function EscSetup() {
   // 🔨 PREGÃO ABERTO (16/10): o 3º jeito de dar lance — uma carta por vez, lance à vista, ordem embaralhada,
   // martelo em 6s. Só pra conta de teste (`PREGAO_ABERTO_TESTERS`); pra todo o resto o jogo segue idêntico.
   const [pregaoAb, setPregaoAb] = useState(false)
+  const [paUma, setPaUma] = useState(false) // 🃏 26/11: uma carta na mesa mesmo com 11+ clubes (padrão: duas)
+  const pregaoNovoOk = usePregaoNovo() || true // 🔨 27/11 (Diego: *"sim"*): a escolha de uma/duas cartas (11+ clubes) vale pra TODOS
   const viceVe = useViceCity() // 🌴 19/11: Vice City (pregão aberto com cartas de golpe) — só pra quem o teste libera
   const [vice, setVice] = useState(false)
   const envUnicoOk = useEnvelopeUnicoLiberado() // ⚡ envelope único (28/10): só a conta do Diego por enquanto
@@ -3177,7 +3262,7 @@ export function EscSetup() {
       // 🪜 VÁRIOS SAVES: guarda a carreira ATUAL no arquivo (não apaga!) antes de
       // começar a nova. A nova vira a ativa; a antiga fica em "Minhas Carreiras".
       // 🛡️ 06/10: a atual não coube no arquivo? então não começa a nova (senão a atual sumia)
-      if (!stashActiveBeforeNew()) {
+      if (!await stashActiveBeforeNew()) {
         setNameErr(tr('Seu aparelho está sem espaço pra guardar a carreira atual. Nada foi apagado. Apague uma carreira que não usa mais em "Minhas carreiras" e tente de novo.', 'Your device has no room to keep your current career. Nothing was deleted. Delete a career you no longer use in "My careers" and try again.'))
         return
       }
@@ -3189,9 +3274,9 @@ export function EscSetup() {
       })
     }
     else if (bbSetup) dispatch({ type: 'START_NBA', nbaTam: nbaTamQ, nbaFormato: nbaFormQ, nbaMundo: nbaMundoQ, teamName: clean || t('Meu Time', 'My Team'), rivals, holandes: holandes && !pregaoAb && !envUnico, pregaoAberto: pregaoAbertoOk && pregaoAb && !envUnico, envUnico: envUnicoOk && envUnico, clubes: clubesOn && clubes, intro: true })
-    else dispatch({ type: 'START', teamName: clean, formation, rivals: kingsLigado || pokeLigado ? 9 : rivals, career, rivalTeams: picks, league, copaMode: kingsLigado || pokeLigado ? 'liga' : copaMode, holandes: holandes && !pregaoAb && !envUnico, pregaoAberto: pregaoAbertoOk && pregaoAb && !envUnico, vice: (viceVe && vice && pregaoAbertoOk && pregaoAb && !envUnico) || undefined, envUnico: envUnicoOk && envUnico && !career && !pokeLigado, clubes: clubesOn && clubes && !pokeLigado && !kingsLigado, kings: kingsLigado || undefined, kingsBaralho: kingsLigado && kingsBar || undefined, pokemon: pokeLigado || undefined, intro: true,
+    else dispatch({ type: 'START', teamName: clean, formation, rivals: kingsLigado || pokeLigado ? 9 : rivals, career, rivalTeams: picks, league, copaMode: kingsLigado || pokeLigado ? 'liga' : copaMode, holandes: holandes && !pregaoAb && !envUnico, pregaoAberto: pregaoAbertoOk && pregaoAb && !envUnico, paUmaCarta: pregaoNovoOk && pregaoAbertoOk && pregaoAb && !envUnico && paUma && rivals + 1 >= 11 ? true : undefined, vice: (viceVe && vice && pregaoAbertoOk && pregaoAb && !envUnico) || undefined, envUnico: envUnicoOk && envUnico && !career && !pokeLigado, clubes: clubesOn && clubes && !pokeLigado && !kingsLigado, kings: kingsLigado || undefined, kingsBaralho: kingsLigado && kingsBar || undefined, pokemon: pokeLigado || undefined, intro: true,
       relampagoChave: copaMode === 'relampago' ? relChave : undefined, tamanhoLiga: tamLiga === 10 && copaMode !== 'relampago' && copaMode !== 'champions' ? 10 : undefined,
-      selecao: clubesOn && clubes && pacSel && !kingsLigado || undefined, decada: clubesOn && clubes && pacDec && !kingsLigado || undefined, varzea: league === 'br' && !(clubesOn && clubes) && !kingsLigado && varzeaR || undefined })
+      selecao: clubesOn && clubes && pacSel && !pacConq && !kingsLigado || undefined, decada: clubesOn && clubes && pacDec && !pacConq && !kingsLigado || undefined, conquistas: conqOn && clubesOn && clubes && pacConq && !kingsLigado && !bbSetup || undefined, varzea: league === 'br' && !(clubesOn && clubes) && !kingsLigado && varzeaR || undefined })
   }
   if (career && privatePreview) {
     const outfits = [
@@ -3352,15 +3437,15 @@ export function EscSetup() {
           <div>
             <p className="text-xs font-black uppercase mb-1">{t('Tipo de leilão', 'Auction type')}</p>
             {/* 👑 10/11 (Diego): o 4º tipo, KINGS LEAGUE — só pras contas que veem a Kings (`useKingsLiberada`). Com 4 opções vira grade 2×2. */}
-            <div className={`grid ${bbSetup || (kingsOn && !bbSetup) ? 'grid-cols-2' : 'grid-cols-3'} gap-2`}>
+            <div className={`grid ${bbSetup || (kingsOn && !bbSetup) || (conqOn && !bbSetup) ? 'grid-cols-2' : 'grid-cols-3'} gap-2`}>
               {/* 🏳️ 05/11: o 3º tipo, Seleções (o MESMO motor do Clubes, pacote = setor de uma seleção) — igual na sala; no basquete não existe */}
-              {([[false, t('🃏 Jogador (padrão)', '🃏 Player (standard)')], [true, t('🧱 Clubes', '🧱 Clubs')], ...(bbSetup ? [] : [['sel', t('🏳️ Seleções', '🏳️ Nations')]]), ...(kingsOn && !bbSetup ? [['kings', '👑 Kings League']] : [])] as [boolean | 'sel' | 'kings', string][]).map(([m, label]) => {
-                const on = m === 'kings' ? kingsLigado : kingsLigado ? false : m === 'sel' ? clubes && pacSel : m === true ? clubes && !pacSel : !clubes
+              {([[false, t('🃏 Jogador (padrão)', '🃏 Player (standard)')], [true, t('🧱 Clubes', '🧱 Clubs')], ...(bbSetup ? [] : [['sel', t('🏳️ Seleções', '🏳️ Nations')]]), ...(kingsOn && !bbSetup ? [['kings', '👑 Kings League']] : []), ...(conqOn && !bbSetup ? [['conq', t('📜 Currículo', '📜 Track Record')]] : [])] as [boolean | 'sel' | 'kings' | 'conq', string][]).map(([m, label]) => {
+                const on = m === 'kings' ? kingsLigado : kingsLigado ? false : m === 'conq' ? clubes && pacConq : m === 'sel' ? clubes && pacSel && !pacConq : m === true ? clubes && !pacSel && !pacConq : !clubes
                 return (
-                <button key={String(m)} onClick={() => { if (m === 'kings') { setKings(true); setPoke(false); setClubes(false); setPacSel(false); return } setKings(false); setClubes(m !== false); setPacSel(m === 'sel') }}
+                <button key={String(m)} onClick={() => { if (m === 'kings') { setKings(true); setPoke(false); setClubes(false); setPacSel(false); setPacConq(false); return } setKings(false); setClubes(m !== false); setPacSel(m === 'sel'); setPacConq(m === 'conq') }}
                   className="border-[3px] border-black rounded-xl py-2.5 font-black text-sm ov3-surface"
                   style={{ backgroundColor: on ? GOLD : '#fff', boxShadow: on ? `3px 3px 0 0 ${INK}` : 'none', ...OSWALD }}>
-                  {m === 'kings' && (
+                  {(m === 'kings' || m === 'conq') && (
                     <span style={{ display: 'block', margin: '0 auto 3px', width: 'fit-content', fontSize: 8, lineHeight: 1.35, letterSpacing: 1, textTransform: 'uppercase', padding: '1px 7px', borderRadius: 999, border: `1.5px solid ${INK}`, background: INK, color: GOLD }}>
                       {t('✨ NOVO', '✨ NEW')}
                     </span>
@@ -3387,7 +3472,7 @@ export function EscSetup() {
               </div>
             )}
             {/* 🕰️ 05/11: ÉPOCA — todas as épocas misturadas ou o pacote preso numa década (igual na sala) */}
-            {clubes && !kingsLigado && !bbSetup && (
+            {clubes && !kingsLigado && !bbSetup && !pacConq && (
               <div className="grid grid-cols-2 gap-2 mt-2">
                 {([[false, t('🌍 Todas as épocas', '🌍 All eras')], [true, t('🕰️ Por década', '🕰️ By decade')]] as [boolean, string][]).map(([m, label]) => (
                   <button key={String(m)} onClick={() => setPacDec(m)} className="border-[3px] border-black rounded-xl py-2 font-black text-[13px] ov3-surface"
@@ -3400,6 +3485,8 @@ export function EscSetup() {
                 ? (kingsBar
                   ? t('👑 O leilão de sempre (envelope, Tocaia, pregão…) só com os jogadores da Kings League Brasil. 7 vagas por time (goleiro + 6), 10 times e 100 moedas. Depois do leilão, as regras da Kings.', '👑 The usual auction (sealed bid, Ambush, open…) with Kings League Brasil players only. 7 slots per team (keeper + 6), 10 teams and 100 coins. After the auction, the Kings rules.')
                   : t('👑 O leilão de sempre com os jogadores de sempre (o baralho que você escolher embaixo). 7 vagas por time (goleiro + 6), 10 times e 100 moedas. Depois do leilão, as regras da Kings.', '👑 The usual auction with the usual players (the deck you pick below). 7 slots per team (keeper + 6), 10 teams and 100 coins. After the auction, the Kings rules.'))
+                : clubes && pacConq && !bbSetup
+                ? t('🏅 Cada lote é um pacote de CONQUISTA (ex.: Bola de Ouro, Campeão da Libertadores, Foi pra Arábia). Você só vê o tema e quantos vêm dentro — se é lenda ou bagre, só no martelo. No fim, CONVOCA quem joga pela sua formação. Quem sobrar vai pros bots.', '🏅 Each lot is an ACHIEVEMENT pack (e.g. Ballon d\'Or, Libertadores winner, Went to Saudi Arabia). You only see the theme and how many are inside — legend or flop, only at the hammer. At the end, CALL UP who plays for your formation. The rest goes to the bots.')
                 : clubes && pacSel && !bbSetup
                 ? t('🏳️ Cada lote é um SETOR de uma seleção (ex.: Meio da Argentina). Você leva o pacote inteiro e, no fim, CONVOCA quem joga. Quem sobrar vai pros bots.', '🏳️ Each lot is a SECTOR of a national team (e.g. Argentina Midfield). You take the whole pack and, at the end, CALL UP who plays. The rest goes to the bots.')
                 : clubes && bbSetup
@@ -3651,6 +3738,20 @@ export function EscSetup() {
                 ? t(`🐊 A leva inteira na tela com UM preço só, abrindo em ${getSport() === 'basquete' ? 50 : 100} e CAINDO na frente de todos. Quem apertar primeiro leva o jogador pelo preço que estiver na tela. Ninguém apertou até zerar? Vai pras sobras, como sempre.`, `🐊 The whole batch on screen with ONE price, opening at ${getSport() === 'basquete' ? 50 : 100} and DROPPING in front of everyone. First to tap takes the player at the price on screen. Nobody tapped before zero? Off to the leftovers, as always.`)
                 : t('✉️ O leilão de sempre: você escreve seu lance escondido e o maior leva no martelo.', '✉️ The usual auction: you write your bid in secret and the highest wins at the hammer.')}
             </p>
+            {pregaoNovoOk && pregaoAb && !envUnico && !(viceVe && vice) && rivals + 1 >= 11 && (
+              <div className="mt-2">
+                <p className="text-xs font-black uppercase mb-1">{t('Cartas na mesa', 'Cards on the table')}</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {([[false, t('🃏🃏 Duas juntas', '🃏🃏 Two at once')], [true, t('🃏 Uma por vez', '🃏 One at a time')]] as [boolean, string][]).map(([v, rot]) => (
+                    <button key={String(v)} onClick={() => setPaUma(v)} className="border-[3px] border-black rounded-xl py-2 font-black text-sm ov3-surface"
+                      style={{ backgroundColor: paUma === v ? GOLD : '#fff', boxShadow: paUma === v ? `3px 3px 0 0 ${INK}` : 'none', ...OSWALD }}>{rot}</button>
+                  ))}
+                </div>
+                <p className="text-[11px] font-semibold text-black/55 mt-1">{paUma
+                  ? t('Uma carta por vez: todo mundo briga pela mesma carta (o pregão demora mais).', 'One card at a time: everyone fights for the same card (the auction takes longer).')
+                  : t('Com 11 clubes ou mais saem DUAS cartas de posições diferentes, cada uma com o seu relógio.', 'With 11 clubs or more, TWO cards from different positions go up, each with its own clock.')}</p>
+              </div>
+            )}
             {viceVe && pregaoAb && !envUnico && (
               <button onClick={() => setVice(x => !x)} className="w-full mt-2 border-[3px] border-black rounded-xl py-2.5 font-black text-sm"
                 style={{ background: vice ? 'linear-gradient(90deg,#ff4fd8,#ffb26b,#4ff3ff)' : '#fff', color: vice ? '#fff' : INK, textShadow: vice ? '2px 2px 0 #000' : 'none', boxShadow: vice ? `3px 3px 0 0 ${INK}` : 'none', ...OSWALD }}>
@@ -3712,44 +3813,22 @@ export function EscSetup() {
   </>)
   if (!career) {
     const jeito = envUnicoOk && envUnico ? t('⚡ Envelope único', '⚡ Single envelope') : pregaoAbertoOk && pregaoAb ? t('🔨 Pregão aberto', '🔨 Open bidding') : holandes ? t('🐊 Tocaia', '🐊 Ambush') : t('✉️ Envelope cego', '✉️ Sealed bid')
-    const tipoTxt = kingsLigado ? '👑 Kings League' : pokeLigado ? '⚡ Pokémon' : clubesOn && clubes ? (pacSel ? t('🏳️ Seleções', '🏳️ Nations') : t('🧱 Clubes', '🧱 Clubs')) : t('🃏 Jogador', '🃏 Player')
+    const tipoTxt = kingsLigado ? '👑 Kings League' : pokeLigado ? '⚡ Pokémon' : clubesOn && clubes ? (pacConq && conqOn ? t('📜 Currículo', '📜 Track Record') : pacSel ? t('🏳️ Seleções', '🏳️ Nations') : t('🧱 Clubes', '🧱 Clubs')) : t('🃏 Jogador', '🃏 Player')
     const COPA_TXT: Record<string, [string, string]> = { liga: ['📊 Só a liga', '📊 League only'], liga_copa: ['🏆 Liga + Copa dos 8', '🏆 League + Cup of 8'], liga_liberta: ['🌎 Liga + Libertadores', '🌎 League + Libertadores'], liga_champions: ['⭐ Liga + Champions', '⭐ League + Champions'], champions: ['⭐ Só Champions', '⭐ Champions only'], relampago: ['⚡ Relâmpago', '⚡ Lightning'] }
     const campTxt = bbSetup ? `${nbaTamQ} ${t('times', 'teams')} · ${nbaFormQ === 'liga' ? t('só a liga', 'league only') : 'Play-In + Playoffs'}` : kingsLigado ? t('Kings League · 10 times', 'Kings League · 10 teams') : pokeLigado ? t('Liga de batalhas', 'Battle league') : t(...(COPA_TXT[copaMode] ?? [copaMode, copaMode]))
     const timeTxt = `${name.trim() || t('seu time', 'your team')} · ${bbSetup ? (nbaMundoQ ? t('NBA + Mundo', 'NBA + World') : t('baralho NBA', 'NBA deck')) : formation} · ${rivals} ${t('rivais', 'rivals')}`
     const resumos: Record<string, string> = { [t('O leilão', 'The auction')]: `${tipoTxt} · ${jeito}`, [t('O time', 'The team')]: timeTxt, [t('O campeonato', 'The championship')]: campTxt, [t('A partida', 'The match')]: t('Teste do 2D', '2D test') }
     const linhas: [string, string][] = [[t('Modo', 'Mode'), bbSetup ? (nbaMundoQ ? t('⚡ Partida Rápida · 🌍 NBA + Mundo', '⚡ Quick match · 🌍 NBA + World') : t('⚡ Partida Rápida · 🏀 NBA', '⚡ Quick match · 🏀 NBA')) : t('⚡ Partida Rápida', '⚡ Quick match')], [t('Leilão', 'Auction'), `${tipoTxt} · ${jeito}`], [t('Time', 'Team'), timeTxt], [t('Campeonato', 'Championship'), campTxt]]
-    return (
-      <Shell>
-        <style>{'.ll-qs .cs-claro{background:#F4ECD6;border:4px solid #0C0C0C;border-radius:24px;box-shadow:5px 5px 0 #0C0C0C;padding:12px;color:#0C0C0C}'}</style>
-        <button onClick={() => dispatch({ type: 'GO_LOBBY' })} className="flex items-center gap-1 font-black text-sm pt-4 -mb-2 active:opacity-60" style={{ ...OSWALD, color: '#c9c5b8' }}>
-          <span className="text-lg leading-none">🏠</span> {t('Voltar ao início', 'Back to start')}
-        </button>
-        <div className="pt-2">
-          <p className="text-[11px] font-black uppercase tracking-[.16em]" style={{ ...OSWALD, color: GOLD }}>{bbSetup ? t('⚡ Partida rápida · você contra a máquina', '⚡ Quick match · you vs the machine') : t('⚡ Partida rápida · você contra a máquina', '⚡ Quick match · you vs the machine')}</p>
-          <h1 className="font-black uppercase leading-[.95] mt-1" style={{ ...OSWALD, fontSize: 40, color: '#F4ECD6' }}>{t('Monte sua', 'Set up your')} <span style={{ color: GOLD }}>{t('partida.', 'match.')}</span></h1>
-          <p className="text-sm font-semibold mt-1" style={{ color: '#c9c5b8' }}>{bbSetup ? t('Leilão do seu quinteto, temporada da NBA e a briga pelo anel. Sem marcar horário.', 'Auction your five, play an NBA season and chase the ring. No schedule needed.') : t('Leilão, campeonato e a briga pelo título. Sem marcar horário.', 'Auction, league and the race for the title. No schedule needed.')}</p>
-        </div>
-        <div className="ll-qs">
-          <OnlineCreateLayout enabled rotulo={t('SUA PARTIDA', 'YOUR MATCH')} modes={<div className="space-y-3" style={{ background: CREAM, color: INK, border: `3px solid ${INK}`, borderRadius: 18, boxShadow: `4px 4px 0 ${INK}`, padding: 12 }}>
-            <div className="flex items-center gap-3">
-              <span className="grid place-items-center rounded-xl shrink-0" style={{ width: 44, height: 44, background: GOLD, border: `3px solid ${INK}`, fontSize: 22 }}>⚡</span>
-              <span><b className="block uppercase" style={{ ...OSWALD, fontSize: 18 }}>{t('Partida rápida', 'Quick match')}</b><span className="block text-[12px] font-semibold" style={{ color: '#6b6250' }}>{t('Uma temporada contra a máquina. Começa agora.', 'One season against the machine. Starts now.')}</span></span>
-            </div>
-            {pokeBtnRapido}
-          </div>} rows={linhas} summaries={resumos}
-            name={name.trim() || t('Seu time', 'Your team')}
-            button={<Btn onClick={start} className="w-full text-lg" bg={GREEN}><span className="text-white">{t('AVANÇAR 🔨', 'CONTINUE 🔨')}</span></Btn>}
-            responsibility={null} error={nameErr ? <p>{nameErr}</p> : null} errorKey={nameErr}
-            notice={t('Escolha como quer jogar.', 'Choose how you want to play.')}>
+    return <QuickMatchLayout onBack={() => dispatch({ type: 'GO_LOBBY' })}
+      description={bbSetup ? t('Leilão do seu quinteto, temporada da NBA e a briga pelo anel. Sem marcar horário.', 'Auction your five, play an NBA season and chase the ring. No schedule needed.') : t('Leilão, campeonato e a briga pelo título. Sem marcar horário.', 'Auction, league and the race for the title. No schedule needed.')}
+      rows={linhas} summaries={resumos} name={name.trim() || t('Seu time', 'Your team')}
+      button={<Btn onClick={start} className="w-full text-lg" bg={GREEN}><span className="text-white">{t('AVANÇAR 🔨', 'CONTINUE 🔨')}</span></Btn>}
+      error={nameErr ? <p>{nameErr}</p> : null} errorKey={nameErr} extraMode={pokeBtnRapido} footer={<CardAccountNote/>}>
             <OnlineCreateSection num={1} title={t('O leilão', 'The auction')} icon="🔨" sub={t('Como os jogadores vão ser comprados', 'How the players get bought')}>{blocoTipo}{blocoPregao}</OnlineCreateSection>
             <OnlineCreateSection num={2} title={t('O time', 'The team')} icon="🃏" sub={t('Nome, baralho e os rivais', 'Name, deck and rivals')}>{blocoNome}{blocoBaralho}{blocoTime}</OnlineCreateSection>
             <OnlineCreateSection num={3} title={t('O campeonato', 'The championship')} icon="🏆" sub={t('O que vem depois do leilão', 'What comes after the auction')}>{blocoNba}{blocoDepois}</OnlineCreateSection>
             {c2dSetup && !bbSetup && <OnlineCreateSection num={4} title={t('A partida', 'The match')} icon="📺">{blocoTeste2D}</OnlineCreateSection>}
-          </OnlineCreateLayout>
-        </div>
-        <CardAccountNote />
-      </Shell>
-    )
+    </QuickMatchLayout>
   }
 
   return (
@@ -4209,14 +4288,7 @@ export function AuctionBar({ vagas, ajuda }: { vagas?: number; ajuda?: boolean }
         </button>
       )}
       <div className="ll-auction-bar-row flex items-center justify-between max-w-xl mx-auto gap-2">
-        <div className="ll-auction-bar-positions flex gap-1.5">
-          {ordemSetores().map((p, i) => (
-            <span key={p} className="ll-auction-bar-position border-2 border-black rounded-full px-2 py-0.5 text-[10px] font-black"
-              style={{ backgroundColor: i < secBarra ? INK : i === secBarra ? GOLD : '#fff', color: i < secBarra ? '#fff' : INK }}>
-              {posTag(p)}
-            </span>
-          ))}
-        </div>
+        {(() => { const barra = futsalAtivo() ? ordemSetores().filter(p => p === 'GOL' || p === 'ZAG' || p === 'ATA') : ordemSetores() /* ⚽🟦 futsal: só as 3 levas */; return <AuctionPositions labels={barra.map(posTag)} current={Math.max(0, barra.indexOf(ordemSetores()[secBarra]))}/> })()}
         <div className="ll-auction-bar-extras flex items-center gap-1.5">
           {vagas != null && vagas > 0 && (
             <span className="ll-auction-bar-slots border-2 border-black rounded-full px-2 py-0.5 text-[10px] font-black whitespace-nowrap"
@@ -5010,6 +5082,8 @@ function Holandes() {
 // passa da caixa (o motor confere de novo em `envelopeQueCabe`). Fantasma (👁️) vê tudo, sem os controles.
 function EnvelopeUnico() {
   const { state, dispatch } = useEsc()
+  // 🎥 28/11 (Diego): no Modo Stream só o DONO da sala (quem filma) tem os lances escondidos; os outros veem normal
+  const streamEsconde = !!state.streamMode && !!state.isHost
   const you = state.managers[state.youIdx]
   const sport: Sport = state.sport === 'basquete' ? 'basquete' : 'futebol'
   const lang: 'pt' | 'en' = getLang() === 'en' ? 'en' : 'pt'
@@ -5028,7 +5102,7 @@ function EnvelopeUnico() {
   const podeLance = precisaLacrar && !iSubmitted && !pending
   const total = Object.values(bids).reduce((a, b) => a + b, 0)
   const lancesNa = (p: string) => Object.keys(bids).filter(id => state.currentCards.find(c => c.id === id)?.pos === p).length
-  const masked = !!state.streamMode && !peek
+  const masked = streamEsconde && !peek
   function bump(c: Card, dir: 1 | -1) {
     if (!you || !podeLance) return
     const floor = (c as { paid?: number }).paid ?? 0
@@ -5152,7 +5226,7 @@ function EnvelopeUnico() {
                 <div className="min-w-0">
                   <p className="text-[13px] font-black text-white" style={OSWALD}>✉️ {tr('ENVELOPE', 'ENVELOPE')}: <span style={{ color: GOLD }}>{masked ? '🔒' : total} / {you?.money ?? 0}</span></p>
                   <p className="text-[10.5px] font-bold" style={{ color: 'rgba(255,255,255,.7)' }}>{faltam.length ? `${tr('Faltam lances em', 'No bids yet in')}: ${faltam.join(' · ')}` : tr('Todas as posições com lance', 'Bids in every position')}</p>
-                  {state.streamMode && <button onClick={() => setPeek(v => !v)} className="text-[10px] font-black underline" style={{ color: GOLD }}>{peek ? tr('🙈 esconder meus lances', '🙈 hide my bids') : tr('👁️ ver meus lances', '👁️ show my bids')}</button>}
+                  {streamEsconde && <button onClick={() => setPeek(v => !v)} className="text-[10px] font-black underline" style={{ color: GOLD }}>{peek ? tr('🙈 esconder meus lances', '🙈 hide my bids') : tr('👁️ ver meus lances', '👁️ show my bids')}</button>}
                 </div>
                 <Btn onClick={seal} bg={RED}><span className="text-white whitespace-nowrap">{pending ? tr('ENVIANDO…', 'SENDING…') : tr('LACRAR TUDO 🔒', 'SEAL ALL 🔒')}</span></Btn>
               </div>
@@ -5169,6 +5243,8 @@ function EnvelopeUnico() {
 
 function Envelope() {
   const { state, dispatch, emote } = useEsc()
+  // 🎥 28/11 (Diego): no Modo Stream só o DONO da sala (quem filma) tem os lances escondidos; os outros veem normal
+  const streamEsconde = !!state.streamMode && !!state.isHost
   const [blLang] = useLang()
   const you = state.managers[state.youIdx]
   const pos = ordemSetores()[state.sectorIdx]
@@ -5229,7 +5305,7 @@ function Envelope() {
   // mas sem os controles. Na leva seguinte os papéis podem inverter.
   const minhaVez = duplaPodeAgir(state.duplas, you.id, pos, state.youUid)
   const duplaDaVez = state.duplas?.[you.id]
-  const donoDaVezUid = !minhaVez && duplaDaVez ? duplaDaVez.cats?.[pos] : undefined
+  const donoDaVezUid = !minhaVez && duplaDaVez ? (duplaDaVez.soloUid ?? duplaDaVez.cats?.[pos]) : undefined
   const quemDecide = !minhaVez && duplaDaVez
     ? (donoDaVezUid === duplaDaVez.ownerUid ? duplaDaVez.ownerName : duplaDaVez.partnerName)
     : null
@@ -5478,7 +5554,7 @@ function Envelope() {
       ? <>💡 The card level is the <b>player's peak at that club and year</b>: Kaká · São Paulo 2003 is a prospect, Kaká · Milan 2007 is a legend. Mind the club and the year!</>
       : <>💡 O nível da carta é o <b>auge do jogador naquele clube e ano</b>: Kaká · São Paulo 2003 é promessa, Kaká · Milan 2007 é lenda. Repara no clube e no ano!</>)
   return (
-    <Shell auctionBudget={{committed:total,masked:!!state.streamMode&&!peek}} bar={<AuctionBar vagas={pregaoLimpo && canBid ? bidLimit : undefined} ajuda={pregaoLimpo} />}>
+    <Shell auctionBudget={{committed:total,masked:streamEsconde&&!peek}} bar={<AuctionBar vagas={pregaoLimpo && canBid ? bidLimit : undefined} ajuda={pregaoLimpo} />}>
       {careerVisualV2(state)?<CareerAuctionHint stage={state.reserveAuction?'reservas':'lance'} slots={bidLimit} bidTotal={total}/>:sport !== 'basquete' && <NarradorDica fase="envelope" texto="✉️ Escreve teu lance ESCONDIDO — ninguém vê o de ninguém! Quem der mais, leva no martelo. E se segura: são 5 posições pra encher o time. 💰" />}
       {/* 🎓 O ENSINO. Com o pregão limpo as regras saem da frente das cartas — mas
           QUEM ESTÁ COMEÇANDO vê tudo aqui, uma vez, no começo da partida/carreira,
@@ -5636,7 +5712,7 @@ function Envelope() {
 
       {/* 🔨 PREGÃO LIMPO: este quadro é REDUNDANTE — a própria carta já mostra
           "mín 🔒 7" logo em cima da caixa do lance. A explicação foi pro ❓. */}
-      {!pregaoLimpo && !state.streamMode && canBid && cards.some(c => ((c as { paid?: number }).paid ?? 0) > 0) && (
+      {!pregaoLimpo && !streamEsconde && canBid && cards.some(c => ((c as { paid?: number }).paid ?? 0) > 0) && (
         <div className="text-center border-[3px] border-black rounded-xl px-3 py-1.5 ov3-surface" style={{ background: '#FFF3D6', boxShadow: `3px 3px 0 0 ${INK}` }}>
           <p className="text-[11px] font-bold text-black/75">🔒 O número esmaecido é o <b>piso</b> do jogador — <b>não é lance</b>. Só vira lance quando você aperta <b>+</b> (aí fica preto). Abaixo do piso fica vermelho e é anulado.</p>
         </div>
@@ -5648,13 +5724,14 @@ function Envelope() {
           const chosen = bid > 0
           // "+" partindo do 0 pula direto pro piso (1º lance válido); daí em diante +1.
           const nextVal = bid === 0 && floor > 0 ? floor : bid + 1
-          const plusBlocked = total + (nextVal - bid) > you.money || (!chosen && chosenCount >= bidLimit)
+          const catBloq = motivoCategoriaOficial(state, you, c) // 🇧🇷 29/11: lenda na Série B etc. — trava com o porquê, ANTES do lance
+          const plusBlocked = !!catBloq || total + (nextVal - bid) > you.money || (!chosen && chosenCount >= bidLimit)
           const belowFloor = chosen && floor > 0 && bid < floor // lance abaixo do piso → será anulado
           const numColor = !chosen ? 'rgba(0,0,0,0.35)' : belowFloor ? RED : INK
           // 🎥 stream escondido: enquanto NÃO apertar "Ver meus lances", TUDO na
           // linha fica idêntico (mesmo cadeado, + sempre aceso) pra câmera não
           // denunciar em quem/quanto. Com o peek, volta a ser um jogo normal.
-          const masked = state.streamMode && !peek
+          const masked = streamEsconde && !peek
           // de quem é esse jogador listado (carreira): marca sutil na cor do técnico
           const sellerId = (c as { seller?: number }).seller
           const sellerM = sellerId != null ? state.managers.find(m => m.id === sellerId) : undefined
@@ -5684,7 +5761,13 @@ function Envelope() {
                   <p className="text-[8px] font-bold leading-tight text-black/60">{L('Você não quis renovar — ele se recusa a ir pra clube que você comanda. Só se outro clube levar.', "You refused to renew — he won't join any club you manage. Only if another club signs him.")}</p>
                 </div>
               )}
-              {canBid && !(c.semContrato && isMine) && (
+              {canBid && catBloq && !(c.semContrato && isMine) && (
+                <div className="border-2 border-black rounded-lg px-2 py-1.5 text-center max-w-[140px] ov3-surface" style={{ background: '#FDECEA' }}>
+                  <p className="text-[9px] font-black uppercase leading-tight" style={{ ...OSWALD, color: RED }}>🙅 {L('não quer vir', 'not interested')}</p>
+                  <p className="text-[8px] font-bold leading-tight text-black/60">{L(catBloq.pt, catBloq.en)}.</p>
+                </div>
+              )}
+              {canBid && !catBloq && !(c.semContrato && isMine) && (
                 <div className="flex flex-col items-center">
                   {/* rótulo: carta com piso mostra o mínimo (🔒); senão, na 1ª tela, "seu lance".
                       Escondido no stream até o peek (aí volta como jogo normal). */}
@@ -5721,13 +5804,13 @@ function Envelope() {
       </div>
 
       <AuctionSlot name="summary">
-      {state.careerOnline && total>0 && (!state.streamMode||peek) && <CompromissoCarreira
+      {state.careerOnline && total>0 && (!streamEsconde||peek) && <CompromissoCarreira
         custo={total}
         salarioNovo={Object.entries(bids).reduce((sum,[id,v])=>{const c=state.currentCards.find(c=>c.id===id);return sum+(tecMesa?Math.round(v/10):c?salaryOfCard({...c,paid:v,via:'leilao'}):0)},0)}
         salarioSubstituido={tecMesa?Math.round((state.careerTecnicoPago?.[state.careerTecnicos?.[you.teamName]??'']??0)/10):0}
         multa={tecMesa?(state.careerTecnicoPago?.[state.careerTecnicos?.[you.teamName]??'']??0):0}
         manager={you} />}
-      {state.streamMode && canBid && (
+      {streamEsconde && canBid && (
         <Box bg="#111" className="p-2.5 text-center space-y-2">
           <p className="font-black text-white text-xs" style={OSWALD}>{L('🎥 MODO STREAM — os valores ficam ocultos até o martelo. Manda ver no dedo! 🔒', '🎥 STREAM MODE — amounts stay hidden until the hammer. Go for it! 🔒')}</p>
           {/* pra quem NÃO está filmando: dá pra ver os próprios lances (só no seu aparelho) */}
@@ -5738,7 +5821,7 @@ function Envelope() {
       )}
       {minhaVez && !state.espectador && (
       <Box bg="#fff" className="ll-auction-seal p-3 flex items-center justify-between">
-        <p className="font-black text-black" style={OSWALD}>{L('ENVELOPE', 'ENVELOPE')}: {state.streamMode && !peek ? '🔒' : total} / {you.money}</p>
+        <p className="font-black text-black" style={OSWALD}>{L('ENVELOPE', 'ENVELOPE')}: {streamEsconde && !peek ? '🔒' : total} / {you.money}</p>
         <Btn onClick={seal} bg={RED}>
           <span className="text-white">{L('LACRAR', 'SEAL')} 🔒</span>
         </Btn>
@@ -5772,7 +5855,7 @@ function Envelope() {
         const room = you.money - others // teto que cabe pra ESTA carta
         const cName = c.id === state.surpriseId ? L('🎁 Jogador Surpresa', '🎁 Mystery Player')
           : c.id === state.mudoId ? `${ENIGMA_EMOJI} ${L(`Jogador ${ENIGMA_NOME.pt}`, `${ENIGMA_NOME.en} Player`)}` : c.name
-        const masked = state.streamMode && !peek
+        const masked = streamEsconde && !peek
         const typed = parseInt(typeVal || '0', 10)
         const min = Math.max(1, floor)
         const valid = typed >= min && typed <= room
@@ -5818,7 +5901,7 @@ function Envelope() {
               {!masked && typeVal !== '' && typed > room && <p className="text-[11px] font-black text-red-600 mt-1.5">💰 Passou do que cabe — máximo {room}.</p>}
               {!masked && typeVal !== '' && floor > 0 && typed > 0 && typed < floor && <p className="text-[11px] font-black text-red-600 mt-1.5">🔒 Abaixo do mínimo — mín {floor}.</p>}
               {masked && typeVal !== '' && !valid && <p className="text-[11px] font-black text-red-600 mt-1.5">{L('🔒 Esse valor não vale (fora do limite).', '🔒 That amount is not allowed (out of range).')}</p>}
-              {state.streamMode && (
+              {streamEsconde && (
                 <button onClick={() => setPeek(p => !p)} className="w-full mt-2 border-2 border-black rounded-lg py-1.5 font-black text-xs" style={{ background: peek ? GOLD : INK, color: peek ? '#000' : '#fff', ...OSWALD }}>
                   {peek ? L('🙈 Esconder (voltar pra câmera)', '🙈 Hide (back to camera)') : L('👁️ Mostrar só pra mim', '👁️ Show only to me')}
                 </button>
@@ -6389,6 +6472,14 @@ function Reveal() {
             ? <div className="ll-lote1-reveal-card"><CollectibleCard {...item.card}/></div>
             : <CardFace c={item.card} big surprise={item.card.id === state.surpriseId && !(hammered && sold)} mudo={ehEnigma && !(hammered && sold)} highlight={item.card.id === state.surpriseId} />)}
           {cinema && sold && item.card.fame >= 5 && <LendaParty delay={hammerDelay} />}
+          {/* 🏅 25/11 (Diego: *"pode aparecer p todos igual tem no envelope de jogador… eu gosto pq já mostra quais jogadores"*): no
+              Leilão de Conquistas o pacote ABRE no martelo, pra sala toda — são só 3 a 5 cartas. Sem lance = vai pro Monte fechado. */}
+          {item.card.pacote?.conquista && hammered && sold && (
+            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}
+              className={`grid ${(item.card.pacote.cartas.length ?? 0) > 4 ? 'grid-cols-3' : 'grid-cols-2'} gap-2 mt-3 mx-auto`} style={{ maxWidth: (item.card.pacote.cartas.length ?? 0) > 4 ? 340 : 280 }}>
+              {item.card.pacote.cartas.map(pc => <CollectibleCard key={pc.id} {...pc} />)}
+            </motion.div>
+          )}
           {/* (carimbo grande "VENDIDO!" removido — vazava da carta e repetia o texto
               "🔨 VENDIDO pro X por Y!" que já existe embaixo. O festão da Lenda fica.) */}
           {mesaOn ? (
@@ -6419,9 +6510,9 @@ function Reveal() {
                       {escondido
                         ? <p className="font-black" style={{ ...OSWALD, fontSize: 17, lineHeight: 1.05, marginTop: 4, color: ehEnigma ? INK : PURPLE }}>
                             {ehEnigma ? ENIGMA_EMOJI : '🎁'} <span aria-hidden style={{ filter: 'blur(4px)', letterSpacing: 3, userSelect: 'none' }}>? ? ?</span></p>
-                        : <p className="font-black uppercase" style={{ ...OSWALD, fontSize: 15, lineHeight: 1.05, marginTop: 4 }}>{item.card.name}</p>}
+                        : <p className="font-black uppercase" style={{ ...OSWALD, fontSize: 15, lineHeight: 1.05, marginTop: 4 }}>{item.card.pacote?.conquista ? nomePacote(item.card) : item.card.name}</p>}
                       {/* 🕵️ no Enigma o clube e o ano NÃO entram no HTML até o martelo — é o que ele esconde a mais que o surpresa */}
-                      <p className="font-bold" style={{ fontSize: 9, marginTop: 3, color: 'rgba(0,0,0,.55)' }}>{ehEnigma && !(hammered && sold) ? dicaDoEnigma(item.card, getLang() === 'en') : `${item.card.club} · ${item.card.year}`}</p>
+                      <p className="font-bold" style={{ fontSize: 9, marginTop: 3, color: 'rgba(0,0,0,.55)' }}>{ehEnigma && !(hammered && sold) ? dicaDoEnigma(item.card, getLang() === 'en') : item.card.pacote?.conquista ? `🔒 ${item.card.pacote.cartas.length} ${tr('jogadores', 'players')}` : `${item.card.club} · ${item.card.year}`}</p>
                     </div>
                   </div>
                 )
@@ -6446,7 +6537,7 @@ function Reveal() {
                   style={{ backgroundColor: isWinner ? GREEN : voided ? '#ddd' : '#fff' }}>
                   <p className="font-bold text-sm" style={{ color: isWinner ? '#fff' : INK }}>
                     {avatarPreview && <span style={{display:'inline-block',verticalAlign:'middle',marginRight:6}}><Escudo nome={m.teamName} size={24}/></span>}
-                    {m.id === you.id ? '🫵 Você' : m.teamName}{voided ? ' · anulado (setor cheio)' : ''}{privateReveal && isWinner ? ' · VENCEDOR' : ''}
+                    {m.id === you.id ? '🫵 Você' : m.teamName}{voided ? (motivoCategoriaOficial(state, m, item.card) ? ' · anulado (não quis vir)' : ' · anulado (setor cheio)') : ''}{privateReveal && isWinner ? ' · VENCEDOR' : ''}
                   </p>
                   <p className="font-black" style={{ ...OSWALD, color: isWinner ? '#fff' : INK }}>{privateReveal && isWinner ? item.paid : b.amount}</p>
                 </motion.div>
@@ -6471,7 +6562,7 @@ function Reveal() {
               `🔪 FACADA! ${n} separou ${who} de ${card}!`,
               `💔 Por ${n}… ${card} escapou de ${who}!`,
               `😭 ${who} sonhou com ${card} — faltou ${n}!`,
-              `🥶 Na tampa! ${who} viu ${card} ir embora por ${n}!`,
+              `🥶 Na tampa! ${who} vi${names.length > 1 ? 'ram' : 'u'} ${card} ir embora por ${n}!`,
               `🫠 Doeu: ${n} a mais e ${card} tinha outro dono…`,
               `⚰️ Enterrado por ${n}! ${who} quase leva ${card}!`,
               `🎯 Errou por ${n}! ${card} passou raspando de ${who}!`,
@@ -6643,6 +6734,26 @@ function RivalsStripBody() {
 }
 
 // ─── MONTE FINAL ─────────────────────────────────────────────────────
+// 🌐 01/12 (Diego): na carreira online o DONO pode encerrar o monte quando vê que ninguém quer mais nada. Pede confirmação e avisa
+// a regra: quem ainda não fechou o 11 recebe as piores sobras, de graça.
+function EncerrarMonteCo2({ onSim }: { onSim: () => void }) {
+  const [perguntando, setPerguntando] = useState(false)
+  return perguntando ? (
+    <div className="rounded-xl border-[3px] border-black p-3 space-y-2" style={{ background: '#FFF3C4', boxShadow: `3px 3px 0 0 ${INK}` }} role="alertdialog" aria-label={tr('Encerrar o monte', 'Close the leftovers')}>
+      <p className="font-black text-[15px] uppercase" style={OSWALD}>{tr('⏭️ Encerrar o monte pra todos?', '⏭️ Close the leftovers for everyone?')}</p>
+      <p className="text-[12.5px] font-bold text-black/75">{tr('Ninguém pesca mais nada. Quem ainda não fechou os 11 recebe as piores sobras, de graça.', 'Nobody picks anything else. Whoever has not completed the 11 gets the worst leftovers, for free.')}</p>
+      <div className="grid grid-cols-2 gap-2">
+        <button onClick={onSim} className="rounded-xl border-2 border-black py-2.5 font-black text-sm uppercase text-white" style={{ background: GREEN, ...OSWALD }}>{tr('Sim, encerrar', 'Yes, close')}</button>
+        <button onClick={() => setPerguntando(false)} className="rounded-xl border-2 border-black py-2.5 font-black text-sm uppercase bg-white" style={OSWALD}>{tr('Continuar', 'Keep going')}</button>
+      </div>
+    </div>
+  ) : (
+    <button data-co2-encerra-monte onClick={() => setPerguntando(true)} className="w-full rounded-xl border-[3px] border-black bg-white font-black text-sm py-2.5 active:translate-y-0.5" style={{ boxShadow: `3px 3px 0 0 ${INK}`, ...OSWALD }}>
+      {tr('⏭️ ENCERRAR O MONTE (só o dono)', '⏭️ CLOSE THE LEFTOVERS (owner only)')}
+    </button>
+  )
+}
+
 export function EscMonte() {
   const { state, dispatch, emote } = useEsc()
   const you = state.managers[state.youIdx]
@@ -6655,7 +6766,7 @@ export function EscMonte() {
   // reducer usa, e ele diz o motivo. Some da lista o que não é novidade (sem vaga ·
   // reservado pro dono); o resto aparece com o botão explicando por que não dá.
   const comMotivo = state.monte.map(c => ({ c, bloq: monteBloqueio(state, you, c) }))
-  const valid = comMotivo.filter(x => x.bloq !== 'vaga' && x.bloq !== 'reservado')
+  const valid = comMotivo.filter(x => x.bloq !== 'vaga' && x.bloq !== 'reservado' && x.bloq !== 'categoria')
   const online = state.onlineMode === 'online'
   const curMgr = state.managers.find(m => m.id === state.monteOrder[state.monteIdx])
   // 🃏 19/11: alguém pegou carta do Monte (a pilha encolheu) → virada de carta; 👆 chegou a SUA vez → "dim-dom"
@@ -6687,7 +6798,7 @@ export function EscMonte() {
       {careerVisualV2(state)?<CareerAuctionHint stage="monte"/>:state.sport !== 'basquete' && <NarradorDica fase="monte" texto={tr('🃏 Sobrou jogador sem dono! Na sua vez, pega DE GRAÇA (ou paga o piso, se tiver 💰). É a hora de fechar o time sem gastar. Também pode passar a vez!', '🃏 Players left without an owner! On your turn, grab one FOR FREE (or pay the floor, if it has 💰). Time to complete the team without spending. You can also pass!')} />}
       <h2 className="font-black text-3xl pt-1" style={OSWALD}>{tr('🪣 MONTE FINAL', '🪣 FINAL PILE')}</h2>
       <p className="ov3-page-muted text-sm font-semibold text-black/70">
-        {tr('As sobras do pregão. Quem tem mais buracos escolhe primeiro, em serpente. Seus buracos:', 'The auction leftovers. Whoever has more holes picks first, snake order. Your holes:')} <b>{totalHoles(you)}</b>.
+        {tr('As sobras do pregão. Quem tem mais vagas abertas escolhe primeiro, em serpente. Suas vagas abertas:', 'The auction leftovers. Whoever has more open slots picks first, snake order. Your open slots:')} <b>{totalHoles(you)}</b>.
       </p>
       {state.careerOnline && state.monte.some(c => ((c as { paid?: number }).paid ?? 0) > 0) && (
         <p className="text-xs font-semibold text-black/60">
@@ -6725,7 +6836,7 @@ export function EscMonte() {
         )
       })()}
       {isYourTurn && monteMinhaVez ? (
-        <div className="space-y-2">
+        <div className="space-y-2 ll-monte-lista">
           <Box bg={remaining !== null && remaining <= 5 ? RED : GOLD} className="p-3">
             <p className="font-black text-center" style={{ ...OSWALD, color: remaining !== null && remaining <= 5 ? '#fff' : INK }}>
               {tr('SUA VEZ — escolha uma carta', 'YOUR TURN — pick a card')}{remaining !== null ? ` · ${remaining}s` : ''}
@@ -6740,7 +6851,7 @@ export function EscMonte() {
             const afford = bloq !== 'caixa'
             const podePegar = bloq === null
             return (
-            <Box key={c.id} className="p-3">
+            <Box key={c.id} className="p-3 ll-monte-carta">
               <div className="flex items-center justify-between gap-2">
                 <CardFace c={c} />
                 <div className="flex items-center gap-2 shrink-0">
@@ -6807,6 +6918,7 @@ export function EscMonte() {
           </p>
         </Box>
       )}
+      {state.co2?.comanda && <EncerrarMonteCo2 onSim={() => dispatch({ type: 'CO2_ENCERRA_MONTE' })} />}
       {/* 😈 ZOEIRA DO MONTE (online): cutuca quem está escolhendo a sobra. As frases
           miram o técnico da vez (curMgr) e aparecem flutuando pra todos, igual leilão. */}
       {online && curMgr && curMgr.id !== you.id && (() => {
@@ -6952,7 +7064,7 @@ export function EscCerimonia() {
               <div>
                 <p className="font-bold text-sm">{posTag(c.pos)} · {c.name} <span className="text-black/70 text-xs">({c.club} {c.year})</span></p>
                 <p className="text-[10px] font-semibold text-black/70">
-                  {c.via === 'bot' ? t('escalado direto', 'assigned directly') : c.via === 'monte' ? t('monte (grátis)', 'pile (free)') : c.via === 'repescagem' ? `${t('repescagem · pagou', 'leftovers · paid')} ${c.paid}` : `${t('leilão · pagou', 'auction · paid')} ${c.paid}`}
+                  {c.via === 'bot' ? t('escalado direto', 'assigned directly') : c.via === 'monte' ? ((c.paid ?? 0) > 0 ? `${t('monte · pagou', 'pile · paid')} ${c.paid}` : t('monte (grátis)', 'pile (free)')) : c.via === 'repescagem' ? `${t('repescagem · pagou', 'leftovers · paid')} ${c.paid}` : `${t('leilão · pagou', 'auction · paid')} ${c.paid}`}
                 </p>
               </div>
               <motion.span initial={{ rotateY: 90 }} animate={{ rotateY: 0 }} transition={{ delay: 0.15 }}
@@ -7120,13 +7232,27 @@ export function useStreamSimMode(): [boolean, () => void] {
   const toggle = () => setManual(m => { const v = !m; try { localStorage.setItem('esc-stream-auto', v ? '0' : '1') } catch { /* ignora */ } return v })
   return [manual, toggle]
 }
+// 🎮 07/12 (Diego: "todo mundo que cria sala deveria ter aquele visual… sem botão de pular; só quando clicar em modo manual ou
+// stream"): TODA sala online dá ao DONO o painel MANUAL/AUTO. Sala comum (nem Manual nem Stream) começa no AUTO, sem Próxima nem
+// Pular; apertou MANUAL, viram os botões. A escolha vale pra sala em que ele está (liga → copa → Liberta/Champions) e some na próxima.
+let salaManualLivre: { sala: string; on: boolean } = { sala: '', on: false }
+const salaManualOuvintes = new Set<() => void>()
+export function useSalaManualLivre(sala: string): [boolean, () => void] {
+  const [, forca] = useState(0)
+  useEffect(() => { const f = () => forca(n => n + 1); salaManualOuvintes.add(f); return () => { salaManualOuvintes.delete(f) } }, [])
+  const on = salaManualLivre.sala === sala && salaManualLivre.on
+  const toggle = () => { salaManualLivre = { sala, on: !(salaManualLivre.sala === sala && salaManualLivre.on) }; salaManualOuvintes.forEach(f => f()) }
+  return [on, toggle]
+}
 // 🔒 cadeado do Modo Manual no jogo rápido offline: quem não apoia vê isto no
 // lugar do toggle Auto/Manual — leva pra tela de Apoie (igual à carreira).
 export function QuickManualLock() {
   const tem2d = useTem2D()
-  const com2d = useCampo2DLiberado() && !tem2d && getSport() !== 'basquete' // 🏀 o Campo 2D é de futebol: no basquete o cadeado fala só do Manual //📺 com o 2D liberado, o cadeado diz que destrava OS DOIS (Diego 20/10) — menos pra quem já tem o 2D (Craque Salas)
-  return (
-    <div style={{ marginBottom: 10 }}>
+  const rapida = rapida2DGratis(useEscTalvez()?.state) // ⚡ 28/11: na Partida Rápida o 2D é grátis — o cadeado fala só do Manual
+  const com2d = useCampo2DLiberado() && !tem2d && !rapida && getSport() !== 'basquete' // 🏀 o Campo 2D é de futebol: no basquete o cadeado fala só do Manual //📺 com o 2D liberado, o cadeado diz que destrava OS DOIS (Diego 20/10) — menos pra quem já tem o 2D (Craque Salas)
+  const ownerVisual = useOwnerLayout() // ⚡ 28/11: na Partida Rápida com o visual das salas, o cadeado fica em "SEU JOGO" (onde a sala mostra Placar/Campo 2D)
+  const lock = (
+    <div style={{ marginBottom: ownerVisual ? 0 : 10 }}>
       <ApoieButton startScreen="manual" trigger={open => (
         <button onClick={open} style={{ width: '100%', border: `2.5px solid ${INK}`, borderRadius: 12, padding: '10px 12px', fontWeight: 900, fontSize: 12, background: '#fff', color: INK, boxShadow: `2px 2px 0 0 ${INK}`, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, fontFamily: 'Oswald, sans-serif' }}>
           <span>{com2d ? tr(`🎮 Manual + 📺 ${getSport() === 'basquete' ? 'Quadra 2D' : 'Campo 2D'}`, `🎮 Manual + 📺 ${getSport() === 'basquete' ? '2D court' : '2D pitch'}`) : tr('Acelerar e pular', 'Speed up and skip')}</span>
@@ -7135,6 +7261,7 @@ export function QuickManualLock() {
       )} />
     </div>
   )
+  return ownerVisual && com2d ? <OwnerSlot name="view">{lock}</OwnerSlot> : lock
 }
 // 📺 o botão do CAMPO 2D mora junto do Manual em TODO controle de partida (Diego 20/10: *"botão manual e campo 2D"* e
 // *"serve para tudo"*). Fora da sala online a escolha é do aparelho e vale pra toda competição; na sala online quem decide
@@ -7148,7 +7275,7 @@ export function Botao2D({ soComDireito = false }: { soComDireito?: boolean } = {
   const ownerVisual=useOwnerLayout()
   // 💳 o 2D vem junto do Manual (o mesmo direito): conferido aqui, lembrado no aparelho (`marcaPago2D`)
   const pagou2d = useTem2D() // 05/11: do ⭐ Craque Salas pra cima (o Manual é só do Completo pra cima)
-  const temDireito = pagou2d || !!state.careerOnline // 🏆 07/11: na carreira o 2D é de graça (o Manual segue pago)
+  const temDireito = pagou2d || !!state.careerOnline || rapida2DGratis(state) // 🏆 07/11: na carreira o 2D é de graça (o Manual segue pago) · ⚡ 28/11: na Partida Rápida também
   useEffect(() => {
     if (pagou2d) { marcaPago2D(true); return }
     const tm = setTimeout(() => marcaPago2D(false), 6000) // (a resposta do banco demora: só tira depois de ter certeza)
@@ -7178,6 +7305,12 @@ export function Botao2D({ soComDireito = false }: { soComDireito?: boolean } = {
 // Só o dono vê. Pra LIGAR o 2D vale a mesma régua da criação (`pode2d` do lobby: 2D liberado + plano); pra DESLIGAR qualquer
 // dono de sala 2D pode. A troca é só MARCADA (`SET_CAMPO2D` → `campo2dProximo`) e entra no próximo jogo (`viraCampo2D`), pra
 // ninguém da sala ver a partida mudar de relógio no meio. Apertar de novo desmarca.
+/** 🎮 07/12 (Diego: "não quero mais aquele botão de pular… só quando clicar em modo manual ou stream"): embrulha os botões
+ *  Próxima/Pular das copas da sala — aparecem só com o MANUAL ligado ou em sala Stream. */
+export function SoNoManual({ manual, children }: { manual: boolean; children: React.ReactNode }) {
+  const stream = !!useEscTalvez()?.state.streamMode
+  return manual || stream ? <>{children}</> : null
+}
 export function TrocaCampo2DSala() {
   const { state, dispatch } = useEsc()
   const liberado = useCampo2DLiberado()
@@ -7804,7 +7937,8 @@ function CentralBB({ onJogos, onClube }: { onJogos: () => void; onClube: () => v
 
 export function EscSeason() {
   const { state, dispatch } = useEsc()
-  const footballPilot=useFootballMatchPilotAccess(state).enabled
+  const footballAccess=useFootballMatchPilotAccess(state)
+  const footballPilot=footballAccess.enabled
   // 🖥️ DESKTOP EM 2 COLUNAS (23/10, mockups `desktop-{liga,copa}-{placar,campinho}`, *"aprovado pode fazer"*; só a conta do Diego
   // e só ≥1100px): na esquerda o placar no tamanho de sempre (ou o campinho 2D no lugar dele) + telão + outros jogos; na direita,
   // FIXOS, a tática e a tabela inteira (na Copa: a tática e os jogos da fase). Os blocos são os MESMOS componentes — um portal só
@@ -7831,6 +7965,7 @@ export function EscSeason() {
   // Copa dos 8 — só o nome e a arte mudam. Antes aparecia "Copa dos 8" no lugar.
   const chS = state.copaMode === 'liga_champions' || state.copaMode === 'champions'
   const relS = state.copaMode === 'relampago' // ⚡ Mata-mata Relâmpago (28/10): sem liga, tudo jogo único
+  const supS = state.copaMode === 'supermundial' // 🌍 Só Super Mundial (26/11): o mata-mata dele roda aqui, tudo jogo único
   const copaHolo = libS ? NOITE_HOLO : PURPLE_HOLO
   // 🌐 BR/EN (11/09): valia só pro basquete; agora a temporada do futebol também lê o idioma
   const LS = (pt: string, en: string) => seasonLang === 'en' ? en : pt
@@ -7859,7 +7994,10 @@ export function EscSeason() {
   // ritmo manual: nos modos solo (rápido offline, carreira, dinastia) E quando o
   // HOST controla o passo online — sala em STREAM ou sala criada no modo MANUAL.
   // Nos dois o host ganha o botão manual/auto (começa no manual).
-  const streamHost = online && state.isHost && (state.streamMode || !!state.manualRoom)
+  // 🎮 07/12: o painel é de TODO dono de sala (a Kings segue com o relógio dela). `salaPaced` = sala criada no Manual ou Stream (começa no manual)
+  const salaPaced = state.streamMode || !!state.manualRoom
+  const streamHost = online && state.isHost && (salaPaced || (!ehKings(state) && !state.co2 && !state.careerOnline && !state.pokeLiga)) // (carreira online e Pokémon têm ritmo próprio: nada muda lá)
+  const [livreManual, toggleLivre] = useSalaManualLivre(state.roomId ?? '')
   const [manualPref, toggleSim] = useSimMode()
   const [streamManual, toggleStream] = useStreamSimMode()
   // 🔒 no rápido OFFLINE o Modo Manual agora é apoiado (pago pra todos, sem
@@ -7867,12 +8005,12 @@ export function EscSeason() {
   const hasManual = useHasManual()
   const r2d = useRitmo2D() // ⏩📺 05/11: teste do ritmo do 2D na Partida Rápida (só com o 2D ligado — conta do Diego)
   useVel2D() // ⏩ re-renderiza quando a marcha guardada muda
-  const manual = streamHost ? streamManual : (manualPref && !online && hasManual && !r2d.semManual)
+  const manual = streamHost ? (salaPaced ? streamManual : livreManual) : (manualPref && !online && hasManual && !r2d.semManual)
   const manualLocked = !online && !hasManual // rápido offline sem apoio: mostra o cadeado
   // ⏩ AUTO é SEMPRE o ritmo padrão: ao voltar pro auto, zera a velocidade (Normal).
   // Assim a marcha escolhida vale só dentro do manual, e o manual sempre COMEÇA no
   // Normal (o do meio) — igual ao auto. (Sincroniza via estado, então bate pra sala.)
-  const rawToggle = streamHost ? toggleStream : toggleSim
+  const rawToggle = streamHost ? (salaPaced ? toggleStream : toggleLivre) : toggleSim
   const toggleManual = () => {
     rawToggle()
     if (r2d.teste) return // ⏩📺 2D offline: a marcha é a guardada (auto e Manual iguais) — trocar de modo não mexe nela
@@ -7931,6 +8069,7 @@ export function EscSeason() {
   const kingsApitoMs = kingsJogosCedo.length ? Math.max(...kingsJogosCedo.map(j => duracaoKingsRapida(j.r, kingsMarcha, j.eu, online))) + 1500 : 0
   const kingsPensMax = Math.max(kingsPensOutros, ...kingsJogosCedo.map(j => kingsPensMs(j.r)))
   const roundMs = kingsRapida ? (kingsApitoMs ? Math.round(kingsApitoMs + kingsPensMax + 2500) : kingsRapidaRoundMs(undefined, kingsMarcha, you.id)) : Math.round(baseRoundMs / (c2d || c2dBB ? 1 : speedFactor))
+  const leagueClock=useMatchPresentationClock(`league:${state.roomId}:${state.seed}:${state.seasonNo}:${state.round}`,roundMs,leagueStartedAt,online&&!bbS&&!kingsS&&!state.careerOnline&&!state.co2&&!state.pokeLiga&&state.round>0)
   const roundMsRef = useRef(roundMs); roundMsRef.current = roundMs // (o vigia do fim da liga lê o valor de agora)
   // 👑🥅 11/11 (Diego: *"meu primeiro jogo foi pro shootout mas nem vi… não deixou passar"*): a conta do tempo da rodada é uma
   // ESTIMATIVA — se o relógio do jogo andou mais devagar que ela (cenas, escolhas, a tela abrindo atrasada), a rodada virava antes
@@ -8011,10 +8150,12 @@ export function EscSeason() {
   const [rodadaAoAbrir] = useState(state.round) // o jogo que já estava salvo ao abrir já foi visto (não é spoiler)
   useEffect(() => {
     if (seasonSettled) { setResultRevealed(true); return }
+    const remaining=leagueClock?matchPresentationRemaining(leagueClock,.85,250):kingsApitoMs?kingsApitoMs+250:roundMs*.85+250
+    if(remaining<=0){setResultRevealed(true);return}
     setResultRevealed(false)
-    const t = setTimeout(() => setResultRevealed(true), kingsApitoMs ? kingsApitoMs + 250 : roundMs * 0.85 + 250) // 👑 Kings: no apito
+    const t = setTimeout(() => setResultRevealed(true), remaining) // 👑 Kings: no apito
     return () => clearTimeout(t)
-  }, [state.round, seasonSettled])
+  }, [state.round, seasonSettled, leagueClock, leagueClock?roundMs:0])
   // 👑🥅 11/11 (Diego: *"no shootout… faça valer no campo 2D… ele sai lá de trás com a bola do meio-campo e vai levando, tentando
   // driblar o goleiro"*): empatou na liga da Kings com o Campo 2D ligado → o shootout acontece NO CAMPINHO (`campo2d-shootout.ts`),
   // depois do apito. Enquanto ele rola, a rodada não avança sozinha e o quadro das bolinhas acompanha o campinho (sem spoiler).
@@ -8117,8 +8258,30 @@ export function EscSeason() {
     const i = setInterval(() => setPrepAgora(Date.now()), 1000)
     return () => clearInterval(i)
   }, [prepIni, prepSegura])
+  // 🎬 ABERTURA DA LIGA (01/12, Diego: "depois da cerimônia ao apertar iniciar… antes do primeiro jogo da liga pra todos"): na rodada 1
+  // da sala online o quadro do jogo vira a chegada dos ônibus (trecho gravado, `cenas-sala.tsx`). Quem larga é o DONO: ele segura o
+  // PLAY_ROUND até o trecho acabar (~6 s) ou apertar PULAR; os convidados veem até a rodada mudar. Nada vai pela rede.
+  const cenasSala = useCenasSala()
+  const ABERTURA_LIGA_LIGADA = false as boolean
+  const abIni = useMemo(() => {
+    // ⏸️ 01/12: a abertura ainda NÃO foi aprovada (só a final e o campeão) — desligada até o Diego decidir o que seria a chegada
+    if (!ABERTURA_LIGA_LIGADA || !cenasSala || state.round !== 0 || state.onlineMode !== 'online' || kingsS || state.bafo2 || state.sport === 'basquete' || state.careerOnline) return 0
+    const k = `cena-abertura-${state.roomId}-${state.seed}-${state.seasonNo ?? 1}`
+    let em = Date.now()
+    try { const g = Number(sessionStorage.getItem(k)); if (g > 0) em = g; else sessionStorage.setItem(k, String(em)) } catch { /* sem armazenamento: conta daqui */ }
+    return em
+  }, [cenasSala, state.round === 0, state.onlineMode, kingsS, state.bafo2, state.sport, state.careerOnline, state.roomId, state.seed, state.seasonNo]) // eslint-disable-line react-hooks/exhaustive-deps
+  const [abPulou, setAbPulou] = useState(false)
+  const [abAgora, setAbAgora] = useState(() => Date.now())
+  const abSegura = !!abIni && !!state.isHost && !abPulou && abAgora - abIni < CENA_ABERTURA_MS // só o dono segura a largada
+  const abMostra = !!abIni && state.round === 0 && !(state.isHost && (abPulou || abAgora - abIni >= CENA_ABERTURA_MS))
   useEffect(() => {
-    if (!canAdvance || state.round >= totalRounds || state.dinastiaPaused || manual || cupLive || prepSegura || naCentralBB || clubeNoJogo) return // 🏀🗺️ no Clube: termina o jogo da arena e para
+    if (!abSegura) return
+    const i = setInterval(() => setAbAgora(Date.now()), 500)
+    return () => clearInterval(i)
+  }, [abSegura])
+  useEffect(() => {
+    if (!canAdvance || state.round >= totalRounds || state.dinastiaPaused || manual || cupLive || prepSegura || abSegura || naCentralBB || clubeNoJogo) return // 🏀🗺️ no Clube: termina o jogo da arena e para
     if (kPenSegura && resultRevealed) return // 👑🥅 o shootout da Kings ainda rola no campinho: espera ele acabar // Dinastia: para na janela do meio; Cup: a liga espera; manual: avança no botão
     // 📺⏱️ 05/11 (Diego: *"está demorando pra aparecer o campinho 2D nas salas online"*): na LARGADA (rodada 0) ainda não
     // tem jogo nenhum na tela — a espera é só a tela "Aguardando o pontapé inicial". Ela usava o `roundMs` da rodada, que
@@ -8130,9 +8293,9 @@ export function EscSeason() {
       const iv = setInterval(() => { if (kingsViraOk(ini)) { clearInterval(iv); dispatch({ type: 'PLAY_ROUND' }) } }, 500)
       return () => clearInterval(iv)
     }
-    const t = setTimeout(() => dispatch({ type: 'PLAY_ROUND' }), espera)
+    const t = setTimeout(() => dispatch({ type: 'PLAY_ROUND' }), leagueClock?matchPresentationRemaining(leagueClock):espera)
     return () => clearTimeout(t)
-  }, [state.round, canAdvance, dispatch, state.dinastiaPaused, manual, roundMs, cupLive, c2d, online, speedFactor, kPenSegura && resultRevealed, !!kLigaPen && resultRevealed, prepSegura, naCentralBB, clubeNoJogo])
+  }, [state.round, canAdvance, dispatch, state.dinastiaPaused, manual, roundMs, cupLive, c2d, online, speedFactor, kPenSegura && resultRevealed, !!kLigaPen && resultRevealed, prepSegura, abSegura, naCentralBB, clubeNoJogo, leagueClock])
   // toca a Cup fase a fase, no mesmo ritmo do mata-mata do fim de temporada.
   const cupKey = cup ? `${cup.phase}:${cup.ties.map(t => t.legs.length).join(',')}` : ''
   const cupJustAdvanced = cupLive && !!cup && cup.ties.every(t => t.legs.length === 0)
@@ -8153,11 +8316,11 @@ export function EscSeason() {
     // setTimeout que recomeçava do zero sempre que o tempo da rodada mudava — e ele nunca disparava. Agora é um vigia: conta a
     // partir do início da rodada (o MESMO relógio da sala) e, passou o tempo, encerra (FINISH_SEASON não faz nada duas vezes).
     // (só na Kings, por enquanto: o futebol de sempre segue com o timer de sempre)
-    if (!kingsS) { const t = setTimeout(() => dispatch({ type: 'FINISH_SEASON' }), roundMs); return () => clearTimeout(t) }
+    if (!kingsS) { const t = setTimeout(() => dispatch({ type: 'FINISH_SEASON' }), leagueClock?matchPresentationRemaining(leagueClock):roundMs); return () => clearTimeout(t) }
     const ini = online && state.rodadaEm?.r === state.round ? state.rodadaEm.at : Date.now()
     const iv = setInterval(() => { if (kingsViraOk(ini)) dispatch({ type: 'FINISH_SEASON' }) }, 1000)
     return () => clearInterval(iv)
-  }, [canAdvance, state.round, state.screen, state.champion, state.quickCopa, dispatch, kingsS, kingsS ? 0 : roundMs])
+  }, [canAdvance, state.round, state.screen, state.champion, state.quickCopa, dispatch, kingsS, kingsS ? 0 : roundMs, leagueClock])
 
   // 🏆 Copa dos 8: a liga acabou (round 38) e a sala escolheu Liga + Copa —
   // toca fase a fase (quartas → semis → final), mesmo ritmo/motor da Copa da
@@ -8244,6 +8407,9 @@ export function EscSeason() {
   // recebia `copaLegMs` cru (sem dividir pela marcha) e a fase virava com `copaLegMs / copaSf`: em 2× o placar cinema estava no
   // ~57' quando a Copa pulava pra próxima perna — era o "às vezes corta o jogo" (só fora do 2D e com a marcha acima de 1×).
   const copaAnimMs = Math.round(copaLegMs / copaSf) + (phaseFullyPlayed && anyPens ? copaPensMs : 0)
+  const cupStartedAt=useRoundPresentationStart(copaTieKey)
+  const cupClock=useMatchPresentationClock(`cup:${state.roomId}:${state.seed}:${state.seasonNo}:${copaTieKey}`,Math.round(copaLegMs/copaSf),cupStartedAt,online&&!bbS&&!kingsS&&!state.careerOnline&&!state.co2&&!state.pokeLiga&&copaLive&&!firstLegPending&&!copaJustAdvanced)
+  const cupTailMs=phaseFullyPlayed&&anyPens?copaPensMs:0
   // 👑 relógio da Kings: o SEU jogo da rodada (liga) ou o SEU jogo da fase (mata-mata)
   const kTie = kingsS && copaLive && qc ? qc.ties.find(t => (t.aId === you.id || t.bId === you.id) && t.legs.length > 0) : undefined
   const kJogo: MatchResult | undefined = !kingsS ? undefined : copaLive
@@ -8259,17 +8425,23 @@ export function EscSeason() {
   // fase rolar aparece o caminho da copa + os confrontos escudo×escudo. Na 1ª fase usa o tempo de leitura
   // de sempre (`COPA_INTRO_SECONDS`); nas seguintes o respiro sobe de 3,2s pra 5s pra dar tempo de ler.
   const aberturaOn = privateVisual && !cupNow && !bbS && copaLive && (firstLegPending || copaJustAdvanced)
-  const ABERTURA_FASE_MS = 5000
+  // 🚌⏸️ 02/12 (Diego: "pode deixar com 8… só vai pro jogo quando acabar ou ele pular"): antes da FINAL (com os ônibus na sala) a abertura
+  // dura 8 s e o dono ainda segura o apito enquanto o vídeo roda (`finalSegura`). Convidado não segura nada.
+  const finalVem = aberturaOn && !firstLegPending && qc?.phase === 'final' && qc.ties.length === 1 && !bbS && !kingsS && !cupNow && state.onlineMode === 'online'
+  const finalSegurando = useFinalSegura()
+  const ABERTURA_FASE_MS = finalVem ? ABERTURA_FINAL_MS : 5000
   // ✅❌ RESUMO DA FASE (Diego 13/10, mockup nº 2): quando uma fase FECHOU (tem fase no `bracket`), antes da
   // abertura entram 5s com quem passou e quem caiu. Na 1ª fase não tem o que resumir. O respiro da virada vira 10s.
   const RESUMO_FASE_MS = 5000
   const resumoCabe = aberturaOn && !firstLegPending && (qc?.bracket.length ?? 0) > 0
   const respiroFaseMs = ABERTURA_FASE_MS + (resumoCabe ? RESUMO_FASE_MS : 0)
   const [faseLeftMs, setFaseLeftMs] = useState(0)
+  const aberturaFimRef = useRef(0) // quando a abertura desta fase termina (pra soltar o apito na hora certa depois dos ônibus)
   useEffect(() => {
     // roda também no MANUAL (só pra trocar resumo → abertura na tela; a contagem não aparece e nada dispara)
     if (!aberturaOn || firstLegPending) { setFaseLeftMs(0); return }
     const dur = Math.round(respiroFaseMs / speedFactor), t0 = Date.now()
+    aberturaFimRef.current = t0 + dur
     setFaseLeftMs(dur)
     const iv = setInterval(() => setFaseLeftMs(Math.max(0, dur - (Date.now() - t0))), 200)
     return () => clearInterval(iv)
@@ -8283,10 +8455,12 @@ export function EscSeason() {
   const [copaAdvTimer, setCopaAdvTimer] = useState(true)
   useEffect(() => {
     if (!copaLive || firstLegPending || copaJustAdvanced) { setCopaAdvTimer(true); return }
+    const remaining=cupClock?matchPresentationRemaining(cupClock,1,cupTailMs):copaAnimMs
+    if(remaining<=0){setCopaAdvTimer(true);return}
     setCopaAdvTimer(false)
-    const t = setTimeout(() => setCopaAdvTimer(true), copaAnimMs)
+    const t = setTimeout(() => setCopaAdvTimer(true), remaining)
     return () => clearTimeout(t)
-  }, [copaTieKey, copaLive, firstLegPending, copaJustAdvanced, copaAnimMs])
+  }, [copaTieKey, copaLive, firstLegPending, copaJustAdvanced, copaAnimMs, cupClock, cupTailMs])
   // ⏱️ quando a perna começou NESTA tela (pra o avanço automático saber quanto ainda falta depois de esperar a disputa)
   const copaLegIni = useRef({ key: copaTieKey, t: Date.now() })
   if (copaLegIni.current.key !== copaTieKey) copaLegIni.current = { key: copaTieKey, t: Date.now() }
@@ -8318,9 +8492,10 @@ export function EscSeason() {
   const copaAdvReady = copaAdvTimer && !penSegura
   useEffect(() => {
     if (!canAdvance || !copaLive || manual || firstLegPending || cupNow || penSegura) return // a Cup tem o motor dela
-    const t = setTimeout(() => dispatch({ type: 'PLAY_COPA_LEG' }), copaJustAdvanced ? Math.round((aberturaOn ? respiroFaseMs : 3200) / speedFactor) : Math.max(400, copaLegIni.current.t + copaAnimMs - Date.now()))
+    if (finalVem && finalSegurando) return // 🚌⏸️ os ônibus da final ainda passando: espera acabar (ou o dono pular)
+    const t = setTimeout(() => dispatch({ type: 'PLAY_COPA_LEG' }), copaJustAdvanced ? (aberturaOn ? Math.max(200, aberturaFimRef.current - Date.now()) : Math.round(3200 / speedFactor)) : Math.max(400, cupClock?matchPresentationRemaining(cupClock,1,cupTailMs):copaLegIni.current.t + copaAnimMs - Date.now()))
     return () => clearTimeout(t)
-  }, [copaTieKey, copaLive, canAdvance, manual, dispatch, firstLegPending, copaJustAdvanced, copaAnimMs, speedFactor, cupNow, aberturaOn, respiroFaseMs, penSegura])
+  }, [copaTieKey, copaLive, canAdvance, manual, dispatch, firstLegPending, copaJustAdvanced, copaAnimMs, speedFactor, cupNow, aberturaOn, respiroFaseMs, penSegura, cupClock, cupTailMs, finalVem, finalSegurando])
   // 🚫 ANTI-SPOILER DO GIRO: as manchetes descrevem a rodada que AINDA está
   // animando na tela — mostrar na hora entrega zebra/líder/placar antes do apito
   // (a tabela é segurada com holdResults, mas o giro não era). Segura o giro do
@@ -8343,6 +8518,11 @@ export function EscSeason() {
   if (copaKeyRef.current !== copaTieKey) { copaKeyRef.current = copaTieKey; setCopaMin(copaLive && !firstLegPending ? 0 : 93) }
   useEffect(() => {
     if (!copaLive || firstLegPending) { setCopaMin(93); return }
+    if(cupClock){
+      const tick=()=>setCopaMin(Math.round(matchPresentationMinute(cupClock)))
+      tick();const iv=setInterval(tick,40)
+      return()=>clearInterval(iv)
+    }
     setCopaMin(0)
     // relógio por TEMPO (igual ao card grande): cada velocidade é de fato diferente
     // e termina exato no fim do jogo. Piso de 400ms pra nunca ficar instantâneo.
@@ -8354,7 +8534,7 @@ export function EscSeason() {
       if (m >= 93) clearInterval(iv)
     }, 40)
     return () => clearInterval(iv)
-  }, [copaTieKey, copaLive, firstLegPending, copaSf, copaLegMs])
+  }, [copaTieKey, copaLive, firstLegPending, copaSf, copaLegMs, cupClock])
 
   // 🆚 RETROSPECTO ENTRE AMIGOS (Diego 13/10) — só sala online de futebol (rápida e Minhas Ligas), nunca carreira,
   // nunca dupla (o "VOCÊ" ficaria ambíguo). Quem é quem: assento → conta pelo `seatUids` (nunca pelo nome).
@@ -8367,7 +8547,9 @@ export function EscSeason() {
   // ✍️ o DONO da sala grava a rodada quando o resultado JÁ revelou (nunca antes: anti-spoiler); o banco ignora repetição
   useEffect(() => {
     if (!retroOn || !state.isHost || !resultRevealed || copaLive || state.lastResults.length === 0) return
-    const jogos = state.lastResults.map(r => ({ a: uidDo(r.homeId), b: uidDo(r.awayId), ga: r.hg, gb: r.ag })).filter((j): j is JogoRetro => !!j.a && !!j.b && j.a !== j.b)
+    // 📜 23/11: os autores dos gols vão junto (livro do clássico) — o lance "⚽ NOME marca para…" de cada lado; gol contra/sem autor fica de fora
+    const autores = (r: typeof state.lastResults[number], tid: number) => r.highlights.filter(h => h.kind !== 'assist' && h.teamId === tid).map(h => /^⚽ (.+?) marca para /.exec(h.text)?.[1]).filter((n): n is string => !!n && !/\(contra\)/.test(n)).slice(0, 15)
+    const jogos = state.lastResults.map(r => ({ a: uidDo(r.homeId), b: uidDo(r.awayId), ga: r.hg, gb: r.ag, ea: autores(r, r.homeId), eb: autores(r, r.awayId) })).filter(j => !!j.a && !!j.b && j.a !== j.b) as JogoRetro[]
     gravaRetrospecto(state.roomId!, `liga:${state.seed}:${state.seasonNo}:${state.round}`, jogos)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [retroOn, state.isHost, resultRevealed, copaLive, state.round, state.seed])
@@ -8469,15 +8651,15 @@ export function EscSeason() {
     // 🖥️ `wide`: no DESKTOP (>=1100px) a tela vira duas colunas — a tabela sobe
     // pro lado do placar em vez de ficar lá embaixo. No celular não muda nada.
     <TemaCompCtx.Provider value={temaLiga}>
-    <Shell wide desk2={desk2} className={cinemaPreview ? 'll31-cinema' : ''} bar={
+    <Shell presentationClock={copaLive?cupClock:leagueClock} wide desk2={desk2} className={cinemaPreview ? 'll31-cinema' : ''} bar={
       <div className="flex items-center justify-between max-w-xl mx-auto gap-2">
-        <span className="font-black text-sm" style={OSWALD}>
+        <span className={`font-black text-sm${footballAccess.available&&!copaLive?' fp-round-badge':''}`} style={OSWALD}>
           {state.careerDivision && <span className="mr-1.5 px-1.5 py-0.5 rounded bg-purple-700 text-white text-[11px]">🪜 {DIVISION_LABEL[state.careerDivision].toUpperCase()}</span>}
           {state.careerOnline && !state.careerDivision && <span className="mr-1.5 px-1.5 py-0.5 rounded bg-purple-700 text-white text-[11px]">🪜 {LS('CARREIRA', 'CAREER')}{bbS ? (state.nbaTier === 'nba' ? ' · NBA' : state.nbaTier === 'gleague' ? ' · G LEAGUE' : ' · STREET') : escadaLiberada() ? ' · VÁRZEA' : ' · SÉRIE D'}</span>}
           {state.careerTitlesA > 0 && <span className="mr-1.5"><CareerStars n={state.careerTitlesA} size={12} /></span>}
           {copaLive && qc ? (cupNow
             ? `🏆 NBA CUP · ${qc.phase === 'quartas' ? LS('QUARTAS', 'QUARTERS') : qc.phase === 'semis' ? LS('SEMIFINAL', 'SEMIFINAL') : LS('FINAL', 'FINAL')}`
-            : `${chS ? '⭐ CHAMPIONS' : libS ? '🌎 LIBERTA' : relS ? LS('⚡ RELÂMPAGO', '⚡ LIGHTNING') : `🏆 ${bbS ? LS('PLAYOFFS', 'PLAYOFFS') : LS('COPA', 'CUP')}`} · ${qc.phase === 'playin' ? 'PLAY-IN' : qc.phase === 'repescao' ? LS('REPESCÃO', 'PLAYOFF') : qc.phase === 'r32' ? LS('RODADA DE 32', 'R32') : qc.phase === 'oitavas' ? (bbS ? LS('1ª RODADA', 'FIRST ROUND') : LS('OITAVAS', 'R16')) : qc.phase === 'quartas' ? (bbS ? LS('SEMIS DE CONF.', 'CONF. SEMIS') : LS('QUARTAS', 'QUARTERS')) : qc.phase === 'semis' ? (bbS ? LS('FINAIS DE CONF.', 'CONF. FINALS') : 'SEMI') : (bbS ? LS('FINAIS', 'FINALS') : 'FINAL')}`) : `${LS('RODADA', 'ROUND')} ${Math.min(privateVisual ? Math.max(1, state.round) : state.round + 1, totalRounds)}/${totalRounds}`}
+            : `${chS ? '⭐ CHAMPIONS' : libS ? '🌎 LIBERTA' : supS ? LS('🌍 SUPER MUNDIAL', '🌍 SUPER CWC') : relS ? LS('⚡ RELÂMPAGO', '⚡ LIGHTNING') : `🏆 ${bbS ? LS('PLAYOFFS', 'PLAYOFFS') : LS('COPA', 'CUP')}`} · ${qc.phase === 'playin' ? 'PLAY-IN' : qc.phase === 'repescao' ? LS('REPESCÃO', 'PLAYOFF') : qc.phase === 'r32' ? LS('RODADA DE 32', 'R32') : qc.phase === 'oitavas' ? (bbS ? LS('1ª RODADA', 'FIRST ROUND') : LS('OITAVAS', 'R16')) : qc.phase === 'quartas' ? (bbS ? LS('SEMIS DE CONF.', 'CONF. SEMIS') : LS('QUARTAS', 'QUARTERS')) : qc.phase === 'semis' ? (bbS ? LS('FINAIS DE CONF.', 'CONF. FINALS') : 'SEMI') : (bbS ? LS('FINAIS', 'FINALS') : 'FINAL')}`) : `${LS('RODADA', 'ROUND')} ${Math.min(privateVisual ? Math.max(1, state.round) : state.round + 1, totalRounds)}/${totalRounds}`}
         </span>
         <span className="font-black text-sm" style={OSWALD}>{(() => {
           // ⭐ Só Champions: não existe liga, então nada de "15º · 0 pts" — mostra a perna
@@ -8693,7 +8875,7 @@ export function EscSeason() {
                 // túnel, na paleta da competição — o MESMO relógio, nada a mais
                 if (qc.phase === 'final' && qc.ties.length === 1 && !bbS && !kingsS && !cupNow) {
                   const t0 = qc.ties[0]
-                  return <TunelFinal comp={chS ? 'champions' : libS ? 'liberta' : relS ? 'relampago' : 'copa8'} seg={seg} total={total} espera={espera}
+                  return <TunelFinal comp={chS ? 'champions' : libS ? 'liberta' : supS ? 'supermundial' : relS ? 'relampago' : 'copa8'} seg={seg} total={total} espera={espera} onibus={state.onlineMode === 'online'} podePular={!!canAdvance}
                     casa={{ nome: nameOf(t0.aId), crest: <Escudo nome={nameOf(t0.aId)} size={96} /> }} fora={{ nome: nameOf(t0.bId), crest: <Escudo nome={nameOf(t0.bId)} size={96} /> }} />
                 }
                 // ⚡ Relâmpago: a 1ª abertura é o SORTEIO DA CHAVE com suspense (mesmo relógio da abertura de sempre)
@@ -8702,14 +8884,14 @@ export function EscSeason() {
               })()
         const pilotPenalty=(tie:QuickCopaTie)=>footballPilot&&copaMin>=93&&tie.pens&&!tie.ot?<section className="fp-cup-penalties" aria-label={LS('Disputa de pênaltis','Penalty shootout')}><p>{LS('DECISÃO NOS PÊNALTIS','PENALTY SHOOTOUT')}</p><PensShootout campo={tie===meuTiePen?penCampo.estado:undefined} shootout={kingsS} compactOnline final={qc.phase==='final'} aCrest={<Escudo nome={tie.aName} size={20}/>} bCrest={<Escudo nome={tie.bName} size={20}/>} pens={tie.pens} seqReal={tie.pensSeq} aName={tie.aName} bName={tie.bName} aSquad={state.managers.find(m=>m.id===tie.aId)?.squad} bSquad={state.managers.find(m=>m.id===tie.bId)?.squad} lento={copaTemGenteQ(tie)}/></section>:undefined
         return (
-          <TemaCompCtx.Provider value={temaFora || cupNow ? null : chS ? 'champions' : libS ? 'liberta' : relS ? 'relampago' : 'copa8'}>{/* ⚡ Relâmpago: a taça e as cores dele */}
+          <TemaCompCtx.Provider value={temaFora || cupNow ? null : chS ? 'champions' : libS ? 'liberta' : supS ? 'supermundial' : relS ? 'relampago' : 'copa8'}>{/* ⚡ Relâmpago: a taça e as cores dele */}
             {/* 🎨 identidade da Copa dos 8 (Diego 11/08, brilho 14/08): roxo, nome original mantido */}
-            {privateVisual ? <CompetitionStage kind={chS ? 'champions' : libS ? 'liberta' : 'copa8'} title={cupNow ? 'NBA CUP' : chS ? 'CHAMPIONS LEAGUE' : libS ? 'LIBERTADORES' : relS ? LS('⚡ MATA-MATA RELÂMPAGO', '⚡ LIGHTNING KNOCKOUT') : bbS ? LS('PLAYOFFS', 'PLAYOFFS') : (kingsS ? LS('MATA-MATA DA KINGS', 'KINGS KNOCKOUT') : LS('COPA DOS 8', 'CUP OF 8'))} phase={phaseLabel} detail={enS ? `${legLabel} · ${qc.ties.length} ${qc.ties.length === 1 ? 'tie' : 'ties'} in this round` : `${legLabel} · ${qc.ties.length} confronto${qc.ties.length === 1 ? '' : 's'} na fase`} status={firstLegPending ? (!manual ? LS(`Começa em ${copaFirstLeft}s`, `Starts in ${copaFirstLeft}s`) : canAdvance ? LS('Tudo pronto. Inicie nos controles da partida.', 'All set. Start from the match controls.') : LS('Aguardando o host iniciar', 'Waiting for the host to start')) : aberturaOn && !manual ? LS(`Próxima fase começa em ${aberturaLeft}s`, `Next round starts in ${aberturaLeft}s`) : copaMin < 93 ? LS('Bola rolando · acompanhe os confrontos abaixo', 'Ball rolling · follow the ties below') : LS('Resultados da fase', 'Round results')}>
+            {privateVisual ? <CompetitionStage kind={chS ? 'champions' : libS ? 'liberta' : supS ? 'club-world' : 'copa8'} title={cupNow ? 'NBA CUP' : chS ? 'CHAMPIONS LEAGUE' : libS ? 'LIBERTADORES' : supS ? 'SUPER MUNDIAL' : relS ? LS('⚡ MATA-MATA RELÂMPAGO', '⚡ LIGHTNING KNOCKOUT') : bbS ? LS('PLAYOFFS', 'PLAYOFFS') : (kingsS ? LS('MATA-MATA DA KINGS', 'KINGS KNOCKOUT') : LS('COPA DOS 8', 'CUP OF 8'))} phase={phaseLabel} detail={enS ? `${legLabel} · ${qc.ties.length} ${qc.ties.length === 1 ? 'tie' : 'ties'} in this round` : `${legLabel} · ${qc.ties.length} confronto${qc.ties.length === 1 ? '' : 's'} na fase`} status={firstLegPending ? (!manual ? LS(`Começa em ${copaFirstLeft}s`, `Starts in ${copaFirstLeft}s`) : canAdvance ? LS('Tudo pronto. Inicie nos controles da partida.', 'All set. Start from the match controls.') : LS('Aguardando o host iniciar', 'Waiting for the host to start')) : aberturaOn && !manual ? LS(`Próxima fase começa em ${aberturaLeft}s`, `Next round starts in ${aberturaLeft}s`) : copaMin < 93 ? LS('Bola rolando · acompanhe os confrontos abaixo', 'Ball rolling · follow the ties below') : LS('Resultados da fase', 'Round results')}>
               {firstLegPending && <details className="ll26-format"><summary>{LS('COMO FUNCIONA A COPA', 'HOW THE CUP WORKS')}</summary><p>{relS ? LS('Mata-mata Relâmpago: sem liga, a chave foi sorteada depois do leilão. Ida e volta em todas as fases e a final em jogo único — empate no placar somado vai pros pênaltis.', 'Lightning Knockout: no league, the draw was made after the auction. Two legs in every round and a single-match final — level on aggregate goes to penalties.') : libS ? LS('Os dois primeiros de cada grupo avançam às oitavas. Oitavas, quartas e semifinais em ida e volta; final em jogo único.', 'The top two of each group reach the round of 16. Round of 16, quarters and semis over two legs; single-match final.') : kingsS ? LS('Kings League Brasil: o 1º da liga vai direto pra SEMI. Quartas: 2º × 7º, 3º × 6º e 4º × 5º. Semis: 1º × quem passar do 4º × 5º, e os outros dois. TUDO jogo único, empate = SHOOTOUT.', 'Kings League Brasil: 1st goes straight to the SEMI. Quarters: 2nd × 7th, 3rd × 6th and 4th × 5th. Semis: 1st × the 4th-5th winner, and the other two. ALL single games, level = SHOOTOUT.') : LS('Os oito primeiros da liga se enfrentam: 1º × 8º, 2º × 7º, 3º × 6º e 4º × 5º. Quartas e semifinais em ida e volta; final em jogo único.', 'The league\'s top eight face off: 1st × 8th, 2nd × 7th, 3rd × 6th and 4th × 5th. Quarters and semis over two legs; single-match final.')} {LS('O campeão ganha uma carta para o álbum.', 'The champion earns a card for the album.')}</p></details>}
               {!footballPilot&&copaTransition}
             </CompetitionStage> : <Box bg={copaHolo} className="p-3 text-center" shadow={4} style={{ position: 'relative', overflow: 'hidden' }}>
               <ApoioSheen holo={1} dur={3.2} />
-              <p className="font-black text-sm relative" style={{ ...OSWALD, color: '#fff', zIndex: 2 }}>{cupNow ? '🏆 NBA CUP' : chS ? '⭐ CHAMPIONS LEAGUE' : libS ? '🌎 LIBERTADORES' : relS ? LS('⚡ MATA-MATA RELÂMPAGO', '⚡ LIGHTNING KNOCKOUT') : `🏆 ${bbS ? LS('PLAYOFFS', 'PLAYOFFS') : (kingsS ? LS('MATA-MATA DA KINGS', 'KINGS KNOCKOUT') : LS('COPA DOS 8', 'CUP OF 8'))}`} · {phaseLabel.toUpperCase()}</p>
+              <p className="font-black text-sm relative" style={{ ...OSWALD, color: '#fff', zIndex: 2 }}>{cupNow ? '🏆 NBA CUP' : chS ? '⭐ CHAMPIONS LEAGUE' : libS ? '🌎 LIBERTADORES' : supS ? '🌍 SUPER MUNDIAL' : relS ? LS('⚡ MATA-MATA RELÂMPAGO', '⚡ LIGHTNING KNOCKOUT') : `🏆 ${bbS ? LS('PLAYOFFS', 'PLAYOFFS') : (kingsS ? LS('MATA-MATA DA KINGS', 'KINGS KNOCKOUT') : LS('COPA DOS 8', 'CUP OF 8'))}`} · {phaseLabel.toUpperCase()}</p>
               <p className="font-black text-[11px] relative" style={{ color: 'rgba(255,255,255,.8)', zIndex: 2 }}>{legLabel}</p>
             </Box>}
             {firstLegPending && !privateVisual && (
@@ -8769,7 +8951,7 @@ export function EscSeason() {
                 const oppId = homeIsYou ? legAwayId : legHomeId
                 const oppIsHuman = state.managers.some(m => m.id === oppId && m.isHuman)
                 // 🎨 mesmo padrão da liga: amigo = cor do tier DELE (gratuito = bege)
-                const oppColor = oppIsHuman ? (perkFromSelo(state.managers.find(m => m.id === oppId)?.teamName ?? '')?.solid ?? APOIO_PERKS.bege.solid) : '#3A7CA5'
+                const oppColor = oppIsHuman ? (perkFromSelo(state.managers.find(m => m.id === oppId)?.teamName ?? '')?.solid ?? APOIO_PERKS.bege.solid) : corDoRealOuBot(state, oppId) // 🎽 26/11: clube de verdade do Super Mundial veste a camisa dele
                 const hl = myTie.lastHighlights ?? []
                 const goals = hl.filter(lanceEhGol).map(h => ({ name: scorer(h.text), min: h.min, home: h.teamId === legHomeId }))
                 return (
@@ -8864,7 +9046,7 @@ export function EscSeason() {
         // 🎨 amigo online joga com a cor do TIER dele (gratuito = bege) — nunca uma
         // cor emprestada. CPU segue o azul neutro.
         const youColor = myApoioPerk()?.solid ?? APOIO_PERKS.bege.solid
-        const oppColor = oppIsHuman ? (perkFromSelo(state.managers.find(m => m.id === oppId)?.teamName ?? '')?.solid ?? APOIO_PERKS.bege.solid) : '#3A7CA5'
+        const oppColor = oppIsHuman ? (perkFromSelo(state.managers.find(m => m.id === oppId)?.teamName ?? '')?.solid ?? APOIO_PERKS.bege.solid) : corDoRealOuBot(state, oppId) // 🎽 26/11: clube de verdade do Super Mundial veste a camisa dele
         const nameOf = (id: number) => (state.league.find(t => t.id === id) ?? state.liberta?.times.find(t => t.id === id) ?? state.champions?.times.find(t => t.id === id))?.name ?? '?'
         const scorer = (text: string) => { const k = nomeGolKings(text); if (k) return k; const mm = text.match(/⚽\s+(.+?)\s+marca para/) || text.match(/🏀\s+(.+?)\s+anota para/); return mm ? mm[1] : text.replace(/^[⚽🏀]\s*/, '').replace(/\.$/, '') }
         const goals = myLast.highlights.filter(lanceEhGol).map(hl => ({ name: scorer(hl.text), min: hl.min, home: hl.teamId === myLast.homeId }))
@@ -8888,7 +9070,9 @@ export function EscSeason() {
           radioExtra={kingsS ? (myLast.kings?.cartoes ?? []).map(c => { const t = nameOf(c.teamId); return { min: c.min, txt: c.cor === 'amarelo'
             ? LS(`🟨 Amarelo pra ${c.nome}, do ${t}! Na Kings é 2 minutos fora: o ${t} joga com um a menos até o ${c.ate}'.`, `🟨 Yellow for ${c.nome} of ${t}! In the Kings that's 2 minutes off: ${t} play a man down until ${c.ate}'.`)
             : LS(`🟥 VERMELHO pra ${c.nome}, do ${t}! São 5 minutos fora: o ${t} se vira com um a menos até o ${c.ate}'.`, `🟥 RED for ${c.nome} of ${t}! 5 minutes off: ${t} hold on a man down until ${c.ate}'.`) } }) : undefined} />{kingsInfo}</>
-      })() : kingsS ? <FootballMatchPlaceholder><RegrasKingsBox /></FootballMatchPlaceholder> : prepSegura && state.bafo2 ? (
+      })() : kingsS ? <FootballMatchPlaceholder><RegrasKingsBox /></FootballMatchPlaceholder> : abMostra ? (
+        <FootballMatchPlaceholder><CenaAbertura times={state.managers.filter(m => m.isHuman).map(m => m.teamName)} souDono={!!state.isHost} onPular={() => setAbPulou(true)} /></FootballMatchPlaceholder>
+      ) : prepSegura && state.bafo2 ? (
         <FootballMatchPlaceholder><div>
           <div style={{ background: INK, border: `3px solid ${GOLD}`, borderRadius: 14, boxShadow: '3px 3px 0 #000', padding: '9px 12px', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 12 }}>
             <div style={{ flex: 'none', minWidth: 62, textAlign: 'center', color: prepResta <= 10 ? '#E8503A' : GOLD, ...OSWALD, fontWeight: 900, fontSize: 34, lineHeight: 1 }}>{prepResta}<span style={{ fontSize: 14, color: '#fff' }}>s</span></div>
@@ -8997,7 +9181,7 @@ export function EscSeason() {
               </span>
             )}
           </div>
-          <div className="grid grid-cols-3 gap-2">
+          {(state.minhaLigaDraft || footballPlanQuick(state)) && footballPlanRoom(state) && !state.managers.some(m => m.formation === 'kings') ? <TaticasLigaDraft value={myTactic} onChange={t => dispatch({ type: 'SET_TACTIC', mgrId: you.id, tactic: t })} /> /* ⚔️ 24/11: Liga Draft com as táticas novas */ : <div className="grid grid-cols-3 gap-2">
             {(Object.keys(TACTIC_LABEL) as Tactic[]).map(t => (
               <button key={t} onClick={() => dispatch({ type: 'SET_TACTIC', mgrId: you.id, tactic: t })}
                 className={(`border-[3px] border-black rounded-xl py-2 text-xs font-black${cinemaPreview ? ' ll31-tactic' : ''}`)+" ov3-surface"}
@@ -9006,7 +9190,7 @@ export function EscSeason() {
                 {cinemaPreview && <small>{t === 'retranca' ? LS('Defesa + · Ataque −', 'Defence + · Attack −') : t === 'ataque' ? LS('Ataque + · Defesa −', 'Attack + · Defence −') : LS('Sem alteração', 'No change')}</small>}
               </button>
             ))}
-          </div>
+          </div>}
           {/* 🎨 Diego 14/08: box mais clean, igual o da Copa — tirei a barra de
               progresso + o textão "temporada rolando sozinha" (decorativo, a
               Copa nunca teve isso e ficava mais poluído aqui). */}
@@ -9031,7 +9215,7 @@ export function EscSeason() {
           if (amigo) proximo = { amigo, rodada: r + 1, daqui: r - state.round }
         }
         if(footballPilot&&scheduled&&nextFriend)proximo={amigo:nextFriend,rodada:scheduled.round,daqui:scheduled.round-state.round}
-        return <>{footballPilot&&<OwnerSlot name="next-rival"><FootballNextOpponent game={nextGame} mapa={retroMapa} meuTime={you.teamName}/></OwnerSlot>}{rivalidadesNoConteudo(<section className={ownerVisual?'ov3-rivalries':undefined}>{footballPilot&&<FootballNextOpponent game={nextGame} mapa={retroMapa} meuTime={you.teamName}/>}<PrateleiraRivalidades amigos={amigos} mapa={retroMapa} proximo={proximo} meuTime={you.teamName} hideNext={footballPilot}/>{footballPilot&&<FootballRivalHistory youUid={meuUidRetro??''} amigos={amigos} mapa={retroMapa} proximo={proximo} duels={resultRevealed&&!copaLive?state.lastResults.filter(r=>(r.homeId===you.id||r.awayId===you.id)&&amigos.some(a=>(a as AmigoRival&{id:number}).id===(r.homeId===you.id?r.awayId:r.homeId))).map(r=>{const opponent=r.homeId===you.id?r.awayId:r.homeId;return{key:`${state.roomId}:${state.seed}:${state.seasonNo}:${state.round}:${r.homeId}:${r.awayId}`,uid:uidDo(opponent)??'',name:nomeLiga(opponent),for:r.homeId===you.id?r.hg:r.ag,against:r.homeId===you.id?r.ag:r.hg,season:state.seasonNo??1,round:state.round}}):[]}/>}</section>)}</>
+        return <>{footballPilot&&<OwnerSlot name="next-rival"><FootballNextOpponent game={nextGame} mapa={retroMapa} meuTime={you.teamName}/></OwnerSlot>}{rivalidadesNoConteudo(<section className={ownerVisual?'ov3-rivalries':undefined}><PrateleiraRivalidades amigos={amigos} mapa={retroMapa} proximo={proximo} meuTime={you.teamName} hideNext={footballPilot} classico={footballPilot}/>{footballPilot&&<FootballRivalHistory youUid={meuUidRetro??''} amigos={amigos} mapa={retroMapa} proximo={proximo} duels={resultRevealed&&!copaLive?state.lastResults.filter(r=>(r.homeId===you.id||r.awayId===you.id)&&amigos.some(a=>(a as AmigoRival&{id:number}).id===(r.homeId===you.id?r.awayId:r.homeId))).map(r=>{const opponent=r.homeId===you.id?r.awayId:r.homeId;return{key:`${state.roomId}:${state.seed}:${state.seasonNo}:${state.round}:${r.homeId}:${r.awayId}`,uid:uidDo(opponent)??'',name:nomeLiga(opponent),for:r.homeId===you.id?r.hg:r.ag,against:r.homeId===you.id?r.ag:r.hg,season:state.seasonNo??1,round:state.round}}):[]}/>}</section>)}</>
       })()}
 
       {/* 📋 08/11: LIGA DRAFT — o caminho até a próxima temporada + ⭐ favoritos (mockup aprovado). Só mostra; a ordem é a da tabela (campeão primeiro). */}
@@ -9753,6 +9937,8 @@ function TableBox({ highlight, holdResults, title = getLang() === 'en' ? 'TABLE'
   // 🟢🔴 06/11 (Diego: *"a tabela de 20 times tenha 4 rebaixados e G8… na de 10, Z2… apenas diferenciando"*): a Liga Draft volta a
   // pintar as faixas (20 = G8/Z4 · 10 = G4/Z2), só pra diferenciar — ninguém cai e não tem Copa depois.
   const zonasDraft = soLiga && !!state.ligaDraft
+  // 🏆 01/12: Liga + Libertadores/Champions/Super Mundial/Copa do Mundo — todo mundo vai pra copa; a tabela diz isso no lugar de "Só a liga"
+  const copaTodos = avisoTodosNaCopa(useCopasDaSala(state.roomId, soLiga && !zonasDraft && state.onlineMode === 'online' && !state.ligaDraft && !state.minhaLigaDraft))
   const kg = ehKings(state) // 👑 Kings: 1º = SEMI, 2º–7º = QUARTAS, sem rebaixamento; a coluna do empate vira SH (jogos no shootout)
   const league = holdResults && state.lastResults.length > 0 ? leagueBeforeResults(state.league, state.lastResults) : state.league
   const table = sortedTable(league)
@@ -9871,7 +10057,7 @@ function TableBox({ highlight, holdResults, title = getLang() === 'en' ? 'TABLE'
             </>
           ) : (
             <>
-              {soLiga && !zonasDraft ? <span className="flex items-center gap-1">{L('📊 Só a liga', '📊 League only')}</span> : <>
+              {soLiga && !zonasDraft ? <span className="flex items-center gap-1">{copaTodos ? L('🏆 Todos vão pra copa', '🏆 Everyone advances') : L('📊 Só a liga', '📊 League only')}</span> : <>
               <span className="flex items-center gap-1"><i className="w-2.5 h-2.5 rounded-sm inline-block ov3-surface" style={{ backgroundColor: '#FFC400', border: '1px solid rgba(0,0,0,.3)' }} />G{copaN(table.length)}</span>
               <span className="flex items-center gap-1"><i className="w-2.5 h-2.5 rounded-sm inline-block border border-black/20 ov3-surface" style={{ backgroundColor: '#fff' }} />{L('Meio', 'Mid')}</span>
               <span className="flex items-center gap-1"><i className="w-2.5 h-2.5 rounded-sm inline-block ov3-surface" style={{ backgroundColor: '#F9D8D3', border: '1px solid rgba(0,0,0,.3)' }} />Z{zoneN(table.length)}</span>
@@ -9898,6 +10084,7 @@ function TableBox({ highlight, holdResults, title = getLang() === 'en' ? 'TABLE'
         </>
       )}
       {kg && <p className="text-[10px] font-bold text-black/45 text-center mt-2">{L('👑 Pontos: vitória 3 · vitória no shootout 2 · derrota no shootout 1 · derrota 0. SH = jogos que foram pro shootout. 1º direto na semi · 2º ao 7º nas quartas.', '👑 Points: win 3 · shootout win 2 · shootout loss 1 · loss 0. SH = games that went to a shootout. 1st straight to the semi · 2nd–7th in the quarters.')}</p>}
+      {copaTodos && <p className="text-[10px] font-bold text-black/45 text-center mt-2">{copaTodos}</p>}
       {zonasDraft && <p className="text-[10px] font-bold text-black/45 text-center mt-2">{L(`🟢 G${copaN(table.length)} em cima · 🔴 Z${zoneN(table.length)} embaixo — só pra diferenciar: na Liga Draft ninguém cai e não tem Copa.`, `🟢 Top ${copaN(table.length)} · 🔴 bottom ${zoneN(table.length)} — just to tell them apart: in the Draft League nobody goes down and there is no Cup.`)}</p>}
       {!bb && !kg && !soLiga && <p className="text-[10px] font-bold text-black/45 text-center mt-2">{tr(`🏆 G${copaN(table.length)} = os ${copaN(table.length)} primeiros — quando a liga acaba, disputam a Copa dos 8.`, `🏆 G${copaN(table.length)} = the top ${copaN(table.length)} — when the league ends, they play the Cup of 8.`)}</p>}
       {sala && confTier && <p className="text-[10px] font-bold text-black/45 text-center mt-2">{L(
@@ -10235,7 +10422,8 @@ export function EscLiberta() {
   const LB = useT() // 🌐 BR/EN
   const enL = getLang() === 'en'
   const previewAccount = useOnlinePreview()
-  const footballPilot=useFootballMatchPilotAccess(state).enabled
+  const footballAccess=useFootballMatchPilotAccess(state)
+  const footballPilot=footballAccess.enabled
   const [visualTab,setVisualTab]=useState<OnlineMatchTab>('jogos')
   const ownerVisual = useOwnerOnlineVisual(state)
   const privateVisual = (previewAccount || publicOnlineVisual(state)) && state.sport !== 'basquete'
@@ -10247,18 +10435,24 @@ export function EscLiberta() {
   const numerosAntesLb=useNumerosAntes(`${state.seed}|liberta|${state.liberta?.rodada??0}`)
   const you = state.managers[state.youIdx]
   const lb = state.liberta
+  // 🌍 26/11: a MESMA tela serve a fase de grupos do Só Super Mundial (turno único, 3 rodadas, outro nome)
+  const RODADAS_LB = lb?.rodadas ?? LIBERTA_RODADAS
+  const supM = !!lb?.superMundial
   const online = state.onlineMode === 'online'
   const cinemaOnline = online && !state.careerOnline && state.sport !== 'basquete'
   const canAdvance = !online || state.isHost
-  const streamHost = online && state.isHost && (state.streamMode || !!state.manualRoom)
+  // 🎮 07/12: o painel é de TODO dono de sala (a Kings segue com o relógio dela). `salaPaced` = sala criada no Manual ou Stream (começa no manual)
+  const salaPaced = state.streamMode || !!state.manualRoom
+  const streamHost = online && state.isHost && (salaPaced || (!ehKings(state) && !state.co2 && !state.careerOnline && !state.pokeLiga)) // (carreira online e Pokémon têm ritmo próprio: nada muda lá)
+  const [livreManual, toggleLivre] = useSalaManualLivre(state.roomId ?? '')
   const [manualPref, toggleSim] = useSimMode()
   const [streamManual, toggleStream] = useStreamSimMode()
   const hasManual = useHasManual()
   const r2d = useRitmo2D() // ⏩📺 05/11: teste do ritmo do 2D na Partida Rápida
   useVel2D() // ⏩ re-renderiza quando a marcha guardada muda
-  const manual = streamHost ? streamManual : (manualPref && !online && hasManual && !r2d.semManual)
+  const manual = streamHost ? (salaPaced ? streamManual : livreManual) : (manualPref && !online && hasManual && !r2d.semManual)
   const manualLocked = !online && !hasManual
-  const rawToggle = streamHost ? toggleStream : toggleSim
+  const rawToggle = streamHost ? (salaPaced ? toggleStream : toggleLivre) : toggleSim
   const toggleManual = () => {
     rawToggle()
     if (r2d.teste) return // ⏩📺 2D offline: a marcha guardada vale
@@ -10268,14 +10462,17 @@ export function EscLiberta() {
   const c2d = useCampo2DLigado()
   const vel2dAqui = useVel2DAqui() // ⏩📺 06/11: 2D = velocidade absoluta, sem dividir pelo simSpeed
   const roundMs = c2d ? dur2DDaVel(vel2dAqui) : Math.round((online ? ROUND_MS_ONLINE : ROUND_MS) / speedFactor) // 📺 2D = 1:30 · 🌎 grupos da Liberta: o ritmo da liga (9s online · 7s offline)
+  const groupClock=useMatchPresentationClock(`liberta:${state.roomId}:${state.seed}:${state.seasonNo}:${lb?.rodada}`,roundMs,groupStartedAt,online&&state.sport!=='basquete'&&!ehKings(state)&&!state.careerOnline&&!state.co2&&!state.pokeLiga&&(lb?.rodada??0)>0)
   // 🙈 ANTI-SPOILER (regra do Diego): a classificação do grupo só atualiza DEPOIS
   // que o jogo terminou de animar na tela — igual a tabela da liga faz.
   const [revealed, setRevealed] = useState(false)
   useEffect(() => {
+    const remaining=groupClock?matchPresentationRemaining(groupClock,.85,250):roundMs*.85+250
+    if(remaining<=0){setRevealed(true);return}
     setRevealed(false)
-    const t = setTimeout(() => setRevealed(true), roundMs * 0.85 + 250)
+    const t = setTimeout(() => setRevealed(true), remaining)
     return () => clearTimeout(t)
-  }, [lb?.rodada])
+  }, [lb?.rodada, groupClock, groupClock?roundMs:0])
   useEffect(() => { startCrowd(); return () => stopCrowd() }, [])
   // 📣 LIBERTADORES: é COPA, então apita em TODA partida (Diego 19/09: *"qualquer
   // copa nova ou liga"*) — inclusive nas rodadas de grupo, que já são de torneio.
@@ -10283,10 +10480,10 @@ export function EscLiberta() {
   // autoplay: só quem conduz dispara a rodada seguinte (os outros recebem o
   // resultado já sincronizado e animam localmente).
   useEffect(() => {
-    if (!canAdvance || manual || !lb || lb.fase !== 'grupos' || lb.rodada >= LIBERTA_RODADAS) return
-    const t = setTimeout(() => dispatch({ type: 'PLAY_LIBERTA_RODADA' }), lb.rodada === 0 ? Math.round(2200 / speedFactor) : roundMs)
+    if (!canAdvance || manual || !lb || lb.fase !== 'grupos' || lb.rodada >= RODADAS_LB) return
+    const t = setTimeout(() => dispatch({ type: 'PLAY_LIBERTA_RODADA' }), lb.rodada === 0 ? Math.round(2200 / speedFactor) : groupClock?matchPresentationRemaining(groupClock):roundMs)
     return () => clearTimeout(t)
-  }, [lb?.rodada, lb?.fase, canAdvance, manual, roundMs, speedFactor, dispatch])
+  }, [lb?.rodada, lb?.fase, canAdvance, manual, roundMs, speedFactor, dispatch, groupClock])
 
   if (!lb) return null
   const meuTime = lb.times.find(t => t.id === you.id)
@@ -10307,7 +10504,7 @@ export function EscLiberta() {
     c.pts - a.pts || c.w - a.w || (c.gf - c.ga) - (a.gf - a.ga) || c.gf - a.gf || a.name.localeCompare(c.name))
   const youColor = myApoioPerk()?.solid ?? APOIO_PERKS.bege.solid
   const scorer = (text: string) => { const mm = text.match(/⚽\s+(.+?)\s+marca para/); return mm ? mm[1] : text.replace(/^⚽\s*/, '').replace(/\.$/, '') }
-  const acabou = lb.rodada >= LIBERTA_RODADAS
+  const acabou = lb.rodada >= RODADAS_LB
 
   // uma tabelinha de grupo (4 linhas). `destaque` = o SEU grupo (fundo creme).
   const tabelaGrupo = (g: number, destaque: boolean) => {
@@ -10341,10 +10538,10 @@ export function EscLiberta() {
 
   return (
     <TemaCompCtx.Provider value="liberta">
-    <Shell wide desk2={continentalDesk} className={cinemaOnline ? 'll31-cinema' : ''} bar={
+    <Shell presentationClock={groupClock} wide desk2={continentalDesk} className={cinemaOnline ? 'll31-cinema' : ''} bar={
       <div className="flex items-center justify-between gap-2">
-        <span className="font-black text-sm" style={{ ...OSWALD, color: NOITE }}>
-          🌎 LIBERTADORES · {acabou && (!privateVisual || revealed) ? LB('GRUPOS ENCERRADOS', 'GROUPS OVER') : `${LB('RODADA', 'ROUND')} ${privateVisual ? Math.max(1,lb.rodada) : Math.min(lb.rodada + 1, LIBERTA_RODADAS)}/${LIBERTA_RODADAS}`}
+        <span className={`font-black text-sm${footballAccess.available?' fp-round-badge':''}`} style={{ ...OSWALD, color: NOITE }}>
+          {supM ? "🌍 SUPER MUNDIAL" : "🌎 LIBERTADORES"} · {acabou && (!privateVisual || revealed) ? LB('GRUPOS ENCERRADOS', 'GROUPS OVER') : `${LB('RODADA', 'ROUND')} ${privateVisual ? Math.max(1,lb.rodada) : Math.min(lb.rodada + 1, RODADAS_LB)}/${RODADAS_LB}`}
         </span>
         {meuTime && (
           <span className="font-black text-sm" style={OSWALD}>
@@ -10354,9 +10551,9 @@ export function EscLiberta() {
       </div>
     }>
       {continentalDesk&&<div className="ll-dir"><OwnerRoomTarget/><div className="ll-dir-in" ref={setContinentalTarget}/><FootballSidebarTarget name="leaders"/><FootballSidebarTarget name="rival-preview"/><FootballChatTarget/></div>}
-{privateVisual ? <CompetitionStage kind="liberta" title="LIBERTADORES" phase={acabou && revealed ? LB('Grupos encerrados', 'Groups over') : LB(`Fase de grupos · rodada ${Math.max(1, lb.rodada)}/6`, `Group stage · round ${Math.max(1, lb.rodada)}/6`)} detail={LB('32 clubes · 8 grupos · os dois primeiros avançam às oitavas', '32 clubs · 8 groups · the top two reach the round of 16')} status={meuTime ? LB(`Seu clube está no grupo ${GRUPO_LETRA[meuGrupo]}`, `Your club is in group ${GRUPO_LETRA[meuGrupo]}`) : LB('Acompanhe os clubes classificados da sala', 'Follow the room\'s qualified clubs')} /> : <Box bg={NOITE_HOLO} className="p-3 text-center" shadow={4} style={{ position: 'relative', overflow: 'hidden' }}>
+{privateVisual ? <CompetitionStage kind="liberta" title={supM ? "SUPER MUNDIAL" : "LIBERTADORES"} phase={acabou && revealed ? LB('Grupos encerrados', 'Groups over') : LB(`Fase de grupos · rodada ${Math.max(1, lb.rodada)}/${RODADAS_LB}`, `Group stage · round ${Math.max(1, lb.rodada)}/6`)} detail={LB('32 clubes · 8 grupos · os dois primeiros avançam às oitavas', '32 clubs · 8 groups · the top two reach the round of 16')} status={meuTime ? LB(`Seu clube está no grupo ${GRUPO_LETRA[meuGrupo]}`, `Your club is in group ${GRUPO_LETRA[meuGrupo]}`) : LB('Acompanhe os clubes classificados da sala', 'Follow the room\'s qualified clubs')} /> : <Box bg={NOITE_HOLO} className="p-3 text-center" shadow={4} style={{ position: 'relative', overflow: 'hidden' }}>
         <ApoioSheen holo={1} dur={3.2} />
-        <p className="font-black text-sm relative" style={{ ...OSWALD, color: '#fff', zIndex: 2 }}>{LB('🌎 LIBERTADORES · FASE DE GRUPOS', '🌎 LIBERTADORES · GROUP STAGE')}</p>
+        <p className="font-black text-sm relative" style={{ ...OSWALD, color: '#fff', zIndex: 2 }}>{(supM ? LB('🌍 SUPER MUNDIAL · FASE DE GRUPOS', '🌍 SUPER CLUB WORLD CUP · GROUP STAGE') : LB('🌎 LIBERTADORES · FASE DE GRUPOS', '🌎 LIBERTADORES · GROUP STAGE'))}</p>
         <p className="font-black text-[11px] relative" style={{ color: 'rgba(255,255,255,.82)', zIndex: 2 }}>
           {LB('32 clubes · 8 grupos de 4 · passam os 2 primeiros', '32 clubs · 8 groups of 4 · top 2 go through')}
         </p>
@@ -10370,7 +10567,7 @@ export function EscLiberta() {
         const homeIsYou = meuJogo.homeId === you.id
         const oppId = homeIsYou ? meuJogo.awayId : meuJogo.homeId
         const oppIsHuman = humano(oppId)
-        const oppColor = oppIsHuman ? (perkFromSelo(state.managers.find(m => m.id === oppId)?.teamName ?? '')?.solid ?? APOIO_PERKS.bege.solid) : '#3A7CA5'
+        const oppColor = oppIsHuman ? (perkFromSelo(state.managers.find(m => m.id === oppId)?.teamName ?? '')?.solid ?? APOIO_PERKS.bege.solid) : corDoRealOuBot(state, oppId) // 🎽 26/11: clube de verdade do Super Mundial veste a camisa dele
         const goals = meuJogo.highlights.filter(lanceEhGol).map(hl => ({ name: scorer(hl.text), min: hl.min, home: hl.teamId === meuJogo.homeId }))
         return <LiveScoreCard enhancedOnline={privateVisual} key={`lb-${lb.rodada}`}
           homeName={nomeDe(meuJogo.homeId)} awayName={nomeDe(meuJogo.awayId)}
@@ -10380,7 +10577,7 @@ export function EscLiberta() {
       })() : (
         <FootballMatchPlaceholder><Box bg="#fff" className="p-6" shadow={6}>
           <p className="text-center font-black" style={OSWALD}>
-            {acabou ? LB('🏁 Fim da fase de grupos!', '🏁 Group stage over!') : meuTime ? LB('🌎 Aguardando o pontapé inicial da Libertadores…', '🌎 Waiting for the Libertadores kick-off…') : LB('📺 Você não se classificou — acompanhe a Libertadores por aqui.', '📺 You did not qualify — follow the Libertadores here.')}
+            {acabou ? LB('🏁 Fim da fase de grupos!', '🏁 Group stage over!') : meuTime ? (supM ? LB('🌍 Aguardando o pontapé inicial do Super Mundial…', '🌍 Waiting for the Super Club World Cup kick-off…') : LB('🌎 Aguardando o pontapé inicial da Libertadores…', '🌎 Waiting for the Libertadores kick-off…')) : LB('📺 Você não se classificou — acompanhe a Libertadores por aqui.', '📺 You did not qualify — follow the Libertadores here.')}
           </p>
         </Box></FootballMatchPlaceholder>
       )}
@@ -10393,7 +10590,7 @@ export function EscLiberta() {
           lock={manualLocked ? <QuickManualLock /> : undefined}
           onNext={() => dispatch({ type: 'PLAY_LIBERTA_RODADA' })}
           onSkip={() => dispatch({ type: 'PLAY_LIBERTA_RODADA' })}
-          nextLabel={!(lb.rodada === 0 || revealed) ? LB('⏳ Deixa a rodada acabar…', '⏳ Let the round finish…') : lb.rodada === 0 ? LB('🌎 Começar a Libertadores', '🌎 Start the Libertadores') : LB('▶️ Próxima rodada', '▶️ Next round')} />
+          nextLabel={!(lb.rodada === 0 || revealed) ? LB('⏳ Deixa a rodada acabar…', '⏳ Let the round finish…') : lb.rodada === 0 ? (supM ? LB('🌍 Começar o Super Mundial', '🌍 Start the Super Club World Cup') : LB('🌎 Começar a Libertadores', '🌎 Start the Libertadores')) : LB('▶️ Próxima rodada', '▶️ Next round')} />
       )}
       {cinemaOnline && !state.isHost && !acabou && (
         <p className="text-center text-[11px] font-bold text-black/50" style={privateVisual ? {color:CREAM} : undefined}>{LB('⏳ O host puxa as rodadas — você acompanha ao vivo.', '⏳ The host runs the rounds — you follow live.')}</p>
@@ -10435,7 +10632,7 @@ export function EscLiberta() {
       {/* 📣 giro da Libertadores (o mesmo lugar de sempre das manchetes) */}
       {state.news.length > 0 && (
         <Box bg="#fff" className={footballPilot?"p-3 fp-competition-news":"p-3"} shadow={4}>
-          <p className="font-black text-[11px] uppercase mb-1" style={{ ...OSWALD, color: NOITE }}>{LB('📣 Giro da Libertadores', '📣 Libertadores round-up')}</p>
+          <p className="font-black text-[11px] uppercase mb-1" style={{ ...OSWALD, color: NOITE }}>{(supM ? LB('📣 Giro do Super Mundial', '📣 Super Club World Cup round-up') : LB('📣 Giro da Libertadores', '📣 Libertadores round-up'))}</p>
           {state.news.slice(0, 3).map((n, i) => <p key={i} className="text-[11px] font-semibold text-black/70 leading-snug">{n}</p>)}
         </Box>
       )}
@@ -10470,7 +10667,7 @@ export function EscLiberta() {
       </div>
       </>)}
       <p className="text-[10px] font-bold text-black/45 text-center" style={privateVisual ? {color:CREAM} : undefined}>{enL ? <>🟢 the <b>top 2</b> of each group reach the round of 16 — 16 clubs.</> : <>🟢 os <b>2 primeiros</b> de cada grupo vão pras oitavas — 16 clubes.</>}</p>
-      {privateVisual && <details open={footballPilot||undefined} className={`ll26-bracket-history${footballPilot?' fp-competition-stats':''}`}><summary>{LB('ESTATÍSTICAS DA LIBERTADORES', 'LIBERTADORES STATS')}</summary>{revealed || lb.rodada === 0 ? <TopAssistsBox highlight={you.id} competition="liberta" showEmpty /> : <p className="text-xs mt-3">{LB('As estatísticas atualizam após o apito final.', 'Stats update after the final whistle.')}</p>}</details>}
+      {privateVisual && <details open={footballPilot||undefined} className={`ll26-bracket-history${footballPilot?' fp-competition-stats':''}`}><summary>{(supM ? LB('ESTATÍSTICAS DO SUPER MUNDIAL', 'SUPER CLUB WORLD CUP STATS') : LB('ESTATÍSTICAS DA LIBERTADORES', 'LIBERTADORES STATS'))}</summary>{revealed || lb.rodada === 0 ? <TopAssistsBox highlight={you.id} competition="liberta" showEmpty /> : <p className="text-xs mt-3">{LB('As estatísticas atualizam após o apito final.', 'Stats update after the final whistle.')}</p>}</details>}
 
       {footballPilot&&<section className="ll26-round-list fp-competition-games"><h3>{LB('TODOS OS JOGOS · RODADA','ALL MATCHES · ROUND')} {lb.rodada}</h3><div>{lb.lastResults.map(r=><RoundMatchPresentation key={`${r.homeId}-${r.awayId}`} startedAt={groupStartedAt} roundKey={lb.rodada} roundMs={roundMs} finished={revealed} home={nomeDe(r.homeId)} away={nomeDe(r.awayId)} homeCrest={<Escudo nome={nomeDe(r.homeId)} size={24}/>} awayCrest={<Escudo nome={nomeDe(r.awayId)} size={24}/>} score={[r.hg,r.ag]} goals={(r.presentationGoals??r.highlights).filter(lanceEhGol).map(g=>({name:g.text,min:g.min,home:g.teamId===r.homeId}))}/>)}</div></section>}
       {!cinemaOnline && manual && <SpeedControls speed={state.simSpeed ?? 1} onSet={v => dispatch({ type: 'SET_SIM_SPEED', speed: v })} />}
@@ -10479,7 +10676,7 @@ export function EscLiberta() {
           lock={manualLocked ? <QuickManualLock /> : undefined}
           onNext={() => dispatch({ type: 'PLAY_LIBERTA_RODADA' })}
           onSkip={() => dispatch({ type: 'PLAY_LIBERTA_RODADA' })}
-          nextLabel={!(lb.rodada === 0 || revealed) ? LB('⏳ Deixa a rodada acabar…', '⏳ Let the round finish…') : lb.rodada === 0 ? LB('🌎 Começar a Libertadores', '🌎 Start the Libertadores') : LB('▶️ Próxima rodada', '▶️ Next round')} />
+          nextLabel={!(lb.rodada === 0 || revealed) ? LB('⏳ Deixa a rodada acabar…', '⏳ Let the round finish…') : lb.rodada === 0 ? (supM ? LB('🌍 Começar o Super Mundial', '🌍 Start the Super Club World Cup') : LB('🌎 Começar a Libertadores', '🌎 Start the Libertadores')) : LB('▶️ Próxima rodada', '▶️ Next round')} />
       )}
       {!cinemaOnline && online && !state.isHost && !acabou && (
         <p className="text-center text-[11px] font-bold text-black/50" style={privateVisual ? {color:CREAM} : undefined}>{LB('⏳ O host puxa as rodadas — você acompanha ao vivo.', '⏳ The host runs the rounds — you follow live.')}</p>
@@ -10538,7 +10735,8 @@ export function EscChampions() {
   const { state, dispatch } = useEsc()
   const T = useT()
   const previewAccount = useOnlinePreview()
-  const footballPilot=useFootballMatchPilotAccess(state).enabled
+  const footballAccess=useFootballMatchPilotAccess(state)
+  const footballPilot=footballAccess.enabled
   const ownerVisual = useOwnerOnlineVisual(state)
   // 🎨 "TUDO IGUAL" (Diego 25/09: *"visual segue padrões do q já tem nos modo hj seja
   // placar botões cores tabelas… outros jogos e tudo mais"*). Esta tela é montada com
@@ -10556,16 +10754,19 @@ export function EscChampions() {
   const online = state.onlineMode === 'online'
   const cinemaOnline = online && !state.careerOnline && state.sport !== 'basquete'
   const canAdvance = !online || state.isHost
-  const streamHost = online && state.isHost && (state.streamMode || !!state.manualRoom)
+  // 🎮 07/12: o painel é de TODO dono de sala (a Kings segue com o relógio dela). `salaPaced` = sala criada no Manual ou Stream (começa no manual)
+  const salaPaced = state.streamMode || !!state.manualRoom
+  const streamHost = online && state.isHost && (salaPaced || (!ehKings(state) && !state.co2 && !state.careerOnline && !state.pokeLiga)) // (carreira online e Pokémon têm ritmo próprio: nada muda lá)
+  const [livreManual, toggleLivre] = useSalaManualLivre(state.roomId ?? '')
   const [manualPref, toggleSim] = useSimMode()
   const [streamManual, toggleStream] = useStreamSimMode()
   const hasManual = useHasManual()
   const r2d = useRitmo2D() // ⏩📺 05/11: teste do ritmo do 2D na Partida Rápida
   useVel2D() // ⏩ re-renderiza quando a marcha guardada muda
-  const manual = streamHost ? streamManual : (manualPref && !online && hasManual && !r2d.semManual)
+  const manual = streamHost ? (salaPaced ? streamManual : livreManual) : (manualPref && !online && hasManual && !r2d.semManual)
   const manualLocked = !online && !hasManual
   const toggleManual = () => {
-    ;(streamHost ? toggleStream : toggleSim)()
+    ;(streamHost ? (salaPaced ? toggleStream : toggleLivre) : toggleSim)()
     if (r2d.teste) return // ⏩📺 2D offline: a marcha guardada vale
     /* ⏩ 06/11 (Diego): voltar pro AUTO mantém a velocidade escolhida no Manual */
   }
@@ -10586,12 +10787,15 @@ export function EscChampions() {
   const [revealed, setRevealed] = useState(false)
   const [revealedAt, setRevealedAt] = useState(0)
   const temJogo = (ch?.lastResults.length ?? 0) > 0
+  const championsClock=useMatchPresentationClock(`champions:${state.roomId}:${state.seed}:${state.seasonNo}:${passo}`,roundMs,startedAt,online&&state.sport!=='basquete'&&!ehKings(state)&&!state.careerOnline&&!state.co2&&!state.pokeLiga&&temJogo)
   useEffect(() => {
+    const remaining=temJogo?(championsClock?matchPresentationRemaining(championsClock,.85,250):roundMs*.85+250):0
+    // Trocar o ritmo depois do apito não reinicia o tempo de leitura do portão.
+    if(remaining<=0){setRevealed(true);setRevealedAt(at=>at||Date.now());return}
     setRevealed(false)
-    // sem jogo na tela (reabriu o save no portão) = já está "revelado"
-    const t = setTimeout(() => { setRevealed(true); setRevealedAt(Date.now()) }, temJogo ? roundMs * 0.85 + 250 : 0)
+    const t = setTimeout(() => { setRevealed(true); setRevealedAt(Date.now()) }, remaining)
     return () => clearTimeout(t)
-  }, [ch?.rodada, ch?.repescaoLeg, ch?.fase, roundMs, temJogo])
+  }, [ch?.rodada, ch?.repescaoLeg, ch?.fase, roundMs, temJogo, championsClock])
   // ⏱️ relógio dos dois PORTÕES (fim da tabela → repescão · fim do repescão → oitavas)
   const [agora, setAgora] = useState(Date.now())
   const noPortao = !!ch && ((ch.fase === 'repescao' && !!ch.repescao?.every(tt => tt.legs.length === 0)) || ch.fase === 'mata')
@@ -10607,7 +10811,7 @@ export function EscChampions() {
   useEffect(() => {
     if (!canAdvance || manual || !ch) return
     if (ch.fase === 'tabela' && ch.rodada < CHAMPIONS_RODADAS) {
-      const t = setTimeout(() => dispatch({ type: 'PLAY_CHAMPIONS_RODADA' }), ch.rodada === 0 ? Math.round(2200 / speedFactor) : roundMs)
+      const t = setTimeout(() => dispatch({ type: 'PLAY_CHAMPIONS_RODADA' }), ch.rodada === 0 ? Math.round(2200 / speedFactor) : championsClock?matchPresentationRemaining(championsClock):roundMs)
       return () => clearTimeout(t)
     }
     // 🚪 nos portões o relógio só começa DEPOIS do apito (revealed) — o banner precisa
@@ -10615,14 +10819,14 @@ export function EscChampions() {
     if (ch.fase === 'repescao') {
       if (noPortao && !revealed) return
       // 🥊 o repescão agora roda no motor da Copa: do portão, vai pra tela da Copa
-      const t = setTimeout(() => dispatch({ type: noPortao ? 'START_COPA' : 'PLAY_CHAMPIONS_REPESCAO' }), noPortao ? PORTAO_REPESCAO_MS : roundMs)
+      const t = setTimeout(() => dispatch({ type: noPortao ? 'START_COPA' : 'PLAY_CHAMPIONS_REPESCAO' }), noPortao ? PORTAO_REPESCAO_MS : championsClock?matchPresentationRemaining(championsClock):roundMs)
       return () => clearTimeout(t)
     }
     if (ch.fase === 'mata' && revealed && state.quickCopa) {
       const t = setTimeout(() => dispatch({ type: 'START_COPA' }), PORTAO_OITAVAS_MS)
       return () => clearTimeout(t)
     }
-  }, [ch?.rodada, ch?.fase, ch?.repescaoLeg, canAdvance, manual, roundMs, speedFactor, dispatch, noPortao, revealed, state.quickCopa])
+  }, [ch?.rodada, ch?.fase, ch?.repescaoLeg, canAdvance, manual, roundMs, speedFactor, dispatch, noPortao, revealed, state.quickCopa, championsClock])
 
   const numerosAntesCh = useNumerosAntes(`${ch?.fase}|${ch?.rodada}|${passo}`) // 🙈 30/10: antes do `return` (regra dos hooks)
   if (!ch) return null
@@ -10723,10 +10927,10 @@ export function EscChampions() {
 
   return (
     <TemaCompCtx.Provider value="champions">
-    <Shell wide desk2={continentalDesk} className={cinemaOnline ? 'll31-cinema' : ''} bar={
+    <Shell presentationClock={championsClock} wide desk2={continentalDesk} className={cinemaOnline ? 'll31-cinema' : ''} bar={
       <div className="flex items-center justify-between max-w-xl mx-auto gap-2">
         <span className="flex flex-col leading-tight min-w-0">
-          <span className="font-black text-sm" style={OSWALD}>
+          <span className={`font-black text-sm${footballAccess.available?' fp-round-badge':''}`} style={OSWALD}>
             ⭐ CHAMPIONS · {vistaTabela ? `${T('RODADA', 'ROUND')} ${Math.max(1, Math.min(ch.rodada, CHAMPIONS_RODADAS))}/${CHAMPIONS_RODADAS}` : `${T('REPESCÃO', 'PLAYOFF')} · ${pernaNaTela === 0 ? T('IDA', '1ST LEG') : T('VOLTA', '2ND LEG')}`}
           </span>
           {/* 📏 Diego 25/09: *"tá claro pras pessoas que serão 8 rodadas apenas? … do lado já
@@ -10768,7 +10972,7 @@ export function EscChampions() {
         const homeIsYou = meuJogo.homeId === you.id
         const oppId = homeIsYou ? meuJogo.awayId : meuJogo.homeId
         const oppIsHuman = humanoId(oppId)
-        const oppColor = oppIsHuman ? (perkFromSelo(state.managers.find(m => m.id === oppId)?.teamName ?? '')?.solid ?? APOIO_PERKS.bege.solid) : '#3A7CA5'
+        const oppColor = oppIsHuman ? (perkFromSelo(state.managers.find(m => m.id === oppId)?.teamName ?? '')?.solid ?? APOIO_PERKS.bege.solid) : corDoRealOuBot(state, oppId) // 🎽 26/11: clube de verdade do Super Mundial veste a camisa dele
         const goals = meuJogo.highlights.filter(lanceEhGol).map(hl => ({ name: scorer(hl.text), min: hl.min, home: hl.teamId === meuJogo.homeId }))
         return <PlacarOnlineQueEncolhe key={`ch-${passo}`}
           homeName={nomeDe(meuJogo.homeId)} awayName={nomeDe(meuJogo.awayId)}
@@ -11165,7 +11369,7 @@ function poolInteiro(extras: CartaExtra[]): WonCard[] {
 // fecha o popup depressa (ou ganha duas de uma vez) acha as cartas no álbum depois e
 // não tem como ligar uma coisa na outra. Agora o pacote anuncia o título, e a pílula
 // de reabrir também.
-export function CardCollectPrompt({ seasonKey, origin = 'online', onClaimed, onGuaranteed, onStatus, saveCards, motivo, nba = false }: { you?: Manager; seasonKey: string; origin?: 'cpu' | 'online'; onClaimed?: (card: WonCard) => void; onGuaranteed?: (card: WonCard) => void; onStatus?: (s: 'checking' | 'noauth' | 'picking' | 'revealed') => void; saveCards?: { name: string; club: string; year: number }[]; motivo?: string; nba?: boolean }) {
+export function CardCollectPrompt({ seasonKey, origin = 'online', onClaimed, onGuaranteed, onStatus, saveCards, motivo, nba = false, soLenda = false, soCraque = false }: { you?: Manager; seasonKey: string; origin?: 'cpu' | 'online'; onClaimed?: (card: WonCard) => void; onGuaranteed?: (card: WonCard) => void; onStatus?: (s: 'checking' | 'noauth' | 'picking' | 'revealed') => void; saveCards?: { name: string; club: string; year: number }[]; motivo?: string; nba?: boolean; soLenda?: boolean /* 🏆 07/12: pacote do 1º do ranking da semana = lenda garantida */; soCraque?: boolean /* 🏆📊 11/12: prêmio do Ranking por divisões = craque garantido */ }) {
   const tabela = nba ? NBA_TABELA : 'user_cards' // 🏀 basquete = gaveta própria (default → futebol idêntico)
   // 'noauth' = campeão sem conta: cartas são só pra quem tem cadastro
   const [status, setStatus] = useState<'checking' | 'noauth' | 'picking' | 'revealed'>('checking')
@@ -11178,6 +11382,18 @@ export function CardCollectPrompt({ seasonKey, origin = 'online', onClaimed, onG
   const [reload, setReload] = useState(0)          // re-checa o login após criar conta → cai no pega-carta real
   const [pendingPick, setPendingPick] = useState<WonCard | null>(null) // carta já sorteada e GRAVADA, esperando a cerimônia de abrir
   const [dismissed, setDismissed] = useState(false) // fechou o popup "na cara" → vira pílula pra reabrir (a carta já conta)
+  // 🎬 01/12 (Diego: *"N vi a de campeão… o pacote da carta de campeão está atrapalhando"*): o pacote abre só depois da festa do campeão
+  // (ou do Pular). Uma folga curta entre uma festa e a próxima, e um teto de 25 s pra nunca prender o pacote.
+  const festaNaTela = useFestaTocando()
+  const [esperaMinha, setEsperaFesta] = useState(true)
+  useEffect(() => {
+    if (festaNaTela) { setEsperaFesta(true); return }
+    const t = setTimeout(() => setEsperaFesta(false), 700)
+    return () => clearTimeout(t)
+  }, [festaNaTela])
+  useEffect(() => { const t = setTimeout(() => setEsperaFesta(false), 25_000); return () => clearTimeout(t) }, [])
+  const esperaCenas = useEsperaFestaCampeao(useCenasSala() && !nba) // 🎁⏳ 01/12: o pacote só abre depois da festa do campeão (cenas da sala)
+  const esperaFesta = esperaMinha || esperaCenas
   const savedRef = useRef(false) // idempotência: grava a carta UMA vez por montagem
   const userIdRef = useRef<string | null>(null) // conta já resolvida — persist() reusa, sem bater na rede de novo
 
@@ -11231,7 +11447,7 @@ export function CardCollectPrompt({ seasonKey, origin = 'online', onClaimed, onG
     void carregaCartasExtras().then(l => { if (vivo) setExtras(l) }, () => { if (vivo) setExtras(cartasExtras()) })
     return () => { vivo = false }
   }, [querExtras])
-  const packPool = useMemo(() => {
+  const packPool0 = useMemo(() => {
     // 🏀 basquete: só o baralho da NBA, sem repetir o que já está no álbum da NBA (ou no save da carreira)
     if (nba) {
       const pool = nbaPool()
@@ -11264,6 +11480,8 @@ export function CardCollectPrompt({ seasonKey, origin = 'online', onClaimed, onG
     const un = ALL_POOL.filter(c => !owned.has(c.name))
     return un.length ? un : ALL_POOL
   }, [owned, saveCards, colecoesOn, nba, extras])
+  // 🏆 07/12: pacote de LENDA garantida (1º do ranking da semana) — o mesmo sorteio, só entre as lendas
+  const packPool = useMemo(() => { if (!soLenda && !soCraque) return packPool0; const l = packPool0.filter(c => c.fame === (soLenda ? 5 : 4)); return l.length ? l : packPool0 }, [packPool0, soLenda, soCraque])
   const [opening, setOpening] = useState(false)
   // 🔒 grava a carta na conta (álbum) — RESILIENTE: se o backend cair, guarda no
   // aparelho e re-tenta ao reabrir. NÃO revela: só garante que a carta É do campeão.
@@ -11315,6 +11533,8 @@ export function CardCollectPrompt({ seasonKey, origin = 'online', onClaimed, onG
 
 
   if (status === 'checking') return null
+  // 🎁 01/12: com a festa do campeão na tela, o pacote espera ela acabar (a carta já está garantida, só a janela espera)
+  if (esperaFesta && !dismissed) return null
 
   let content: React.ReactNode = null
   // 🏆 a faixa que diz DE ONDE veio a carta — a primeira coisa que se lê no popup
@@ -11404,6 +11624,7 @@ export function CardCollectPrompt({ seasonKey, origin = 'online', onClaimed, onG
       </button>
     )
   }
+  if (esperaFesta) return null // a festa do campeão toca primeiro; o pacote vem logo depois
   return createPortal(
     // Acima do torneio (99996), depois da comemoração (100040).
     <div role="dialog" aria-modal="true" aria-label={tr('Carta do campeão','Champion card')} onClick={() => setDismissed(true)} style={{ position: 'fixed', inset: 0, zIndex: 100030, background: 'rgba(8,6,3,.64)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, overflowY: 'auto' }}>
@@ -11428,6 +11649,53 @@ export function CardCollectPrompt({ seasonKey, origin = 'online', onClaimed, onG
 // e a carta não existe; aqui, na tela inicial, o pacote aparece pra abrir com a MESMA chave do título (nunca dobra).
 // Tráfego: 1 pergunta pequena por aparelho a cada 6 h (se não achou nada); achou, pergunta de novo na próxima abertura.
 const PACOTES_DEVIDOS_K = 'esc-pacotes-devidos-em'
+// 🏆🃏 PACOTES DO RANKING DA SEMANA (07/12, Diego: "ganha pacote lenda o primeiro do individual garantido · o segundo e terceiro
+// ganham aleatórias · e o clã vencedor ganha cartas aleatórias também individualmente"). O banco fecha a semana e grava 1 linha por
+// pacote (`esc_premio_cartas`); aqui, na tela inicial, ele aparece pra abrir com a chave do prêmio (nunca paga 2×). Só da semana de 07/12 em diante. Com plano vêm 2 pacotes (o banco grava as duas linhas).
+const PREMIO_CARTAS_K = 'esc-premio-cartas-em'
+// 🏆📊 11/12: os pacotes do Ranking por divisões vêm pela MESMA fila (`esc_premio_cartas`, tipo 'div' + L/K/S + série + '-' + lugar)
+function motivoDiv(tipo: string): string {
+  const m = /^div([LKS])(\d)-(\d)$/.exec(tipo)
+  if (!m) return tr('🏆 Seu prêmio do Ranking por divisões chegou', '🏆 Your Ranking divisions prize is here')
+  const div = Number(m[2]), pos = Number(m[3])
+  const serie = div === 5 ? tr('Várzea', 'Amateur') : `Série ${'ABCD'[div - 1]}`
+  const oque = m[1] === 'L' ? tr('LENDA garantida', 'guaranteed LEGEND') : m[1] === 'K' ? tr('CRAQUE garantido', 'guaranteed STAR') : tr('carta surpresa', 'surprise card')
+  return tr(`🏆 ${pos}º da ${serie} no Ranking! Pacote com ${oque}`, `🏆 #${pos} in ${serie} in the Ranking! Pack with a ${oque}`)
+}
+export function PacotesPremioSemana() {
+  const [lista, setLista] = useState<{ season_key: string; tipo: string; lenda: boolean }[]>([])
+  useEffect(() => {
+    let vivo = true
+    ;(async () => {
+      try {
+        if (Date.now() < Date.parse('2026-12-14T03:00:00Z')) return // a 1ª semana em pontos (07–13/12) fecha na segunda 14/12
+        const ult = Number(localStorage.getItem(PREMIO_CARTAS_K) || 0)
+        if (Date.now() - ult < 6 * 3600_000) return
+        const { data: { session } } = await supabase.auth.getSession()
+        if (!session?.user) return
+        const { data, error } = await supabase.rpc('esc_minhas_cartas_premio')
+        if (error || !vivo) return
+        const l = (data ?? []) as { season_key: string; tipo: string; lenda: boolean }[]
+        if (l.length === 0) localStorage.setItem(PREMIO_CARTAS_K, String(Date.now()))
+        setLista(l)
+      } catch { /* sem rede: tenta na próxima abertura */ }
+    })()
+    return () => { vivo = false }
+  }, [])
+  if (lista.length === 0) return null
+  return (
+    <div className="space-y-2">
+      {lista.map(t => (
+        <CardCollectPrompt key={t.season_key} seasonKey={t.season_key} origin="online" soLenda={t.lenda} soCraque={t.tipo.startsWith('divK')}
+          motivo={t.tipo.startsWith('div') ? motivoDiv(t.tipo)
+            : t.tipo === 'ind1' ? tr('🥇 Você fechou a semana em 1º no ranking! Pacote com LENDA garantida', '🥇 You finished the week #1 in the ranking! Pack with a guaranteed LEGEND')
+            : t.tipo === 'cla1' ? tr('⚔️ Seu clã foi o 1º da semana! Seu pacote chegou', '⚔️ Your clan was #1 this week! Your pack is here')
+            : tr('🏆 Você fechou a semana no pódio do ranking! Seu pacote chegou', '🏆 You finished the week on the ranking podium! Your pack is here')} />
+      ))}
+    </div>
+  )
+}
+
 export function PacotesDevidos() {
   const [lista, setLista] = useState<{ season_key: string; tipo: string; sala: string | null }[]>([])
   useEffect(() => {
@@ -12233,7 +12501,7 @@ function RankResultWriter() {
         // ⭐ Só Champions: a liga NÃO foi jogada (tabela toda zerada). Gravar aqui daria um
         // "campeão da liga" de mentira pra quem aparecesse em 1º na tabela vazia. O título
         // da Champions entra pela chave `:copa`, logo abaixo, como o de qualquer mata-mata.
-        if (state.copaMode === 'champions' || state.copaMode === 'relampago') return // ⚡ Relâmpago também não joga liga
+        if (state.copaMode === 'champions' || state.copaMode === 'relampago' || state.copaMode === 'supermundial') return // ⚡ Relâmpago e 🌍 Só Super Mundial (05/12) também não jogam liga
         const table = sortedTable(state.league)
         if (!you || table.length === 0) return
         const champ = table[0]
@@ -12293,7 +12561,9 @@ function RankResultWriter() {
 class CercaDaCopa extends Component<{ children: ReactNode }, { caiu: boolean }> {
   state = { caiu: false }
   static getDerivedStateFromError() { return { caiu: true } }
-  componentDidCatch(err: Error) { try { console.error('Copa do Mundo da sala:', err) } catch { /* ignora */ } }
+  // 🧾 03/12 (Diego: "pode"): a queda da Copa também vai pro registro de quedas (`esc_quedas`, tela 'copa-sala') — antes só ia pro console
+  // e ninguém via o motivo (sala YKDVF6, 03/12). Não muda nada pro jogador.
+  componentDidCatch(err: Error, info: ErrorInfo) { try { console.error('Copa do Mundo da sala:', err); registraQueda('copa-sala', err, info?.componentStack ?? null) } catch { /* ignora */ } }
   render() {
     if (!this.state.caiu) return this.props.children
     return (
@@ -12572,7 +12842,7 @@ function CareerEndPanel() {
   // plano ainda carregando, vale a tela de sempre (os direitos já chegam no login, bem antes do fim da temporada).
   const direitosC = useDireitos()
   const pagante = ehPagante(myApoioPerk()?.tier, direitosC) || (!!loggedEmail() && !direitosC)
-  const travadoGratis = state.onlineMode !== 'online' && !state.oficial && travaCarreiraGratis(state.seasonNo, pagante, state.careerGratisAte) // 🇧🇷 Oficial: sem limite de temporada
+  const travadoGratis = state.onlineMode !== 'online' && !carreiraSemLimite(state) && !state.oficial && travaCarreiraGratis(state.seasonNo, pagante, state.careerGratisAte) // 🇧🇷 Oficial: sem limite de temporada
   const ateGratis = limiteGratis(state.seasonNo, state.careerGratisAte)
   const div = state.careerDivision!
   const you = state.managers[state.youIdx]
@@ -13009,6 +13279,7 @@ export function OnlineEndVote({ awaitingCard }: { awaitingCard?: boolean }) {
         // reenviada aqui, uma a uma.
         holandes: state.holandes,
         pregaoAberto: state.pregaoAberto, // 🔨 o pregão aberto também continua no novo leilão (17/10)
+        paUmaCarta: state.paUmaCarta, // 🃏 26/11: a escolha de uma carta na mesa continua na revanche
         vice: state.viceCity, // 🌴 o Vice City também
         envUnico: state.envUnico, // ⚡ o envelope único também continua no novo leilão (28/10)
         // 📏 09/11 (Diego: *"se ele escolheu um modo, deve seguir o que ele escolheu… se editar ou começar outra coisa aí sim"*):
@@ -13021,7 +13292,7 @@ export function OnlineEndVote({ awaitingCard }: { awaitingCard?: boolean }) {
         // mesma sala deve ser respeitado tudo que foi criado"*). Faltava aqui — a sala de
         // Clubes voltava como leilão de Jogador no "novo leilão".
         clubes: state.leilaoClubes,
-        selecao: state.leilaoSelecao, decada: state.leilaoDecada, // 🏳️📅 Seleções / Por década continuam no novo leilão (31/10)
+        selecao: state.leilaoSelecao, decada: state.leilaoDecada, conquistas: state.leilaoConquistas, // 🏳️📅 Seleções / Por década continuam no novo leilão (31/10)
         // 🏀 E O ESPORTE TAMBÉM. Ninguém tinha reclamado porque o basquete só
         // abre pra conta dele — mas o buraco era o mesmo e pior: uma sala de
         // BidLegends virava futebol no "novo leilão".
@@ -13372,10 +13643,10 @@ function BafoCascata() {
     const minha = state.bafoDonos?.[state.managers[state.youIdx]?.id ?? -1]
     if (!eu || !minha) return
     aplicado.current = true
-    for (const t of trocas) {
-      if (t.de === eu && !t.casa) patchCareerCofre(minha.seed, t.key, t.carta, null)
-      if (t.para === eu) patchCareerCofre(minha.seed, t.key, null, { ...t.carta, pos: t.carta.pos as Sector })
-    }
+    void (async()=>{ for (const t of trocas) {
+      if (t.de === eu && !t.casa) await patchCareerCofre(minha.seed, t.key, t.carta, null)
+      if (t.para === eu) await patchCareerCofre(minha.seed, t.key, null, { ...t.carta, pos: t.carta.pos as Sector })
+    } })()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trocas])
 
@@ -13711,7 +13982,8 @@ export function EscEnd() {
   const soChampions = state.copaMode === 'champions'
   // ⚡ Relâmpago (28/10): também não tem liga — o fim é só do mata-mata (mesmo bloco da Só Champions)
   const soRelampago = state.copaMode === 'relampago'
-  const semLiga = soChampions || soRelampago
+  const soSuperMundial = state.copaMode === 'supermundial' // 🌍 26/11: também sem liga — o título é o do Super Mundial
+  const semLiga = soChampions || soRelampago || soSuperMundial
   // 👑 11/11 (Diego: *"quem fica em primeiro na tabela não é campeão. Campeão é só quem ganha a final"*): na Kings a liga é só a fase
   // de classificação — o 1º NÃO ganha taça, festa nem título. O campeão sai do mata-mata.
   const semTituloLiga = semLiga || kEnd
@@ -13741,7 +14013,7 @@ export function EscEnd() {
     if (qc?.champion && qc.phase === 'done') {
       const fin = qc.bracket.find(b => b.phase === 'final')?.ties[0]
       const linha = fin ? `${LE('final', 'final')}: ${fin.aName} ${fin.legs.reduce((a, g) => a + g[0], 0)} × ${fin.legs.reduce((a, g) => a + g[1], 0)} ${fin.bName}${fin.pens ? ` (${LE('pên.', 'pens')} ${fin.pens[0]}×${fin.pens[1]})` : ''}` : ''
-      out.push({ key: 'copa', comp: state.copaMode === 'relampago' ? 'relampago' : state.copaMode === 'liga_champions' || state.copaMode === 'champions' ? 'champions' : state.copaMode === 'liga_liberta' ? 'liberta' : 'copa8', id: qc.champion.id, nome: qc.champion.name, linha, vice: fin ? (fin.aId === qc.champion.id ? fin.bId : fin.aId) : undefined })
+      out.push({ key: 'copa', comp: state.copaMode === 'supermundial' ? 'supermundial' : state.copaMode === 'relampago' ? 'relampago' : state.copaMode === 'liga_champions' || state.copaMode === 'champions' ? 'champions' : state.copaMode === 'liga_liberta' ? 'liberta' : 'copa8', id: qc.champion.id, nome: qc.champion.name, linha, vice: fin ? (fin.aId === qc.champion.id ? fin.bId : fin.aId) : undefined })
     }
     return out
   })()
@@ -13938,7 +14210,13 @@ export function EscEnd() {
   // já copia essa marca pra lista de salas, o `liga_modo`/novo leilão já carregam ela). Todo lugar que indexa COPAS_REGIONAIS
   // passa por `ehCopaRegional`, que diz NÃO pra 'liberta' — então ela nunca vira regional por engano.
   const [libertaNaLiga, setLibertaNaLiga] = useState(false)
+  // 🌍 LIGA + SUPER MUNDIAL (26/11): a mesma porta da Libertadores da sala, com a marca `regionalNaLiga: 'mundial'`
+  const [mundialNaLiga, setMundialNaLiga] = useState(false)
+  // ⭐ LIGA + CHAMPIONS CONVOCANDO (26/11): a mesma porta, com a marca `regionalNaLiga: 'champions'`
+  const [champSalaNaLiga, setChampSalaNaLiga] = useState(false)
   const [mundoChecado, setMundoChecado] = useState(false)
+  // 🎲 28/11: o dono escolheu SORTEIO AO VIVO dos clubes na criação (Libertadores/Champions/Super Mundial/regionais da sala)
+  const [sorteioClubes, setSorteioClubes] = useState(false)
   // 🌍 a noite só acaba DEPOIS da Copa (Diego 01/09: *"a votação é somente quando
   // acabar tudo, a liga e a Copa do Mundo — mesma coisa o jornal"*). Enquanto
   // `mundoPendente` for true, o jornal e o "e agora?" ficam escondidos, exatamente
@@ -13947,19 +14225,20 @@ export function EscEnd() {
   // piscar o jornal na cara e sumir.
   const [mundoPendente, setMundoPendente] = useState(false)
   // 🚪 a liga recolhe embaixo do portão enquanto a Copa do Mundo não acaba (19/09)
-  const mundoEsperando = online && !!state.roomId && (mundoNaLiga || !!regionalNaLiga || libertaNaLiga) && !copaPending && !libPending && mundoPendente
+  const mundoEsperando = online && !!state.roomId && (mundoNaLiga || !!regionalNaLiga || libertaNaLiga || mundialNaLiga || champSalaNaLiga) && !copaPending && !libPending && mundoPendente
   // 🔜 o cartão da colocação dizia "Ano que vem tem pregão de novo" com a Copa do Mundo/regional ainda por
   // vir — parecia que o jogo tinha ACABADO e o pessoal saía antes da convocação (Diego 13/10).
-  const proxNomeFim = mundoEsperando ? (libertaNaLiga ? 'Libertadores' : regionalNaLiga ? (endLang === 'en' ? COPAS_REGIONAIS[regionalNaLiga].nomeEn : COPAS_REGIONAIS[regionalNaLiga].nome) : euroNaLiga === 16 ? LE('Copa América', 'Copa América') : euroNaLiga ? LE('Eurocopa', 'Euro') : LE('Copa do Mundo', 'World Cup')) : null
+  const proxNomeFim = mundoEsperando ? (champSalaNaLiga ? 'Champions' : mundialNaLiga ? LE('Super Mundial', 'Super Club World Cup') : libertaNaLiga ? 'Libertadores' : regionalNaLiga ? (endLang === 'en' ? COPAS_REGIONAIS[regionalNaLiga].nomeEn : COPAS_REGIONAIS[regionalNaLiga].nome) : euroNaLiga === 16 ? LE('Copa América', 'Copa América') : euroNaLiga ? LE('Eurocopa', 'Euro') : LE('Copa do Mundo', 'World Cup')) : null
   const [campeaoDoMundo, setCampeaoDoMundo] = useState<{ nome: string; pais: string; chave?: string } | null>(null)
-  useEffect(() => { if (mundoNaLiga || regionalNaLiga || libertaNaLiga) setMundoPendente(true) }, [mundoNaLiga, regionalNaLiga, libertaNaLiga])
+  useEffect(() => { if (mundoNaLiga || regionalNaLiga || libertaNaLiga || mundialNaLiga || champSalaNaLiga) setMundoPendente(true) }, [mundoNaLiga, regionalNaLiga, libertaNaLiga, mundialNaLiga, champSalaNaLiga])
   useEffect(() => {
     if (!online || !state.roomId || bbEnd) return // 🏀 basquete nunca abre Copa do Mundo/regional depois da liga
     let vivo = true
-    void supabase.from('game_rooms').select('flag:game_state->>mundoNaLiga, reg:game_state->>regionalNaLiga, euro:game_state->>euroNaLiga').eq('id', state.roomId).maybeSingle()
+    void supabase.from('game_rooms').select('flag:game_state->>mundoNaLiga, reg:game_state->>regionalNaLiga, euro:game_state->>euroNaLiga, sort:game_state->>sorteioClubes').eq('id', state.roomId).maybeSingle()
       .then(({ data }) => {
         if (!vivo) return
-        const d = data as { flag?: string; reg?: string; euro?: string } | null
+        const d = data as { flag?: string; reg?: string; euro?: string; sort?: string } | null
+        setSorteioClubes(String(d?.sort) === 'true')
         setEuroNaLiga(d?.euro === '24' || d?.euro === 'true' ? 24 : d?.euro === '16' ? 16 : undefined) // 🌎 19/11: 16 = Copa América
         // 🛡️ sala com as DUAS marcas (achado 15/10, sala "Rio-SP no YouTube" do Futpoint): abria a Copa do Mundo E o
         // Rio × SP juntos, lendo as MESMAS escolhas — "2 listas" e a convocação do São Paulo vazia (procurava o PAÍS São
@@ -13969,10 +14248,14 @@ export function EscEnd() {
         const draftSala = !!(state.ligaDraft || state.minhaLigaDraft)
         const reg = !draftSala && ehCopaRegional(d?.reg) ? d!.reg as CopaRegionalId : null
         const lib = !draftSala && d?.reg === 'liberta' // 🏆 19/11
+        const mun = !draftSala && d?.reg === 'mundial' // 🌍 26/11
+        const chs = !draftSala && d?.reg === 'champions' // ⭐ 26/11
         if (draftSala) setEuroNaLiga(undefined)
-        setMundoNaLiga(!draftSala && String(d?.flag) === 'true' && !reg && !lib)
+        setMundoNaLiga(!draftSala && String(d?.flag) === 'true' && !reg && !lib && !mun && !chs)
         setRegionalNaLiga(reg)
         setLibertaNaLiga(lib)
+        setMundialNaLiga(mun)
+        setChampSalaNaLiga(chs)
         setMundoChecado(true)
       }, () => {})
     return () => { vivo = false }
@@ -13982,7 +14265,8 @@ export function EscEnd() {
   const libEnd = state.copaMode === 'liga_liberta'
   const chEnd = state.copaMode === 'liga_champions' || state.copaMode === 'champions'
   const relEnd = state.copaMode === 'relampago' // ⚡ Mata-mata Relâmpago (28/10)
-  const copaNome = libEnd ? 'Libertadores' : chEnd ? 'Champions League' : relEnd ? LE('Mata-mata Relâmpago', 'Lightning Knockout') : kEnd ? 'Kings League' : bbEnd ? 'Playoffs' : LE('Copa dos 8', 'Cup of 8')
+  const supEnd = state.copaMode === 'supermundial' // 🌍 Só Super Mundial (26/11)
+  const copaNome = supEnd ? LE('Super Mundial', 'Super Club World Cup') : libEnd ? 'Libertadores' : chEnd ? 'Champions League' : relEnd ? LE('Mata-mata Relâmpago', 'Lightning Knockout') : kEnd ? 'Kings League' : bbEnd ? 'Playoffs' : LE('Copa dos 8', 'Cup of 8')
   // até onde VOCÊ foi na Copa (pro resuminho do topo)
   const myCopaRun = (() => {
     const qc = state.quickCopa
@@ -14128,9 +14412,9 @@ export function EscEnd() {
           // 🏀 final dos playoffs é SÉRIE: o placar é de JOGOS ganhos (2×1), não a soma dos pontos
           : bbEnd && fin.legs.length > 1 ? `${LE('final', 'final')}: ${fin.aName} ${fin.legs.filter(g => g[0] > g[1]).length} × ${fin.legs.filter(g => g[1] > g[0]).length} ${fin.bName} (${LE('jogos na série', 'games in the series')})`
           : `${LE('final', 'final')}: ${fin.aName} ${fin.legs.reduce((a, g) => a + g[0], 0)} × ${fin.legs.reduce((a, g) => a + g[1], 0)} ${fin.bName}${fin.pens ? ` (${LE('pên.', 'pens')} ${fin.pens[0]}×${fin.pens[1]})` : ''}`
-        return <CampeaoCopaCard titulo={libEnd ? LE('CAMPEÃO DA LIBERTADORES', 'LIBERTADORES CHAMPION') : chEnd ? LE('CAMPEÃO DA CHAMPIONS', 'CHAMPIONS LEAGUE WINNER') : relEnd ? LE('CAMPEÃO DO RELÂMPAGO ⚡', 'LIGHTNING KNOCKOUT CHAMPION ⚡') : kEnd ? LE('CAMPEÃO DA KINGS LEAGUE', 'KINGS LEAGUE CHAMPION') : bbEnd ? LE('💍 CAMPEÃO DOS PLAYOFFS', '💍 PLAYOFF CHAMPION') : LE('CAMPEÃO DA COPA DOS 8', 'CUP OF 8 CHAMPION')}
+        return <CampeaoCopaCard titulo={libEnd ? LE('CAMPEÃO DA LIBERTADORES', 'LIBERTADORES CHAMPION') : chEnd ? LE('CAMPEÃO DA CHAMPIONS', 'CHAMPIONS LEAGUE WINNER') : relEnd ? LE('CAMPEÃO DO RELÂMPAGO ⚡', 'LIGHTNING KNOCKOUT CHAMPION ⚡') : supEnd ? LE('CAMPEÃO DO SUPER MUNDIAL 🌍', 'SUPER CLUB WORLD CUP WINNER 🌍') : kEnd ? LE('CAMPEÃO DA KINGS LEAGUE', 'KINGS LEAGUE CHAMPION') : bbEnd ? LE('💍 CAMPEÃO DOS PLAYOFFS', '💍 PLAYOFF CHAMPION') : LE('CAMPEÃO DA COPA DOS 8', 'CUP OF 8 CHAMPION')}
           nome={ch.name} crest={<Escudo nome={ch.name} size={64} />} meu={ch.id === you.id}
-          trofeu={kEnd || bbEnd ? undefined : <Trofeu comp={libEnd ? 'liberta' : chEnd ? 'champions' : relEnd ? 'relampago' : 'copa8'} size={64} />}
+          trofeu={kEnd || bbEnd ? undefined : <Trofeu comp={libEnd ? 'liberta' : chEnd ? 'champions' : relEnd ? 'relampago' : supEnd ? 'supermundial' : 'copa8'} size={64} />}
           sub={ch.id === you.id ? (bbEnd ? LE('🎉 É VOCÊ! O anel é seu.', '🎉 IT’S YOU! The ring is yours.') : LE('🎉 É VOCÊ! A taça é sua.', '🎉 IT’S YOU! The trophy is yours.')) : dono?.isHuman ? `${LE('Técnico', 'Manager')}: ${dono.name}` : LE('Título da máquina 🤖', 'Won by the machine 🤖')} final={finalTxt} />
       })()}
       {copaChampIsYou && (
@@ -14173,6 +14457,7 @@ export function EscEnd() {
   return (
     <Shell hideExit={online} className={online && !copaPending && !libPending && !mundoPendente ? 'online-end-art' : ''}>
       {festaNode}
+      {!ownerVisual&&!semTituloLiga&&!bbEnd&&<CampeaoCinemaDe title={ligaNomeEnd} name={champ.name} crest={<Escudo nome={champ.name} size={52}/>} mascot={MASCOTES[mascoteKeyDoTime(champ.name)??'']} legends={(state.managers.find(m=>m.id===champ.id)?.squad??[]).filter(c=>!c.fake&&c.fame>=5&&!c.promessa).map(c=>({nome:c.name,club:c.club,year:c.year}))}/>}{/* 🏆 24/11: o campeão "cinema" pra todo mundo (na conta do Diego ele vem pela faixa nova) */}
       {ownerVisual&&bbAnel&&<OwnerChampionBanner title={LE(`${ligaNomeEnd} · CAMPEÃO DOS PLAYOFFS`, `${ligaNomeEnd} · PLAYOFF CHAMPION`)} name={bbAnel.name} crest={<Escudo nome={bbAnel.name} size={52}/>} trophy={<Trofeu comp="liga" size={210}/>} own={bbAnel.id === you.id} mascot={MASCOTES[mascoteKeyDoTime(bbAnel.name)??'']} legends={(state.managers.find(m=>m.id===bbAnel.id)?.squad??[]).filter(c=>!c.fake&&c.fame>=5&&!c.promessa).map(c=>({nome:c.name,club:c.club,year:c.year}))} line={bbAnelFinal ?? undefined}/>}
       {ownerVisual&&!semTituloLiga&&!bbAnel&&<OwnerChampionBanner title={bbTemporadaRegular ? LE(`${ligaNomeEnd} · TEMPORADA REGULAR`, `${ligaNomeEnd} · REGULAR SEASON`) : ligaNomeEnd} head={bbTemporadaRegular ? LE('MELHOR CAMPANHA!', 'BEST RECORD!') : undefined} faixa={bbTemporadaRegular ? (youWon ? LE('A MELHOR CAMPANHA É SUA · O ANEL É NOS PLAYOFFS', 'BEST RECORD IS YOURS · THE RING IS WON IN THE PLAYOFFS') : LE('O ANEL É DECIDIDO NOS PLAYOFFS', 'THE RING IS WON IN THE PLAYOFFS')) : undefined} name={champ.name} crest={<Escudo nome={champ.name} size={52}/>} trophy={<Trofeu comp="liga" size={210}/>} own={youWon} mascot={MASCOTES[mascoteKeyDoTime(champ.name)??'']} legends={(state.managers.find(m=>m.id===champ.id)?.squad??[]).filter(c=>!c.fake&&c.fame>=5&&!c.promessa).map(c=>({nome:c.name,club:c.club,year:c.year}))} line={bbEnd ? `${champ.w}-${champ.l}` /* 🏀 17/11: campanha V-D, nunca "228 pontos" */ : `${champ.pts} ${LE('pontos','points')}`}/>}
       <RankResultWriter />
@@ -14185,12 +14470,12 @@ export function EscEnd() {
         // sua campanha, o campeão, a carta de quem ganhou e a artilharia dela).
         <>
           <div className="pt-6">
-            <p className="text-center text-xs font-black uppercase tracking-widest text-black/45 mb-1" style={OSWALD}>{soRelampago ? LE('🏁 Fim do Relâmpago', '🏁 End of the Lightning Knockout') : LE('🏁 Fim da Champions', '🏁 End of the Champions')}</p>
+            <p className="text-center text-xs font-black uppercase tracking-widest text-black/45 mb-1" style={OSWALD}>{soRelampago ? LE('🏁 Fim do Relâmpago', '🏁 End of the Lightning Knockout') : soSuperMundial ? LE('🏁 Fim do Super Mundial', '🏁 End of the Super Club World Cup') : LE('🏁 Fim da Champions', '🏁 End of the Champions')}</p>
             <Box bg={INK} className="p-4 text-center" shadow={6}>
               <p className="font-black text-2xl truncate" style={{ ...OSWALD, color: '#fff' }}>{you.teamName}</p>
               <div className="mt-2 rounded-xl border-2 py-2.5 px-2" style={{ borderColor: 'rgba(255,255,255,.18)', background: 'rgba(255,255,255,.06)' }}>
-                <p className="text-[10px] font-black uppercase tracking-wide" style={{ color: GOLD }}>{soRelampago ? LE('⚡ Mata-mata Relâmpago', '⚡ Lightning Knockout') : '⭐ Champions League'}</p>
-                <p className="font-black text-xl" style={{ ...OSWALD, color: '#fff' }}>{myCopaRun || (soRelampago ? LE('Caiu na estreia', 'Out in the first round') : LE('Caiu antes das oitavas', 'Out before the round of 16'))}</p>
+                <p className="text-[10px] font-black uppercase tracking-wide" style={{ color: GOLD }}>{soRelampago ? LE('⚡ Mata-mata Relâmpago', '⚡ Lightning Knockout') : soSuperMundial ? LE('🌍 Super Mundial', '🌍 Super Club World Cup') : '⭐ Champions League'}</p>
+                <p className="font-black text-xl" style={{ ...OSWALD, color: '#fff' }}>{myCopaRun || (soRelampago ? LE('Caiu na estreia', 'Out in the first round') : soSuperMundial ? LE('Caiu na fase de grupos', 'Out in the group stage') : LE('Caiu antes das oitavas', 'Out before the round of 16'))}</p>
               </div>
             </Box>
           </div>
@@ -14396,7 +14681,7 @@ export function EscEnd() {
           a ser uma liga comum, e nada mais muda. */}
       {online && state.roomId && mundoNaLiga && !copaPending && !libPending && (
         <CercaDaCopa><Suspense fallback={null}>
-          <CopaDaLigaLazy euro={euroNaLiga} roomId={state.roomId} assentos={state.seatUids} duplas={state.duplas} souDono={!!state.isHost} meuUid={state.youUid}
+          <CopaDaLigaLazy sorteio={sorteioClubes} euro={euroNaLiga} roomId={state.roomId} assentos={state.seatUids} duplas={state.duplas} souDono={!!state.isHost} meuUid={state.youUid}
             matchSeed={state.seed}
             seasonNo={state.seasonNo ?? 1}
             aoStatus={st => { setMundoPendente(st.pendente); setCampeaoDoMundo(st.campeao ? { ...st.campeao, chave: st.chave } : null) }}
@@ -14413,7 +14698,39 @@ export function EscEnd() {
       {/* 🏆 LIGA + LIBERTADORES (19/11): a mesma porta da regional — tela por cima da sala parada, fora do motor */}
       {online && state.roomId && libertaNaLiga && !copaPending && !libPending && (
         <CercaDaCopa><Suspense fallback={null}>
-          <LibertaSalaLazy roomId={state.roomId} assentos={state.seatUids} duplas={state.duplas} souDono={!!state.isHost} meuUid={state.youUid}
+          <LibertaSalaLazy sorteio={sorteioClubes} roomId={state.roomId} assentos={state.seatUids} duplas={state.duplas} souDono={!!state.isHost} meuUid={state.youUid}
+            matchSeed={state.seed}
+            seasonNo={state.seasonNo ?? 1}
+            aoStatus={st => { setMundoPendente(st.pendente); setCampeaoDoMundo(st.campeao ? { ...st.campeao, chave: st.chave } : null) }}
+            aoRemover={(id, nome) => {
+              if (window.confirm(getLang() === 'en' ? `Remove ${nome}? Becomes a CPU team and the pick moves to the next one.` : `Remover ${nome}? O time vira CPU e a vez passa pro próximo.`)) kickPlayer(id)
+            }}
+            classificacao={table.map(t => {
+              const m = state.managers.find(mm => mm.id === t.id)
+              return { id: t.id, nome: t.name, humano: !!m?.isHuman }
+            })} />
+        </Suspense></CercaDaCopa>
+      )}
+      {/* 🌍 LIGA + SUPER MUNDIAL (26/11): a mesma porta da Libertadores da sala */}
+      {online && state.roomId && mundialNaLiga && !copaPending && !libPending && (
+        <CercaDaCopa><Suspense fallback={null}>
+          <MundialSalaLazy sorteio={sorteioClubes} roomId={state.roomId} assentos={state.seatUids} duplas={state.duplas} souDono={!!state.isHost} meuUid={state.youUid}
+            matchSeed={state.seed}
+            seasonNo={state.seasonNo ?? 1}
+            aoStatus={st => { setMundoPendente(st.pendente); setCampeaoDoMundo(st.campeao ? { ...st.campeao, chave: st.chave } : null) }}
+            aoRemover={(id, nome) => {
+              if (window.confirm(getLang() === 'en' ? `Remove ${nome}? Becomes a CPU team and the pick moves to the next one.` : `Remover ${nome}? O time vira CPU e a vez passa pro próximo.`)) kickPlayer(id)
+            }}
+            classificacao={table.map(t => {
+              const m = state.managers.find(mm => mm.id === t.id)
+              return { id: t.id, nome: t.name, humano: !!m?.isHuman }
+            })} />
+        </Suspense></CercaDaCopa>
+      )}
+      {/* ⭐ LIGA + CHAMPIONS CONVOCANDO (26/11): a mesma porta da Libertadores da sala */}
+      {online && state.roomId && champSalaNaLiga && !copaPending && !libPending && (
+        <CercaDaCopa><Suspense fallback={null}>
+          <ChampionsSalaLazy sorteio={sorteioClubes} roomId={state.roomId} assentos={state.seatUids} duplas={state.duplas} souDono={!!state.isHost} meuUid={state.youUid}
             matchSeed={state.seed}
             seasonNo={state.seasonNo ?? 1}
             aoStatus={st => { setMundoPendente(st.pendente); setCampeaoDoMundo(st.campeao ? { ...st.campeao, chave: st.chave } : null) }}
@@ -14428,7 +14745,7 @@ export function EscEnd() {
       )}
       {online && state.roomId && regionalNaLiga && !copaPending && !libPending && (
         <CercaDaCopa><Suspense fallback={null}>
-          <CopaRegionalLazy copa={regionalNaLiga} roomId={state.roomId} assentos={state.seatUids} duplas={state.duplas} souDono={!!state.isHost} meuUid={state.youUid}
+          <CopaRegionalLazy sorteio={sorteioClubes} copa={regionalNaLiga} roomId={state.roomId} assentos={state.seatUids} duplas={state.duplas} souDono={!!state.isHost} meuUid={state.youUid}
             matchSeed={state.seed}
             seasonNo={state.seasonNo ?? 1}
             aoStatus={st => { setMundoPendente(st.pendente); setCampeaoDoMundo(st.campeao ? { ...st.campeao, chave: st.chave } : null) }} // 🏟️ o campeão vai pro jornal e pro histórico, igual à Copa do Mundo
@@ -14475,7 +14792,7 @@ export function EscEnd() {
           nova nem passa por aqui (`careerOnline` vai pro PyramidSeasonScreen). */}
       {/* ⭐ Só Champions: o jornal tem EDIÇÃO CHAMPIONS (`montaEdicaoChampions`) — pedido do Diego 25/09 */}
       {!state.careerDivision && !copaPending && !libPending && !mundoPendente && (!state.liberta || copaDone) && (
-        <JornalDaSalaBloco state={state} vagasCopa={bbEnd ? 0 : copaN(table.length)} zonaDebaixo={bbEnd ? table.length + 1 : zoneBot(table.length)} mundo={campeaoDoMundo && libertaNaLiga ? { ...campeaoDoMundo, copa: 'Libertadores' } : campeaoDoMundo && regionalNaLiga ? { ...campeaoDoMundo, copa: getLang() === 'en' ? COPAS_REGIONAIS[regionalNaLiga].nomeEn : COPAS_REGIONAIS[regionalNaLiga].nome } : campeaoDoMundo} />
+        <JornalDaSalaBloco state={state} vagasCopa={bbEnd ? 0 : copaN(table.length)} zonaDebaixo={bbEnd ? table.length + 1 : zoneBot(table.length)} mundo={campeaoDoMundo && champSalaNaLiga ? { ...campeaoDoMundo, copa: 'Champions' } : campeaoDoMundo && mundialNaLiga ? { ...campeaoDoMundo, copa: 'Super Mundial' } : campeaoDoMundo && libertaNaLiga ? { ...campeaoDoMundo, copa: 'Libertadores' } : campeaoDoMundo && regionalNaLiga ? { ...campeaoDoMundo, copa: getLang() === 'en' ? COPAS_REGIONAIS[regionalNaLiga].nomeEn : COPAS_REGIONAIS[regionalNaLiga].nome } : campeaoDoMundo} />
       )}
       {online && state.roomId && !state.careerOnline && !state.bafo2 && !copaPending && !libPending && mundoChecado && !mundoPendente && (() => {
         const copaSc = [...(state.quickCopa?.scorers ?? [])].sort((a, b) => b.goals - a.goals || a.name.localeCompare(b.name))[0]
@@ -14485,7 +14802,7 @@ export function EscEnd() {
         const chTab = soChampions && state.champions ? championsTabela(state.champions) : null
         const chCamp = semLiga ? state.quickCopa?.champion ?? null : null
         // ⚡ Relâmpago: a "posição" é até onde cada um chegou na chave (campeão 1º, vice 2º…); sem liga não há rebaixado nem classificado
-        const relPos = soRelampago && state.quickCopa ? posicaoNaChave(state.quickCopa) : null
+        const relPos = (soRelampago || soSuperMundial) && state.quickCopa ? posicaoNaChave(state.quickCopa) : null // 🌍 Só Super Mundial: até onde chegou no mata-mata
         const posDe = (id: number) => relPos ? (relPos.get(id) ?? 99) - 1 : chTab ? chTab.findIndex(t => t.id === id) : table.findIndex(t => t.id === id)
         // 🚪 vão TODOS os times da partida com o carimbo `humano`: o LigaHub só aproveita o que não é gente
         // agora se a mesma partida já o tinha anotado como de alguém (quem apertou SAIR depois do apito, 14/10)
@@ -14493,7 +14810,7 @@ export function EscEnd() {
           const pos = posDe(m.id)
           const cupTitles: TituloSalaRapida[] = []
           if (!chTab && !relPos && copaDone && state.quickCopa?.champion?.id === m.id) cupTitles.push(libEnd ? 'libertadores' : 'copa')
-          if (campeaoDoMundo?.nome === m.teamName) cupTitles.push(libertaNaLiga ? 'libertadores' : regionalNaLiga ? 'regional' : 'mundial')
+          if (campeaoDoMundo?.nome === m.teamName) cupTitles.push(champSalaNaLiga ? 'champions' : mundialNaLiga ? 'supermundial' : libertaNaLiga ? 'libertadores' : regionalNaLiga ? 'regional' : 'mundial')
           return {
             managerId: m.id,
             teamName: m.teamName,
@@ -14502,7 +14819,7 @@ export function EscEnd() {
             relegated: chTab || relPos ? false : pos >= 0 && pos + 1 >= zoneBot(table.length),
             leagueChampion: chTab || relPos ? chCamp?.id === m.id : champ.id === m.id,
             cupTitles,
-            ...(relPos ? { comp: 'relampago' as const } : chTab ? { comp: 'champions' as const } : {}), // 🏆 taça certa no perfil (28/10)
+            ...(relPos ? { comp: soSuperMundial ? 'supermundial' as const : 'relampago' as const } : chTab ? { comp: 'champions' as const } : {}), // 🏆 taça certa no perfil (28/10)
             humano: m.isHuman,
             // 🃏 22/11: as chaves das cartinhas que este time ganhou — o resgate da tela inicial (`esc_titulos_sem_carta`) lê daqui
             cartas: [

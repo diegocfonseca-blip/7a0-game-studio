@@ -1,6 +1,22 @@
+import { useCo2Envio } from './co2-envio'
+import { co2Contexto, co2SalvaPrivado, co2AvisoSave,co2PodeEscrever,co2VerificaAparelho,co2Fechar,co2ConfirmaEnvios,co2PuxaSinais } from './co2'
+import {acaoLeilaoCo2,etapaLeilaoCo2} from './co2-leilao-regra'
+import {eventoDepoisDaLesao,type LesaoPartida} from './lesao-partida'
+import {reservasDoEvento,escalaSemLesionado,escalaIntegraPreparo} from './evento-preparo'
+import {marcarCena,registrarVendas,type AcaoBairro} from './cenas-bairro-model'
+import {rememberGame,type MemoryGame} from './career-memory'
+import {liveInitialIds,liveFormations,validateLivePlan,type CareerLiveDecision} from './career-live-plan'
+import {compactarEntrada,type EntradaM2} from './motor2/carreira'
+import {resolveLots,fitEnvelope,rebidWinner,openMinimum,registerOpenBid,dutchStepMs,dutchLadder,OPEN_HAMMER_MS,OPEN_TICK_MS,OPEN_REVEAL_MS,DUTCH_HIGH_MS,DUTCH_MIDDLE_MS,DUTCH_LOW_MS,DUTCH_LAST_MS} from './auction-core'
+import * as careerSave from './salvamento/service'
+import {eventosFisicos} from './carreira-fisica'
+import { referenciaAtleta, salarioReferencia, faixaCampanha } from './carreira-economia'
+import {carreiraSoloFutebol,carreiraOnlineFutebol,gestaoAtiva,preparaGestaoCarreira,preparaGestaoCo2,carreiraSemLimite} from './carreira-regras'
+import { mercadoAnualOficial, MERCADO_BOTS_OFICIAL_GLOBAL, TRANSFERENCIAS_OFICIAIS, reservaNegociavel, type ClubeMercado } from './mercado-bots-oficial'
 import {pedidoVeiculoLiberado} from './presidencia-veiculos-liberacao'
-import {FOOTBALL_LOCAL_ORDER,footballClockContext,quickFootballMatch,footballTestRoom,footballPlanHost,footballPlanActor,promoteFootballPlans,validFootballPlan,planFor,footballPlanModifiers,mergeFootballFuture,footballContributions,footballClock,type FootballPlan} from './football-live-tactics'
+import {FOOTBALL_LOCAL_ORDER,footballClockContext,quickFootballMatch,footballTestRoom,footballPlanHost,footballPlanActor,promoteFootballPlans,validFootballPlan,footballPlanQuick,planFor,footballPlanModifiers,mergeFootballFuture,footballContributions,footballClock,type FootballPlan} from './football-live-tactics'
 import {retornoDeSalaLocal,acaoDaSalaLocal,acaoRemotaDaSalaPermitida} from './online-acoes-locais'
+import { estadoDeJogoDaSala } from './online-state-validation'
 import {investirMuseu} from './museu-clube'
 import {organizarMoveisNaCasa} from './presidencia-carreira'
 import { iniciarCriteriosDaTemporada } from './criterios-carreira'
@@ -21,7 +37,7 @@ import {PRESIDENCY_ECONOMY_RELEASED,PRESIDENCY_ROOF_RELEASED,PRESIDENCY_PARKING_
 import {getPosseConta} from './presidente-conta'
 import {podeVestirComPosse} from './presidente-avulsas'
 import {presidenteCadastrado,sugestaoPresidente} from './presidencia-entrada-model'
-import {assinaturaPresidencia,salvarPresidenteNaCarreira,negociarNaCarreira,exibirDuplaNaCarreira,podeAlterarPresidencia,type PresidenteBaseSave} from './presidencia-carreira'
+import {salvarPresidenteNaCarreira,negociarNaCarreira,exibirDuplaNaCarreira,podeAlterarPresidencia,type PresidenteBaseSave} from './presidencia-carreira'
 import {PAVIMENTACAO_ESTADIO,podeInvestirNoProjeto,extraLiberadoNoProjeto} from './presidencia-estadio-projeto'
 import {investirEstacionamento,type EtapaEstacionamento} from './presidencia-estacionamento'
 import {marcaObraNaRodada} from './presidencia-cidade-viva' // 🏗️ carimbo da rodada da obra (só desenho do mapa)
@@ -35,16 +51,17 @@ import { disputaPenaltisComSequencia } from './penaltis'
 import { anotaTrava, anotaQueda } from './caixa-preta'
 import { agoraSala, ajustaRelogioSala, souODono } from './relogio' // ⏱️ um relógio só pra sala (o do dono) — ver relogio.ts
 import { publicOnlineVisual } from './online-release'
-import { publicCareerVisual } from './career-feature-release'
 import type {
   EscState, Manager, Card, WonCard, Sector, FormationKey, Tactic, Bid, Division, CareerRival,
   ResolvedCard, LeagueTeam, MatchResult, MatchHighlight, ScorerRow, AssistRow, TieBreak,
   QuickCopaState, QuickCopaTie, CopaFase, LibertaState, LibertaTeam, ChampionsState, ChampionsTeam, LedgerEntry, EmpCard, AgCard, AgEvento,
   EventoAtivo, EventoManchete, DuplaSeat, DuplaCat, Fame, HolandesState,
 } from './types'
-import { SECTORS, FORMATIONS, FORMACOES_JOGO, DUPLA_CATS, duplaPodeAgir, duplaToggleCat } from './types'
+import { SECTORS, FORMATIONS, FORMACOES_JOGO, DUPLA_CATS, duplaPodeAgir, duplaToggleCat, ehFutsal } from './types'
+import { cartasFutsalDoBaralho } from './futsal-baralho'
+import { setFutsalModo } from './futsal-modo'
 import type { ViceState } from './types'
-import { GOLPES, sorteiaGolpe, anuncioGolpe, VICE_BUSTED_EM, VICE_CARTAS_POR_TECNICO, VICE_SORTEIO_MS, VICE_BLITZ_MS, VICE_TIROTEIO_MS, VICE_TANQUE_MS, VICE_TANQUE_TETO, VICE_ASSALTO, VICE_MULTA, VICE_PNEU_MS, VICE_TRAPACA, VICE_MISSAO, VICE_LOJA, type GolpeId } from './vice-city'
+import { GOLPES, sorteiaGolpe, anuncioGolpe, VICE_BUSTED_EM, VICE_CARTAS_POR_TECNICO, VICE_SORTEIO_MS, VICE_BLITZ_MS, VICE_TIROTEIO_MS, VICE_TANQUE_MS, VICE_TANQUE_TETO, VICE_ASSALTO, VICE_MULTA, VICE_PNEU_MS, VICE_TRAPACA, VICE_MISSAO, VICE_LOJA, VICE_ESCONDERIJO_MS, VICE_FUGA_MS, type GolpeId } from './vice-city'
 import { narraGalera } from './giro-galera' // 🎤 manchetes sobre as pessoas da sala (26/09)
 import { condicaoAtiva, divisaoDaCarreira, DIV_COM_GAS, gasDoElenco, jogosDoElenco, chaveCarry } from './condicao' // 😓 gás: divisão de VERDADE + o cansaço que atravessa a virada (13/09)
 import type { PreparadorKey } from './preparadores'
@@ -53,17 +70,19 @@ import { mancheteDecisao } from './eventos'
 import { championsConvidados, potesChampions, calendarioChampions, repescaoChampions, CHAMPIONS_CLUBES, CHAMPIONS_RODADAS, CHAMPIONS_DIRETO, CHAMPIONS_ID0 } from './champions'
 import type { InternationalCampaign, InternationalHistoryEntry } from './career-international-season'
 import { summarizeInternationalCampaign, artilheirosInternacionais, INTL_ARTILHEIRO_MOEDAS } from './career-international-summary'
-import { validInternationalXI, INTERNATIONAL_CLUBS, isInternationalClubCard } from './career-international'
+import { validInternationalXI, INTERNATIONAL_CLUBS, isInternationalClubCard, intlDesdeDe } from './career-international'
+import { renomeiaClubeDoDono } from './renomeia-dono'
 import { CATALOG, CATALOG_EU, CATALOG_BOTH, CATALOG_WORLD, makeIncognita, CLASSIC_CLUBS, DIVISION_TEAMS, TIMES_ELITE, VARZEA_TEAMS, EXTRA_D_TEAMS, CRIA_NOMES, CRIA_APELIDOS, newestTeamName, oldChain, clubCanon, LIBERTA_CLUBS, CARTAS_RENOMEADAS } from './data'
 import { stripEmoji, myApoioPerk, loggedEmail } from './apoio'
 import { marcoNovaRecepcaoM2 } from './motor2-recepcao-conta'
 import { fichasDoPlano } from './planos-regras'
-import { tecnicoPorNome, poolDaDiv, pisoTecnico, fichaDoTecnico, tetoTecnico, precoTecnicoSano } from './tecnicos'
+import { tecnicoPorNome, poolDaDiv, pisoTecnico, fichaDoTecnico, tetoTecnico, precoTecnicoSano, distribuiVinculosTecnicos } from './tecnicos'
 import { perfilDoClube, setorDaObsessao, fatorOrcamento, fatorTeto, LOUCURA_CHANCE, loucuraFator, perfilPagaAcima, type PerfilBot } from './perfis-bot'
 import type { DivTecnico } from './tecnicos'
 import { formacaoAtual, formacaoPorRotulo } from './formacoes'
 import { souBarao } from './manto'
-import { registraMeusNomes, registraMimosDaSala, limpaMimosDaSala, marcaSalaDosMimos } from './mimos'
+import { registraMeusNomes, registraMimosDaSala, limpaMimosDaSala, marcaSalaDosMimos, marcaSalaDoCanto } from './mimos'
+import { registraIdentidadesDaSala, limpaIdentidadesDaSala } from './clube-identidade-private'
 import { buildNbaCatalog, NBA_CLUBS } from './basquete-deck'
 import { GRUPOS_2026, sorteiaGrupos, parCup, gruposCompletos, classificadosCup } from './eua-cup' // 🏀🏆 NBA Cup real do EUA Oficial
 import { sorteiaLoteria, entraNoDraft, escolhaDoBot, forcaDraft } from './eua-draft' // 🏀🎓 Draft do EUA Oficial
@@ -124,6 +143,7 @@ export function catalogTodos(): typeof CATALOG {
   }
   return CATALOG_TODOS_CACHE
 }
+let LIGA_DO_BARALHO: string | null | undefined = undefined // o baralho que o `setActiveCatalog` montou por último (null = nenhuma carta do futsal)
 function setActiveCatalog(league: 'br' | 'eu' | 'both' | 'todos' | 'world' | 'todos' | undefined, varzea = false, regional?: string, oficial = false) {
   ACTIVE_SPORT = 'futebol'
   setDraftBasquete(false) // 📋 Liga Draft: régua do futebol (22 · XI da formação)
@@ -132,6 +152,8 @@ function setActiveCatalog(league: 'br' | 'eu' | 'both' | 'todos' | 'world' | 'to
   const base = oficial ? comCartasOficiais(base1) : base1
   ligaEscudosOficiais(oficial) // 🇧🇷 clube real com escudo oficial só dentro do Brasil Oficial
   ACTIVE_CATALOG = varzea ? filterVarzea(base) : base
+  LIGA_DO_BARALHO = varzea || regional || oficial ? null : league // ⚽🟦 07/12: as cartas só do futsal entram pelo baralho escolhido (nunca na Várzea/regional/Oficial)
+  FUTSAL_ATIVO = false; setFutsalModo(false)
   ORDEM_ATIVA = SECTORS
 }
 // 🇧🇷 BRASIL OFICIAL (15/11, regra do Diego): as cartas novas dos clubes reais existem SÓ na carreira Brasil Oficial
@@ -171,9 +193,29 @@ function comCartasRegionais(base: typeof CATALOG, regional: string): typeof CATA
   REGIONAL_CACHE.set(k, out)
   return out
 }
+// ⚽🟦 FUTSAL (06/12): o baralho do futsal é o baralho ATIVO com duas levas juntadas — DEFESA (vaga 'ZAG') = zagueiros + laterais
+// e ATAQUE (vaga 'ATA') = atacantes + meias. As vagas 'LAT' e 'MEI' ficam vazias (ninguém usa: as formações do futsal têm 0 nelas).
+// Mesmo padrão dos presidentes da Kings: global do módulo, religada pelo ESTADO (`reancoraEsporte`) e em toda largada.
+let FUTSAL_ATIVO = false
+/** 🧪 trava `npm run futsal`: as cartas (nome|clube) do baralho ativo, pra conferir que as cartas só do futsal não vazam */
+export function chavesDoBaralhoAtivo(): Set<string> { return new Set(SECTORS.flatMap(p => ((ACTIVE_CATALOG as unknown as Record<Sector, { name: string; club: string }[]>)[p] ?? []).map(c => `${c.name}|${c.club}`))) }
+/** ⚽🟦 o baralho ativo é o do futsal? (a tela usa pra chamar as levas de Defesa/Ataque — a MESMA régua do motor) */
+export function futsalAtivo(): boolean { return FUTSAL_ATIVO }
+function ancoraFutsal(futsal: boolean) {
+  if (!futsal) return
+  FUTSAL_ATIVO = true; setFutsalModo(true) // (as convocações leem a mesma chave: `futsal-modo.ts`)
+  const c = ACTIVE_CATALOG as unknown as Record<Sector, unknown[]>
+  if (!c.LAT?.length && !c.MEI?.length) return // já está juntado
+  // ⚽🟦 07/12 (Diego): as cartas SÓ DO FUTSAL (Falcão, Manoel Tobias, Ricardinho, Leozinho) entram aqui e em nenhum outro lugar
+  const fz = (pos: Sector) => (LIGA_DO_BARALHO === null ? [] : cartasFutsalDoBaralho(LIGA_DO_BARALHO, pos))
+  ACTIVE_CATALOG = { ...c, GOL: [...(c.GOL ?? []), ...fz('GOL')], ZAG: [...c.ZAG, ...c.LAT, ...fz('ZAG')], ATA: [...c.ATA, ...c.MEI, ...fz('ATA')], LAT: [], MEI: [] } as unknown as typeof CATALOG
+}
+/** ⚽🟦 a partida é de FUTSAL? (as formações 'fs-…' só nascem no START com futsal) */
+export function ehSalaFutsal(s: Pick<EscState, 'managers'>): boolean { return s.managers.some(m => ehFutsal(m.formation)) }
 // liga o motor no basquete: baralho NBA + vagas por posição do modo (rápido/carreira).
 function setActiveSport(sport: 'futebol' | 'basquete', mode: 'quick' | 'career' = 'quick', mundo = false) {
   ACTIVE_SPORT = sport
+  FUTSAL_ATIVO = false; setFutsalModo(false)
   ORDEM_ATIVA = SECTORS
   setDraftBasquete(sport === 'basquete') // 📋🏀 Liga Draft: elenco de 15 e quinteto no basquete
   if (sport === 'basquete') {
@@ -196,11 +238,12 @@ export function vagasBase(formation: FormationKey, pos: Sector): number { return
 // pregão da NBA) e com as vagas do futebol. Agora todo esse caminho passa por aqui:
 // o ESTADO manda, e o futebol continua caindo exatamente no `setActiveCatalog` de
 // sempre (byte-idêntico pra quem não é basquete).
-function reancoraEsporte(s: { oficial?: unknown; careerOnline?: boolean; sport?: 'futebol' | 'basquete'; nbaCareer?: boolean; nbaMundo?: boolean; deckLeague?: 'br' | 'eu' | 'both' | 'todos' | 'world'; varzea?: boolean; regionalSala?: string; kingsBaralho?: boolean; managers?: { formation?: FormationKey }[] }): void {
+function reancoraEsporte(s: { oficial?: EscState['oficial']; careerOnline?: boolean; sport?: 'futebol' | 'basquete'; nbaCareer?: boolean; nbaMundo?: boolean; deckLeague?: 'br' | 'eu' | 'both' | 'todos' | 'world'; varzea?: boolean; regionalSala?: string; kingsBaralho?: boolean; managers?: { formation?: FormationKey }[] }): void {
   if (s.sport === 'basquete') setActiveSport('basquete', s.nbaCareer ? 'career' : 'quick', !!s.nbaMundo)
   else setActiveCatalog(s.deckLeague, !!s.varzea, s.regionalSala, !!s.oficial && !!s.careerOnline)
   if (s.kingsBaralho && s.sport !== 'basquete') ACTIVE_CATALOG = BARALHO_KINGS as unknown as typeof CATALOG // 👑 a partida da Kings com o baralho dela
   ancoraPresidentesKings(s.sport !== 'basquete' && !!s.managers?.some(m => m.formation === 'kings')) // 🎩 os presidentes (os dois baralhos)
+  ancoraFutsal(s.sport !== 'basquete' && !!s.managers?.some(m => ehFutsal(m.formation))) // ⚽🟦 futsal: Defesa e Ataque juntados
 }
 
 // 🏀 franquias da NBA usadas como rivais CPU do basquete (o motor lê {team,name}
@@ -327,7 +370,8 @@ export function salaryOfCard(c: WonCard): number {
   // emprestado não é seu, e o que você emprestou já saiu do seu elenco. Incógnita
   // (fake/Várzea) também não tem salário.
   if (c.fake || isFillerClub(c.club) || c.emprestado) return 0
-  return Math.round((c.paid ?? 0) / 10)
+  const comprado = c.buyPrice != null ? c.buyPrice > 0 : c.via !== 'bot' && (c.paid ?? 0) > 0
+  return c.valorBaseCarreira != null && !comprado ? salarioReferencia(c.valorBaseCarreira) : Math.round((c.paid ?? 0) / 10)
 }
 export function squadPayroll(squad: WonCard[]): number {
   let f = 0; for (const c of squad) f += salaryOfCard(c); return f
@@ -368,9 +412,10 @@ export function motivoNaoListar(contratosOn: boolean | undefined, mgr: Pick<Mana
   if (filledPos - listedInPos - 1 < FORMATIONS[mgr.formation][pos]) return 'posicao' // deixaria a posição abaixo da formação
   return null
 }
-/** 📋 a janela nova vale AQUI? Só carreira solo de aparelho (nunca sala, nunca carreira online v2) e só com a chave ligada. */
+/** 📋 a janela nova vale AQUI? Carreira de aparelho (nunca sala) e só com a chave ligada. 🌐 07/12: a carreira online v2 também — lá a
+ *  janela é de cada aparelho (o "pôr à venda" vira `reserveListed` no MEU estado e sobe no `fechamento` pro dono); o espelho do leilão não. */
 export function janelaNovaVale(s: Pick<EscState, 'careerOnline' | 'onlineMode' | 'co2' | 'roomId'>): boolean {
-  return janelaNovaLiberada() && !!s.careerOnline && s.onlineMode !== 'online' && !s.co2 && !s.roomId
+  return janelaNovaLiberada() && !!s.careerOnline && s.onlineMode !== 'online' && !s.co2?.espelho && !s.roomId
 }
 /** 📋 virada (21/11): as marcas "pôr à venda" do Mercado viram `reserveListed` pela MESMA regra do listar — quem deixou de poder
  *  (contrato venceu, posição ficaria curta, saiu do elenco) é pulado calado. Consome o campo. Não mexe em dinheiro nem em elenco. */
@@ -442,7 +487,9 @@ function pagaExDono(s: EscState, nomeTec: string, preco: number, contratanteTeam
 /** Folha conhecida do clube, sem empréstimos compartilhados da SAF. Mesma base da cobrança. */
 export function folhaBaseDoClube(s: EscState, m: Manager): number {
   const tecnico=s.careerTecnicos?.[m.teamName]
-  return squadPayroll(m.squad as WonCard[])+(tecnico?Math.round((s.careerTecnicoPago?.[tecnico]??0)/10):0)+salarioPreparador(preparadorDe(s.careerPreparador?.[m.teamName]), divOficialDe(s))
+  const legado = !!s.oficial && s.oficial.economiaDesde != null && s.seasonNo < s.oficial.economiaDesde
+  const elenco = legado ? m.squad.map(c => ({ ...c, valorBaseCarreira: undefined })) : m.squad
+  return squadPayroll(elenco as WonCard[])+(tecnico?Math.round((s.careerTecnicoPago?.[tecnico]??0)/10):0)+salarioPreparador(preparadorDe(s.careerPreparador?.[m.teamName]), s.oficial ? (s.careerPlacements?.[`m${m.id}`] ?? divOficialDe(s)) : null)
 }
 
 function chargeSalaries(s: EscState) {
@@ -473,6 +520,8 @@ export const LIGA_FECHADA_MIN = 4
 export const RANKING_SEMANA_MOEDAS: Record<1 | 2 | 3, number> = { 1: 30, 2: 20, 3: 10 }
 /** ⚔️ 21/10 (Diego): o clã do pódio da semana paga CADA membro na carreira — 1º 30 · 2º 20 · 3º 10 */
 export const CLA_SEMANA_MOEDAS: Record<1 | 2 | 3, number> = { 1: 30, 2: 20, 3: 10 }
+import { moedasDaDiv } from './div-moedas'
+export { DIV_MOEDAS, moedasDaDiv } from './div-moedas' // 🏆📊 11/12 moedas do Ranking por divisões
 // 🧾 LIVRO-CAIXA (carreira SOLO): registra um lançamento no extrato. É SÓ pra
 // exibição — NUNCA realimenta o caixa de verdade. Ignora o online (lá não tem a
 // aba Finanças) e valor 0. Guarda as últimas ~250 entradas.
@@ -480,12 +529,14 @@ export const CLA_SEMANA_MOEDAS: Record<1 | 2 | 3, number> = { 1: 30, 2: 20, 3: 1
 // qualquer clube — o Diego quer ver *"todos os jogadores que foram comprados no leilão, não
 // só os meus"*. Só carreira SOLO, só carta de verdade, só a temporada atual (virou o ano,
 // a lista nasce de novo). Nunca mexe em dinheiro nem elenco: é memória de exibição.
-function anotaMercado(s: EscState, m: { id: number; teamName: string }, card: { name: string; pos: string; fake?: boolean }, paid: number, via: 'leilao' | 'monte' | 'desempate') {
+function anotaMercado(s: EscState, m: { id: number; teamName: string }, card: { name: string; pos: string; fake?: boolean; seller?:number;club?:string;year?:number }, paid: number, via: 'leilao' | 'monte' | 'desempate') {
   if (!s.careerOnline || s.onlineMode === 'online' || card.fake || !(paid > 0)) return
   const season = s.seasonNo ?? 1
   const cur = s.careerMercado && s.careerMercado.season === season ? s.careerMercado : { season, lotes: [] }
   cur.lotes = [...cur.lotes, { name: card.name, pos: card.pos, team: m.teamName, teamId: m.id, paid, via }].slice(-80)
   s.careerMercado = cur
+  const from=card.seller!=null?s.managers.find(x=>x.id===card.seller)?.teamName:undefined
+  if(s.sport!=='basquete')s.careerTransferHistory=[...(s.careerTransferHistory??[]),{name:card.name,pos:card.pos,team:m.teamName,teamId:m.id,paid,via,season,round:s.round??0,club:card.club,year:card.year,...(from?{from}:{})}].slice(-500)
 }
 function logFin(s: EscState, kind: LedgerEntry['kind'], label: string, amount: number, extra?: Partial<LedgerEntry>, mgrId?: number, force?: boolean) {
   // por padrão não registra linha de valor 0 (evita lixo no extrato de venda/monte
@@ -689,7 +740,7 @@ function applyMasterIncome(s: EscState) {
 // contrato, (2) marca `foiBem` (meta batida ou top 4) — é isso que faz a marca LIGAR pra renovar quando o contrato acabar —
 // e (3) quem CAIU com contrato ainda correndo pode ser largado: 1 em 2, a marca paga UMA temporada de multa e o contrato
 // termina aqui (na virada o clube volta pro mercado). Roda dentro do applySeasonMoney, que já trava por temporada.
-function applyMasterHistoria(s: EscState, finalPos?: Record<number, number>, artilheiros?: ArtilheiroPremio[], conquistas?: Record<number, string[]>) {
+function applyMasterHistoria(s: EscState, finalPos?: Record<number, number>, artilheiros?: ArtilheiroPremio[], conquistas?: Record<number, string[]>, placements?: Record<string, string>) {
   if (!finalPos) return
   const season = s.seasonNo ?? 1
   for (const id of idsQueRecebem(s)) {
@@ -698,14 +749,17 @@ function applyMasterHistoria(s: EscState, finalPos?: Record<number, number>, art
     if (!masterAtivo(c, season) || !pos) continue
     const div = (s.careerPlacements?.[`m${id}`] ?? s.careerDivision ?? 'V') as string // a divisão JOGADA (placements ainda não viraram)
     const novo = { ...c }
+    const total = Object.values(s.careerPlacements ?? {}).filter(d => d === div).length
+    const proxima = placements?.[`m${id}`] ?? div
+    const faixaReal = s.oficial ? faixaCampanha(pos, total, div, proxima) : undefined
     const marca = sponsorBrandOf(c.brandId)?.name ?? c.brandId
-    if (c.meta && c.bonus && masterMetaBatidaFecho(c.meta, { pos, div, artLiga: !!artilheiros?.some(a => a.mgr === id && a.liga), tags: conquistas?.[id] ?? [] })) {
+    if (c.meta && c.bonus && masterMetaBatidaFecho(c.meta, { pos, div, artLiga: !!artilheiros?.some(a => a.mgr === id && a.liga), tags: conquistas?.[id] ?? [], ...(s.oficial ? {subiu:proxima !== div && ['V','D','C','B','A'].indexOf(proxima) > ['V','D','C','B','A'].indexOf(div),caiu:faixaReal === 'caiu',total} : {}) })) {
       s.careerCoins = { ...(s.careerCoins ?? {}), [id]: (s.careerCoins?.[id] ?? 0) + c.bonus }
       logFin(s, 'sponsor', `🎯 ${tr('Meta batida', 'Goal reached')} · ${marca}: ${tr(MASTER_METAS[c.meta].pt, MASTER_METAS[c.meta].en)}`, c.bonus, undefined, id, true)
       novo.foiBem = true
     }
-    if (pos <= 4) novo.foiBem = true
-    if (masterCaiu(pos, div) && season < c.desde + c.anos - 1 && masterRescinde(s.seed ?? 0, season, id, c.brandId)) {
+    if (pos <= 4 || faixaReal === 'acesso') novo.foiBem = true
+    if ((s.oficial ? faixaCampanha(pos, Object.values(s.careerPlacements ?? {}).filter(d => d === div).length, div, placements?.[`m${id}`] ?? div) === 'caiu' : masterCaiu(pos, div)) && season < c.desde + c.anos - 1 && masterRescinde(s.seed ?? 0, season, id, c.brandId)) {
       const multa = masterValor(c)
       s.careerCoins = { ...(s.careerCoins ?? {}), [id]: (s.careerCoins?.[id] ?? 0) + multa }
       logFin(s, 'sponsor', `💔 ${tr('Multa de rescisão', 'Termination fee')} · ${marca}`, multa, undefined, id, true)
@@ -761,7 +815,7 @@ function aplicaContratosFixos(s: EscState) {
 // como o ano terminou (o 👟 fornecedor, que é contrato fixo, saiu daqui pra
 // `applyFornIncome` e paga no começo). E guarda o BALANÇO, que é o que a tela mostra na
 // abertura da temporada nova (ordem do Diego: o resultado das vendas só aparece lá).
-function applyLojaIncome(s: EscState, finalPos?: Record<number, number>) {
+function applyLojaIncome(s: EscState, finalPos?: Record<number, number>, placements?: Record<string, string>) {
   if (!s.careerLoja) return
   const season = s.seasonNo ?? 1
   for (const id of idsQueRecebem(s)) {
@@ -776,11 +830,13 @@ function applyLojaIncome(s: EscState, finalPos?: Record<number, number>) {
     //    (TORCIDA_PISO_DIV, em loja.ts). Um clube da Série A tem mais torcedor que
     //    um da Várzea, então vende mais camisa — antes as duas vendiam igual.
     const divDaLoja = (s.careerPlacements?.[`m${id}`] ?? s.careerDivision ?? 'V') as string
-    const r = calculaVendas({ st, pos, preco, div: divDaLoja, fornLoja: fornAtivo(fc, season) ? fornBonusLoja(fc) : 0 })
+    const faixaOficial = s.oficial ? faixaCampanha(pos, Object.values(s.careerPlacements ?? {}).filter(d => d === divDaLoja).length, divDaLoja, placements?.[`m${id}`] ?? divDaLoja) : undefined
+    const r = calculaVendas({ st, pos, preco, div: divDaLoja, faixa: faixaOficial, fornLoja: fornAtivo(fc, season) ? fornBonusLoja(fc) : 0 })
     if (r.moedas > 0) {
       s.careerCoins = { ...(s.careerCoins ?? {}), [id]: (s.careerCoins?.[id] ?? 0) + r.moedas }
       logFin(s, 'reward', `🛍️ Loja · ${r.camisas.toLocaleString('pt-BR')} camisas`, r.moedas, undefined, id, true)
     }
+    if(s.sport!=='basquete'&&s.onlineMode!=='online'&&!s.co2?.espelho)s.careerNeighborhood={...s.careerNeighborhood,[id]:registrarVendas(s.careerNeighborhood?.[id],[lj.balanco,{season,camisas:r.camisas}])}
     s.careerLoja = { ...(s.careerLoja ?? {}), [id]: { ...lj,
       balanco: { season, camisas: r.camisas, moedas: r.moedas, pos, preco, torcida: r.torcida } } }
   }
@@ -835,6 +891,9 @@ function descongelaContrato<T extends { contratoAte?: number; contratoRestante?:
 }
 function curaContratosVencidos(s: EscState): void {
   if (!s.careerOnline || !s.contratosOn) return
+  // Na janela do Oficial o vencimento é uma decisão pendente, não erro de empréstimo.
+  // Reabrir o save não pode dar uma temporada grátis e pular a renovação.
+  if (s.oficial && s.screen === 'reserveList') return
   const sn = s.seasonNo ?? 1
   for (const m of s.managers) {
     if (!m.isHuman) continue
@@ -894,7 +953,7 @@ function rngPrazoComissao(s: EscState, tipo: 'tecnico' | 'preparador'): () => nu
  *  não tem ganho de dinheiro com artilheiro, porque não aparece em lugar nenhum… dá impressão de não ter"*). O valor já vem DENTRO de
  *  `rewards`; aqui ele só é separado da linha "Prêmios da temporada" pra aparecer com nome, gols e competição. */
 export type ArtilheiroPremio = { mgr: number; txt: string; coins: number; liga?: boolean } // liga = artilheiro da DIVISÃO (a meta ⚽ do Master lê isto)
-function applySeasonMoney(s: EscState, rewards?: Record<number, number>, sponsorRewards?: Record<number, number>, stadiumOcc?: Record<number, number>, finalPos?: Record<number, number>, artilheiros?: ArtilheiroPremio[], conquistas?: Record<number, string[]>) {
+function applySeasonMoney(s: EscState, rewards?: Record<number, number>, sponsorRewards?: Record<number, number>, stadiumOcc?: Record<number, number>, finalPos?: Record<number, number>, artilheiros?: ArtilheiroPremio[], conquistas?: Record<number, string[]>, placements?: Record<string, string>) {
   // 🔒 UMA VEZ POR TEMPORADA: o fechamento acontece assim que a temporada (liga +
   // copas) termina. Se já foi lançado, qualquer chamada depois (abrir o leilão,
   // refazer o leilão) NÃO repete nada — o caixa nunca é creditado duas vezes.
@@ -906,8 +965,8 @@ function applySeasonMoney(s: EscState, rewards?: Record<number, number>, sponsor
   // não teve esse momento. Aqui eles pagam o que ficou pra trás — e a marca
   // `pagoAdiantado` garante que quem já recebeu no início não receba de novo.
   aplicaContratosFixos(s)
-  applyMasterHistoria(s, finalPos, artilheiros, conquistas) // 🎯 bônus da meta · 💔 rescisão de quem caiu (17/10)
-  applyLojaIncome(s, finalPos) // 🛍️ venda de camisas (aposta: só aqui dá pra saber a colocação)
+  applyMasterHistoria(s, finalPos, artilheiros, conquistas, placements) // 🎯 bônus da meta · 💔 rescisão de quem caiu (17/10)
+  applyLojaIncome(s, finalPos, placements) // 🛍️ venda de camisas (aposta: só aqui dá pra saber a colocação)
   const online = s.onlineMode === 'online'
   const humans = s.managers.filter(m => m.isHuman)
   // snapshot da caixa de cada humano — pra registrar o extrato pela VARIAÇÃO REAL
@@ -1049,9 +1108,9 @@ function applySeasonMoney(s: EscState, rewards?: Record<number, number>, sponsor
   for (const id of ids) for (let i = 0; i < rows.length; i++) logFin(s, rows[i][0], rows[i][1], (steps[i + 1][id] ?? 0) - (steps[i][id] ?? 0), undefined, id, rows[i][0] !== 'sponsor' && rows[i][0] !== 'empresario')
 }
 // caixa dos OUTROS times (por teamKey string), nunca negativo — soma título/acesso, tira queda
-function applyClubRewards(cash: Record<string, number> | undefined, rewards?: Record<string, number>): Record<string, number> {
+function applyClubRewards(cash: Record<string, number> | undefined, rewards?: Record<string, number>, preservarDivida = false): Record<string, number> {
   const out = { ...(cash ?? {}) }
-  for (const k in (rewards ?? {})) out[k] = Math.max(0, (out[k] ?? 0) + (rewards as Record<string, number>)[k])
+  for (const k in (rewards ?? {})) { const saldo = (out[k] ?? 0) + (rewards as Record<string, number>)[k]; out[k] = preservarDivida ? saldo : Math.max(0, saldo) }
   return out
 }
 // ─── 💰 ECONOMIA DOS BOTS NA CARREIRA (13/10) ────────────────────────────────
@@ -1075,19 +1134,19 @@ export function folhaDoBot(squad: readonly Card[] | undefined): number {
     if ((c as { fake?: boolean }).fake || isFillerClub(c.club)) continue
     // emprestado não entra: quem paga o salário dele é a regra do empréstimo (metade pra cada lado, saf2)
     if ((c as { emprestado?: unknown }).emprestado) continue
-    f += Math.round(Math.max((c as { paid?: number }).paid ?? 0, CONTRATO_TABELA(c)) / 10)
+    f += c.valorBaseCarreira != null ? salarioReferencia(c.valorBaseCarreira) : Math.round(Math.max((c as { paid?: number }).paid ?? 0, CONTRATO_TABELA(c)) / 10)
   }
   return f
 }
 /** o balanço de UM clube bot numa virada (puro — a trava `npm run econ-bots` testa isto) */
 // 🤝 `patrocinio` (13/10, rival com banco): a 3ª receita do bot — `PATROCINIO_BOT` (bots-banco.ts). 0 = como era.
-export function balancoBot(div: string, folha: number, caixa: number, patrocinio = 0, tvOficialBot?: number, tetoOficial?: number): { tv: number; bilheteria: number; folha: number; saldo: number; caixa: number; patrocinio?: number } {
+export function balancoBot(div: string, folha: number, caixa: number, patrocinio = 0, tvOficialBot?: number, tetoOficial?: number, dividaReal = false): { tv: number; bilheteria: number; folha: number; saldo: number; caixa: number; patrocinio?: number } {
   const tv = tvOficialBot ?? TV_COTA[div] ?? 10, bilheteria = BOT_BILHETERIA[div] ?? 6 // 🇧🇷 Oficial: TV pela régua do modo (série + porte)
   const saldo = tv + bilheteria + patrocinio - folha
-  let novo = Math.max(0, caixa + saldo)
+  let novo = dividaReal ? caixa + saldo : Math.max(0, caixa + saldo)
   const teto = Math.max(BOT_CAIXA_TETO[div] ?? 150, tetoOficial ?? 0)
   // passou do teto? o excedente vira obra. Quem JÁ estava acima (save antigo) não perde nada.
-  if (saldo > 0 && novo > teto) novo = Math.max(caixa, teto)
+  if (!dividaReal && saldo > 0 && novo > teto) novo = Math.max(caixa, teto)
   return { tv, bilheteria, folha, saldo, caixa: Math.round(novo), ...(patrocinio ? { patrocinio } : {}) }
 }
 /** aplica a economia em todo clube bot da pirâmide, pela divisão da temporada QUE ACABOU */
@@ -1107,8 +1166,8 @@ function aplicaEconomiaBots(s: EscState, divDaTemporada: Record<string, string> 
     const nomeK = k.startsWith('m') && /^m\d+$/.test(k) ? (s.managers.find(m => `m${m.id}` === k)?.teamName ?? k) : k
     const tecK = s.oficial || s.botComissao ? s.careerTecnicos?.[nomeK] : null
     const comissao = s.oficial || s.botComissao ? (tecK ? Math.round((s.careerTecnicoPago?.[tecK] ?? 0) / 10) : 0) + salarioPreparador(preparadorDe(s.careerPreparador?.[nomeK]), s.oficial ? div : null) : 0
-    const b = balancoBot(div, folhaDoBot(squad) + comissao, cash[k] ?? DIV_BASE_CASH[div] ?? 100, botBancoLiberado() ? (PATROCINIO_BOT[div] ?? 0) : 0,
-      s.oficial ? tvOficial(div, nomeK) : undefined, s.oficial ? caixaInicialOficial(nomeK, div) * 2 : undefined)
+    const b = balancoBot(div, ((gestaoAtiva(s) && s.seasonNo < 4) ? 0 : (gestaoAtiva(s) ? (squad??[]).reduce((n,c)=>n+salaryOfCard(c as WonCard),0) : folhaDoBot(s.oficial && s.seasonNo < (s.oficial.economiaDesde ?? 0) ? squad?.map(c => ({ ...c, valorBaseCarreira: undefined })) : squad)) + comissao), cash[k] ?? DIV_BASE_CASH[div] ?? 100, botBancoLiberado() ? (PATROCINIO_BOT[div] ?? 0) : 0,
+      s.oficial ? tvOficial(div, nomeK) : undefined, s.oficial ? caixaInicialOficial(nomeK, div) * 2 : undefined, gestaoAtiva(s))
     cash[k] = b.caixa
     rel[k] = b
   }
@@ -1212,16 +1271,18 @@ function applyStadiumIncome(coins: Record<number, number> | undefined, stads: Es
 import type { CareerTeam } from './data'
 import { ligaEscudosOficiais } from './escudo-oficial-chave'
 import { baralhoOficial, semBaseEscondida } from './baralho-oficial-carga' // 🇧🇷 cartas do modo: pedaço separado, baixado só por quem entra nele
-import { brasilOficialLiberado, previaCentral, janelaNovaLiberada } from './sport' // 🇧🇷 Brasil Oficial (15/11): por enquanto SÓ a conta do Diego
+import { brasilOficialLiberado, previaCentral, janelaNovaLiberada, viceCartasTeste } from './sport' // 🇧🇷 Brasil Oficial (15/11): por enquanto SÓ a conta do Diego
 import { clubeOficial, CLUBES_BR, CLUBES_BR_TODOS, clubesDaDivisao, cartasDoClube, sorteiaElenco } from './brasil-oficial'
-import { COPAS_REGIONAIS, ehCopaRegional } from './copa-regional' // 🏟️ copas regionais (10/10)
+import { COPAS_REGIONAIS, ehCopaRegional, forcaDoClube, xiDaMaquinaClube } from './copa-regional' // 🏟️ copas regionais (10/10)
+import { MUNDIAL_CLUBES, confedDoClube } from './mundial-sala' // 🌍 Só Super Mundial (26/11)
 import { CARTAS_REGIONAIS } from './cartas-regionais'
+import { barradoNoChat, avisoBarrado, limpaOfensa } from './chat-filtro' // 🚫 chat sem link e sem divulgação de outro jogo (07/12)
 import { tr, getLang } from './lang' // 🌐 BR/EN (12/09): avisos da sala online e giro da liga
 import { bicoValor, bicoElegivel, bicoMarcaDe } from './bico'
 import { tvOficial, porteOficial, NOME_PORTE, caixaInicialOficial } from './economia-oficial'
 import { FORNECEDORES, PRECOS as PRECOS_LOJA, PRECO_PADRAO, fornAtivo, fornLiberado, fornPorTemporada, fornValor, fornecedorDe, fornBonusLoja, lojaConstruida, calculaVendas } from './loja'
 import { masterMetaOferta, masterMetaBatidaFecho, masterMetaBatidaIntl, masterIntlAberto, masterCaiu, masterRescinde, masterOfertaRenovacao, masterMarcaFora, MASTER_METAS } from './master-historia' // 🏆📞 Master com história (17/10)
-import { mesclaClubes, type GavetaPublica } from './carreira-online-v2' // 🌐 carreira online v2 (19/10)
+import { mesclaClubes, aplicaFechamentos, co2JuntaVirada, co2RetornoAtrasado, titularesDoClube, type GavetaPublica, type Fechamento } from './carreira-online-v2' // 🌐 carreira online v2 (19/10)
 import { AvisoDonoFundo, salaEsperaODono } from './aviso-dono-fundo' // 🖥️ 20/10
 import { AvisoConta } from './aviso-conta'
 // 🖋📲 13/11: a ficha do clube (Batismo/Fundador) por cima de tudo até o WhatsApp ser salvo — preguiçosa, só baixa quem pagou
@@ -1233,13 +1294,13 @@ function FichaClubeVigia() {
   useEffect(() => { const f = () => setTem(le()); window.addEventListener(FICHA_EVT, f); return () => window.removeEventListener(FICHA_EVT, f) }, [])
   return tem ? <Suspense fallback={null}><BriefingPendente /></Suspense> : null
 } // 📣 21/10: aviso de moderação pra uma conta
-import { co2Ganchos, co2Envia, co2Agora } from './co2'
+import { co2Ganchos, co2Envia, co2Agora, co2SalvaVirada, co2LeVirada, useCo2, co2AceitaFotoInicial } from './co2'
 import { coletivaSana, respondeColetiva, somaH2H, fechaPromessas, type ColetivaPronta, type Ctx as ColetivaCtx, type Estilo as ColetivaEstilo, type ResultadoTemporada as ColetivaResultado } from './coletiva' // 🎙️ coletiva de imprensa (19/10)
 import { STADIUM_STEP, STADIUM_SECTORS, STADIUM_EXTRAS, extraUnlocked, stadiumIncome, stadiumIncomeAt, emptyStadium, sectorPct, hasExtra, extraNovaOnly, empresarioIncome, agenciaRenda, AG_FOLK_BONUS, empCat, MASTER_PRAZOS, masterPorTemporada, masterAtivo, masterValor, sponsorBrandOf } from './estadiodata'
 import { supabase } from '../lib/supabase'
 import { setModoEspectador } from './espectador'
 import { instrumenta, medeEnviada, medidorPapel, medidorFlush } from './medidor-realtime' // 📏 medidor de mensagens ao vivo (13/10)
-import { agenciaLiberada, escadaLiberada, internacionalCarreiraLiberada, internacionalCarreiraAuthResolvida } from './sport'
+import { agenciaLiberada, escadaLiberada, internacionalCarreiraLiberada, internacionalCarreiraAuthResolvida, intlT1Liberado } from './sport'
 import { salaDormindo, marcaMovimento, marcaTela, aoAcordar } from './sala-dorme' // 💤 sala parada 20 min na tela de fim para de perguntar ao banco
 import { radioPedacoLiberado } from './sport' // 📡✂️ rádio em pedaços (10/11): por enquanto só nas salas do Diego
 import { criaEmissor, criaReceptor, type PacoteCheio, type PacotePedaco } from './radio-pedaco'
@@ -1258,7 +1319,9 @@ import { pack, unpack, packCom, unpackCom } from './netpack'
 import { paisDaCarta } from './liga-draft' // 🏳️ leilão de Seleções (31/10)
 import { donoSaiDoBafo } from './bafo2-sair'
 import { calendarioBafo } from './bafo2'
+import { pacotesConquistas, chaveCartaTema, conquistasNoFutsal, type MemoriaConquistas } from './conquistas' // 🏅 Leilão de Conquistas (25/11)
 import { premioDaLiga, premiosCopaDraft, cartaPermitidaDraft, type RegrasDraft, ordemDoDraft, nomesOcupados, cartasLivres, acharCarta, chaveJogador, escolhaAutomatica, podemSair, DRAFT_ESCOLHA_MS, DRAFT_ESCOLHA_MINHA_MS, DRAFT_REVELA_MS, type DraftCarry, MLD_DRAFT_VALOR, MLD_ESCALA_MS, MLD_LEILAO_MS, MLD_IGUALAR_MS, podemSairMinha, reservaMaisBarata, podeIrProLeilao, martelo, xiPorOrdem, podeSondarCarta, botDaSobra, botPodeSoltar, ordenaBotPelaForca, podePassarDraft, type LoteDraft, setDraftBasquete, elencoMaxDraft, titularesDraft, baralhoDoDraft } from './liga-draft' // 📋 Liga Draft (19/10)
+import { pixel } from './pixel' // 📈 pixel da Meta (06/12)
 
 export const START_MONEY = 100
 // 🎮 "geração" da carreira solo: carreiras iniciadas a partir da cobrança do
@@ -1454,6 +1517,80 @@ function healCpuSquads(s: EscState) {
   if (changed) s.cpuSquads = out
 }
 
+/** Mínimo posicional antes de listar, sondar ou retirar um atleta de qualquer clube. */
+export function podeRetirarOficial(s: EscState, squad: readonly Card[], pos: Sector, formation: FormationKey = '4-3-3'): boolean {
+  return !(s.oficial || gestaoAtiva(s)) || squad.filter(c => c.pos === pos && !ehFake(c) && !(c as WonCard).emprestado).length > FORMATIONS[formation][pos]
+}
+export function podeLiberarContratoOficial(s: EscState, m: Manager, cardId: string): boolean {
+  if (!(s.oficial || gestaoAtiva(s))) return true
+  const c = m.squad.find(c => c.id === cardId); if (!c) return false
+  const fora = new Set([...(s.contratoRelease ?? []), ...(s.reserveListed?.[m.id] ?? [])]); fora.delete(cardId)
+  return podeRetirarOficial(s, m.squad.filter(c => !fora.has(c.id)), c.pos, m.formation)
+}
+/** As carreiras solo consultam o contrato salvo; o ciclo só supre prazo ausente. */
+export function contratoAtletaFalta(s: EscState, c: Card): number {
+  const fim=(c as WonCard).contratoAte
+  // 🌐 07/12: na carreira online o contrato registrado vale quando a gestão está ligada (antes dela, o ciclo de sempre)
+  return (s.oficial || carreiraSoloFutebol(s) || gestaoAtiva(s)) && fim != null ? Math.max(0,fim-s.seasonNo+1) : contratoCpuFalta(c.id,s.seed,s.seasonNo)
+}
+/** Disponibilidade do vendedor, comum à sondagem humana e ao mercado dos bots. */
+export function reservaTransferivelOficial(s: EscState, squad: readonly Card[], c: Card, formation: FormationKey = '4-3-3'): boolean {
+  return !!(TRANSFERENCIAS_OFICIAIS && gestaoAtiva(s)
+    && reservaNegociavel(squad,c,FORMATIONS[formation],ident))
+}
+/** Mesmo universo nacional negociável para o humano e a gestão automática. */
+export function clubesNacionaisDoMercado(s:EscState){
+  const nomes=new Set(s.managers.map(m=>m.teamName))
+  return [...s.managers.filter(m=>!m.isHuman&&['A','B','C','D',...(s.oficial?[]:['V'])].includes(s.careerPlacements?.[m.marketTeam??'m'+m.id]??'')).map(m=>({teamName:m.teamName,squad:m.squad,formation:m.formation,fundo:false})),
+    ...Object.entries(s.cpuSquads??{}).filter(([nome])=>!nomes.has(nome)&&['A','B','C','D',...(s.oficial?[]:['V'])].includes(s.careerPlacements?.[nome]??'')).map(([nome,squad])=>({teamName:nome,squad:squad as WonCard[],formation:'4-3-3' as FormationKey,fundo:true}))]
+}
+/** Clubes nacionais de fundo renovam seus atletas e debitam o custo real. */
+function renovaFundoOficial(s: EscState): void {
+  if(!gestaoAtiva(s) || !s.contratosOn)return
+  const cash={...s.clubCash}
+  for(const [nome,sq] of Object.entries(s.cpuSquads??{})) {
+    if(!s.careerPlacements?.[nome] || s.managers.some(m=>m.teamName===nome))continue
+    let custoTotal=0
+    for(const c of sq as WonCard[])if(!ehFake(c)&&!c.cria&&!c.emprestado&&c.contratoAte!=null&&c.contratoAte<s.seasonNo) {
+      custoTotal+=Math.max(1,Math.ceil(valorOficial(s,c)/2));c.contratoAte=s.seasonNo+4
+    }
+    if(custoTotal){cash[nome]=(cash[nome]??0)-custoTotal;(s.marketLog??=[]).push(`📝 ${nome}: renovação dos contratos vencidos por ${custoTotal} moedas, debitadas do caixa do clube.`)}
+  }
+  s.clubCash=cash
+}
+/** Cura de abertura/legado, nunca busca atleta de outro dono nem cria incógnitos. */
+export function reparaMinimoOficial(s: EscState): void {
+  if (!(s.oficial || gestaoAtiva(s)) || s.onlineMode === 'online') return
+  setActiveCatalog(s.deckLeague,false,s.regionalSala,!!s.oficial)
+  const usados = ownedRealIdents(s)
+  // Um lote em negociação também não está livre.
+  for (const p of SECTORS) for (const c of s.deck?.[p] ?? []) usados.add(ident(c))
+  const completa = (sq: Card[], div: string, nome: string, form: FormationKey): Card[] => {
+    const out = [...sq]
+    for (const pos of SECTORS) {
+      let faltam = FORMATIONS[form][pos] - out.filter(c => c.pos === pos && !ehFake(c)).length
+      const candidatos = ACTIVE_CATALOG[pos].filter(c => !usados.has(ident(c as Card)) && elegivelGestao(s,div,c))
+        .sort((a, b) => referenciaAtleta(a) - referenciaAtleta(b) || (a.lo + a.hi) - (b.lo + b.hi) || ident(a as Card).localeCompare(ident(b as Card)))
+      for (const c of candidatos) {
+        if (faltam <= 0) break
+        if (usados.has(ident(c as Card))) continue
+        usados.add(ident(c as Card)); faltam--
+        const valor = referenciaAtleta(c)
+        out.push({ ...c, pos, id: `reparo-${nome}-${s.seasonNo}-${pos}-${out.length}`, paid: s.oficial ? valor : 0, buyPrice: 0, ...(s.oficial ? {valorBaseCarreira:valor} : {}), via: 'bot', contratoAte: (s.seasonNo ?? 1) + 4 } as WonCard)
+        ;(s.marketLog ??= []).push(s.oficial?`${nome}: ${c.name} integra o elenco mínimo; referência ${valor} moedas, salário ${salarioReferencia(valor)} por temporada.`:`${nome}: ${c.name} integra o elenco mínimo com uma carta real livre, sem taxa de contratação.`)
+      }
+    }
+    if (!s.oficial) {
+      const faltam=SECTORS.filter(p=>out.filter(c=>c.pos===p&&!ehFake(c)).length<FORMATIONS[form][p])
+      if(faltam.length){const aviso=`${nome}: falta jogador real de ${faltam.join(', ')} para completar o time. A saída de atletas dessa posição fica bloqueada; é preciso contratar reposição.`;if(!(s.news??[]).includes(aviso))s.news=[aviso,...(s.news??[])].slice(0,20)}
+      return out.filter(c=>!ehFake(c)||out.filter(x=>x.pos===c.pos&&!ehFake(x)).length<FORMATIONS[form][c.pos])
+    }
+    return out
+  }
+  for (const m of s.managers) if (!m.isHuman && !m.marketCpu) m.squad = completa(m.squad, s.careerPlacements?.[`m${m.id}`] ?? 'D', m.teamName, m.formation) as WonCard[]
+  if (s.cpuSquads) for (const name of Object.keys(s.cpuSquads)) s.cpuSquads[name] = completa(s.cpuSquads[name], s.careerPlacements?.[name] ?? 'D', name, '4-3-3')
+}
+
 // ─── helpers de elenco ───────────────────────────────────────────────
 // 🎽 +1 POR POSIÇÃO PRO SEU ELENCO (Diego 16/09): *"antes eram 11 reservas, agora
 // são 16 reservas, mais um por posição — um goleiro, um zagueiro, um lateral, um
@@ -1647,8 +1784,8 @@ function guardaCansaco(s: EscState, golsCard?: Record<string, number>, assCard?:
     // +4 de sempre). É o mesmo número que a tela usa — os dois têm que casar, senão
     // o gás guardado na virada não bateria com a barrinha que o técnico viu.
     const bancoPrep = preparadorDe(s.careerPreparador?.[m.teamName])?.banco
-    const gas = gasDoElenco(byRound, TOTAL_ROUNDS, squad, desdeR, inicioG, bancoPrep)
-    const jogos = jogosDoElenco(byRound, TOTAL_ROUNDS, squad, desdeR, inicioJ)
+    const gas = gasDoElenco(byRound, TOTAL_ROUNDS, squad, desdeR, inicioG, bancoPrep, s.oficialFisica?.season === s.seasonNo ? new Set(s.oficialFisica.cal[m.id] ?? []) : undefined, eventosFisicos(s, m.teamName, squad))
+    const jogos = jogosDoElenco(byRound, TOTAL_ROUNDS, squad, desdeR, inicioJ, s.oficialFisica?.season === s.seasonNo ? new Set(s.oficialFisica.cal[m.id] ?? []) : undefined)
     // ⚠️ só quem ESTÁ no elenco entra no novo mapa: assim ele não cresce pra sempre
     // com quem foi vendido. Se a pessoa voltar um dia, volta inteira — e tudo bem.
     // ⚽🅰️ gol e assistência não são derivados como o gás: o pregão refaz a conta
@@ -1696,6 +1833,10 @@ export function marcaAVender(s: EscState) {
 
 export function completaBancoDosBots(s: EscState) {
   if (!s.careerOnline || s.onlineMode === 'online' || !botBancoLiberado()) return
+  if(MERCADO_BOTS_OFICIAL_GLOBAL&&gestaoAtiva(s)){
+    if(!s.oficial&&!s.cpuSquads)return // the full world is materialized once by SEED_CPU_SQUADS
+    return mercadoMundialDosBotsOficiais(s)
+  }
   const minhaDiv = divisaoDaCarreira(s)
   const escDv: EscadaDiv | null = (!s.escadaOn || s.escadaLivre) ? null : ((['A', 'B', 'C', 'D', 'V'] as string[]).includes(minhaDiv) ? minhaDiv as EscadaDiv : 'V')
   const idB = (c: { name: string; club?: string; year?: number }) => `${c.name}|${c.club ?? ''}|${c.year ?? ''}`
@@ -1715,12 +1856,13 @@ export function completaBancoDosBots(s: EscState) {
   const nivelB = (c: { lo: number; hi: number }) => c.lo + c.hi
   const PARTE: Record<PerfilBot, number> = { gastador: 0.6, paoduro: 0.25, obcecado: 0.4, imprevisivel: 0.45, equilibrado: 0.35 }
   const precoDe = (c: Card, pos: Sector) => Math.max(s.marketValues?.[ident(c)] ?? 0, justoDaCarta(s, { ...c, pos } as Card))
-  const livresDe = (pos: Sector): Card[] => ACTIVE_CATALOG[pos].filter(c => !usados.has(idB(c)) && (!escDv || escadaAllows(escDv, c))).map(c => ({ ...c, pos }) as Card)
+  const livresDe = (pos: Sector, div: string): Card[] => ACTIVE_CATALOG[pos].filter(c => !usados.has(idB(c)) && (!escDv || escadaAllows(escDv, c)) && (!s.oficial || (cartaDeClubeBrasileiro(c) && categoriaOficialOk(div, c)))).map(c => ({ ...c, pos }) as Card)
   const enche = (squad: WonCard[], need: Record<Sector, number>, chaveCaixa: string, tag: string, contrato: boolean, nomeClube: string): WonCard[] => {
     let out = [...squad]
     let caixa = cash[chaveCaixa] ?? DIV_BASE_CASH[minhaDiv] ?? 100
     const perfil = perfilDoClube(nomeClube, s.seed ?? 0)
     const obsessao = perfil === 'obcecado' ? setorDaObsessao(nomeClube, s.seasonNo ?? 1) : undefined
+    if (s.oficial && caixa <= 0) return out
     let verba = Math.round(caixa * PARTE[perfil])
     const novo = (c: Card, pos: Sector, preco: number): WonCard => ({ ...c, pos, id: `banco-${tag}-${pos}-${Math.floor(rngB() * 1e9)}`, paid: preco, via: 'monte', ...(contrato && s.contratosOn ? { contratoAte: (s.seasonNo ?? 1) + 4 } : {}) } as WonCard)
     // 1) o banco: vagas que faltam, a posição da obsessão primeiro
@@ -1733,7 +1875,7 @@ export function completaBancoDosBots(s: EscState) {
     vagas.forEach((pos, idx) => {
       const resto = vagas.length - idx
       const teto = Math.min(caixa, Math.round((verba / resto) * (pos === obsessao ? 2 : perfil === 'gastador' ? 1.5 : 1.2)))
-      const cands = livresDe(pos).map(c => ({ c, preco: precoDe(c, pos) })).filter(x => x.preco <= teto)
+      const cands = livresDe(pos, s.careerPlacements?.[chaveCaixa] ?? minhaDiv).map(c => ({ c, preco: precoDe(c, pos) })).filter(x => x.preco <= teto)
       if (!cands.length) return // caro demais pra verba: não pega, guarda o dinheiro
       cands.sort((a, b) => (nivelB(b.c) - nivelB(a.c)) || (a.preco - b.preco))
       const top = cands.slice(0, perfil === 'imprevisivel' ? 4 : 1)
@@ -1750,7 +1892,7 @@ export function completaBancoDosBots(s: EscState) {
         const meus = out.filter(c => c.pos === pos && !c.fake && !c.emprestado && !c.cria)
         if (!meus.length) continue
         const pior = [...meus].sort((a, b) => nivelB(a) - nivelB(b))[0]
-        for (const c of livresDe(pos)) {
+        for (const c of livresDe(pos, s.careerPlacements?.[chaveCaixa] ?? minhaDiv)) {
           const ganho = nivelB(c) - nivelB(pior)
           if (ganho < 6) continue // melhora pequena não compensa a troca
           const preco = precoDe(c, pos)
@@ -1765,7 +1907,7 @@ export function completaBancoDosBots(s: EscState) {
       out = out.filter(c => c.id !== melhor!.sai.id)
       out.push(novo(melhor.c, melhor.pos, melhor.preco))
     }
-    cash[chaveCaixa] = Math.max(0, Math.round(caixa))
+    cash[chaveCaixa] = s.oficial ? Math.round(caixa) : Math.max(0, Math.round(caixa))
     return out
   }
   for (const m of s.managers) {
@@ -1781,6 +1923,39 @@ export function completaBancoDosBots(s: EscState) {
     s.cpuSquads = sq
   }
   s.clubCash = cash
+}
+/** Uma janela anual para todos os clubes nacionais, inclusive fora da divisão do humano. */
+function mercadoMundialDosBotsOficiais(s: EscState){
+  garanteContratosGestao(s)
+  if(s.oficialMercadoBotsSeason===s.seasonNo)return
+  setActiveCatalog(s.deckLeague,false,s.regionalSala,!!s.oficial)
+  const clubes:ClubeMercado<WonCard>[]=[],ocupados=new Set<string>()
+  for(const m of s.managers)for(const c of m.squad)if(!c.fake)ocupados.add(ident(c))
+  for(const sq of Object.values(s.cpuSquads??{}))for(const c of sq)if(!c.fake)ocupados.add(ident(c))
+  const add=(chave:string,nome:string,squad:WonCard[],need:Record<Sector,number>)=>{
+    const div=s.careerPlacements?.[chave]
+    if(!div||!['A','B','C','D',...(s.oficial?[]:['V'])].includes(div))return
+    const salario=s.seasonNo>=4?squad.reduce((n,c)=>n+salaryOfCard(c),0):0
+    const tecnico=s.careerTecnicos?.[nome],comissao=s.seasonNo>=4?(Math.round((s.careerTecnicoPago?.[tecnico??'']??0)/10)+salarioPreparador(preparadorDe(s.careerPreparador?.[nome]),s.oficial?div:null)):0
+    const renovar=s.contratosOn?squad.filter(c=>!c.fake&&!c.cria&&c.contratoAte!=null&&c.contratoAte<=s.seasonNo).reduce((n,c)=>n+Math.max(1,Math.ceil(valorOficial(s,c)/2)),0):0
+    clubes.push({chave,nome,squad,need,div,caixa:s.clubCash?.[chave]??(s.oficial?caixaInicialOficial(nome,div):DIV_BASE_CASH[div]??100),compromissos:salario+comissao+renovar,perfil:perfilDoClube(nome,s.seed)})
+  }
+  for(const m of s.managers)if(!m.isHuman&&!m.dormindo&&!m.marketCpu&&!m.auctionOnly)add('m'+m.id,m.teamName,m.squad,FORMATIONS[m.formation])
+  const nomes=new Set(s.managers.map(m=>m.teamName))
+  for(const [nome,sq] of Object.entries(s.cpuSquads??{}))if(!nomes.has(nome))add(nome,nome,sq as WonCard[],{GOL:1,LAT:2,ZAG:2,MEI:3,ATA:3})
+  const resultado=mercadoAnualOficial({clubes,catalogo:SECTORS.flatMap(pos=>ACTIVE_CATALOG[pos].map(c=>({...c,pos}) as WonCard)),ocupados,seed:s.seed,season:s.seasonNo,identidade:ident,
+    transferencias:TRANSFERENCIAS_OFICIAIS,protegidos:new Set(s.managers.flatMap(m=>m.squad.filter(c=>(s.aliciarJogadores??[]).includes(c.id)).map(ident)).concat(s.aliciarFundo?[ident(s.aliciarFundo.card)]:[])),
+    elegivel:(div,c)=>elegivelGestao(s,div,c),preco:c=>Math.max(s.marketValues?.[ident(c)]??0,justoDaCarta(s,c)),salario:c=>s.seasonNo>=4?Math.round(Math.max(s.marketValues?.[ident(c)]??0,justoDaCarta(s,c))/10):0,
+    contratar:(c,clube,preco,n)=>({...c,id:`bo-mercado-${s.seasonNo}-${clube.chave}-${n}`,...(s.oficial?{valorBaseCarreira:referenciaAtleta(c)}:{}),paid:preco,buyPrice:preco,via:'monte' as const,...(s.contratosOn?{contratoAte:s.seasonNo+4}:{})})})
+  const cash={...s.clubCash},sq={...s.cpuSquads}
+  for(const clube of resultado.clubes){
+    cash[clube.chave]=clube.caixa
+    const m=s.managers.find(m=>'m'+m.id===clube.chave)
+    if(m){m.squad=clube.squad;m.money=clube.caixa}else sq[clube.nome]=clube.squad
+  }
+  s.clubCash=cash;s.cpuSquads=sq;s.oficialMercadoBotsSeason=s.seasonNo
+  for(const mov of resultado.movimentos)if(mov.vendedor)(s.marketLog??=[]).push(`🤝 ${mov.clube} contratou ${mov.entra.split('|')[0]} do ${mov.vendedor} por ${mov.preco} 🪙`)
+  return resultado
 }
 function pinHumanLineups(s: EscState) {
   if (!s.careerOnline) return
@@ -1956,7 +2131,7 @@ export function valorOficial(state: EscState, c: Card): number {
   // pagaram por ele e a tabela da categoria — que é o que manda na renovação, no
   // teto de venda, na SAF e na ficha. (O campo `careerBolaOuroPiso` continua nos
   // saves antigos como resíduo: ninguém escreve e ninguém lê mais.)
-  return Math.max(state.marketValues?.[ident(c)] ?? 0, (c as { paid?: number }).paid ?? 0, CONTRATO_TABELA(c))
+  return state.oficial ? (c.valorBaseCarreira ?? referenciaAtleta(c)) : Math.max(state.marketValues?.[ident(c)] ?? 0, (c as { paid?: number }).paid ?? 0, CONTRATO_TABELA(c))
 }
 /** 🥇 o prêmio da Bola de Ouro, num lugar só (mexeu aqui, mudou no jogo e nos textos) */
 export const BOLA_OURO_MOEDAS = 20
@@ -2135,7 +2310,7 @@ function botPaga(s: EscState, m: Manager, valor: number): boolean {
 }
 /** 🧢 semeia/atualiza o mercado de técnicos da SUA série (era o corpo do ALICIAR_SEED). Desde 18/11 o Brasil Oficial chama isto
  *  sozinho na virada (item (d)): o mercado de técnicos anda mesmo que ninguém abra o Sondar. */
-function semeiaTecnicos(s: EscState): void {
+function semeiaTecnicos(s: EscState, largadaOficial = false): void {
   // dá um técnico a cada clube CPU da sua divisão que ainda não tem, tirando
   // do pool da divisão (tecnicos.ts) embaralhado pela semente da carreira.
   // Idempotente: clube já semeado (mesmo com null de "ficou sem") não muda.
@@ -2161,7 +2336,9 @@ function semeiaTecnicos(s: EscState): void {
     const n = map[nomeClube]
     if (!n) continue
     const tt = tecnicoPorNome(n)
-    if (tt && tt.div !== div) { delete map[nomeClube]; curou = true }
+    // Brasil Oficial: categoria é da pessoa, não da divisão real do clube.
+    // Um acesso/queda não desfaz contrato nem troca técnico já contratado.
+    if (!s.oficial && !carreiraSoloFutebol(s) && !gestaoAtiva(s) && tt && tt.div !== div) { delete map[nomeClube]; curou = true } // 🌐 07/12: gestão da carreira online também conserva
   }
   // 🕵️ OS CLUBES QUE GANHAM TÉCNICO = OS DA SUA DIVISÃO DE VERDADE (13/09).
   // Palavras do Diego: *"eu subi pra série D e depois pra série C e continuou os
@@ -2176,7 +2353,7 @@ function semeiaTecnicos(s: EscState): void {
   for (const [k, v] of Object.entries(s.careerPlacements ?? {})) if (v === div && !/^m\d+$/.test(k)) naMinhaDiv.add(newestTeamName(k))
   const rivaisTime = new Set((s.careerRivals ?? []).map(r => newestTeamName(r.team)))
   for (const m of s.managers) {
-    if (m.isHuman) continue
+    if (m.isHuman) { if (largadaOficial && s.oficial) naMinhaDiv.add(m.teamName); continue }
     const dm = s.careerPlacements?.[`m${m.id}`]
     if (dm === div || m.auctionOnly || rivaisTime.has(newestTeamName(m.teamName))) naMinhaDiv.add(m.teamName)
   }
@@ -2195,7 +2372,7 @@ function semeiaTecnicos(s: EscState): void {
   const gente = new Set(s.managers.filter(m => m.isHuman).map(m => m.teamName))
   let soltou = false
   for (const nomeClube of Object.keys(map)) {
-    if (gente.has(nomeClube) || naMinhaDiv.has(nomeClube)) continue
+    if (s.oficial || carreiraSoloFutebol(s) || gestaoAtiva(s) || gente.has(nomeClube) || naMinhaDiv.has(nomeClube)) continue
     delete map[nomeClube]; delete desde[nomeClube]; delete ctAll[nomeClube]; soltou = true
   }
   const usados = new Set(Object.values(map).filter((x): x is string => !!x))
@@ -2203,14 +2380,33 @@ function semeiaTecnicos(s: EscState): void {
   const rng = mulberry((s.seed ^ (div.charCodeAt(0) * 131)) | 0)
   for (let i = livres.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [livres[i], livres[j]] = [livres[j], livres[i]] }
   const clubes = [...naMinhaDiv].sort()
+  // Só preenche vagas: saves existentes não recebem substituição de treinador.
+  // Reserva todo vínculo antes do sorteio, mantendo uma pessoa por carreira.
+  const vinculados = s.oficial && s.sport !== 'basquete'
+    ? distribuiVinculosTecnicos(clubes.filter(c => !map[c]), Object.values(map).filter((n): n is string => !!n))
+    : {}
+  const reservados = new Set(Object.values(vinculados))
+  for (let i = livres.length - 1; i >= 0; i--) if (reservados.has(livres[i])) livres.splice(i, 1)
   let mudou = soltou
   // clube sem técnico (chave nova OU `null` de quando o mercado estava vazio) pega um
   // livre, se houver; se não houver ninguém livre, fica `null` como antes
   for (const c of clubes) {
     if (map[c]) continue
-    const n = livres.shift() ?? null
+    const n = vinculados[c] ?? livres.shift() ?? null
     if (!n && c in map) continue
     map[c] = n; desde[c] = { t: s.seasonNo, r: s.round }; mudou = true
+    if (largadaOficial && s.oficial && n) {
+      // Comissão herdada com o clube: valor de referência para salário e
+      // renovação, sem cobrar uma contratação que o usuário não fez.
+      const tt = tecnicoPorNome(n)
+      s.careerTecnicoPago = { ...(s.careerTecnicoPago ?? {}), [n]: pisoTecnico(tt?.div ?? div, true) }
+      // A formação da casa é do clube, inclusive CPU: mantém o XI inicial
+      // válido quando o treinador herdado não domina o esquema que já usavam.
+      const gestor = s.managers.find(m => m.teamName === c)
+      if (gestor && tt && !fichaDoTecnico(tt).formacoes.includes(formacaoAtual(gestor).rotulo)) {
+        s.careerFormacaoExtra = { ...(s.careerFormacaoExtra ?? {}), [c]: formacaoAtual(gestor).rotulo }
+      }
+    }
   }
   if (curou) {
     // o contrato do técnico velho não vale pro novo: reescalona igual aos outros
@@ -2226,7 +2422,7 @@ function semeiaTecnicos(s: EscState): void {
     if (!n || ctAll[c] != null) continue
     let h = 0
     for (const ch of n + c) h = (h * 31 + ch.charCodeAt(0)) | 0
-    ctAll[c] = s.seasonNo + ((h >>> 0) % 5) - 1 // -1..+3: alguns já vencidos, resto escalonado
+    ctAll[c] = largadaOficial && gente.has(c) ? s.seasonNo + 4 : s.seasonNo + ((h >>> 0) % 5) - 1 // -1..+3: alguns já vencidos, resto escalonado
     mudou = true
   }
   s.careerTecnicoContrato = ctAll
@@ -2447,10 +2643,64 @@ export function puxaClubesRecentes() {
 // Leilão de Clubes. Agora: no boot e logo depois de cada sala de clubes montada (pra próxima).
 if (typeof window !== 'undefined') { setTimeout(puxaClubesRecentes, 1500) }
 /** 🏳️📅 31/10 (em teste): o leilão de Clubes ganhou dois jeitos de montar o pacote — por SELEÇÃO e por DÉCADA. */
-export type PacoteOpts = { selecao?: boolean; decada?: boolean }
-export const pacoteOptsDe = (s: { leilaoSelecao?: boolean; leilaoDecada?: boolean }): PacoteOpts => ({ selecao: !!s.leilaoSelecao, decada: !!s.leilaoDecada })
+export type PacoteOpts = { selecao?: boolean; decada?: boolean; /** 🏅 25/11: Leilão de Conquistas */ conquistas?: boolean }
+export const pacoteOptsDe = (s: { leilaoSelecao?: boolean; leilaoDecada?: boolean; leilaoConquistas?: boolean }): PacoteOpts => ({ selecao: !!s.leilaoSelecao, decada: !!s.leilaoDecada, conquistas: !!s.leilaoConquistas })
+/** 🏅 LEILÃO DE CONQUISTAS (25/11): o pacote é um TEMA ("Bola de Ouro", "Foi pra Arábia"…) com cartas SORTEADAS do tema.
+ *  Mesmo tamanho do Clubes (vagas + 1), mesmo número de pacotes (pessoas + 1) e mesma convocação depois. Regras e fontes em
+ *  `conquistas.ts`. fame NEUTRO (3) igual ao Clubes: a cor só aparece quando as cartas viram no martelo. */
+// 🔁 25/11: memória das últimas 8 partidas do Leilão de Conquistas (temas por posição + cartas), no aparelho de quem monta o
+// baralho (na sala, o dono). Mesmo jeito do Clubes: a partida mais recente pesa mais; tema/jogador que saiu há pouco vai pro fim.
+const CONQ_MEM_KEY = 'esc-conquistas-recentes-v1'
+const CONQ_MEM_MAX = 8
+type MemConq = { t: string[]; c: string[] }
+let RECENT_CONQ: MemConq[] = (() => {
+  try {
+    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(CONQ_MEM_KEY) : null
+    const arr = raw ? JSON.parse(raw) as MemConq[] : []
+    return Array.isArray(arr) ? arr.filter(m => m && Array.isArray(m.t) && Array.isArray(m.c)).slice(-CONQ_MEM_MAX) : []
+  } catch { return [] }
+})()
+function memoriaConquistas(): MemoriaConquistas {
+  const pesoT = new Map<string, number>(), pesoC = new Map<string, number>()
+  RECENT_CONQ.forEach((m, i) => {
+    const w = (i + 1) / RECENT_CONQ.length
+    for (const k of m.t) pesoT.set(k, (pesoT.get(k) ?? 0) + w)
+    for (const k of m.c) pesoC.set(k, (pesoC.get(k) ?? 0) + w)
+  })
+  return { notaTema: (id, pos) => pesoT.get(`${id}·${pos}`) ?? 0, notaCarta: c => pesoC.get(chaveCartaTema(c)) ?? 0 }
+}
+function buildDeckConquistas(managers: Manager[], rng: () => number, used: Set<string>): Record<Sector, Card[]> {
+  const deck = { GOL: [], LAT: [], ZAG: [], MEI: [], ATA: [] } as Record<Sector, Card[]>
+  const bt = nextBuildTok()
+  const alvo = Math.max(1, managers.length) + 1
+  const mem = memoriaConquistas()
+  const nova: MemConq = { t: [], c: [] }
+  // ⚽🟦 08/12: no futsal só nascem pacotes de Goleiro, Defesa (ZAG = zagueiros + laterais) e Ataque (ATA = atacantes + meias)
+  const fut = managers.some(m => ehFutsal(m.formation))
+  conquistasNoFutsal(fut)
+  for (const pos of SECTORS) {
+    if (fut && (pos === 'LAT' || pos === 'MEI')) continue
+    const need = Math.max(1, ...managers.map(m => baseSlots(m.formation, pos)))
+    const pk = pacotesConquistas(pos, alvo, need + 1, need, rng, c => used.has(ident(c)), mem)
+    for (const p of pk) { nova.t.push(`${p.tema.id}·${pos}`); for (const c of p.cartas) nova.c.push(chaveCartaTema(c)) }
+    pk.forEach((p, i) => {
+      for (const c of p.cartas) used.add(ident(c))
+      const top = [...p.cartas].sort((a, b) => (b.lo + b.hi) - (a.lo + a.hi)).slice(0, need)
+      const lo = Math.round(top.reduce((a, c) => a + c.lo, 0) / top.length)
+      const hi = Math.round(top.reduce((a, c) => a + c.hi, 0) / top.length)
+      deck[pos].push({ id: `pac-${pos}-${i}-${bt}`, name: `${p.tema.pt} #${i + 1}`, club: p.tema.pt, year: 0, pos, fame: 3 as Fame, lo, hi,
+        pacote: { clube: p.tema.pt, conquista: p.tema.id, cartas: p.cartas.map((c, j) => ({ ...c, id: `pc-${pos}-${i}-${j}-${bt}`, pos } as Card)) } })
+    })
+    deck[pos] = shuffle(deck[pos], rng)
+  }
+  conquistasNoFutsal(false)
+  RECENT_CONQ.push(nova); while (RECENT_CONQ.length > CONQ_MEM_MAX) RECENT_CONQ.shift()
+  try { localStorage.setItem(CONQ_MEM_KEY, JSON.stringify(RECENT_CONQ)) } catch { /* sem espaço/privado: fica só na memória */ }
+  return deck
+}
 export function buildDeckClubes(managers: Manager[], rng: () => number, used: Set<string>, opts: PacoteOpts = {}): Record<Sector, Card[]> {
   const nba = ACTIVE_SPORT === 'basquete' // 🏀 pacotes = POSIÇÃO de uma franquia da NBA ("Armadores dos Lakers")
+  if (opts.conquistas && !nba) return buildDeckConquistas(managers, rng, used)
   const RECENTES = nba ? RECENT_CLUBES_NBA : RECENT_CLUBES
   if (typeof window !== 'undefined' && !nba) setTimeout(puxaClubesRecentes, 3000) // atualiza a memória pra PRÓXIMA sala
   const deck = { GOL: [], LAT: [], ZAG: [], MEI: [], ATA: [] } as Record<Sector, Card[]>
@@ -2796,6 +3046,21 @@ export function dicaDoEnigma(card: Card, en = false): string {
 
 // managers que efetivamente brigam no leilão (exclui bots de preenchimento e o
 // 🏛️ MULTICLUBES que está DORMINDO — o 2º clube não-selecionado não dá lance).
+// 🤖 26/11 carreira online (Diego: *"se marcar sem bot, aí o bot N poderia pegar ng no leilão"*): o dono escolheu 0 bots na
+// largada → nenhum clube de máquina dá lance (nem o bot do mercado, nem o dono do jogador sondado). 0 bots = nenhum rival marcado.
+// 🕵️ SONDAR DE AMIGO (Diego, 26/11: *"só reserva… titular protegido… gasta a sondagem… dinheiro vai pro dono… ninguém deu lance volta
+// pro dono… quem sondou tem preferência de igualar… o dono não dá lance"*). Devolve o clube de gente DONO da carta, se ela é RESERVA dele
+// (a mesma conta na tela e no motor). Fora da carreira online, ou carta de bot, ou titular: null.
+export function reservaDeAmigoCo2(s: EscState, cardId: string): Manager | null {
+  if (!s.co2) return null
+  const meuId = s.managers[s.youIdx]?.id
+  const dono = s.managers.find(m => m.isHuman && m.id !== meuId && m.squad.some(c => c.id === cardId))
+  const card = dono?.squad.find(c => c.id === cardId) as WonCard | undefined
+  if (!dono || !card || card.fake || card.cria || card.emprestado) return null
+  const tit = s.co2.tit?.[dono.id] ? new Set(s.co2.tit[dono.id]) : titularesDoClube(dono.squad, dono.formation, s.co2.gavetas.find(g => g.mgrId === dono.id)?.entradas?.xi)
+  return tit.has(String(cardId)) ? null : dono
+}
+function semBotsCo2(state: EscState): boolean { return !!state.co2 && !state.managers.some(m => m.rival && !m.isHuman) }
 function auctioningManagers(managers: Manager[]): Manager[] {
   return managers.filter(m => (m.isHuman || m.auctionRival) && !m.dormindo)
 }
@@ -2955,6 +3220,89 @@ export function travaPisoDoBot(state: EscState, w: Manager | undefined, card: Ca
 
 type BidMap = Map<string, Bid[]>
 
+/** A regra é por clube comprador, inclusive nas revendas. Reaver o próprio listado preserva a posse. */
+/** série em que o clube joga AGORA (manager da sala ou time de fundo). */
+function divDoClubeOficial(s: EscState, clube: string | Manager | undefined): string | undefined {
+  if (clube == null) return undefined
+  const m = typeof clube === 'string' ? s.managers.find(x => x.teamName === clube) : clube
+  if (m) return s.careerPlacements?.[m.marketTeam ?? `m${m.id}`] ?? (m.id === s.managers[s.youIdx]?.id ? divOficialDe(s) ?? undefined : undefined)
+  return typeof clube === 'string' ? s.careerPlacements?.[clube] : undefined
+}
+/** 🇧🇷 29/11 (Diego): *"um time da Série A caiu pra B, C e D com a lenda… alguém pode sondar esse jogador da Série D? Pode, porque esse
+ *  mesmo time está disputando a Série D"*. Jogador que JÁ é de um clube da MESMA série do comprador pode ser sondado/comprado em qualquer
+ *  categoria; a régua da série vale pro resto (carta nova e clube de outra série). `clubeDono` = clube que tem o jogador hoje. */
+// 🪜 06/12 (Diego, Tricolor do Arruda): *"se eu estou na série C, eu só sondo o jogador e técnico da série C mais a série D… quando aparecer
+// no leilão algum jogador que está numa série acima de mim, aparece que ele não quer vir"*. Vale nas DUAS carreiras (tradicional com gestão
+// e Brasil Oficial). Quem JÁ está num clube segue a série do clube (a sua e as de baixo: pode · de cima: "não quer vir"); carta SEM clube
+// (sobra, carta nova) continua com a régua da categoria da série. Antes era só a MESMA série (29/11).
+const RANK_SERIE: Record<string, number> = { A: 4, B: 3, C: 2, D: 1, V: 0 }
+export function clubeAoAlcance(s: EscState, m: Manager, clubeDono: string | Manager): boolean | null {
+  const dd = divDoClubeOficial(s, clubeDono)
+  if (dd == null || RANK_SERIE[dd] == null) return null // clube fora da pirâmide: decide a categoria
+  const div = s.careerPlacements?.[m.marketTeam ?? `m${m.id}`] ?? divOficialDe(s) ?? 'D'
+  return RANK_SERIE[dd] <= (RANK_SERIE[div] ?? 1)
+}
+export function contratacaoOficialPermitida(s: EscState, m: Manager, c: Card, clubeDono?: string | Manager): boolean {
+  // 🌐 07/12 (Diego: "tudo que fizemos pro carreira… Tb pro carreira online"): na carreira online vale a régua da SÉRIE —
+  // clube de série acima da sua "não quer vir". (A categoria por série da gestão segue fora da online por enquanto.)
+  if (s.co2 && !gestaoAtiva(s)) { if (c.seller === m.id || clubeDono == null) return true; return clubeAoAlcance(s, m, clubeDono) ?? true }
+  if (!(s.oficial || gestaoAtiva(s)) || s.onlineMode === 'online' || c.seller === m.id) return true
+  const div = s.careerPlacements?.[m.marketTeam ?? `m${m.id}`] ?? divOficialDe(s) ?? 'D'
+  if (clubeDono != null) { const ok = clubeAoAlcance(s, m, clubeDono); if (ok != null) return ok }
+  return elegivelGestao(s,div,c)
+}
+/** 🔨 29/11 (Tricolor do Arruda, repescagem do Oficial): pode dar lance NESTA carta do leilão? Régua ÚNICA do motor, do bot e da tela.
+ *  No Brasil Oficial, carta que um clube da série SOLTOU (tem vendedor) entra em qualquer categoria e qualquer um pode comprar — regra do
+ *  Diego de 18/11 (*"se o jogador já tava na série, ele pode sim aparecer"*). Carta NOVA (sem vendedor) segue a categoria da série. */
+export function lancePermitido(s: EscState, m: Manager, c: Card): boolean {
+  // 🧢 06/12: a carta do TÉCNICO no pregão tem categoria de mentira (fame 1) — quem manda é o clube dele; sem clube = livre, pode
+  if (c.id.startsWith('tec:')) {
+    if (!(s.oficial || gestaoAtiva(s) || s.co2) || s.onlineMode === 'online' || !c.club || c.club === 'Sem clube') return true
+    return clubeAoAlcance(s, m, c.club) ?? true
+  }
+  const vendedor = c.seller != null ? s.managers.find(x => x.id === c.seller) : undefined
+  const origem = c.origemClube // sondado de time de fundo: o clube de onde veio
+  return contratacaoOficialPermitida(s, m, c, vendedor ?? origem) // clube da sua série ou de baixo → pode em qualquer categoria
+}
+/** o que a tela escreve quando a carta não serve pra este clube (lenda só na A, etc.) */
+export function motivoCategoriaOficial(s: EscState, m: Manager, c: Card): { pt: string; en: string } | null {
+  if (lancePermitido(s, m, c)) return null
+  // 🎭 29/11 (Diego): nada de contar a regra da série — o jogador "não tem interesse" por enquanto.
+  return { pt: 'Ele não tem interesse em jogar no seu clube por enquanto', en: "He isn't interested in joining your club for now" }
+}
+function elegivelGestao(s:EscState,div:string,c:Pick<Card,'fame'|'promessa'|'club'>):boolean{
+ return s.oficial?cartaDeClubeBrasileiro(c)&&categoriaOficialOk(div,c):!s.escadaOn||!!s.escadaLivre||escadaAllows((['A','B','C','D','V'].includes(div)?div:'V') as EscadaDiv,c)
+}
+/** Stored contracts for background clubs, preserving traditional signing prices. */
+function garanteContratosGestao(s:EscState):void{
+ // 🌐 07/12 carreira online: o DONO já registra os contratos ao abrir a virada que carimbou a gestão (base = temporada em que ela
+ // liga). Assim as cartas chegam nos outros aparelhos com o MESMO contrato pela foto da virada — ninguém sorteia por conta própria.
+ const co2Antes=!gestaoAtiva(s)&&carreiraOnlineFutebol(s)&&!!s.co2?.comanda&&!s.co2.espelho&&s.careerManagementSince!=null
+ if((!gestaoAtiva(s)&&!co2Antes)||s.oficial||!s.contratosOn)return
+ const base=co2Antes?s.careerManagementSince!:s.seasonNo
+ const completa=(c:Card)=>{const w=c as WonCard;if(ehFake(c)||w.cria||w.emprestado||w.contratoAte!=null)return;let h=s.seed>>>0;for(const ch of ident(c))h=Math.imul(h^ch.charCodeAt(0),31)>>>0;w.contratoAte=base+4+h%5}
+ for(const m of s.managers)for(const c of m.squad)completa(c)
+ for(const sq of Object.values(s.cpuSquads??{}))for(const c of sq)completa(c)
+}
+
+/** Prospective, idempotente. Nunca altera resultados, preço pago ou contratos já registrados. */
+export function garanteEconomiaOficial(s: EscState): void {
+  if (!s.oficial || s.onlineMode === 'online') return
+  s.oficial.economiaDesde ??= (s.seasonNo ?? 1) + (s.round > 0 || s.oficialEstaduais?.some(e => e.temporada === s.seasonNo) ? 1 : 0)
+  const ajusta = (c: Card): Card => {
+    if (ehFake(c) || (c as WonCard).cria) return c
+    if (c.valorBaseCarreira == null) c.valorBaseCarreira = referenciaAtleta(c)
+    const won = c as WonCard
+    if (s.contratosOn && won.contratoAte == null && !won.emprestado) {
+      let h = s.seed >>> 0; for (const ch of ident(c)) h = Math.imul(h ^ ch.charCodeAt(0), 31) >>> 0
+      won.contratoAte = Math.max(s.seasonNo ?? 1, s.oficial!.economiaDesde ?? 1) + 4 + h % 5
+    }
+    return c
+  }
+  for (const m of s.managers) m.squad = m.squad.map(c => ajusta(c) as WonCard)
+  if (s.cpuSquads) for (const name of Object.keys(s.cpuSquads)) s.cpuSquads[name] = s.cpuSquads[name].map(ajusta)
+}
+
 function pushBid(map: BidMap, cardId: string, bid: Bid) {
   const list = map.get(cardId) ?? []
   list.push(bid)
@@ -2978,70 +3326,21 @@ export function mesmoDono(state: EscState, buyerId: number, sellerId: number | u
 // Empate no MAIOR lance elegível (≥2 técnicos) não decide na hora: a carta
 // entra na fila de desempate (ties) com vencedor pendente — quem resolve é o
 // re-lance cego (ver resolveOneTiebreak). Sem empate, decide aqui mesmo.
-function resolve(cards: Card[], bidMap: BidMap, managers: Manager[], via: 'leilao' | 'repescagem', reforco = false, sameOwner: (buyerId: number, sellerId: number) => boolean = (b, sl) => b === sl): { queue: ResolvedCard[]; unsold: Card[]; ties: TieBreak[] } {
-  const byPot = [...cards].sort((a, b) => {
-    const pa = (bidMap.get(a.id) ?? []).reduce((s, x) => s + x.amount, 0)
-    const pb = (bidMap.get(b.id) ?? []).reduce((s, x) => s + x.amount, 0)
-    return pa - pb
+function resolve(cards: Card[], bidMap: BidMap, managers: Manager[], via: 'leilao' | 'repescagem', reforco = false, sameOwner: (buyerId: number, sellerId: number) => boolean = (b, sl) => b === sl, eligible: (m: Manager, c: Card) => boolean = () => true): { queue: ResolvedCard[]; unsold: Card[]; ties: TieBreak[] } {
+  const result = resolveLots(cards, bidMap, {
+    floor: card => (card as {paid?:number}).paid ?? 0,
+    accepts: (card, bid) => {
+      const m = managers.find(x => x.id === bid.mgr)!
+      const exDono = card.semContrato ? card.seller : undefined
+      return eligible(m, card) && (openSlots(m, card.pos) > 0 || (!!bid.reforco && !m.isHuman)) && m.money >= bid.amount && !(exDono != null && sameOwner(m.id, exDono)) && !(card.sondadoPor != null && card.seller === m.id) // 🕵️ o dono não dá lance no próprio reserva sondado
+    },
+    buy: (card, winner, amount) => {
+      const m = managers.find(x => x.id === winner)!
+      m.money = Math.max(0, m.money - amount)
+      m.squad.push({ ...card, paid: amount, buyPrice: amount, via, semContrato: undefined, tetoOficial: undefined, sondadoPor: undefined, paidAntes: undefined, contratoAte: undefined, ...(reforco && m.isHuman ? { reforco: true } : {}) } as WonCard)
+    },
   })
-  const queue: ResolvedCard[] = []
-  const unsold: Card[] = []
-  const ties: TieBreak[] = []
-  for (const card of byPot) {
-    // PISO: jogador listado no mercado (carreira online) vale no mínimo o que foi
-    // pago por ele (card.paid). Carta nova do baralho não tem piso (paid = 0).
-    const floor = (card as { paid?: number }).paid ?? 0
-    const sorted = (bidMap.get(card.id) ?? []).slice().sort((a, b) => b.amount - a.amount)
-    if (sorted.length === 0) {
-      unsold.push(card)
-      queue.push({ card, bids: [], winner: null, paid: 0, voided: [] })
-      continue
-    }
-    // pula do topo pra baixo os inelegíveis (setor cheio / sem dinheiro / abaixo
-    // do piso / ex-dono de contrato vencido): anulados
-    // 📝 ANTI-MALANDRAGEM (Diego 03/08): quem DEIXOU O CONTRATO VENCER não pode
-    // recomprar o próprio jogador neste leilão (senão "renovava" barato pelo
-    // pregão). Só volta a poder se OUTRO clube levar e ele reaparecer um dia.
-    const exDono = (card as { semContrato?: boolean }).semContrato ? (card as { seller?: number }).seller : undefined
-    const voided: number[] = []
-    let i = 0
-    for (; i < sorted.length; i++) {
-      const m = managers.find(x => x.id === sorted[i].mgr)!
-      // 🔁 lance de reforço de bot (elenco cheio) vale sem vaga aberta — o pior da posição vai a leilão depois (`marcaAVender`)
-      const temVaga = openSlots(m, card.pos) > 0 || (!!sorted[i].reforco && !m.isHuman)
-      if (!temVaga || m.money < sorted[i].amount || sorted[i].amount < floor || (exDono != null && sameOwner(m.id, exDono))) { voided.push(sorted[i].mgr); continue }
-      break
-    }
-    if (i >= sorted.length) { // ninguém elegível
-      unsold.push(card)
-      queue.push({ card, bids: sorted, winner: null, paid: 0, voided })
-      continue
-    }
-    const top = sorted[i].amount
-    // entre os elegíveis, quem também está no valor do topo?
-    const tiedTop: number[] = []
-    for (let j = i; j < sorted.length && sorted[j].amount === top; j++) {
-      const m = managers.find(x => x.id === sorted[j].mgr)!
-      if ((openSlots(m, card.pos) > 0 || (!!sorted[j].reforco && !m.isHuman)) && m.money >= top && !(exDono != null && sameOwner(m.id, exDono))) tiedTop.push(sorted[j].mgr)
-    }
-    if (tiedTop.length >= 2) {
-      // empate no topo → desempate (vencedor decidido depois). Sem dedução aqui.
-      ties.push({ cardId: card.id, card, amount: top, managers: tiedTop, submitted: [], winner: null, paid: 0, viaRoulette: false, via })
-      queue.push({ card, bids: sorted, winner: null, paid: 0, voided })
-      continue
-    }
-    // vencedor único: fecha na hora
-    const wid = tiedTop[0]
-    const m = managers.find(x => x.id === wid)!
-    // 🛟 piso: comprar no leilão NUNCA deixa a caixa negativa. O envelope já foi
-    // conferido antes, então isto é a segunda rede — se um dia entrar um caminho
-    // novo de lance, ele não consegue mais criar dívida do nada.
-    m.money = Math.max(0, m.money - top)
-    // 📝 clube novo = contrato novo: limpa selo/prazo — a próxima cerimônia sorteia 5-10
-    m.squad.push({ ...card, paid: top, buyPrice: top, via, semContrato: undefined, tetoOficial: undefined, contratoAte: undefined, ...(reforco && m.isHuman ? { reforco: true } : {}) } as WonCard)
-    queue.push({ card, bids: sorted, winner: wid, paid: top, voided })
-  }
-  return { queue, unsold, ties }
+  return { ...result, ties: result.ties.map(tb => ({ ...tb, cardId: tb.card.id, submitted: [], winner: null, paid: 0, viaRoulette: false, via })) }
 }
 
 // resolve UMA disputa de desempate: junta os re-lances (humanos já enviados +
@@ -3060,14 +3359,12 @@ function resolveOneTiebreak(state: EscState, tb: TieBreak, rng: () => number, so
     v = Math.min(m.money, Math.max(tb.amount, Math.round(v))) // trava: ≥ piso e ≤ dinheiro
     amounts[id] = v
   }
-  const max = Math.max(...tb.managers.map(id => amounts[id]))
-  const top = tb.managers.filter(id => amounts[id] === max)
-  let winner: number
-  if (top.length === 1) { winner = top[0]; tb.viaRoulette = false }
-  else { winner = top[Math.floor(rng() * top.length)]; tb.viaRoulette = true } // empatou de novo → roleta
+  const decision = rebidWinner(tb.managers, amounts, rng)
+  const max = decision.amount, winner = decision.winner
+  tb.viaRoulette = decision.roulette
   const m = state.managers.find(x => x.id === winner)!
   m.money = Math.max(0, m.money - max) // 🛟 mesmo piso do leilão: compra não vira dívida
-  m.squad.push({ ...tb.card, paid: max, buyPrice: max, via: tb.via, semContrato: undefined, tetoOficial: undefined, contratoAte: undefined, ...(state.reserveAuction && m.isHuman ? { reforco: true } : {}) } as WonCard)
+  m.squad.push({ ...tb.card, paid: max, buyPrice: max, via: tb.via, semContrato: undefined, tetoOficial: undefined, sondadoPor: undefined, paidAntes: undefined, contratoAte: undefined, ...(state.reserveAuction && m.isHuman ? { reforco: true } : {}) } as WonCard)
   if (m.isHuman) logFin(state, 'buy', `🛒 ${tb.card.name}`, -max, { player: tb.card.name, pos: tb.card.pos }, m.id) // 🧾 compra no desempate
   anotaMercado(state, m, tb.card, max, 'desempate') // 💸 mercado da temporada (Central)
   voltaCriaSeSobrou(state, m, tb.card.pos) // 🌱 reforço chegou pelo desempate: o guri volta pra base
@@ -3217,6 +3514,11 @@ function calendarioDaLiga(s: EscState): [number, number][][] {
 }
 
 interface TeamForm { atk: number; def: number; inspired: string | null }
+/** ⚽🟦 o que cada formação do futsal dá [ataque, defesa] — pouco, do tamanho da tática (retranca/ataque dão ±4/3). A soma é parecida
+ *  em todas: nenhuma é "a melhor", cada uma puxa pra um lado. A tela (`futsal-campinho.tsx`) mostra o MESMO número. */
+export const FUTSAL_PESO: Record<string, [number, number]> = {
+  'fs-2-2': [1, 1], 'fs-1-2-1': [1.5, 0.5], 'fs-3-1': [-2, 4], 'fs-1-3': [4, -2], 'fs-2-1-1': [0, 2], 'fs-1-1-2': [2.5, -0.5],
+}
 
 function rollManagerForm(m: Manager, tactic: Tactic, oppTactic: Tactic, rng: () => number): TeamForm {
   const rolls = m.squad.map(c => ({ c, lvl: c.lo + rng() * (c.hi - c.lo) }))
@@ -3231,9 +3533,13 @@ function rollManagerForm(m: Manager, tactic: Tactic, oppTactic: Tactic, rng: () 
     const min = Math.min(...s.map(r => r.lvl))
     return avg - (avg - min) * 0.35
   }
-  const gol = sector('GOL'), lat = sector('LAT'), zag = sector('ZAG'), mei = sector('MEI'), ata = sector('ATA')
+  const gol = sector('GOL'), zag = sector('ZAG'), ata = sector('ATA')
+  // ⚽🟦 futsal: não existe lateral nem meia — a Defesa faz o papel dos dois atrás e o Ataque na frente (sem isto as duas vagas
+  // vazias valiam 40 pra todo mundo e o jogo saía travado). E a FORMAÇÃO pesa: fechado segura mais, pra cima ataca mais.
+  const fz = ehFutsal(m.formation), lat = fz ? zag : sector('LAT'), mei = fz ? ata : sector('MEI')
   let atk = ata * 0.45 + mei * 0.35 + lat * 0.20
   let def = gol * 0.30 + zag * 0.40 + lat * 0.15 + mei * 0.15
+  if (fz) { const [fa, fd] = FUTSAL_PESO[m.formation] ?? [0, 0]; atk += fa + 2; def += fd }
   if (tactic === 'retranca') { def += 4; atk -= 3 }
   if (tactic === 'ataque') { atk += 4; def -= 3 }
   if (tactic === 'equilibrio') { atk += 1; def += 1 }
@@ -3246,7 +3552,7 @@ function rollManagerForm(m: Manager, tactic: Tactic, oppTactic: Tactic, rng: () 
 
 // força "de base" de um time (sem sorte/tática): usa o nível MÉDIO de cada
 // carta. Serve pra comparar humanos x bots e calibrar a dificuldade do CPU.
-function midPower(m: Manager): { atk: number; def: number } {
+export function midPower(m: Manager): { atk: number; def: number } {
   const rolls = m.squad.map(c => ({ pos: c.pos, lvl: (c.lo + c.hi) / 2 }))
   const sector = (pos: Sector): number => {
     const s = rolls.filter(r => r.pos === pos)
@@ -3255,7 +3561,8 @@ function midPower(m: Manager): { atk: number; def: number } {
     const min = Math.min(...s.map(r => r.lvl))
     return avg - (avg - min) * 0.35
   }
-  const gol = sector('GOL'), lat = sector('LAT'), zag = sector('ZAG'), mei = sector('MEI'), ata = sector('ATA')
+  const gol = sector('GOL'), zag = sector('ZAG'), ata = sector('ATA')
+  const fz = ehFutsal(m.formation), lat = fz ? zag : sector('LAT'), mei = fz ? ata : sector('MEI') // ⚽🟦 futsal (ver `rollManagerForm`)
   return { atk: ata * 0.45 + mei * 0.35 + lat * 0.20, def: gol * 0.30 + zag * 0.40 + lat * 0.15 + mei * 0.15 }
 }
 
@@ -4499,6 +4806,9 @@ export function elencoConvidado(state: EscState, teamId: number): WonCard[] {
   if (teamId < LIBERTA_ID0 || (!ch && !lb)) return []
   const convidados = [...(lb?.times ?? []), ...(ch?.times ?? [])].filter(t => !t.isManager && t.id >= LIBERTA_ID0).sort((a, b) => a.id - b.id)
   if (!convidados.some(t => t.id === teamId)) return []
+  // 🌍 SÓ SUPER MUNDIAL (26/11): o clube de verdade joga com as cartas DELE (os 11 melhores), nunca com cartas emprestadas
+  const real = lb?.times.find(t => t.id === teamId)?.clubeReal
+  if (real) return xiDaMaquinaClube(real).xi.map((c, i) => ({ name: c.name, club: c.club, year: c.year, fame: c.fame, lo: c.lo, hi: c.hi, pos: c.sec, id: `smr-${teamId}-${i}`, paid: 0 } as WonCard))
   const dono = new Set<string>()
   for (const m of state.managers) for (const c of m.squad) dono.add(`${c.name}|${c.club}|${c.year}`)
   const chave = `${state.seed}|${convidados.map(t => t.name).join(',')}|${dono.size}`
@@ -4958,7 +5268,7 @@ export function libertaGrupo(lb: LibertaState, g: number): LibertaTeam[] {
 // 🥅 joga UMA rodada de grupo (16 jogos de uma vez, um por confronto)
 function playLibertaRodada(s: EscState) {
   const lb = s.liberta
-  if (!lb || lb.fase !== 'grupos' || lb.rodada >= 6) return
+  if (!lb || lb.fase !== 'grupos' || lb.rodada >= (lb.rodadas ?? 6)) return
   const rng = mulberry((s.seed ^ (0x11BE47A + lb.rodada * 7919)) >>> 0)
   const res: MatchResult[] = []
   if (!lb.scorers) lb.scorers = [] // saves antigos sem o campo
@@ -4990,7 +5300,7 @@ function playLibertaRodada(s: EscState) {
     if (galera.length) s.news = [...galera, ...s.news].slice(0, 12)
   }
   // acabou a fase de grupos → semeia as OITAVAS com os 2 primeiros de cada grupo
-  if (lb.rodada >= 6) {
+  if (lb.rodada >= (lb.rodadas ?? 6)) {
     lb.fase = 'mata'
     const primeiros: LibertaTeam[] = [], segundos: LibertaTeam[] = []
     for (let g = 0; g < 8; g++) { const cl = libertaGrupo(lb, g); if (cl[0]) primeiros.push(cl[0]); if (cl[1]) segundos.push(cl[1]) }
@@ -5003,13 +5313,99 @@ function playLibertaRodada(s: EscState) {
     }
     // 1º de um grupo pega o 2º de OUTRO (nunca do mesmo) — regra de verdade
     const mk = (a: LibertaTeam, b: LibertaTeam): QuickCopaTie => ({ aId: a.id, bId: b.id, aName: a.name, bName: b.name, legs: [], winner: null })
-    const ties = primeiros.map((p, i) => mk(p, segundos[(i + 1) % 8]))
+    // 🌍 Só Super Mundial: a chave fixa do Mundial de 2025 (1A×2B, 1C×2D, 1E×2F, 1G×2H | 1B×2A, 1D×2C, 1F×2E, 1H×2G)
+    const ties = lb.superMundial
+      ? CHAVE_OITAVAS_MUNDIAL.map(([g1, g2]) => mk(primeiros[g1], segundos[g2]))
+      : primeiros.map((p, i) => mk(p, segundos[(i + 1) % 8]))
     s.quickCopa = { phase: 'oitavas', ties, legIdx: 0, bracket: [], scorers: lb.scorers ?? [], assists: lb.assists ?? [] }
-    s.news = ['🌎 Fim da fase de grupos — chegaram as OITAVAS da Libertadores!']
+    s.news = [lb.superMundial ? tr('🌍 Fim da fase de grupos — chegaram as OITAVAS do Super Mundial! Tudo em jogo único.', '🌍 Group stage over — the Super Club World Cup ROUND OF 16 is here! Every game is one-off.') : '🌎 Fim da fase de grupos — chegaram as OITAVAS da Libertadores!']
     // ▶️ o mata-mata roda no MESMO motor da Copa dos 8, que vive na tela da
     // temporada. Volta pra lá com quickCopa semeado e a Copa começa sozinha.
     s.screen = 'season'
   }
+}
+
+// ─── 🌍 SÓ SUPER MUNDIAL (26/11, Diego: *"eu quero os dois… as duas formas"*) ─────────────────
+// O irmão "com o seu time" da Liga + Super Mundial: sem liga, acabou o leilão e o HOST monta o Mundial de Clubes no formato de
+// 2025 — os times de GENTE da sala (até 32) e, completando, os clubes REAIS daquele Mundial, cada um com as
+// próprias cartas (`elencoConvidado` → `xiDaMaquinaClube`). 8 grupos de 4 em turno ÚNICO, passam 2, oitavas na chave de 2025 e
+// tudo em jogo único (`PLAY_COPA_LEG`). Reusa a máquina da Libertadores da sala (fase de grupos na tela 'liberta' + o mata-mata
+// da Copa), com duas marcas: `rodadas: 3` e `superMundial`.
+// 📏 FORÇA dos clubes reais — a REGRA DA COPA DO MUNDO (Diego 26/11: *"dar uma analisada na força dos bots… deixar muito parecido
+// conforme a regra da Copa do Mundo"*): o clube da máquina joga com os 11 MELHORES dele, na mesma conta de força setor a setor do
+// time de gente (`midPower`), e, igual às seleções pequenas da máquina na Copa (`MAQUINA2`), quem NUNCA foi campeão do mundo de
+// clubes perde 1 de nível em cada carta. Medido em 26/11: o XI de verdade vai de 58 (Auckland) a 95 (Real), e um time BOM de
+// leilão fica em 74–80 — sem régua o Real atropelava a sala. Então a força vai pra régua da sala (58 → 58 · 95 → 80, a mesma faixa
+// dos convidados da Libertadores com o seu time), mantendo a ORDEM de verdade, e leva o mesmo ajuste de sala dos bots.
+export const SUPER_MUNDIAL_ID0 = 2600 // ids dos clubes reais (não colidem com a liga, a Liberta 900+ e a Champions 1800+)
+export const CHAVE_OITAVAS_MUNDIAL: [number, number][] = [[0, 1], [2, 3], [4, 5], [6, 7], [1, 0], [3, 2], [5, 4], [7, 6]]
+// os campeões do mundo de clubes (Intercontinental/Mundial FIFA) entre os 32 de 2025 — a lista é fixa, igual às "seleções grandes"
+export const CAMPEOES_DO_MUNDO_CLUBES = new Set(['Real Madrid', 'Bayern', 'Inter', 'Juventus', 'Chelsea', 'Man City', 'Porto', 'Dortmund', 'Atlético de Madrid', 'Flamengo', 'River Plate', 'Boca Juniors'])
+export function forcaClubeReal(clube: string, naRegua = true): { atk: number; def: number } {
+  const menos = CAMPEOES_DO_MUNDO_CLUBES.has(clube) ? 0 : 1
+  const xi = xiDaMaquinaClube(clube).xi.map(c => ({ pos: c.sec, lvl: (c.lo + c.hi) / 2 - menos }))
+  const sector = (pos: Sector): number => {
+    const s = xi.filter(r => r.pos === pos)
+    if (!s.length) return 40
+    const avg = s.reduce((x, r) => x + r.lvl, 0) / s.length
+    return avg - (avg - Math.min(...s.map(r => r.lvl))) * 0.35
+  }
+  const gol = sector('GOL'), lat = sector('LAT'), zag = sector('ZAG'), mei = sector('MEI'), ata = sector('ATA')
+  const atk = ata * 0.45 + mei * 0.35 + lat * 0.20, def = gol * 0.30 + zag * 0.40 + lat * 0.15 + mei * 0.15
+  const regua = (f: number) => Math.round((58 + Math.max(0, Math.min(1, (f - 58) / 37)) * 22) * 10) / 10
+  return naRegua ? { atk: regua(atk), def: regua(def) } : { atk, def }
+}
+function seedSuperMundial(league: LeagueTeam[], gente: Manager[], rng: () => number, degrau = 0): LibertaState {
+  const humanos = new Set(gente.map(m => m.id))
+  // só os times de GENTE entram (os rivais-bot do leilão ficam de fora): a vaga deles é palco pros clubes de verdade
+  const daSala = league.filter(t => t.isManager && humanos.has(t.id)).slice(0, 32)
+  const nomes = new Set(daSala.map(t => t.name.toLowerCase()))
+  const reais = MUNDIAL_CLUBES.map(c => c.clube).filter(c => !nomes.has(c.toLowerCase()))
+    .map(c => ({ c, f: forcaDoClube(c) })).sort((a, b) => b.f - a.f || a.c.localeCompare(b.c)).slice(0, 32 - daSala.length)
+  const zero = { pts: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0 }
+  const times: LibertaTeam[] = []
+  daSala.forEach(t => times.push({ id: t.id, name: t.name, pote: 1, grupo: 0, isManager: true, baseAtk: t.baseAtk, baseDef: t.baseDef, ...zero }))
+  reais.forEach(({ c }, i) => { const f = forcaClubeReal(c); times.push({ id: SUPER_MUNDIAL_ID0 + i, name: c, clubeReal: c, pote: 1, grupo: 0, isManager: false, baseAtk: f.atk + degrau, baseDef: f.def + degrau, ...zero }) })
+  // 🎱 potes pela força (gente pela força do elenco; clube real pela régua acima) e a regra da FIFA: confederação repetida no
+  // grupo só a Europa, no máximo 2 (time da sala não tem confederação). Não fechou em 300 tentativas → potes sem a regra.
+  // pote pela força que VALE no jogo: gente pelo elenco (`midPower`), clube real pelas cartas dele
+  const forcaDe = new Map<number, number>(gente.map(m => { const p = midPower(m); return [m.id, p.atk + p.def] }))
+  const forca = (t: LibertaTeam) => forcaDe.get(t.id) ?? (t.baseAtk + t.baseDef)
+  const ord = [...times].sort((a, b) => forca(b) - forca(a) || a.id - b.id)
+  const conf = (t: LibertaTeam) => (t.clubeReal ? confedDoClube(t.clubeReal) : '?')
+  const cabe = (g: LibertaTeam[], t: LibertaTeam) => { const c = conf(t); if (c === '?') return true; const n = g.filter(x => conf(x) === c).length; return c === 'UEFA' ? n < 2 : n === 0 }
+  let grupos: LibertaTeam[][] | null = null
+  for (let tent = 0; tent < 300 && !grupos; tent++) {
+    const gs: LibertaTeam[][] = Array.from({ length: 8 }, () => [])
+    let ok = true
+    for (let pote = 0; pote < 4 && ok; pote++) {
+      for (const t of shuffle(ord.slice(pote * 8, pote * 8 + 8), rng)) {
+        const g = gs.find(x => x.length === pote && cabe(x, t))
+        if (!g) { ok = false; break }
+        g.push(t)
+      }
+    }
+    if (ok) grupos = gs
+  }
+  if (!grupos) { grupos = Array.from({ length: 8 }, () => []); for (let pote = 0; pote < 4; pote++) ord.slice(pote * 8, pote * 8 + 8).forEach((t, i) => grupos![i].push(t)) }
+  grupos.forEach((g, gi) => g.forEach((t, k) => { t.grupo = gi; t.pote = (k + 1) as 1 | 2 | 3 | 4 }))
+  // calendário: turno único (3 rodadas × 2 jogos por grupo), os 8 grupos andando juntos
+  const TURNO: [number, number][][] = [[[0, 1], [2, 3]], [[2, 0], [1, 3]], [[3, 0], [1, 2]]]
+  const fixtures: [number, number][][] = TURNO.map(rd => grupos!.flatMap(g => rd.map(([x, y]) => [g[x].id, g[y].id] as [number, number])))
+  return { fase: 'grupos', times: grupos.flat(), rodada: 0, rodadas: 3, superMundial: true, fixtures, lastResults: [] }
+}
+/** o modo é "Só Super Mundial" e a temporada ACABOU de ser montada: pula a liga e abre a fase de grupos (igual à Só Champions).
+ *  Só o HOST monta no online; nunca na carreira nem no basquete. Sala com menos de 1 time de gente não abre. */
+function abreSuperMundialSePrecisa(s: EscState) {
+  if (s.copaMode !== 'supermundial' || s.screen !== 'season') return
+  if ((s.onlineMode === 'online' && !s.isHost) || s.careerOnline || s.careerDivision || s.sport === 'basquete') return
+  if (s.round !== 0 || !s.league.length) return
+  // 🧹 rodada 0 = qualquer copa no estado é resto da partida anterior (lição da Só Champions, 25/09)
+  s.champions = null; s.quickCopa = null; s.liberta = null
+  s.liberta = seedSuperMundial(s.league, s.managers.filter(m => m.isHuman), mulberry((s.seed ^ 0x5D1A1) >>> 0), escalaDe(s).convidado)
+  s.round = s.fixtures.length // a liga fica "encerrada" sem ser jogada — é o que o mata-mata espera
+  s.news = [tr('🌍 Direto pro SUPER MUNDIAL! 32 clubes no formato de 2025 — os times da sala e, completando, os clubes de verdade daquele Mundial.', '🌍 Straight into the SUPER CLUB WORLD CUP! 32 clubs in the 2025 format — the room\'s teams and, to complete it, the real clubs from that tournament.')]
+  s.screen = 'liberta'
 }
 
 // ─── ⭐ CHAMPIONS LEGENDS (modo rápido) ─────────────────────────────────────
@@ -5834,8 +6230,9 @@ export function monteLocked(state: EscState, m: Manager, c: Card): boolean {
 // verde, aceso, que não fazia nada — o pior tipo de trava, porque não explica nada.
 // Agora existe UM lugar só que decide, e ele devolve o PORQUÊ; a tela mostra o motivo
 // e o caminho, que é a regra da casa pra toda trava.
-export type MonteBloqueio = null | 'vaga' | 'reservado' | 'semcontrato' | 'caixa'
+export type MonteBloqueio = null | 'vaga' | 'reservado' | 'semcontrato' | 'caixa' | 'categoria'
 export function monteBloqueio(state: EscState, m: Manager, c: Card): MonteBloqueio {
+  if (!lancePermitido(state, m, c)) return 'categoria'
   const open = state.careerOnline ? careerOpenSlots(m, c.pos) : openSlots(m, c.pos)
   if (open <= 0) return 'vaga'                       // some da lista (não é novidade nenhuma)
   if (monteLocked(state, m, c)) return 'reservado'   // some: é a preferência do dono
@@ -6165,7 +6562,7 @@ type Action =
   | { type: 'GO_RANKING' }
   | { type: 'KINGS_DECIDIR'; key: string; canto: number; /** 👑 11/11 (sala online): QUAL jogo (casa-fora) — com várias pessoas na sala tem mais de um jogo com gente */ jogo?: string }
   | { type: 'POKE_SET'; liga: import('./pokemon-batalha').PokeLigaEstado } // ⚡ modo Pokémon: a liga de batalhas grava aqui (vai no save)
-  | { type: 'START'; teamName: string; formation: FormationKey; rivals: number; kings?: boolean; pokemon?: boolean; clubes?: boolean; career?: boolean; rivalTeams?: string[]; dinastia?: boolean; budget?: number; league?: 'br' | 'eu' | 'both' | 'todos'; copaMode?: 'liga' | 'liga_copa' | 'liga_liberta' | 'liga_champions' | 'champions' | 'relampago'; intro?: boolean; holandes?: boolean; pregaoAberto?: boolean; /** 🌴 19/11 */ vice?: boolean; envUnico?: boolean; /** 🆕 05/11 (Diego: o rápido igual às salas) */ relampagoChave?: 16 | 32; tamanhoLiga?: 10; selecao?: boolean; decada?: boolean; varzea?: boolean; /** 👑 10/11: Kings com os jogadores DA Kings League (`kings-baralho.ts`) */ kingsBaralho?: boolean }
+  | { type: 'START'; teamName: string; formation: FormationKey; rivals: number; kings?: boolean; pokemon?: boolean; clubes?: boolean; career?: boolean; rivalTeams?: string[]; dinastia?: boolean; budget?: number; league?: 'br' | 'eu' | 'both' | 'todos'; copaMode?: 'liga' | 'liga_copa' | 'liga_liberta' | 'liga_champions' | 'champions' | 'relampago'; intro?: boolean; holandes?: boolean; pregaoAberto?: boolean; /** 🃏 26/11: pregão aberto com UMA carta na mesa mesmo em sala grande */ paUmaCarta?: boolean; /** 🌴 19/11 */ vice?: boolean; envUnico?: boolean; /** 🆕 05/11 (Diego: o rápido igual às salas) */ relampagoChave?: 16 | 32; tamanhoLiga?: 10; selecao?: boolean; decada?: boolean; conquistas?: boolean; varzea?: boolean; /** 👑 10/11: Kings com os jogadores DA Kings League (`kings-baralho.ts`) */ kingsBaralho?: boolean }
   | { type: 'START_NBA'; /** 🏀 18/11: a mesma sala NBA no rápido offline (tamanho + formato) */ nbaTam?: 30 | 20 | 10; /** 🌍 baralho NBA + Mundo */ nbaMundo?: boolean; nbaFormato?: 'liga' | 'playoffs'; teamName: string; rivals: number; pregaoAberto?: boolean; holandes?: boolean; envUnico?: boolean; clubes?: boolean; intro?: boolean } // 🏀 jogo rápido do basquete (mesmo motor)
   | { type: 'EUA_DRAFT_ABRIR' } | { type: 'EUA_DRAFT_COMECAR' } | { type: 'EUA_DRAFT_ESCOLHER'; chave: string } | { type: 'EUA_DRAFT_AUTO' } 
   | { type: 'EUA_AGENCIA_ABRIR' } | { type: 'EUA_AGENCIA_DECIDIR'; chave: string; renova: boolean } | { type: 'EUA_TROCA'; meu: string; dele: string } // 🏀✍️ agência livre do EUA Oficial // 🏀🎓 Draft do EUA Oficial
@@ -6197,7 +6594,7 @@ type Action =
   | { type: 'RESUME_DINASTIA' }
   | { type: 'DRAFT_ABRIR' } // 📋 Liga Draft: o dono abre a noite do draft no fim da temporada
   | { type: 'LIGA_FORMATO'; tamanho: 10 | 20; turnoUnico: boolean } // 📏📅 06/11: o formato que o dono marcou pra PRÓXIMA temporada (vale na virada)
-  | { type: 'LIGA_ENTRADAS'; entradas: { uid: string; nome: string; bot?: number | null; alvoUid?: string | null }[] } // 🙋 06/11: na virada, quem o dono aceitou assume o time escolhido (com o nome dele)
+  | { type: 'LIGA_ENTRADAS'; entradas: { uid: string; nome: string; bot?: number | null; alvoUid?: string | null; evita?: number | null }[] } // 🙋 06/11: na virada, quem o dono aceitou assume o time escolhido (com o nome dele)
   | { type: 'DRAFT_ESCOLHER'; mgrId: number; carta: string; sai: string; by?: string } // 📋 a escolha da vez (chave nome|clube|ano + o id de quem sai)
   | { type: 'DRAFT_PASSAR'; mgrId: number; by?: string } // ⏭ 05/11: elenco cheio (22) = pode passar a vez sem pegar ninguém
   | { type: 'DRAFT_PRONTO'; mgrId: number; by?: string } // 📋🏆 Minha Liga Draft: quem está na vez aperta ✋ pronto e o relógio de 45 s começa
@@ -6212,7 +6609,7 @@ type Action =
   | { type: 'MLD_TROCA'; mgrId: number; a: string; b: string; by?: string } // 👕 Minha Liga Draft: troca titular ↔ reserva (mesma posição)
   | { type: 'DRAFT_PULAR'; by?: string } // 📋🏆 Minha Liga Draft: o DONO pula a vez de quem não deu pronto (ele perde a vez)
   | { type: 'DRAFT_TICK' } // 📋 relógio do draft (só o dono tica): tempo esgotado → escolha automática; anúncio acabou → próximo
-  | { type: 'START_ONLINE'; /** 🏀 18/11: sala NBA (rápido do basquete) — tamanho e formato */ nbaTam?: 30 | 20 | 10; /** 🌍 baralho NBA + Mundo */ nbaMundo?: boolean; nbaFormato?: 'liga' | 'playoffs'; /** 🃏 Vice City: cartas de golpe por técnico */ viceCartas?: number; /** 👑 11/11: sala da Kings com os jogadores DA Kings League */ kingsBaralho?: boolean; turnoUnico?: boolean; draftRegras?: RegrasDraft; draftPremios?: number[]; selecao?: boolean; decada?: boolean; envUnico?: boolean; ligaDraft?: boolean; minhaLigaDraft?: boolean; tamanhoLiga?: 10; campo2d?: boolean; draftCarry?: DraftCarry; regional?: string; holandes?: boolean; pregaoAberto?: boolean; /** 🌴 19/11 */ vice?: boolean; clubes?: boolean; sport?: 'futebol' | 'basquete'; liga?: boolean; seasonNo?: number; roomId: string; roomCode: string; roomName?: string; isHost: boolean; playerIndex: number; playerNames: string[]; seatUids?: string[]; duplasMode?: boolean; duplas?: Record<number, DuplaSeat>; youUid?: string; formation: FormationKey; stream?: boolean; manual?: boolean; chatOff?: boolean; auctionSecs?: number; deck?: 'br' | 'eu' | 'both' | 'todos' | 'world'; varzea?: boolean; career?: boolean; ligaFechada?: boolean; locked?: boolean; pwHash?: string; rematch?: number; copaMode?: 'liga' | 'liga_copa' | 'liga_liberta' | 'liga_champions' | 'champions' | 'relampago'; relampagoChave?: 16 | 32; rivals?: number; rivalTeams?: string[]; bafo?: Record<number, WonCard[]>; bafoDonos?: Record<number, { uid: string; seed: number; via: 'elenco' | 'convocados' }>; bafoValendo?: boolean; /** 🃏 21/11: Bafo novo (coleção da conta, só gente) */ bafo2?: boolean; bafoFormacoes?: Record<number, FormationKey> }
+  | { type: 'START_ONLINE'; /** 🏀 18/11: sala NBA (rápido do basquete) — tamanho e formato */ nbaTam?: 30 | 20 | 10; /** 🌍 baralho NBA + Mundo */ nbaMundo?: boolean; nbaFormato?: 'liga' | 'playoffs'; /** 🃏 Vice City: cartas de golpe por técnico */ viceCartas?: number; /** 👑 11/11: sala da Kings com os jogadores DA Kings League */ kingsBaralho?: boolean; turnoUnico?: boolean; draftRegras?: RegrasDraft; draftPremios?: number[]; selecao?: boolean; decada?: boolean; conquistas?: boolean; envUnico?: boolean; ligaDraft?: boolean; minhaLigaDraft?: boolean; tamanhoLiga?: 10; campo2d?: boolean; draftCarry?: DraftCarry; regional?: string; holandes?: boolean; pregaoAberto?: boolean; /** 🃏 26/11 */ paUmaCarta?: boolean; /** 🌴 19/11 */ vice?: boolean; clubes?: boolean; sport?: 'futebol' | 'basquete'; liga?: boolean; seasonNo?: number; roomId: string; roomCode: string; roomName?: string; isHost: boolean; playerIndex: number; playerNames: string[]; seatUids?: string[]; duplasMode?: boolean; duplas?: Record<number, DuplaSeat>; youUid?: string; formation: FormationKey; stream?: boolean; manual?: boolean; chatOff?: boolean; auctionSecs?: number; deck?: 'br' | 'eu' | 'both' | 'todos' | 'world'; varzea?: boolean; career?: boolean; ligaFechada?: boolean; locked?: boolean; pwHash?: string; rematch?: number; copaMode?: 'liga' | 'liga_copa' | 'liga_liberta' | 'liga_champions' | 'champions' | 'relampago' | 'supermundial'; relampagoChave?: 16 | 32; rivals?: number; rivalTeams?: string[]; bafo?: Record<number, WonCard[]>; bafoDonos?: Record<number, { uid: string; seed: number; via: 'elenco' | 'convocados' }>; bafoValendo?: boolean; /** 🃏 21/11: Bafo novo (coleção da conta, só gente) */ bafo2?: boolean; bafoFormacoes?: Record<number, FormationKey> }
   | { type: 'REAUCTION_ONLINE'; artilheiros?: ArtilheiroPremio[]; conquistas?: Record<number, string[]>; botCarry?: Record<string, number>; golsCard?: Record<string, number>; assCard?: Record<string, number>; jogosCard?: Record<string, number>; placements: Record<string, string>; rewards?: Record<number, number>; clubRewards?: Record<string, number>; champions?: Record<string, 'A' | 'B' | 'C' | 'D' | 'V'>; copaChampion?: string | null; supercopaChampion?: string | null; sponsorRewards?: Record<number, number>; sponsorResults?: Record<number, { tier: 1 | 2 | 3; brandId: string; hit: boolean; amount: number; floored?: boolean }>; stadiumOcc?: Record<number, number>; finalPos?: Record<number, number> } // carreira online: aplica acessos/quedas e refaz o LEILÃO (novo time), orçamento parelho
   | { type: 'OPEN_RESERVE_LIST'; artilheiros?: ArtilheiroPremio[]; conquistas?: Record<number, string[]>; botCarry?: Record<string, number>; golsCard?: Record<string, number>; assCard?: Record<string, number>; jogosCard?: Record<string, number>; placements: Record<string, string>; rewards?: Record<number, number>; clubRewards?: Record<string, number>; champions?: Record<string, 'A' | 'B' | 'C' | 'D' | 'V'>; copaChampion?: string | null; supercopaChampion?: string | null; mesmo?: boolean; /** 📋 21/11: janela nova — as marcas "pôr à venda" do Mercado viram a lista do leilão (só a tela da carreira solo manda) */ janelaNova?: boolean; sponsorRewards?: Record<number, number>; sponsorResults?: Record<number, { tier: 1 | 2 | 3; brandId: string; hit: boolean; amount: number; floored?: boolean }>; torcidaDeltas?: Record<string, number>; torcidaHist?: Record<string, { delta: number; motivo: string }[]>; stadiumOcc?: Record<number, number>; finalPos?: Record<number, number> } // carreira online: abre a tela de VENDA (listar pra leilão) já na temporada nova, antes da compra. mesmo=true → votou "mesmo time": mesma tela, SÓ decide contrato, sem mercado/leilão depois (vai pro CONFIRM_MESMO_TIME). sponsorRewards/Results = 🤝 aposta do patrocínio da temporada que ACABOU. torcidaDeltas = 🎪 quanto o torcidômetro de cada time humano mudou nesta temporada. torcidaHist = 🎪 chips do histórico sutil (motivo de cada mudança), pra guardar os últimos 6. copaChampion serve pra Copa Legends E Copa do Brasil (mesmo histórico, só troca o nome exibido); supercopaChampion = 🏆🔵 essa sim é critério NOVO, só preenchido quando a Copa do Brasil está rolando
   | { type: 'TOGGLE_RESERVE_LIST'; mgrId: number; cardId: string } // carreira online: lista/tira uma carta da lista de leilão (respeita o XI completo)
@@ -6224,17 +6621,21 @@ type Action =
   | { type: 'BANCO_CREDIT'; coins: number; code: string } // 🏦 Banco Legends: ficha resgatada (RPC já validou/queimou no Supabase) — credita no caixa do clube ATIVO e registra no extrato. Só carreira solo
   | { type: 'CAREER_FROM_QUICK' } // 🪜 "continuar com esse time": o jogo rápido que acabou vira uma CARREIRA — a liga inteira (você + adversários, com os elencos) vira a divisão de estreia. Sem pregão: o time já está montado.
   | { type: 'CLA_SEMANA_CREDIT'; pos: 1 | 2 | 3; semana: string; cla: string } // ⚔️ 21/10: clã no pódio da semana (RPC travou 1× no Supabase) — o VALOR vem do código
+  | { type: 'RANKING_DIV_CREDIT'; div: number; pos: number; dobro: boolean; semana: string } // 🏆📊 11/12 top 4 do Ranking por divisões (RPC trava 1×) — VALOR do código
   | { type: 'RANKING_SEMANA_CREDIT'; pos: 1 | 2 | 3; semana: string } // 🏆 top 3 do Ranking da Semana (RPC já travou 1× no Supabase) — o VALOR vem do código
   | { type: 'SOCIO_CREDIT'; motivo: 'mensal' | 'boas-vindas' } // 🎟️ brinde de sócio (RPC já travou no Supabase, 1× por mês / 1× na vida) — o VALOR vem do código, nunca de fora
   | { type: 'SET_AGENCIA'; cards: AgCard[] } // 🕴️ AGÊNCIA 2.0: grava a convocação dos até 22 "na ativa" (escolhidos do álbum). Só carreira solo nova (agenciaOn)
   | { type: 'SET_AGENCIA_CLUBE'; mgrId: number; dividir?: boolean } // 🕴️×🏛️ com 2 clubes: escolhe pra qual caixa vai a renda da agência (ou dividir meio a meio) — toggle na tela dos Agenciados
   | { type: 'AGENCIA_SEASON_EVENTS'; season: number; rows: AgEvento[] } // 🕴️ AGÊNCIA 2.0: eventos da temporada (artilheiro dos agenciados) — computados na tela quando a Copa termina; pagos na virada. Idempotente por temporada
   | { type: 'AGENCIA_COMISSAO_MUNDO'; nome: string; gols: number; season: number } // 🕴️🌍 artilheiro da COPA DO MUNDO: ela rola DEPOIS do caixa fechar, então a comissão é paga na hora (idempotente por nome+temporada)
+  | { type: 'OFICIAL_COPA_FISICA'; season: number; jogos: import('./carreira-fisica').JogoFisicoOficial[] }
+  | { type: 'OFICIAL_CALENDARIO_FISICO'; season: number; cal: Record<number, number[]>; clubes?: Record<string, number[]> }
   | { type: 'SEED_CPU_SQUADS'; squads: Record<string, Card[]> } // pirâmide: materializa a ficha dos times de fundo (1x)
-  | { type: 'RESERVE_AUCTION_ONLINE' } // carreira online: fecha a venda e ABRE o leilão de reservas (compra) — consome a lista, mira 22, orçamento = caixa
+  | { type: 'RESERVE_AUCTION_ONLINE'; /** 🔄 só o CO2_ABRE_VIRADA manda */ co2Abre?: boolean } // carreira online: fecha a venda e ABRE o leilão de reservas (compra) — consome a lista, mira 22, orçamento = caixa
   | { type: 'RESTORE_ONLINE'; state: EscState; roomId: string; roomCode: string; isHost: boolean; playerIndex: number; youUid?: string }
   | { type: 'ASSISTIR_ONLINE'; state: EscState; roomId: string; roomCode: string; youUid: string; hostUid: string } // 👁️ fantasma: só assiste (28/10)
   | { type: 'DUPLA_TOGGLE_CAT'; mgrId: number; cat: DuplaCat; uid: string } // 🤝 alguém tocou numa categoria na tela de dividir (primeiro que toca leva)
+  | { type: 'DUPLA_VOLTA'; mgrId: number; voltouUid: string } // 🔁 quem tinha sido dado como fora voltou: a divisão 3 e 3 volta
   | { type: 'DUPLA_SOLO'; mgrId: number; ficouUid: string } // 🤝 o parceiro SAIU de verdade da sala → quem ficou assume todas as categorias
   | { type: 'SYNC_STATE'; newState: EscState }
   | { type: 'SET_PRESENCE'; indices: number[]; uids?: string[] } // uids = 🤝 quem está online pelo crachá (numa dupla, os dois dividem o mesmo assento)
@@ -6245,7 +6646,7 @@ type Action =
   | { type: 'CAL_COPA_LIGA'; season: number } // 📅 a Copa desta temporada vai pras quartas, no meio da Liga (só nasce no começo da temporada)
   | { type: 'FREEZE_COPA_XI'; season: number; xi: Record<number, string[]> } // 🔒 congela a escalação que gerou a Copa daquela temporada — a Copa não muda mais depois de sorteada
   | { type: 'SET_COPA_ROUND'; round: number }
-  | { type: 'CLOSE_SEASON_BOOKS'; artilheiros?: ArtilheiroPremio[]; conquistas?: Record<number, string[]>; rewards?: Record<number, number>; sponsorRewards?: Record<number, number>; sponsorResults?: Record<number, { tier: 1 | 2 | 3; brandId: string; hit: boolean; amount: number; floored?: boolean }>; stadiumOcc?: Record<number, number>; finalPos?: Record<number, number> } // 💰 fecha as contas da temporada (prêmios + bilheteria + patrocínio + empresário − folha) assim que liga+copas acabam
+  | { type: 'CLOSE_SEASON_BOOKS'; placements?: Record<string, string>; artilheiros?: ArtilheiroPremio[]; conquistas?: Record<number, string[]>; rewards?: Record<number, number>; sponsorRewards?: Record<number, number>; sponsorResults?: Record<number, { tier: 1 | 2 | 3; brandId: string; hit: boolean; amount: number; floored?: boolean }>; stadiumOcc?: Record<number, number>; finalPos?: Record<number, number> } // 💰 fecha as contas da temporada (prêmios + bilheteria + patrocínio + empresário − folha) assim que liga+copas acabam
   | { type: 'SET_CHAT'; off: boolean } // 💬 host liga/desliga o chat da sala
   | { type: 'SET_SIM_SPEED'; speed: number } // ⏩ velocidade da simulação (host/solo)
   | { type: 'SET_VEL_2D'; vel: number } // ⏩📺 06/11: marcha ABSOLUTA do 2D escolhida pelo dono (sala/carreira online)
@@ -6324,6 +6725,7 @@ type Action =
   | { type: 'CLEAR_FILIAL_TRIM_NOTICE' } // 🏢 dispensa o aviso de "empréstimos voltaram por rebaixamento"
   | { type: 'MONTE_PASS'; mgrId: number; by?: string } // carreira: recusa as sobras e passa a vez (o time já tem os 11). by = 🤝 crachá (duplas)
   | { type: 'SET_TACTIC'; mgrId: number; tactic: Tactic }
+  | { type: 'SET_FUTSAL_FORMACAO'; mgrId: number; formation: FormationKey } // ⚽🟦 troca o DESENHO na quadra (as vagas são as mesmas)
   | { type:'FOOTBALL_SAVE_PLAN';mgrId:number;plan:FootballPlan;by:string }
   | { type:'FOOTBALL_LIVE_PLAN';mgrId:number;plan:FootballPlan;by:string;requestId:string;round:number;cupContext?:string;localProof:symbol }
   | { type: 'SALVA_ESCALACAO'; mgrId: number; qual: 'A' | 'B'; ids: string[]; formation: FormationKey; view?: string } // 💾 guarda o time em campo como Time A/B (23/10)
@@ -6332,20 +6734,38 @@ type Action =
   | { type: 'SET_SUBMODE'; mode: 'dinamico' | 'intervalo' } // 🔁 carreira offline: liga/desliga "troca só no intervalo"
   | { type: 'SET_CONDICAO_AUTO'; on: boolean } // 🔁 carreira solo: liga/desliga o rodízio automático do preparador (preferência do técnico, não zera entre temporadas)
   | { type: 'SET_HALFTIME'; mgrId: number; round: number; xi2: string[]; formation?: FormationKey; tactic?: Tactic }
-  | { type: 'SET_AO_VIVO'; mgrId: number; round: number; aoVivo: { t: number; sai?: string; entra?: string; tactic?: Tactic }[] } // 🔁 23/11: trocas com o jogo rolando (máx 3, só aquele jogo) // 🔁 carreira offline: grava o time do 2º tempo (só aquela rodada)
+  | {type:'PLAN_MATCH_INJURY';injury:LesaoPartida}
+  | {type:'CANCEL_MATCH_INJURY'}
+  | {type:'FINISH_MATCH_INJURY'}
+  | { type: 'SET_AO_VIVO'; mgrId: number; round: number; initial?:EntradaM2; aoVivo:CareerLiveDecision[] }
+  | {type:'MARK_NEIGHBORHOOD_SCENE';mgrId:number;key:string;kind:AcaoBairro;group:string}
+  | {type:'RECORD_CAREER_GAME';mgrId:number;game:MemoryGame}
+  | {type:'REGISTER_CUP_LIVE';mgrId:number;initial:EntradaM2}
+  | {type:'SET_CUP_LIVE';mgrId:number;partidaId:string;aoVivo:CareerLiveDecision[]}
+  | {type:'FINISH_CUP_LIVE';partidaId:string} // 🔁 23/11: trocas com o jogo rolando (máx 3, só aquele jogo) // 🔁 carreira offline: grava o time do 2º tempo (só aquela rodada)
   // 🎙️ COLETIVA DE IMPRENSA (19/10): a resposta (ou o pulo), o arquirrival, o retrospecto contra rival e a cobrança das promessas
   | { type: 'COLETIVA_RESPONDE'; mgrId: number; pronta: ColetivaPronta; estilo: ColetivaEstilo | null; ctx: ColetivaCtx; alvo: { proximo: number | null; classico: number | null } }
   | { type: 'COLETIVA_ARQUIRRIVAL'; mgrId: number; team: string; temporada: number }
   | { type: 'COLETIVA_H2H'; mgrId: number; rival: string; chave: string; res: 'V' | 'E' | 'D'; arqui: boolean; temporada: number }
   | { type: 'COLETIVA_FECHA'; mgrId: number; temporada: number; res: ColetivaResultado }
-  | { type: 'CO2_ESPELHO'; newState: EscState; meuId: number } // 🌐 v2: leilão do dono na MINHA tela (o que eu aperto vai pra ele)
-  | { type: 'CO2_ASSUME'; newState: EscState; meuId: number } // 🌐 v2: acabou a fase de todos — a partir daqui o MEU aparelho toca o MEU clube
+  | { type: 'CO2_ESPELHO'; newState: EscState; meuId: number; presidentBase?:PresidenteBaseSave } // 🌐 v2: leilão do dono na MINHA tela (o que eu aperto vai pra ele)
+  | { type: 'CO2_INTL_ESCOLHA'; escolha: import('./co2-internacional').Co2IntlEscolha } // 🌎 27/11: aceitei um convite da Libertadores/Champions única (clube + XI) ou fiquei sem clube
+  | { type: 'CO2_COPA_ESCOLHA'; escolha: import('./co2-copa-mundo').Co2CopaEscolha } // 🌍 27/11: aceitei (seleção + XI) ou recusei o convite da Copa do Mundo única
+  | { type: 'CO2_ENCERRA_MONTE' } // 🌐 01/12: o DONO da carreira online encerra o monte (quem não fechou o 11 recebe as piores sobras, de graça)
+  | { type: 'CO2_FECHA' } // 🔄 26/11 virada: este aparelho fechou o próprio clube (a tela sobe a gaveta com o `fechamento`)
+  | { type: 'CO2_ABRE_VIRADA'; fechamentos: Record<number, Fechamento | undefined>; /** 🙋 27/11: amigos aceitos pelo dono que entram agora, cada um num clube da máquina */ novos?: { mgr: number; nome: string }[]; /** 🚪 27/11: quem saiu da carreira — o clube vira da máquina, com o elenco inteiro */ saidas?: number[] }
+  | { type: 'CO2_NOVO'; newState: EscState; meuId: number; presidentBase?:PresidenteBaseSave } // 🙋 27/11: entrei na carreira na virada — carrego a foto do leilão de todos já com o meu clube // 🔄 26/11 virada: o DONO põe os fechamentos de todos e abre o leilão de todos
+  | { type: 'CO2_FORA_VISTO' } // 📰 03/12: fechou o resumo "enquanto você esteve fora"
+  | { type: 'CO2_ALCANCA_RODADAS'; gavetas: GavetaPublica[]; ate: number } // 🔄 26/11: fiquei fora umas rodadas — jogo aqui, de uma vez, as que a turma já jogou (com as gavetas do banco)
+  | {type:'CO2_RETORNO';newState:EscState;meuId:number}
+  | { type: 'CO2_ALCANCA'; newState: EscState; meuId: number } // 🔄 26/11: eu faltei na virada — junto a foto do leilão de todos (do banco) com o meu clube fechado
+  | { type: 'CO2_ASSUME'; newState: EscState; meuId: number; presidentBase?:PresidenteBaseSave } // 🌐 v2: acabou a fase de todos — a partir daqui o MEU aparelho toca o MEU clube
   | { type: 'CO2_ABRE'; save: EscState } // 🌐 v2: reabre o MEU clube (save do aparelho ou da nuvem do jogo)
   | { type: 'CO2_GAVETAS'; gavetas: GavetaPublica[]; ate?: number } // `ate` = a rodada começou: a MINHA gaveta do banco congela o meu clube até esse jogo // 🌐 carreira online v2: chegaram as gavetas dos outros clubes
   | { type: 'GUARDA_M2'; novos: Record<string, import('./motor2/carreira').GuardadoM2> } // 💾 resultados do motor novo vão pro save
   | { type: 'OFICIAL_PRONTO' } // 🇧🇷 as cartas do Brasil Oficial baixaram (baralho-oficial-carga.ts)
   | { type: 'CAMPEOES_OFICIAIS'; campeoes: { temporada: number; serieA: string; serieAVice: string; copa: string; copaVice: string; serieATop?: string[]; liberta?: string; libertaVice?: string; sula?: string; intercontinental?: string } } // 🏆 Brasil Oficial: campeões da temporada (pra Supercopa Rei)
-  | { type: 'ESTADUAL_FEITO'; estadual: { temporada: number; nome: string; campeao: string; vice: string; caem: string[]; classificacao: string[] }; /** 💰 18/11: prêmios do estadual/Supercopa Rei (pagos na hora) */ premios?: { coins: number; txt: string }[] } // 🏟️ Brasil Oficial: o estadual da temporada terminou na tela
+  | { type: 'ESTADUAL_FEITO'; estadual: { temporada: number; nome: string; campeao: string; vice: string; caem: string[]; classificacao: string[]; nordeste?: { campeao: string; vice: string } }; /** 💰 18/11: prêmios do estadual/Supercopa Rei (pagos na hora) */ premios?: { coins: number; txt: string }[] } // 🏟️ Brasil Oficial: o estadual da temporada terminou na tela
   | { type: 'LIGA_MOTOR2' } // ⚽🧠 carreira: o motor novo passa a decidir o seu jogo a partir do PRÓXIMO (uma vez; nunca desliga sozinho)
   | { type: 'LIGA_RECEPCAO_M2' } // somente a conta autorizada, a partir do próximo jogo de liga
   | { type: 'SET_PENALTY'; mgrId: number; round: number; scored: boolean; taker: string } // ⚽ carreira offline: grava o resultado do pênalti decisivo (só aquele jogo; round = índice 0-based do jogo)
@@ -6356,6 +6776,7 @@ type Action =
   | { type: 'EVENTO_SET'; evento: EventoAtivo; manchete?: EventoManchete } // 🎭 carreira SOLO: registra o evento sorteado na tela (pendente = banner trava a rodada; manchete = sem reserva, só zoeira)
   | { type: 'SUBIR_CRIA'; mgrId: number; pos: Sector; nome: string; historia?: number } // 🌱 (13/09) o técnico SOBE um Cria da Base por vontade própria pra uma VAGA do elenco, antes de precisar de lesão — de graça, sem contrato, invendável; some sozinho quando chegar reforço na posição
   | { type: 'EVENTO_DECIDE_CRIA'; nome: string; xi: string[] } // 🌱 evento sem reserva na posição: o técnico ESCOLHE 1 de 3 nomes de Cria da Base (ev.criaOptions) pra tapar o buraco — acaba o truque de jogar sempre só com 11, sem pular a decisão do técnico
+  | {type:'EVENTO_PREPARAR_BASE';xi:string[]}
   | { type: 'EVENTO_DECIDE'; escolha: 'troca' | 'campo'; subId?: string; xi: string[] } // 🎭 decisão do banner: troca (reserva assume até a volta) ou "escalar assim mesmo" (só noitada)
   | { type: 'SEED_DEBT_BARRIER'; mgrId: number; barrier: number } // 🚨 crise financeira: grava a barreira de -500 JÁ cruzada na 1ª observação (baseline silenciosa, não dispara banner) — daqui pra frente conta
   | { type: 'START_CAREER_CRISE'; mgrId: number; barrier: number; playerId: string; playerName: string; pos: Sector } // 🚨 caixa cruzou uma barreira NOVA (mais funda) de -500 — o jogador de mais fama do elenco anuncia que vai embora ("não jogo em time duro")
@@ -6465,7 +6886,7 @@ function pioresDoPacote(cartas: Card[], n: number): Card[] {
 }
 /** ⚽ 04/11: a formação cabe nos pacotes que o técnico ganhou? (cada setor tem gente suficiente no pacote) */
 export function formacaoCabeNosPacotes(squad: readonly WonCard[], f: FormationKey): boolean {
-  if (!FORMACOES_JOGO.includes(f)) return false
+  if (!FORMACOES_JOGO.includes(f) && !ehFutsal(f)) return false
   return SECTORS.every(pos => { const lote = squad.find(c => c.pacote && c.pos === pos); return (lote?.pacote?.cartas.length ?? 0) >= FORMATIONS[f][pos] })
 }
 function aplicaConvocacao(m: Manager, escolhidos: string[] | null, sobras: Card[], castigo = false, formacao?: FormationKey) {
@@ -6563,7 +6984,26 @@ function convocacaoCompleta(st: EscState): boolean {
   return st.managers.filter(m => m.isHuman && m.modoClubes).every(m => feitos.includes(m.id))
 }
 
+// 🌐 01/12 (Diego: *"se um amigo dele não pegar ninguém no leilão, o que acontece? Ele fica com as sobras do monte"*): na carreira
+// online NINGUÉM sai do leilão sem time. Quem não fechou o 11 titular (sumiu, não deu lance, não pescou) recebe as PIORES sobras do
+// monte, DE GRAÇA (só carta sem piso e de verdade — nunca jogador de mentira), até fechar a formação. Antes o convidado sumido
+// começava a temporada com 0 jogadores (`scripts/carreira-online/simula-amigo-sumido.mjs`).
+function co2CompletaXI(state: EscState, m: Manager, rng: () => number) {
+  if (!state.co2 || !m.isHuman) return
+  const need = FORMATIONS[m.formation] ?? FORMATIONS['4-3-3']
+  for (let guarda = 0; guarda < 30 && xiHoles(m) > 0; guarda++) {
+    const falta = (p: Sector) => need[p] - m.squad.filter(c => c.pos === p && !c.fake).length > 0
+    const livres = state.monte.filter(c => falta(c.pos) && !(c as { fake?: boolean }).fake && ((c as { paid?: number }).paid ?? 0) === 0 && montePickable(state, m, c))
+    if (!livres.length) return
+    const carta = livres.map(c => ({ c, v: perceived(c, rng) })).sort((a, b) => a.v - b.v)[0].c
+    const ordem = state.monteOrder, idx = state.monteIdx
+    state.monteOrder = [m.id]; state.monteIdx = 0 // takeFromMonte entrega pra quem está "na vez"
+    takeFromMonte(state, carta.id)
+    state.monteOrder = ordem; state.monteIdx = idx
+  }
+}
 function enterCerimonia(st: EscState) {
+  if (st.co2 && st.monte.length) { const rng = rngOf(st); for (const m of st.managers) co2CompletaXI(st, m, rng) } // 🌐 01/12: ninguém sem time
   // 🧱 leilão de clubes: antes da cerimônia vem a convocação (o humano escolhe os 11)
   if (st.leilaoClubes && !st.leilaoClubesConvocado) {
     if (st.managers.some(m => m.isHuman && m.modoClubes)) {
@@ -6639,28 +7079,7 @@ export function batchCount(total: number): number {
 // então não vale gastar o relógio lá) e MIÚDOS embaixo, que é onde a decisão
 // realmente acontece. Começa no bolso inicial da sala (100 no futebol, 50 no
 // basquete — ninguém tem 200, então abrir em 200 só desperdiçaria tempo).
-export function holEscada(start: number): number[] {
-  const out: number[] = []
-  let v = Math.max(1, Math.round(start))
-  while (v > 0) {
-    out.push(v)
-    // 🎚️ AFINA CONFORME DESCE (pedido dele, 20/09): *"qd começa a chegar
-    // próximo do 30 começar a cair os números cada vez mais próximo de um por
-    // um"*. Faz sentido — lá em cima o número é enfeite (ninguém paga 80 num
-    // lateral), e de 30 pra baixo é onde a carta realmente muda de mão: o preço
-    // médio de arremate medido é ~12 🪙. Então: pulo GORDO no enfeite, pulo
-    // MIÚDO onde dói, e de 14 pra baixo é de 1 em 1.
-    // 🎚️ AFINA A PARTIR DO 50 (2º pedido dele, 20/09): *"qd chegar no 50 na
-    // regressiva pode ter mais números próximos… não tem problema demorar um
-    // pouco mais o leilão não"*. Antes a faixa dos 50 pulava de 8 em 8 (52 → 44)
-    // e passava voando. Agora: acima de 60 continua pulo GORDO (ninguém paga
-    // isso), e de 60 pra baixo o pulo encolhe de degrau em degrau —
-    // 5 · 4 · 3 · 2 · 1 — até virar de 1 em 1 no fim.
-    v = Math.max(0, v - (v > 60 ? 10 : v > 50 ? 5 : v > 30 ? 4 : v > 20 ? 3 : v > 14 ? 2 : 1))
-  }
-  out.push(0) // 0 = ninguém quis → sobras (não dá pra levar de graça, senão nada sobraria)
-  return out
-}
+export const holEscada = dutchLadder
 // 🏷️ O NOME DO MODO — em UM lugar só, e é daqui que TODA tela puxa.
 //
 // **É 🐊 TOCAIA** — decisão dele em 20/09, com o emoji escolhido a dedo:
@@ -6726,10 +7145,10 @@ export const HOL_ABERTURA = (s: EscState) => (s.sport === 'basquete' ? 50 : 100)
 // anda 1 segundo pra frente. Se voltar a escapar, o próximo passo combinado é
 // CARIMBAR o degrau no toque (o aperto leva o número que estava na tela, e o host
 // aceita quem apertou enquanto ainda dava tempo). Não fazer isso sem ele pedir.
-export const HOL_MS_ALTO = 300
-export const HOL_MS_MEIO = 1400
-export const HOL_MS_BAIXO = 2000
-export const HOL_MS_ULTIMO = 3000 // o preço 1 — o único degrau sem segunda chance
+export const HOL_MS_ALTO = DUTCH_HIGH_MS
+export const HOL_MS_MEIO = DUTCH_MIDDLE_MS
+export const HOL_MS_BAIXO = DUTCH_LOW_MS
+export const HOL_MS_ULTIMO = DUTCH_LAST_MS // o preço 1 — o único degrau sem segunda chance
 // ⏱️ O RELÓGIO DO HOLANDÊS É UM SÓ, EM TODA SALA (ordem dele, 20/09): *"tem que
 // ser com base na regra que fizemos pro modo rápido"*. Eu tinha feito o tempo do
 // host (`auctionSecs`, da sala de stream) ESTICAR ou ENCOLHER a descida — ele
@@ -6737,13 +7156,7 @@ export const HOL_MS_ULTIMO = 3000 // o preço 1 — o único degrau sem segunda 
 // holandês da sala de stream sairia diferente do da Partida Rápida. Agora o
 // seletor de tempo nem aparece quando o host escolhe holandês (ver `lobby.tsx`),
 // e aqui o `auctionSecs` simplesmente não existe. Uma regra, um relógio.
-export const holPassoMs = (preco: number, start: number) => {
-  // 🕐 o 1 é o fim da linha (a escada é …3 · 2 · 1 · 0, e o 0 fecha o pregão):
-  //    quem chegar atrasado aqui não tem próximo preço, então este degrau respira.
-  if (preco <= 1) return HOL_MS_ULTIMO
-  const f = preco / Math.max(1, start)
-  return f > 0.55 ? HOL_MS_ALTO : f > 0.22 ? HOL_MS_MEIO : HOL_MS_BAIXO
-}
+export const holPassoMs = dutchStepMs
 
 function holPodeLevar(state: EscState, m: Manager, card: Card, preco: number, gastoNaLeva: number, vagasUsadas: number): boolean {
   if (m.dormindo) return false
@@ -6788,8 +7201,9 @@ function abreHolandes(state: EscState, rescue = false) {
   const poe = (mgrId: number, cardId: string, amount: number) => {
     ;(tetos[cardId] = tetos[cardId] ?? {})[mgrId] = Math.max(tetos[cardId]?.[mgrId] ?? 0, amount)
   }
+  const semBots = semBotsCo2(state)
   for (const m of state.managers) {
-    if (m.isHuman) continue
+    if (m.isHuman || semBots) continue
     if (m.auctionRival) {
       for (const b of cpuEnvelope(m, state.currentCards, state.sectorIdx, rng, rescue, econ, ...perfilNoLeilao(state, m))) poe(m.id, b.cardId, b.amount)
     } else if (state.careerOnline && (m.backstop || m.marketCpu)) {
@@ -6908,7 +7322,7 @@ function holNinguemPodeMais(state: EscState): boolean {
   const mesa = holNaMesa(state)
   if (!mesa.length) return true
   for (const m of state.managers) {
-    if (!m.isHuman && !m.auctionRival && !(state.careerOnline && (m.backstop || m.marketCpu))) continue
+    if (!m.isHuman && (semBotsCo2(state) || (!m.auctionRival && !(state.careerOnline && (m.backstop || m.marketCpu))))) continue
     for (const card of mesa) {
       // o humano pode esperar o preço cair mais; o robô só age até o teto dele
       const teto = m.isHuman ? hol.preco : (hol.tetos[card.id]?.[m.id] ?? 0)
@@ -6955,7 +7369,7 @@ function holResgate(state: EscState) {
   const pos = ORDEM_ATIVA[state.sectorIdx]
   for (const m of state.managers) {
     if (m.isHuman) continue
-    if (!m.auctionRival && !(state.careerOnline && (m.backstop || m.marketCpu))) continue
+    if (semBotsCo2(state) || (!m.auctionRival && !(state.careerOnline && (m.backstop || m.marketCpu)))) continue
     // só quem AINDA tem buraco nesta posição — quem já encheu não volta pra mesa
     if (openSlots(m, pos) - holVagasUsadas(hol, m.id, pos, state.currentCards) <= 0) continue
     for (const b of cpuEnvelope(m, mesa, state.sectorIdx, rng, true, econ, ...perfilNoLeilao(state, m))) {
@@ -6976,8 +7390,8 @@ function holResgate(state: EscState) {
 // `cpuEnvelope`, carta a carta, e vão cobrindo de 1 em 1 até o teto deles.
 // 👑 No online (quando for ligado): quem roda o relógio e o martelo é SÓ o dono da sala; o convidado roteia o lance.
 export const PA_FOLGA_ONLINE_MS = 400 // 🌐 17/10: folga do martelo na sala online (o lance do último instante ainda está viajando)
-export const PA_MARTELO_MS = 5_000 // 🔁 16/10: era 6s; ele pediu pra encurtar e cravou: "eu falei 5s p martelar"
-export const PA_TICK_MS = 500 // 🔁 16/10 (Diego: "muito lento"): o robô age a cada meio segundo, não a cada segundo
+export const PA_MARTELO_MS = OPEN_HAMMER_MS // 🔁 16/10: era 6s; ele pediu pra encurtar e cravou: "eu falei 5s p martelar"
+export const PA_TICK_MS = OPEN_TICK_MS // 🔁 16/10 (Diego: "muito lento"): o robô age a cada meio segundo, não a cada segundo
 /** 💰 A CARTA JÁ ABRE NO PREÇO DA CATEGORIA (16/10, números do Diego: "lenda já abrir em 10, craque em 5, promessa 4,
  * bom jogador 3, profissional 1"). Ninguém mais sobe de 1 em 1 desde o 1 — é o lance mínimo da carta na mesa. */
 export function paAbertura(c: { fame?: number; promessa?: boolean }): number {
@@ -6987,7 +7401,7 @@ export function paAbertura(c: { fame?: number; promessa?: boolean }): number {
 }
 
 function paRobosQueDisputam(state: EscState): Manager[] {
-  return state.managers.filter(m => !m.isHuman && (m.auctionRival || (state.careerOnline && (m.backstop || m.marketCpu))))
+  return semBotsCo2(state) ? [] : state.managers.filter(m => !m.isHuman && (m.auctionRival || (state.careerOnline && (m.backstop || m.marketCpu))))
 }
 /** 🧠 o teto de UM robô numa carta do pregão aberto (16/10, Diego no 1º teste: "só tem 100 moedas e teve gente que de
  * primeira já chegou em quase 50 num jogador"). Antes o teto vinha do `cpuEnvelope`, que divide o caixa por SETOR na
@@ -7108,10 +7522,11 @@ function viceRng(state: EscState): () => number {
 function viceNovo(): ViceState {
   return { mao: {}, recebidas: {}, estrelas: {}, ultimo: {}, blitzAte: {}, tiroteioAte: {}, tanqueAte: {}, barreiraIdx: {}, cadeia: {}, multa: {}, lavagem: {}, propina: {}, colete: {}, fuga: {}, segredo: {}, feed: [], n: 0 }
 }
-function viceFeed(state: EscState, txt: [string, string], busted = false, cena?: 'aviao' | 'paraquedas' | 'jacare') {
+type ViceCenaMeta = { g: GolpeId | 'jacare_bote'; de: number; para?: number; volta?: 'colete' | 'fuga' }
+function viceFeed(state: EscState, txt: [string, string], busted = false, cena?: 'aviao' | 'paraquedas' | 'jacare', meta?: ViceCenaMeta) {
   const v = state.pa?.vice
   if (!v) return
-  v.feed.unshift({ id: ++v.n, pt: txt[0], en: txt[1], t: Date.now(), ...(busted ? { busted: true } : {}), ...(cena ? { cena } : {}) })
+  v.feed.unshift({ id: ++v.n, pt: txt[0], en: txt[1], t: Date.now(), ...(busted ? { busted: true } : {}), ...(cena ? { cena } : {}), ...(meta ?? {}) })
   if (v.feed.length > 12) v.feed.length = 12
 }
 /** 🃏 dá 1 carta pra cada técnico de GENTE que ainda não recebeu `ate` cartas (1 no começo, 2 na metade) */
@@ -7122,7 +7537,7 @@ function viceDistribui(state: EscState, ate: number) {
     if (!m.isHuman) continue
     if ((v.recebidas[m.id] ?? 0) >= ate) continue
     v.recebidas[m.id] = (v.recebidas[m.id] ?? 0) + 1
-    ;(v.mao[m.id] = v.mao[m.id] ?? []).push(sorteiaGolpe(viceRng(state)))
+    ;(v.mao[m.id] = v.mao[m.id] ?? []).push(sorteiaGolpe(viceRng(state), [], viceCartasTeste()))
   }
 }
 /** 🃏 19/11: quantas cartas de golpe por técnico (escolha da sala: 3 padrão · 4 · 5) */
@@ -7162,15 +7577,37 @@ const viceForca = (c: WonCard | Card) => (c.hi ?? 0) + (c.lo ?? 0) + (c.fame ?? 
  *  jogadores profissionais… os melhores"*): o 1º a chegar em 5 estrelas é PEGO na hora (a sala inteira vê, com sirene) e daí em diante
  *  ninguém mais leva estrela nem BUSTED. A pena cai no FIM do pregão (`viceBustedPena`, chamado em `paFecha`): os 5 melhores dele viram
  *  5 cartas reais de categoria Profissional da MESMA posição. */
+/** 🚨 03/12 (Diego: *"quando ele usar… como ele usa a do mergulho e a do funilaria"*): chegou em 5 estrelas, a polícia leva 10 s
+ *  pra chegar — a sala inteira vê e ele pode fugir com 🎨 Funilaria (zera) ou 🤿 Mergulho (−2). Não fugiu: BUSTED (no tique). */
+function viceCerca(state: EscState, alvo: number) {
+  const v = state.pa?.vice
+  const m = state.managers.find(x => x.id === alvo)
+  if (!v || !m || v.busted !== undefined || v.cercado?.[alvo]) return
+  ;(v.cercado = v.cercado ?? {})[alvo] = Date.now() + VICE_FUGA_MS
+  viceFeed(state, [`🚨 A POLÍCIA ESTÁ CHEGANDO NO ${m.teamName.toUpperCase()}! 5 estrelas — 10 s pra fugir`, `🚨 THE POLICE ARE COMING FOR ${m.teamName.toUpperCase()}! 5 stars — 10 s to escape`])
+}
+/** 🚨 o tique resolve quem não fugiu a tempo (o 1º vira BUSTED; depois dele ninguém mais é pego — regra de 19/11) */
+function viceCercoTick(state: EscState) {
+  const v = state.pa?.vice
+  if (!v?.cercado) return
+  const agora = Date.now()
+  for (const [id, ate] of Object.entries(v.cercado).sort((a, b) => a[1] - b[1])) {
+    if (v.busted !== undefined) { delete v.cercado[+id]; continue }
+    if ((v.estrelas[+id] ?? 0) < VICE_BUSTED_EM) { delete v.cercado[+id]; continue } // fugiu
+    if (ate <= agora) { delete v.cercado[+id]; viceBusted(state, +id) }
+  }
+}
 function viceBusted(state: EscState, alvo: number) {
   const v = state.pa?.vice
   const m = state.managers.find(x => x.id === alvo)
   if (!v || !m || v.busted !== undefined) return
   v.busted = alvo
   ;(v.mao[alvo] = v.mao[alvo] ?? []).push('roubo')
-  viceFeed(state, [`🚨 BUSTED! A polícia pegou ${m.teamName}: foi o 1º a levar ${VICE_BUSTED_EM} estrelas. No fim do pregão os 5 melhores dele viram 5 Profissionais. Agora ninguém mais leva estrela.`, `🚨 BUSTED! The police caught ${m.teamName}: first to take ${VICE_BUSTED_EM} stars. When the auction ends, their 5 best become 5 Pros. Nobody else gets stars now.`], true)
+  viceFeed(state, [`🚨 BUSTED! A polícia pegou ${m.teamName}: foi o 1º a levar ${VICE_BUSTED_EM} estrelas. No fim do pregão os ${vicePenaN(m.formation)} melhores dele viram ${vicePenaN(m.formation)} Profissionais. Agora ninguém mais leva estrela.`, `🚨 BUSTED! The police caught ${m.teamName}: first to take ${VICE_BUSTED_EM} stars. When the auction ends, their ${vicePenaN(m.formation)} best become ${vicePenaN(m.formation)} Pros. Nobody else gets stars now.`], true)
   ;(state.marketLog = state.marketLog ?? []).push(`🚨 BUSTED: ${m.teamName} foi o 1º a levar 5 estrelas na sala Vice City.`)
 }
+/** 🚨 quantos jogadores a pena do BUSTED troca: 5 no campo (de 11) · 2 no ⚽🟦 futsal (de 5) — a mesma fatia do time (07/12) */
+export const vicePenaN = (formacao?: string): number => (ehFutsal(formacao as FormationKey) ? 2 : 5)
 function viceBustedPena(state: EscState) {
   const v = state.pa?.vice
   if (!v || v.busted === undefined || v.bustedFeito) return
@@ -7181,7 +7618,7 @@ function viceBustedPena(state: EscState) {
   const rng = viceRng(state)
   const nomes = new Set<string>(state.managers.flatMap(x => x.squad.map(c => c.name)))
   if (state.pa) for (const c of state.pa.fila) nomes.add(c.name)
-  const melhores = m.squad.filter(c => !c.fake && (c.fame ?? 1) > 1).sort((a, b) => viceForca(b) - viceForca(a)).slice(0, 5)
+  const melhores = m.squad.filter(c => !c.fake && (c.fame ?? 1) > 1).sort((a, b) => viceForca(b) - viceForca(a)).slice(0, vicePenaN(m.formation))
   const trocas: string[] = []
   for (const c of melhores) {
     const cands = ((ACTIVE_CATALOG[c.pos] ?? []) as Card[]).filter(x => (x.fame ?? 1) === 1 && !x.fake && !x.promessa && !nomes.has(x.name))
@@ -7236,7 +7673,7 @@ function viceJacareConfere(state: EscState, vitId: number, cardId: string, pago:
   delete v.jacare![vitId]
   const pega: WonCard = { ...c, id: `vice-jacare-${ben.id}-${v.n}`, paid: 0, buyPrice: 0, via: 'monte' } as WonCard
   if (!viceColocaNoTime(state, ben, pega)) { vit.squad.splice(i, 0, c); if (pago > 0) vit.money -= pago; return }
-  viceFeed(state, [`🐊 O JACARÉ PEGOU! ${c.name} saiu do ${vit.teamName} e foi pro ${ben.teamName}${pago > 0 ? ` (o ${vit.teamName} recebeu ${pago} de volta)` : ''}`, `🐊 THE GATOR STRUCK! ${c.name} left ${vit.teamName} for ${ben.teamName}${pago > 0 ? ` (${vit.teamName} got ${pago} back)` : ''}`], false, 'jacare')
+  viceFeed(state, [`🐊 O JACARÉ PEGOU! ${c.name} saiu do ${vit.teamName} e foi pro ${ben.teamName}${pago > 0 ? ` (o ${vit.teamName} recebeu ${pago} de volta)` : ''}`, `🐊 THE GATOR STRUCK! ${c.name} left ${vit.teamName} for ${ben.teamName}${pago > 0 ? ` (${vit.teamName} got ${pago} back)` : ''}`], false, 'jacare', { g: 'jacare_bote', de: ben.id, para: vit.id })
 }
 /** dá pra usar esta carta EM SI MESMO agora? (a tela apaga o botão com a MESMA conta do motor) */
 export function vicePodeUsar(state: EscState, id: GolpeId, mgrId: number): boolean {
@@ -7244,6 +7681,8 @@ export function vicePodeUsar(state: EscState, id: GolpeId, mgrId: number): boole
   const eu = state.managers.find(m => m.id === mgrId)
   if (!v || !eu) return false
   if (id === 'loja') return Math.floor(eu.money) >= VICE_LOJA
+  // 🎨🤿 03/12: depois do BUSTED estrela não conta mais — e sem estrela não tem do que fugir
+  if (id === 'funilaria' || id === 'mergulho') return v.busted === undefined && (v.estrelas[mgrId] ?? 0) > 0
   if (id === 'missao') return !!paMesa(state, 0)?.card
   if (id === 'paraquedas') return !!viceCartaLivre(state, 5, SECTORS.filter(p => eu.squad.some(c => c.pos === p) || openSlots(eu, p) > 0), () => 0)
   return true
@@ -7269,6 +7708,7 @@ function viceAplica(state: EscState, id: GolpeId, ben: Manager, vit: Manager): s
       vit.money -= x; ben.money += x
       return String(x)
     }
+    case 'parceria': { const p = (v.parceria = v.parceria ?? {}); p[ben.id] = vit.id; p[vit.id] = ben.id; return undefined }
     case 'blitz': v.blitzAte[vit.id] = agora + VICE_BLITZ_MS; return undefined
     case 'tiroteio': v.tiroteioAte[vit.id] = agora + VICE_TIROTEIO_MS; return undefined
     case 'tanque': v.tanqueAte[vit.id] = agora + VICE_TANQUE_MS; return undefined
@@ -7340,7 +7780,9 @@ function viceUsa(state: EscState, mgrId: number, id: GolpeId, alvoId?: number): 
     if (id === 'colete') v.colete[mgrId] = true
     else if (id === 'fuga') v.fuga[mgrId] = true
     else if (id === 'propina') v.propina[mgrId] = true
-    else if (id === 'funilaria') v.estrelas[mgrId] = 0
+    else if (id === 'esconderijo') (v.esconderijoAte = v.esconderijoAte ?? {})[mgrId] = Date.now() + VICE_ESCONDERIJO_MS
+    else if (id === 'funilaria') { v.estrelas[mgrId] = 0; if (v.cercado) delete v.cercado[mgrId] }
+    else if (id === 'mergulho') { v.estrelas[mgrId] = Math.max(0, (v.estrelas[mgrId] ?? 0) - 2); if (v.cercado) delete v.cercado[mgrId] }
     else if (id === 'x9') v.segredo[mgrId] = { tipo: 'x9', linhas: pa.fila.slice(pa.idx + 1, pa.idx + 4).map(c => `${c.pos} · ${c.name} (${c.club} ${c.year})`), ate: Date.now() + 15_000 }
     else if (id === 'sniper') {
       const linhas = state.managers.filter(m => m.isHuman || (v.estrelas[m.id] ?? 0) > 0).map(m => ({ t: m.teamName, e: v.estrelas[m.id] ?? 0 }))
@@ -7348,34 +7790,34 @@ function viceUsa(state: EscState, mgrId: number, id: GolpeId, alvoId?: number): 
       v.segredo[mgrId] = { tipo: 'sniper', linhas, ate: Date.now() + 15_000 }
     } else if (id === 'trapaca') {
       eu.money += VICE_TRAPACA
-      viceFeed(state, anuncioGolpe('trapaca', eu.teamName))
-      if (v.busted === undefined) { v.estrelas[mgrId] = (v.estrelas[mgrId] ?? 0) + 1; if ((v.estrelas[mgrId] ?? 0) >= VICE_BUSTED_EM) viceBusted(state, mgrId) }
+      viceFeed(state, anuncioGolpe('trapaca', eu.teamName), false, undefined, { g: 'trapaca', de: mgrId })
+      if (v.busted === undefined) { v.estrelas[mgrId] = (v.estrelas[mgrId] ?? 0) + 1; if ((v.estrelas[mgrId] ?? 0) >= VICE_BUSTED_EM) viceCerca(state, mgrId) }
       return true
     } else if (id === 'missao') {
       (v.missao = v.missao ?? {})[mgrId] = pa.idx
     } else if (id === 'loja') {
       eu.money -= VICE_LOJA
-      mao.push(sorteiaGolpe(viceRng(state), ['loja']))
+      mao.push(sorteiaGolpe(viceRng(state), ['loja'], viceCartasTeste()))
     } else if (id === 'paraquedas') {
       const c = viceCartaLivre(state, 5, SECTORS.filter(p => eu.squad.some(x => x.pos === p) || openSlots(eu, p) > 0), viceRng(state))!
       const nova = { ...c, id: `vice-paraquedas-${mgrId}-${v.n}`, paid: 0, buyPrice: 0, via: 'monte' } as WonCard
       if (!viceColocaNoTime(state, eu, nova)) { mao.push(id); return false }
-      viceFeed(state, anuncioGolpe('paraquedas', eu.teamName, undefined, c.name), false, 'paraquedas')
+      viceFeed(state, anuncioGolpe('paraquedas', eu.teamName, undefined, c.name), false, 'paraquedas', { g: 'paraquedas', de: mgrId })
       viceJacareConfere(state, mgrId, nova.id, 0)
       return true
     } else if (id === 'contrabando') {
       const gente = state.managers.filter(m => m.isHuman)
       const sorte = gente[Math.floor(viceRng(state)() * gente.length)] ?? eu
-      ;(v.mao[sorte.id] = v.mao[sorte.id] ?? []).push(sorteiaGolpe(viceRng(state), ['contrabando']))
-      viceFeed(state, anuncioGolpe('contrabando', eu.teamName, undefined, sorte.teamName), false, 'aviao')
+      ;(v.mao[sorte.id] = v.mao[sorte.id] ?? []).push(sorteiaGolpe(viceRng(state), ['contrabando'], viceCartasTeste()))
+      viceFeed(state, anuncioGolpe('contrabando', eu.teamName, undefined, sorte.teamName), false, 'aviao', { g: 'contrabando', de: mgrId, para: sorte.id })
       return true
     } else if (id === 'bolsa') {
-      const novo = sorteiaGolpe(viceRng(state), ['bolsa'])
+      const novo = sorteiaGolpe(viceRng(state), ['bolsa'], viceCartasTeste())
       mao.push(novo)
-      viceFeed(state, anuncioGolpe('bolsa', eu.teamName, undefined, `${GOLPES[novo].emoji} ${GOLPES[novo].nome[0]}`))
+      viceFeed(state, anuncioGolpe('bolsa', eu.teamName, undefined, `${GOLPES[novo].emoji} ${GOLPES[novo].nome[0]}`), false, undefined, { g: 'bolsa', de: mgrId })
       return true
     }
-    viceFeed(state, anuncioGolpe(id, eu.teamName))
+    viceFeed(state, anuncioGolpe(id, eu.teamName), false, undefined, { g: id, de: mgrId })
     return true
   }
   const alvo = state.managers.find(m => m.id === alvoId)
@@ -7385,24 +7827,41 @@ function viceUsa(state: EscState, mgrId: number, id: GolpeId, alvoId?: number): 
   mao.splice(k, 1)
   if (v.colete[alvo.id]) {
     delete v.colete[alvo.id]
-    viceFeed(state, [`🛡️ ${eu.teamName} tentou ${g.emoji} ${g.nome[0]} no ${alvo.teamName}… o colete segurou!`, `🛡️ ${eu.teamName} tried ${g.emoji} ${g.nome[1]} on ${alvo.teamName}… the vest held!`])
+    viceFeed(state, [`🛡️ ${eu.teamName} tentou ${g.emoji} ${g.nome[0]} no ${alvo.teamName}… o colete segurou!`, `🛡️ ${eu.teamName} tried ${g.emoji} ${g.nome[1]} on ${alvo.teamName}… the vest held!`], false, undefined, { g: id, de: mgrId, para: alvo.id, volta: 'colete' })
     return true
   }
   let ben: Manager = eu, vit: Manager = alvo
   if (v.fuga[alvo.id]) {
     delete v.fuga[alvo.id]
     ben = alvo; vit = eu
-    viceFeed(state, [`🚁 O ${alvo.teamName} fugiu de helicóptero e devolveu o ${g.emoji} ${g.nome[0]} pro ${eu.teamName}!`, `🚁 ${alvo.teamName} escaped by chopper and sent the ${g.emoji} ${g.nome[1]} back to ${eu.teamName}!`])
+    viceFeed(state, [`🚁 O ${alvo.teamName} fugiu de helicóptero e devolveu o ${g.emoji} ${g.nome[0]} pro ${eu.teamName}!`, `🚁 ${alvo.teamName} escaped by chopper and sent the ${g.emoji} ${g.nome[1]} back to ${eu.teamName}!`], false, undefined, { g: id, de: mgrId, para: alvo.id, volta: 'fuga' })
   }
   const extra = viceAplica(state, id, ben, vit)
   if (extra === null) {
     viceFeed(state, [`${g.emoji} ${ben.teamName} tentou ${g.nome[0]} no ${vit.teamName}, mas não deu (nada pra pegar ou sem vaga)`, `${g.emoji} ${ben.teamName} tried ${g.nome[1]} on ${vit.teamName}, but it didn’t work`])
     return true
   }
-  viceFeed(state, anuncioGolpe(id, ben.teamName, vit.teamName, extra))
+  viceFeed(state, anuncioGolpe(id, ben.teamName, vit.teamName, extra), false, undefined, { g: id, de: ben.id, para: vit.id })
+  // ❤️ 03/12 — Lucia, meu amor: quem estava amarrado com a vítima leva o MESMO golpe junto (e o laço se desfaz dos dois lados)
+  const vitimas: Manager[] = [vit]
+  const par = id !== 'parceria' ? v.parceria?.[vit.id] : undefined
+  if (par !== undefined) {
+    delete v.parceria![vit.id]; delete v.parceria![par]
+    const outro = state.managers.find(m => m.id === par)
+    if (outro && outro.id !== ben.id) {
+      const ex2 = viceAplica(state, id, ben, outro)
+      if (ex2 !== null) {
+        viceFeed(state, [`❤️ Lucia, meu amor! O ${outro.teamName} estava amarrado com o ${vit.teamName} e levou ${g.emoji} ${g.nome[0]} junto`, `❤️ Lucia, my love! ${outro.teamName} was tied to ${vit.teamName} and took the ${g.emoji} ${g.nome[1]} too`], false, undefined, { g: id, de: ben.id, para: outro.id })
+        vitimas.push(outro)
+      }
+    }
+  }
   if (v.busted !== undefined) return true // 🚨 19/11: a polícia já pegou o 1º — ninguém mais leva estrela
-  v.estrelas[vit.id] = (v.estrelas[vit.id] ?? 0) + 1
-  if (v.busted === undefined && (v.estrelas[vit.id] ?? 0) >= VICE_BUSTED_EM) viceBusted(state, vit.id)
+  for (const w of vitimas) {
+    if (v.busted !== undefined) break
+    v.estrelas[w.id] = (v.estrelas[w.id] ?? 0) + 1
+    if ((v.estrelas[w.id] ?? 0) >= VICE_BUSTED_EM) viceCerca(state, w.id)
+  }
   return true
 }
 /** 🔒 o jogador mais caro que ele levou NESTE pregão (pago > 0, nunca de mentira) — o alvo da Cadeia */
@@ -7414,6 +7873,8 @@ export function viceAlvoServe(state: EscState, id: GolpeId, mgrId: number, alvoI
   const v = state.pa?.vice
   const eu = state.managers.find(m => m.id === mgrId), alvo = state.managers.find(m => m.id === alvoId)
   if (!v || !eu || !alvo || eu.id === alvo.id) return false
+  if ((v.esconderijoAte?.[alvo.id] ?? 0) > Date.now()) return false // 🏚️ 03/12: escondido, ninguém mira
+  if (id === 'parceria') return v.parceria?.[mgrId] === undefined && v.parceria?.[alvo.id] === undefined // ❤️ um par por vez
   if (id === 'roubo') {
     const cid = v.ultimo[alvo.id]
     const c = cid ? alvo.squad.find(x => x.id === cid) : undefined
@@ -7483,7 +7944,7 @@ function abrePregaoAberto(state: EscState) {
   state.sectorCursor = 0; state.sectorUnsoldAccum = []
   // conta só quem DISPUTA o pregão (gente + robôs rivais) — a liga também lista clubes que não dão lance
   // 🌴 19/11: no Vice City a mesa é SEMPRE uma carta só, mesmo com 20 times (o golpe mira a carta da mesa — duas mesas embolariam)
-  const duplo = !state.viceCity && state.managers.filter(m => m.isHuman && !m.dormindo).length + paRobosQueDisputam(state).length >= PA_DUPLO_A_PARTIR
+  const duplo = !state.viceCity && !state.paUmaCarta && state.managers.filter(m => m.isHuman && !m.dormindo).length + paRobosQueDisputam(state).length >= PA_DUPLO_A_PARTIR
   state.pa = { fila, idx: -1, preco: 0, lider: null, lances: [], deadline: null, tetos: {}, tiques: 0, vendidos: [], sobras: [],
     ...(duplo ? { duplo: true, m2: { card: null, preco: 0, lider: null, lances: [], deadline: null, tetos: {} } } : {}) }
   state.phase = 'pregao'
@@ -7535,14 +7996,14 @@ function paProximaCarta(state: EscState, k = 0) {
 export function paMinimo(state: EscState, k = 0): number {
   const mv = paMesa(state, k)
   if (!mv) return 1
-  if (mv.M.lider !== null) return mv.M.preco + 1
+  if (mv.M.lider !== null) return openMinimum(mv.M.lider, mv.M.preco)
   // 🃏 CARTA COBERTA (16/10, Diego: "aparecer o jogador mas sem mostrar a categoria da carta"): toda carta abre em 1.
   // A abertura por categoria (`paAbertura`) entregava a categoria no preço; ela continua só como régua INTERNA do robô.
   return PA_ABRE
 }
 export const PA_ABRE = 1
 /** quanto tempo a carta vendida fica virada na mesa, mostrando categoria e rosto (ms) */
-export const PA_VIRA_MS = 2000
+export const PA_VIRA_MS = OPEN_REVEAL_MS
 /** a tela pergunta isto pra acender os botões — a MESMA régua que o motor usa pra aceitar o lance */
 export function paPodeLancar(state: EscState, mgrId: number, valor: number, uid?: string, k = 0): boolean {
   const mv = paMesa(state, k)
@@ -7565,9 +8026,7 @@ function paRegistraLance(state: EscState, mgrId: number, valor: number, k = 0) {
   const mv = paMesa(state, k)
   if (!mv) return
   const M = mv.M
-  M.preco = valor; M.lider = mgrId
-  M.lances.push({ mgr: mgrId, valor })
-  M.deadline = Date.now() + PA_MARTELO_MS // todo lance novo zera o relógio
+  registerOpenBid(M, mgrId, valor, Date.now()) // o mesmo martelo da Partida Rápida
 }
 /** meio segundo passou: em cada mesa, martelo se venceu; senão, no máximo UM robô cobre (pra parecer gente) */
 /** o que importa no pregão (tudo menos o contador de tiques): mudou isto, a tela muda e a sala recebe */
@@ -7575,12 +8034,13 @@ function paAssinatura(state: EscState): string {
   const pa = state.pa
   if (!pa) return `fim|${state.phase}|${state.screen}`
   const mesa = (k: number) => { const mv = paMesa(state, k); return mv ? `${mv.card?.id ?? '-'}:${mv.M.lider}:${mv.M.preco}:${mv.M.lances.length}:${mv.M.deadline}:${mv.M.viraAte ?? 0}:${mv.M.viraId ?? ''}` : '' }
-  return `${state.phase}|${state.screen}|${pa.idx}|${pa.vendidos.length}|${pa.sobras.length}|${mesa(0)}|${pa.duplo ? mesa(1) : ''}`
+  return `${state.phase}|${state.screen}|${pa.idx}|${pa.vendidos.length}|${pa.sobras.length}|${mesa(0)}|${pa.duplo ? mesa(1) : ''}|${pa.vice ? `${pa.vice.feed[0]?.id ?? 0}|${pa.vice.busted ?? ''}|${Object.keys(pa.vice.cercado ?? {}).join(',')}` : ''}`
 }
 function paTick(state: EscState) {
   const pa = state.pa
   if (!pa) return
   pa.tiques++
+  viceCercoTick(state) // 🚨 03/12: quem não fugiu da polícia em 10 s
   for (const k of paMesasAtivas(state)) {
     if (!state.pa) return
     paTickMesa(state, k)
@@ -7815,6 +8275,9 @@ function startAuctionPhase(state: EscState, rescue: boolean) {
   // jogador repetido do baralho — fecha o "dois Van der Sar". Roda 1x por leilão
   // (nas levas/próximos setores sectorCursor>0 ou sectorIdx>0, então não repete).
   if (!rescue && state.sectorIdx === 0 && state.sectorCursor === 0) {
+    // 💸 23/11 (Diego, print da sala do K9 FC: *"que erro é esse de 807 moedas?"*): o caderninho da Mão Furada nunca zerava, então o
+    // "+X a mais" somava TODOS os leilões da sala (807), enquanto a frase falava só do pior arremate deste (83). Zera a cada leilão novo.
+    state.resenha = { furada: {} }
     dedupeDeck(state.deck)
     if (state.stock) for (const p of SECTORS) state.stock[p] = state.deck[p].length
   }
@@ -8028,7 +8491,7 @@ function leilaoResolveLeva(state: EscState, rescue: boolean): { queue: ResolvedC
   for (const m of state.managers) {
     if (holandesJaDecidiu) break
     if (m.isHuman || !m.auctionRival) continue
-    for (const b of cpuEnvelope(m, state.currentCards, state.sectorIdx, rng, rescue, econ, ...perfilNoLeilao(state, m))) {
+    for (const b of cpuEnvelope(m, state.currentCards.filter(c => lancePermitido(state, m, c)), state.sectorIdx, rng, rescue, econ, ...perfilNoLeilao(state, m))) {
       pushBid(bidMap, b.cardId, { mgr: b.mgr, amount: b.amount, ...(b.reforco ? { reforco: true } : {}) })
     }
   }
@@ -8045,14 +8508,15 @@ function leilaoResolveLeva(state: EscState, rescue: boolean): { queue: ResolvedC
   // um decide sozinho (cpuEnvelope) se compra e por quanto; pagam com a caixa.
   if (state.careerOnline && !holandesJaDecidiu) {
     {
+      const semBots = semBotsCo2(state) // 🤖 carreira online com 0 bots: nenhum clube de máquina dá lance
       for (const m of state.managers) {
-        if (m.isHuman || !(m.backstop || m.marketCpu)) continue
+        if (m.isHuman || semBots || !(m.backstop || m.marketCpu)) continue
         // MONEY-SMART: o bot reserva grana pra CADA vaga que ainda precisa preencher.
         // Nunca estoura num jogador só (ex.: 80 de caixa, 8 vagas → ~10 por vaga,
         // teto ~16 num jogador que quer). Com poucas vagas, pode pagar mais.
         const perSlot = Math.max(1, Math.floor(m.money / Math.max(1, totalHoles(m))))
         const capPerCard = Math.max(1, Math.round(perSlot * 1.6))
-        for (const b of cpuEnvelope(m, state.currentCards, state.sectorIdx, rng, rescue, econ, ...perfilNoLeilao(state, m))) {
+        for (const b of cpuEnvelope(m, state.currentCards.filter(c => lancePermitido(state, m, c)), state.sectorIdx, rng, rescue, econ, ...perfilNoLeilao(state, m))) {
           // 🇧🇷 Oficial: o teto é um PEDAÇO DO CAIXA do clube pela categoria (+ loucura rara) — ver `tetoBotOficial`
           const cap = state.oficial ? tetoBotOficial(m, state.currentCards.find(c => c.id === b.cardId), rng) : capPerCard
           pushBid(bidMap, b.cardId, { mgr: b.mgr, amount: Math.min(b.amount, cap), ...(b.reforco ? { reforco: true } : {}) })
@@ -8060,7 +8524,22 @@ function leilaoResolveLeva(state: EscState, rescue: boolean): { queue: ResolvedC
       }
     }
   }
-  const { queue, unsold, ties } = resolve(state.currentCards, bidMap, state.managers, rescue ? 'repescagem' : 'leilao', !!state.reserveAuction, (b, sl) => mesmoDono(state, b, sl))
+  // 🕵️ 27/11 SONDAR DE AMIGO — quem sondou tem PREFERÊNCIA DE IGUALAR (igual à Liga Draft): se ele deu lance e alguém deu mais,
+  // ele fica com a carta pelo MAIOR lance dos outros (se tiver caixa). O dono da carta nunca entra na conta.
+  for (const card of state.currentCards) {
+    const quem = card.sondadoPor
+    if (quem == null) continue
+    const lista = (bidMap.get(card.id) ?? []).filter(b => b.mgr !== card.seller)
+    const meu = lista.find(b => b.mgr === quem)
+    const outros = lista.filter(b => b.mgr !== quem)
+    const maior = Math.max(0, ...outros.map(b => b.amount))
+    const sondador = state.managers.find(m => m.id === quem)
+    if (meu && sondador && maior >= meu.amount && sondador.money >= maior && openSlots(sondador, card.pos) > 0) {
+      bidMap.set(card.id, [{ ...meu, amount: maior }, ...outros.filter(b => b.amount < maior)])
+      ;(state.marketLog = state.marketLog ?? []).push(`🕵️ ${sondador.teamName} igualou ${maior} 🪙 e ficou com ${card.name} (preferência de quem sondou)`)
+    } else bidMap.set(card.id, lista)
+  }
+  const { queue, unsold: unsoldTodos, ties } = resolve(state.currentCards, bidMap, state.managers, rescue ? 'repescagem' : 'leilao', !!state.reserveAuction, (b, sl) => mesmoDono(state, b, sl), (m, c) => lancePermitido(state, m, c))
   // 🏆😂 PREMIAÇÃO DA RESENHA (Diego 25/08) — o caderninho do vexame.
   // O `revealQueue` é POR SETOR e é zerado no setor seguinte, então o 2º lance
   // de cada carta se perde. Aqui a gente anota o que interessa enquanto ele
@@ -8099,6 +8578,14 @@ function leilaoResolveLeva(state: EscState, rescue: boolean): { queue: ResolvedC
     if (w?.isHuman) voltaCriaSeSobrou(state, w, q.card.pos)
   }
   mirrorWallets(state) // 💰 arremates e vendas do pregão entram na caixa NA HORA
+  // 🕵️ reserva de amigo que ninguém quis VOLTA pro dono, com o mesmo contrato (nunca vai pro Monte)
+  const unsold: Card[] = []
+  for (const c of unsoldTodos) {
+    const dono = c.sondadoPor != null ? state.managers.find(m => m.id === c.seller && m.isHuman) : undefined
+    if (!dono) { unsold.push(c); continue }
+    dono.squad.push({ ...(c as WonCard), paid: c.paidAntes ?? (c as WonCard).paid ?? 0, seller: undefined, sondadoPor: undefined, paidAntes: undefined })
+    ;(state.marketLog = state.marketLog ?? []).push(`↩️ Ninguém deu lance em ${c.name}: voltou pro ${dono.teamName}`)
+  }
   return { queue, unsold, ties }
 }
 
@@ -8186,15 +8673,7 @@ function envelopeQueCabe(s: EscState, mgrId: number, bids: { cardId: string; amo
   const m = s.managers.find(x => x.id === mgrId)
   if (!m) return []
   const caixa = Math.max(0, Math.floor(m.money))
-  const ok: { cardId: string; amount: number }[] = []
-  let gasto = 0, cortados = 0
-  for (const b of Array.isArray(bids) ? bids : []) {
-    const v = Math.floor(Number(b?.amount))
-    if (!Number.isFinite(v) || v < 0) { cortados++; continue }
-    if (gasto + v > caixa) { cortados++; continue }
-    gasto += v
-    ok.push({ cardId: b.cardId, amount: v })
-  }
+  const { accepted: ok, cut: cortados } = fitEnvelope(bids, caixa)
   if (cortados > 0 && m.isHuman) {
     ;(s.marketLog = s.marketLog ?? []).push(`⚠️ ${m.teamName}: ${cortados} lance(s) não couberam na caixa (${caixa} 🪙) e ficaram de fora.`)
   }
@@ -8204,7 +8683,8 @@ function envelopeQueCabe(s: EscState, mgrId: number, bids: { cardId: string; amo
 function humansToSubmit(state: EscState, pos: Sector): number[] {
   // 🧢 setor técnico: não existe "vaga de posição" — quem tem dinheiro dá lance
   // ⚡ envelope único: lacra quem tem vaga em QUALQUER posição (e dinheiro)
-  const eligible = state.managers.filter(m => m.isHuman && !m.dormindo && (state.tecLote ? m.money > 0
+  const fora = state.co2?.fora ?? [] // 🔄 26/11: na virada da carreira online, quem não fechou a temporada não dá lance (não trava o envelope esperando quem não está)
+  const eligible = state.managers.filter(m => m.isHuman && !m.dormindo && !fora.includes(m.id) && (state.tecLote ? m.money > 0
     : state.euAberto ? (m.money > 0 && SECTORS.some(p => openSlots(m, p) > 0 && state.currentCards.some(c => c.pos === p))) // 2ª lista: só quem tem vaga onde sobrou carta
     : (openSlots(m, pos) > 0 && m.money > 0)))
   // 🏛️ MULTICLUBES / SOLO: no solo SÓ o assento ATIVO (youIdx) consegue lacrar
@@ -8229,6 +8709,8 @@ function advanceSectorOrFinish(state: EscState, rng: () => number) {
     startAuctionPhase(state, false)
   } else {
     state.monteOrder = buildMonteOrder(state.managers, rng, !!state.careerOnline, state.onlineMode !== 'online' && !state.co2 ? state.managers[state.youIdx]?.id : undefined) // 🌐 v2: todos os clubes de gente pescam
+    if (state.co2?.fora?.length) state.monteOrder = state.monteOrder.filter(id => !state.co2!.fora!.includes(id)) // 🔄 quem não fechou a temporada não pesca
+    if (semBotsCo2(state)) state.monteOrder = state.monteOrder.filter(id => state.managers.some(m => m.id === id && m.isHuman)) // 🤖 0 bots: só gente pesca no Monte
     state.monteIdx = 0
     state.screen = 'monte'
     advanceMonte(state, rng)
@@ -8411,7 +8893,8 @@ export function sorteiaCategoriasFaltantes(s: EscState, rng: () => number) {
 // (regra de ouro contra botão mudo, 19/09). Devolve null quando a campanha pode começar.
 export function motivoRecusaInternacional(s: EscState, c: InternationalCampaign): string | null {
   if (!internacionalCarreiraLiberada()) return 'liberacao'
-  if (!s.careerOnline || s.onlineMode === 'online' || s.seasonNo < 40) return 'modo'
+  if (s.oficial && !s.co2) return 'modo' // 🇧🇷 07/12: Brasil Oficial não tem técnico convidado (só o próprio clube nas copas reais)
+  if (!s.careerOnline || s.onlineMode === 'online' || s.seasonNo < intlDesdeDe(s, intlT1Liberado())) return 'modo' // 🔓 27/11: desde a T1 (Brasil Oficial: 40)
   if (s.copaDoneSeason !== s.seasonNo) return 'copa'
   if (s.careerInternational?.season === s.seasonNo) return 'ja-comecou'
   if (c.season !== s.seasonNo) return 'temporada'
@@ -8427,7 +8910,8 @@ export function motivoRecusaInternacional(s: EscState, c: InternationalCampaign)
     // mesmo que ele seja de um bloco melhor que a posição de agora — a mesma régua do convite na tela.
     const renova = (s.careerInternationalHistory ?? []).some(e => e.season === c.season - 1 && e.representedClub === c.representedClub && (e.libertadores || e.champions))
     if (!myTeam?.you || myTeam.teamId !== me.id) return 'tecnico'
-    if (!INTERNATIONAL_CLUBS.some(club => club.name === c.representedClub && (club.block >= (c.priority ?? 10) || renova))) return 'bloco'
+    // 🌐 carreira online (27/11): todo clube livre convida quem tem vaga — o bloco da posição não limita
+    if (!INTERNATIONAL_CLUBS.some(club => club.name === c.representedClub && (s.co2 || club.block >= (c.priority ?? 10) || renova))) return 'bloco'
     if (!validInternationalXI(myTeam.xi)) return 'onze'
     if (!myTeam.xi.every(card => isInternationalClubCard(c.representedClub!, card))) return 'cartas'
   } else if (c.registeredXI.length || c.teams.some(team => team.you)) return 'sem-vaga'
@@ -8479,13 +8963,13 @@ function proximoDoDraft(s: EscState): void {
   const d = s.draft
   if (!d) return
   d.idx++
-  // 📋🏆 Minha Liga Draft: a vez do próximo começa PARADA, esperando o ✋ pronto dele (o relógio de 45 s só corre depois)
+  // 📋🏆 Minha Liga Draft: a vez do próximo começa na tela das 2 escolhas e o relógio de 60 s JÁ corre (23/11, Diego)
   if (d.idx < d.ordem.length) {
     d.inicioRevela = undefined
     // 🪑 19/11: se quem está na vez saiu/caiu (a máquina toca o time), a vez NÃO fica parada esperando o ✋ dele: o relógio já
-    // corre (45 s). Se ele voltar a tempo (RETOMA_TIME), escolhe; senão perde a vez, igual a quem deixa o tempo passar.
+    // corre. Se ele voltar a tempo (RETOMA_TIME), escolhe; senão perde a vez, igual a quem deixa o tempo passar.
     const presente = !!s.managers.find(m => m.id === d.ordem[d.idx] && m.isHuman)
-    if (s.minhaLigaDraft && presente) { d.fase = 'aguarda'; d.prazo = 0 } else { d.fase = 'escolha'; d.prazo = Date.now() + (s.minhaLigaDraft ? DRAFT_ESCOLHA_MINHA_MS : DRAFT_ESCOLHA_MS) }
+    if (s.minhaLigaDraft && presente) { d.fase = 'aguarda'; d.prazo = Date.now() + DRAFT_ESCOLHA_MINHA_MS } else { d.fase = 'escolha'; d.prazo = Date.now() + (s.minhaLigaDraft ? DRAFT_ESCOLHA_MINHA_MS : DRAFT_ESCOLHA_MS) }
     return
   }
   if (s.minhaLigaDraft) { mldDepoisDaFila(s); return }
@@ -8660,7 +9144,7 @@ export function viraCampo2D(s: EscState): void {
  *  online… absurdo isso"*). A carreira começa por cima do estado que sobrou do último jogo; tudo que é escolha da PARTIDA RÁPIDA
  *  ou da SALA ONLINE (jeito do lance, tempo do leilão, 2D da sala, Liga Draft, sem bots, duplas, dinastia, copa regional, Bafo…)
  *  volta pro valor de quem abre o jogo do zero. Modo NOVO com marca própria = entra nesta lista (trava: `npm run carreira-limpa`). */
-export const MARCAS_DE_MODO = ['footballPlans','footballNextPlans','pregaoAberto', 'viceCity', 'viceCartas', 'kingsBaralho', 'pa', 'paPresentes', 'holandes', 'leilaoClubes', 'leilaoSelecao', 'leilaoDecada', 'leilaoClubesConvocado', 'auctionSecs',
+export const MARCAS_DE_MODO = ['footballPlans','footballNextPlans','pregaoAberto', 'paUmaCarta', 'viceCity', 'viceCartas', 'kingsBaralho', 'pa', 'paPresentes', 'holandes', 'leilaoClubes', 'leilaoSelecao', 'leilaoDecada', 'leilaoConquistas', 'leilaoClubesConvocado', 'auctionSecs',
   'campo2d', 'campo2dProximo', 'vel2d', 'chatOff', 'manualRoom', 'streamMode', 'ligaDraft', 'minhaLigaDraft', 'draftRegras', 'draftPremios', 'mldBotVez', 'tamanhoLiga', 'turnoUnico', 'draft', 'draftFeito', 'ligaFechada', 'ligaFechadaEscolha', 'ligaMode',
   'regionalSala', 'dinastia', 'dinastiaBudget', 'duplasMode', 'duplas', 'hostInbox', 'copaMode', 'quickCopa', 'bafoDonos', 'bafoOn', 'bafo2',
   'bafoValendo', 'locked', 'pwHash', 'pokeLiga', 'careerGratisAte', 'relampagoChave', 'envUnico', 'euAberto', 'euRevelando', 'euRodada', 'euSobras', 'convocacaoFormacao', 'varzea', 'rodadaEm', 'nbaSala', 'nbaConf', 'nbaMundo'] as const satisfies readonly (keyof EscState)[]
@@ -8670,11 +9154,11 @@ export const MARCAS_DE_MODO = ['footballPlans','footballNextPlans','pregaoAberto
  *  pagos por temporada (`copaPrizeDone`: a Copa do Mundo da T-mesma não pagava), marcas de temporada da economia dos bots etc.
  *  Campo NOVO de carreira = entra aqui. A trava (`npm run carreira-limpa`) reprova campo do EscState que não esteja zerado no
  *  começo da carreira, nas MARCAS_DE_MODO ou na lista do que é da CONTA/APARELHO (`FICA_NA_CARREIRA_NOVA`, no teste). */
-export const ZERA_NA_CARREIRA_NOVA = ['careerMuseums', 'careerCronica', 'careerTorcida', 'careerTorcidaHist', 'careerDebtBarrier', 'careerCrise', 'reserveListMesmo',
+export const ZERA_NA_CARREIRA_NOVA = ['careerManagementSince','oficialMercadoBotsSeason','careerMatchInjury','careerNeighborhood','careerTransferHistory','careerMemory','careerCupLive','careerCupActive','careerMuseums', 'careerCronica', 'careerTorcida', 'careerTorcidaHist', 'careerDebtBarrier', 'careerCrise', 'reserveListMesmo',
   'motor2Desde', 'motor2RecepcaoDesde', 'criteriosCarreiraDesde', 'criteriosCarreiraAte', 'm2Res', 'booksSeason', 'careerMercado', 'careerLedgers', 'careerEmpresario', 'careerEmpresarioClaims',
   'marketSellers', 'careerBolaOuroPiso', 'ligaRepeteTemporada', 'aliciarFundo', 'pagoAdiantado', 'careerFilials', 'filialTrimNotice',
   'multiClubeAtivo', 'copaXiSeason', 'calCopaSeason', 'copaXi', 'botFadigaDesde', 'econBotsSeason', 'econBotsRel', 'copaPrizeDone', 'copaRound',
-  'tecnicosVidaSeason', 'aliciarLog', 'aliciarTecnicos', 'aliciarJogadores', 'tecLote', 'scorersPrev', 'oficial', 'oficialEstaduais', 'oficialCampeoes', 'euaOficial', 'euaCup', 'euaDraft', 'euaTitulos', 'euaContratos', 'euaAgencia', 'careerSubModeDesde', 'oficialAbertura', 'deOlho', 'aVendaMercado'] as const // 21/11: os dois já eram zerados/ligados à mão (pregão de abertura do Oficial · "de olho" do Mercado); entram aqui pra trava enxergar satisfies readonly (keyof EscState)[]
+  'tecnicosVidaSeason', 'aliciarLog', 'aliciarTecnicos', 'aliciarJogadores', 'tecLote', 'scorersPrev', 'oficial', 'oficialFisica', 'oficialEstaduais', 'oficialCampeoes', 'euaOficial', 'euaCup', 'euaDraft', 'euaTitulos', 'euaContratos', 'euaAgencia', 'careerSubModeDesde', 'oficialAbertura', 'deOlho', 'aVendaMercado'] as const // 21/11: os dois já eram zerados/ligados à mão (pregão de abertura do Oficial · "de olho" do Mercado); entram aqui pra trava enxergar satisfies readonly (keyof EscState)[]
 // 🇧🇷 BRASIL OFICIAL (15/11, plano em docs/carreira-oficial-plano.md): a carreira nasce com o CLUBE REAL escolhido, na divisão
 // real dele, contra os outros clubes reais daquela divisão. Sem leilão de estreia: cada clube tem o PRÓPRIO elenco sorteado entre
 // as cartas dele (22, ou todas se tiver menos) — *"o restante que não entrou fica de sobra pros leilões de sempre"*. A semente é a
@@ -8683,18 +9167,19 @@ export const ZERA_NA_CARREIRA_NOVA = ['careerMuseums', 'careerCronica', 'careerT
 function iniciaBrasilOficial(s: EscState, nome: string): boolean {
   const meu = clubeOficial(nome)
   if (!meu || (meu.div !== 'A' && meu.div !== 'B' && meu.div !== 'C' && meu.div !== 'D')) return false // só-estadual não dá pra escolher (regra do Diego, 15/11)
-  s.oficial = { clube: meu.nome, desde: 1, giro: 1, vagasDesde: 1 } // carreira nova já usa inscrições continentais completas
+  s.oficial = { clube: meu.nome, desde: 1, giro: 1, vagasDesde: 1, economiaDesde: 1 } // carreira nova já usa inscrições continentais completas
+  s.oficialMercadoBotsSeason = undefined
   s.oficialEstaduais = undefined // 🏟️ estaduais são desta carreira
   s.oficialCampeoes = undefined
   s.escadaOn = undefined; s.escadaLivre = undefined; s.escadaTempA = 0; s.escadaSubiu = undefined
   s.deckLeague = 'todos'; setActiveCatalog('todos', false, undefined, true)
-  const cat = ACTIVE_CATALOG
+  let cat = ACTIVE_CATALOG
   const semente = (txt: string) => { let h = s.seed >>> 0; for (let i = 0; i < txt.length; i++) h = Math.imul(h ^ txt.charCodeAt(i), 0x01000193) >>> 0; return h }
   const rngC = mulberry((s.seed ^ 0x0F1C1A1) >>> 0)
   const paraWon = (clube: string, x: { pos: Sector; carta: Card }, i: number): WonCard => {
     const c = { ...x.carta, pos: x.pos, id: `of-${x.pos}-${chaveClube(clube)}-${i}` } as Card
     const preco = justoDaCarta(s, c)
-    return { ...c, paid: preco, buyPrice: preco, via: 'bot', ...(s.contratosOn ? { contratoAte: 1 + contratoDur(5, rngC) - 1 } : {}) } as WonCard
+    return { ...c, valorBaseCarreira: referenciaAtleta(c), paid: preco, buyPrice: 0, via: 'bot', ...(s.contratosOn ? { contratoAte: 1 + contratoDur(5, rngC) - 1 } : {}) } as WonCard
   }
   const elencoDe = (clube: typeof meu) => sorteiaElenco(cartasDoClube(clube, cat as unknown as Record<Sector, Card[]>), semente(clube.nome)).elenco.map((x, i) => paraWon(clube.nome, x, i))
   const formacao = s.managers[0]?.formation ?? '4-3-3'
@@ -8707,10 +9192,10 @@ function iniciaBrasilOficial(s: EscState, nome: string): boolean {
   const forms: FormationKey[] = ['4-3-3', '4-4-2']
   const elencos = ordem.map(c => elencoDe(c))
   // o rival só joga 4-4-2 se o elenco tiver 4 meias (clube com 11 cartas, tipo o Mirassol, entraria com 10) — senão 4-3-3
-  const formacaoQueCabe = (f: FormationKey, sq: WonCard[]): FormationKey => f === '4-4-2' && sq.filter(x => x.pos === 'MEI').length < 4 ? '4-3-3' : f
+  const formacaoQueCabe = (f: FormationKey, sq: WonCard[]): FormationKey => SECTORS.every(p => sq.filter(x => x.pos === p && !x.fake).length >= FORMATIONS[f][p]) ? f : '4-3-3'
   s.managers = ordem.map((c, i) => ({
     id: i, name: i === 0 ? (s.managers[0]?.name ?? c.nome) : c.nome, teamName: c.nome, isHuman: i === 0, auctionRival: i === 0,
-    formation: i === 0 ? formacao : formacaoQueCabe(forms[Math.floor(rngC() * forms.length)], elencos[i]), money: i === 0 ? 100 : 0, squad: elencos[i],
+    formation: i === 0 ? formacaoQueCabe(formacao, elencos[i]) : formacaoQueCabe(forms[Math.floor(rngC() * forms.length)], elencos[i]), money: i === 0 ? 100 : 0, squad: elencos[i],
     aggression: 0.5, starHunger: 0.5,
   } as Manager))
   s.youIdx = 0; s.humanCount = 1; s.agenciaClubeId = 0
@@ -8722,13 +9207,17 @@ function iniciaBrasilOficial(s: EscState, nome: string): boolean {
   s.careerPlacements = pl
   s.careerDivision = meu.div
   s.clubCash = seedClubCash({}, pl)
-  s.cpuSquads = undefined // os clubes das outras divisões ganham o elenco no SEED_CPU_SQUADS (com o sorteio deles, ver pyramidseason)
+  s.cpuSquads = {}
+  // Materializa os donos ANTES de qualquer compra automática: banco não pode roubar atleta de um clube ainda invisível.
+  for (const clube of CLUBES_BR_TODOS) if (!ordem.some(c => c.nome === clube.nome)) s.cpuSquads[clube.nome] = elencoDe(clube)
+  healCpuSquads(s)
+  reparaMinimoOficial(s)
   // 💰 caixa inicial pela RECEITA REAL do clube (18/11) — o seu e o de cada bot da série
   const caixa0 = caixaInicialOficial(meu.nome, meu.div)
   s.careerCoins = { 0: caixa0 }
   s.careerLedger = []
   logFin(s, 'opening', '🏁 Saldo inicial', caixa0)
-  s.managers.forEach((m, i) => { m.money = i === 0 ? caixa0 : caixaInicialOficial(m.teamName, meu.div) })
+  s.managers.forEach((m, i) => { m.money = i === 0 ? caixa0 : caixaInicialOficial(m.teamName, meu.div); s.clubCash![`m${m.id}`] = m.money })
   s.league = buildLeague(s.managers, false)
   s.fixtures = calendarioDaLiga(s)
   // 😓 18/11 (Diego: *"condição física já pode começar desde o início"*): no Brasil Oficial o gás vale desde a 1ª rodada, em qualquer
@@ -8739,6 +9228,10 @@ function iniciaBrasilOficial(s: EscState, nome: string): boolean {
   // atacante"*). Cada clube da série começa com o elenco dele e pode levar UMA carta por posição (usuário e bots, igual). O baralho é
   // a SOBRA do sorteio de cada clube real (A–D): a mesma semente que monta os elencos, então quem não entrou nos 22 de ninguém.
   // Sem carta sobrando o leilão não abre e a temporada começa direto (nunca trava).
+  // 🏟️ 05/12 (Diego: *"No Oficial, clube real começa com estádio pronto"*): o Flamengo aparecia com "Campo de Várzea · nível 0" ao lado
+  // do Maracanã da Central. Carreira NOVA do modo nasce com os SETORES do estádio 100% (gramado e arquibancadas). As melhorias de
+  // fora (loja, telão, estacionamento…) continuam sendo obra a comprar. Carreira já em andamento não é mexida.
+  { const eu = s.managers[s.youIdx]; if (eu) s.stadiums = { ...(s.stadiums ?? {}), [eu.id]: { inv: Object.fromEntries(STADIUM_SECTORS.map(x => [x.k, x.cost])), ext: [] } } }
   if (abreLeilaoAberturaOficial(s, semente, cat as unknown as Record<Sector, Card[]>, rngC)) return true
   s.screen = 'season'
   return true
@@ -8995,11 +9488,21 @@ export function formacaoLiberadaNoEstado(s: Pick<EscState, 'careerTecnicos' | 'c
   return formacaoNoCardapio({ quinze, temTecnico: !!tec, doTecnico: tec ? fichaDoTecnico(tec).formacoes : [], daCasa: tec ? (s.careerFormacaoExtra?.[m.teamName] ?? null) : null,
     atualRotulo: quinze ? atual.rotulo : m.formation, atualMonta: monta(m.formation), rotulo: quinze ? alvo.rotulo : f, monta: monta(f) })
 }
+// Revisão só em memória: receber gavetas/resultados dos outros não manda novamente o save privado inteiro.
+const co2Revisoes = new WeakMap<EscState, number>()
+export const co2SaveVersion = (s: EscState): number => co2Revisoes.get(s) ?? 0
 export function reducer(state: EscState, action: Action): EscState {
   const s = reducerBase(state, action)
+  if (s !== state && s.oficial && ['START_CAREER_SOLO', 'RESUME_CAREER_SOLO', 'RESTORE_CAREER', 'LOAD_STATE', 'FINISH_CEREMONY', 'SEED_CPU_SQUADS', 'MONTE_PICK', 'ADVANCE_REVEAL', 'CONFIRM_MESMO_TIME', 'RESERVE_AUCTION_ONLINE'].includes(action.type)) garanteEconomiaOficial(s)
+  if(s!==state&&['START_CAREER_SOLO','RESUME_CAREER_SOLO','RESTORE_CAREER','LOAD_STATE','FINISH_CEREMONY','SEED_CPU_SQUADS','CONFIRM_MESMO_TIME','RESERVE_AUCTION_ONLINE','CAREER_ADVANCE'].includes(action.type)){preparaGestaoCarreira(s);garanteContratosGestao(s)}
   // ⭐ Só Champions: se esta ação acabou de montar a temporada, pula a liga (ver a função)
   if (s !== state && s.copaMode === 'champions') abreChampionsDiretoSePrecisa(s)
   if (s !== state && s.copaMode === 'relampago') abreRelampagoSePrecisa(s)
+  if (s !== state && s.copaMode === 'supermundial') abreSuperMundialSePrecisa(s)
+  if (s !== state && s.co2) {
+    const anterior = Math.max(co2SaveVersion(state), co2SaveVersion(s))
+    co2Revisoes.set(s, anterior + (action.type === 'CO2_GAVETAS' || action.type === 'GUARDA_M2' ? 0 : 1))
+  }
   return s
 }
 function reducerBase(state: EscState, action: Action): EscState {
@@ -9016,6 +9519,31 @@ function reducerBase(state: EscState, action: Action): EscState {
     reancoraEsporte(sv)
     return { ...sv, isHost: true, onlineMode: 'cpu', co2: { ...sv.co2, espelho: false, comanda: !!sv.co2.comanda, gavetas: sv.co2.gavetas ?? [] } }
   }
+  if (action.type === 'CO2_NOVO') {
+    // 🙋 27/11: quem acabou de entrar não tem carreira neste aparelho — parte da foto do fim do leilão de todos (do banco), já
+    // dono do clube que assumiu. O que é pessoal de quem comanda (extrato, internacional) não vem junto.
+    const ns = action.newState
+    if (!ns?.co2 || !Array.isArray(ns.managers) || (state.co2 && state.co2.sala === ns.co2.sala)) return state
+    const idx = ns.managers.findIndex(m => m.id === action.meuId && m.isHuman)
+    if (idx < 0) return state
+    reancoraEsporte(ns)
+    return {
+      ...ns, youIdx: idx, isHost: true, onlineMode: 'cpu',
+      careerPresidentBase:action.presidentBase,careerPresident:action.presidentBase?{name:action.presidentBase.name,outfit:roupaLegada(action.presidentBase.outfit)}:undefined,
+      careerLedger: ns.careerLedgers?.[action.meuId] ?? [], careerLedgers: undefined,
+      careerInternational: undefined, careerInternationalHistory: [], careerIntlBotTotals: undefined, copaMundoStats: undefined,
+      co2: { sala: ns.co2.sala, assento: action.meuId, gavetas: [], comanda: false, espelho: false },
+    }
+  }
+  if(action.type==='CO2_RETORNO')return co2RetornoAtrasado(state,action.newState,action.meuId)??state
+  if (action.type === 'CO2_ALCANCA') {
+    const ns = action.newState
+    const fechado = !!state.co2 && !state.co2.espelho && state.screen === 'reserveList' && state.co2.fechou === state.seasonNo
+    if (!fechado || !ns?.co2 || !Array.isArray(ns.managers) || ns.seasonNo !== state.seasonNo || ns.screen !== 'season') return state
+    if (!ns.managers.some(m => m.id === action.meuId && m.isHuman)) return state
+    reancoraEsporte(ns)
+    return co2JuntaVirada({ ...state, co2: { ...state.co2!, base: undefined } }, ns, action.meuId, true)
+  }
   if (action.type === 'CO2_ESPELHO' || action.type === 'CO2_ASSUME') {
     const ns = action.newState
     if (!ns?.co2 || !Array.isArray(ns.managers)) return state
@@ -9023,6 +9551,15 @@ function reducerBase(state: EscState, action: Action): EscState {
     if (idx < 0) return state
     reancoraEsporte(ns)
     const espelho = action.type === 'CO2_ESPELHO'
+    // 🔄 26/11 VIRADA: quem já FECHOU a temporada e passa a assistir o leilão de todos guarda o próprio estado (só na
+    // memória — o espelho não grava save) e, no fim, junta: elencos/bots/mercado do dono + tudo que é do meu clube.
+    const fechado = (x: EscState | undefined) => !!x?.co2 && !x.co2.espelho && x.screen === 'reserveList' && x.co2.fechou === x.seasonNo
+    const base = state.co2?.espelho ? state.co2.base : fechado(state) ? { ...state, co2: { ...state.co2!, base: undefined } } : undefined
+    if (base && ns.seasonNo === base.seasonNo) {
+      if (!espelho) return co2JuntaVirada(base, ns, action.meuId)
+      if (ns.screen === 'reserveList') return state // o dono ainda nem abriu o leilão: continuo na minha tela
+      return { ...ns, youIdx: idx, isHost: false, careerPresident:base.careerPresident, careerPresidentBase:base.careerPresidentBase, co2: { sala: ns.co2.sala, assento: action.meuId, gavetas: [], comanda: false, espelho: true, base } }
+    }
     const out: EscState = {
       ...ns,
       youIdx: idx,
@@ -9031,13 +9568,14 @@ function reducerBase(state: EscState, action: Action): EscState {
       isHost: !espelho,
       co2: { sala: ns.co2.sala, assento: action.meuId, gavetas: espelho ? [] : (state.co2?.gavetas ?? []), comanda: false, espelho },
     }
+    if(espelho){out.careerPresidentBase=action.presidentBase;out.careerPresident=action.presidentBase?{name:action.presidentBase.name,outfit:roupaLegada(action.presidentBase.outfit)}:undefined}
     if (!espelho) {
       // 🧾 o que é SÓ do clube de quem conduziu não vem junto: o livro-caixa e o presidente são meus
       // as compras do MEU clube no leilão de todos chegam guardadas por clube (ver `logFin`)
       out.careerLedger = state.co2 && !state.co2.espelho ? [...(state.careerLedger ?? []), ...(ns.careerLedgers?.[action.meuId] ?? [])] : [...(ns.careerLedgers?.[action.meuId] ?? [])]
       out.careerLedgers = undefined
-      out.careerPresident = state.co2 && !state.co2.espelho ? state.careerPresident : undefined
-      out.careerPresidentBase = state.co2 && !state.co2.espelho ? state.careerPresidentBase : undefined
+      out.careerPresident = state.co2 && !state.co2.espelho ? state.careerPresident : action.presidentBase ? {name:action.presidentBase.name,outfit:roupaLegada(action.presidentBase.outfit)} : undefined
+      out.careerPresidentBase = state.co2 && !state.co2.espelho ? state.careerPresidentBase : action.presidentBase
       out.agenciaClubeId = action.meuId
       if (!out.careerLedger?.some(e => e.kind === 'opening')) out.careerLedger = [{ id: 'co2-abertura', season: out.seasonNo ?? 1, kind: 'opening', label: '🏁 Saldo inicial', amount: 100 }, ...(out.careerLedger ?? [])]
     }
@@ -9183,9 +9721,54 @@ function reducerBase(state: EscState, action: Action): EscState {
     const mesmosCrachas = uids === state.presenceUids || (uids !== undefined && state.presenceUids !== undefined && uids.length === state.presenceUids.length && uids.every((uid, i) => uid === state.presenceUids![i]))
     if (mesmasCadeiras && mesmosCrachas) return state
   }
+  if(action.type==='MARK_NEIGHBORHOOD_SCENE'){
+    // 🌐 07/12: a carreira online também tem o diário do bairro — é do aparelho (só o MEU clube, nunca dinheiro/resultado); o espelho do leilão não grava
+    if(!state.careerOnline||state.onlineMode==='online'||state.co2?.espelho||state.sport==='basquete')return state
+    const m=state.managers.find(m=>m.id===action.mgrId&&m.isHuman&&(!state.co2||m.id===state.managers[state.youIdx]?.id))
+    if(!m||action.key.length>500||!action.key.startsWith(`${state.seed}:${m.id}:`)||action.group.length>500)return state
+    const old=state.careerNeighborhood?.[m.id],next=marcarCena(old,{id:action.key,kind:action.kind,group:action.group,season:state.seasonNo??1,round:state.round??0})
+    return next===old?state:{...state,careerNeighborhood:{...state.careerNeighborhood,[m.id]:next}}
+  }
+  // Recording a revealed match must not clone the whole career or invalidate simulation inputs.
+  if(action.type==='RECORD_CAREER_GAME'){
+      if(!state.careerOnline||state.onlineMode==='online'||state.sport==='basquete'||action.game.season!==state.seasonNo)return state // 🌐 07/12: vale na carreira online também
+      const m=state.managers.find(x=>x.id===action.mgrId&&x.isHuman)
+      if(!m||action.game.players.some(p=>!m.squad.some(c=>c.id===p.id&&!c.fake)))return state
+      const game={...action.game,players:action.game.players.map(p=>({...p,id:ident(m.squad.find(c=>c.id===p.id)!)}))}
+      const before=state.careerMemory?.[m.id],after=rememberGame(before,game)
+      return after&&after!==before?{...state,careerMemory:{...state.careerMemory,[m.id]:after}}:state
+  }
+  // Persistir metadados não muda elenco, tática nem economia. Preserva as referências
+  // usadas pela simulação: clonar a carreira aqui reconstruía todas as ligas/copas.
+  if (action.type === 'GUARDA_M2') {
+    if (!state.careerOnline || state.onlineMode === 'online') return state
+    const t = state.seasonNo ?? 1, anteriores = state.m2Res ?? {}
+    const out: NonNullable<EscState['m2Res']> = {}
+    let mudou = false
+    for (const [k, v] of Object.entries(anteriores)) {
+      if (v[3] >= t - 1) out[k] = v
+      else mudou = true
+    }
+    for (const [k, v] of Object.entries(action.novos)) if (!out[k]) { out[k] = v; mudou = true }
+    return mudou ? { ...state, m2Res: out } : state
+  }
+  if (action.type === 'OFICIAL_CALENDARIO_FISICO') {
+    if (!gestaoAtiva(state) || action.season !== state.seasonNo) return state
+    const anterior = state.oficialFisica?.season === action.season ? state.oficialFisica : undefined
+    if (anterior && JSON.stringify(anterior.cal) === JSON.stringify(action.cal) && JSON.stringify(anterior.clubes) === JSON.stringify(action.clubes)) return state
+    return { ...state, oficialFisica: { ...anterior, season: action.season, cal: action.cal, clubes: action.clubes } }
+  }
+  if (action.type === 'OFICIAL_COPA_FISICA') {
+    if (!gestaoAtiva(state) || action.season !== state.seasonNo) return state
+    const anterior = state.oficialFisica?.season === action.season ? state.oficialFisica : { season: action.season, cal: {} }
+    const copas = { ...anterior.copas }
+    let mudou = false
+    for (const j of action.jogos) if (j.id && !copas[j.id] && Number.isInteger(j.r) && j.r >= 0 && j.r <= 38) { copas[j.id] = j; mudou = true }
+    return mudou ? { ...state, oficialFisica: { ...anterior, copas } } : state
+  }
   const s: EscState = JSON.parse(JSON.stringify(state))
   switch (action.type) {
-    case 'GO_LOBBY': { s.espectador = undefined; s.espHostUid = undefined; s.screen = 'intro'; s.onlineMode = 'cpu'; s.dinastia = false; s.dinastiaBudget = undefined; s.dinastiaPaused = false; s.dinastiaMidUsed = false; return s }
+    case 'GO_LOBBY': { if(s.co2)s.co2=undefined; s.espectador = undefined; s.espHostUid = undefined; s.screen = 'intro'; s.onlineMode = 'cpu'; s.dinastia = false; s.dinastiaBudget = undefined; s.dinastiaPaused = false; s.dinastiaMidUsed = false; return s }
     case 'GO_LOBBY_ONLINE': { s.screen = 'lobby'; return s }
     case 'GO_SETUP': { s.screen = 'setup'; s.careerIntent = false; return s }
     case 'GO_SETUP_CAREER': { s.screen = 'setup'; s.careerIntent = true; return s }
@@ -9298,7 +9881,7 @@ function reducerBase(state: EscState, action: Action): EscState {
     // (applySeasonMoney trava por temporada): abrir o leilão depois não repete.
     case 'CLOSE_SEASON_BOOKS': {
       if (!s.careerOnline) return s
-      applySeasonMoney(s, action.rewards, action.sponsorRewards, action.stadiumOcc, action.finalPos, action.artilheiros, action.conquistas)
+      applySeasonMoney(s, action.rewards, action.sponsorRewards, action.stadiumOcc, action.finalPos, action.artilheiros, action.conquistas, action.placements)
       if (action.sponsorResults) s.careerSponsorResult = { ...(s.careerSponsorResult ?? {}), ...Object.fromEntries(Object.entries(action.sponsorResults).map(([id, r]) => [id, { ...r, season: s.seasonNo ?? 1 }])) }
       return s
     }
@@ -9536,6 +10119,104 @@ function reducerBase(state: EscState, action: Action): EscState {
     }
     // 🌐 CARREIRA ONLINE v2: os clubes dos OUTROS (elenco, formação, nome) entram na lista; o MEU nunca é tocado. As
     // entradas de simulação deles ficam em `co2.gavetas` e a tela mistura na hora de simular (`mesclaEntradas`).
+    // 🔄 26/11 QUEM NÃO JOGOU NÃO PERDE O CLUBE (Diego): enquanto ele estava fora, o time dele jogou sozinho nos outros
+    // aparelhos, com a última gaveta que ele subiu. Ao voltar, este aparelho joga as mesmas rodadas com as MESMAS gavetas
+    // (a minha do banco vale pras rodadas que já passaram — `congelaMeu`) e chega no mesmo placar que todo mundo viu.
+    case 'CO2_ALCANCA_RODADAS': {
+      if (!s.co2 || s.co2.comanda || s.co2.espelho || s.screen !== 'season') return s
+      const alvo = Math.min(38, Math.max(0, Math.floor(action.ate)))
+      if ((s.round ?? 0) >= alvo) return s
+      const de = s.round ?? 0
+      let cur = reducer(s, { type: 'CO2_GAVETAS', gavetas: action.gavetas, ate: alvo - 1 })
+      for (let i = 0; i < 40 && (cur.round ?? 0) < alvo; i++) {
+        const antes = cur.round ?? 0
+        cur = reducer(cur, { type: 'PLAY_ROUND' })
+        if ((cur.round ?? 0) === antes) break // algo segurou a rodada (aviso pendente): para aqui, a tela mostra
+      }
+      // 📰 03/12: 2+ rodadas de uma vez = a pessoa esteve fora → a Central mostra o resumo (soma com um resumo ainda não lido)
+      const ate = cur.round ?? 0
+      if (cur.co2 && ate - de >= 2) {
+        const ja = cur.co2.ausencia && cur.co2.ausencia.t === (cur.seasonNo ?? 1) ? cur.co2.ausencia : undefined
+        cur = { ...cur, co2: { ...cur.co2, ausencia: { t: cur.seasonNo ?? 1, de: ja ? Math.min(ja.de, de) : de, ate } } }
+      }
+      return cur
+    }
+    case 'CO2_FORA_VISTO': {
+      if (!s.co2?.ausencia) return s
+      s.co2 = { ...s.co2, ausencia: undefined }
+      return s
+    }
+    // 🔄 26/11 VIRADA da carreira online: cada aparelho fecha o PRÓPRIO clube (contas do fim + janela de contratos, já
+    // feitas no OPEN_RESERVE_LIST local) e trava. A tela sobe o `fechamento` na gaveta. Nada aqui mexe em outro clube.
+    case 'CO2_INTL_ESCOLHA': {
+      if (!s.co2 || action.escolha.season !== s.seasonNo) return s
+      const e = action.escolha
+      const ja = s.co2.minhaIntl?.season === e.season ? s.co2.minhaIntl : undefined
+      // aceitou, está aceito (a fila dos outros andou com isso) — só dá pra completar a convocação do MESMO clube que reservou
+      if (ja && (ja.club === null || ja.xi?.length === 11 || ja.club !== e.club || !e.xi)) return s
+      // clube sem XI = reservou (aceitou o convite e vai convocar); com XI tem que ser 11 cartas reais DAQUELE clube
+      if (e.club && e.xi && (!validInternationalXI(e.xi) || !e.xi.every(card => isInternationalClubCard(e.club!, card)))) return s
+      // 🛡️ clube que um amigo já levou não pode (a tela nem mostra, mas a regra mora aqui também)
+      if (e.club && s.co2.gavetas.some(g => g.intl?.season === e.season && g.intl.club === e.club)) return s
+      s.co2 = { ...s.co2, minhaIntl: e }
+      return s
+    }
+    case 'CO2_COPA_ESCOLHA': {
+      if (!s.co2 || s.co2.espelho) return s
+      // decidiu, está decidido (a fila dos outros andou com isso) — quem RESERVOU a seleção só completa a convocação dela
+      const ja = s.co2.minhaCopa?.season === action.escolha.season ? s.co2.minhaCopa : undefined
+      if (ja && (!ja.reserva || action.escolha.reserva || ja.pais !== action.escolha.pais)) return s
+      s.co2 = { ...s.co2, minhaCopa: action.escolha }
+      return s
+    }
+    case 'CO2_FECHA': {
+      if (!s.co2 || s.co2.espelho || s.screen !== 'reserveList') return s
+      // 🌎 27/11: a temporada internacional (única, desde a T1) tem que estar encerrada neste aparelho — o prêmio dela entra no caixa que o fechamento leva
+      // ⚠️ 04/12: na janela de contratos o seasonNo JÁ subiu (OPEN_RESERVE_LIST) — a internacional que tem que estar encerrada é a da
+      // temporada que ACABOU (seasonNo − 1). Antes comparava com a nova e travava todo mundo no fim da T1 ("Falta a temporada internacional").
+      if (internacionalCarreiraLiberada() && !(s.careerInternationalHistory ?? []).some(e => e.season === (s.seasonNo ?? 1) - 1)) return s
+      s.co2 = { ...s.co2, fechou: s.seasonNo }
+      return s
+    }
+    // 🔄 O DONO abre o leilão de todos: põe o elenco/caixa/lista de quem fechou, marca quem não fechou como `fora` e
+    // roda o MESMO leilão de reservas da carreira solo (RESERVE_AUCTION_ONLINE).
+    case 'CO2_ABRE_VIRADA': {
+      if (!s.co2?.comanda || s.co2.espelho || s.screen !== 'reserveList' || s.co2.fechou !== s.seasonNo) return s
+      // 🙋 27/11 (Diego 26/11: depois de começar, só com plano + convite aceito, e entra na virada): o amigo entra com o nome/escudo
+      // DELE no lugar de um bot da máquina (Série D primeiro, `vagasDeNovos`) e fica com o elenco, o valor e o caixa do bot. Fica de
+      // fora deste leilão (não fechou nada) e o contrato vencido renova sozinho, como quem faltou.
+      const chegadas: string[] = []
+      for (const n of action.novos ?? []) {
+        const m = s.managers.find(x => x.id === n.mgr)
+        const nome = (n.nome ?? '').trim()
+        if (!m || m.isHuman || m.rival || m.auctionOnly || nome.length < 2) continue
+        const antigo = m.teamName
+        m.isHuman = true; m.teamName = nome
+        // fica com os jogadores, o valor e o CAIXA do bot (Diego 27/11: "só vai pegar as coisas do time… jogadores, valor, tudo")
+        s.careerCoins = { ...(s.careerCoins ?? {}), [m.id]: Math.max(0, Math.round(s.careerCoins?.[m.id] ?? m.money ?? 100)) }
+        m.money = s.careerCoins[m.id]
+        chegadas.push(`🙋 ${nome} chegou na carreira no lugar do ${antigo}`)
+      }
+      // 🚪 27/11 (Diego: *"volta um bot no lugar, assumindo todos os jogadores, as coisas todas… não fica mais preso ao usuário"*):
+      // o clube de quem saiu vira da máquina AQUI, na virada — mesmo nome, mesmo elenco, mesmo caixa; nunca o meu clube
+      for (const id of action.saidas ?? []) {
+        const m = s.managers.find(x => x.id === id)
+        if (!m || !m.isHuman || m.id === s.managers[s.youIdx]?.id) continue
+        m.isHuman = false
+        chegadas.push(`🚪 ${m.teamName} agora é da máquina (o técnico saiu da carreira)`)
+      }
+      s.humanCount = s.managers.filter(m => m.isHuman).length
+      // 🌐 07/12: gestão da carreira (contratos registrados, mercado dos bots, mínimo por posição, régua por série…) carimbada pelo
+      // DONO, valendo da PRÓXIMA temporada. Os outros aparelhos recebem o carimbo pela foto da virada (`DO_LEILAO`).
+      preparaGestaoCo2(s)
+      const f = aplicaFechamentos(s, action.fechamentos ?? {})
+      s.managers = f.managers; s.careerCoins = f.careerCoins; s.reserveListed = f.reserveListed
+      s.contratoRelease = f.contratoRelease; s.aliciarJogadores = f.aliciarJogadores
+      s.co2 = { ...s.co2, fora: f.fora, sondou: f.sondou, tit: f.tit }
+      const aberto = reducer(s, { type: 'RESERVE_AUCTION_ONLINE', co2Abre: true })
+      if (chegadas.length) aberto.marketLog = [...(aberto.marketLog ?? []), ...chegadas] // (a notícia entra depois: o leilão começa com o mural limpo)
+      return aberto
+    }
     case 'CO2_GAVETAS': {
       if (!s.co2) return s
       const meuId = s.managers[s.youIdx]?.id
@@ -9628,6 +10309,10 @@ function reducerBase(state: EscState, action: Action): EscState {
       // "Continuar carreira" (bug relatado: rápido virando carreira).
       s.careerOnline = false
       s.careerLedger = []
+      // 🧹 02/12 (vídeo do Diego, Currículo no pregão aberto: "os bots davam lance e mesmo assim ia pra sobra"): quem jogou o Brasil
+      // Oficial ficava com a marca `oficial` no estado, e a Partida Rápida passava a usar a régua do Oficial ("só clube brasileiro
+      // da série") — TODO pacote do Currículo e todo clube de fora ia pra sobra. Partida nova não herda nada da carreira anterior.
+      if (!action.career) for (const k of ZERA_NA_CARREIRA_NOVA) (s as unknown as Record<string, unknown>)[k] = undefined
       // ⚽ START é sempre FUTEBOL (o basquete tem START_NBA próprio). Sem isto, um
       // rápido de futebol aberto DEPOIS de um jogo de basquete herdava
       // sport='basquete' — placar de pontos e playoffs por conferência no futebol.
@@ -9648,6 +10333,9 @@ function reducerBase(state: EscState, action: Action): EscState {
       s.kingsBaralho = !!action.kings && !!action.kingsBaralho && !action.career && !action.dinastia && !poke ? true : undefined
       if (s.kingsBaralho) ACTIVE_CATALOG = BARALHO_KINGS as unknown as typeof CATALOG
       ancoraPresidentesKings(!!action.kings && !action.career && !action.dinastia && !poke) // 🎩 12/11: os presidentes da Kings (os dois baralhos)
+      // ⚽🟦 06/12: FUTSAL no rápido — a formação 'fs-…' liga o baralho juntado (Defesa/Ataque) e todo mundo joga com 5
+      const futsalRapido = ehFutsal(action.formation) && !action.career && !action.dinastia && !action.kings && !poke
+      ancoraFutsal(futsalRapido)
       s.pokeLiga = undefined
       // carreira: começa na Série D. Partida rápida: sem divisão.
       s.careerDivision = action.career ? 'D' : null
@@ -9667,6 +10355,7 @@ function reducerBase(state: EscState, action: Action): EscState {
       // 🔨 pregão aberto (16/10, em teste): só no rápido; é um jeito de lance à parte, então desliga a Tocaia
       s.pregaoAberto = !action.career && !action.dinastia && !!action.pregaoAberto
       s.viceCity = s.pregaoAberto && !!action.vice // 🌴 19/11: Vice City = pregão aberto com cartas de golpe
+      s.paUmaCarta = s.pregaoAberto && !!action.paUmaCarta ? true : undefined // 🃏 26/11: escolha da partida (nunca herda)
       s.paPresentes = undefined
       if (s.pregaoAberto) s.holandes = false
       // ⚡ envelope único (28/10): só no rápido; é o 4º jeito de dar lance, então desliga os outros dois
@@ -9675,7 +10364,7 @@ function reducerBase(state: EscState, action: Action): EscState {
       s.pa = undefined
       // 🧱 leilão de clubes (em teste, 27/09): só no rápido. Etapa 1 = envelope às cegas.
       s.leilaoClubes = !!action.clubes && !action.career && !action.dinastia
-      s.leilaoSelecao = s.leilaoClubes && !!action.selecao; s.leilaoDecada = s.leilaoClubes && !!action.decada // 🏳️📅 05/11: também no rápido offline
+      s.leilaoSelecao = s.leilaoClubes && !!action.selecao; s.leilaoDecada = s.leilaoClubes && !!action.decada; s.leilaoConquistas = s.leilaoClubes && !!action.conquistas // 🏳️📅 05/11: também no rápido offline
       s.leilaoClubesConvocado = false
       s.careerRivalCount = action.rivals
       s.careerRivals = action.career ? initCareerRivals(action.rivals, action.rivalTeams, action.teamName) : []
@@ -9697,6 +10386,7 @@ function reducerBase(state: EscState, action: Action): EscState {
       const soloManagers = rapidoMontado ? rapidoMontado.managers : action.kings || poke ? soloManagers0.filter(m => m.isHuman || m.auctionRival).slice(0, 10) : soloManagers0
       if (action.kings || poke) for (const m of soloManagers) m.formation = poke ? 'pokemon' : 'kings'
       const soloPlans = rapidoMontado ? rapidoMontado.botPlans : action.kings || poke ? [] : soloPlans0
+      if (futsalRapido) { for (const m of soloManagers) m.formation = action.formation; for (const p of soloPlans) p.formation = action.formation } // ⚽🟦 os bots também jogam futsal
       s.managers = soloManagers
       s.youIdx = 0
       // modo Dinastia: mesmo leilão real da carreira, só que o orçamento é o do
@@ -9753,15 +10443,16 @@ function reducerBase(state: EscState, action: Action): EscState {
       s.nbaSala = undefined; s.nbaConf = undefined; s.nbaMundo = undefined // 🏀 18/11: a sala NBA (e o baralho Mundo) é só do rápido — partida/carreira nova não herda
       // 🧱 Clubes no basquete (19/10): o pacote é a POSIÇÃO de uma franquia da NBA. Na tela offline ainda não tem o
       // botão (é da sala online); o campo existe pro motor e pra trava `npm run clubes-nba`.
-      s.leilaoClubes = !!action.clubes; s.leilaoSelecao = false; s.leilaoDecada = false; s.leilaoClubesConvocado = false; s.convocacaoDeadline = null; s.convocacaoFeitos = []; s.convocacaoEscolhas = {}; s.convocacaoDuplaFeitos = []
+      s.leilaoClubes = !!action.clubes; s.leilaoSelecao = false; s.leilaoDecada = false; s.leilaoConquistas = false; s.leilaoClubesConvocado = false; s.convocacaoDeadline = null; s.convocacaoFeitos = []; s.convocacaoEscolhas = {}; s.convocacaoDuplaFeitos = []
       s.seed = Math.floor(Math.random() * 1e9)
       const rng = mulberry(s.seed)
       s.onlineMode = 'cpu'; s.isHost = true; s.humanCount = 1
       s.careerOnline = false; s.careerLedger = []
+      for (const k of ZERA_NA_CARREIRA_NOVA) (s as unknown as Record<string, unknown>)[k] = undefined // 🧹 02/12: nada da carreira anterior (o Oficial/EUA Oficial travava o leilão do rápido)
       s.reserveAuction = false; s.reserveListed = {} // não herda "modo reservas" de um jogo anterior (mesmo fix do rápido)
       s.sport = 'basquete'; s.nbaCareer = false // jogo rápido (não é carreira)
       // 🔨 o jeito do lance é DESTA partida: antes ele vinha da última partida de futebol (ficava ligado no estado)
-      s.pregaoAberto = !!action.pregaoAberto; s.holandes = !s.pregaoAberto && !!action.holandes; s.pa = undefined; s.viceCity = false
+      s.pregaoAberto = !!action.pregaoAberto; s.holandes = !s.pregaoAberto && !!action.holandes; s.pa = undefined; s.viceCity = false; s.paUmaCarta = undefined
       // ⚡ 09/11: envelope único também no rápido do basquete (igual ao futebol); e nunca herda da partida anterior
       s.envUnico = !!action.envUnico; s.euAberto = false; s.euRevelando = false; s.euRodada = undefined; s.euSobras = undefined
       if (s.envUnico) { s.holandes = false; s.pregaoAberto = false }
@@ -10044,6 +10735,7 @@ function reducerBase(state: EscState, action: Action): EscState {
       // salarial — e registra no extrato, ANTES de avançar. Mesma mecânica do futebol.
       applySeasonMoney(s, nbaSeasonRewards(sortedTable(s.league), s.nbaTier ?? 'street'))
       s.seasonNo++
+      if(s.co2)s.copaRound=0
       s.seed = Math.floor(Math.random() * 1e9)
       const rng = mulberry(s.seed)
       setActiveSport('basquete', 'career') // base = 1/posição (quinteto)
@@ -10188,6 +10880,7 @@ function reducerBase(state: EscState, action: Action): EscState {
       // o online). ANTES de avançar. Mesma coisa do solo.
       if (s.careerOnline) applySeasonMoney(s, nbaSeasonRewards(sortedTable(s.league), s.nbaTier ?? 'street'))
       s.seasonNo++
+      if(s.co2)s.copaRound=0
       const rng = mulberry((s.seed ^ (s.seasonNo * 2246822519)) >>> 0)
       setActiveSport('basquete', 'career') // base = 1/posição (quinteto); nbaSlots cresce por humano
       // TODOS os humanos crescem (o offline cresce só o youIdx): T2 → rotação (2/pos = 10),
@@ -10342,7 +11035,8 @@ function reducerBase(state: EscState, action: Action): EscState {
       // Só identidade visual. Ausente mantém compatibilidade total com o fluxo
       // público e com saves criados antes do novo criador.
       s.careerPresident = action.president
-      s.careerPresidentBase = presidentWritesEnabled() && s.sport !== 'basquete' && presidenteCadastrado(action.presidentBase) && podeVestirComPosse(action.presidentBase.outfit,getPosseConta())
+      // Co2 recebe o próprio cadastro congelado pelo servidor; direitos locais ainda carregando não apagam essa identidade.
+      s.careerPresidentBase = (!!action.co2 || presidentWritesEnabled()) && s.sport !== 'basquete' && presidenteCadastrado(action.presidentBase) && (!!action.co2 || podeVestirComPosse(action.presidentBase.outfit,getPosseConta()))
         ? {...sugestaoPresidente(action.presidentBase),name:action.presidentBase.name.trim(),sinceSeason:1} : undefined
       if(s.careerPresidentBase)s.careerPresident={name:s.careerPresidentBase.name,outfit:roupaLegada(s.careerPresidentBase.outfit)}
       s.careerPresidency = undefined
@@ -10354,6 +11048,7 @@ function reducerBase(state: EscState, action: Action): EscState {
       // criada DAQUI PRA FRENTE — carreira antiga não ganha a flag e continua
       // fora dos rankings (global e da home). Ver sport.ts.
       s.agenciaOn = agenciaLiberada() || undefined
+      s.careerManagementSince = s.sport !== 'basquete' && !action.co2 ? 1 : undefined // 🌐 co2: o DONO carimba na 1ª virada (`preparaGestaoCo2`)
       s.botComissao = previaCentral() || undefined // 🤖 18/11: carreira nova — bots com preparador e pagando a comissão (só na conta do Diego até ele liberar)
       s.agenciados = []; s.agenciaEventos = undefined; s.agenciaFatura = undefined; s.agenciaHist = {}
       // 🪜 ESCADA DE CATEGORIAS: SÓ carreira NOVA (de qualquer conta, desde 03/08).
@@ -10364,7 +11059,8 @@ function reducerBase(state: EscState, action: Action): EscState {
       s.roomId = ''; s.roomCode = ''; s.roomName = undefined
       s.locked = undefined; s.pwHash = undefined; s.streamMode = false; s.manualRoom = false
       // 🌍 carreira nova usa BR+Europa+MUNDO juntos (vale pra qualquer conta desde 03/08)
-      s.deckLeague = escadaLiberada() ? 'todos' : (action.league ?? 'br'); setActiveCatalog(s.deckLeague)
+      // 🃏 27/11 (Diego): na carreira ONLINE o dono escolhe o baralho ao criar (só Brasil ou Brasil + Europa + Mundo)
+      s.deckLeague = action.co2 && action.league ? action.league : escadaLiberada() ? 'todos' : (action.league ?? 'br'); setActiveCatalog(s.deckLeague)
       s.seed = Math.floor(Math.random() * 1e9)
       const rng = mulberry(s.seed)
       // 🌐 CARREIRA ONLINE v2 (19/10): a MESMA carreira, só que com os clubes dos amigos de gente na sala (cada aparelho
@@ -10497,7 +11193,10 @@ function reducerBase(state: EscState, action: Action): EscState {
       // no setup; isto é só a página nova ao avançar).
       s.co2 = action.co2 ? { sala: action.co2.sala, assento: s.youIdx, gavetas: [], comanda: true } : undefined
       // 🇧🇷 BRASIL OFICIAL (15/11): tudo acima (faxina, caixa, livro, presidente) vale igual; daqui o clube real assume.
-      if (action.oficial && !action.co2 && brasilOficialLiberado() && iniciaBrasilOficial(s, action.oficial.clube)) return s
+      if (action.oficial && !action.co2 && brasilOficialLiberado() && iniciaBrasilOficial(s, action.oficial.clube)) {
+        semeiaTecnicos(s, true)
+        return s
+      }
       if (action.intro) { s.screen = 'streamIntro'; return s }
       s.screen = 'auction'
       startAuctionPhase(s, false)
@@ -10524,6 +11223,7 @@ function reducerBase(state: EscState, action: Action): EscState {
       s.simV = 8
       s.contratosOn = true
       s.agenciaOn = agenciaLiberada() || undefined
+
       s.botComissao = previaCentral() || undefined // 🤖 18/11: carreira nova — bots com preparador e pagando a comissão (só na conta do Diego até ele liberar)
       s.agenciados = []; s.agenciaEventos = undefined; s.agenciaFatura = undefined; s.agenciaHist = {}
       s.escadaOn = escadaLiberada() || undefined
@@ -10592,14 +11292,15 @@ function reducerBase(state: EscState, action: Action): EscState {
       return s
     }
     case 'RESUME_CAREER_SOLO': {
+      const svDono = renomeiaClubeDoDono(action.saved) // 🏷️ 11/12: o dono do Sporting Alagoas (carreira salva como Real Torres EC) — ver renomeia-dono.ts
       // retoma a carreira offline salva: restaura o jogo inteiro e reancora o
       // baralho. Identidade sempre local (você é o host, sem sala).
       // 🧮 e passa a trava de sanidade: título a mais que temporada jogada é
       // sujeira de outra carreira — some aqui, na abertura (ver `sanearTitulos`).
-      sanearTitulos(action.saved)
-      setActiveCatalog(action.saved.deckLeague, false, undefined, !!action.saved.oficial)
+      sanearTitulos(svDono)
+      setActiveCatalog(svDono.deckLeague, false, undefined, !!svDono.oficial)
       // nunca retoma numa tela lateral (álbum/ranking) — cai sempre no jogo.
-      const scr = (action.saved.screen === 'album' || action.saved.screen === 'ranking') ? 'season' : action.saved.screen
+      const scr = (svDono.screen === 'album' || svDono.screen === 'ranking') ? 'season' : svDono.screen
       // 🏛️ MULTICLUBES: na carreira NORMAL o técnico é sempre o assento 0. Mas com
       // 2º clube, o comando pode estar em OUTRO assento (você trocou de clube) e o
       // save pode vir torto. `normalizeMultiSeats` crava 1 humano ativo + dormindo
@@ -10607,7 +11308,7 @@ function reducerBase(state: EscState, action: Action): EscState {
       // dois clubes com o mesmo nome. No-op sem 2º clube.
       // 👑 cinto e suspensório: a ficha dos jogadores entra em dia aqui também.
       // É idempotente — se o save já veio sincronizado do leitor, não faz nada.
-      const restored = devolvePreparadorUmaVez(devolveMedicoUmaVez(zeraBicoUmaVez(sincronizaNiveis(migrateTeamNames({ ...action.saved, screen: scr, onlineMode: 'cpu', isHost: true, roomId: '', roomCode: '', roomName: undefined, youIdx: 0, humanCount: 1, careerOnline: true })))))
+      const restored = devolvePreparadorUmaVez(devolveMedicoUmaVez(zeraBicoUmaVez(sincronizaNiveis(migrateTeamNames({ ...svDono, screen: scr, onlineMode: 'cpu', isHost: true, roomId: '', roomCode: '', roomName: undefined, youIdx: 0, humanCount: 1, careerOnline: true })))))
       // 😓📝 CURAS AO ABRIR (13/09, São Luiz FC): liga o gás se a carreira já está em
       // C/B/A (mesmo presa num banner, onde o PLAY_ROUND nunca chegava a ligar) e
       // devolve pro presente contrato que voltou do passado (empréstimo pra SAF).
@@ -10658,6 +11359,7 @@ function reducerBase(state: EscState, action: Action): EscState {
       s.leilaoClubes = !!action.clubes && !action.career && !kingsSala
       s.leilaoSelecao = s.leilaoClubes && action.sport !== 'basquete' && !!action.selecao // 🏳️ 31/10
       s.leilaoDecada = s.leilaoClubes && action.sport !== 'basquete' && !!action.decada // 📅 31/10
+      s.leilaoConquistas = s.leilaoClubes && action.sport !== 'basquete' && !!action.conquistas // 🏅 25/11
       s.leilaoClubesConvocado = false; s.convocacaoDeadline = null; s.convocacaoFeitos = []; s.convocacaoEscolhas = {}; s.convocacaoDuplaFeitos = []
       s.simV = 8 // fórmula nova (v3: gol realista + menos goleada) só a partir desta temporada
       s.onlineMode = 'online'
@@ -10699,6 +11401,7 @@ function reducerBase(state: EscState, action: Action): EscState {
       if (s.pregaoAberto) s.holandes = false
       s.viceCity = s.pregaoAberto && !action.duplasMode && !!action.vice // 🌴 19/11: Vice City = pregão aberto com cartas de golpe (sem duplas)
       s.viceCartas = s.viceCity && action.viceCartas ? action.viceCartas : undefined // 🃏 19/11: 3 (padrão) · 4 · 5
+      s.paUmaCarta = s.pregaoAberto && !!action.paUmaCarta ? true : undefined // 🃏 26/11 (Diego): o dono escolhe uma ou duas cartas na mesa em sala grande
       // ⚡ ENVELOPE ÚNICO (28/10): escolha do dono, fora da carreira e das duplas; desliga os outros jeitos de lance
       s.envUnico = !action.career && !action.duplasMode && !!action.envUnico; // 👑 11/11: na Kings também (Diego: *"cadê o envelope único?"*) s.euAberto = false; s.euRevelando = false; s.euRodada = undefined; s.euSobras = undefined
       if (s.envUnico) { s.holandes = false; s.pregaoAberto = false }
@@ -10734,6 +11437,9 @@ function reducerBase(state: EscState, action: Action): EscState {
       s.kingsBaralho = kingsSala && !!action.kingsBaralho ? true : undefined
       if (s.kingsBaralho) ACTIVE_CATALOG = BARALHO_KINGS as unknown as typeof CATALOG
       ancoraPresidentesKings(kingsSala) // 🎩 12/11: os presidentes da Kings (os dois baralhos)
+      // ⚽🟦 06/12: sala de FUTSAL — a formação 'fs-…' vem da criação da sala; baralho juntado (Defesa/Ataque), 5 por time
+      const futsalSala = ehFutsal(action.formation) && !action.career && action.sport !== 'basquete' && !kingsSala
+      ancoraFutsal(futsalSala)
       // ☝️ Liga Draft: cada jogador é ÚNICO na liga desde o 1º leilão — a mesma pessoa em duas cartas (Lodeiro no
       // Botafogo e no Boca) não pode cair em dois times. Fica só UMA carta por nome no baralho desta largada.
       if (s.ligaDraft) { // 🏀 vale pro baralho da NBA também (um LeBron só por liga)
@@ -10896,6 +11602,7 @@ function reducerBase(state: EscState, action: Action): EscState {
       const { managers: onlineManagers, botPlans: onlinePlans } = makeManagers(action.playerNames, action.formation, onlineRivalCount, onlineLeagueSize, rng, namePool)
       // 👑 sala da Kings: os BOTS também jogam a Kings (formação 'kings', 7 no elenco) — sem isto nasciam com time de 11
       if (kingsSala) { for (const m of onlineManagers) m.formation = 'kings'; for (const p of onlinePlans) p.formation = 'kings' }
+      if (futsalSala) { for (const m of onlineManagers) m.formation = action.formation; for (const p of onlinePlans) p.formation = action.formation } // ⚽🟦 os bots também jogam futsal
       // ⚠️ NÃO marca os rivais como `rival` (diferente do offline): na tabela online
       // só ficam marcados os HUMANOS (👤/🔥) e as SAFs (💼). Os rivais CPU brigam no
       // leilão mas aparecem como time comum, sem selo ⚔️.
@@ -11029,12 +11736,12 @@ function reducerBase(state: EscState, action: Action): EscState {
           }
           s.managers = [...humanos, ...dc.bots.map(b => ({ ...b, squad: b.squad.map(c => ({ ...c })) })), ...novosBots]
           s.draftFeito = dc.draftFeito
-          s.leilaoClubes = false; s.leilaoSelecao = false; s.leilaoDecada = false // 🧱 sem leilão hoje: a marca de clubes não fica valendo
+          s.leilaoClubes = false; s.leilaoSelecao = false; s.leilaoDecada = false; s.leilaoConquistas = false // 🧱 sem leilão hoje: a marca de clubes não fica valendo
           comecaTemporadaMesmoTime(s)
           const ordem = (dc.ordem ?? []).filter(id => humanos.some(h => h.id === id))
           if (ordem.length && dc.temporada != null && dc.draftFeito !== dc.temporada) {
             s.draft = s.minhaLigaDraft
-              ? { temporada: dc.temporada, ordem, idx: 0, fase: 'aguarda', prazo: 0, picks: [], somaTemporada: false }
+              ? { temporada: dc.temporada, ordem, idx: 0, fase: 'aguarda', prazo: Date.now() + DRAFT_ESCOLHA_MINHA_MS, picks: [], somaTemporada: false } // ⏱️ 23/11: os 60 s já correm
               : { temporada: dc.temporada, ordem, idx: 0, fase: 'escolha', prazo: Date.now() + DRAFT_ESCOLHA_MS, picks: [], somaTemporada: false }
             s.screen = 'draft'
           }
@@ -11114,6 +11821,16 @@ function reducerBase(state: EscState, action: Action): EscState {
       const m = seat >= 0 ? s.managers.find(x => x.id === seat) : undefined
       if (!m || m.isHuman) return state
       m.isHuman = true; m.auctionRival = false
+      return s
+    }
+    case 'DUPLA_VOLTA': {
+      const d = s.duplas?.[action.mgrId]
+      if (!d?.soloUid || !d.partnerUid) return s
+      const outro = d.soloUid === d.ownerUid ? d.partnerUid : d.ownerUid
+      if (action.voltouUid !== outro) return s
+      const { soloUid: _fora, ...resto } = d
+      void _fora
+      s.duplas = { ...s.duplas, [action.mgrId]: resto }
       return s
     }
     case 'DUPLA_SOLO': {
@@ -11341,7 +12058,7 @@ function reducerBase(state: EscState, action: Action): EscState {
       // 📞💔 17/10: com a ligação de renovação na mesa, primeiro decide ela (RENOVAR ou OUVIR O MERCADO); e a marca que
       // você recusou ou que rescindiu não volta nesta virada — as MESMAS regras que a tela usa (master-historia.ts)
       const ant = s.careerMaster?.[id]
-      const intl = masterIntlAberto(season, s.onlineMode === 'online')
+      const intl = masterIntlAberto(season, s.onlineMode === 'online', !!s.oficial, intlT1Liberado() || !!s.co2)
       if (masterOfertaRenovacao(ant, season, div, s.seed ?? 0, id, intl, !!s.oficial)) return s
       if (masterMarcaFora(ant, season) === prazo.brandId) return s
       const mt = masterMetaOferta(s.seed ?? 0, season, id, prazo.brandId, div, intl, !!s.oficial)
@@ -11354,7 +12071,7 @@ function reducerBase(state: EscState, action: Action): EscState {
       const id = action.mgrId ?? s.managers[s.youIdx]?.id ?? s.youIdx
       const season = s.seasonNo ?? 1
       const div = (s.careerPlacements?.[`m${id}`] ?? s.careerDivision ?? 'V') as string
-      const of = masterOfertaRenovacao(s.careerMaster?.[id], season, div, s.seed ?? 0, id, masterIntlAberto(season, s.onlineMode === 'online'), !!s.oficial)
+      const of = masterOfertaRenovacao(s.careerMaster?.[id], season, div, s.seed ?? 0, id, masterIntlAberto(season, s.onlineMode === 'online', !!s.oficial, intlT1Liberado() || !!s.co2), !!s.oficial)
       if (!of) return s
       s.careerMaster = { ...(s.careerMaster ?? {}), [id]: { brandId: of.brandId, anos: of.anos, div, desde: season, porTemporada: of.porTemporada, meta: of.meta, bonus: of.bonus, renovado: true } }
       return s
@@ -11366,7 +12083,7 @@ function reducerBase(state: EscState, action: Action): EscState {
       const season = s.seasonNo ?? 1
       const div = (s.careerPlacements?.[`m${id}`] ?? s.careerDivision ?? 'V') as string
       const ant = s.careerMaster?.[id]
-      if (!ant || !masterOfertaRenovacao(ant, season, div, s.seed ?? 0, id, masterIntlAberto(season, s.onlineMode === 'online'), !!s.oficial)) return s
+      if (!ant || !masterOfertaRenovacao(ant, season, div, s.seed ?? 0, id, masterIntlAberto(season, s.onlineMode === 'online', !!s.oficial, intlT1Liberado() || !!s.co2), !!s.oficial)) return s
       s.careerMaster = { ...(s.careerMaster ?? {}), [id]: { ...ant, recusouRenovar: true } }
       return s
     }
@@ -11403,6 +12120,7 @@ function reducerBase(state: EscState, action: Action): EscState {
       return s
     }
     case 'BUY_FILIAL': {
+      if (s.co2) return s // 🔒 28/11: carreira online sem SAF por enquanto — mexeria no elenco de um bot só neste aparelho (tabelas diferentes)
       // 🏢 compra do clube-filial: só carreira OFFLINE, estádio 100% completo,
       // 2.000 de caixa, um por carreira, nunca um rival (nem o próprio time).
       if (s.onlineMode === 'online') {
@@ -11619,6 +12337,7 @@ function reducerBase(state: EscState, action: Action): EscState {
       return s
     }
     case 'LOAN_TO_FILIAL': {
+      if (s.co2) return s // 🔒 28/11: carreira online sem SAF por enquanto — mexeria no elenco de um bot só neste aparelho (tabelas diferentes)
       // empresta um jogador SEU pra SAF: some do seu time, joga lá — mas
       // continua SEU (não é venda). Vagas crescem com a divisão (D1·C2·B3·A4).
       if (s.onlineMode === 'online') {
@@ -11666,6 +12385,7 @@ function reducerBase(state: EscState, action: Action): EscState {
       return s
     }
     case 'LOAN_FROM_FILIAL': {
+      if (s.co2) return s // 🔒 28/11: carreira online sem SAF por enquanto — mexeria no elenco de um bot só neste aparelho (tabelas diferentes)
       // pega um jogador emprestado DA SAF: joga com você, mas continua sendo
       // dela — volta sozinho na virada. Vagas crescem com a divisão (D1·C2·B3·A4).
       if (s.onlineMode === 'online') {
@@ -11959,6 +12679,14 @@ function reducerBase(state: EscState, action: Action): EscState {
       fechaConvocacao(s, s.convocacaoEscolhas ?? {})
       return s
     }
+    case 'CO2_ENCERRA_MONTE': {
+      // 🌐 01/12 (Diego: *"o host também pode pular o monte, se ele ver que não tem ninguém"*): só o aparelho que comanda o leilão
+      // da carreira online. Fecha a pesca de todo mundo; a cerimônia completa o 11 de quem ficou com buraco (`co2CompletaXI`).
+      if (!s.co2?.comanda || s.screen !== 'monte') return s
+      s.monteIdx = s.monteOrder.length; s.monteDeadline = null
+      enterCerimonia(s)
+      return s
+    }
     case 'MONTE_TIMEOUT': {
       // Estourou o tempo da vez de um humano (AFK).
       // • CARREIRA: não pega ninguém e passa a vez — o time já tem no mínimo 11.
@@ -11980,7 +12708,8 @@ function reducerBase(state: EscState, action: Action): EscState {
       if (!s.careerOnline) {
         const pick = monteWorstPick(s, m, s.monte, rng)
         if (pick) takeFromMonte(s, pick.id)
-      }
+      } else if (s.co2) co2CompletaXI(s, m, rng) // 🌐 01/12: sumiu sem o 11 fechado → as piores sobras de graça até fechar
+
       s.monteIdx++
       advanceMonte(s, rng)
       if (s.monteIdx >= s.monteOrder.length || s.managers.every(mm => totalHoles(mm) === 0)) {
@@ -11991,6 +12720,15 @@ function reducerBase(state: EscState, action: Action): EscState {
     case 'FINISH_CEREMONY': {
       if (s.screen !== 'cerimonia') return s
       s.cerimoniaDeadline = null
+      if (s.co2?.fora) s.co2 = { ...s.co2, fora: undefined } // 🔄 a virada acabou: ninguém mais fica de fora
+      // 🤖📰 26/11 carreira online (Diego: *"tem q ser sempre avisado"*): todo jogador que um clube de gente tirou de um bot vira notícia
+      if (s.co2) {
+        const bots = new Set(s.managers.filter(m => !m.isHuman).map(m => m.teamName))
+        const gente = new Set(s.managers.filter(m => m.isHuman).map(m => m.id))
+        const avisos = (s.careerTransferHistory ?? []).filter(t => t.season === s.seasonNo && gente.has(t.teamId) && t.from && bots.has(t.from))
+          .map(t => `🔨 ${t.team} levou ${t.name} do ${t.from}${t.paid ? ` por ${t.paid} 🪙` : ''}.`)
+        if (avisos.length) s.news = [...avisos.slice(0, 10), ...(s.news ?? [])].slice(0, 20)
+      }
       // FAKE DÁ LUGAR: bot que contratou jogador REAL e estourou o teto da posição
       // dispensa o incógnito mais fraco (nunca um real) até caber no elenco.
       if (s.careerOnline) for (const m of s.managers) {
@@ -12009,7 +12747,7 @@ function reducerBase(state: EscState, action: Action): EscState {
       // respeitando a régua da divisão DELE (escada). Com o real dentro, o
       // incógnito mais fraco da posição sai. Roda ANTES do sorteio de contratos,
       // então carta nova de rival já nasce com contrato normal.
-      if (s.careerOnline && s.onlineMode !== 'online') {
+      if (s.careerOnline && s.onlineMode !== 'online' && !s.oficial && !gestaoAtiva(s)) {
         const idR = (c: { name: string; club?: string; year?: number }) => `${c.name}|${c.club ?? ''}|${c.year ?? ''}`
         const usados = new Set<string>()
         for (const m of s.managers) for (const c of m.squad) if (!c.fake) usados.add(idR(c))
@@ -12032,7 +12770,13 @@ function reducerBase(state: EscState, action: Action): EscState {
               // com o mundo inteiro varrido — só se ele não existir mesmo).
               const fraco = (arr: { lo: number; hi: number }[]) => [...arr].sort((a, b) => (a.lo + a.hi) - (b.lo + b.hi))[0]
               const livres = ACTIVE_CATALOG[pos].filter(c => !usados.has(idR(c)))
-              let pick = shuffle(livres.filter(c => !escDv || escadaAllows(escDv, c)), rngR)[0]
+              // 🌐🤖 26/11 carreira online (Diego: *"sempre C over parecido… N quero jogadores genéricos"*): o bot que perdeu
+              // jogador pra um clube de gente repõe com a carta REAL livre de over mais PERTO de quem saiu — e todo mundo fica sabendo.
+              const saiu = s.co2 ? s.managers.filter(h => h.isHuman).flatMap(h => h.squad as WonCard[]).find(c => c.seller === m.id && c.pos === pos && !usados.has(`repo-aviso|${c.id}`)) : undefined
+              const parecido = saiu ? [...livres].sort((a, b) => Math.abs((a.lo + a.hi) - (saiu.lo + saiu.hi)) - Math.abs((b.lo + b.hi) - (saiu.lo + saiu.hi)))[0] : undefined
+              if (saiu) usados.add(`repo-aviso|${saiu.id}`)
+              if (saiu && parecido) s.news = [`🤖 ${m.teamName} repôs ${saiu.name} com ${parecido.name} (${parecido.club ?? ''}${parecido.year ? ' ' + parecido.year : ''}).`, ...(s.news ?? [])].slice(0, 20)
+              let pick = parecido ?? shuffle(livres.filter(c => !escDv || escadaAllows(escDv, c)), rngR)[0]
                 ?? shuffle(livres.filter(c => (c.fame ?? 1) <= 3 && !c.promessa), rngR)[0]
                 ?? (m.rival ? fraco(livres) : undefined)
               let doFundo: WonCard | null = null
@@ -12075,7 +12819,7 @@ function reducerBase(state: EscState, action: Action): EscState {
       // conserto vira PERMANENTE no save: toda ficha de fundo que não fecha os 11
       // ganha jogador do catálogo livre (bom jogador pra baixo, o mais fraco) e, só
       // se não houver ninguém, um incógnito. Ficha completa não é tocada.
-      if (s.careerOnline && s.onlineMode !== 'online' && s.cpuSquads) {
+      if (s.careerOnline && s.onlineMode !== 'online' && s.cpuSquads && !s.oficial && !gestaoAtiva(s)) {
         const NEED_F: Record<Sector, number> = { GOL: 1, LAT: 2, ZAG: 2, MEI: 3, ATA: 3 }
         const idF = (c: { name: string; club?: string; year?: number }) => `${c.name}|${c.club ?? ''}|${c.year ?? ''}`
         const usadosF = new Set<string>()
@@ -12126,8 +12870,8 @@ function reducerBase(state: EscState, action: Action): EscState {
         // 🎯 a fila de sobras REAIS vem primeiro que o perna-de-pau (ver `fillToEleven`)
         const sobras = sobrasReais(s)
         for (const m of s.managers) if (m.marketCpu && m.marketTeam) {
-          sq[m.marketTeam] = fillToEleven(m.squad, m.formation, frng, sobras)
-          cash[m.marketTeam] = Math.max(0, Math.round(m.money))
+          sq[m.marketTeam] = s.oficial || gestaoAtiva(s) ? [...m.squad] : fillToEleven(m.squad, m.formation, frng, sobras)
+          cash[m.marketTeam] = s.oficial ? Math.round(m.money) : Math.max(0, Math.round(m.money))
         }
         s.cpuSquads = sq
         s.clubCash = cash
@@ -12136,6 +12880,7 @@ function reducerBase(state: EscState, action: Action): EscState {
       // leilão — saem antes da temporada (voltam a ser time de fundo na simulação).
       s.managers = s.managers.filter(m => !m.auctionOnly && !m.marketCpu)
       marcaAVender(s) // 🔁 (14/10) quem perdeu a vaga pra um reforço do bot vai a leilão no próximo leilão
+      reparaMinimoOficial(s)
       completaBancoDosBots(s) // 🔁 rival com banco (13/10): os bots da sua divisão fecham 2 por posição com sobra REAL, pagando
       const adj = cpuAdjFor(s) // nível-base fixo por divisão nos bots de fundo; rivais sem ajuste
       s.cpuAtkAdj = adj.atk; s.cpuDefAdj = adj.def
@@ -12160,7 +12905,7 @@ function reducerBase(state: EscState, action: Action): EscState {
         // real de mercado — não só prêmios. Vale pros que participaram do leilão
         // (rivais escolhidos + bots sorteados), que tiveram money vindo do clubCash.
         const cash = { ...(s.clubCash ?? {}) }
-        for (const m of s.managers) if (!m.isHuman && !m.marketCpu && (m.rival || m.backstop || m.deepSquad)) cash['m' + m.id] = Math.max(0, Math.round(m.money)) // 🔁 + bot que montou banco no leilão (13/10)
+        for (const m of s.managers) if (!m.isHuman && !m.marketCpu && (m.rival || m.backstop || m.deepSquad)) cash['m' + m.id] = s.oficial ? Math.round(m.money) : Math.max(0, Math.round(m.money)) // 🔁 + bot que montou banco no leilão (13/10)
         s.clubCash = cash
       }
       if (s.reserveAuction) {
@@ -12174,7 +12919,7 @@ function reducerBase(state: EscState, action: Action): EscState {
       if (s.oficialAbertura) {
         // 🔨 fim do leilão de abertura do Brasil Oficial: o troco dos bots vira o caixa deles e a regra de "1 por posição" sai
         const cash = { ...(s.clubCash ?? {}) }
-        for (const m of s.managers) { if (!m.isHuman) { cash['m' + m.id] = Math.max(0, Math.round(m.money)); m.backstop = false }; m.aberturaBase = undefined }
+        for (const m of s.managers) { if (!m.isHuman) { cash['m' + m.id] = s.oficial ? Math.round(m.money) : Math.max(0, Math.round(m.money)); m.backstop = false }; m.aberturaBase = undefined }
         s.clubCash = cash
         s.oficialAbertura = undefined
       }
@@ -12182,11 +12927,12 @@ function reducerBase(state: EscState, action: Action): EscState {
       return s
     }
     case 'FOOTBALL_SAVE_PLAN': {
-      // Existing guest -> host route; only the trusted test room can accept a plan.
+      // Existing guest -> host route; a human's saved plan must match its UID/seat.
       // Match manager ID against its UID, never against the host's local youIdx.
-      if(!footballPlanHost(s)||!footballPlanActor(action.by)||ehKings(s)||!['season','liberta','champions'].includes(s.screen)||s.screen==='liberta'&&!s.liberta||s.screen==='champions'&&!s.champions||s.quickCopa?.phase==='done'||s.screen==='season'&&!s.quickCopa&&s.champion!=null||!validFootballPlan(action.plan)||action.plan.mark!==null)return s
+      const planoLocal=footballPlanQuick(s)&&s.managers[s.youIdx]?.id===action.mgrId // ⚔️ 25/11: Partida Rápida offline (só o próprio aparelho)
+      if(!footballPlanHost(s)||!planoLocal&&!footballPlanActor(action.by)||ehKings(s)||!['season','liberta','champions'].includes(s.screen)||s.screen==='liberta'&&!s.liberta||s.screen==='champions'&&!s.champions||s.quickCopa?.phase==='done'||s.screen==='season'&&!s.quickCopa&&s.champion!=null||!validFootballPlan(action.plan)||action.plan.mark!==null)return s
       const seat=s.managers.findIndex(m=>m.id===action.mgrId&&m.isHuman)
-      if(seat<0||!action.by||s.seatUids?.[seat]!==action.by)return s
+      if(seat<0||!planoLocal&&(!action.by||s.seatUids?.[seat]!==action.by))return s
       s.footballNextPlans={...s.footballNextPlans,[action.mgrId]:{...action.plan}}
       return s
     }
@@ -12245,6 +12991,13 @@ function reducerBase(state: EscState, action: Action): EscState {
       s.footballPlans={...s.footballPlans,[manager.id]:plan};s.tactics[manager.id]=plan.posture
       s.footballNextPlans={...s.footballNextPlans,[manager.id]:plan}
       s.news=s.news.filter(n=>!n.includes(h.name)&&!n.includes(a.name))
+      return s
+    }
+    case 'SET_FUTSAL_FORMACAO': {
+      // ⚽🟦 só entre formações do futsal, e só num time que já é de futsal: as vagas (1 · 2 · 2) não mudam, então nada de elenco muda
+      const m = s.managers.find(x => x.id === action.mgrId)
+      if (!m || !ehFutsal(m.formation) || !ehFutsal(action.formation) || m.formation === action.formation) return s
+      m.formation = action.formation
       return s
     }
     case 'SET_TACTIC': {
@@ -12340,6 +13093,8 @@ function reducerBase(state: EscState, action: Action): EscState {
       // 🔁 liga/desliga "troca só no intervalo" — SÓ carreira offline (no online o
       // host conduz, não há pausa individual). É preferência do técnico.
       if (!s.careerOnline || s.onlineMode === 'online') return s
+      // 27/11: seletor aposentado no futebol; ações antigas não rearmam uma pausa obrigatória.
+      if(s.sport!=='basquete'){s.careerSubMode='dinamico';s.careerSubModeDesde=undefined;return s}
       if (action.mode === 'intervalo' && s.careerSubMode !== 'intervalo') s.careerSubModeDesde = { s: s.seasonNo ?? 1, r: s.round ?? 0 } // 🧯 22/11: vale do PRÓXIMO jogo
       s.careerSubMode = action.mode
       return s
@@ -12371,9 +13126,69 @@ function reducerBase(state: EscState, action: Action): EscState {
         if (!need) return s
         for (const pos of SECTORS) if (cards.filter(c => c.pos === pos).length !== need[pos]) return s // 11 não batem com a formação
       }
+      const current=s.careerHalftime?.[m.id]?.[action.round]
+      const prefix='liga:'
+      const snapshot=Object.values(s.m2Res??{}).filter(v=>v[3]===s.seasonNo).map(v=>v[5]).filter((v):v is EntradaM2=>!!v&&!!v.partidaId?.startsWith(prefix)&&v.partidaId.split(':')[3]===String(action.round)).sort((a,b)=>(b.intervaloRevisao??0)-(a.intervaloRevisao??0)).find(v=>liveInitialIds(v,m).ids.every(id=>!!id))
+      const base=snapshot?liveInitialIds(snapshot,m):{ids:frozenXIids(s.careerLineup?.[m.id]??{},action.round,m.squad,m.formation),formation:m.formation}
+      if(!validateLivePlan({squad:m.squad,initial:base.ids,formation:base.formation,commands:current?.aoVivo??[],halftime:{t:45*(90/93),ids,formation:action.formation??base.formation},throughTime:45*(90/93),allowed:liveFormations(s,m,m.formation,formacoes15On()).map(f=>f.motor)}))return s
       const hh = { ...(s.careerHalftime ?? {}) }
       hh[action.mgrId] = { ...(hh[action.mgrId] ?? {}), [action.round]: { aoVivo: hh[action.mgrId]?.[action.round]?.aoVivo, xi2: ids, formation: action.formation, tactic: action.tactic, revisao:(hh[action.mgrId]?.[action.round]?.revisao ?? (hh[action.mgrId]?.[action.round] ? 1 : 0))+1 } }
       s.careerHalftime = hh
+      return s
+    }
+    case 'REGISTER_CUP_LIVE': {
+      if(!s.careerOnline||s.onlineMode==='online'||s.co2||s.sport==='basquete')return s
+      const id=action.initial.partidaId,m=s.managers.find(x=>x.id===action.mgrId&&x.isHuman),sn=s.seasonNo??1
+      if(!m||!id?.startsWith(`copa:${s.seed}:${sn}:`)||s.booksSeason===sn)return s
+      const existing=s.careerCupLive?.[id]
+      if(existing)return s
+      const initial=compactarEntrada(action.initial),base=liveInitialIds(initial,m)
+      if(!validateLivePlan({squad:m.squad,initial:base.ids,formation:base.formation,commands:[],allowed:liveFormations(s,m,m.formation,formacoes15On()).map(f=>f.motor)}))return s
+      s.careerCupLive={...Object.fromEntries(Object.entries(s.careerCupLive??{}).filter(([,r])=>r.season>=sn-1)),[id]:{season:sn,managerId:m.id,initial,commands:[],revision:0}}
+      if(s.careerCupActive&&s.careerCupActive!==id&&s.careerCupLive[s.careerCupActive])s.careerCupLive[s.careerCupActive]={...s.careerCupLive[s.careerCupActive],finished:true}
+      s.careerCupActive=id
+      return s
+    }
+    case 'SET_CUP_LIVE': {
+      if(!s.careerOnline||s.onlineMode==='online'||s.co2||s.sport==='basquete')return s
+      const record=s.careerCupLive?.[action.partidaId],m=s.managers.find(x=>x.id===action.mgrId&&x.isHuman)
+      if(action.aoVivo.some(x=>x.injury||x.emergencyKeeper))return state
+      if(!record||!m||record.finished||record.managerId!==m.id||record.season!==s.seasonNo||s.careerCupActive!==action.partidaId)return s
+      const base=liveInitialIds(record.initial,m),ev=s.eventoTemporada
+      const blocked=new Set(ev?.status==='banco'&&ev.season===s.seasonNo&&(ev.volta??0)>s.round&&ev.mgrId===m.id?[ev.cardId]:[])
+      const checked=validateLivePlan({squad:m.squad,initial:base.ids,formation:base.formation,commands:action.aoVivo,existing:record.commands,allowed:liveFormations(s,m,m.formation,formacoes15On()).map(f=>f.motor),blocked})
+      if(!checked||action.aoVivo.length===record.commands.length)return state
+      s.careerCupLive={...s.careerCupLive,[action.partidaId]:{...record,commands:action.aoVivo.map(x=>({...x})),revision:record.revision+1}}
+      return s
+    }
+    case 'FINISH_CUP_LIVE': {
+      if(!s.careerOnline||s.onlineMode==='online'||s.co2)return s
+      const r=s.careerCupLive?.[action.partidaId]
+      if(!r||r.finished)return s
+      s.careerCupLive={...s.careerCupLive,[action.partidaId]:{...r,finished:true}}
+      if(s.careerCupActive===action.partidaId)s.careerCupActive=undefined
+      return s
+    }
+    case 'PLAN_MATCH_INJURY': {
+      const l=action.injury,m=s.managers.find(m=>m.id===l.mgrId&&m.isHuman),old=s.careerMatchInjury
+      if(!s.careerOnline||s.onlineMode==='online'||s.sport==='basquete'||!s.agenciaOn||!m||l.season!==s.seasonNo||(l.round!==s.round&&(!s.co2||l.round!==s.round-1))||!m.squad.some(c=>c.id===l.cardId&&!c.fake)||!Number.isInteger(l.minute)||l.minute<55||l.minute>78||l.rodadas<1||l.rodadas>3||l.status!=='programada')return state
+      if(old&&old.season===l.season&&old.round===l.round)return state
+      s.careerMatchInjury={...l};return s
+    }
+    case 'CANCEL_MATCH_INJURY': {
+      const l=s.careerMatchInjury
+      if(!l||l.status!=='programada'||l.season!==s.seasonNo||l.round!==s.round-1||s.onlineMode==='online')return state
+      s.careerMatchInjury={...l,status:'encerrada',cancelada:true};return s
+    }
+    case 'FINISH_MATCH_INJURY': {
+      const l=s.careerMatchInjury,m=s.managers.find(m=>m.id===l?.mgrId),card=m?.squad.find(c=>c.id===l?.cardId)
+      if(!l||!m||l.status!=='resolvida'||!card||l.season!==s.seasonNo||l.round!==s.round-1||s.onlineMode==='online')return state
+      s.careerMatchInjury={...l,status:'encerrada'}
+      s.eventoTemporada=eventoDepoisDaLesao(l,card,getLang()==='en')
+      // A troca clínica já foi decidida em campo. Reaproveita a validação e a agenda
+      // de recuperação do evento; não promove outras substituições nem reescreve o jogo.
+      const nextXI=frozenXIids(s.careerLineup?.[m.id]??{},s.round,m.squad,m.formation)
+      if(s.sport!=='basquete'&&(!nextXI.includes(card.id)||l.subId))return reducerBase(s,{type:'EVENTO_DECIDE',escolha:'troca',subId:l.subId,xi:nextXI})
       return s
     }
     case 'SET_AO_VIVO': {
@@ -12384,6 +13199,21 @@ function reducerBase(state: EscState, action: Action): EscState {
       if (!s.careerOnline || s.onlineMode === 'online') return s
       const m = s.managers.find(x => x.id === action.mgrId && x.isHuman)
       if (!m) return s
+      if(action.initial){
+        if(action.round!==s.round-1||s.booksSeason===s.seasonNo||!/^liga:\d+:[ABCDV]:\d+:\d+:\d+$/.test(action.initial.partidaId??'')||Number(action.initial.partidaId?.split(':')[3])!==action.round)return s
+        const saved=Object.values(s.m2Res??{}).map(v=>v[5]).filter((v):v is EntradaM2=>!!v&&v.partidaId===action.initial!.partidaId).sort((a,b)=>(b.intervaloRevisao??0)-(a.intervaloRevisao??0))[0]??action.initial
+        const base=liveInitialIds(saved,m),existing=s.careerHalftime?.[m.id]?.[action.round]?.aoVivo??[],ev=s.eventoTemporada
+        const blocked=new Set(ev?.status==='banco'&&ev.season===s.seasonNo&&(ev.volta??0)>s.round&&ev.mgrId===m.id?[ev.cardId]:[])
+        const clinical=action.aoVivo.slice(existing.length).filter(x=>x.injury),injury=s.careerMatchInjury
+        if(clinical.length&&(!injury||clinical.length!==1||injury.status!=='programada'||injury.season!==s.seasonNo||injury.round!==action.round||injury.mgrId!==m.id||clinical[0].sai!==injury.cardId||clinical[0].t<injury.minute*90/93))return state
+        const checked=validateLivePlan({squad:m.squad,initial:base.ids,formation:base.formation,halftime:base.halftime,commands:action.aoVivo,existing,allowed:liveFormations(s,m,m.formation,formacoes15On()).map(f=>f.motor),blocked})
+        if(!checked||action.aoVivo.length===existing.length)return state
+        if(clinical.length&&injury)s.careerMatchInjury={...injury,status:'resolvida',subId:clinical[0].entra,emergencyKeeper:clinical[0].emergencyKeeper}
+        const atual=s.careerHalftime?.[m.id]?.[action.round]
+        s.careerHalftime={...s.careerHalftime,[m.id]:{...s.careerHalftime?.[m.id],[action.round]:{...(atual??{xi2:[]}),aoVivo:action.aoVivo.map(x=>({...x})),revisao:(atual?.revisao??0)+1}}}
+        return s
+      }
+      if(action.aoVivo.some(x=>x.formation||x.injury||x.emergencyKeeper))return s
       const byId = new Map(m.squad.map(c => [c.id, c]))
       const lista = (action.aoVivo ?? []).filter(x => Number.isFinite(x.t) && x.t >= 0)
       const trocas = lista.filter(x => x.sai || x.entra)
@@ -12401,16 +13231,6 @@ function reducerBase(state: EscState, action: Action): EscState {
       const atual = hv[action.mgrId]?.[action.round]
       hv[action.mgrId] = { ...(hv[action.mgrId] ?? {}), [action.round]: { ...(atual ?? { xi2: [] }), aoVivo: ordenada, revisao: (atual?.revisao ?? (atual ? 1 : 0)) + 1 } }
       s.careerHalftime = hv
-      return s
-    }
-    case 'GUARDA_M2': {
-      // 💾 (21/10) os resultados do motor novo entram no save (sobe pra nuvem junto): celular e PC mostram o MESMO placar. Fica só a
-      // temporada atual e a anterior (o resto já virou história no arquivo da temporada).
-      if (!s.careerOnline || s.onlineMode === 'online') return s
-      const t = s.seasonNo ?? 1, out: NonNullable<EscState['m2Res']> = {}
-      for (const [k, v] of Object.entries(s.m2Res ?? {})) if (v[3] >= t - 1) out[k] = v
-      for (const [k, v] of Object.entries(action.novos)) if (!out[k]) out[k] = v
-      s.m2Res = out
       return s
     }
     case 'LIGA_RECEPCAO_M2': {
@@ -12523,10 +13343,11 @@ function reducerBase(state: EscState, action: Action): EscState {
       // ninguém na janela de volta gradual). O jogo guarda UM causo por vez.
       const cur = s.eventoTemporada
       if (cur && cur.season === s.seasonNo) {
-        const ativo = cur.status === 'pendente' || (cur.status === 'banco' && s.round <= (cur.volta ?? 0) + 1)
+        const ativo = cur.status === 'pendente' || (cur.status === 'banco' && s.round <= (cur.volta ?? 0) + 1) || (cur.status==='campo'&&s.round<=cur.round)
         if (!action.evento.desgaste || ativo) return s
       }
       if (action.evento.season !== s.seasonNo) return s
+      if(action.evento.momento==='preparacao'&&(action.evento.round!==s.round||!s.managers.some(m=>m.id===action.evento.mgrId&&m.isHuman&&m.squad.some(c=>c.id===action.evento.cardId))))return state
       s.eventoTemporada = action.evento
       // 🔁 anota QUEM aprontou e QUANDO — é isso que dá o descanso de 5 temporadas
       // (desgaste NÃO entra: não é folclore, é conta do técnico que não rodiziou)
@@ -12556,6 +13377,13 @@ function reducerBase(state: EscState, action: Action): EscState {
       if (!nome || (s.criaNames ?? []).includes(nome)) return s
       const rng = mulberry((s.seed ^ Math.imul((s.criaNames?.length ?? 0) + 1, 0x9E3779B1)) >>> 0)
       spawnCriaCore(s, m, action.pos, '', rng, nome, 'vaga', action.historia)
+      return s
+    }
+    case 'EVENTO_PREPARAR_BASE': {
+      const ev=s.eventoTemporada,m=s.managers.find(m=>m.id===ev?.mgrId&&m.isHuman)
+      if(!s.careerOnline||s.onlineMode==='online'||!ev||!m||ev.status!=='pendente'||ev.season!==s.seasonNo||ev.criaOptions?.length||!action.xi.includes(ev.cardId)||!escalaIntegraPreparo(action.xi,m.squad,m.formation)||reservasDoEvento(ev,action.xi,m.squad).length)return state
+      const rng=mulberry((s.seed^Math.imul(s.seasonNo??1,104729)^Math.imul(ev.round,7919)^0xE1E27E)>>>0)
+      s.eventoTemporada={...ev,criaOptions:previewCriaNomes(s.criaNames??[],rng,3)}
       return s
     }
     case 'EVENTO_DECIDE_CRIA': {
@@ -12608,12 +13436,18 @@ function reducerBase(state: EscState, action: Action): EscState {
       if (!ev || ev.status !== 'pendente' || ev.season !== s.seasonNo) return s
       const you = s.managers.find(m => m.id === ev.mgrId)
       if (!you) return s
+      if(!escalaIntegraPreparo(action.xi,you.squad,you.formation))return state
       if (action.escolha === 'campo') {
+        if(ev.tipo!=='noitada'||!action.xi.includes(ev.cardId))return state
         ev.status = 'campo'
       } else {
-        const sub = you.squad.find(c => c.id === action.subId && c.pos === ev.pos)
+        const sub = reservasDoEvento(ev,action.xi,you.squad).find(c=>c.id===action.subId)
         const idx = action.xi.indexOf(ev.cardId)
-        if (!sub || idx < 0) { ev.status = 'campo' } // 🛟 estado torto (reserva sumiu?) → não trava o jogo: segue em campo
+        if(idx<0){
+          if(!escalaSemLesionado(ev,action.xi,you.squad,you.formation))return state
+          // The manager already filled the spot. Respect that XI; do not restore the injured player.
+          ev.status='banco';ev.volta=ev.round+ev.rodadas;ev.subId=undefined;ev.subNome=undefined
+        }else if(!sub)return state
         else {
           const ids = action.xi.slice(); ids[idx] = sub.id
           const volta = ev.round + ev.rodadas
@@ -12832,7 +13666,7 @@ function reducerBase(state: EscState, action: Action): EscState {
       if ((s.careerOnline && s.sport !== 'basquete') || s.round < (s.fixtures.length || TOTAL_ROUNDS) || s.screen === 'end') return s
       // ⭐ Só Champions: a liga nunca é jogada (a rodada fica no fim só de fachada) —
       // não existe campeão de liga pra coroar. Quem fecha é o mata-mata da Champions.
-      if (s.copaMode === 'champions' || s.copaMode === 'relampago') return s // ⚡ Relâmpago também não tem liga
+      if (s.copaMode === 'champions' || s.copaMode === 'relampago' || s.copaMode === 'supermundial') return s // ⚡ Relâmpago e 🌍 Só Super Mundial (05/12) também não têm liga
       finishSeason(s)
       return s
     }
@@ -12958,7 +13792,7 @@ function reducerBase(state: EscState, action: Action): EscState {
       const playin = bbSerie && qc.phase === 'playin'
       const boSerie = playin ? 1 : (qc.bo ?? 3)
       const vitoriasPraPassar = Math.floor(boSerie / 2) + 1
-      const legsNeeded = bbSerie ? boSerie : (isFinal || kingsCopa ? 1 : 2) // ⚽ ida+volta / jogo único · 🏀 até 3 (ou 7) jogos
+      const legsNeeded = bbSerie ? boSerie : (isFinal || kingsCopa || s.copaMode === 'supermundial' ? 1 : 2) // 🌍 Só Super Mundial: tudo jogo único // ⚽ ida+volta / jogo único · 🏀 até 3 (ou 7) jogos
       // 🏀 as séries que seguem vivas estão TODAS no mesmo jogo (cada passo joga 1 jogo de cada uma) — conta por uma delas,
       // senão a série que fechou cedo travava o número do jogo e o sorteio repetia.
       const legsPlayed = (bbSerie ? (qc.ties.find(t => t.winner === null) ?? qc.ties[0]) : qc.ties[0])?.legs.length ?? 0
@@ -12999,7 +13833,7 @@ function reducerBase(state: EscState, action: Action): EscState {
           const you = s.managers.find(m => m.id === champId && m.isHuman)
           qc.champion = { id: champId, name: champName, you: !!you }
           // 🌐 19/11: a faixa do campeão nasce em PT e EN (era só PT)
-          const taca = s.copaMode === 'liga_liberta' ? ['DA LIBERTADORES', 'THE LIBERTADORES'] : (s.copaMode === 'liga_champions' || s.copaMode === 'champions') ? ['DA CHAMPIONS', 'THE CHAMPIONS LEAGUE'] : s.copaMode === 'relampago' ? ['DO MATA-MATA RELÂMPAGO ⚡', 'THE LIGHTNING KNOCKOUT ⚡'] : ['DA COPA DOS 8', 'THE CUP OF 8']
+          const taca = s.copaMode === 'supermundial' ? ['DO SUPER MUNDIAL', 'THE SUPER CLUB WORLD CUP'] : s.copaMode === 'liga_liberta' ? ['DA LIBERTADORES', 'THE LIBERTADORES'] : (s.copaMode === 'liga_champions' || s.copaMode === 'champions') ? ['DA CHAMPIONS', 'THE CHAMPIONS LEAGUE'] : s.copaMode === 'relampago' ? ['DO MATA-MATA RELÂMPAGO ⚡', 'THE LIGHTNING KNOCKOUT ⚡'] : ['DA COPA DOS 8', 'THE CUP OF 8']
           s.news = [s.sport === 'basquete' ? tr(`👑 ${champName} É CAMPEÃO DAS FINALS — LEVOU O ANEL 💍!`, `👑 ${champName} WINS THE FINALS — RING SECURED 💍!`) : tr(`👑 ${champName} É CAMPEÃO ${taca[0]}!`, `👑 ${champName} WINS ${taca[1]}!`), ...s.news].slice(0, 12)
           qc.phase = 'done'
           qc.ties = []
@@ -13096,7 +13930,7 @@ function reducerBase(state: EscState, action: Action): EscState {
       const phaseWord = bbGiro
         ? (playin ? 'PLAY-IN' : isFinal ? 'FINALS' : qc.phase === 'semis' ? 'FINAIS DE CONF.' : qc.phase === 'oitavas' ? '1ª RODADA' : 'SEMIS DE CONF.')
         : (isFinal ? 'FINAL' : qc.phase === 'semis' ? 'SEMI' : qc.phase === 'r32' ? 'RODADA DE 32' : qc.phase === 'oitavas' ? 'OITAVAS' : qc.phase === 'repescao' ? 'REPESCÃO' : 'QUARTAS')
-      const copaWord = bbGiro ? 'Playoffs' : s.copaMode === 'liga_liberta' ? 'Liberta' : (s.copaMode === 'liga_champions' || s.copaMode === 'champions') ? 'Champions' : relampago ? 'Relâmpago' : 'Copa'
+      const copaWord = bbGiro ? 'Playoffs' : s.copaMode === 'supermundial' ? 'Super Mundial' : s.copaMode === 'liga_liberta' ? 'Liberta' : (s.copaMode === 'liga_champions' || s.copaMode === 'champions') ? 'Champions' : relampago ? 'Relâmpago' : 'Copa'
       const legWord = bbGiro ? (playin ? '' : ` · jogo ${qc.legIdx + 1}`) : isFinal ? '' : qc.legIdx === 0 ? ' · ida' : ' · volta'
       const copaHeads: string[] = []
       for (const tie of qc.ties) {
@@ -13230,6 +14064,8 @@ function reducerBase(state: EscState, action: Action): EscState {
         if (cur.includes(action.tec)) { s.aliciarTecnicos = cur.filter(n => n !== action.tec); return s }
         if (cur.length >= 1) return s
         const clube = Object.entries(s.careerTecnicos ?? {}).find(([, n]) => n === action.tec)?.[0]
+        // 🪜 06/12: técnico de clube de série ACIMA da sua não quer vir (a mesma régua do jogador e do pregão)
+        if (clube && (s.oficial || gestaoAtiva(s) || s.co2) && clubeAoAlcance(s, s.managers[s.youIdx], clube) === false) return s
         if (clube) {
           const fim = (s.careerTecnicoContrato ?? {})[clube]
           if (fim != null && fim >= s.seasonNo) return s // sob contrato: não alicia
@@ -13239,7 +14075,6 @@ function reducerBase(state: EscState, action: Action): EscState {
         const cur = s.aliciarJogadores ?? []
         if (cur.includes(action.cardId)) { s.aliciarJogadores = cur.filter(n => n !== action.cardId); return s }
         if (cur.length >= 1) return s
-        if (contratoCpuFalta(action.cardId, s.seed, s.seasonNo) > 0) return s // sob contrato: não alicia
         // 🕵️ OLHEIRO (Diego 07/09): a régua de quem sonda quem mora em
         // `sondarLiberado` (profissional/bom/promessa = todos · craque = ⭐/👑 ·
         // lenda = 👑). A tela já tranca a linha; isto aqui é a trava de verdade
@@ -13249,12 +14084,28 @@ function reducerBase(state: EscState, action: Action): EscState {
         // Então a tela manda a CARTA junto, e ela é guardada aqui pra virar lote no
         // leilão. Duplicata não acontece: assim que a carta passa a ser de alguém, a
         // receita de fundo para de oferecê-la (ela casa por nome|clube|ano).
-        const alvo = s.managers.find(m => !m.isHuman && m.squad.some(c => c.id === action.cardId))?.squad.find(c => c.id === action.cardId)
-          ?? (action.clube && action.card && action.card.id === action.cardId ? action.card : null)
-        if (!alvo || ehFake(alvo) || alvo.cria || alvo.emprestado) return s
+        // 🕵️ 27/11 carreira online: reserva de AMIGO (contrato não importa: ele vai pro leilão de todos e o dinheiro é do dono)
+        const amigo = reservaDeAmigoCo2(s, action.cardId)
+        if (amigo) {
+          const alvoA = amigo.squad.find(c => c.id === action.cardId)!
+          if (!sondarLiberado(alvoA, myApoioPerk()?.tier)) return s
+          s.aliciarJogadores = [action.cardId]; s.aliciarFundo = undefined
+          return s
+        }
+        const dono = s.managers.find(m => !m.isHuman && (!action.clube || m.teamName===action.clube) && m.squad.some(c => c.id === action.cardId))
+        const elencoDono = dono?.squad ?? (s.oficial || gestaoAtiva(s) ? s.cpuSquads?.[action.clube??''] : action.squad) ?? []
+        const alvo = dono?.squad.find(c => c.id === action.cardId)
+          ?? (s.oficial || gestaoAtiva(s) ? elencoDono.find(c=>c.id===action.cardId) : action.clube && action.card && action.card.id === action.cardId ? action.card : null)
+        if (!alvo || ehFake(alvo) || alvo.cria || (alvo as WonCard).emprestado) return s
+        if (contratoAtletaFalta(s,alvo)>0&&!reservaTransferivelOficial(s,elencoDono,alvo,dono?.formation))return s
+        const comprador = s.managers[s.youIdx]
+        if (s.co2 && !gestaoAtiva(s) && !contratacaoOficialPermitida(s, comprador, alvo, dono ?? action.clube)) { s.news = ['Sondagem indisponível: ele não tem interesse em jogar no seu clube por enquanto.', ...(s.news ?? [])].slice(0, 20); return s }
+        if ((s.oficial || gestaoAtiva(s)) && (!contratacaoOficialPermitida(s, comprador, alvo, dono ?? action.clube) || !podeRetirarOficial(s, dono?.squad ?? s.cpuSquads?.[action.clube??''] ?? action.squad ?? [], alvo.pos, dono?.formation))) {
+          s.news = ['Sondagem indisponível: ele não tem interesse em jogar no seu clube por enquanto, ou o clube dele não tem reserva para repor a posição.', ...(s.news ?? [])].slice(0, 20); return s
+        }
         if (!sondarLiberado(alvo, myApoioPerk()?.tier)) return s
         s.aliciarJogadores = [action.cardId]
-        s.aliciarFundo = action.clube && action.card ? { cardId: action.cardId, clube: action.clube, card: action.card, squad: action.squad ?? [] } : undefined
+        s.aliciarFundo = action.clube && action.card ? { cardId: action.cardId, clube: action.clube, card: alvo as WonCard, squad: [...elencoDono] as WonCard[] } : undefined
       }
       return s
     }
@@ -13499,6 +14350,17 @@ function reducerBase(state: EscState, action: Action): EscState {
       logFin(s, 'reward', `⚔️ Clã ${String(action.cla).slice(0, 20)} em ${action.pos}º nos Clãs da Semana (semana de ${dc}/${mc})`, coins, undefined, yc)
       return s
     }
+    case 'RANKING_DIV_CREDIT': {
+      if (s.onlineMode === 'online' || !s.careerOnline) return s
+      const coins = moedasDaDiv(action.div, action.pos, action.dobro)
+      if (!coins) return s
+      const yv = s.managers[s.youIdx]?.id ?? 0
+      s.careerCoins = { ...(s.careerCoins ?? {}), [yv]: (s.careerCoins?.[yv] ?? 0) + coins }
+      const [dv, mv] = action.semana.split('-').reverse()
+      const serie = action.div === 6 ? 'saiu da Fila' : `${action.pos}º na ${action.div === 5 ? 'Várzea' : `Série ${'ABCD'[action.div - 1]}`}`
+      logFin(s, 'reward', `🏆 Ranking por divisões: ${serie} (semana de ${dv}/${mv})`, coins, undefined, yv)
+      return s
+    }
     case 'RANKING_SEMANA_CREDIT': {
       if (s.onlineMode === 'online' || !s.careerOnline) return s
       const coins = RANKING_SEMANA_MOEDAS[action.pos]
@@ -13593,12 +14455,16 @@ function reducerBase(state: EscState, action: Action): EscState {
       // 🏀 basquete não tem os times de fundo da pirâmide do futebol. Trava defensiva.
       if (!s.careerOnline || s.cpuSquads || s.sport === 'basquete') return s
       s.cpuSquads = action.squads
-      healCpuSquads(s) // 🔒 a ficha veio pré-calculada pelo cliente — se ela pegou o elenco de
+      healCpuSquads(s)
+      reparaMinimoOficial(s) // só reais livres, preservando a economia de cada modo
+      // 🌐 carreira online: o mercado dos bots gasta o sorteio — só o aparelho que comanda roda (os outros recebem pela foto da virada)
+      if(gestaoAtiva(s)&&!s.oficial&&(!s.co2||(s.co2.comanda&&!s.co2.espelho)))completaBancoDosBots(s)
+      // 🔒 a ficha veio pré-calculada pelo cliente — se ela pegou o elenco de
       // alguém desatualizado (arremate ainda não aplicado), tira o jogador que já tem dono
       return s
     }
     case 'REAUCTION_ONLINE': {
-      if ((!internacionalCarreiraAuthResolvida() || internacionalCarreiraLiberada()) && s.onlineMode !== 'online' && s.seasonNo >= 40 && s.copaDoneSeason === s.seasonNo && !(s.careerInternationalHistory ?? []).some(entry => entry.season === s.seasonNo)) return s
+      if ((!internacionalCarreiraAuthResolvida() || internacionalCarreiraLiberada()) && s.onlineMode !== 'online' && !s.co2 && s.seasonNo >= intlDesdeDe(s, intlT1Liberado()) && s.copaDoneSeason === s.seasonNo && !(s.careerInternationalHistory ?? []).some(entry => entry.season === s.seasonNo)) return s
       s.simV = 8 // fórmula nova (v3: gol realista + menos goleada) só a partir desta temporada
       // carreira online (novo leilão): aplica a nova colocação e REFAZ o leilão
       // — mesmos técnicos (ids/times preservados), elencos zerados, orçamento
@@ -13612,9 +14478,9 @@ function reducerBase(state: EscState, action: Action): EscState {
       guardaCansaco(s, action.golsCard, action.assCard, action.jogosCard) // 😓 o cansaço atravessa a virada (idem OPEN_RESERVE_LIST) — e ⚽🅰️ gols/assistências somam
       s.seasonVotes = {} // temporada nova: zera a votação
       setActiveCatalog(s.deckLeague, false, s.regionalSala, !!s.oficial) // reancora o baralho ANTES de montar o deck (reload zera o ponteiro pra BR)
-      applySeasonMoney(s, action.rewards, action.sponsorRewards, action.stadiumOcc, action.finalPos, action.artilheiros, action.conquistas) // 💰 prêmios + 🏟️ bilheteria + 💸 folha + 🤝 patrocínio (e registra no extrato) — ANTES de zerar/refazer o leilão
+      applySeasonMoney(s, action.rewards, action.sponsorRewards, action.stadiumOcc, action.finalPos, action.artilheiros, action.conquistas, action.placements) // 💰 prêmios + 🏟️ bilheteria + 💸 folha + 🤝 patrocínio (e registra no extrato) — ANTES de zerar/refazer o leilão
       if (action.sponsorResults) s.careerSponsorResult = { ...(s.careerSponsorResult ?? {}), ...Object.fromEntries(Object.entries(action.sponsorResults).map(([id, r]) => [id, { ...r, season: s.seasonNo ?? 1 }])) }
-      s.clubCash = applyClubRewards(seedClubCash(s.clubCash ?? {}, action.placements), action.clubRewards) // caixa dos outros times (base + premios)
+      s.clubCash = applyClubRewards(seedClubCash(s.clubCash ?? {}, action.placements), action.clubRewards, !!s.oficial) // caixa dos outros times (base + premios)
       aplicaEconomiaBots(s, s.careerPlacements ?? action.placements) // 💰 bot ganha TV + bilheteria e paga salário (13/10 · só conta do Diego por enquanto)
       applyFilialCommission(s, action.clubRewards ?? {}) // 🏢 50% da campanha da filial pro dono (teste)
       revertFilialLoans(s, (s.seasonNo ?? 1) + 1) // 🏢 empréstimos voltam sozinhos; janela reabre pra próxima temporada · ❄️ contrato volta contado a partir da temporada NOVA
@@ -13624,6 +14490,7 @@ function reducerBase(state: EscState, action: Action): EscState {
       creditaCopa(s, action.supercopaChampion, 'supercopa') // 🏆🔵 Supercopa (critério próprio) — idem
       registraCronica(s, action.champions, action.copaChampion, action.supercopaChampion) // 📼 memória do jornal — antes do seasonNo++/placements
       s.seasonNo++
+      if(s.co2)s.copaRound=0
       if (s.oficial && s.oficial.vagasDesde == null) s.oficial = { ...s.oficial, vagasDesde: s.seasonNo }
       iniciarCriteriosDaTemporada(s)
       s.careerInternational = null // campanha da temporada encerrada; o histórico permanece
@@ -13651,8 +14518,8 @@ function reducerBase(state: EscState, action: Action): EscState {
       // títulos) e abre a tela de VENDA — "Listar pra leilão" (45s). A compra vem
       // depois (RESERVE_AUCTION_ONLINE), quando o host começa o leilão.
       if (!s.careerOnline) return s
-      if (s.co2) return s // 🌐 v2: a virada é de TODOS (leilão no aparelho de quem comanda) — em construção, nada anda sozinho aqui
-      if ((!internacionalCarreiraAuthResolvida() || internacionalCarreiraLiberada()) && s.onlineMode !== 'online' && s.seasonNo >= 40 && s.copaDoneSeason === s.seasonNo && !(s.careerInternationalHistory ?? []).some(entry => entry.season === s.seasonNo)) return s
+      if (s.co2 && (action.mesmo || s.co2.espelho)) return s // 🌐 v2 (26/11): cada aparelho fecha o PRÓPRIO clube aqui; "mesmo time" não existe na carreira online (o leilão é de todos)
+      if ((!internacionalCarreiraAuthResolvida() || internacionalCarreiraLiberada()) && s.onlineMode !== 'online' && !s.co2 && s.seasonNo >= intlDesdeDe(s, intlT1Liberado()) && s.copaDoneSeason === s.seasonNo && !(s.careerInternationalHistory ?? []).some(entry => entry.season === s.seasonNo)) return s
       // 🧯 ANTI-TOQUE-DUBLADO (bug 10/08): tocar 2× rápido no "Abrir leilão"/"Mesmo
       // time" rodava este case DE NOVO — creditava prêmio/bilheteria/patrocínio 2×,
       // cobrava a folha 2× e pulava a temporada de 2 em 2 (o guard de applySeasonMoney
@@ -13663,9 +14530,9 @@ function reducerBase(state: EscState, action: Action): EscState {
       guardaCansaco(s, action.golsCard, action.assCard, action.jogosCard) // 😓 o cansaço atravessa a virada: anota como cada um terminou — e ⚽🅰️ soma gols/assistências da temporada
       pinHumanLineups(s) // fixa o SEU XI ANTES do leilão — reforço novo vai pro banco
       s.seasonVotes = {} // temporada nova: zera a votação
-      applySeasonMoney(s, action.rewards, action.sponsorRewards, action.stadiumOcc, action.finalPos, action.artilheiros, action.conquistas) // 💰 prêmios + 🏟️ bilheteria + 💸 folha + 🤝 patrocínio (e registra no extrato) — ANTES da venda/leilão de reservas
+      applySeasonMoney(s, action.rewards, action.sponsorRewards, action.stadiumOcc, action.finalPos, action.artilheiros, action.conquistas, action.placements) // 💰 prêmios + 🏟️ bilheteria + 💸 folha + 🤝 patrocínio (e registra no extrato) — ANTES da venda/leilão de reservas
       if (action.sponsorResults) s.careerSponsorResult = { ...(s.careerSponsorResult ?? {}), ...Object.fromEntries(Object.entries(action.sponsorResults).map(([id, r]) => [id, { ...r, season: s.seasonNo ?? 1 }])) }
-      s.clubCash = applyClubRewards(seedClubCash(s.clubCash ?? {}, action.placements), action.clubRewards) // caixa dos outros times (base + premios)
+      s.clubCash = applyClubRewards(seedClubCash(s.clubCash ?? {}, action.placements), action.clubRewards, !!s.oficial) // caixa dos outros times (base + premios)
       aplicaEconomiaBots(s, s.careerPlacements ?? action.placements) // 💰 bot ganha TV + bilheteria e paga salário (13/10 · só conta do Diego por enquanto)
       applyFilialCommission(s, action.clubRewards ?? {}) // 🏢 50% da campanha da filial pro dono (teste)
       registraCronica(s, action.champions, action.copaChampion, action.supercopaChampion) // 📼 memória do jornal — antes de trocar placements
@@ -13726,6 +14593,7 @@ function reducerBase(state: EscState, action: Action): EscState {
         for (const pos of SECTORS) voltaCriaSeSobrou(s, m, pos)
       }
       s.seasonNo++
+      if(s.co2)s.copaRound=0
       if (s.oficial && s.oficial.vagasDesde == null) s.oficial = { ...s.oficial, vagasDesde: s.seasonNo }
       iniciarCriteriosDaTemporada(s)
       s.careerInternational = null // libera o save da campanha encerrada; preserva careerInternationalHistory
@@ -13763,7 +14631,7 @@ function reducerBase(state: EscState, action: Action): EscState {
           const expirados = (m.squad as WonCard[]).filter(c => !c.fake && !c.cria && c.contratoAte != null && c.contratoAte < s.seasonNo)
           const removidosPorPos: Record<string, number> = {}
           for (const c of expirados) {
-            const querSoltar = released.has(c.id) && !c.emprestado
+            const querSoltar = released.has(c.id) && !c.emprestado && podeRetirarOficial(s, m.squad, c.pos, m.formation)
             if (querSoltar) {
               const need = FORMATIONS[m.formation][c.pos]
               const filledPos = m.squad.filter(x => x.pos === c.pos && !x.emprestado && !x.fake).length
@@ -13785,15 +14653,17 @@ function reducerBase(state: EscState, action: Action): EscState {
         // rivais (CPU): sem leilão pra repor, então sempre renovam (paga do clubCash do time)
         const cashR = { ...(s.clubCash ?? {}) }
         for (const m of s.managers) {
-          if (m.isHuman || !m.rival) continue
+          if (m.isHuman || (!s.oficial && !gestaoAtiva(s) && !m.rival)) continue
           const expirados = (m.squad as WonCard[]).filter(c => !c.fake && !c.emprestado && c.contratoAte != null && c.contratoAte < s.seasonNo)
           for (const c of expirados) {
             const custo = Math.max(1, Math.ceil(valorOficial(s, c) / 2))
-            cashR['m' + m.id] = Math.max(0, (cashR['m' + m.id] ?? 0) - custo)
+            cashR['m' + m.id] = s.oficial || gestaoAtiva(s) ? (cashR['m' + m.id] ?? 0) - custo : Math.max(0, (cashR['m' + m.id] ?? 0) - custo)
             ;(c as WonCard).contratoAte = s.seasonNo + contratoDur(5, ctrRng) - 1
           }
         }
         s.clubCash = cashR
+        garanteContratosGestao(s)
+        renovaFundoOficial(s)
       }
       s.reserveListMesmo = undefined
       s.reserveListed = {}
@@ -13839,6 +14709,7 @@ function reducerBase(state: EscState, action: Action): EscState {
       if (!card || card.fake || card.emprestado || card.cria) return s
       if (card.contratoAte == null || card.contratoAte >= s.seasonNo) return s // só contrato JÁ vencido
       const cur = s.contratoRelease ?? []
+      if (!cur.includes(card.id) && !podeLiberarContratoOficial(s, mgr, card.id)) { s.news = ['Esse jogador é necessário para completar o time. Contrate uma reposição ou renove o contrato.', ...(s.news ?? [])].slice(0,20); return s }
       s.contratoRelease = cur.includes(action.cardId) ? cur.filter(id => id !== action.cardId) : [...cur, action.cardId]
       return s
     }
@@ -13874,6 +14745,7 @@ function reducerBase(state: EscState, action: Action): EscState {
       // pode dar lance de volta), marca "elenco fundo" (mira 22) e o orçamento é a
       // CAIXA. No fim (FINISH_CEREMONY), a caixa vira o que sobrou e tira o fundo.
       if (!s.careerOnline) return s
+      if (s.co2 && !action.co2Abre) return s // 🔄 26/11: na carreira online o leilão de todos só abre pelo dono (CO2_ABRE_VIRADA), com o fechamento de cada clube
       setActiveCatalog(s.deckLeague, false, undefined, !!s.oficial)
       healCpuSquads(s) // 🔒 conserta save antigo: se uma ficha de fundo ficou com um jogador que
       // um técnico já tem, tira daqui ANTES do Mercado — senão o Mercado soltava a cópia no leilão
@@ -13933,7 +14805,10 @@ function reducerBase(state: EscState, action: Action): EscState {
         const ids = new Set(listedMap[m.id] ?? [])
         if (ids.size === 0) continue
         const keep: WonCard[] = [], out: WonCard[] = []
-        for (const c of m.squad) (ids.has(c.id) ? out : keep).push(c)
+        for (const c of m.squad) {
+          if (ids.has(c.id) && (!s.oficial || podeRetirarOficial(s, m.squad.filter(x => !out.some(y => y.id === x.id)), c.pos, m.formation))) out.push(c)
+          else keep.push(c)
+        }
         m.squad = keep
         // 📝 LISTAR NÃO É ABANDONAR (conserto de 19/09 — Garrincha do Rei da Bola FC e
         // Maradona do Raiva Cajuri FC). Palavras do Diego: *"ele está listando o jogador,
@@ -13964,11 +14839,23 @@ function reducerBase(state: EscState, action: Action): EscState {
       // pra brigar de volta. Então o sondado SEMPRE vai pro leilão.
       if (s.onlineMode !== 'online') {
         for (const cid of s.aliciarJogadores ?? []) {
+          // 🕵️ 27/11 carreira online: reserva de AMIGO → lote no leilão de todos, mínimo = valor dele, dinheiro pro dono
+          const amigoDono = s.co2 ? s.managers.find(m => m.isHuman && m.squad.some(c => c.id === cid)) : undefined
+          if (amigoDono) {
+            const quem = s.co2?.sondou?.[String(cid)]
+            const cartaA = amigoDono.squad.find(c => c.id === cid) as WonCard
+            if (quem == null || quem === amigoDono.id || s.co2?.fora?.includes(amigoDono.id) || !reservaDeAmigoCo2({ ...s, youIdx: Math.max(0, s.managers.findIndex(m => m.id === quem)) }, cid)) continue
+            amigoDono.squad = amigoDono.squad.filter(c => c.id !== cid)
+            listedCards.push({ ...cartaA, seller: amigoDono.id, sondadoPor: quem, paidAntes: cartaA.paid, paid: Math.max(1, Math.round(valorOficial(s, cartaA))) } as Card)
+            ;(s.marketLog = s.marketLog ?? []).push(`🕵️ ${s.managers.find(m => m.id === quem)?.teamName ?? '?'} sondou ${cartaA.name}, reserva do ${amigoDono.teamName} — vai pro leilão`)
+            continue
+          }
           const dono = s.managers.find(m => !m.isHuman && m.squad.some(c => c.id === cid))
           const card = dono?.squad.find(c => c.id === cid)
-          if (dono && card && !card.fake && !card.emprestado) {
+          if (dono && card && !card.fake && !card.emprestado && podeRetirarOficial(s, dono.squad, card.pos, dono.formation) && (!(s.oficial || gestaoAtiva(s)) || contratoAtletaFalta(s,card)<=0 || reservaTransferivelOficial(s,dono.squad,card,dono.formation))) {
+            const transferencia=(s.oficial||gestaoAtiva(s))&&contratoAtletaFalta(s,card)>0
             dono.squad = dono.squad.filter(c => c.id !== cid)
-            listedCards.push({ ...card, seller: dono.id, semContrato: true }) // aliciado = está sem contrato (regra do teto)
+            listedCards.push({ ...card, seller: dono.id, semContrato: transferencia?undefined:true, ...(transferencia?{paid:Math.max(s.marketValues?.[ident(card)]??0,justoDaCarta(s,card))}:{}) })
             marketSellers[card.pos].push(dono.id) // o dono pode brigar de volta no setor
             continue
           }
@@ -13977,7 +14864,9 @@ function reducerBase(state: EscState, action: Action): EscState {
           // (`MEI-42`) tem a mesma forma do id do baralho e poderia bater com outro
           // lote. A identidade (nome|clube|ano) é a mesma, que é o que importa.
           const f = s.aliciarFundo
-          if (f && f.cardId === cid && !f.card.fake) {
+          const elencoFundo=f?(s.cpuSquads?.[f.clube]??(s.oficial||gestaoAtiva(s)?[]:f.squad)):[]
+          const alvoFundo=f?elencoFundo.find(c=>c.id===cid):undefined
+          if (f && f.cardId === cid && alvoFundo && !alvoFundo.fake && podeRetirarOficial(s, elencoFundo, alvoFundo.pos) && (!(s.oficial || gestaoAtiva(s)) || contratoAtletaFalta(s,alvoFundo)<=0 || reservaTransferivelOficial(s,elencoFundo,alvoFundo))) {
             // 🐛 15/10 (Fabulous EC, "comprei o Pelé e apareceram 5 Garrinchas"): o id de fundo
             // se REPETE entre clubes diferentes (`ATA-25` do clube X e do clube Y), então dois
             // sondados de temporadas diferentes nasciam com o MESMO `sond-ATA-25` — e a tela, que
@@ -13988,7 +14877,8 @@ function reducerBase(state: EscState, action: Action): EscState {
             for (const c of listedCards) usados.add(String(c.id))
             let novoId = `sond-${s.seasonNo}-${cid}`
             for (let n = 2; usados.has(novoId); n++) novoId = `sond-${s.seasonNo}-${cid}~${n}`
-            listedCards.push({ ...f.card, id: novoId, semContrato: true })
+            const transferencia=(s.oficial||gestaoAtiva(s))&&contratoAtletaFalta(s,alvoFundo)>0
+            listedCards.push({ ...alvoFundo, id: novoId, origemClube: f.clube, semContrato: transferencia?undefined:true,...(transferencia?{paid:Math.max(s.marketValues?.[ident(alvoFundo)]??0,justoDaCarta(s,alvoFundo))}:{}) })
             // 🎯 O CLUBE SONDADO ENTRA NO LEILÃO INTEIRO (Diego 13/09): *"esse time
             // sondado tem direito a participar da leva inteira do leilão também, seja
             // técnico a atacante, na rodada que o jogador dele for pro leilão"*.
@@ -14008,7 +14898,7 @@ function reducerBase(state: EscState, action: Action): EscState {
                 id: -2000 - s.managers.length, name: f.clube, teamName: f.clube, isHuman: false,
                 auctionRival: false, marketCpu: true, marketTeam: f.clube, deepSquad: true, formation: '4-3-3',
                 money: s.clubCash?.[f.clube] ?? DIV_BASE_CASH[divF] ?? 100,
-                squad: f.squad.filter(c => c.id !== cid).map(c => ({ ...c, paid: c.paid ?? 0, via: c.via ?? 'bot' })) as WonCard[],
+                squad: elencoFundo.filter(c => c.id !== cid).map(c => ({ ...c, paid: (c as WonCard).paid ?? 0, via: (c as WonCard).via ?? 'bot' })) as WonCard[],
                 aggression: 0.25 + rngF() * 0.6, starHunger: rngF(),
               }]
             }
@@ -14044,7 +14934,7 @@ function reducerBase(state: EscState, action: Action): EscState {
             // 🌱 o técnico ESCOLHEU deixar ir (botão na janela): sai mesmo quebrando
             // o XI — um Cria da Base assume a vaga (de graça, sem contrato). Só o
             // emprestado na SAF não tem como soltar (a carta nem está aqui).
-            const querSoltar = released.has(c.id) && !c.emprestado
+            const querSoltar = released.has(c.id) && !c.emprestado && podeRetirarOficial(s, m.squad, c.pos, m.formation)
             if (querSoltar) {
               const need = FORMATIONS[m.formation][c.pos]
               const filledPos = m.squad.filter(x => x.pos === c.pos && !x.emprestado && !x.fake).length
@@ -14070,7 +14960,7 @@ function reducerBase(state: EscState, action: Action): EscState {
         const cashR = { ...(s.clubCash ?? {}) }
         const soltos: WonCard[] = []
         for (const m of s.managers) {
-          if (m.isHuman || !m.rival) continue
+          if (m.isHuman || (!s.oficial && !gestaoAtiva(s) && !m.rival)) continue
           const expirados = (m.squad as WonCard[]).filter(c => !c.fake && !c.emprestado && c.contratoAte != null && c.contratoAte < s.seasonNo)
           for (const c of expirados) {
             const oficial = valorOficial(s, c)
@@ -14080,7 +14970,7 @@ function reducerBase(state: EscState, action: Action): EscState {
             const filledPos = m.squad.filter(x => x.pos === c.pos && !x.fake).length
             const podeSoltar = filledPos - 1 >= need
             if (!podeSoltar || (ctrRng() < quer && (cashR['m' + m.id] ?? 0) >= custo)) {
-              cashR['m' + m.id] = Math.max(0, (cashR['m' + m.id] ?? 0) - custo)
+              cashR['m' + m.id] = s.oficial || gestaoAtiva(s) ? (cashR['m' + m.id] ?? 0) - custo : Math.max(0, (cashR['m' + m.id] ?? 0) - custo)
               ;(c as WonCard).contratoAte = s.seasonNo + contratoDur(5, ctrRng) - 1
             } else {
               m.squad = m.squad.filter(x => x.id !== c.id)
@@ -14089,6 +14979,8 @@ function reducerBase(state: EscState, action: Action): EscState {
           }
         }
         s.clubCash = cashR
+        garanteContratosGestao(s)
+        renovaFundoOficial(s)
         for (const pos of SECTORS) {
           const best = soltos.filter(c => c.pos === pos).sort((a, b) => valorOficial(s, b) - valorOficial(s, a))[0]
           if (best) {
@@ -14152,13 +15044,13 @@ function reducerBase(state: EscState, action: Action): EscState {
         // 🪜 escada: o "famoso" que o mercado lista respeita a régua da SUA divisão
         // (na D lista bom jogador, não craque). Fora da escada segue fame ≥ 4.
         const escM = escadaDivOf(s)
-        const famosoOk = (c: Card) => escM ? escadaAllows(escM, c) && (c.fame ?? 1) >= 2 : c.fame >= 4
+        const famosoOk = (c: Card) => s.oficial ? categoriaOficialOk(divOficialDe(s) ?? 'D', c) && cartaDeClubeBrasileiro(c) : escM ? escadaAllows(escM, c) && (c.fame ?? 1) >= 2 : c.fame >= 4
         for (const pos of SECTORS) {
           // junta TODOS os famosos da posição (bots da liga + 60 de fundo) e pega UM ao acaso
           const cands: { card: Card; ownerBot?: Manager; ownerName?: string }[] = []
-          for (const bot of s.managers.filter(isMktBot)) for (const c of bot.squad) if (c.pos === pos && !c.fake && famosoOk(c)) cands.push({ card: c, ownerBot: bot })
+          for (const bot of s.managers.filter(isMktBot)) for (const c of bot.squad) if (c.pos === pos && !c.fake && famosoOk(c) && podeRetirarOficial(s, bot.squad, pos, bot.formation)) cands.push({ card: c, ownerBot: bot })
           // 🏢 jogador de EMPRÉSTIMO na SAF nunca entra no sorteio — não é dela, é do dono
-          for (const name in cpuSq) for (const c of cpuSq[name]) if (c.pos === pos && !c.fake && famosoOk(c) && !(c as WonCard).emprestado) cands.push({ card: c, ownerName: name })
+          for (const name in cpuSq) for (const c of cpuSq[name]) if (c.pos === pos && !c.fake && famosoOk(c) && !(c as WonCard).emprestado && podeRetirarOficial(s, cpuSq[name], pos)) cands.push({ card: c, ownerName: name })
           if (cands.length) {
             const pick = cands[Math.floor(rng() * cands.length)]
             const owner = pick.ownerBot ?? materialize(pick.ownerName!)
@@ -14170,7 +15062,7 @@ function reducerBase(state: EscState, action: Action): EscState {
           } else {
             const brOk = (c: { club: string }) => !s.oficial || cartaDeClubeBrasileiro(c) // 🇧🇷 Oficial: só clube brasileiro
             const fam = shuffle(ACTIVE_CATALOG[pos].filter(c => !used.has(ident(c)) && famosoOk(c as Card) && brOk(c)), rng)[0]
-              ?? shuffle(ACTIVE_CATALOG[pos].filter(c => !used.has(ident(c)) && (!escM || escadaAllows(escM, c)) && brOk(c)), rng)[0]
+              ?? shuffle(ACTIVE_CATALOG[pos].filter(c => !used.has(ident(c)) && (!escM || escadaAllows(escM, c)) && brOk(c) && (!s.oficial || categoriaOficialOk(divOficialDe(s) ?? 'D', c as Card))), rng)[0] // 🇧🇷 29/11: a reserva da reserva também respeita a série (vazava lenda na B)
             if (fam) { used.add(ident(fam)); const fl = s.marketValues?.[ident(fam)] ?? 0; deck[pos].push({ ...fam, id: `mkt-${pos}-${bt}`, pos, ...(fl > 0 ? { paid: fl } : {}) } as Card) }
           }
         }
@@ -14305,7 +15197,7 @@ function reducerBase(state: EscState, action: Action): EscState {
       if (!s.careerDivision) return s
       if (s.co2) return s // 🌐 v2: a virada é de TODOS — em construção (cada aparelho virando sozinho desencontraria a pirâmide)
       if (s.onlineMode !== 'online') { // 🔒 27/10: carreira grátis (solo) — sem plano, para no fim da 50 (ou +10 pra quem já estava acima); a tela mostra o porquê e os planos
-        if (!s.oficial && travaCarreiraGratis(s.seasonNo, !!action.pago, s.careerGratisAte)) return s // 🇧🇷 Oficial: sem limite de temporada (18/11)
+        if (!carreiraSemLimite(s) && !s.oficial && travaCarreiraGratis(s.seasonNo, !!action.pago, s.careerGratisAte)) return s // 🇧🇷 Oficial: sem limite de temporada (18/11)
         s.careerGratisAte = marcaGratis(s.seasonNo, !!action.pago, s.careerGratisAte)
       }
       setActiveCatalog(s.deckLeague, false, undefined, !!s.oficial) // mantém o baralho da carreira (reload zera o ponteiro do módulo)
@@ -14349,6 +15241,7 @@ function reducerBase(state: EscState, action: Action): EscState {
         s.league = buildLeague(s.managers, !s.ligaFechada && !ehKings(s) && s.tamanhoLiga !== 10 && !s.nbaSala)
         s.fixtures = calendarioDaLiga(s)
         s.seasonNo++
+      if(s.co2)s.copaRound=0
         if (s.oficial && s.oficial.vagasDesde == null) s.oficial = { ...s.oficial, vagasDesde: s.seasonNo }
         iniciarCriteriosDaTemporada(s)
         s.screen = 'season'
@@ -14365,6 +15258,7 @@ function reducerBase(state: EscState, action: Action): EscState {
       s.submitted = []; s.pendingEnvelopes = {}
       s.tiebreaks = []; s.tiebreakIdx = 0; s.tiebreakPending = {}
       s.seasonNo++
+      if(s.co2)s.copaRound=0
       if (s.oficial && s.oficial.vagasDesde == null) s.oficial = { ...s.oficial, vagasDesde: s.seasonNo }
       iniciarCriteriosDaTemporada(s)
       s.screen = 'auction'
@@ -14516,6 +15410,7 @@ function reducerBase(state: EscState, action: Action): EscState {
       // pros convidados por SYNC_STATE.
       comecaTemporadaMesmoTime(s) // 📋 (19/10) o miolo virou função: a Liga Draft começa a temporada pelo MESMO caminho
       s.seasonNo++
+      if(s.co2)s.copaRound=0
       return s
     }
     // 📋 LIGA DRAFT (19/10) — regras em `liga-draft.ts`. O dono manda: o convidado só pede (DRAFT_ESCOLHER chega roteado).
@@ -14556,11 +15451,12 @@ function reducerBase(state: EscState, action: Action): EscState {
         if (!e.uid || s.seatUids.includes(e.uid)) continue
         let alvo: Manager | undefined
         if (e.alvoUid) { const seat = s.seatUids.indexOf(e.alvoUid); alvo = seat >= 0 ? s.managers.find(m => m.id === seat && m.isHuman) : undefined }
-        if (!alvo && e.bot != null) alvo = s.managers.find(m => m.id === e.bot && !m.isHuman)
+        const livre = (m: Manager) => !m.isHuman && m.id !== e.evita // 🚫 26/11: removido que volta nunca pega o time antigo
+        if (!alvo && e.bot != null) alvo = s.managers.find(m => m.id === e.bot && livre(m))
         if (!alvo) { // (o bot escolhido já virou gente: pega o pior bot da tabela)
           const ordem = sortedTable(s.league).map(x => x.id).reverse()
-          alvo = ordem.map(id => s.managers.find(m => m.id === id && !m.isHuman)).find(Boolean)
-            ?? [...s.managers].reverse().find(m => !m.isHuman) // (bot novo, que ainda não tem linha na tabela)
+          alvo = ordem.map(id => s.managers.find(m => m.id === id && livre(m))).find(Boolean)
+            ?? [...s.managers].reverse().find(m => livre(m)) // (bot novo, que ainda não tem linha na tabela)
         }
         if (!alvo) continue
         const nomeAntes = alvo.teamName
@@ -14729,11 +15625,12 @@ function reducerBase(state: EscState, action: Action): EscState {
       return s
     }
     case 'DRAFT_PRONTO': {
-      // ✋ só quem está NA VEZ, e só enquanto a vez está parada esperando — repetido não reinicia o relógio
+      // ✋ só quem está NA VEZ, e só na tela das 2 escolhas. ⏱️ 23/11: o relógio NÃO reinicia — é o MESMO da vez (continuação, ordem do
+      // Diego). Só a vez que chegou parada (save de antes de 23/11, prazo 0) ganha os 60 s aqui.
       const d = s.draft
       if (!d || !s.minhaLigaDraft || s.screen !== 'draft' || d.fase !== 'aguarda' || d.ordem[d.idx] !== action.mgrId) return state
       d.fase = 'escolha'
-      d.prazo = Date.now() + DRAFT_ESCOLHA_MINHA_MS
+      if (!(d.prazo > 0)) d.prazo = Date.now() + DRAFT_ESCOLHA_MINHA_MS
       return s
     }
     case 'DRAFT_PASSAR': {
@@ -14758,7 +15655,10 @@ function reducerBase(state: EscState, action: Action): EscState {
     }
     case 'DRAFT_TICK': {
       const d = s.draft
-      if (!d || s.screen !== 'draft' || d.fase === 'aguarda' || d.fase === 'prontos' || d.fase === 'escala' || Date.now() < d.prazo) return state
+      if (!d || s.screen !== 'draft' || (d.fase === 'aguarda' && !(d.prazo > 0)) || d.fase === 'prontos' || d.fase === 'escala' || Date.now() < d.prazo) return state
+      // ⏱️ 23/11 (Diego: *"o tempo é só pra deixar claro que tem tempo, mas quem manda é o host… ele pode até depois do tempo deixar ainda o
+      // cara escolher"*): na Minha Liga Draft o fim dos 60 s NÃO tira a vez de ninguém — só o ⏭ do dono pula. O relógio é aviso.
+      if ((d.fase === 'aguarda' || d.fase === 'escolha') && s.minhaLigaDraft) return state
       if (d.fase === 'leilao') {
         // 🔨 martelo de todos os lotes de uma vez, na ordem; o caixa de quem ganha um lote já desconta pro próximo
         const caixa: Record<number, number> = {}
@@ -14788,12 +15688,6 @@ function reducerBase(state: EscState, action: Action): EscState {
         const lote = d.lotes?.[d.igualarIdx ?? -1]
         if (lote) lote.igualar = false
         mldProximoIgualar(s)
-        return s
-      }
-      if (d.fase === 'escolha' && s.minhaLigaDraft) {
-        // 📋🏆 Minha Liga Draft: acabou o tempo = PERDE A VEZ (o jogo não escolhe por ninguém — ordem do Diego)
-        d.pulados = [...(d.pulados ?? []), d.ordem[d.idx]]
-        proximoDoDraft(s)
         return s
       }
       if (d.fase === 'escolha') {
@@ -14967,6 +15861,8 @@ function isSoloGameScreen(screen: string, s?: Pick<EscState, 'copaMode'>): boole
   // ⭐ Só Champions (25/09): a partida INTEIRA mora na tela da tabela de 36 — sem
   // guardá-la, fechar o app no meio voltava pra cerimônia e a Champions recomeçava.
   if (screen === 'champions' && s?.copaMode === 'champions') return true
+  // 🌍 05/12: Só Super Mundial — a fase de grupos mora na tela 'liberta'; sem guardar, fechar o app no meio perdia o torneio
+  if (screen === 'liberta' && s?.copaMode === 'supermundial') return true
   return (SOLO_GAME_SCREENS as readonly string[]).includes(screen)
 }
 // 🏛️ MULTICLUBES: qual assento está NO COMANDO num save de carreira. Sem 2º clube
@@ -15065,11 +15961,12 @@ function loadSoloInProgress(): EscState | null {
     const s = JSON.parse(raw) as EscState
     if (s && s.onlineMode === 'cpu' && isSoloGameScreen(s.screen, s) && Array.isArray(s.managers) && s.managers.length > 0) {
       // 📱 11/11: carreira — se a cópia da carreira no aparelho está MAIS adiantada que esta, esta é velha: não abre (vai pra home)
-      if (s.careerOnline && carreiraLocalNaFrente(s)) { localStorage.removeItem(SOLO_RESUME_KEY); return null }
+      if (s.careerOnline && s.sport !== 'basquete') return null
       if (saveMexido(s)) marcaMexido(s) // 🔒 lacre não bateu = editado na mão → marca no painel (não trava)
       // 🏀 15/11: partida/carreira de BASQUETE que volta depois de recarregar a página: reancora o esporte (baralho da NBA + vagas do
       // quinteto). Sem isso o motor voltava no futebol — vagas 1·2·2·3·3 e Monte com carta de futebol. O futebol não passa aqui.
       if (s.sport === 'basquete') reancoraEsporte(s)
+      else if (s.managers.some(m => ehFutsal(m.formation))) reancoraEsporte(s) // ⚽🟦 futsal: o baralho juntado (Defesa/Ataque) volta com a partida
       normalizeMultiSeats(s) // 🏛️ multiclube: 1 humano ativo + dormindo certo (reancora youIdx; no-op sem 2º clube)
       // 👑 este é o save da PARTIDA EM ANDAMENTO — inclusive o pregão aberto.
       // Era o furo que sobrou do conserto de 21/08: quem estava no meio de uma
@@ -15089,7 +15986,6 @@ function loadSoloInProgress(): EscState | null {
 // hot path não muda, quem está jogando não corre risco nenhum. Cada carreira é
 // única pela `seed`. Limite de slots pra não encher o armazenamento.
 export type CareerSlot = { save: EscState; at: number }
-const CAREER_ARCHIVE_KEY = 'esc-career-archive'
 export const MAX_CAREER_SLOTS = 8 // teto de GUARDA do arquivo (nunca corta nada)
 // 🎟️ FICHAS DE CARREIRA por tier. 🔁 05/10 (Diego): grátis 1 · ⭐ Craque 2 · 👑 Lenda 4 ·
 // 🖋️ Batismo 4 (antes, desde 09/08: 2 · 4 · 6 · 8). *"não mexa nesses usuários que já fizeram
@@ -15130,84 +16026,34 @@ export async function carregaFichasExtras(): Promise<number> {
 export function fichasExtrasCompraveis(): number {
   return Math.max(0, MAX_CAREER_SLOTS - fichasDoPlano(myApoioPerk()?.tier, souBarao()) - fichasExtras())
 }
-const isCareerSave = (s: unknown): s is EscState => !!s && typeof s === 'object' && !!(s as EscState).careerOnline && Array.isArray((s as EscState).managers) && (s as EscState).managers.length > 0
-export function readCareerArchive(): CareerSlot[] {
-  try { const r = localStorage.getItem(CAREER_ARCHIVE_KEY); if (r) { const arr = JSON.parse(r); if (Array.isArray(arr)) return arr.filter((x: CareerSlot) => isCareerSave(x?.save)).map((x: CareerSlot) => ({ ...x, save: sincronizaNiveis(x.save) })) } } catch { /* ignora */ }
-  return []
-}
-// devolve se GRAVOU. 🐛 06/10 (La Bestia do Elton, temporada 378): antes o erro de espaço cheio
-// era engolido calado, a troca de carreira seguia em frente e a carreira que não coube SUMIA.
-// Agora quem chama decide: troca/arquivo que não gravou NÃO segue.
-function writeCareerArchive(slots: CareerSlot[]): boolean {
-  try { localStorage.setItem(CAREER_ARCHIVE_KEY, JSON.stringify(slots.slice(0, MAX_CAREER_SLOTS))); return true } catch { return false }
-}
-// 🔐 DONO do armazenamento LOCAL de carreiras. Na NUVEM cada carreira já é por
-// CONTA (user_id). Mas os saves LOCAIS do aparelho (esc-solo-career + arquivo)
-// eram COMPARTILHADOS — se outra conta logava no MESMO celular, as carreiras se
-// misturavam (a conta A subia pra nuvem da conta B). Agora o aparelho pertence a
-// UMA conta por vez: ao TROCAR de conta, guardo as carreiras da conta anterior num
-// COFRE local (não perde NADA) e começo limpo pra conta que entrou (que puxa os
-// saves DELA da nuvem). Quando a conta volta, restauro o cofre dela. O que manda é
-// o LOGIN, nunca o aparelho.
-const CAREER_OWNER_KEY = 'esc-career-owner'
-const CAREER_VAULT_PREFIX = 'esc-career-vault::'
+export function readCareerArchive(): CareerSlot[] { return careerSave.summaries().filter(x => !x.active).map(x => x.slot) }
 // 🌐 carreira online v2: UMA chave só (a sala aberta por último), sobrescrita — não acumula por sala no aparelho
 export const CO2_LOCAL_KEY = 'esc-co2-atual'
 // as ações que um convidado pode mandar pro leilão de quem comanda (o resto do jogo do dono ninguém de fora mexe)
-const CO2_ACOES_DE_FORA = new Set<string>(['SUBMIT_ENVELOPE', 'SUBMIT_TIEBREAK', 'MONTE_PICK', 'MONTE_PASS', 'HOLANDES_PEGAR', 'PREGAO_ABERTO_LANCE', 'CONFIRM_MESMO_TIME', 'CAST_SEASON_VOTE', 'TOGGLE_RESERVE_LIST', 'RENEW_CONTRACT', 'RELEASE_CONTRACT', 'FREEZE_COPA_XI'])
+// 👑 26/11: 'mesmo time'/voto da virada saíram — na carreira online só o DONO decide a virada (sem votação; leilão sempre)
+const CO2_ACOES_DE_FORA = new Set<string>(['SUBMIT_ENVELOPE', 'SUBMIT_TIEBREAK', 'MONTE_PICK', 'MONTE_PASS', 'HOLANDES_PEGAR', 'PREGAO_ABERTO_LANCE', 'TOGGLE_RESERVE_LIST', 'RENEW_CONTRACT', 'RELEASE_CONTRACT', 'FREEZE_COPA_XI'])
 // guarda com folga de 1,5s (o estado da carreira é grande: comprimir a cada toque travaria o celular)
 let co2GuardaTimer: ReturnType<typeof setTimeout> | null = null
 function co2GuardaLocal(st: EscState): void {
+  const uid = co2Agora().uid
   if (co2GuardaTimer) clearTimeout(co2GuardaTimer)
   co2GuardaTimer = setTimeout(() => {
     co2GuardaTimer = null
-    try { localStorage.setItem(CO2_LOCAL_KEY, JSON.stringify({ sala: st.co2?.sala, at: Date.now(), z: pack(sanitize(st)) })) } catch { /* cota cheia: a nuvem do jogo guarda */ }
+    try { localStorage.setItem(CO2_LOCAL_KEY, JSON.stringify({ sala: st.co2?.sala, uid, at: Date.now(), z: pack(privadoCo2(st)) })) } catch { /* cota cheia: a nuvem do jogo guarda */ }
   }, 1500)
 }
-export function co2LeLocal(sala: string): EscState | null {
+export function co2LeLocalInfo(sala: string): { state: EscState; at: number } | null {
   try {
     const r = localStorage.getItem(CO2_LOCAL_KEY)
     if (!r) return null
-    const o = JSON.parse(r) as { sala?: string; z?: string }
-    return o.sala === sala && o.z ? unpack<EscState>(o.z) : null
+    const o = JSON.parse(r) as { sala?: string; uid?: string; at?: number; z?: string }
+    if (o.sala !== sala || !o.z) return null
+    const sn = co2Agora(), st = unpack<EscState>(o.z), meuId = st.managers?.[st.youIdx]?.id
+    if (st.co2?.sala !== sala || !sn.uid || (o.uid && o.uid !== sn.uid) || meuId == null || sn.mundo?.ordem[meuId] !== sn.uid) return null
+    return { state: st, at: Number.isFinite(o.at) ? o.at! : 0 }
   } catch { return null }
 }
-const LOCAL_CAREER_KEYS = ['esc-solo-career', 'esc-solo-career-at', CAREER_ARCHIVE_KEY, SOLO_RESUME_KEY]
-type CareerVault = Record<string, string | null>
-function stashLocalCareers(): CareerVault {
-  const v: CareerVault = {}
-  for (const k of LOCAL_CAREER_KEYS) { try { v[k] = localStorage.getItem(k) } catch { v[k] = null } }
-  return v
-}
-function clearLocalCareers() { for (const k of LOCAL_CAREER_KEYS) { try { localStorage.removeItem(k) } catch { /* ignora */ } } }
-function restoreLocalCareers(v: CareerVault) {
-  for (const k of LOCAL_CAREER_KEYS) { try { const val = v[k]; if (val == null) localStorage.removeItem(k); else localStorage.setItem(k, val) } catch { /* ignora */ } }
-}
-// carimba o aparelho com a conta atual. Mesma conta = no-op (caminho quente, roda
-// a cada autosave). 1ª vez (saves antigos, sem dono) = a conta atual assume o que
-// já está no aparelho (não mexe em quem já jogava). Conta DIFERENTE = guarda a
-// anterior no cofre, limpa o compartilhado e restaura o cofre da conta que entrou.
-function ensureCareerOwner(uid: string) {
-  let owner: string | null = null
-  try { owner = localStorage.getItem(CAREER_OWNER_KEY) } catch { /* ignora */ }
-  if (owner === uid) return
-  if (owner == null) { try { localStorage.setItem(CAREER_OWNER_KEY, uid) } catch { /* ignora */ } return }
-  try { localStorage.setItem(CAREER_VAULT_PREFIX + owner, JSON.stringify(stashLocalCareers())) } catch { /* ignora */ }
-  clearLocalCareers()
-  try {
-    const raw = localStorage.getItem(CAREER_VAULT_PREFIX + uid)
-    if (raw) {
-      const cofre = JSON.parse(raw) as CareerVault
-      restoreLocalCareers(cofre)
-      // 🗄️ 21/11: voltou tudo pro lugar? então o cofre virou cópia morta — sai (ficava pra sempre, ~2 MB, e enchia o aparelho).
-      // Se algum pedaço não coube de volta, o cofre FICA: é a única cópia.
-      let voltou = true
-      for (const k of LOCAL_CAREER_KEYS) { try { if (cofre[k] != null && localStorage.getItem(k) == null) voltou = false } catch { voltou = false } }
-      if (voltou) localStorage.removeItem(CAREER_VAULT_PREFIX + uid)
-    }
-  } catch { /* ignora */ }
-  try { localStorage.setItem(CAREER_OWNER_KEY, uid) } catch { /* ignora */ }
-}
+export function co2LeLocal(sala: string): EscState | null { return co2LeLocalInfo(sala)?.state ?? null }
 // 🧹 FAXINA DA CAIXA ao abrir uma carreira (Diego 20/08, caso do "−9999").
 // Ela só mata o que NÃO É NÚMERO: texto, NaN, infinito. Nada mais.
 //
@@ -15538,6 +16384,13 @@ function sincronizaNiveis(save: EscState): EscState {
           }
         }
         if (f) {
+          // Experimentos locais rejeitados por Diego: restaura a ficha e remove a marca.
+          const marca=o.calibracaoCarreira as import('./forca-largada').MarcaCalibracao|undefined
+          if(marca){
+            if(marca.versao===1){o.lo=marca.loCatalogo;o.hi=marca.hiCatalogo}
+            delete o.calibracaoCarreira
+            o.valorBaseCarreira=referenciaAtleta({lo:f.lo,hi:f.hi,fame:f.fame,promessa:f.promessa});mexeu++
+          }
           const dif = o.fame !== f.fame || o.lo !== f.lo || o.hi !== f.hi
             || !!o.folk !== !!f.folk || !!o.promessa !== !!f.promessa || (f.bio != null && o.bio !== f.bio)
           if (dif) {
@@ -15559,6 +16412,9 @@ function sincronizaNiveis(save: EscState): EscState {
     }
   }
   try { anda(save, 0) } catch { /* save torto: melhor não sincronizar do que quebrar o load */ }
+  if(save.oficial?.forcaInicial){
+    save.oficial={...save.oficial};delete save.oficial.forcaInicial;mexeu++
+  }
   // 💰 o livro de preços segue a carta que mudou de clube (fica o MAIOR, mesma
   // regra da junção de chaves do `migrateTeamNames`)
   if (mudouDeClube.length && save.marketValues) {
@@ -15617,12 +16473,15 @@ function saveAtualizado(save: EscState): EscState {
   const s = sincronizaNiveis(faxinaCaixa(save))
   try {
     const antes = { d: s.condicaoDesde, r: s.condicaoDesdeR }
-    const copia: EscState = { ...s, managers: s.managers?.map(m => ({ ...m })) ?? s.managers }
+    const copia: EscState = { ...s, ...(s.oficial || carreiraSoloFutebol(s) || gestaoAtiva(s) ? {...(s.oficial?{oficial:{...s.oficial}}:{}), cpuSquads:s.cpuSquads ? Object.fromEntries(Object.entries(s.cpuSquads).map(([name,cs]) => [name, cs.map(c => ({...c}))])) : undefined} : {}), managers: s.managers?.map(m => ({ ...m, ...(s.oficial || carreiraSoloFutebol(s) || gestaoAtiva(s) ? {squad:m.squad.map(c=>({...c}))} : {}) })) ?? s.managers }
+    const mexeuGestao=preparaGestaoCarreira(copia)
+    garanteContratosGestao(copia)
     ligaCondicaoSeCabe(copia)
     curaContratosVencidos(copia)
+    garanteEconomiaOficial(copia)
     const mexeuGas = copia.condicaoDesde !== antes.d || copia.condicaoDesdeR !== antes.r
     const mexeuCtr = copia.managers?.some((m, i) => m.squad !== s.managers[i]?.squad)
-    return mexeuGas || mexeuCtr ? copia : s
+    return copia.oficial || mexeuGestao || mexeuGas || mexeuCtr ? copia : s
   } catch { return s }
 }
 export { ligaCondicaoSeCabe as __ligaCondicaoSeCabe, curaContratosVencidos as __curaContratosVencidos, descongelaContrato as __descongelaContrato, resolveQuickCopaTie as __resolveQuickCopaTie, seedQuickCopa as __seedQuickCopa, seedNbaCup as __seedNbaCup, sincronizaNiveis as __sincronizaNiveis } // 🔬 só pra teste
@@ -15635,175 +16494,15 @@ export { ligaCondicaoSeCabe as __ligaCondicaoSeCabe, curaContratosVencidos as __
 // pra uma tabela de diagnóstico.
 // ⚠️ Isto NÃO acusa ninguém e NÃO muda nada no jogo — é termômetro, não trava.
 // Quando a causa aparecer, some daqui.
-const CAIXA_ESTRANHA = 9000 // acima disso em módulo já é fora da curva (a maior legítima medida é 999.999, mas quase todo mundo vive abaixo de 10 mil)
-function reportaCaixaEstranha(save: EscState, de: 'load') {
-  try {
-    const youId = save.managers?.[save.youIdx]?.id ?? 0
-    const caixa = Number(save.careerCoins?.[youId] ?? 0)
-    if (!Number.isFinite(caixa) || Math.abs(caixa) < CAIXA_ESTRANHA) return
-    void supabase.auth.getUser().then(({ data }) => {
-      if (!data?.user) return
-      supabase.from('esc_caixa_estranha').upsert({
-        user_id: data.user.id,
-        seed: save.seed ?? 0,
-        caixa,
-        temporada: save.seasonNo ?? null,
-        divisao: save.careerDivision ?? null,
-        de_onde: de,
-        lacre_ok: !saveMexido(save),
-        ultima_at: new Date().toISOString(),
-      }, { onConflict: 'user_id,seed,de_onde' }).then(() => {}, () => {})
-    }, () => {})
-  } catch { /* silencioso — diagnóstico nunca atrapalha o jogo */ }
+export function readActiveCareer(): CareerSlot | null { return careerSave.activeSummary() }
+export function listAllCareers(): { slot: CareerSlot; active: boolean }[] { return careerSave.summaries() }
+export async function stashActiveBeforeNew(): Promise<boolean> { return careerSave.beforeNew() }
+export async function activateCareerSlot(seed: number): Promise<EscState | null> {
+  const st = await careerSave.prepare(seed)
+  if (!st) return null
+  const next = saveAtualizado(st); careerSave.bindNext(st, next); return next
 }
-export function readActiveCareer(): CareerSlot | null {
-  try { const r = localStorage.getItem('esc-solo-career'); if (r) { const save = JSON.parse(r); if (isCareerSave(save)) { if (saveMexido(save)) marcaMexido(save); reportaCaixaEstranha(save, 'load'); return { save: saveAtualizado(save), at: +(localStorage.getItem('esc-solo-career-at') || Date.now()) } } } } catch { /* ignora */ }
-  return null
-}
-// guarda a carreira ATIVA no arquivo (dedup por seed). Não apaga a ativa. Devolve se gravou
-// (sem carreira ativa = nada a guardar = true).
-function archiveActiveCareer(): boolean {
-  const act = readActiveCareer(); if (!act) return true
-  const rest = readCareerArchive().filter(s => s.save.seed !== act.save.seed)
-  if (writeCareerArchive([{ save: act.save, at: act.at }, ...rest])) return true
-  // 🐛 10/11 (Diego, carreira T47 + "sem espaço" com 2 de 4 fichas): gravar a cópia no arquivo ANTES de tirar a original deixava a
-  // MESMA carreira duas vezes no aparelho por um instante — carreira grande estoura a cota. Mesma receita da troca (06/10): tira a
-  // original da vaga, grava o arquivo e, se ainda assim não couber, devolve a original exatamente como estava. Nada se perde.
-  let cru: string | null = null
-  try { cru = localStorage.getItem('esc-solo-career') } catch { return false }
-  if (cru == null) return false
-  try { localStorage.removeItem('esc-solo-career') } catch { return false }
-  if (writeCareerArchive([{ save: act.save, at: act.at }, ...rest])) return true
-  try { localStorage.setItem('esc-solo-career', cru) } catch { /* acabou de sair daqui: o mesmo tamanho cabe de volta */ }
-  return false
-}
-// TODAS as carreiras pra listar (ativa primeiro, depois o arquivo), por recência.
-export function listAllCareers(): { slot: CareerSlot; active: boolean }[] {
-  let act = readActiveCareer()
-  // 📱☁️ 03/11 (Diego, PC mostrando a Série V na T8 com a nuvem na T10): aparelho CHEIO não grava a carreira que desceu
-  // da nuvem — ela fica na MEMÓRIA (`carreiraEmMemoria`). A lista e o "Continuar" têm que mostrar/abrir ESSA, nunca a
-  // cópia velha do aparelho (antes só o botão da home olhava a memória).
-  const mem = carreiraEmMemoria
-  if (mem && isCareerSave(mem) && (!act || (act.save.seed === mem.seed && (mem.seasonNo ?? 0) >= (act.save.seasonNo ?? 0)))) act = { save: mem, at: Date.now() }
-  const arch = readCareerArchive().filter(s => !act || s.save.seed !== act.save.seed)
-  const out: { slot: CareerSlot; active: boolean }[] = []
-  if (act) out.push({ slot: act, active: true })
-  for (const s of arch) out.push({ slot: s, active: false })
-  // 📱☁️ 10/11 (Lucas Barreto 30: carreira T113 "sumiu" do celular E do PC): com o aparelho CHEIO, as carreiras que desceram da
-  // nuvem e não couberam ficam só na memória — e a lista só olhava o aparelho. Se a carreira grande era OUTRA (não a que estava no
-  // aparelho), ela ficava invisível, mesmo inteira na nuvem. Agora toda carreira da nuvem aparece; abrir uma que não coube joga da
-  // memória (`activateCareerSlot`) e o "Sair e salvar" segue juntando com a nuvem, como sempre.
-  for (const m of carreirasEmMemoria) {
-    if (!isCareerSave(m?.save)) continue
-    const i = out.findIndex(o => o.slot.save.seed === m.save.seed)
-    if (i >= 0) { if (careerProgress(m) > careerProgress(out[i].slot)) out[i] = { slot: m, active: out[i].active }; continue }
-    out.push({ slot: m, active: false })
-  }
-  return out.sort((a, b) => b.slot.at - a.slot.at)
-}
-// vai começar uma carreira NOVA: arquiva a atual (não perde) antes do START zerar.
-//
-// 🐛 CONSERTO 19/08 (caso do Paduz: *"como q ele cria carreira e já tava C time…
-// já C Suárez"*). Ele confirmou o caminho: **acabou de jogar a carreira antiga e
-// foi direto criar a nova, na mesma conta**. O furo estava aqui:
-//
-// arquivar NÃO limpava o ponteiro da carreira ATIVA (`esc-solo-career`). Então,
-// logo depois do START criar a carreira nova, a antiga continuava lá como
-// "ativa". E o `syncCareersWithCloud` — que roda ao abrir a home E toda vez que
-// a aba volta pro foco — reescreve esse ponteiro com a carreira de `at` mais
-// recente, que é justamente a que a pessoa ACABOU de jogar. Resultado: a
-// carreira nova era atropelada pela velha, com elenco e tudo.
-//
-// Agora, ao arquivar pra começar outra, o ponteiro é ZERADO. A carreira antiga
-// não some — ela está no arquivo ("Minhas carreiras") e na nuvem; o que some é
-// só o "esta é a que você está jogando", que passa a ser a nova assim que o
-// primeiro autosave dela roda.
-export function stashActiveBeforeNew(): boolean {
-  // 🛡️ 06/10: se a atual NÃO coube no arquivo, ela NÃO sai da vaga de "jogando" — senão sumia.
-  if (!archiveActiveCareer()) return false
-  try {
-    localStorage.removeItem('esc-solo-career')
-    localStorage.removeItem('esc-solo-career-at')
-  } catch { /* aparelho sem storage: o autosave da carreira nova assume em seguida */ }
-  return true
-}
-// troca a carreira ATIVA por uma do arquivo (a atual vai pro arquivo). Devolve o save, ou null
-// se não deu pra trocar SEM PERDER NADA (aí nada muda e a tela avisa).
-// 🐛 06/10 (La Bestia do Elton): a troca antiga guardava a atual no arquivo SEM tirar a escolhida
-// de lá — por um instante as duas existiam em dobro no aparelho. Com carreiras gigantes não
-// cabia, o erro era engolido, a atual não entrava no arquivo e a vaga de "jogando" era
-// sobrescrita pela escolhida: a atual sumia, e a nuvem subia sem ela.
-// Agora é uma TROCA DE LUGAR (Diego: *"ele deveria poder trocar pela carreira que ele quiser"*):
-//   1. arquivo novo = (arquivo − escolhida) + atual → mesmo tamanho de antes, sem dobra;
-//   2. só depois a escolhida vira a "jogando". Se o passo 1 falhar, nada mudou; se o 2 falhar,
-//      desfaz o 1. Em nenhum caminho uma carreira fica sem lugar.
-export function activateCareerSlot(seed: number): EscState | null {
-  const act = readActiveCareer()
-  const slots = readCareerArchive()
-  const idx = slots.findIndex(s => s.save.seed === seed)
-  if (idx < 0) {
-    // 📱☁️ 10/11: a escolhida não está no aparelho — só na memória (desceu da nuvem e não coube). Tenta pôr no aparelho no lugar
-    // da atual (que vai pro arquivo); se não couber, devolve o aparelho EXATAMENTE como estava e joga a escolhida da memória.
-    const mem = carreirasEmMemoria.find(s => s.save.seed === seed)
-    if (!mem || !isCareerSave(mem.save)) return null
-    const arquivoNovo = act && act.save.seed !== seed ? [{ save: act.save, at: act.at }, ...slots.filter(s => s.save.seed !== act.save.seed)] : slots
-    let coube = false
-    try { localStorage.removeItem('esc-solo-career') } catch { /* ignora */ }
-    if (writeCareerArchive(arquivoNovo)) {
-      try { localStorage.setItem('esc-solo-career', JSON.stringify(mem.save)); localStorage.setItem('esc-solo-career-at', String(Date.now())); coube = true } catch { /* não coube */ }
-    }
-    if (!coube) {
-      writeCareerArchive(slots)
-      try { if (act) { localStorage.setItem('esc-solo-career', JSON.stringify(act.save)); localStorage.setItem('esc-solo-career-at', String(act.at)) } } catch { /* ignora */ }
-    }
-    carreiraEmMemoria = coube ? null : mem.save
-    return mem.save
-  }
-  const chosen = slots[idx]
-  const semEscolhida = slots.filter((_, i) => i !== idx)
-  const novoArquivo = act && act.save.seed !== seed ? [{ save: act.save, at: act.at }, ...semEscolhida.filter(s => s.save.seed !== act.save.seed)] : semEscolhida
-  try { localStorage.removeItem('esc-solo-career') } catch { /* ignora */ } // abre espaço: a atual vai no arquivo novo
-  if (!writeCareerArchive(novoArquivo)) {
-    // não coube: devolve tudo como estava (a atual volta pra vaga dela)
-    try { if (act) localStorage.setItem('esc-solo-career', JSON.stringify(act.save)) } catch { /* a atual ainda está no arquivo antigo, que não mudou */ }
-    return null
-  }
-  try {
-    localStorage.setItem('esc-solo-career', JSON.stringify(chosen.save)); localStorage.setItem('esc-solo-career-at', String(Date.now()))
-  } catch {
-    // a escolhida não coube na vaga: volta o arquivo antigo e a atual pro lugar dela
-    writeCareerArchive(slots)
-    try { if (act) { localStorage.setItem('esc-solo-career', JSON.stringify(act.save)); localStorage.setItem('esc-solo-career-at', String(act.at)) } } catch { /* ignora */ }
-    return null
-  }
-  savePyramidCloud(chosen.save, true) // a nuvem segue a ativa (e junta tudo: ver `savePyramidCloud`)
-  return chosen.save
-}
-// apaga uma carreira (do arquivo OU a ativa). Não mexe nas outras. Se apagar a
-// ATIVA, promove a mais recente do arquivo pra ativa (pra o "Continuar" não sumir
-// da home enquanto ainda houver carreiras).
-export function deleteCareerSlot(seed: number) {
-  // 🗑️ 18/11 (Diego: "aperto pra excluir e não exclui… tenho sempre que atualizar a página"): a carreira que desceu da NUVEM
-  // fica também na MEMÓRIA (`carreirasEmMemoria`/`carreiraEmMemoria`, aparelho cheio) e a lista lê de lá — apagar só do
-  // aparelho fazia ela voltar na hora. Agora sai da memória também.
-  carreirasEmMemoria = carreirasEmMemoria.filter(c => (c.save as EscState).seed !== seed)
-  if (carreiraEmMemoria?.seed === seed) carreiraEmMemoria = null
-  const act = readActiveCareer()
-  if (act && act.save.seed === seed) {
-    const arch = readCareerArchive()
-    if (arch.length) {
-      const next = [...arch].sort((a, b) => b.at - a.at)[0]
-      writeCareerArchive(arch.filter(s => s.save.seed !== next.save.seed))
-      try { localStorage.setItem('esc-solo-career', JSON.stringify(next.save)); localStorage.setItem('esc-solo-career-at', String(next.at)) } catch { /* ignora */ }
-    } else {
-      try { localStorage.removeItem('esc-solo-career'); localStorage.removeItem('esc-solo-career-at') } catch { /* ignora */ }
-    }
-    removeCareerFromCloud(seed) // tira SÓ essa carreira da nuvem, com precisão
-    return
-  }
-  writeCareerArchive(readCareerArchive().filter(s => s.save.seed !== seed))
-  removeCareerFromCloud(seed) // tira SÓ essa carreira da nuvem, com precisão
-}
+export async function deleteCareerSlot(seed: number): Promise<boolean> { return careerSave.remove(seed) }
 
 // ─── 🃏 BAFO · a carta muda de dono TAMBÉM no cofre da carreira ──────────────
 // No servidor a carta já trocou de dono (RPC bafo_cascata: muda o user_id da
@@ -15816,7 +16515,7 @@ export function deleteCareerSlot(seed: number) {
 // aplicar de novo não repete a carta nem apaga outra.
 // 🔒 Não mexe no lacre: o carimbo é feito de moedas/títulos/divisão/temporada —
 // o cofre não entra nele, então o save não passa a ser acusado de "mexido".
-export function patchCareerCofre(seed: number, marca: string, tira: { name: string; club: string; year: number } | null, poe: EmpCard | null): boolean {
+export async function patchCareerCofre(seed: number, marca: string, tira: { name: string; club: string; year: number } | null, poe: EmpCard | null): Promise<boolean> {
   const aplica = (save: EscState): EscState | null => {
     if ((save.bafoTrocasFeitas ?? []).includes(marca)) return null // já aplicada
     const cofre = [...(save.empresarioCards ?? [])]
@@ -15827,25 +16526,14 @@ export function patchCareerCofre(seed: number, marca: string, tira: { name: stri
     if (poe) cofre.push({ ...poe, season: save.seasonNo ?? 1 })
     return { ...save, empresarioCards: cofre, bafoTrocasFeitas: [...(save.bafoTrocasFeitas ?? []), marca] }
   }
-  const act = readActiveCareer()
-  if (act && act.save.seed === seed) {
-    const novo = aplica(act.save)
-    if (!novo) return false
-    try { localStorage.setItem('esc-solo-career', JSON.stringify(novo)); localStorage.setItem('esc-solo-career-at', String(Date.now())) } catch { /* cota — o servidor já tem a verdade */ }
-    void savePyramidCloud(novo, true)
-    return true
-  }
-  const arch = readCareerArchive()
-  const idx = arch.findIndex(s => s.save.seed === seed)
-  if (idx < 0) return false
-  const novo = aplica(arch[idx].save)
+  const st = await careerSave.prepare(seed)
+  if (!st) return false
+  const novo = aplica(st)
   if (!novo) return false
-  const lista = [...arch]
-  // `at` novo de propósito: é assim que a junção nuvem↔aparelho sabe que ESTA
-  // versão da carreira é a mais nova (a temporada não mudou, só o cofre).
-  lista[idx] = { save: novo, at: Date.now() }
-  writeCareerArchive(lista)
-  void savePyramidCloud(act?.save ?? novo, true) // sobe o conjunto (o arquivo já vai junto lá dentro)
+  careerSave.bindNext(st, novo)
+  careerSave.schedule(novo)
+  await careerSave.flush(seed)
+  await savePyramidCloud(novo, true)
   return true
 }
 
@@ -15856,185 +16544,47 @@ export async function aplicaSaidasDeTroca(seed: number | undefined): Promise<voi
   try {
     const { data } = await supabase.from('esc_cartas_saidas').select('troca_id, card_name, card_club, card_year').like('season_key_antiga', `co:solo${seed}:%`)
     for (const r of (data ?? []) as { troca_id: number; card_name: string; card_club: string; card_year: number }[]) {
-      patchCareerCofre(seed, `troca:${r.troca_id}:${r.card_name}|${r.card_club}|${r.card_year}`, { name: r.card_name, club: r.card_club, year: r.card_year }, null)
+      await patchCareerCofre(seed, `troca:${r.troca_id}:${r.card_name}|${r.card_club}|${r.card_year}`, { name: r.card_name, club: r.card_club, year: r.card_year }, null)
     }
   } catch { /* sem rede: tenta de novo na próxima vez que abrir */ }
 }
 
-// além do save local (esc-solo-career), quem está logado espelha o save inteiro
-// na tabela esc_pyramid_saves. Ao continuar, pega o MAIS RECENTE (local x nuvem).
-// ── junção segura de carreiras (nunca perde nem volta no tempo) ──────────────
-// extrai as carreiras de um valor cru da nuvem (formato novo multi OU o antigo,
-// que era um EscState cru = carreira única).
-function careersFromCloudRaw(raw: unknown, fallbackAt: number): CareerSlot[] {
-  if (!raw || typeof raw !== 'object') return []
-  const multi = raw as { __multi?: number; careers?: CareerSlot[] }
-  if (multi.__multi && Array.isArray(multi.careers)) return multi.careers.filter(c => isCareerSave(c?.save)).map(c => ({ ...c, save: sincronizaNiveis(c.save) }))
-  if (isCareerSave(raw)) return [{ save: sincronizaNiveis(raw as EscState), at: fallbackAt }]
-  return []
-}
-// quão avançada está a carreira (nº de temporadas). Progresso SÓ anda pra frente
-// — não dá pra "desjogar" — então a de temporada MAIOR é a de verdade mais nova.
-function careerProgress(s: CareerSlot): number { return (s?.save as EscState)?.seasonNo ?? 0 }
-// junta várias listas de carreiras por seed, mantendo pra cada uma a MAIS
-// AVANÇADA (temporada maior; empate = a jogada por último). Nunca joga fora uma
-// carreira nem troca por uma mais atrasada. É o coração da blindagem do save.
-function mergeCareers(...lists: CareerSlot[][]): CareerSlot[] {
-  const bySeed = new Map<number, CareerSlot>()
-  for (const list of lists) for (const s of list) {
-    if (!isCareerSave(s?.save)) continue
-    const seed = (s.save as EscState).seed
-    const cur = bySeed.get(seed)
-    const better = !cur || careerProgress(s) > careerProgress(cur)
-      || (careerProgress(s) === careerProgress(cur) && (s.at ?? 0) >= (cur.at ?? 0))
-    if (better) bySeed.set(seed, s)
-  }
-  return [...bySeed.values()].sort((a, b) => (b.at ?? 0) - (a.at ?? 0)).slice(0, MAX_CAREER_SLOTS)
-}
-
-// grava na nuvem TODAS as carreiras da conta, JUNTANDO com o que já está lá —
-// nunca sobrescreve o cheio com o vazio, nunca volta no tempo. Assim, mesmo que
-// o aparelho tenha limpado os dados, o backup da nuvem fica intacto. Formato:
-// { __multi:1, careers:[{save,at}, ...] }. Rows antigas (EscState cru) são lidas
-// como carreira única (compatível).
-// 💸 CARIMBO DA NUVEM (04/10, conta do Supabase do Diego: ~590 GB de tráfego no mês, quase tudo
-// daqui). Cada save de carreira pesa ~1 MB, e o jogo BAIXAVA o save inteiro a cada minuto de jogo
-// (pra juntar antes de subir) e a cada vez que a home voltava pro foco (pra juntar e subir de novo).
-// Agora o aparelho guarda o `updated_at` da nuvem que ele JÁ juntou no local. Antes de baixar,
-// pergunta só o carimbo (uns bytes): se for o mesmo, a nuvem não tem nada que o aparelho não tenha,
-// e o save inteiro nem desce. Só baixa quando OUTRO aparelho salvou depois.
-const CLOUD_AT_KEY = 'esc-cloud-at:'
-// 🛡️ 06/10: QUAIS carreiras (seeds) a nuvem tem, pelo que este aparelho sabe. Se o aparelho
-// perder uma (espaço cheio, navegador limpo), a próxima subida percebe que está faltando e JUNTA
-// com a nuvem antes de gravar — a nuvem nunca mais apaga carreira sozinha. Só o 🗑️ tira (e
-// atualiza esta lista em `removeCareerFromCloud`).
-const NUVEM_SEEDS_KEY = 'esc-nuvem-seeds:'
-function seedsDaNuvem(uid: string): number[] {
-  try { const r = localStorage.getItem(NUVEM_SEEDS_KEY + uid); const a = r ? JSON.parse(r) : []; return Array.isArray(a) ? a.filter(x => typeof x === 'number') : [] } catch { return [] }
-}
-function anotaSeedsDaNuvem(uid: string, careers: CareerSlot[] | null) {
-  try {
-    if (!careers || !careers.length) localStorage.removeItem(NUVEM_SEEDS_KEY + uid)
-    else localStorage.setItem(NUVEM_SEEDS_KEY + uid, JSON.stringify(careers.map(c => (c.save as EscState).seed)))
-  } catch { /* ignora */ }
-}
-function cloudAtConhecido(uid: string): string | null { try { return localStorage.getItem(CLOUD_AT_KEY + uid) } catch { return null } }
-function marcaCloudAt(uid: string, iso: string | null | undefined) {
-  try { if (iso) localStorage.setItem(CLOUD_AT_KEY + uid, iso); else localStorage.removeItem(CLOUD_AT_KEY + uid) } catch { /* ignora */ }
-}
-/** o carimbo da linha na nuvem: string = tem save · null = não tem linha · undefined = a leitura falhou */
-async function carimboDaNuvem(uid: string): Promise<string | null | undefined> {
-  const { data, error } = await supabase.from('esc_pyramid_saves').select('updated_at').eq('user_id', uid).maybeSingle()
-  if (error) return undefined
-  return (data?.updated_at as string | undefined) ?? null
-}
-// ✋ REGRA DO DIEGO (04/10): *"o save do usuário na carreira só deve salvar após ele apertar em
-// salvar"*. A NUVEM só recebe a carreira em ação explícita (`force`): o botão "Sair e salvar
-// carreira", trocar de carreira, a troca do Bafo. O autosave do jogo grava SÓ no aparelho (é
-// instantâneo e continua igual) — antes ele também subia pra nuvem a cada minuto.
-// ☁️⭐ NUVEM SÓ PRO CRAQUE nas carreiras NOVAS (07/10). Palavras do Diego: *"Nuvem só pra quem paga. O grátis
-// e quem joga sem conta continuam salvando no aparelho… Quem já tem save na nuvem continua igual. Ninguém perde
-// nada"*. Medido no dia: as contas grátis eram 92% do espaço de saves. A régua mora no banco
-// (`esc_nuvem_regra`, docs/sql/nuvem-so-craque.sql): diz se a conta PAGA e quais carreiras dela JÁ estão na
-// nuvem. Conta grátis só sobe essas; carreira nova fica no aparelho. Sem resposta do banco = sobe como sempre
-// (nunca tira a nuvem de quem paga por erro de rede). Trava: `npm run nuvem-craque`.
+// Protocolo v2: revisões no servidor; sem junção de blobs por relógio do aparelho.
 export type NuvemRegra = { pago: boolean; seeds: number[] }
 let regraCache: { uid: string; r: NuvemRegra } | null = null
 const regraOuvintes = new Set<() => void>()
 export async function nuvemRegra(uid: string, fresca = false): Promise<NuvemRegra | null> {
   if (!fresca && regraCache?.uid === uid) return regraCache.r
-  try {
-    const { data, error } = await supabase.rpc('esc_nuvem_regra')
-    if (error || !data || typeof data !== 'object') return null
-    const d = data as { pago?: boolean; seeds?: unknown[] }
-    const r: NuvemRegra = { pago: !!d.pago, seeds: (d.seeds ?? []).map(Number).filter(Number.isFinite) }
-    regraCache = { uid, r }
-    if (SALVAR_TESTE_5D && !r.pago) await leTesteSalvar(uid)
-    regraOuvintes.forEach(f => { try { f() } catch { /* ignora */ } })
-    return r
-  } catch { return null }
+  if (authUidSalvar !== uid) return null
+  await careerSave.changeAccount(uid)
+  if (!await careerSave.sync(fresca) || careerSave.account() !== uid) return null
+  const rights = careerSave.cloudRights()
+  if (!rights) return null
+  const r: NuvemRegra = { pago: rights.paid, seeds: careerSave.summaries().map(x => x.slot.save.seed) }
+  regraCache = { uid, r }
+  regraOuvintes.forEach(f => { try { f() } catch { /* aviso */ } })
+  return r
 }
 /** pagante pelo código também vale (lista de reserva do apoio.tsx / batismo do manto.ts) */
 const pagoPeloCodigo = () => souBarao() || myApoioPerk()?.tier === 'ouro' || myApoioPerk()?.tier === 'prata'
-// 🔒 04/11 (Diego: *"a partir de agora quem não tem plano não pode salvar de jeito nenhum"* · *"nada, nem no celular… só lá onde
-// seria sair e salvar vai ter um botão de salvar com cadeado… aparece os planos… deve poder salvar desde o primeiro plano, que é o
-// Craque Salas, até todos"* · *"eles podem salvar até onde tá agora, mas depois só com botão de salvar com cadeado"*).
-// Régua = a MESMA da nuvem (`esc_nuvem_regra.pago` = esc_direitos_de, Craque Salas em dia pra cima) + os pagantes pelo código.
-// Sem conta = sem plano = não salva. Ainda não sabe (login/banco carregando ou falhou) = SALVA (nunca tira de quem paga por erro).
-// O que já estava salvo continua lá e abre; só o progresso novo não é gravado. Pra voltar à regra antiga: `false`.
-// 🔁 07/11 (Diego): REVOGADO — *"acho que a gente tem que liberar novamente salvar"*. O grátis voltou a salvar (aparelho e nuvem), com o
-// aviso no 1º salvamento e o prazo de 1 DIA sem salvar na nuvem (`esc_nuvem_gratis_limpa`). Uma carreira só (`careerSlotLimit`).
+// 24/11: Diego unificou a carreira tradicional com Brasil Oficial.
+// Conta grátis salva no aparelho sem teste de prazo; nuvem exige plano. Cadastro obrigatório.
 export const SALVAR_SO_COM_PLANO = false
-// 🎁 08/11 (Diego): *"🎁 Seus primeiros 5 dias salvando a carreira são grátis! … Depois do teste, você pode continuar jogando
-// gratuitamente. Para salvar novos avanços, é necessário um plano"* + *"comece de agora a contar pra quem não tem plano e aperta salvar"*.
-// Os 5 dias começam no 1º toque em SALVAR de quem não tem plano (banco: `esc_salvar_teste`, `esc_salvar_teste_inicia`, por CONTA —
-// celular e PC contam junto). Acabou o teste: a carreira continua abrindo do jeito que foi salva (nada é apagado — o "apaga em 1 dia"
-// saiu junto), o jogo segue de graça, só o progresso NOVO não grava (aparelho e nuvem), igual à régua de 04/11. Desligar = `false`.
-export const SALVAR_TESTE_5D = true
-export const TESTE_SALVAR_DIAS = 5
-let testeCache: { uid: string; ate: number | null } | null = null
-async function leTesteSalvar(uid: string): Promise<void> {
-  try {
-    const { data, error } = await supabase.from('esc_salvar_teste').select('inicio').eq('uid', uid).maybeSingle()
-    if (error) return
-    const i = data?.inicio ? Date.parse(data.inicio as string) : NaN
-    testeCache = { uid, ate: Number.isFinite(i) ? i + TESTE_SALVAR_DIAS * 86_400_000 : null }
-  } catch { /* sem rede: segue sem saber (não bloqueia) */ }
-}
-/** 🎁 começa (ou lê) o teste de 5 dias da conta — só no toque em Salvar de quem não tem plano. Devolve o fim do teste (ms) */
-async function iniciaTesteSalvar(uid: string): Promise<number | null> {
-  try {
-    const { data, error } = await supabase.rpc('esc_salvar_teste_inicia')
-    if (error || !data) return testeCache?.uid === uid ? testeCache.ate : null
-    const ate = Date.parse(data as string)
-    if (!Number.isFinite(ate)) return null
-    testeCache = { uid, ate }
-    regraOuvintes.forEach(f => { try { f() } catch { /* ignora */ } })
-    return ate
-  } catch { return null }
-}
-/** 🎁 08/11 (Diego: *"faça tudo"*): a carreira gravando no APARELHO também começa os 5 dias — senão quem nunca aperta Salvar
- *  guardaria o jogo sem prazo. Só conta logada, sem plano, que ainda não começou; uma vez por visita. */
-let testeAparelhoPedido = false
-export function comecaTesteNoAparelho(): void {
-  if (!SALVAR_TESTE_5D || testeAparelhoPedido || !authUidSalvar || pagoPeloCodigo()) return
-  if (regraCache?.uid !== authUidSalvar || regraCache.r.pago) return
-  if (testeCache?.uid === authUidSalvar && testeCache.ate != null) return
-  testeAparelhoPedido = true
-  void iniciaTesteSalvar(authUidSalvar)
-}
-/** 🎁 dias que faltam no teste (null = sem teste correndo: tem plano, ainda não apertou Salvar, ou não sabe) */
-export function diasTesteSalvar(): number | null {
-  if (!SALVAR_TESTE_5D || pagoPeloCodigo() || !authUidSalvar || testeCache?.uid !== authUidSalvar || testeCache.ate == null) return null
-  if (regraCache?.uid === authUidSalvar && regraCache.r.pago) return null
-  return Math.max(0, Math.ceil((testeCache.ate - Date.now()) / 86_400_000))
-}
+export const SALVAR_TESTE_5D = false
 let authUidSalvar: string | null | undefined = undefined
 try {
   supabase.auth.onAuthStateChange((_e, sessao) => {
-    authUidSalvar = sessao?.user?.id ?? null
-    if (authUidSalvar) void nuvemRegra(authUidSalvar)
+    const next = sessao?.user?.id ?? null
+    if (next !== authUidSalvar) { regraCache = null; carreiraEmMemoria = null }
+    authUidSalvar = next
+    void careerSave.changeAccount(next)
+    if (next) setTimeout(() => { if (authUidSalvar === next) void nuvemRegra(next) }, 0)
     regraOuvintes.forEach(f => { try { f() } catch { /* ignora */ } })
   })
 } catch { /* sem cliente (bancada): segue salvando */ }
-/** 🇧🇷 `oficial` (18/11, Diego: *"pode salvar sim… sem plano salva apenas no celular, não salva na nuvem"*): no Brasil Oficial o
- *  APARELHO salva sempre — sem o teste de 5 dias. A nuvem fica só pra quem tem plano (`savePyramidCloud`). */
-export function salvarBloqueado(oficial = false): boolean {
-  if (oficial) return false
-  if (SALVAR_TESTE_5D && !SALVAR_SO_COM_PLANO) {
-    if (pagoPeloCodigo()) return false
-    if (authUidSalvar === null) return true // sem conta não tem teste (precisa de conta pra contar os 5 dias)
-    if (!authUidSalvar) return false // ainda não sabe
-    if (regraCache?.uid === authUidSalvar && regraCache.r.pago) return false
-    if (testeCache?.uid === authUidSalvar && testeCache.ate != null && Date.now() > testeCache.ate) return true
-    return false // teste correndo, ou ainda não apertou Salvar (o 1º toque começa a contar)
-  }
-  if (!SALVAR_SO_COM_PLANO) return false
-  if (pagoPeloCodigo()) return false
-  if (authUidSalvar === null) return true // sem conta
-  if (authUidSalvar && regraCache?.uid === authUidSalvar) return !regraCache.r.pago
-  return false // ainda não sabe: não arrisca tirar o save de quem paga
-}
+/** Mesma regra nos dois modos: sem conta não salva; com conta, pode salvar no aparelho. */
+export function salvarSemConta(): boolean { return authUidSalvar === null }
+export function salvarBloqueado(_oficial = false): boolean { return authUidSalvar === null }
 export function useSalvarBloqueado(oficial = false): boolean {
   const [, setT] = useState(0)
   useEffect(() => { const f = () => setT(x => x + 1); regraOuvintes.add(f); return () => { regraOuvintes.delete(f) } }, [])
@@ -16067,32 +16617,24 @@ export function semPlanoConhecido(): boolean {
 export const vagasGratis = () => Math.min(1 + fichasExtras(), MAX_CAREER_SLOTS)
 /** dias que faltam pra carreira ser excluída (null = não se aplica: tem plano ou não sabe) */
 export function diasParaExcluir(slot: CareerSlot): number | null {
-  if ((!LIMPA_CARREIRA_GRATIS && !(slot.save as EscState).oficial) || !semPlanoConhecido()) return null // 🇧🇷 Oficial: vale desde 18/11
-  return Math.max(0, Math.ceil((ultimaVezJogada(slot) + DIAS_CARREIRA_GRATIS * 86_400_000 - Date.now()) / 86_400_000))
+  if (!semPlanoConhecido()) return null
+  const deadline = careerSave.inactivityDeadline(ultimaVezJogada(slot))
+  return deadline == null ? null : Math.max(0, Math.ceil((deadline-Date.now())/86_400_000))
 }
 /** apaga as carreiras de quem não tem plano que passaram de 5 dias paradas e as que sobram além das vagas. Devolve os nomes apagados. */
-export function limpaCarreirasGratis(): string[] {
+export async function limpaCarreirasGratis(): Promise<string[]> {
+  const owner = careerSave.account()
   if (!semPlanoConhecido()) return []
-  // 🇧🇷 18/11 (Diego): no Brasil Oficial, SEM PLANO, carreira parada 5 dias é excluída (com o aviso de dias que já existe). As outras
-  // carreiras seguem a regra geral, que continua desligada (`LIMPA_CARREIRA_GRATIS`).
-  if (!LIMPA_CARREIRA_GRATIS) {
-    const limiteO = DIAS_CARREIRA_GRATIS * 86_400_000, agoraO = Date.now(), fora: string[] = []
-    for (const { slot } of listAllCareers()) {
-      if (!(slot.save as EscState).oficial || agoraO - ultimaVezJogada(slot) <= limiteO) continue
-      const you = slot.save.managers?.[slot.save.youIdx ?? 0]
-      deleteCareerSlot(slot.save.seed)
-      fora.push(you?.teamName ?? you?.name ?? '')
-    }
-    return fora
+  const apagadas: string[] = []
+  for (const {slot} of listAllCareers()) {
+    const deadline=careerSave.inactivityDeadline(ultimaVezJogada(slot))
+    if(deadline==null || Date.now()<=deadline) continue
+    if(careerSave.account()!==owner) break
+    const you=slot.save.managers?.[slot.save.youIdx??0]
+    // Confere o plano atual antes de uma exclusão automática; não remove os saves de pagantes.
+    if(!await careerSave.remove(slot.save.seed,true)) continue
+    apagadas.push(you?.teamName??you?.name??'')
   }
-  const lista = listAllCareers().map(x => x.slot).sort((a, b) => ultimaVezJogada(b) - ultimaVezJogada(a))
-  const limite = DIAS_CARREIRA_GRATIS * 86_400_000, agora = Date.now(), vagas = vagasGratis(), apagadas: string[] = []
-  lista.forEach((slot, i) => {
-    if (i < vagas && agora - ultimaVezJogada(slot) <= limite) return
-    const you = slot.save.managers?.[slot.save.youIdx ?? 0]
-    deleteCareerSlot(slot.save.seed)
-    apagadas.push(you?.teamName ?? you?.name ?? '')
-  })
   return apagadas
 }
 /** roda a limpeza assim que o plano da conta fica conhecido (e a cada mudança de login/plano). Devolve o que foi apagado nesta visita. */
@@ -16100,247 +16642,60 @@ export function useLimpezaCarreirasGratis(): string[] {
   const [apagadas, setApagadas] = useState<string[]>([])
   useEffect(() => {
     // a ficha extra comprada vem do banco: só limpa depois de conferir o saldo (senão apagaria a carreira de uma vaga paga)
-    let vivo = true, fichasOk = false
-    const roda = () => { if (!vivo || !fichasOk) return; const a = limpaCarreirasGratis(); if (a.length) setApagadas(x => [...x, ...a]) }
+    let vivo = true, fichasOk = false, running = false
+    const roda = async () => { if (!vivo || !fichasOk || running) return; running=true; try { const a = await limpaCarreirasGratis(); if (vivo && a.length) setApagadas(x => [...x, ...a]) } finally { running=false } }
     carregaFichasExtras().then(() => { fichasOk = true; roda() }, () => {})
     regraOuvintes.add(roda); return () => { vivo = false; regraOuvintes.delete(roda) }
   }, [])
   return apagadas
 }
-/** a carreira pode ir pra nuvem? (a MESMA regra serve a tela e o salvar — nada de botão mudo)
- *  ☁️ 26/10 (Diego): a conta GRÁTIS também salva na nuvem — mas, sem plano, 7 dias sem apertar Salvar e a carreira sai da
- *  nuvem (o banco faz isso: `esc_nuvem_gratis_limpa`, todo dia; a do aparelho fica). Por isso agora toda carreira é aceita. */
-export function nuvemAceita(_r: NuvemRegra | null, _seed: number | undefined): boolean { return true }
-/** conta logada SEM plano (a do prazo de 7 dias) */
+/** A nuvem requer plano em ambas as carreiras. Resposta desconhecida não autoriza envio. */
+export function nuvemAceita(r: NuvemRegra | null, _seed: number | undefined): boolean { return !!r?.pago }
 export function nuvemSemPlano(r: NuvemRegra | null): boolean { return !!r && !r.pago && !pagoPeloCodigo() }
 /** 📱 pra tela: esta carreira salva SÓ no aparelho? (null = ainda não sabe / deslogado) */
-export function useNuvemSoAparelho(seed: number | undefined): boolean | null {
-  const [, setT] = useState(0)
-  const [uid, setUid] = useState<string | null>(null)
-  useEffect(() => {
-    let vivo = true
-    const f = () => { if (vivo) setT(x => x + 1) }
-    regraOuvintes.add(f)
-    supabase.auth.getUser().then(r => { const id = r.data?.user?.id ?? null; if (!vivo) return; setUid(id); if (id) void nuvemRegra(id) }, () => {})
-    return () => { vivo = false; regraOuvintes.delete(f) }
-  }, [])
-  if (!uid || regraCache?.uid !== uid) return null
-  return !nuvemAceita(regraCache.r, seed)
+export function useNuvemSoAparelho(_seed: number): boolean | null {
+  const [, set] = useState(0)
+  useEffect(() => careerSave.subscribe(() => set(x => x + 1)), [])
+  const r = careerSave.cloudRights()
+  return r ? !r.paid : null
 }
-/** devolve 'nuvem' (subiu), 'aparelho' (conta grátis + carreira nova: fica só no aparelho) ou undefined */
-export async function savePyramidCloud(state: EscState, force = false): Promise<'nuvem' | 'nuvem7' | 'aparelho' | 'bloqueado' | undefined> {
-  try {
-    if (!force) return
-    const { data } = await supabase.auth.getUser()
-    if (!data?.user) return
-    const uid = data.user.id
-    if (isCareerSave(state)) {
-      const rg = await nuvemRegra(uid, true)
-      // 🎁 08/11: conta sem plano — o 1º toque em Salvar começa os 5 dias; passou, não grava mais
-      // 🇧🇷 18/11: Brasil Oficial sem plano = SÓ no aparelho (nada de teste de 5 dias nem nuvem)
-      if (state.oficial) { if (!(rg?.pago || pagoPeloCodigo())) return 'aparelho' }
-      else {
-      if (SALVAR_TESTE_5D && rg && !rg.pago && !pagoPeloCodigo()) { const ate = await iniciaTesteSalvar(uid); if (ate != null && Date.now() > ate) return 'bloqueado' }
-      if (salvarBloqueado()) return 'bloqueado'
-      }
-    } // 🔒 04/11: sem plano não salva
-    ensureCareerOwner(uid) // 🔐 este aparelho é DESTA conta — nunca sobe/mistura carreira de outra
-    // ☁️⭐ conta grátis: só as carreiras que JÁ estavam na nuvem continuam subindo (ver `nuvemRegra`)
-    const regra = isCareerSave(state) ? await nuvemRegra(uid, true) : null
-    if (isCareerSave(state) && !nuvemAceita(regra, state.seed)) return 'aparelho'
-    const liberada = (c: CareerSlot) => nuvemAceita(regra, (c.save as EscState).seed)
-    let payload: unknown = state
-    // o aparelho já tem tudo o que está na nuvem? (mesmo carimbo, ou nuvem vazia)
-    let localCobreNuvem = true
-    if (isCareerSave(state)) {
-      const carimbo = await carimboDaNuvem(uid)
-      if (carimbo === undefined) return // sem resposta da nuvem: não arrisca sobrescrever; o local guarda
-      // 🔒 carimba a ativa com o lacre antes de subir (as do arquivo já vêm carimbadas).
-      const active: CareerSlot = { save: { ...state, _ll: lacreDe(state) } as EscState, at: Date.now() }
-      let daNuvem: CareerSlot[] = []
-      // 🛡️ 06/10: o aparelho perdeu alguma carreira que a nuvem tem? então junta também
-      const temLocal = new Set(mergeCareers([active], readCareerArchive()).map(c => (c.save as EscState).seed))
-      const faltaNoAparelho = seedsDaNuvem(uid).some(sd => !temLocal.has(sd))
-      if (carimbo && (carimbo !== cloudAtConhecido(uid) || faltaNoAparelho)) {
-        // outro aparelho salvou depois: lê o que JÁ tem na nuvem e JUNTA (a nuvem nunca é jogada fora nem rebaixada)
-        localCobreNuvem = false
-        const { data: cur, error } = await supabase.from('esc_pyramid_saves').select('save, updated_at').eq('user_id', uid).maybeSingle()
-        if (error) return
-        const cloudAt = cur?.updated_at ? new Date(cur.updated_at as string).getTime() : Date.now()
-        daNuvem = careersFromCloudRaw(cur?.save, cloudAt)
-      }
-      payload = { __multi: 1, careers: mergeCareers([active], daNuvem, readCareerArchive()).filter(liberada) }
-      anotaSeedsDaNuvem(uid, (payload as { careers: CareerSlot[] }).careers)
-    }
-    const nowIso = new Date().toISOString()
-    const { data: up } = await supabase.from('esc_pyramid_saves').upsert({ user_id: uid, save: payload, updated_at: nowIso }).select('updated_at').maybeSingle()
-    // só marca o carimbo novo quando o LOCAL já tinha tudo: se a gente juntou carreira de outro
-    // aparelho aqui, o local ainda não tem — o carimbo fica velho e a próxima ida à home baixa e junta.
-    // 📱 e só se a cópia do APARELHO estiver em dia com o que subiu: aparelho cheio (cópia velha) não marca,
-    //    e a próxima ida à home baixa a da nuvem (13/10, caso do Pé de Breque)
-    const aparelhoEmDia = (() => { if (!isCareerSave(state)) return true; try { const r = localStorage.getItem('esc-solo-career'); const l = r ? JSON.parse(r) as EscState : null; return !!l && l.seed === state.seed && (l.seasonNo ?? 0) >= (state.seasonNo ?? 0) } catch { return false } })()
-    if (localCobreNuvem && aparelhoEmDia) marcaCloudAt(uid, up?.updated_at as string | undefined)
-    if (isCareerSave(state) && !aparelhoEmDia) carreiraEmMemoria = { ...state }
-    // 💾 lembra QUANDO e EM QUE PONTO esta carreira subiu (o "salvo na nuvem há X min" da Central)
-    if (isCareerSave(state)) anotaSubidaNuvem(state)
-    return isCareerSave(state) && nuvemSemPlano(regra) ? 'nuvem7' : 'nuvem'
-  } catch { /* best effort — o local sempre garante */ }
+export type ResultadoSalvar = careerSave.SaveResult
+export async function savePyramidCloud(state: EscState, force = false, _soAtiva = false): Promise<ResultadoSalvar> {
+  if (!force) return 'bloqueado'
+  if (salvarBloqueado(!!state.oficial)) return salvarSemConta() ? 'sem_conta' : 'bloqueado'
+  try { const st = { ...state, _ll: lacreDe(state) } as EscState; careerSave.bindNext(state, st); return await careerSave.save(st) } catch { return 'falhou' }
 }
-// 🚪 SAIR SEM SALVAR (15/11, Diego: *"normalmente jogos de salvar não parece com a B?"* → *"pode fazer e publique"*).
-// Igual videogame: saiu sem salvar, a carreira VOLTA pro último ponto em que ele apertou Salvar (é o que está na nuvem).
-// Só mexe NESTA carreira (seed) e só no aparelho; a nuvem e as outras carreiras ficam como estão. Fechar o jogo sem
-// apertar nada continua guardando de onde parou (bateria, travada) — só o toque confirmado volta.
-// 'sem_salvo' = essa carreira nunca foi salva (não tem pra onde voltar: nada é apagado) · 'sem_rede' = não deu pra ler.
-export async function voltaProUltimoSalvo(seed: number): Promise<'voltou' | 'sem_salvo' | 'sem_rede'> {
-  try {
-    const { data } = await supabase.auth.getUser()
-    if (!data?.user) return 'sem_salvo'
-    const { data: row, error } = await supabase.from('esc_pyramid_saves').select('save').eq('user_id', data.user.id).maybeSingle()
-    if (error) return 'sem_rede'
-    const raw = row?.save as { __multi?: number; careers?: CareerSlot[] } | undefined
-    const lista: CareerSlot[] = raw && raw.__multi && Array.isArray(raw.careers) ? raw.careers : raw && isCareerSave(raw) ? [{ save: raw as unknown as EscState, at: Date.now() }] : []
-    const salvo = lista.find(c => isCareerSave(c?.save) && (c.save as EscState).seed === seed)
-    if (!salvo) return 'sem_salvo'
-    carreirasEmMemoria = carreirasEmMemoria.filter(c => (c.save as EscState).seed !== seed)
-    if (carreiraEmMemoria?.seed === seed) carreiraEmMemoria = null
-    try { localStorage.removeItem(SOLO_RESUME_KEY) } catch { /* ignora */ }
-    let gravou = false
-    try { localStorage.removeItem('esc-solo-career') } catch { /* ignora */ }
-    try { localStorage.setItem('esc-solo-career', JSON.stringify(salvo.save)); localStorage.setItem('esc-solo-career-at', String(Date.now())); gravou = true } catch { /* aparelho cheio */ }
-    if (!gravou) carreiraEmMemoria = salvo.save as EscState // o "Continuar" desta visita abre a salva
-    return 'voltou'
-  } catch { return 'sem_rede' }
-}
-// 💾 última subida da carreira pra nuvem, por carreira (seed): quando foi e em que rodada/temporada.
-// É só memória pra tela ("salvo há 12 min · você jogou 3 rodadas desde então"); não decide nada.
+export const voltaProUltimoSalvo = careerSave.rollback
 export type SubidaNuvem = { at: number; seasonNo: number; round: number }
-const NUVEM_SUBIU_KEY = 'esc-nuvem-subiu:'
-function anotaSubidaNuvem(state: EscState) {
-  try { localStorage.setItem(NUVEM_SUBIU_KEY + state.seed, JSON.stringify({ at: Date.now(), seasonNo: state.seasonNo ?? 1, round: state.round ?? 0 } satisfies SubidaNuvem)) } catch { /* ignora */ }
-}
+export const carreiraTemAlteracoes = careerSave.isDirty
 export function ultimaSubidaNuvem(seed: number | undefined): SubidaNuvem | null {
-  if (seed == null) return null
-  try { const r = localStorage.getItem(NUVEM_SUBIU_KEY + seed); return r ? JSON.parse(r) as SubidaNuvem : null } catch { return null }
+  const uid = careerSave.account()
+  if (seed == null || !uid) return null
+  const receipt = careerSave.cloudReceipt(seed)
+  if (receipt) return { at: Date.parse(receipt.savedAt), seasonNo: receipt.seasonNo, round: receipt.round }
+  try { const r = localStorage.getItem(`esc-nuvem-subiu:${uid}:${seed}`); return r ? JSON.parse(r) as SubidaNuvem : null } catch { return null }
 }
-type CloudCareers = { save: EscState; at: number; careers: CareerSlot[]; iso: string | null }
-export async function loadPyramidCloud(): Promise<CloudCareers | null> {
-  try {
-    const { data } = await supabase.auth.getUser()
-    if (!data?.user) return null
-    const { data: row } = await supabase.from('esc_pyramid_saves').select('save, updated_at').eq('user_id', data.user.id).maybeSingle()
-    const raw = row?.save as unknown
-    const at0 = row?.updated_at ? new Date(row.updated_at as string).getTime() : Date.now()
-    if (!raw || typeof raw !== 'object') return null
-    // formato NOVO (várias carreiras)
-    const multi = raw as { __multi?: number; careers?: CareerSlot[] }
-    if (multi.__multi && Array.isArray(multi.careers)) {
-      const careers = multi.careers.filter(c => isCareerSave(c?.save))
-      if (!careers.length) return null
-      const active = [...careers].sort((a, b) => b.at - a.at)[0]
-      if (saveMexido(active.save)) marcaMexido(active.save) // 🔒 confere o lacre da nuvem também
-      return { save: active.save, at: active.at, careers, iso: (row?.updated_at as string | undefined) ?? null }
-    }
-    // formato ANTIGO (EscState cru) — carreira única
-    if (isCareerSave(raw)) return { save: raw as EscState, at: at0, careers: [{ save: raw as EscState, at: at0 }], iso: (row?.updated_at as string | undefined) ?? null }
-  } catch { /* ignora */ }
-  return null
+export async function syncCareersWithCloud(fresh = false): Promise<boolean> {
+  // getSession não vira falha de rede em logout. A identidade vem do login local,
+  // e o servidor valida o token nas RPCs.
+  const { data } = await supabase.auth.getSession()
+  const uid = data.session?.user.id ?? null
+  if (uid !== authUidSalvar) return false
+  await careerSave.changeAccount(uid)
+  return uid ? careerSave.sync(fresh) : false
 }
-// une nuvem ↔ local por seed, mantendo pra cada uma a MAIS AVANÇADA (temporada
-// maior; nunca volta no tempo, nunca perde nenhuma) e reescreve os dois lados com
-// o conjunto unido. A ativa passa a ser a mais recente. Roda na HOME (nunca no jogo).
-export async function syncCareersWithCloud(): Promise<boolean> {
-  try {
-    const { data: u } = await supabase.auth.getUser()
-    if (!u?.user) return false
-    const uid = u.user.id
-    ensureCareerOwner(uid) // 🔐 rebaseia o aparelho pra ESTA conta ANTES de juntar local↔nuvem
-    const localCareers = listAllCareers().map(({ slot }) => slot)
-    // 💸 pergunta só o carimbo: nuvem igual à que este aparelho já juntou = nada a baixar
-    const carimbo = await carimboDaNuvem(uid)
-    if (!carimbo) return false // sem save na nuvem (ou sem resposta): fica o do aparelho
-    if (localCareers.length && carimbo === cloudAtConhecido(uid) && !(await nuvemNaFrente(localCareers))) return false
-    const cloud = await loadPyramidCloud()
-    if (!cloud) return false
-    const all = mergeCareers(localCareers, cloud.careers)
-    if (!all.length) return false
-    const [active, ...rest] = all
-    let gravou = false
-    try {
-      localStorage.setItem('esc-solo-career', JSON.stringify(active.save))
-      localStorage.setItem('esc-solo-career-at', String(active.at ?? Date.now()))
-      localStorage.setItem(CAREER_ARCHIVE_KEY, JSON.stringify(rest.slice(0, MAX_CAREER_SLOTS)))
-      gravou = true
-    } catch { /* cota cheia: não marca o carimbo, e a próxima vez tenta juntar de novo */ }
-    // 📱 aparelho CHEIO (13/10, caso do Pé de Breque: "volto e estou na 189 de novo"): a versão certa fica
-    // na MEMÓRIA e é ela que o "Continuar" abre — nunca a cópia velha que sobrou no aparelho.
-    carreiraEmMemoria = gravou ? null : active.save // (o aviso de aparelho cheio só sai DENTRO da carreira, pelo autosave)
-    carreirasEmMemoria = gravou ? [] : all // 📱☁️ 10/11: TODAS as que desceram (a lista mostra as que não couberam)
-    // o local agora tem tudo o que a nuvem tem → guarda o carimbo. NÃO sobe de volta: a nuvem
-    // só recebe no "Sair e salvar carreira" (regra do Diego, 04/10).
-    if (gravou) marcaCloudAt(uid, cloud.iso)
-    anotaSeedsDaNuvem(uid, cloud.careers)
-    return true
-  } catch { return false }
-}
-// 📱☁️ A CARREIRA SEGUE A CONTA, EM QUALQUER APARELHO (13/10). Diego: *"ele tem que usar o save onde ele
-// quiser, seja PC, Chrome, celular"*. O furo: o carimbo diz "este aparelho já juntou a nuvem" — mas se o
-// aparelho estava CHEIO, a cópia dele não foi gravada e ficou VELHA (temporada 189 com a nuvem na 193).
-// Agora, mesmo com o carimbo igual, o jogo pergunta à nuvem SÓ o resumo (seed + temporada de cada carreira,
-// uns bytes — `esc_pyramid_progresso`) e, se ela estiver na frente de qualquer carreira do aparelho, baixa e junta.
-async function nuvemNaFrente(locais: CareerSlot[]): Promise<boolean> {
-  try {
-    const { data, error } = await supabase.rpc('esc_pyramid_progresso')
-    if (error || !Array.isArray(data)) return false
-    const local = new Map(locais.map(c => [(c.save as EscState).seed, (c.save as EscState).seasonNo ?? 0]))
-    return (data as { seed?: number; temp?: number }[]).some(r => r.seed != null && (local.get(r.seed) ?? -1) < (r.temp ?? 0))
-  } catch { return false }
-}
-// a carreira mais nova que NÃO coube no aparelho (só nesta aba)
 let carreiraEmMemoria: EscState | null = null
-// 📱☁️ 10/11: todas as carreiras da nuvem que o aparelho cheio não conseguiu guardar (a lista de carreiras mostra elas)
-let carreirasEmMemoria: CareerSlot[] = []
-/** só pras travas (`npm run troca`): simula o que a junção com a nuvem deixa na memória quando o aparelho está cheio */
-export function _carreirasEmMemoriaParaTeste(list: CareerSlot[], ativa: EscState | null) { carreirasEmMemoria = list; carreiraEmMemoria = ativa }
-/** a carreira ativa pra abrir: a do aparelho, ou a da memória se ela estiver MAIS adiantada (aparelho cheio) */
-export function carreiraAtivaPraAbrir(): EscState | null {
-  let local: EscState | null = null
-  try { const r = localStorage.getItem('esc-solo-career'); local = r ? JSON.parse(r) as EscState : null } catch { local = null }
-  const mem = carreiraEmMemoria
-  if (mem && (!local || local.seed !== mem.seed || (mem.seasonNo ?? 0) >= (local.seasonNo ?? 0))) return mem
-  return local
-}
-// 📱 AVISO DE APARELHO CHEIO: o salvamento automático no aparelho falhou. A carreira continua na nuvem até o
-// último "Sair e salvar"; o aviso só pede pra salvar antes de fechar. Some sozinho quando o aparelho volta a gravar.
+export function carreiraAtivaPraAbrir(): EscState | null { return careerSave.activeSummary()?.save ?? carreiraEmMemoria ?? null }
 let semEspaco = false
 const semEspacoOuvintes = new Set<() => void>()
-export function avisaSemEspaco(v: boolean) { if (semEspaco === v) return; semEspaco = v; semEspacoOuvintes.forEach(f => { try { f() } catch { /* ignora */ } }) }
+export function avisaSemEspaco(v: boolean) { if (semEspaco === v) return; semEspaco = v; semEspacoOuvintes.forEach(f => f()) }
 export function useSemEspaco(): boolean {
   const [, set] = useState(0)
-  useEffect(() => { const f = () => set(x => x + 1); semEspacoOuvintes.add(f); return () => { semEspacoOuvintes.delete(f) } }, [])
-  return semEspaco
+  useEffect(() => { const f = () => set(x => x + 1); semEspacoOuvintes.add(f); const off = careerSave.subscribe(f); return () => { semEspacoOuvintes.delete(f); off() } }, [])
+  return semEspaco || careerSave.localFailure() === 'storage'
 }
-export async function deletePyramidCloud() {
-  try { const { data } = await supabase.auth.getUser(); if (data?.user) await supabase.from('esc_pyramid_saves').delete().eq('user_id', data.user.id) } catch { /* ignora */ }
-}
-// remove UMA carreira da nuvem pelo seed (apagar carreira). Não depende de
-// espelhar o local — tira só ela, mantendo as outras. Se ficar vazio, apaga a linha.
-export async function removeCareerFromCloud(seed: number) {
-  try {
-    const { data } = await supabase.auth.getUser()
-    if (!data?.user) return
-    const uid = data.user.id
-    const { data: cur, error } = await supabase.from('esc_pyramid_saves').select('save, updated_at').eq('user_id', uid).maybeSingle()
-    if (error || !cur) return // nada na nuvem (ou sem resposta): não há o que tirar
-    // o local já tinha tudo da nuvem antes de apagar? então continua tendo depois (apagou dos dois)
-    const localCobria = (cur.updated_at as string | undefined) === cloudAtConhecido(uid)
-    const cloudAt = cur.updated_at ? new Date(cur.updated_at as string).getTime() : Date.now()
-    const kept = careersFromCloudRaw(cur.save, cloudAt).filter(c => (c.save as EscState).seed !== seed)
-    if (!kept.length) { await supabase.from('esc_pyramid_saves').delete().eq('user_id', uid); marcaCloudAt(uid, null); anotaSeedsDaNuvem(uid, null); return }
-    anotaSeedsDaNuvem(uid, kept)
-    const { data: up } = await supabase.from('esc_pyramid_saves').upsert({ user_id: uid, save: { __multi: 1, careers: kept }, updated_at: new Date().toISOString() }).select('updated_at').maybeSingle()
-    if (localCobria) marcaCloudAt(uid, up?.updated_at as string | undefined)
-  } catch { /* ignora */ }
-}
+export async function deletePyramidCloud() { const st = careerSave.activeSummary(); if (st) await careerSave.remove(st.save.seed) }
+export const removeCareerFromCloud = careerSave.remove
 
 // ⏰ VIGIA DE PRAZO QUE NÃO DORME (28/08 — o "do nada trava" do rápido online).
 //
@@ -16409,6 +16764,7 @@ function useVigiaPrazo(ligado: boolean, prazo: number | null | undefined, dispar
 export const vigiaReducer: { coroa: string | null; cadeira: { acao: string; de: number | null; para: number | null } | null } = { coroa: null, cadeira: null }
 function reducerComVigia(s: EscState, a: Action): EscState {
   const r = reducer(s, a)
+  careerSave.bindNext(s, r)
   try {
     if (r !== s && s.onlineMode === 'online' && s.roomId && r.roomId === s.roomId) {
       if (s.isHost && !r.isHost) vigiaReducer.coroa = a.type
@@ -16421,14 +16777,27 @@ function reducerComVigia(s: EscState, a: Action): EscState {
 
 export function EscProvider({ children }: { children: ReactNode }) {
   const [state, rawDispatch] = useReducer(reducerComVigia, INITIAL, init => loadSoloInProgress() ?? init)
+  // 📈 06/12 pixel da Meta: começou/terminou o leilão (partida rápida e salas online; carreira fica de fora).
+  // Olha só a TROCA de tela — abrir o jogo com partida salva no meio não conta de novo.
+  const telaPixel = useRef(state.screen)
+  useEffect(() => {
+    const antes = telaPixel.current; telaPixel.current = state.screen
+    if (antes === state.screen || state.careerOnline) return
+    if (state.screen === 'auction' && (antes === 'setup' || antes === 'lobby' || antes === 'intro' || antes === 'streamIntro')) pixel('StartAuction')
+    if (state.screen === 'end') pixel('FinishAuction')
+  }, [state.screen, state.careerOnline])
   if (import.meta.env.DEV && typeof window !== 'undefined') (window as unknown as Record<string, unknown>).__escState = state // 🔎 só no teste local (vite dev)
   // salva a partida solo em andamento (e limpa quando volta pra home)
   useEffect(() => {
     try {
       // 🌐 carreira online v2 NUNCA vira "partida solo em andamento" (senão abriria como solo, sem os amigos)
       if (state.co2) { if (!state.co2.espelho && state.screen !== 'intro' && state.screen !== 'lobby') co2GuardaLocal(state) }
-      else if (state.onlineMode === 'cpu' && isSoloGameScreen(state.screen, state)) { if (!(state.careerOnline && salvarBloqueado(!!state.oficial))) localStorage.setItem(SOLO_RESUME_KEY, comLacre(state)) } // 🔒 04/11: carreira sem plano não grava
-      else if (state.screen === 'intro') localStorage.removeItem(SOLO_RESUME_KEY)
+      else if (state.onlineMode === 'cpu' && isSoloGameScreen(state.screen, state) && (!state.careerOnline || state.sport === 'basquete')) { localStorage.setItem(SOLO_RESUME_KEY, comLacre(state)) } // 🔒 04/11: carreira sem plano não grava
+      else if (state.screen === 'intro') {
+        const r = localStorage.getItem(SOLO_RESUME_KEY)
+        const previous = r ? JSON.parse(r) as EscState : null
+        if (!previous?.careerOnline || previous.sport === 'basquete') localStorage.removeItem(SOLO_RESUME_KEY)
+      }
     } catch {
       // 📱 11/11 (Lucas Barreto 30: *"jogo até a 114, salvo, e quando entro volta pro 113"*): aparelho CHEIO. A gravação falhava
       // calada e a cópia VELHA ficava aqui — e é esta chave que o jogo abre direto ao ligar, antes de olhar a nuvem. Cópia que não
@@ -16445,7 +16814,7 @@ export function EscProvider({ children }: { children: ReactNode }) {
   const emissorRef = useRef<ReturnType<typeof criaEmissor> | null>(null)
   const mandaEstado = (st: EscState, cheio = false) => {
     const ch = channelRef.current
-    if (!ch) return
+    if (!ch || !st.roomId || !st.isHost || !estadoDeJogoDaSala(st, st.roomId)) return
     if (pedacoPode(ch)) {
       try {
         const emi = emissorRef.current ??= criaEmissor(tiraBioDoRadio)
@@ -16481,27 +16850,70 @@ export function EscProvider({ children }: { children: ReactNode }) {
   // 🌐 CARREIRA ONLINE v2 (19/10): o leilão de TODOS roda no aparelho de quem comanda o dia; os outros assistem e mandam
   // os toques pelo canal PRÓPRIO da carreira (`co2:<sala>` — nada dos canais das salas rápidas/Minhas Ligas).
   useEffect(() => co2Ganchos({
-    aoAcao: a => {
+    aoAcao: (a,autor) => {
       const st = stateRef.current
-      if (!st.co2?.comanda || st.screen === 'season') return
+      if (!st.co2?.comanda || st.screen === 'season') return false
       const act = a as Action
-      if (!act || typeof act !== 'object' || typeof (act as { type?: unknown }).type !== 'string') return
-      if (CO2_ACOES_DE_FORA.has(act.type)) rawDispatch(act) // só as ações do leilão; nada de mexer no resto do jogo do dono
+      if (!act || typeof act !== 'object' || typeof (act as { type?: unknown }).type !== 'string') return true
+      if (co2PodeEscrever()&&acaoLeilaoCo2(act,autor,st,co2Agora().mundo?.ordem??[])) rawDispatch(act)
+      return true // só as ações do leilão; nada de mexer no resto do jogo do dono
     },
     aoEstado: z => {
       const st = stateRef.current
       if (st.co2?.comanda) return
-      if (st.co2 && !st.co2.espelho) return // já toco o meu clube: o leilão acabou pra mim
+      // já toco o meu clube: o leilão acabou pra mim — a não ser na VIRADA, quando eu já FECHEI a temporada e espero o leilão de todos
+      if (st.co2 && !st.co2.espelho && !(st.screen === 'reserveList' && st.co2.fechou === st.seasonNo)) return
       const sn = co2Agora()
       const meuId = sn.uid && sn.mundo ? sn.mundo.ordem.indexOf(sn.uid) : -1
       if (meuId < 0) return
       let next: EscState
       try { next = unpack<EscState>(z) } catch { return }
       if (!next?.co2 || next.co2.sala !== sn.sala?.id) return
-      rawDispatch({ type: next.screen === 'season' ? 'CO2_ASSUME' : 'CO2_ESPELHO', newState: next, meuId })
+      // 🛟 03/12: sem estado ainda (acabei de recarregar) + foto de TEMPORADA = é a carreira do dono, não a minha. Só aceito se
+      // eu pedi a foto de largada (não tenho clube guardado); senão o meu save privado é quem me põe de volta (CO2_ABRE).
+      if (!st.co2 && next.screen === 'season' && !co2AceitaFotoInicial()) return
+      rawDispatch({ type: next.screen === 'season' ? 'CO2_ASSUME' : 'CO2_ESPELHO', newState: next, meuId, presidentBase:sn.uid?sn.mundo?.inicio?.personagens?.[sn.uid]:undefined })
     },
-    aoPedirEstado: () => { const st = stateRef.current; if (st.co2?.comanda) co2Envia('estado', { z: pack(sanitize(st)) }) },
+    aoPedirEstado: () => { const st = stateRef.current; if (st.co2?.comanda) co2Envia('estado', fotoLeilaoCo2(st)) },
   }), [])
+  // 🔄 26/11 VIRADA — quem perdeu o leilão de todos (faltou, ou estava assistindo e a última foto não chegou): quando a sala já
+  // voltou pra temporada nova, busca a FOTO da virada no banco e junta com o próprio clube. Uma tentativa por temporada.
+  const co2Sn = useCo2()
+  // Cada dono de clube guarda automaticamente seu estado privado, também após gestão na mesma rodada.
+  // Comprimir só ao enviar (folga de 1,5 s); falha mantém a pendência e tenta de novo.
+  const co2Privado = co2PodeEscrever() && state.co2 && state.co2.sala === co2Sn.sala?.id && co2Sn.mundo?.ordem[state.managers[state.youIdx]?.id] === co2Sn.uid && !state.co2.espelho && state.screen !== 'intro' && state.screen !== 'lobby' ? state : null
+  useEffect(()=>{if(state.co2?.comanda&&state.screen!=='season')void co2PuxaSinais()},[state.co2?.comanda,state.screen,state.phase])
+  const co2SaveKey = String(co2SaveVersion(state))
+  const co2Save = useCo2Envio(co2Contexto(), co2SaveKey, co2Privado, async st => st.co2?.sala === co2Agora().sala?.id && co2SalvaPrivado({ z: pack(privadoCo2(st)), at: Date.now(), t: st.seasonNo, r: st.round }), 1500)
+  const co2ConfirmaRef=useRef(co2Save.confirma);co2ConfirmaRef.current=co2Save.confirma
+  const co2SaindoRef=useRef(false)
+  useEffect(() => { co2AvisoSave(co2Save.falhou) }, [co2Save.falhou])
+
+  const alcancaRef = useRef('')
+  useEffect(() => {
+    const st = stateRef.current
+    if (!st.co2 || st.co2.comanda) return
+    const temporada = st.co2.espelho ? st.co2.base?.seasonNo : st.seasonNo
+    const fechado = !st.co2.espelho && st.screen === 'reserveList' && st.co2.fechou === st.seasonNo
+    const sala = co2Sn.sala
+    const atrasado=!!temporada&&!!sala&&temporada<sala.temporada
+    if (!temporada || (!atrasado&&!st.co2.espelho && !fechado) || !sala || (!atrasado&&sala.temporada !== temporada) || (sala.fase !== 'preparo' && sala.fase !== 'jogando')) return
+    const chave = `${sala.id}:${sala.temporada}`
+    if (alcancaRef.current === chave) return
+    const meuId = co2Sn.uid && co2Sn.mundo ? co2Sn.mundo.ordem.indexOf(co2Sn.uid) : -1
+    if (meuId < 0) return
+    const contexto = co2Contexto()
+    alcancaRef.current = chave
+    void co2LeVirada(sala.temporada).then(z => {
+      if (contexto !== co2Contexto() || stateRef.current.co2?.sala !== sala.id) return
+      if (!z) { alcancaRef.current = ''; return }
+      let next: EscState
+      try { next = unpack<EscState>(z) } catch { alcancaRef.current = ''; return }
+      if (next.co2?.sala !== sala.id || next.seasonNo !== sala.temporada) { alcancaRef.current = ''; return }
+      const agora = stateRef.current
+      rawDispatch({ type: atrasado?'CO2_RETORNO':agora.co2?.espelho ? 'CO2_ASSUME' : 'CO2_ALCANCA', newState: next, meuId, ...(agora.co2?.espelho?{presidentBase:co2Sn.uid?co2Sn.mundo?.inicio?.personagens?.[co2Sn.uid]:undefined}:{}) })
+    }).catch(() => { if (contexto === co2Contexto()) alcancaRef.current = '' })
+  }, [co2Sn.sala, state.screen, state.co2?.espelho, state.co2?.fechou]) // eslint-disable-line react-hooks/exhaustive-deps
   // quem comanda manda o estado do leilão (com folga de 0,4s) e, quando a fase de todos acaba, manda a última foto
   const co2TelaRef = useRef<string>('')
   const co2EnvioRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -16511,8 +16923,15 @@ export function EscProvider({ children }: { children: ReactNode }) {
     co2TelaRef.current = state.screen
     const fim = state.screen === 'season' && antes !== '' && antes !== 'season'
     if (state.screen === 'season' && !fim) return
+    if (state.screen === 'reserveList' || state.screen === 'end') return // 🔄 a janela de contratos é de cada um: só o leilão de todos vai pelo canal
     if (co2EnvioRef.current) clearTimeout(co2EnvioRef.current)
-    co2EnvioRef.current = setTimeout(() => { co2EnvioRef.current = null; co2Envia('estado', { z: pack(sanitize(stateRef.current)) }) }, fim ? 0 : 400)
+    co2EnvioRef.current = setTimeout(() => {
+      co2EnvioRef.current = null
+      const foto = fotoLeilaoCo2(stateRef.current)
+      co2Envia('estado', foto)
+      // 🔄 26/11: no fim do leilão da VIRADA, a foto vai pro banco — quem faltou alcança por ela quando voltar
+      if (fim && (stateRef.current.seasonNo ?? 1) >= 2) void co2SalvaVirada(stateRef.current.seasonNo ?? 1, foto.z)
+    }, fim ? 0 : 400)
   }, [state])
   // ⏱️ QUEM É O DONO NÃO TEM DESVIO. Ele é quem CARIMBA os prazos, então a hora
   // do aparelho dele É a hora da sala — e quem está fora do online não tem sala
@@ -16524,6 +16943,7 @@ export function EscProvider({ children }: { children: ReactNode }) {
   // "host caiu?": convidado marca quando recebeu a última atualização do host.
   // Sem heartbeat por ~10s, mostra aviso (o host reemite estado a cada 3s).
   const lastHostMsgRef = useRef(Date.now())
+  const recusaVelhoDesdeRef = useRef(0) // ⏪ 29/11: desde quando só chega estado "velho" (sem nenhum novo no meio) — passou de 20 s, o velho é a verdade
   // 📥 já chegou ALGUM estado do host nesta sala? (o ping não conta: ele diz que o
   // dono está vivo, não que a partida chegou na minha tela)
   const jaRecebiEstadoRef = useRef(false)
@@ -16588,6 +17008,9 @@ export function EscProvider({ children }: { children: ReactNode }) {
   const [chatOpen, setChatOpenRaw] = useState(false)
   const chatOpenRef = useRef(false)
   const addChat = useCallback((m: ChatMsg, mine: boolean) => {
+    // 🚫 link/divulgação que chega de aparelho com versão antiga é descartado aqui (o novo nem manda)
+    if (!mine && (barradoNoChat(String(m?.text ?? '')) || (m?.re && barradoNoChat(String(m.re.text ?? ''))))) return
+    m = { ...m, text: limpaOfensa(String(m?.text ?? '')), ...(m?.re ? { re: { ...m.re, text: limpaOfensa(String(m.re.text ?? '')) } } : {}) } // 🚫 10/12: preconceito/abuso vira ***
     setChat(prev => prev.some(x => x.id === m.id) ? prev : [...prev.slice(-60), m])
     if (!mine && !chatOpenRef.current) setChatUnread(u => Math.min(99, u + 1)) // não vi ainda → +1 (só as dos outros)
   }, [])
@@ -16608,7 +17031,10 @@ export function EscProvider({ children }: { children: ReactNode }) {
       : undefined
     // 👁️ fantasma SÓ LÊ o chat (28/10, Diego: "eu comentar pode ser que atrapalhe algo") — nada sai do aparelho dele
     if (st.espectador) return
-    const m: ChatMsg = { id: Math.random().toString(36).slice(2), from: st.youIdx, fromId: me?.id, uid: st.youUid, name: (meuNome || me?.teamName || me?.name || 'Você'), text: t, ts: Date.now(), ...(re ? { re } : {}), ...(fig != null ? { fig } : {}) } // ↩ resposta (13/10) · 🐊 figurinha (21/10): o texto vai junto pra versão velha mostrar escrito
+    // 🚫 FILTRO (07/12, Diego): link ou divulgação de outro jogo NÃO sai do aparelho — quem escreveu vê só o aviso do porquê
+    const barrado = barradoNoChat(t)
+    if (barrado) { addChat({ id: Math.random().toString(36).slice(2), from: st.youIdx, fromId: me?.id, uid: st.youUid, name: (meuNome || me?.teamName || me?.name || 'Você'), text: avisoBarrado(barrado, getLang() === 'en'), ts: Date.now() }, true); return }
+    const m: ChatMsg = { id: Math.random().toString(36).slice(2), from: st.youIdx, fromId: me?.id, uid: st.youUid, name: (meuNome || me?.teamName || me?.name || 'Você'), text: limpaOfensa(t), ts: Date.now(), ...(re ? { re: { ...re, text: limpaOfensa(re.text) } } : {}), ...(fig != null ? { fig } : {}) } // ↩ resposta (13/10) · 🐊 figurinha (21/10): o texto vai junto pra versão velha mostrar escrito
     addChat(m, true) // aparece pra mim na hora (canal usa self:false)
     channelRef.current?.send({ type: 'broadcast', event: 'chat', payload: m })
   }, [addChat])
@@ -16649,7 +17075,15 @@ export function EscProvider({ children }: { children: ReactNode }) {
     channelRef.current?.send({ type: 'broadcast', event: 'kick', payload: { playerIndex: mgrId } })
     rawDispatch({ type: 'KICK_PLAYER', playerIndex: mgrId, peloDono: true })
     const rid = stateRef.current.roomId
-    if (rid) { supabase.from('room_players').delete().eq('room_id', rid).eq('player_index', mgrId).then(() => {}) }
+    if (!rid) return
+    const apaga = () => { supabase.from('room_players').delete().eq('room_id', rid).eq('player_index', mgrId).then(() => {}) }
+    // 🚫 24/11 (Diego: "o host removeu do Liga Draft e o removido voltou"): na liga o banco ANOTA a remoção antes de apagar a
+    // vaga — senão, na janela até o save do dono chegar (≤ 3 s), a trava de entrada ainda via o crachá e deixava voltar.
+    // Removido só volta com pedido NOVO aceito pelo dono (`esc_liga_removidos`, docs/sql/liga-removidos-20261124.sql).
+    if (stateRef.current.ligaMode) {
+      const uid = stateRef.current.seatUids?.[mgrId] || null
+      supabase.rpc('esc_liga_remove', { p_room: rid, p_uid: uid, p_index: mgrId }).then(apaga, apaga)
+    } else apaga()
   }, [])
 
   // 🪑 10/11 (Diego: *"se o usuário voltar, ele volta pro mesmo local onde o host tá comandando a sala"*): voltei pra liga e
@@ -16830,6 +17264,22 @@ export function EscProvider({ children }: { children: ReactNode }) {
 
   // convidado roteia ações pro host; host aplica local
   const dispatch = useCallback((action: Action) => {
+    if(stateRef.current.co2&&['GO_LOBBY','NEW_GAME'].includes(action.type)){
+      if(co2SaindoRef.current)return
+      co2SaindoRef.current=true
+      const st=stateRef.current,ctx=co2Contexto()
+      void(async()=>{
+        try{
+          if(co2PodeEscrever()){
+            if(st.co2?.comanda&&st.screen!=='season'&&st.screen!=='reserveList')co2Envia('estado',fotoLeilaoCo2(st))
+            if(!await co2ConfirmaEnvios()||!st.co2?.espelho&&!await co2ConfirmaRef.current()){co2AvisoSave(true,'saida');return}
+          co2AvisoSave(false,'saida')
+          }
+          if(ctx!==co2Contexto())return
+          co2Fechar();rawDispatch(action)
+        }finally{co2SaindoRef.current=false}
+      })();return
+    }
     // 👁️ FANTASMA (28/10): só assiste. Nada sai deste aparelho pro dono (nem lance, nem voto) e nada muda o estado que ele
     // está vendo — a não ser SAIR. Nem o "liberar a vaga" roda: ele nunca teve vaga.
     // Menu e retomada são LOCAIS mesmo quando o convidado ainda está online.
@@ -16844,8 +17294,9 @@ export function EscProvider({ children }: { children: ReactNode }) {
     }
     // 🌐 v2: no leilão do dono, o que EU aperto vai pra ele (o meu aparelho só mostra)
     // (e nada mais muda o estado que estou só assistindo: o próximo pacote do dono passaria por cima)
+    if(stateRef.current.co2&&!co2PodeEscrever()&&!['GO_LOBBY','NEW_GAME'].includes(action.type))return
     if (stateRef.current.co2?.espelho) {
-      if (CO2_ACOES_DE_FORA.has(action.type)) { co2Envia('acao', action); return }
+      if (CO2_ACOES_DE_FORA.has(action.type)) { co2Envia('acao', {...action,_etapa:etapaLeilaoCo2(stateRef.current)}); return }
       if (!['GO_LOBBY', 'NEW_GAME', 'GO_ALBUM', 'GO_RANKING'].includes(action.type)) return
     }
     // 🤫 posse humilde: RESTORE (auto-retomada/reload) NÃO é gesto seu — entra
@@ -16872,7 +17323,9 @@ export function EscProvider({ children }: { children: ReactNode }) {
           const { data } = await supabase.rpc('esc_liga_pedidos_dono2', { p_room: rid })
           const ac = ((data ?? []) as { user_id: string; nome: string; status: string; alvo_bot: number | null; alvo_uid: string | null }[]).filter(p => p.status === 'aceito')
           if (ac.length) {
-            rawDispatch({ type: 'LIGA_ENTRADAS', entradas: ac.map(p => ({ uid: p.user_id, nome: p.nome, bot: p.alvo_bot, alvoUid: p.alvo_uid })) })
+            // 🚫 26/11: quem o dono removeu e voltou por convite nunca cai no time que era dele (nem pelo "pior bot" de reserva)
+            const rem = (await supabase.rpc('esc_liga_removidos_dono', { p_room: rid }).then(r => r.data, () => null)) as Record<string, number> | null
+            rawDispatch({ type: 'LIGA_ENTRADAS', entradas: ac.map(p => ({ uid: p.user_id, nome: p.nome, bot: p.alvo_bot, alvoUid: p.alvo_uid, evita: typeof rem?.[p.user_id] === 'number' ? rem[p.user_id] : null })) })
             for (const p of ac) if (p.alvo_uid) void supabase.from('room_players').delete().eq('room_id', rid).eq('user_id', p.alvo_uid).then(() => {}, () => {})
           }
         } catch { /* sem pedidos: a virada segue normal */ }
@@ -16982,12 +17435,16 @@ export function EscProvider({ children }: { children: ReactNode }) {
   // canal realtime quando online
   useEffect(() => {
     if (state.onlineMode !== 'online' || !state.roomId) return
+    const salaDoCanal = state.roomId
+    let ativo = true
+    const nestaSala = () => ativo && stateRef.current.onlineMode === 'online' && stateRef.current.roomId === salaDoCanal
     const ch = instrumenta(canalLimpo(`escalacao:${state.roomId}`, { config: { broadcast: { self: false, ack: false } } }), 'sala', state.roomId, true) // 📏 conta tudo que passa no canal da sala
     medidorPapel(!!state.isHost, !!state.espectador) // 👁️ o fantasma conta como 'espectador' (é o que mostra se o chat chega nele)
 
     if (state.isHost) {
-      ch.on('broadcast', { event: 'action' }, ({ payload }: { payload: Action }) => {if(acaoRemotaDaSalaPermitida(payload))rawDispatch(payload)})
+      ch.on('broadcast', { event: 'action' }, ({ payload }: { payload: Action }) => {if(nestaSala() && isHostRef.current && acaoRemotaDaSalaPermitida(payload))rawDispatch(payload)})
       ch.on('broadcast', { event: 'request_state' }, () => {
+        if (!nestaSala() || !isHostRef.current) return
         marcaMovimento() // 💤 alguém acordou e pediu o estado: o dono acorda junto
         mandaEstado(stateRef.current, true) // 📡✂️ quem pede o estado ganha uma base nova (a sala toda recebe)
       })
@@ -17008,11 +17465,43 @@ export function EscProvider({ children }: { children: ReactNode }) {
       ch.on('broadcast', { event: 'stateP' }, ({ payload }: { payload: unknown }) => recebeEstado(payload))
       ch.on('broadcast', { event: 'state' }, ({ payload }: { payload: unknown }) => recebeEstado(payload))
       function recebeEstado(payload: unknown) {
+        // A saída/reconexão pode terminar antes da fila do canal antigo. Esse
+        // callback não tem mais direito de navegar nem de substituir o jogo.
+        if (!nestaSala() || channelRef.current !== ch || isHostRef.current) return
         // pacote corrompido/parcial não pode derrubar o canal: ignora essa
         // mensagem (o heartbeat do host reenvia um estado bom em ~3s).
         let next: EscState | null
         try { next = lePacote(payload) } catch { pedeCheio(); return }
-        if (!next || typeof next !== 'object') return
+        if (!next || !estadoDeJogoDaSala(next, salaDoCanal)) return
+        // ⏪ 27/11 (sala da Liga Draft do Anesp, vídeo do Diego: *"se eles avançaram não deveria ter voltado"*): o convidado escalando a
+        // temporada nova "piscava" pra tela do campeão/artilheiros da temporada que JÁ PASSOU. Suspeita: um 2º aparelho/aba do dono
+        // parado lá atrás seguia mandando o estado velho. Trava ESTREITA: só recusa voltar pro FIM de temporada já passada, ou do
+        // draft de volta pro fim. Começo de partida nova (leilão) passa sempre — "novo leilão" nunca fica preso. Anota na caixa-preta.
+        {
+          const cur = stateRef.current
+          const tNext = next.seasonNo ?? 1, tCur = cur.seasonNo ?? 1
+          const volta = !!cur.roomId && next.screen === 'end' && cur.screen !== 'end' && cur.screen !== 'intro' && cur.screen !== 'lobby'
+            && (tNext < tCur || (tNext === tCur && cur.screen === 'draft'))
+          // ⏪ 29/11 (Liga Draft do Império, 63FAE7 — caixa-preta: o DONO com DUAS abas abertas na noite do draft, 'aba_nova_ignorada'):
+          // escalando a temporada nova, a tela voltava pro draft/fim da temporada que já passou (prêmios, campeão, artilheiro). A trava
+          // de 27/11 só pegava a volta pra tela de FIM; a aba velha mandava a tela do DRAFT/temporada anterior e passava. Agora também
+          // recusa draft/temporada de uma temporada MENOR que a minha. Partida nova continua passando sempre (ela nasce no leilão/montagem).
+          const voltaTemporada = !!cur.roomId && tNext < tCur && (next.screen === 'draft' || next.screen === 'season')
+            && (cur.screen === 'season' || cur.screen === 'draft' || cur.screen === 'end' || cur.screen === 'auction' || cur.screen === 'monte' || cur.screen === 'convocacao')
+          // 🛟 rede contra ficar PRESO: com duas abas do dono, o estado novo continua chegando entre os velhos. Se por 20 s SÓ chega o
+          // "velho" (ninguém mais manda o novo — a aba nova fechou, ou eu é que fiquei pra trás), ele é a verdade: aceita e anota.
+          const agoraR = Date.now()
+          if ((volta || voltaTemporada) && recusaVelhoDesdeRef.current === 0) recusaVelhoDesdeRef.current = agoraR
+          const presoDemais = (volta || voltaTemporada) && agoraR - recusaVelhoDesdeRef.current > 20_000
+          if ((volta || voltaTemporada) && !presoDemais) {
+            anotaTrava({ room_id: cur.roomId, sala: cur.roomCode || null, papel: 'convidado', momento: 'envelope', setor: null, segundos: 0, reenvios: 0,
+              extra: { quando: 'estado_velho_recusado', tela: cur.screen, temporada: tCur, tela_recebida: next.screen, temporada_recebida: tNext } })
+            return
+          }
+          if (presoDemais) anotaTrava({ room_id: cur.roomId, sala: cur.roomCode || null, papel: 'convidado', momento: 'envelope', setor: null, segundos: 20, reenvios: 0,
+            extra: { quando: 'estado_velho_aceito_20s', tela: cur.screen, temporada: tCur, tela_recebida: next.screen, temporada_recebida: tNext } })
+          recusaVelhoDesdeRef.current = 0
+        }
         // ⏱️ acerta o relógio pelo do DONO: todo prazo da sala (leilão, Monte,
         // cerimônia, Copa) nasce no aparelho dele. Sem isso, celular atrasado
         // mostra "154s" onde são 75s — o bug que o Diego pegou em 20/09.
@@ -17036,6 +17525,7 @@ export function EscProvider({ children }: { children: ReactNode }) {
     ch.on('broadcast', { event: 'host_ping' }, ({ payload }: { payload?: { t?: unknown } }) => { ajustaRelogioSala(payload?.t); lastHostMsgRef.current = Date.now(); donoSumidoNoBancoRef.current = false; setDonoForaSeg(0) })
     // host removeu alguém: se for EU, saio da partida DE VEZ e caio no menu online.
     ch.on('broadcast', { event: 'kick' }, ({ payload }: { payload: { playerIndex: number } }) => {
+      if (!nestaSala()) return
       // payload.playerIndex é o CRACHÁ (id) do expulso — comparo com o MEU id, não com
       // a cadeira (youIdx), senão o banner ia pra pessoa errada e o certo continuava.
       if (stateRef.current.espectador) return // 👁️ o fantasma não tem time: expulsão de jogador nunca é com ele
@@ -17061,6 +17551,7 @@ export function EscProvider({ children }: { children: ReactNode }) {
     // o host saiu da sala e me escolheu como novo host: viro autoritativo e mostro
     // o aviso grande. (chega pra todos; só age quem foi escolhido e ainda não é host)
     ch.on('broadcast', { event: 'host_change' }, ({ payload }: { payload: { newHostIndex: number } }) => {
+      if (!nestaSala()) return
       const st = stateRef.current
       if (st.espectador || payload.newHostIndex !== st.youIdx || isHostRef.current) return // 👁️ fantasma nunca recebe a coroa
       // 🤝👑 DUPLA = UMA CADEIRA, DUAS PESSOAS (bug ao vivo 25/08, sala 5XPVEI do
@@ -17079,6 +17570,7 @@ export function EscProvider({ children }: { children: ReactNode }) {
       setBecameHost(true)
     })
     ch.on('presence', { event: 'sync' }, () => {
+      if (!nestaSala()) return
       const pState = ch.presenceState()
       const todos = Object.values(pState).flat() as unknown as { playerIndex: number; uid?: string }[]
       // 👥 UMA PESSOA = UM CRACHÁ (Diego 22/08, sala NOYI87). O banco mostrou a
@@ -17100,7 +17592,8 @@ export function EscProvider({ children }: { children: ReactNode }) {
       const uids = unicos.map(p => p.uid).filter((u): u is string => !!u)
       rawDispatch({ type: 'SET_PRESENCE', indices, uids })
     })
-    ch.subscribe(async () => {
+    ch.subscribe(async status => {
+      if (status !== 'SUBSCRIBED' || !nestaSala()) return
       // 🐛 REGRESSÃO MINHA, 21/08 → consertada 22/08 (o Diego pegou: *"de cara já
       // apareceu erro c banner vermelho"* ao ENTRAR numa sala). Ao ligar o
       // `meuCracha()`, o pedido "me manda o estado" passou a esperar uma chamada
@@ -17113,7 +17606,10 @@ export function EscProvider({ children }: { children: ReactNode }) {
       // ORDEM CERTA: pedir o estado PRIMEIRO (é o que destrava a tela), anunciar
       // presença DEPOIS. O crachá pode demorar; a partida não pode.
       if (!isHostRef.current) ch.send({ type: 'broadcast', event: 'request_state', payload: {} })
-      if (!stateRef.current.espectador) await ch.track({ playerIndex: stateRef.current.youIdx, uid: await meuCracha(), rp: 1 }) // 👁️ fantasma não anuncia presença
+      if (!stateRef.current.espectador) {
+        const uid = await meuCracha()
+        if (nestaSala() && channelRef.current === ch) await ch.track({ playerIndex: stateRef.current.youIdx, uid, rp: 1 })
+      } // 👁️ fantasma não anuncia presença
     })
     channelRef.current = ch
     // 🔁 O PRIMEIRO PEDIDO PODE SE PERDER (o convidado entra antes do canal do host
@@ -17145,7 +17641,7 @@ export function EscProvider({ children }: { children: ReactNode }) {
     // 🧹 `removeChannel` (e não só `unsubscribe`): tira o canal do registro do
     // Supabase também. Sem isso o canal velho fica guardado com o MESMO nome, e o
     // canal novo nasce brigando com o fantasma do antigo.
-    return () => { void medidorFlush(); repergunta.forEach(clearTimeout); if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVis); try { supabase.removeChannel(ch) } catch { ch.unsubscribe() } channelRef.current = null }
+    return () => { ativo = false; void medidorFlush(); repergunta.forEach(clearTimeout); if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVis); try { supabase.removeChannel(ch) } catch { ch.unsubscribe() } if (channelRef.current === ch) channelRef.current = null }
   }, [state.roomId, state.onlineMode, state.isHost, reconexao]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // host retransmite estado (sanitizado: envelopes pendentes não vazam)
@@ -17197,7 +17693,7 @@ export function EscProvider({ children }: { children: ReactNode }) {
     let retry: ReturnType<typeof setTimeout> | null = null
     const religa = () => { if (vivo && !retry) retry = setTimeout(() => { retry = null; if (vivo) setCaixaTentativa(n => n + 1) }, 2000) }
     inbox = instrumenta(canalLimpo(`escalacao-in:${rid}`, { config: { broadcast: { self: false, ack: false } } }), 'caixa-dono', rid) // 📏
-    inbox.on('broadcast', { event: 'action' }, ({ payload }: { payload: Action }) => {if(acaoRemotaDaSalaPermitida(payload))rawDispatch(payload)})
+    inbox.on('broadcast', { event: 'action' }, ({ payload }: { payload: Action }) => {if(vivo && stateRef.current.roomId === rid && isHostRef.current && acaoRemotaDaSalaPermitida(payload))rawDispatch(payload)})
     inbox.subscribe(status => { if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') religa() })
     const onVis = () => { if (typeof document !== 'undefined' && document.visibilityState === 'visible') religa() }
     if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVis)
@@ -17501,28 +17997,15 @@ export function EscProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.youIdx])
 
-  // AUTOSAVE da carreira OFFLINE (solo): sem sala, o jogo inteiro vai pro
-  // localStorage a cada transição importante — dá pra fechar e voltar depois.
-  const soloSigRef = useRef('')
+  // Recuperação automática local, comprimida fora da renderização. Nuvem só no toque explícito.
   useEffect(() => {
-    // 🏀 o basquete tem careerOnline=true agora (usa a economia do futebol), mas o
-    // SAVE dele é isolado em `bl-nba-career` (efeito abaixo). Aqui é só o FUTEBOL —
-    // senão a carreira do basquete vazaria pro `esc-solo-career`/nuvem como pirâmide.
-    if (state.onlineMode === 'online' || !state.careerOnline || state.sport === 'basquete') return
-    if (state.co2) return // 🌐 carreira online v2 tem save PRÓPRIO (nunca escreve por cima da carreira solo do aparelho)
-    // não salva quando está numa tela LATERAL (álbum/ranking): senão o
-    // "Continuar carreira" restaurava no álbum em vez do jogo.
-    if (state.screen === 'intro' || state.screen === 'lobby' || state.screen === 'setup' || state.screen === 'album' || state.screen === 'ranking') return
-    const sig = `${state.screen}|${state.round}|${state.seasonNo}|${state.sectorIdx}|${state.phase}|${state.monteIdx}|${state.managers.reduce((a, m) => a + m.squad.length, 0)}|${state.copaDoneSeason ?? ''}|${JSON.stringify(state.stadiums ?? {})}|intl:${state.careerInternational?.season ?? ''}:${state.careerInternational?.reveal ?? ''}:${state.careerInternationalHistory?.length ?? 0}` + ((onlinePreviewEnabled() || publicCareerVisual(state)) ? `|tv:${JSON.stringify(state.tvBannerSeen ?? [])}:${!!state.tvExtraVisto}` : '') + `|museu:${JSON.stringify(state.careerMuseums??null)}`
-    const presidencySig = sig + assinaturaPresidencia(state)
-    if (presidencySig === soloSigRef.current) return
-    soloSigRef.current = presidencySig
-    // 📱 cota cheia: antes era ignorado calado (e o jogo abria a cópia velha depois). Agora avisa (13/10).
-    // 🔒 04/11: sem plano a carreira não grava no aparelho — fica só na memória desta aba (o "Continuar" da mesma visita funciona)
-    if (salvarBloqueado(!!state.oficial)) { carreiraEmMemoria = { ...state }; return }
-    if (!state.oficial) comecaTesteNoAparelho() // (o Brasil Oficial não tem teste de 5 dias: salva sempre no aparelho) // 🎁 08/11: o 1º salvamento automático também começa os 5 dias (fecha a brecha de nunca apertar Salvar)
-    try { localStorage.setItem('esc-solo-career', comLacre(state)); localStorage.setItem('esc-solo-career-at', String(Date.now())); avisaSemEspaco(false) } catch { avisaSemEspaco(true) }
-    // ☁️ a NUVEM não recebe daqui: só no "Sair e salvar carreira" (regra do Diego, 04/10 — ver `savePyramidCloud`)
+    if (state.onlineMode === 'online' || !state.careerOnline || state.sport === 'basquete' || state.co2) return
+    if (['intro', 'lobby', 'setup', 'album', 'ranking'].includes(state.screen)) return
+    if (!careerSave.account() || !careerSave.stateBound(state)) return
+    if (salvarBloqueado(!!state.oficial)) { carreiraEmMemoria = state; careerSave.rememberSession(state); return }
+    const recoverable = { ...state, _ll: lacreDe(state) } as EscState
+    careerSave.bindNext(state, recoverable)
+    careerSave.schedule(recoverable)
   }, [state])
 
   // 🏀 autosave da CARREIRA do basquete — ISOLADO do futebol (chave própria
@@ -17561,7 +18044,12 @@ export function EscProvider({ children }: { children: ReactNode }) {
   // trocar de app derruba a conexão por alguns segundos o tempo todo, e o Diego
   // foi claro que perder o foco NÃO pode liberar nada. 25s é bem mais que uma
   // olhadinha no zap e bem menos que os 45s de uma leva.
+  // 🔁 05/12 (sala 4W4348 da História dos Gigantes, Diego: *"MT gente disse q N lacrou"*): o "sumiu" era SEM VOLTA. Minimizou
+  // pra ver o zap, a internet piscou → o parceiro assumia tudo e quem voltava nunca mais lacrava nada (15 duplas na C9D8C6).
+  // Agora: 60s fora (não 25); se MUITA gente some junta é a presença piscando, ninguém perde nada; e quem VOLTA (10s de novo
+  // na sala) recupera a parte dele — a divisão 3 e 3 volta sozinha (DUPLA_VOLTA).
   const sumidoDesdeRef = useRef<Record<string, number>>({})
+  const voltouDesdeRef = useRef<Record<string, number>>({})
   useEffect(() => {
     if (state.onlineMode !== 'online' || !state.isHost || !state.duplasMode) return
     const iv = setInterval(() => {
@@ -17570,13 +18058,29 @@ export function EscProvider({ children }: { children: ReactNode }) {
       if (!Array.isArray(online) || online.length === 0) return // sem leitura confiável: não mexe
       const agora = Date.now()
       const visto = sumidoDesdeRef.current
-      for (const [k, d] of Object.entries(st.duplas ?? {})) {
-        if (!d.partnerUid || d.soloUid) continue // sem dupla, ou já resolvido
-        for (const [uid, outro] of [[d.ownerUid, d.partnerUid], [d.partnerUid, d.ownerUid]] as const) {
+      const voltou = voltouDesdeRef.current
+      const duplas = Object.entries(st.duplas ?? {}).filter(([, d]) => !!d.partnerUid)
+      // 📶 presença piscando: muita gente "fora" ao mesmo tempo não é gente saindo, é a leitura do canal. Não mexe em ninguém.
+      const membros = duplas.flatMap(([, d]) => [d.ownerUid, d.partnerUid!])
+      const fora = membros.filter(u => !online.includes(u)).length
+      if (fora > Math.max(2, Math.floor(membros.length * 0.3))) { sumidoDesdeRef.current = {}; return }
+      for (const [k, d] of duplas) {
+        if (d.soloUid) {
+          // quem tinha sido dado como fora voltou e ficou 10s: devolve a parte dele
+          const outro = d.soloUid === d.ownerUid ? d.partnerUid! : d.ownerUid
+          if (!online.includes(outro)) { delete voltou[outro]; continue }
+          if (!voltou[outro]) { voltou[outro] = agora; continue }
+          if (agora - voltou[outro] < 10000) continue
+          delete voltou[outro]
+          rawDispatch({ type: 'DUPLA_VOLTA', mgrId: Number(k), voltouUid: outro })
+          continue
+        }
+        for (const [uid, outro] of [[d.ownerUid, d.partnerUid!], [d.partnerUid!, d.ownerUid]] as const) {
           if (online.includes(uid)) { delete visto[uid]; continue }
+          if (!online.includes(outro)) continue // os dois fora: não tem pra quem passar
           if (!visto[uid]) { visto[uid] = agora; continue }
-          if (agora - visto[uid] < 25000) continue
-          // sumiu de verdade: quem ficou assume o time inteiro
+          if (agora - visto[uid] < 60000) continue
+          // sumiu de verdade: quem ficou assume o time inteiro (até o outro voltar)
           delete visto[uid]
           rawDispatch({ type: 'DUPLA_SOLO', mgrId: Number(k), ficouUid: outro })
         }
@@ -17653,6 +18157,7 @@ export function EscProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     marcaSalaDosMimos(!!salaDosMimos) // 👕 camisas do 2D: em sala, só dado da sala (06/11)
     if (!salaDosMimos) { limpaMimosDaSala(); return }
+    marcaSalaDoCanto(salaDosMimos) // 📣 01/12: canto do clube fica mesmo com o dono fora (zera só ao trocar de sala)
     let vivo = true
     const nomePorAssento = new Map(stateRef.current.managers.map(m => [m.id, m.teamName]))
     // 🪑 12/10 (Diego, sala de DUPLAS: "eu e o Fabulous com o escudo do Guimarães SCI do saci"):
@@ -17706,6 +18211,38 @@ export function EscProvider({ children }: { children: ReactNode }) {
       }
       registraMimosDaSala(linhas)
     }, () => { /* sem rede: fica sem os mimos dos outros, nada quebra */ })
+    return () => { vivo = false }
+  }, [salaDosMimos, assentosDaSala])
+
+  // 🎨 04/12 (Diego, opção A): a PERSONALIZAÇÃO do clube (escudo, manto, ônibus, bandeirão) de quem tem plano — a sala inteira vê.
+  // Mesmo caminho dos mimos: o servidor diz pela CONTA de quem está sentado (`esc_identidades_sala`), aqui vira o NOME do clube
+  // daquele assento. Dupla: vale a do dono do assento; sem a dele, a do parceiro. Fora de sala: zera.
+  useEffect(() => {
+    if (!salaDosMimos) { limpaIdentidadesDaSala(); return }
+    let vivo = true
+    const nomePorAssento = new Map(stateRef.current.managers.map(m => [m.id, m.teamName]))
+    const crachas = stateRef.current.seatUids
+    const pedeContas = crachas?.length
+      ? supabase.from('room_players').select('user_id, player_index, dupla_partner_of').eq('room_id', salaDosMimos)
+      : Promise.resolve({ data: null })
+    Promise.all([supabase.rpc('esc_identidades_sala', { p_room: salaDosMimos }), pedeContas]).then(([{ data }, { data: contas }]) => {
+      if (!vivo || !Array.isArray(data)) return
+      type Conta = { user_id: string; player_index: number; dupla_partner_of?: string | null }
+      const contaDoAssento = Array.isArray(contas) ? new Map((contas as Conta[]).map(c => [c.player_index, c])) : null
+      const doDono = new Map<number, unknown>(), doParceiro = new Map<number, unknown>()
+      for (const r of data as { player_index: number; dados: unknown }[]) {
+        if (!crachas?.length) { doDono.set(r.player_index, r.dados); continue }
+        const c = contaDoAssento?.get(r.player_index)
+        if (!c) continue
+        const dono = crachas.indexOf(c.user_id)
+        if (dono >= 0) { doDono.set(dono, r.dados); continue }
+        const doTime = c.dupla_partner_of ? crachas.indexOf(c.dupla_partner_of) : -1
+        if (doTime >= 0) doParceiro.set(doTime, r.dados)
+      }
+      const linhas: { clube: string; dados: unknown }[] = []
+      for (const [time, dados] of [...doParceiro, ...doDono]) { const clube = nomePorAssento.get(time); if (clube) linhas.push({ clube, dados }) }
+      registraIdentidadesDaSala(linhas)
+    }, () => { /* sem rede: os clubes dos outros ficam no visual padrão */ })
     return () => { vivo = false }
   }, [salaDosMimos, assentosDaSala])
 
@@ -18120,7 +18657,7 @@ export function EscProvider({ children }: { children: ReactNode }) {
         ? st.deckLeague : undefined
       // 🔁 17/10 (trocar o modo da liga): a escolha 🧱 Clubes vem do estado da PARTIDA quando ele sabe dizer — a guarda é lida
       // uma vez por sala, e sem isto um "Clubes → Jogador" feito na sala de espera voltava a ser Clubes no 1º save.
-      const clubesSala = typeof st.leilaoClubes === 'boolean' ? { clubes: st.leilaoClubes, pacSelecao: st.leilaoClubes && st.leilaoSelecao ? true : undefined, pacDecada: st.leilaoClubes && st.leilaoDecada ? true : undefined } : {}
+      const clubesSala = typeof st.leilaoClubes === 'boolean' ? { clubes: st.leilaoClubes, pacSelecao: st.leilaoClubes && st.leilaoSelecao ? true : undefined, pacDecada: st.leilaoClubes && st.leilaoDecada ? true : undefined, pacConquistas: st.leilaoClubes && st.leilaoConquistas ? true : undefined } : {}
       const payload = { ...sanitize(st), ...salaFixaRef.current, ...clubesSala, ...(deckSala ? { deckSala } : {}), __game: 'escalacao', __hostTab: tabIdRef.current, __hostClaimAt: hostClaimAtRef.current, formation: st.managers.find(m => m.isHuman)?.formation ?? '4-3-3', ...(st.streamMode ? { stream: true } : {}), ...(st.manualRoom ? { manual: true } : {}), ...(st.roomName ? { roomName: st.roomName } : {}), ...(st.careerOnline ? { mode: 'carreira' } : {}) }
       // updated_at aqui é o "batimento cardíaco" da sala: é como a lista de
       // Salas Abertas distingue jogo REALMENTE rolando de sala abandonada (o
@@ -18183,7 +18720,7 @@ export function EscProvider({ children }: { children: ReactNode }) {
         // abria a COPA DO MUNDO no fim da liga (o `mundoNaLiga` ficava, o `euroNaLiga` sumia) — bug do 1º dia da Euro.
         // 🔴 `liveUrl` entra na lista (05/10): o link da live do dono, que a LISTA de salas mostra em
         // destaque. Nasce na criação e o jogo nunca toca — sem a guarda, o 1º save apagaria.
-        for (const k of ['mode', 'ligaAt', 'ligaRegras', 'ligaAdmins', 'tamanhoLiga', 'mundoNaLiga', 'euroNaLiga', 'regionalNaLiga', 'deckSala', 'rivals', 'rivalTeams', 'clubes', 'pacSelecao', 'pacDecada', 'liveUrl', 'tema', 'vice']) { // 🌴 'vice' (20/11): a marca da sala Vice City sobrevive ao 1º save (o selo da lista sumia). 🎨 'tema' (18/10): o tema do clube da sala de espera sobrevive à partida
+        for (const k of ['mode', 'ligaAt', 'ligaRegras', 'ligaAdmins', 'tamanhoLiga', 'mundoNaLiga', 'euroNaLiga', 'regionalNaLiga', 'deckSala', 'rivals', 'rivalTeams', 'clubes', 'pacSelecao', 'pacDecada', 'pacConquistas', 'liveUrl', 'tema', 'vice', 'sorteioClubes']) { // 🎲 'sorteioClubes' (28/11): a escolha do sorteio ao vivo sobrevive ao save do dono (sala Q5J6XS do Futpoint perdeu a marca e caiu na escolha pela tabela) // 🌴 'vice' (20/11): a marca da sala Vice City sobrevive ao 1º save (o selo da lista sumia). 🎨 'tema' (18/10): o tema do clube da sala de espera sobrevive à partida
           if (gs[k] !== undefined && gs[k] !== null) guarda[k] = gs[k]
         }
         salaFixaRef.current = guarda
@@ -18278,6 +18815,7 @@ export function EscProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={{ state, dispatch, emote, addEmote, emotes, chat, chatUnread, sendChat, chatOpen, setChatOpen, hostStale, kickPlayer, leaveRoom, becameHost, hostOutroAparelho }}>
       {children}
+      {state.co2&&!co2PodeEscrever()?<div style={{position:'fixed',inset:0,zIndex:99999,background:'#000c',padding:16,display:'grid',placeItems:'center'}}><div role="alert" style={{background:'#F4ECD6',color:'#0C0C0C',padding:24,maxWidth:500,margin:'40px auto',border:'3px solid #0C0C0C',borderRadius:18}}><h2>{tr('Carreira aguardando conexão','Career waiting for connection')}</h2><p>{co2Sn.aparelho==='ocupado'?tr('Esta carreira está aberta em outro aparelho da sua conta. Feche a carreira lá antes de continuar aqui. Seu progresso não será sobrescrito.','This career is open on another device on your account. Close it there before continuing here. Your progress will not be overwritten.'):tr('Conferindo a autorização deste aparelho. Aguarde ou tente novamente.','Checking this device. Please wait or retry.')}</p><button onClick={()=>void co2VerificaAparelho()}>{tr('Tentar novamente','Retry')}</button><button onClick={()=>dispatch({type:'GO_LOBBY'})}>{tr('Voltar ao início','Back to home')}</button></div></div>:null}
       {/* 👁️ FANTASMA (28/10, mockup scripts/mockups/espectador.png): faixa fina embaixo, entre o chat e o som — sempre lembrando
           que ele só assiste, por quais olhos, e com o SAIR à mão. */}
       {state.espectador && state.onlineMode === 'online' && (
@@ -18442,7 +18980,7 @@ export function sanitize(state: EscState): EscState {
   const hol = state.hol ? { ...state.hol, tetos: {} } : state.hol
   // 🔨 PREGÃO ABERTO (17/10): mesma regra — os tetos dos robôs (das duas mesas) ficam só no aparelho do dono
   const pa = state.pa ? { ...state.pa, tetos: {}, ...(state.pa.m2 ? { m2: { ...state.pa.m2, tetos: {} } } : {}) } : state.pa
-  return { ...state, careerMuseums:undefined, pendingEnvelopes: {}, tiebreakPending: {}, ...(state.convocacaoEscolhas ? { convocacaoEscolhas: {} } : {}), ...(state.hol ? { hol } : {}), ...(state.pa ? { pa } : {}), ...(state.careerOnline ? {} : SEM_BAGAGEM_DE_CARREIRA) }
+  return { ...state, ...(state.onlineMode==='online'?{careerManagementSince:undefined,careerMatchInjury:undefined,careerNeighborhood:undefined}:{}), careerMuseums:undefined, pendingEnvelopes: {}, tiebreakPending: {}, ...(state.convocacaoEscolhas ? { convocacaoEscolhas: {} } : {}), ...(state.hol ? { hol } : {}), ...(state.pa ? { pa } : {}), ...(state.careerOnline ? {} : SEM_BAGAGEM_DE_CARREIRA) }
 }
 // 🧳 A SALA NÃO LEVA A CARREIRA DE NINGUÉM NA MALA (24/09, sala do Final Boss FC).
 // Diego: *"deu erro, travou a sala, os valores e etc"* — Tocaia, jogo rápido online.
@@ -18460,6 +18998,9 @@ export function sanitize(state: EscState): EscState {
 // carreira dele continua intacta em memória e no save dela. Carreira ONLINE não passa
 // por aqui (lá esses campos são o jogo). Trava: `npm run bagagem`.
 export const SEM_BAGAGEM_DE_CARREIRA: Partial<EscState> = {
+  careerManagementSince:undefined,
+  careerMatchInjury:undefined,
+  careerNeighborhood: undefined,
   cpuSquads: undefined,
   careerScorersAll: undefined,
   careerAssistsAll: undefined,
@@ -18551,3 +19092,6 @@ export function useEsc() {
 }
 
 export type { Action as EscAction }
+
+function privadoCo2(s:EscState):EscState{return {...sanitize(s),pendingEnvelopes:s.pendingEnvelopes,tiebreakPending:s.tiebreakPending,convocacaoEscolhas:s.convocacaoEscolhas}}
+function fotoLeilaoCo2(s:EscState){return {z:pack({...sanitize(s),careerNeighborhood:undefined}),/* 🏘️ o diário do bairro é do aparelho de cada um: não viaja na foto do dono */secreto:{pendingEnvelopes:s.pendingEnvelopes,tiebreakPending:s.tiebreakPending,...(s.convocacaoEscolhas?{convocacaoEscolhas:s.convocacaoEscolhas}:{})}}}

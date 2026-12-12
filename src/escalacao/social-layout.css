@@ -121,3 +121,13 @@ body:has(.ll-social-window) #root>button[aria-label="Ligar som"],body:has(.ll-so
 
 .social-trophy-art{height:48px}.social-trophy-illustration{width:40px;height:48px;display:block;flex:none}
 @media(max-width:760px){.social-trophy-art{height:48px}}
+
+/* 🧍 04/12: o presidente em pé encosta no chão do palco (o padding de baixo some) */
+.social-profile-identity.social-profile-palco{padding-bottom:0!important;align-items:flex-end!important;min-height:0}
+/* 🧍 04/12: o palco ganha luz e chão, e o resumo em blocos do lado do boneco (Diego: "meio cru só o personagem") */
+.social-profile-palco::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 60% 75% at 22% 100%,rgba(255,255,255,.55),transparent 70%),linear-gradient(transparent 78%,rgba(0,0,0,.22))}
+.social-palco-chips{display:flex;flex-direction:column;align-items:flex-start;gap:7px;margin-top:12px}
+.social-palco-chip{display:flex;flex-direction:column;background:#fff;color:#0c0c0c;border:3px solid #0c0c0c;border-radius:11px;box-shadow:2px 2px 0 #0c0c0c;padding:5px 10px;line-height:1.1;max-width:100%}
+.social-palco-chip b{font:800 19px Oswald,sans-serif}
+.social-palco-chip small{font:700 10.5px Arial,sans-serif;color:#555}
+@media(min-width:760px){.social-palco-chips{flex-direction:row;flex-wrap:wrap}.social-palco-chip b{font-size:22px}}

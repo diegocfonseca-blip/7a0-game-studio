@@ -6,426 +6,423 @@ export interface MudancaJogador { data: string; tipo: 'entrou' | 'saiu' | 'nivel
 export const MUDANCAS_JOGADORES: MudancaJogador[] = [
   {
     "tipo": "nivel",
-    "nome": "Jefferson",
-    "baralho": "BR",
-    "de": "bom jogador",
-    "para": "craque",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "nivel",
-    "nome": "Victor",
-    "baralho": "BR",
-    "de": "bom jogador",
-    "para": "craque",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "nivel",
-    "nome": "Sergio Agüero",
+    "nome": "Antoine Griezmann",
     "baralho": "EU",
     "de": "craque",
     "para": "lenda",
-    "data": "2026-11-09"
-  },
-  {
-    "tipo": "nivel",
-    "nome": "Filippo Inzaghi",
-    "baralho": "EU",
-    "de": "craque",
-    "para": "lenda",
-    "data": "2026-11-09"
+    "data": "2026-12-11"
   },
   {
     "tipo": "entrou",
-    "nome": "Neto",
-    "baralho": "EU",
+    "nome": "Hugo Souza",
+    "baralho": "BR",
     "nivel": "bom jogador",
-    "data": "2026-11-10"
+    "data": "2026-12-10"
   },
   {
     "tipo": "entrou",
-    "nome": "Willy Caballero",
-    "baralho": "EU",
-    "nivel": "bom jogador",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Bart Verbruggen",
-    "baralho": "EU",
-    "nivel": "bom jogador",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Neville Southall",
-    "baralho": "EU",
-    "nivel": "craque",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Aaron Ramsdale",
-    "baralho": "EU",
-    "nivel": "bom jogador",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Antonio Valencia",
-    "baralho": "EU",
-    "nivel": "bom jogador",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Luke Shaw",
-    "baralho": "EU",
-    "nivel": "bom jogador",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Ryan Bertrand",
-    "baralho": "EU",
-    "nivel": "bom jogador",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Nathan Aké",
-    "baralho": "EU",
-    "nivel": "bom jogador",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Marc Guéhi",
-    "baralho": "EU",
-    "nivel": "bom jogador",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Jonathan Woodgate",
-    "baralho": "EU",
+    "nome": "Tadeu",
+    "baralho": "BR",
     "nivel": "foi profissional",
-    "data": "2026-11-10"
+    "data": "2026-12-10"
   },
   {
     "tipo": "entrou",
-    "nome": "Matías Almeyda",
-    "baralho": "EU",
+    "nome": "Mayke",
+    "baralho": "BR",
     "nivel": "bom jogador",
-    "data": "2026-11-10"
+    "data": "2026-12-10"
   },
   {
     "tipo": "entrou",
-    "nome": "Javier Pastore",
-    "baralho": "EU",
+    "nome": "Lucas Piton",
+    "baralho": "BR",
     "nivel": "bom jogador",
-    "data": "2026-11-10"
+    "data": "2026-12-10"
   },
   {
     "tipo": "entrou",
-    "nome": "Freddy Guarín",
-    "baralho": "EU",
+    "nome": "Alex Sandro",
+    "baralho": "BR",
     "nivel": "bom jogador",
-    "data": "2026-11-10"
+    "data": "2026-12-10"
   },
   {
     "tipo": "entrou",
-    "nome": "Stefan Effenberg",
-    "baralho": "EU",
+    "nome": "Khellven",
+    "baralho": "BR",
+    "nivel": "bom jogador",
+    "data": "2026-12-10"
+  },
+  {
+    "tipo": "entrou",
+    "nome": "Diogo Barbosa",
+    "baralho": "BR",
+    "nivel": "foi profissional",
+    "data": "2026-12-10"
+  },
+  {
+    "tipo": "entrou",
+    "nome": "Marçal",
+    "baralho": "BR",
+    "nivel": "foi profissional",
+    "data": "2026-12-10"
+  },
+  {
+    "tipo": "entrou",
+    "nome": "Igor Vinícius",
+    "baralho": "BR",
+    "nivel": "foi profissional",
+    "data": "2026-12-10"
+  },
+  {
+    "tipo": "entrou",
+    "nome": "Nathan Silva",
+    "baralho": "BR",
+    "nivel": "foi profissional",
+    "data": "2026-12-10"
+  },
+  {
+    "tipo": "entrou",
+    "nome": "Robert Renan",
+    "baralho": "BR",
+    "nivel": "foi profissional",
+    "data": "2026-12-10"
+  },
+  {
+    "tipo": "entrou",
+    "nome": "Ignácio",
+    "baralho": "BR",
+    "nivel": "foi profissional",
+    "data": "2026-12-10"
+  },
+  {
+    "tipo": "entrou",
+    "nome": "De la Cruz",
+    "baralho": "BR",
     "nivel": "craque",
-    "data": "2026-11-10"
+    "data": "2026-12-10"
   },
   {
     "tipo": "entrou",
-    "nome": "Andreas Möller",
-    "baralho": "EU",
+    "nome": "Nacho Fernández",
+    "baralho": "BR",
     "nivel": "craque",
-    "data": "2026-11-10"
+    "data": "2026-12-10"
   },
   {
     "tipo": "entrou",
-    "nome": "Mehmet Scholl",
-    "baralho": "EU",
+    "nome": "Zé Rafael",
+    "baralho": "BR",
     "nivel": "bom jogador",
-    "data": "2026-11-10"
+    "data": "2026-12-10"
   },
   {
     "tipo": "entrou",
-    "nome": "Bernd Schuster",
-    "baralho": "EU",
-    "nivel": "craque",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Juan Carlos Valerón",
-    "baralho": "EU",
-    "nivel": "craque",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Joaquín",
-    "baralho": "EU",
+    "nome": "Aníbal Moreno",
+    "baralho": "BR",
     "nivel": "bom jogador",
-    "data": "2026-11-10"
+    "data": "2026-12-10"
   },
   {
     "tipo": "entrou",
-    "nome": "Fernando Chalana",
-    "baralho": "EU",
-    "nivel": "craque",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Marcelinho Paraíba",
-    "baralho": "EU",
+    "nome": "Erick Pulgar",
+    "baralho": "BR",
     "nivel": "bom jogador",
-    "data": "2026-11-10"
+    "data": "2026-12-10"
   },
   {
     "tipo": "entrou",
-    "nome": "Amadou Onana",
-    "baralho": "EU",
+    "nome": "Gregore",
+    "baralho": "BR",
     "nivel": "bom jogador",
-    "data": "2026-11-10"
+    "data": "2026-12-10"
   },
   {
     "tipo": "entrou",
-    "nome": "James Rodríguez",
-    "baralho": "EU",
-    "nivel": "craque",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "James Milner",
-    "baralho": "EU",
+    "nome": "Zaracho",
+    "baralho": "BR",
     "nivel": "bom jogador",
-    "data": "2026-11-10"
+    "data": "2026-12-10"
   },
   {
     "tipo": "entrou",
-    "nome": "Mikel Arteta",
-    "baralho": "EU",
+    "nome": "Payet",
+    "baralho": "BR",
     "nivel": "bom jogador",
-    "data": "2026-11-10"
+    "data": "2026-12-10"
   },
   {
     "tipo": "entrou",
-    "nome": "Harry Kewell",
-    "baralho": "EU",
+    "nome": "Martinelli",
+    "baralho": "BR",
     "nivel": "bom jogador",
-    "data": "2026-11-10"
+    "data": "2026-12-10"
   },
   {
     "tipo": "entrou",
-    "nome": "Kalvin Phillips",
-    "baralho": "EU",
+    "nome": "Saúl Ñíguez",
+    "baralho": "BR",
     "nivel": "bom jogador",
-    "data": "2026-11-10"
+    "data": "2026-12-10"
   },
   {
     "tipo": "entrou",
-    "nome": "Rúben Neves",
-    "baralho": "EU",
+    "nome": "Matheus Henrique",
+    "baralho": "BR",
     "nivel": "bom jogador",
-    "data": "2026-11-10"
+    "data": "2026-12-10"
   },
   {
     "tipo": "entrou",
-    "nome": "Douglas Luiz",
-    "baralho": "EU",
+    "nome": "Caio Alexandre",
+    "baralho": "BR",
     "nivel": "bom jogador",
-    "data": "2026-11-10"
+    "data": "2026-12-10"
   },
   {
     "tipo": "entrou",
-    "nome": "James Maddison",
-    "baralho": "EU",
+    "nome": "Terans",
+    "baralho": "BR",
     "nivel": "bom jogador",
-    "data": "2026-11-10"
+    "data": "2026-12-10"
   },
   {
     "tipo": "entrou",
-    "nome": "Eberechi Eze",
-    "baralho": "EU",
+    "nome": "Erick",
+    "baralho": "BR",
     "nivel": "bom jogador",
-    "data": "2026-11-10"
+    "data": "2026-12-10"
   },
   {
     "tipo": "entrou",
-    "nome": "Weston McKennie",
-    "baralho": "EU",
+    "nome": "Lucas Evangelista",
+    "baralho": "BR",
     "nivel": "bom jogador",
-    "data": "2026-11-10"
+    "data": "2026-12-10"
   },
   {
     "tipo": "entrou",
-    "nome": "Lisandro López",
-    "baralho": "EU",
+    "nome": "Battaglia",
+    "baralho": "BR",
     "nivel": "bom jogador",
-    "data": "2026-11-10"
+    "data": "2026-12-10"
   },
   {
     "tipo": "entrou",
-    "nome": "Jackson Martínez",
-    "baralho": "EU",
+    "nome": "Lucas Romero",
+    "baralho": "BR",
     "nivel": "bom jogador",
-    "data": "2026-11-10"
+    "data": "2026-12-10"
   },
   {
     "tipo": "entrou",
-    "nome": "Duván Zapata",
-    "baralho": "EU",
+    "nome": "Christian",
+    "baralho": "BR",
     "nivel": "bom jogador",
-    "data": "2026-11-10"
+    "data": "2026-12-10"
   },
   {
     "tipo": "entrou",
-    "nome": "Muriel",
-    "baralho": "EU",
+    "nome": "Pablo Maia",
+    "baralho": "BR",
+    "nivel": "promessa",
+    "data": "2026-12-10"
+  },
+  {
+    "tipo": "entrou",
+    "nome": "Rodrigo Nestor",
+    "baralho": "BR",
+    "nivel": "promessa",
+    "data": "2026-12-10"
+  },
+  {
+    "tipo": "entrou",
+    "nome": "Patrick de Paula",
+    "baralho": "BR",
+    "nivel": "promessa",
+    "data": "2026-12-10"
+  },
+  {
+    "tipo": "entrou",
+    "nome": "Gabriel Menino",
+    "baralho": "BR",
+    "nivel": "promessa",
+    "data": "2026-12-10"
+  },
+  {
+    "tipo": "entrou",
+    "nome": "Alexsander",
+    "baralho": "BR",
+    "nivel": "promessa",
+    "data": "2026-12-10"
+  },
+  {
+    "tipo": "entrou",
+    "nome": "Igor Gomes",
+    "baralho": "BR",
+    "nivel": "foi profissional",
+    "data": "2026-12-10"
+  },
+  {
+    "tipo": "entrou",
+    "nome": "Matías Rojas",
+    "baralho": "BR",
+    "nivel": "foi profissional",
+    "data": "2026-12-10"
+  },
+  {
+    "tipo": "entrou",
+    "nome": "Medel",
+    "baralho": "BR",
+    "nivel": "foi profissional",
+    "data": "2026-12-10"
+  },
+  {
+    "tipo": "entrou",
+    "nome": "Thaciano",
+    "baralho": "BR",
+    "nivel": "foi profissional",
+    "data": "2026-12-10"
+  },
+  {
+    "tipo": "entrou",
+    "nome": "Alex Santana",
+    "baralho": "BR",
+    "nivel": "foi profissional",
+    "data": "2026-12-10"
+  },
+  {
+    "tipo": "entrou",
+    "nome": "Savarino",
+    "baralho": "BR",
     "nivel": "bom jogador",
-    "data": "2026-11-10"
+    "data": "2026-12-10"
   },
   {
     "tipo": "entrou",
-    "nome": "Rafael Borré",
-    "baralho": "EU",
+    "nome": "Júnior Santos",
+    "baralho": "BR",
     "nivel": "bom jogador",
-    "data": "2026-11-10"
+    "data": "2026-12-10"
   },
   {
     "tipo": "entrou",
-    "nome": "Enner Valencia",
-    "baralho": "EU",
+    "nome": "Samuel Lino",
+    "baralho": "BR",
     "nivel": "bom jogador",
-    "data": "2026-11-10"
+    "data": "2026-12-10"
   },
   {
     "tipo": "entrou",
-    "nome": "Karl-Heinz Riedle",
-    "baralho": "EU",
+    "nome": "Canobbio",
+    "baralho": "BR",
     "nivel": "bom jogador",
-    "data": "2026-11-10"
+    "data": "2026-12-10"
   },
   {
     "tipo": "entrou",
-    "nome": "Kevin Kurányi",
-    "baralho": "EU",
+    "nome": "Diego Costa",
+    "baralho": "BR",
     "nivel": "bom jogador",
-    "data": "2026-11-10"
+    "data": "2026-12-10"
   },
   {
     "tipo": "entrou",
-    "nome": "Roy Makaay",
-    "baralho": "EU",
-    "nivel": "craque",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Diego Tristán",
-    "baralho": "EU",
-    "nivel": "craque",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Aritz Aduriz",
-    "baralho": "EU",
+    "nome": "Lucero",
+    "baralho": "BR",
     "nivel": "bom jogador",
-    "data": "2026-11-10"
+    "data": "2026-12-10"
   },
   {
     "tipo": "entrou",
-    "nome": "Pauleta",
-    "baralho": "EU",
+    "nome": "Moisés",
+    "baralho": "BR",
     "nivel": "bom jogador",
-    "data": "2026-11-10"
+    "data": "2026-12-10"
   },
   {
     "tipo": "entrou",
-    "nome": "Nuno Gomes",
-    "baralho": "EU",
+    "nome": "Mendoza",
+    "baralho": "BR",
     "nivel": "bom jogador",
-    "data": "2026-11-10"
+    "data": "2026-12-10"
   },
   {
     "tipo": "entrou",
-    "nome": "Jonas",
-    "baralho": "EU",
-    "nivel": "craque",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Antonio Di Natale",
-    "baralho": "EU",
-    "nivel": "craque",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Evanilson",
-    "baralho": "EU",
+    "nome": "Serna",
+    "baralho": "BR",
     "nivel": "bom jogador",
-    "data": "2026-11-10"
+    "data": "2026-12-10"
   },
   {
     "tipo": "entrou",
-    "nome": "Trevor Francis",
-    "baralho": "EU",
-    "nivel": "craque",
-    "data": "2026-11-10"
-  },
-  {
-    "tipo": "entrou",
-    "nome": "Raúl Jiménez",
-    "baralho": "EU",
+    "nome": "Rafael Navarro",
+    "baralho": "BR",
     "nivel": "bom jogador",
-    "data": "2026-11-10"
+    "data": "2026-12-10"
   },
   {
     "tipo": "entrou",
-    "nome": "Adama Traoré",
-    "baralho": "EU",
-    "nivel": "bom jogador",
-    "data": "2026-11-10"
+    "nome": "Marcos Leonardo",
+    "baralho": "BR",
+    "nivel": "promessa",
+    "data": "2026-12-10"
   },
   {
     "tipo": "entrou",
-    "nome": "Ivan Toney",
-    "baralho": "EU",
-    "nivel": "bom jogador",
-    "data": "2026-11-10"
+    "nome": "Gabriel Veron",
+    "baralho": "BR",
+    "nivel": "promessa",
+    "data": "2026-12-10"
   },
   {
     "tipo": "entrou",
-    "nome": "Bryan Mbeumo",
-    "baralho": "EU",
-    "nivel": "bom jogador",
-    "data": "2026-11-10"
+    "nome": "Kauã Elias",
+    "baralho": "BR",
+    "nivel": "promessa",
+    "data": "2026-12-10"
   },
   {
     "tipo": "entrou",
-    "nome": "Igor Thiago",
-    "baralho": "EU",
-    "nivel": "bom jogador",
-    "data": "2026-11-10"
+    "nome": "Breno Lopes",
+    "baralho": "BR",
+    "nivel": "foi profissional",
+    "data": "2026-12-10"
   },
   {
     "tipo": "entrou",
-    "nome": "Richarlison",
-    "baralho": "EU",
-    "nivel": "bom jogador",
-    "data": "2026-11-10"
+    "nome": "Eduardo Vargas",
+    "baralho": "BR",
+    "nivel": "foi profissional",
+    "data": "2026-12-10"
+  },
+  {
+    "tipo": "entrou",
+    "nome": "Pedro Raul",
+    "baralho": "BR",
+    "nivel": "foi profissional",
+    "data": "2026-12-10"
+  },
+  {
+    "tipo": "entrou",
+    "nome": "Douglas Costa",
+    "baralho": "BR",
+    "nivel": "foi profissional",
+    "data": "2026-12-10"
+  },
+  {
+    "tipo": "entrou",
+    "nome": "Eduardo Sasha",
+    "baralho": "BR",
+    "nivel": "foi profissional",
+    "data": "2026-12-10"
+  },
+  {
+    "tipo": "entrou",
+    "nome": "Thiago Borbas",
+    "baralho": "BR",
+    "nivel": "foi profissional",
+    "data": "2026-12-10"
   }
 ]

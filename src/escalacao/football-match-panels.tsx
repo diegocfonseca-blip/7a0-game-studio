@@ -5,7 +5,7 @@ import {useFootballMatchNavigation} from './football-match-navigation'
 import {tr} from './lang'
 import {PrateleiraRivalidades,type AmigoRival} from './rivalidades-sala'
 import {useRetrospecto} from './retrospecto'
-import {rivalryOf} from './store'
+import {rivalryOf,futsalAtivo} from './store'
 import type {Retro} from './retrospecto'
 import {footballNextFixture} from './football-round-status'
 
@@ -69,7 +69,7 @@ export function FootballOpponentBrowser({teams}:{teams:{id:number;name:string;pi
 }
 
 export function FootballTeamPanel({editable,children}:{editable:boolean;children:ReactNode}){
- return <OwnerSlot name="lineup"><section className="fp-team-panel" aria-label={tr('Sua escalação','Your lineup')}><header><small>{tr('SEU TIME','YOUR TEAM')}</small><h2>{tr('OS SEUS ONZE','YOUR STARTING ELEVEN')}</h2><p>{editable?tr('Troque titulares e formação pelas regras deste modo. Vale para o próximo jogo.','Change starters and formation under this mode’s rules. Applies to the next match.'):tr('Nesta sala os onze são fixos. Consulte os jogadores na aba Elenco.','The starting eleven is fixed in this room. View players in Squad.')}</p></header>{children}</section></OwnerSlot>
+ return <OwnerSlot name="lineup"><section className="fp-team-panel" aria-label={tr('Sua escalação','Your lineup')}><header><small>{tr('SEU TIME','YOUR TEAM')}</small><h2>{futsalAtivo()?tr('OS SEUS CINCO','YOUR STARTING FIVE'):tr('OS SEUS ONZE','YOUR STARTING ELEVEN')}</h2><p>{futsalAtivo()?tr('Goleiro + 2 da Defesa + 2 do Ataque. Troque a formação aqui embaixo: fechado segura mais, pra cima ataca mais.','Keeper + 2 Defence + 2 Attack. Change the shape below: locked defends more, all-out attacks more.'):editable?tr('Troque titulares e formação pelas regras deste modo. Vale para o próximo jogo.','Change starters and formation under this mode’s rules. Applies to the next match.'):tr('Os onze são fixos. Consulte os jogadores na aba Elenco.','The starting eleven is fixed. View players in Squad.')}</p></header>{children}</section></OwnerSlot>
 }
 export function FootballSummaryPlacement({children}:{children:ReactNode}){
  return useOwnerFootballPilot()?<OwnerSlot name="summary">{children}</OwnerSlot>:<>{children}</>
@@ -122,7 +122,7 @@ export function FootballCompetitionRivals({state,results,finished,round,fixtures
  const nextGame=scheduled&&nextClub?{...scheduled,opponent:nextClub.teamName||nextClub.name,friend}:null
  const proximo=scheduled&&friend?{amigo:friend,rodada:scheduled.round,daqui:scheduled.round-round}:null
  const duels=finished?results.filter(r=>(r.homeId===you.id||r.awayId===you.id)&&amigos.some(a=>a.id===(r.homeId===you.id?r.awayId:r.homeId))).map(r=>({key:`${state.roomId}:${state.seed}:${state.screen}:${state.seasonNo}:${round}:${r.homeId}:${r.awayId}`,uid:uid(r.homeId===you.id?r.awayId:r.homeId),name:amigos.find(a=>a.id===(r.homeId===you.id?r.awayId:r.homeId))?.time??'',for:r.homeId===you.id?r.hg:r.ag,against:r.homeId===you.id?r.ag:r.hg,season:state.seasonNo??1,round})):[]
- return <><OwnerSlot name="next-rival"><FootballNextOpponent game={nextGame} mapa={mapa} meuTime={you.teamName}/></OwnerSlot><OwnerSlot name="rivals"><section className="ov3-rivalries"><FootballNextOpponent game={nextGame} mapa={mapa} meuTime={you.teamName}/><PrateleiraRivalidades amigos={amigos} mapa={mapa} proximo={proximo} meuTime={you.teamName} hideNext/><FootballRivalHistory youUid={uid(you.id)} amigos={amigos} mapa={mapa} proximo={proximo} duels={duels}/></section></OwnerSlot></>
+ return <><OwnerSlot name="next-rival"><FootballNextOpponent game={nextGame} mapa={mapa} meuTime={you.teamName}/></OwnerSlot><OwnerSlot name="rivals"><section className="ov3-rivalries"><PrateleiraRivalidades amigos={amigos} mapa={mapa} proximo={proximo} meuTime={you.teamName} hideNext classico/><FootballRivalHistory youUid={uid(you.id)} amigos={amigos} mapa={mapa} proximo={proximo} duels={duels}/></section></OwnerSlot></>
 }
 
 export function FootballDesktopLeaders({state,finished}:{state:import('./types').EscState;finished:boolean}){

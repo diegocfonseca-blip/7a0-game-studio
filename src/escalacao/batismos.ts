@@ -88,7 +88,13 @@ export const BATISMOS: Batismo[] = [
   { clube: 'Ceará SP Club', tipo: 'batismo', fundador: null, manto: ['#060606', '#F3F4F4'] }, // 👑⚫ Várzea (19/11) — lucasnicodemosqq, batismo, no assento do bot Barcelona da Vila. Preto e branco medidos na camisa — o MESMO par do `manto.ts`.
   { clube: 'Império FC', tipo: 'batismo', fundador: null, manto: ['#F8F3F0', '#0A0703'] }, // 👑🦡 Várzea (20/11) — leodicasttro, batismo, no assento do bot Juventude do Churrasco. Branco e preto medidos na camisa — o MESMO par do `manto.ts`.
   { clube: 'Tunaldo FC', tipo: 'batismo', fundador: null, manto: ['#0F0F0F', '#706F6F'] }, // ⚫⚓ Várzea (22/11) — faertes9, batismo, no assento do bot Espeto Corrido FC. Preto e cinza medidos na camisa — o MESMO par do `manto.ts`.
-  { clube: 'Lavras FC', tipo: 'batismo', fundador: null, manto: ['#0A0806', '#F3AD03'] }, // 🐆👑 Várzea (16/11) — hugopereirabrito, batismo, no assento do bot Galáticos do Bairro. Preto e dourado medidos na camisa — o MESMO par do `manto.ts`.
+  { clube: 'Vila Yolanda FC', tipo: 'batismo', fundador: 107, manto: ['#025221', '#F2F2F1'] }, // 🐷💚 Várzea (30/11) — vf291204, plano Fundador, no assento do bot Boleiros da Brisa. Verde e branco medidos na camisa.
+  { clube: 'Sporting Alagoas', tipo: 'batismo', fundador: null, manto: ['#013311', '#10B810'] }, // 🦅💚 Várzea (11/12) — marcelinho77augusto77, Batismo (Pix), no assento do bot Campo de Terra SC. Verde-escuro e verde-claro das listras medidos na camisa — o MESMO par do `manto.ts`.
+  { clube: 'Femininos FC', tipo: 'batismo', fundador: 108, manto: ['#140F0B', '#F8B703'] }, // 👑🍷 Várzea (02/12) — matheusferrettia, plano Fundador (manual), no assento do bot Society do Zé. Preto e dourado medidos na camisa — o MESMO par do `manto.ts`.
+  { clube: 'Sport Clube Betasso', tipo: 'batismo', fundador: 106, manto: ['#890329', '#F7F4F4'] }, // 🎸👑 Várzea (23/11) — caiomooca2013, plano Fundador, no assento do bot Falta Técnica FC. Grená e branco medidos na camisa — o MESMO par do `manto.ts`.
+  { clube: 'Pirituba SF', tipo: 'batismo', fundador: 105, manto: ['#0199F6', '#FC22BC'] }, // 🐸👑 Várzea (23/11) — pedrosilveira0810, plano Fundador, no assento do bot Doze Contra Onze. Azul e rosa medidos na camisa — o MESMO par do `manto.ts`.
+  { clube: 'Lavras FC', tipo: 'batismo', fundador: null, manto: ['#0A0806', '#F3AD03'] }, // 🐆👑 Várzea (26/11) — lavrasfc.pro, batismo por exceção do Diego (mesma arte do Eight8 FC), no assento do bot Canelada Real.
+  { clube: 'Eight8 FC', tipo: 'batismo', fundador: null, manto: ['#0A0806', '#F3AD03'] }, // 🐆👑 Várzea (16/11) — hugopereirabrito, batismo, no assento do bot Galáticos do Bairro. Preto e dourado medidos na camisa — o MESMO par do `manto.ts`.
   { clube: 'Piranhão FC', tipo: 'batismo', fundador: 96, manto: ['#100F0E', '#E2E1E1'] }, // 🐟🏛️ Série D (29/10) — bruno.cunha2007, plano Fundador, no assento do bot Continental Real. Preto e branco medidos na camisa — o MESMO par do `manto.ts`.
   { clube: 'Goti FC', tipo: 'batismo', fundador: null, manto: ['#FCF9F9', '#D70506'] }, // 👑😴 (11/11) — klebim877; joga na sala do K9, sem vaga na pirâmide. Branco e vermelho medidos na camisa — o MESMO par do `manto.ts`.
   { clube: 'Calabresos FC', tipo: 'batismo', fundador: null, manto: ['#16100E', '#C71D07'] }, // 👑🌭 (11/11) — silviovicente87; joga na sala do K9, sem vaga na pirâmide. Preto e vermelho medidos na camisa — o MESMO par do `manto.ts`.
@@ -159,6 +165,7 @@ export const BATISMOS: Batismo[] = [
   { clube: 'Esqueceram do Lluch', tipo: 'batismo', fundador: 50, manto: ['#C00018', '#111111'] },
   { clube: 'La Bestia Negra', tipo: 'batismo', fundador: 51, manto: ['#011B8A', '#E8E8EB'] },
   { clube: 'SC Ferrari', tipo: 'batismo', fundador: 52, manto: ['#C2452F', '#141414'] },
+  { clube: 'Daddy & Alice', tipo: 'socio', fundador: 33, manto: ['#750B73', '#1C0A19'] }, // 🎩🐇 (10/12) — nome curto por ordem do Diego ("Daddy & Alice apenas"; o escudo e a gala dizem "in Borderland") — mickael.mearepresentacoes, Fundador nº33 desde 08/08 (ex-Dérick FC); clube próprio SEM assento na pirâmide, igual ao Futpoint
   { clube: 'Futpoint FC', tipo: 'socio', fundador: 93, manto: ['#181818', '#B89040'] },
   { clube: 'Internacional de Madrid', tipo: 'batismo', fundador: 69, manto: ['#A90605', '#FCF6F1'] },
   { clube: 'Fridão FC', tipo: 'batismo', fundador: 72, manto: ['#161616', '#D5D5D5'] },

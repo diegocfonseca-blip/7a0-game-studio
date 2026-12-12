@@ -12,10 +12,14 @@ import { LojaButton } from './loja-clube' // 🔥 30/10: "Ver planos" do recado 
 import { COMUNIDADE_LINK } from './comunidade'
 import { setSoundAllowed, isMuted, toggleMuted, onSoundChange, playCoin } from './sound'
 import { EscIntro, EscSetup, EscStreamIntro, EscAuction, EscMonte, EscCerimonia, EscSeason, EscLiberta, EscChampions, EscEnd, EscAlbum, EscRanking, GameFooter, ChatWidget } from './screens'
+import { SaveDialogs } from './salvamento/dialogs'
 import { EscLobby } from './lobby'
 import { EspectadorEspera } from './espectador-ui'
 import { EscConvocacaoClubes } from './convocacao-clubes' // 🧱 leilão de clubes (em teste)
 import { useSport, useSportUnlocked, SPORT_BRAND } from './sport'
+import {useOwnerPresentation} from './online-preview'
+import {useFormula1Selected} from './formula1-entry'
+const Formula1Lazy=lazy(pedaco(()=>import('./formula1/game')))
 import { hadLogin } from './apoio'
 import { testaEscrita, medeStorage, guardaStorage, type ProbeStorage } from '../storage-guard' // 🧹 sessão que cai por armazenamento cheio (21/09)
 import { AdminPanel } from './admin'
@@ -33,6 +37,7 @@ import { pedaco } from './recarga'
 const PokemonLigaLazy = lazy(pedaco(() => import('./pokemon-liga'))) // ⚡ modo Pokémon (25/10, só a conta do Diego)
 const LigaDraftLazy = lazy(pedaco(() => import('./liga-draft-tela').then(m => ({ default: m.EscLigaDraft }))))
 import { AvisosAmigos, EVENTO_ENTRAR_SALA } from './amigos'
+import { CelularTuiter } from './tuiter-legends' // 🐤📱 03/12: Tuiter Legends no celular do presidente (só a conta do Diego por enquanto)
 
 // 👥 19/10: avisos dos amigos (convite pra sala, quem entrou online) em qualquer tela — menos no meio de partida/leilão —
 // e a ponte do "Entrar na sala": se o online não está aberto, abre; o lobby lê o código guardado e entra sozinho.
@@ -46,7 +51,7 @@ function AmigosGlobal() {
     window.addEventListener(EVENTO_ENTRAR_SALA, h)
     return () => window.removeEventListener(EVENTO_ENTRAR_SALA, h)
   }, [dispatch])
-  return <AvisosAmigos ocupado={!TELAS_LIVRES.has(state.screen)} />
+  return <><AvisosAmigos ocupado={!TELAS_LIVRES.has(state.screen)} /><CelularTuiter tela={state.screen} /></>
 }
 
 /** 🏆⚔️ o aviso de fim de semana (técnico no pódio / clã no pódio) — em qualquer tela, menos no meio do pregão */
@@ -81,7 +86,9 @@ function EsperaBaralhoOficial() {
 
 function Router() {
   const { state, leaveRoom } = useEsc()
+  const formula1=useFormula1Selected(),formula1Allowed=useOwnerPresentation()
   useEffect(() => { window.scrollTo(0, 0) }, [state.screen, state.sectorIdx, state.phase])
+  if(state.screen==='intro'&&formula1&&formula1Allowed)return <Suspense fallback={<p className="p-6">Preparando o paddock…</p>}><Formula1Lazy/></Suspense>
   if (state.oficial && state.careerOnline && !baralhoOficial() && state.screen !== 'intro' && state.screen !== 'lobby' && state.screen !== 'setup') return <EsperaBaralhoOficial />
   // 👁️ FANTASMA entre um leilão e outro (o dono voltou pra sala de espera): fica na espera dele, nunca na home nem na lista
   if (state.espectador && state.onlineMode === 'online' && state.roomId && (state.screen === 'lobby' || state.screen === 'intro'))
@@ -379,7 +386,7 @@ function SoundGate() {
   const on = !isMuted()
   return (
     <button onClick={() => { toggleMuted(); if (!isMuted()) playCoin() }} aria-label={on ? 'Desligar som' : 'Ligar som'}
-      style={{ position: 'fixed', bottom: 10, right: 10, zIndex: 99998, width: 44, height: 44, borderRadius: 999, border: '3px solid #0C0C0C', background: on ? '#F5B301' : '#fff', boxShadow: '0 3px 10px rgba(0,0,0,.3)', fontSize: 19, cursor: 'pointer', lineHeight: 1 }}>
+      style={{ position: 'fixed', bottom: 10, right: 10, zIndex: 99998, width: 38, height: 38, borderRadius: 999, border: '3px solid #0C0C0C', background: on ? '#F5B301' : '#fff', boxShadow: '0 3px 10px rgba(0,0,0,.3)', fontSize: 16, opacity: .92, /* 05/12: menor, pra cobrir menos os botões do canto */ cursor: 'pointer', lineHeight: 1 }}>
       {on ? '🔊' : '🔇'}
     </button>
   )
@@ -564,6 +571,7 @@ export default function EscalacaoGame() {
       <TelaSenhaNova />
       <NotaDeRecarga />
       <EscProvider>
+        <SaveDialogs />
         <SportTitle />
         <MaintenanceBanner />
         <SessionExpiredBanner />

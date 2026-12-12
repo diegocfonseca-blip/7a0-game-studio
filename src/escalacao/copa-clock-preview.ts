@@ -1,6 +1,7 @@
 import {useCallback,useEffect,useRef,useState} from 'react'
 import {supabase} from '../lib/supabase'
 import {PASSO_COPA,passoRodaBola,respiroAntes,RESUMO_MS,passoComResumo} from './copa-passos'
+import {finalSegura} from './cenas-sala'
 import {doisDDoPasso} from './campo2d-modo'
 import {usePreparaTroca2D} from './troca2d-copa'
 import * as naTela from './penaltis-na-tela'
@@ -16,7 +17,7 @@ export function clockMinute(row:CopaClockRow,now:number){
 /** 🎬 segundos que faltam pra bola rolar no próximo passo (null = sem contagem: rodando, manual ou passo que não roda bola) */
 export function aberturaSegundos(row:CopaClockRow,now:number):number|null{
  if(row.running||row.manual||row.step>=PASSO_COPA.FIM||!passoRodaBola(row.step+1))return null
- return Math.max(0,Math.ceil((Date.parse(row.updated_at)+respiroAntes(true,row.step,passoComResumo(row.step+1))-now)/1000))
+ return Math.max(0,Math.ceil((Date.parse(row.updated_at)+respiroAntes(true,row.step,passoComResumo(row.step+1),row.step+1===PASSO_COPA.FINAL)-now)/1000))
 }
 /** ✅❌ ainda está nos 5s do RESUMO da fase que fechou (antes da abertura)? Vale no manual também: o resumo é só leitura. */
 export function resumoAberto(row:CopaClockRow,now:number):boolean{
@@ -41,7 +42,8 @@ export function dueClockCommand(row:CopaClockRow,now:number,doisD=false,extraPre
  if(row.running){const due=fimDoPassoMs(row,doisD,extraPrecisa);return now>=due&&!seguraPelaDisputa(due,now)?'finish':null}
  // o último passo é a cerimônia (`PASSO_COPA.FIM`); o banco tem a mesma trava
  // 🎬 antes de passo que roda bola, 5s de abertura (copa-passos.ts)
- return !row.manual&&row.step<PASSO_COPA.FIM&&now>=Date.parse(row.updated_at)+respiroAntes(passoRodaBola(row.step+1),row.step,passoComResumo(row.step+1))?'next':null
+ // 🚌⏸️ 02/12: antes da FINAL, 8 s e o dono ainda espera os ônibus acabarem (ou ele pular) — `finalSegura`, cenas-sala.tsx
+ return !row.manual&&row.step<PASSO_COPA.FIM&&now>=Date.parse(row.updated_at)+respiroAntes(passoRodaBola(row.step+1),row.step,passoComResumo(row.step+1),row.step+1===PASSO_COPA.FINAL)&&!finalSegura()?'next':null
 }
 
 export function useCopaClockPreview(enabled:boolean,roomId:string,edicao:number,seed:number,isHost:boolean,extraForStep:(step:number)=>number,doisD=false):CopaClockController|undefined{
@@ -71,7 +73,8 @@ export function useCopaClockPreview(enabled:boolean,roomId:string,edicao:number,
   generation.current++;current.current=null;setRow(null);setLoading(true);inFlight.current=false;setError('')
   if(!enabled)return
   void rpc(isHost?'init':'read')
-  const poll=setInterval(()=>{void rpc(isHost&&!current.current?'init':'read')},2000)
+  // 📡 02/12 (vigia): aba escondida não pergunta (o 'visibilitychange' lê ao voltar) e a Copa que ACABOU (último passo, parada) também não
+  const poll=setInterval(()=>{if(document.hidden)return;const r=current.current;if(r&&!r.running&&r.step>=PASSO_COPA.FIM)return;void rpc(isHost&&!current.current?'init':'read')},2000)
   const refresh=()=>{void rpc('read')}
   window.addEventListener('online',refresh);document.addEventListener('visibilitychange',refresh)
   return()=>{generation.current++;clearInterval(poll);window.removeEventListener('online',refresh);document.removeEventListener('visibilitychange',refresh)}

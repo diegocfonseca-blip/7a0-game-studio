@@ -1,4 +1,10 @@
+import type {RivalStory} from './career-living-model'
+import {useQuadroCena} from './cenas-bairro-playback'
+import {repetirCenaCentral,useCenaCentral} from './cena-central-playback'
+import {pedidoCena,DURACAO_CENA} from './cenas-bairro-model'
+import {pedeVistaDoMapa} from './controle-partida-mapa'
 import {useCareerVisualV2} from './career-visual-v2'
+import { JanelaConta } from './conta'
 import {CareerCentralGuide} from './career-start-guide'
 // ─── 📺 CENTRAL LEGENDS — a home do modo carreira (03/10) ────────────────────
 //
@@ -17,7 +23,7 @@ import {CareerCentralGuide} from './career-start-guide'
 //   📊 a TABELA resumida e a 🗓️ AGENDA das copas. Tocar leva pra aba certa.
 // Tudo que aparece aqui JÁ apareceu em outra aba — a Central não sabe de nada
 // que a tela não saiba. 🔒 Só a conta do Diego vê (`useCentralCarreira`).
-import { Component, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { Component, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { JanelaNuvemPlanos } from './nuvem-planos' // ☁️ 19/10: salvar sem plano → os planos
 import { CardColetiva, FotoLendas, type CardColetivaProps } from './coletiva-ui' // 🎙️ coletiva de imprensa (19/10)
 import { Escudo } from './escudos'
@@ -38,6 +44,7 @@ import './central.css'
 
 const INK = '#0C0C0C', GOLD = '#FFC400', CREME = '#F4ECD6', RED = '#E8503A'
 const OSW = { fontFamily: 'Oswald, sans-serif', fontWeight: 700 as const, textTransform: 'uppercase' as const }
+const CenaContratacaoCentral=lazy(()=>import('./cena-contratacao-central'))
 const G_OURO = 'linear-gradient(160deg,#FFE79A,#FFC400 40%,#E8A200 70%,#FFDD70)'
 
 export type CentralJogo = { h: string; a: string; hg: number; ag: number; hId: number; aId: number }
@@ -45,13 +52,14 @@ export type CentralArte = 'estadio' | 'copaBr' | 'copaLeg' | 'super' | 'liberta'
 /** 🗓️ 18/11: a agenda é a lista dos PRÓXIMOS JOGOS do seu clube — data, competição, fase e adversário (`casa` null = mata-mata, ida e volta) */
 /** a agenda de antes de 18/11 (copas e Copa do Mundo) — quem ainda não tem a Central nova */
 export type CentralAgendaVelha = { arte: 'copaBr' | 'copaLeg' | 'liberta' | 'mundo'; titulo: [string, string]; sub: [string, string] }
-export type CentralAgenda = { dia: number; comp: [string, string]; fase?: string; /** 📍 onde é o jogo: o estádio do mandante (em casa: "no seu estádio · <nome>") — Diego 18/11 quer o nome nos dois casos */ onde?: string; adv: string; casa: boolean | null; arte?: 'copaBr' | 'liberta' }
+export type CentralAgenda = { /** ⚔️ 03/12 carreira online: o rival é clube de GENTE da turma (+ retrospecto V/E/D da coletiva) */ classico?: boolean; h2h?: [number, number, number]; dia: number; comp: [string, string]; fase?: string; /** 📍 onde é o jogo: o estádio do mandante (em casa: "no seu estádio · <nome>") — Diego 18/11 quer o nome nos dois casos */ onde?: string; adv: string; casa: boolean | null; arte?: 'copaBr' | 'liberta' }
 export type RaioX = {
   nome: string
   formacao: string
   estilo: string
   top: { nome: string; club: string; year: number; fame: number }[]
   forma?: string
+  historicoIndisponivel?:boolean
   cansaco?: { cansados: number; lesionados: number; poupados: number } | null
 }
 const CATEG = (f: number, en: boolean) => f >= 5 ? (en ? '👑 Legend' : '👑 Lenda') : f === 4 ? (en ? '⭐ Star' : '⭐ Craque') : f >= 2 ? (en ? '🎯 Good' : '🎯 Bom') : (en ? '🪵 Pro' : '🪵 Profissional')
@@ -69,7 +77,7 @@ function CartaoRaioX({ r }: { r: RaioX }) {
     <div className="ll-central-card ll-c-raiox" style={{ background: CREME, color: INK }}>
       <Cabecalho titulo={t('🔎 Raio-X do adversário', '🔎 Opponent scouting')} sub={r.nome} />
       {lin(t('Formação', 'Formation'), <>{r.formacao} <span style={{ color: '#6a6250', fontWeight: 700 }}>· {r.estilo}</span></>)}
-      {lin(t('Últimos 5', 'Last 5'), r.forma ? <Forma f={r.forma} /> : <span style={{ color: '#888' }}>{t('ainda não jogou', 'no games yet')}</span>)}
+      {lin(t('Últimos 5', 'Last 5'), r.forma ? <Forma f={r.forma} /> : <span style={{ color: '#888' }}>{r.historicoIndisponivel?t('não disponível nesta competição','unavailable for this competition'):t('ainda não jogou', 'no games yet')}</span>)}
       {c && lin(t('Cansaço', 'Fitness'), c.cansados + c.lesionados + c.poupados === 0
         ? <span style={{ color: '#1B7A3D' }}>{t('💪 time inteiro', '💪 fully fit')}</span>
         : <>{[c.cansados ? t(`😓 ${c.cansados} titular${c.cansados > 1 ? 'es' : ''} cansado${c.cansados > 1 ? 's' : ''}`, `😓 ${c.cansados} tired starter${c.cansados > 1 ? 's' : ''}`) : '', c.lesionados ? t(`🚑 ${c.lesionados} lesionado${c.lesionados > 1 ? 's' : ''}`, `🚑 ${c.lesionados} injured`) : '', c.poupados ? t(`🔁 vai poupar ${c.poupados}`, `🔁 resting ${c.poupados}`) : ''].filter(Boolean).join(' · ')}</>)}
@@ -89,51 +97,63 @@ function CartaoRaioX({ r }: { r: RaioX }) {
 /** 🎥 ENQUANTO ISSO NO BAIRRO (17/11, mockup aprovado pelo Diego): UMA cena do mapa do clube por vez, só do que já está
  *  acontecendo de verdade (noitada do baladeiro, obra comprada, boteco depois do jogo, carreata, feira). `chave` = o
  *  acontecimento; fechou, não volta (guarda só a ÚLTIMA chave fechada — uma entrada só no aparelho, nunca cresce). */
-export type CentralSede = { /** 📍 o lugar do mapa onde a cena acontece (o "Ver no mapa" voa pra lá) */ vista?: string; chave: string; img: string; rotulo: string; hora?: string; chapeu: string; titulo: string; texto: string; tom?: 'bom' | 'ruim' }
+export type CentralSede = { apresentacaoCentral?:boolean; clubeDestino?:string; ator?:import('./cenas-bairro-model').AtorCena; /** 📍 o lugar do mapa onde a cena acontece (o "Ver no mapa" voa pra lá) */ vista?: string; acao?:import('./cenas-bairro-model').AcaoBairro; grupo?:string; prioridade?:number; chave: string; img: string; rotulo: string; hora?: string; chapeu: string; titulo: string; texto: string; tom?: 'bom' | 'ruim' }
 const SEDE_FECHADA = 'esc-sede-fechada'
-/** 🛟 22/11: se o mapa ao vivo do quadro der erro, fica a foto da cena — a Central nunca cai por causa dele */
-class SemQuebrar extends Component<{ children: ReactNode }, { erro: boolean }> {
+/** 🛟 22/11: se o mapa ao vivo der erro, o cartão permite seguir sem derrubar a Central */
+class SemQuebrar extends Component<{ children: ReactNode;onError?:()=>void }, { erro: boolean }> {
   state = { erro: false }
   static getDerivedStateFromError() { return { erro: true } }
-  componentDidCatch(e: unknown) { try { console.warn('[central] mapa ao vivo da cena caiu; ficou a foto', e) } catch { /* nada */ } }
+  componentDidCatch(e: unknown) { this.props.onError?.();try { console.warn('[central] prévia do bairro indisponível', e) } catch { /* nada */ } }
   render() { return this.state.erro ? null : this.props.children }
 }
-function CartaoSede({ s, onMapa, cls, janela, seguir }: { s: CentralSede; onMapa: () => void; cls: string; /** 🎥 22/11: o MAPA ao vivo no lugar da foto parada */ janela?: ReactNode; /** 🧭 22/11 (Central direta): o banner da semana vem ANTES do jogo; "Seguir" fecha e mostra o jogo */ seguir?: () => void }) {
+export function CartaoSede({ s, onMapa, onElenco, cls, janela, seguir, aoPular, aoAssistir, pularTodos, quantidade=1 }: { onElenco?:()=>void;quantidade?:number; aoAssistir?:()=>void;aoPular?:()=>void;pularTodos?:()=>void; s: CentralSede; onMapa: () => void; cls: string; /** 🎥 22/11: o MAPA ao vivo no lugar da foto parada */ janela?: ReactNode; /** 🧭 22/11 (Central direta): o banner da semana vem ANTES do jogo; "Seguir" fecha e mostra o jogo */ seguir?: () => void }) {
   const t = useT()
   // 🎥 22/11 (Diego: *"só deve aparecer com videozinhos… igual a chegada do ônibus"*): a cena passa AO VIVO no quadro (o mapa de
   // verdade, já apontado pro lugar). O cartão existe duas vezes (celular e computador, o CSS esconde um): o mapa é UM só, então
   // só o cartão que está na tela encaixa ele.
-  const raiz = useRef<HTMLDivElement>(null)
-  const [naTela, setNaTela] = useState(false)
-  // 🛟 22/11 (print de um jogador: "Ops, algo deu errado" · React #185, atualização sem fim): medir A CADA desenho fazia este cartão
-  // entrar na corrente de atualizações do mapa ao vivo e a página caía. Agora mede ao montar e quando a tela muda de tamanho.
-  useLayoutEffect(() => {
-    const mede = () => { const v = !!raiz.current && getComputedStyle(raiz.current).display !== 'none'; setNaTela(a => (a === v ? a : v)) }
-    mede(); window.addEventListener('resize', mede)
-    return () => window.removeEventListener('resize', mede)
-  }, [])
+  const raiz = useRef<HTMLDivElement>(null),mapFrame=useQuadroCena(),centralFrame=useCenaCentral(s.apresentacaoCentral?s.chave:'')
+  const ilustrada=!!s.apresentacaoCentral&&!!s.ator,frame=ilustrada?centralFrame:mapFrame
+  const [naTela,setNaTela]=useState(false),[videoFailed,setVideoFailed]=useState(false)
+  useLayoutEffect(()=>{
+    const el=raiz.current;if(!el)return
+    const observer=new IntersectionObserver(entries=>setNaTela(old=>{const next=entries[0]?.isIntersecting===true&&el.getClientRects().length>0;return old===next?old:next}))
+    observer.observe(el);return()=>observer.disconnect()
+  },[])
+  useEffect(()=>{setVideoFailed(false);if(!naTela)return;const timer=window.setTimeout(()=>setVideoFailed(true),14000);return()=>clearTimeout(timer)},[s.chave,naTela])
+  const phase=frame.key===s.chave?frame.phase:'loading'
+  const assistida=useRef('')
+  useEffect(()=>{if(naTela&&phase==='ended'&&assistida.current!==s.chave){assistida.current=s.chave;aoAssistir?.()}},[phase,s.chave,aoAssistir,naTela])
+  const ready=phase==='playing'||phase==='ended',unavailable=phase==='unavailable'||videoFailed&&!ready&&phase!=='paused'
+  const play=()=>{setVideoFailed(false);if(ilustrada)repetirCenaCentral(s.chave);else if(s.vista)pedeVistaDoMapa(pedidoCena(s.vista,s.chave,s.acao??'torcida',true,true,s.ator))}
   const [fechada, setFechada] = useState(() => { try { return localStorage.getItem(SEDE_FECHADA) === s.chave } catch { return false } })
   useEffect(() => { try { setFechada(localStorage.getItem(SEDE_FECHADA) === s.chave) } catch { setFechada(false) } }, [s.chave])
   if (fechada) return null
-  const fecha = () => { try { localStorage.setItem(SEDE_FECHADA, s.chave) } catch { /* segue só nesta tela */ } setFechada(true); seguir?.() }
+  const fecha = () => { try { localStorage.setItem(SEDE_FECHADA, s.chave) } catch { /* segue só nesta tela */ } setFechada(true); aoPular?.(); seguir?.() }
   return (
     <div ref={raiz} className={`ll-central-card ll-c-sede ${cls}`} style={{ background: CREME, color: INK, overflow: 'hidden', padding: 0 }}>
-      <div style={{ position: 'relative', height: janela ? 260 : 190, background: `#1f1a13 url(${s.img}) center / cover`, overflow: 'hidden' }}>
-        {janela && naTela && <>
-          {/* só a IMAGEM do mapa entra no quadro (botões e avisos dele somem), na altura do quadro — o mesmo jeito da chegada do ônibus */}
-          <style>{'.ll-sede-mapa *{visibility:hidden!important}.ll-sede-mapa canvas{visibility:visible!important}.ll-sede-mapa .pc3-stage{height:260px!important;min-height:0!important;max-height:260px!important}'}</style>
-          <div className="ll-sede-mapa" data-sede-ao-vivo style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}><SemQuebrar>{janela}</SemQuebrar></div>
+      <div style={{position:'relative',height:ilustrada?'auto':290,aspectRatio:ilustrada?'16 / 9':undefined,background:'#e8dfc8',overflow:'hidden'}} data-neighborhood-preview data-phase={unavailable?'unavailable':phase}>
+        {ilustrada&&naTela&&<div style={{position:'absolute',inset:0}}><SemQuebrar key={`${s.chave}:${centralFrame.revision}`} onError={()=>setVideoFailed(true)}><Suspense fallback={null}><CenaContratacaoCentral chave={s.chave} ator={s.ator!} destino={s.clubeDestino??''}/></Suspense></SemQuebrar></div>}
+        {!ilustrada&&janela&&naTela&&<>
+          <style>{'.ll-sede-mapa *{visibility:hidden!important}.ll-sede-mapa canvas{visibility:visible!important;outline:0!important}.ll-sede-mapa .pc3-stage{height:290px!important;min-height:0!important;max-height:290px!important;border:0!important;border-radius:0!important}'}</style>
+          <div className="ll-sede-mapa" data-sede-ao-vivo style={{position:'absolute',inset:0,pointerEvents:'none'}}><SemQuebrar onError={()=>setVideoFailed(true)}>{janela}</SemQuebrar></div>
         </>}
-        <span style={{ ...OSW, position: 'absolute', left: 10, top: 10, background: INK, color: GOLD, fontSize: 11, letterSpacing: '.12em', padding: '4px 8px', borderRadius: 8 }}>🎥 {s.rotulo}</span>
+        {!ready&&<div role="status" style={{position:'absolute',inset:0,background:'#e8dfc8',display:'flex',alignItems:'center',justifyContent:'center',textAlign:'center',padding:24,color:INK,fontSize:14}}>
+          <div>{unavailable?(ilustrada?t('A apresentação não abriu neste aparelho. Você pode seguir.','The presentation could not open on this device. You can continue.'):t('A prévia não abriu neste aparelho. Você pode seguir ou ver o local no mapa.','The preview could not open on this device. Continue or view the location on the map.')):phase==='paused'?t('Toque para assistir ao momento.','Tap to watch this moment.'):t('Preparando o momento…','Preparing the moment…')}{(phase==='paused'||unavailable)&&<button type="button" onClick={play} style={{...OSW,display:'block',margin:'12px auto',padding:'8px 16px',border:`2px solid ${INK}`,borderRadius:10,background:GOLD}}>{t('▶ Reproduzir','▶ Play')}</button>}</div>
+        </div>}
+        {!ilustrada&&phase==='ended'&&<button type="button" onClick={play} style={{...OSW,position:'absolute',right:10,bottom:12,border:`2px solid ${INK}`,borderRadius:10,padding:'5px 9px',background:CREME,color:INK}}>{t('↻ Ver novamente','↻ Replay')}</button>}
+        {ready&&<div aria-hidden="true" style={{position:'absolute',left:0,bottom:0,height:4,width:`${Math.min(100,frame.seconds/(frame.duration||DURACAO_CENA)*100)}%`,background:GOLD}}/>}
+        {!ilustrada&&<span style={{ ...OSW, position: 'absolute', left: 10, top: 10, background: INK, color: GOLD, fontSize: 11, letterSpacing: '.12em', padding: '4px 8px', borderRadius: 8 }}>🎥 {s.rotulo}</span>}
         {s.hora && <span style={{ ...OSW, position: 'absolute', right: 10, top: 10, background: RED, color: '#fff', fontSize: 11, letterSpacing: '.1em', padding: '4px 8px', borderRadius: 8, border: `2px solid ${INK}` }}>● {s.hora}</span>}
       </div>
       <div style={{ padding: '12px 14px 14px' }}>
+        {quantidade>1&&<div className="ll-sede-fila"><span>{quantidade} {t('momentos no bairro','neighbourhood moments')}</span><button type="button" onClick={()=>{pularTodos?.();seguir?.()}}>{t('Pular momentos','Skip moments')}</button></div>}
         <small style={{ ...OSW, fontSize: 10, letterSpacing: '.12em', color: s.tom === 'bom' ? '#1B7A3D' : '#C2452F' }}>{s.chapeu}</small>
         <h3 style={{ ...OSW, fontSize: 22, lineHeight: 1.05, margin: '2px 0 4px' }}>{s.titulo}</h3>
         <p style={{ margin: '0 0 10px', fontSize: 13, fontWeight: 600, color: '#3a3527' }}>{s.texto}</p>
         <div style={{ display: 'flex', gap: 8 }}>
-          <button type="button" onClick={onMapa} style={{ ...OSW, flex: 1, border: `3px solid ${INK}`, borderRadius: 12, boxShadow: `3px 3px 0 ${INK}`, fontSize: 15, padding: 8, background: GOLD, color: INK, cursor: 'pointer' }}>📍 {t('Ver no mapa', 'See on the map')}</button>
-          <button type="button" onClick={fecha} style={{ ...OSW, flex: 1, border: `3px solid ${INK}`, borderRadius: 12, boxShadow: `3px 3px 0 ${INK}`, fontSize: 15, padding: 8, background: '#fff', color: INK, cursor: 'pointer' }}>{seguir ? t('Seguir ›', 'Next ›') : janela ? t('⏩ Pular', '⏩ Skip') : t('Fechar', 'Close')}</button>
+          <button type="button" onClick={ilustrada?()=>{if(onElenco){fecha();onElenco()}else play()}:onMapa} style={{ ...OSW, flex: 1, border: `3px solid ${INK}`, borderRadius: 12, boxShadow: `3px 3px 0 ${INK}`, fontSize: 15, padding: 8, background: GOLD, color: INK, cursor: 'pointer' }}>{ilustrada?(onElenco?t('Ver elenco','View squad'):t('Rever','Replay')):<>📍 {t('Ver no mapa', 'See on the map')}</>}</button>
+          {ilustrada&&phase==='ended'&&<button type="button" onClick={play} data-central-replay style={{...OSW,flex:1,minWidth:0,border:`3px solid ${INK}`,borderRadius:12,boxShadow:`3px 3px 0 ${INK}`,fontSize:15,padding:8,background:CREME,color:INK,cursor:'pointer'}}>{t('Rever','Replay')}</button>}
+          <button type="button" onClick={fecha} style={{ ...OSW, flex: 1, border: `3px solid ${INK}`, borderRadius: 12, boxShadow: `3px 3px 0 ${INK}`, fontSize: 15, padding: 8, background: '#fff', color: INK, cursor: 'pointer' }}>{phase==='ended'?t('Seguir ›','Continue ›'):t('Pular ›','Skip ›')}</button>
         </div>
       </div>
     </div>
@@ -143,13 +163,22 @@ export type CentralProps = {
   /** 🎥 22/11: o mapa ao vivo pra pôr dentro do quadro da cena do bairro (sem ele, fica a foto de sempre) */
   sedeJanela?: ReactNode
   /** 🧭 22/11 (Central direta): a cena da semana vem antes do jogo, num banner com "Seguir" */
+  pendingDecision?:boolean
   direta?: boolean
   /** 🧭 22/11: avisos de uma vez só (contrato de TV, recibos) — aparecem no topo da Central, um de cada vez */
   avisos?: ReactNode
   /** 🎥 a cena do bairro (só quando o mapa do clube existe nesta carreira e algo está acontecendo nele) */
+  sedeQuantidade?:number
+  onSedeRever?:()=>void
+  sedeReverAtivo?:boolean
+  onSedeAssistiu?:()=>void
+  onSedeSeguir?:()=>void
+  onSedePularTodos?:()=>void
   sede?: CentralSede | null
   /** 📍 abre o mapa já no lugar da cena */
   onSedeMapa?: (vista?: string) => void
+  rivalHistory?:RivalStory|null
+  momentos?:ReactNode
   seasonNo: number
   round: number
   divName: string
@@ -173,6 +202,7 @@ export type CentralProps = {
   giro: { rodada: number; jogos: CentralJogo[]; total: number; titulo?: string } | null
   /** a tabela da sua divisão (nome · pontos · você), já ordenada */
   tabela: { name: string; pts: number; you: boolean }[]
+  onDeal?:(name:string)=>void
   jornal: Jornal
   /** 💸 todos os negócios do pregão desta temporada (de todo clube), do maior pro menor */
   mercado: { negocios: { name: string; pos: string; paid: number; team: string; you: boolean }[]; maisCaro: Contratacao | null }
@@ -200,6 +230,9 @@ export type CentralProps = {
    *  'deslogado' (só o aparelho) · 'salvando' · 'salvo' (acabou de subir, 2s). `ha` = minutos desde a
    *  última subida; `rodadas` = quantas rodadas jogou desde então. */
   salvar?: FaixaSalvarProps
+  /** 🏟️ 05/12: competição que está rolando ANTES da liga (estadual): o cartão 📊 mostra a classificação dela, só com jogo já apitado */
+  tabelaComp?: { titulo: string; linhas: { name: string; pts: number; you?: boolean }[] }
+  posJogo?: { round:number; onContinue:()=>void; tabela?:CentralProps['tabela']; fase?:string }
   /** 🎙️ COLETIVA (19/10): fama do presidente, última manchete e o arquirrival; abre a Sala de imprensa */
   coletiva?: CardColetivaProps
   /** 🕵️ JANELA CHEGANDO (22/10, mockup do Sondar aprovado): nas últimas rodadas avisa que a janela vai abrir no Sondar */
@@ -210,7 +243,7 @@ export type CentralProps = {
   /** 🔨 21/11 (janela nova): sondar e vender moram no Mercado e os contratos têm tela própria — o aviso diz isso */
   janelaNova?: boolean
 }
-export type FaixaSalvarProps = { /** 🎁 08/11: dias que faltam no teste grátis de salvar */ diasTeste?: number | null; estado: 'bloqueado' | 'em_dia' | 'atrasado' | 'nunca' | 'deslogado' | 'salvando' | 'salvo' | 'salvo_local' | 'so_aparelho' | 'salvo_aparelho' | 'salvo_7d'; ha?: number; rodadas?: number; onClick: () => void
+export type FaixaSalvarProps = { estado: 'bloqueado' | 'em_dia' | 'atrasado' | 'nunca' | 'deslogado' | 'salvando' | 'salvo' | 'salvo_local' | 'so_aparelho' | 'salvo_aparelho' | 'falhou' | 'falhou_local' | 'conflito' | 'alterado' | 'sem_conta'; ha?: number; rodadas?: number; onClick: () => void
   /** ☁️⭐ 07/10: conta grátis com carreira nova salva só no aparelho — o botão roxo abre os planos */
   onCraque?: () => void }
 
@@ -220,20 +253,24 @@ const FUNDOS: Record<CentralArte, string> = { estadio: estadioArt, copaBr: copaB
 // ideia: *"sim, faz"*. Motivo: desde 04/10 a nuvem só recebe a carreira quando a pessoa aperta
 // salvar — então o botão não pode morar só no pé da página. A faixa diz em que pé está a nuvem
 // (em dia · atrasada · nunca · só no aparelho) e o botão sobe na hora.
-function FaixaSalvar({ s }: { s: FaixaSalvarProps }) {
+export function FaixaSalvar({ s }: { s: FaixaSalvarProps }) {
   const t = useT()
   const ha = (m?: number) => m == null ? '' : m < 1 ? t('agora há pouco', 'just now') : m < 60 ? t(`há ${m} min`, `${m} min ago`) : t(`há ${Math.round(m / 60)} h`, `${Math.round(m / 60)} h ago`)
   const AMBAR = '#FFB020', VERDE = '#4ADE80', CINZA = '#9A9A9A'
   const [texto, cor] = ((): [string, string] => {
     switch (s.estado) {
-      case 'bloqueado': return [t('🔒 Seu teste de 5 dias acabou · pra salvar novos avanços, escolha um plano', '🔒 Your 5-day trial is over · to save new progress, pick a plan'), '#FFB020']
-      case 'salvando': return [t('⏳ Salvando na nuvem…', '⏳ Saving to the cloud…'), '#fff']
+      case 'bloqueado': return [t('🔒 Confira o acesso ou o limite de fichas para salvar', '🔒 Check access or available save slots to save'), '#FFB020']
+      case 'salvando': return [t('⏳ Salvando…', '⏳ Saving…'), '#fff']
       case 'salvo': return [t('✅ Salvo na nuvem agora', '✅ Saved to the cloud just now'), VERDE]
-      case 'salvo_7d': { const d = s.diasTeste ?? null; return [d != null ? t(`✅ Salvo · 🎁 teste grátis: falta${d === 1 ? '' : 'm'} ${d} dia${d === 1 ? '' : 's'}`, `✅ Saved · 🎁 free trial: ${d} day${d === 1 ? '' : 's'} left`) : t('✅ Salvo', '✅ Saved'), VERDE] }
       case 'salvo_local': return [t('✅ Salvo no aparelho', '✅ Saved on this device'), VERDE]
+      case 'sem_conta': return [t('🔒 Crie sua conta grátis pra salvar sua carreira', '🔒 Create your free account to save your career'), '#FFB020']
+      case 'alterado': return [t('☁️ Há mudanças neste aparelho ainda não enviadas à nuvem', '☁️ Changes on this device have not been sent to the cloud'), AMBAR]
+      case 'falhou_local': return [t('⚠️ Não foi possível gravar no aparelho · não feche o jogo; confira o espaço disponível', '⚠️ Could not write to this device · keep the game open and check available storage'), AMBAR]
+      case 'conflito': return [t('Há outro avanço desta carreira · confira sua escolha e salve novamente', 'Another version exists · check your choice and save again'), AMBAR]
+      case 'falhou': return [t('⚠️ Sem confirmação da nuvem · mantenha o jogo aberto e tente novamente', '⚠️ No cloud confirmation · keep the game open and try again'), AMBAR]
       case 'so_aparelho': return [t('📱 Esta carreira salva só neste aparelho · ☁️ a nuvem é do ⭐ Craque', '📱 This career saves only on this device · ☁️ the cloud is for ⭐ Star'), AMBAR]
       case 'salvo_aparelho': return [t('✅ Salvo no aparelho · pra guardar na nuvem e jogar em outro celular: ⭐ Craque', '✅ Saved on this device · to keep it in the cloud and play on another phone: ⭐ Star'), VERDE]
-      case 'deslogado': return [t('📱 Só no aparelho · entre na conta pra guardar na nuvem', '📱 Device only · sign in to keep it in the cloud'), CINZA]
+      case 'deslogado': return [t('🔒 Entre ou crie uma conta para salvar', '🔒 Sign in or create an account to save'), CINZA]
       case 'nunca': return [t('☁️ Esta carreira ainda não foi salva na nuvem', '☁️ This career was never saved to the cloud'), AMBAR]
       case 'atrasado': return [s.rodadas ? t(`☁️ Salvo ${ha(s.ha)} · ${s.rodadas} rodada${s.rodadas === 1 ? '' : 's'} desde então`, `☁️ Saved ${ha(s.ha)} · ${s.rodadas} round${s.rodadas === 1 ? '' : 's'} since`) : t(`☁️ Salvo ${ha(s.ha)} · temporada nova desde então`, `☁️ Saved ${ha(s.ha)} · new season since`), AMBAR]
       default: return [t(`☁️ Salvo na nuvem ${ha(s.ha)} · tudo em dia`, `☁️ Saved to the cloud ${ha(s.ha)} · up to date`), VERDE]
@@ -242,25 +279,25 @@ function FaixaSalvar({ s }: { s: FaixaSalvarProps }) {
   const ocupado = s.estado === 'salvando'
   // ☁️ 19/10 (Diego): conta sem plano apertou Salvar → abre os planos (a faixinha que sumia em 2 s parecia bug)
   const [planos, setPlanos] = useState(false)
-  const [aviso7, setAviso7] = useState(false)
+  const [conta, setConta] = useState(false) // 👤 24/11: sem conta, Salvar abre a conta grátis ali mesmo
   // ✕ 29/10 (Diego: "fechou, não volta"): a janela que abre SOZINHA depois do salvamento aparece uma vez por aviso; o botão Salvar
   // de quem não tem plano continua abrindo (aí foi a pessoa que pediu)
   useEffect(() => {
     if (s.estado === 'salvo_aparelho' && !avisoFechado('nuvem-aparelho')) { fechaAviso('nuvem-aparelho'); setPlanos(true) }
-    if (s.estado === 'salvo_7d' && !avisoFechado('teste-5d')) { fechaAviso('teste-5d'); setAviso7(true); setPlanos(true) }
   }, [s.estado])
-  const salvar = () => { if (s.estado === 'bloqueado') { setPlanos(true); return } const semPlano = s.estado === 'so_aparelho'; s.onClick(); if (semPlano) setPlanos(true) }
+  const salvar = () => { if (s.estado === 'sem_conta') { setConta(true); return } if (s.estado === 'bloqueado') { setPlanos(true); return } s.onClick() }
   return (<>
     <div className="ll-central-salvar" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, margin: '0 2px 12px', padding: '7px 8px 7px 12px', border: '2px solid rgba(255,196,0,.35)', borderRadius: 12, background: 'rgba(255,255,255,.05)' }}>
       <span style={{ ...OSW, fontSize: 11, letterSpacing: '.05em', color: cor, lineHeight: 1.25, minWidth: 0 }}>{texto}</span>
       <span style={{ display: 'flex', gap: 6, flex: '0 0 auto' }}>
       {s.onCraque && <button onClick={s.onCraque} style={{ ...OSW, fontSize: 11, letterSpacing: '.04em', color: '#fff', background: '#7C3AED', border: '2px solid #0C0C0C', borderRadius: 10, padding: '7px 9px', boxShadow: '2px 2px 0 #000', cursor: 'pointer' }}>{t('⭐ Craque', '⭐ Star')}</button>}
       <button onClick={salvar} disabled={ocupado} style={{ ...OSW, flex: '0 0 auto', fontSize: 12, letterSpacing: '.04em', color: '#0C0C0C', background: ocupado ? '#9A9A9A' : G_OURO, border: '2px solid #0C0C0C', borderRadius: 10, padding: '7px 12px', boxShadow: '2px 2px 0 #000', cursor: ocupado ? 'default' : 'pointer' }}>
-        {s.estado === 'bloqueado' ? t('🔒 Salvar', '🔒 Save') : t('💾 Salvar', '💾 Save')}
+        {s.estado === 'bloqueado' || s.estado === 'sem_conta' ? t('🔒 Salvar', '🔒 Save') : t('💾 Salvar', '💾 Save')}
       </button>
       </span>
     </div>
-    {planos && <JanelaNuvemPlanos travado={s.estado === 'bloqueado'} aviso7={aviso7} onClose={() => { setPlanos(false); setAviso7(false) }} />}
+    {planos && <JanelaNuvemPlanos travado={s.estado === 'bloqueado'} onClose={() => { setPlanos(false) }} />}
+    {conta && <JanelaConta titulo={t('💾 Salvar sua carreira', '💾 Save your career')} contexto={t('Crie sua conta grátis pra salvar sua carreira.', 'Create your free account to save your career.')} comecarEmCriar onPronto={() => setConta(false)} onFechar={() => setConta(false)} />}
   </>)
 }
 
@@ -289,7 +326,7 @@ export function CentralCarreira(p: CentralProps) {
   const visualV2=useCareerVisualV2()
   // 🧭 22/11 (Central direta): a cena da semana ainda não vista toma o lugar do cartão do jogo até a pessoa tocar em "Seguir"
   const [sedeVista, setSedeVista] = useState(() => { try { return localStorage.getItem(SEDE_FECHADA) ?? '' } catch { return '' } })
-  const sedeAntes = !!(p.direta && p.sede && p.semana && sedeVista !== p.sede.chave)
+  const sedeAntes = !!(!p.pendingDecision && p.direta && p.sede && (p.sedeReverAtivo || sedeVista !== p.sede.chave))
   const t = useT()
   const [mercadoTodo, setMercadoTodo] = useState(false) // 💸 mostra os 5 maiores; o resto abre no toque
   const posDe = (nome: string) => { const i = p.tabela.findIndex(x => x.name === nome); return i >= 0 ? i + 1 : null }
@@ -334,12 +371,53 @@ export function CentralCarreira(p: CentralProps) {
       {!p.bb && <Forma f={p.formas[nome]} />}
     </div>
   )
+  const tabelaPosJogo=p.posJogo?.tabela??p.tabela
+  const posicaoPosJogo=tabelaPosJogo.findIndex(t=>t.you)
   const en = getLang() === 'en'
   // 📊 celular: 5 linhas (4 de cima + você). 🖥️ desktop: a tabela INTEIRA — as linhas extras só existem no monitor.
   const corta = (n: number) => (minhaPos != null && minhaPos > n) ? [...p.tabela.slice(0, n - 1), p.tabela[minhaPos - 1]] : p.tabela.slice(0, n)
   const tabelaCurta = p.tabela // 🖥️ desktop: inteira (Diego 03/10: *"ficaria melhor a tabela completa"*)
   const noCelular = new Set(corta(5).map(x => x.name))
 
+  // 🗓️ AGENDA = os próximos jogos do seu clube (18/11) → abre Jogos. 📱 23/11 (Diego): no CELULAR ela fica logo embaixo da escolha
+  // de como ver o jogo, em cima do Raio-X (`ll-c-agenda-cel`); no computador continua no lugar de sempre (`ll-c-agenda ll-c-agenda-pc`).
+  // ⚔️ 03/12 (Diego aprovou o mockup): o PRÓXIMO jogo é contra clube de gente da turma → cartão de destaque. Só destaque e zoeira:
+  // placar e regra não mudam. O retrospecto é o mesmo que a coletiva já guarda.
+  const prox = !p.agendaVelha ? p.agenda[0] : undefined
+  const classicoCard = prox?.classico ? (
+    <div className="ll-central-card" style={{ background: 'linear-gradient(135deg,#2a1150,#5a1a14)', color: '#fff', textAlign: 'center', padding: '12px 10px' }} data-classico-turma>
+      <p style={{ ...OSW, fontSize: 11, letterSpacing: '.12em', color: GOLD, margin: 0 }}>{t('Próximo jogo', 'Next match')}</p>
+      <p style={{ ...OSW, fontSize: 26, lineHeight: 1, margin: '2px 0 0' }}>⚔️ {t('Clássico da turma', 'Crew derby')}</p>
+      <p style={{ ...OSW, fontSize: 17, margin: '6px 0 0' }}>{t('Você', 'You')} <span style={{ color: GOLD }}>×</span> {prox.adv}</p>
+      <p style={{ fontWeight: 800, fontSize: 12, margin: '6px 0 0', opacity: .85 }}>{prox.h2h && prox.h2h[0] + prox.h2h[1] + prox.h2h[2] > 0
+        ? t(`Retrospecto: ${prox.h2h[0]} vitória${prox.h2h[0] === 1 ? '' : 's'} · ${prox.h2h[1]} empate${prox.h2h[1] === 1 ? '' : 's'} · ${prox.h2h[2]} derrota${prox.h2h[2] === 1 ? '' : 's'}`, `Record: ${prox.h2h[0]}W · ${prox.h2h[1]}D · ${prox.h2h[2]}L`)
+        : t('Primeiro encontro entre vocês. Vale a resenha.', 'First meeting between you. Bragging rights on the line.')}</p>
+    </div>
+  ) : null
+  const agendaCard = (cls: string) => (<>
+          {classicoCard}
+          {!p.agendaVelha && p.agenda.length > 0 && <div className={`ll-central-card ${cls}`} style={{ background: CREME }}>
+            <Cabecalho titulo={t('🗓️ Próximos jogos', '🗓️ Upcoming matches')} link={t('jogos', 'matches')} onClick={() => p.onTab('jogos')} />
+            <div className="ll-central-agenda-lista">
+            {p.agenda.map((a, i) => { const d = new Date(a.dia); const dow = d.toLocaleDateString(en ? 'en-GB' : 'pt-BR', { weekday: 'short', timeZone: 'UTC' }).replace('.', ''); const mes = d.toLocaleDateString(en ? 'en-GB' : 'pt-BR', { month: 'short', timeZone: 'UTC' }).replace('.', ''); return (
+              <div key={i} className="ll-central-row" style={{ padding: '7px 9px', gap: 9, alignItems: 'center', ...(a.classico ? { background: 'linear-gradient(90deg,#7C3AED,#C2452F)', color: '#fff' } : {}) }}>
+                <span style={{ width: 44, flex: 'none', textAlign: 'center', border: `2px solid ${INK}`, borderRadius: 8, background: i === 0 ? GOLD : '#fff', color: INK, lineHeight: 1.05, padding: '3px 0' }}>
+                  <small style={{ ...OSW, display: 'block', fontSize: 9, letterSpacing: '.06em' }}>{dow}</small>
+                  <b style={{ ...OSW, display: 'block', fontSize: 16 }}>{d.getUTCDate()}</b>
+                  <small style={{ ...OSW, display: 'block', fontSize: 9 }}>{mes}</small>
+                </span>
+                <Escudo nome={a.adv} size={26} />
+                <span style={{ fontSize: 11, lineHeight: 1.2, minWidth: 0, flex: 1 }}>
+                  {a.classico && <b style={{ ...OSW, fontSize: 10.5, display: 'block', color: GOLD, letterSpacing: '.06em' }}>⚔️ {t('Clássico da turma', 'Crew derby')}</b>}<b style={{ ...OSW, fontSize: 13.5, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.adv}</b>
+                  <small style={{ color: a.classico ? 'rgba(255,255,255,.8)' : '#555', fontWeight: 700, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{en ? a.comp[1] : a.comp[0]}{a.fase ? ` · ${a.fase}` : ''}</small>
+                  {a.onde && <small style={{ color: '#7a5a1e', fontWeight: 800, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>📍 {a.casa ? t('no seu estádio', 'at your ground') + ' · ' : ''}{a.onde}</small>}
+                </span>
+                {a.casa != null && <Chip bg="#fff">{a.casa ? t('🏟️ casa', '🏟️ home') : t('🚌 fora', '🚌 away')}</Chip>}
+              </div>
+            ) })}
+            </div>
+          </div>}
+  </>)
   return (
     <div className={`ll-central${p.bb ? ' ll-central-bb' : ''}`}>
       <div className="ll-central-topo">
@@ -350,6 +428,7 @@ export function CentralCarreira(p: CentralProps) {
         <b style={{ ...OSW, fontSize: 20, lineHeight: 1, whiteSpace: 'nowrap', color: '#fff' }}>{p.bb ? t('Jogo', 'Game') : t('Rod.', 'Rd.')} {p.round}<span style={{ color: '#888', fontSize: 13 }}> / {p.bb?.total ?? 38}</span></b>
       </div>
       {!visualV2 && p.salvar && <FaixaSalvar s={p.salvar} />}
+      {p.pendingDecision&&<aside style={{background:'#F4ECD6',color:INK,border:`3px solid ${INK}`,borderRadius:14,padding:12,marginBottom:12}} data-career-next-step><b style={OSW}>{t('PRÓXIMO PASSO','NEXT STEP')}</b><p style={{margin:'6px 0',fontSize:13}}>{p.botao.sub}</p><button type="button" onClick={p.botao.onClick} style={{...OSW,background:GOLD,color:INK,border:`2px solid ${INK}`,borderRadius:9,padding:10,width:'100%'}}>{p.botao.label}</button></aside>}
 
       {/* 📱 celular: camarote → giro → Martelo → mercado → tabela+agenda (ordem por CSS `order`).
           🖥️ desktop (03/10, 4º ajuste dele): esquerda camarote → [tabela inteira | giro inteiro + agenda];
@@ -358,8 +437,23 @@ export function CentralCarreira(p: CentralProps) {
         <div className="ll-central-esq">
           {/* 🏟️ O CAMAROTE: próximo jogo + o botão de sempre */}
           {p.avisos && <div style={{ flex: '0 0 100%', minWidth: 0 }}>{p.avisos}</div>}
-          {sedeAntes && p.sede ? <div className="ll-c-hero" style={{ flex: '0 0 100%', minWidth: 0 }}>
-            <CartaoSede s={p.sede} janela={p.sedeJanela} cls="" seguir={() => setSedeVista(p.sede!.chave)} onMapa={() => p.onSedeMapa ? p.onSedeMapa(p.sede?.vista) : p.onTab('estadio')} />
+          {p.posJogo ? <section className="ll-c-hero" data-career-post-match style={{flex:'0 0 100%',minWidth:0}}>
+            {/* ⬆️ 29/11 (Diego): o avançar fica EM CIMA e, apertado, a tela sobe sozinha pro cartão do próximo jogo */}
+            <button type="button" data-post-match-continue onClick={()=>{p.posJogo!.onContinue();try{window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}catch{/* sem rolagem suave */}}} style={{...OSW,width:'100%',marginBottom:12,padding:13,fontSize:16,fontWeight:900,background:GOLD,color:INK,border:`3px solid ${INK}`,borderRadius:12,boxShadow:`3px 3px 0 ${INK}`,cursor:'pointer'}}>{t('Avançar para o próximo jogo ›','Continue to the next match ›')}</button>
+            <div className="ll-central-card" style={{background:CREME,color:INK}} data-post-match-table>
+              <Cabecalho titulo={t('📊 Classificação','📊 Standings')} sub={p.posJogo.fase?.replace('1ª fase',t('1ª fase','First stage')).replace('2ª fase',t('2ª fase','Second stage')).replace('Grupo',t('Grupo','Group'))??t(`Resumo · rodada ${p.posJogo.round}`,`Summary · round ${p.posJogo.round}`)} link={t('tabela completa','full table')} onClick={()=>p.onTab('tabelas')}/>
+              <div className="ll-central-row" style={{padding:'6px 12px',fontSize:10,fontWeight:800}}><span style={{width:22}}>#</span><span style={{flex:1}}>{p.divName}</span><span>{t('PTS','PTS')}</span></div>
+              {tabelaPosJogo.map((row,i)=>({row,i})).filter(({i})=>i<3||(posicaoPosJogo>=0&&Math.abs(i-posicaoPosJogo)<=1)).map(({row,i},j,rows)=><div key={row.name}>
+                {j>0&&i>rows[j-1].i+1&&<div aria-hidden="true" style={{textAlign:'center',fontSize:11,color:'#777'}}>···</div>}
+                <div className="ll-central-row" style={{padding:'8px 12px',gap:8,fontSize:12,background:row.you?'#FFF3C4':undefined,fontWeight:row.you?900:700}}>
+                  <span style={{width:22,color:'#555'}}>{i+1}º</span><Escudo nome={row.name} size={24}/><span style={{flex:1,minWidth:0,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{row.name}</span><b>{row.pts}</b>
+                </div>
+              </div>)}
+            </div>
+            {agendaCard('ll-c-agenda-pos-jogo')}
+
+          </section> : sedeAntes && p.sede ? <div className="ll-c-hero" style={{ flex: '0 0 100%', minWidth: 0 }}>
+            <CartaoSede s={p.sede} quantidade={p.sedeQuantidade} aoAssistir={p.onSedeAssistiu} aoPular={p.onSedeSeguir} pularTodos={p.onSedePularTodos} janela={p.sedeJanela} cls="" seguir={() => setSedeVista(p.sede!.chave)} onElenco={() => p.onTab('elenco')} onMapa={() => p.onSedeMapa ? p.onSedeMapa(p.sede?.vista) : p.onTab('estadio')} />
             {p.proximo && <button type="button" onClick={() => setSedeVista(p.sede!.chave)} style={{ ...OSW, display: 'flex', alignItems: 'center', gap: 8, width: '100%', marginTop: 10, background: '#1d1812', color: '#fff', border: `2px solid ${INK}`, borderRadius: 14, padding: '8px 12px', fontSize: 14, cursor: 'pointer' }}>
               <Escudo nome={p.proximo.casa} size={26} /><span style={{ opacity: .7 }}>×</span><Escudo nome={p.proximo.fora} size={26} />
               <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.proximo.casa === p.euNome ? p.proximo.fora : p.proximo.casa}</span>
@@ -401,25 +495,45 @@ export function CentralCarreira(p: CentralProps) {
                   </div>
                 )
               })()}
-              <button type="button" onClick={p.botao.onClick} disabled={p.botao.disabled}
+              {/* 🧹 05/12: com decisão pendente o botão e a frase já estão na caixa "Próximo passo" lá em cima — aqui não repete */}
+              {!p.pendingDecision && <><button type="button" onClick={p.botao.onClick} disabled={p.botao.disabled}
                 style={{ ...OSW, width: '100%', background: p.botao.disabled ? '#5a5a5a' : G_OURO, color: p.botao.disabled ? '#ddd' : INK, border: `3px solid ${INK}`, borderRadius: 14, padding: 12, textAlign: 'center', boxShadow: '4px 4px 0 #000', fontSize: 19, letterSpacing: '.04em', cursor: p.botao.disabled ? 'default' : 'pointer', marginTop: frase ? 0 : 10 }}>{p.botao.label}</button>
               {p.botao.alt && <button type="button" onClick={p.botao.alt.onClick}
                 style={{ ...OSW, width: '100%', marginTop: 8, background: '#7C3AED', color: '#fff', border: `3px solid ${INK}`, borderRadius: 14, padding: 12, textAlign: 'center', boxShadow: '4px 4px 0 #000', fontSize: 16, fontWeight: 900, cursor: 'pointer' }}>{p.botao.alt.label}</button>}
               {p.botao.alt2 && <button type="button" onClick={p.botao.alt2.onClick}
                 style={{ ...OSW, width: '100%', marginTop: 8, background: '#FFC400', color: INK, border: `3px solid ${INK}`, borderRadius: 14, padding: 12, textAlign: 'center', boxShadow: '4px 4px 0 #000', fontSize: 16, fontWeight: 900, cursor: 'pointer' }}>{p.botao.alt2.label}</button>}
-              {p.botao.sub && <small style={{ textAlign: 'center', fontSize: 9.5, fontWeight: 800, opacity: .6, marginTop: 6 }}>{p.botao.sub}</small>}
+              {p.botao.sub && <small style={{ textAlign: 'center', fontSize: 12, lineHeight:1.4,fontWeight: 700, opacity: .9, marginTop: 8 }}>{p.botao.sub}</small>}</>}
             </div>
           </div>}
 
-          {p.sede && !p.direta && <CartaoSede s={p.sede} janela={p.sedeJanela} cls="ll-c-sede-cel" onMapa={() => p.onSedeMapa ? p.onSedeMapa(p.sede?.vista) : p.onTab('estadio')} />}
+          {p.onSedeRever&&<button type="button" className="ll-central-link" onClick={p.onSedeRever}>{t('↻ Rever momentos desta semana','↻ Revisit this week’s moments')}</button>}
+          {p.sede && !p.direta && <CartaoSede s={p.sede} quantidade={p.sedeQuantidade} aoAssistir={p.onSedeAssistiu} aoPular={p.onSedeSeguir} pularTodos={p.onSedePularTodos} janela={p.sedeJanela} cls="ll-c-sede-cel" onElenco={() => p.onTab('elenco')} onMapa={() => p.onSedeMapa ? p.onSedeMapa(p.sede?.vista) : p.onTab('estadio')} />}
           {visualV2 && <div className="cv2-career-start-tools"><CareerCentralGuide onSquad={()=>p.onTab('elenco')} onMatches={()=>p.onTab('jogos')}/>
+          {visualV2&&p.rivalHistory&&<section className="ll-central-card" style={{gridColumn:'1/-1',background:CREME,color:INK}} data-career-rival-story>
+           <Cabecalho titulo={t('⚔️ Este clássico tem história','⚔️ This derby has history')} sub={p.rivalHistory.opponent}/>
+           <div style={{padding:14}}><p style={{margin:'0 0 8px',fontWeight:800}}>{t(`No último confronto registrado: ${p.euNome} ${p.rivalHistory.last.gf} × ${p.rivalHistory.last.ga} ${p.rivalHistory.opponent}.`,`Last recorded meeting: ${p.euNome} ${p.rivalHistory.last.gf} × ${p.rivalHistory.last.ga} ${p.rivalHistory.opponent}.`)}</p>
+            <details><summary style={{cursor:'pointer',fontWeight:800}}>{t('Relembrar os confrontos','Revisit the meetings')}</summary><p>{t(`${p.rivalHistory.games} confronto(s) disponíveis: ${p.rivalHistory.wins} vitórias, ${p.rivalHistory.draws} empates e ${p.rivalHistory.losses} derrotas.`,`${p.rivalHistory.games} available meeting(s): ${p.rivalHistory.wins} wins, ${p.rivalHistory.draws} draws and ${p.rivalHistory.losses} losses.`)}</p>
+             {p.rivalHistory.biggest&&<p>{t(`Uma goleada registrada: ${p.rivalHistory.biggest.gf} × ${p.rivalHistory.biggest.ga}.`,`A recorded big win: ${p.rivalHistory.biggest.gf} × ${p.rivalHistory.biggest.ga}.`)}</p>}
+             {!!p.rivalHistory.former.length&&<p>{t(`Negócios entre os clubes: ${p.rivalHistory.former.join(', ')}.`,`Transfers between the clubs: ${p.rivalHistory.former.join(', ')}.`)}</p>}
+             <small>{t('Somente partidas registradas nesta carreira. O histórico disponível pode não incluir temporadas antigas.','Only matches recorded in this career. Available history may not include older seasons.')}</small>
+            </details></div>
+          </section>}
+          {visualV2&&p.momentos}
+
           {/* 🧭 21/11 (Diego: *"aparece uma aba de finanças e agência estranhamente na central"*): os atalhos saíram — Finanças e Agência moram na aba Clube */}
           {/* 💾 23/11 (Diego: "não quero que tenha esse botão de salvar… já que já tem lá embaixo"): a faixa de Salvar saiu do topo da Central nova */}</div>}
+          {!p.posJogo&&agendaCard('ll-c-agenda-cel')}
           {p.raioX && <CartaoRaioX r={p.raioX} />}
           {/* 📊 TABELA → abre Tabelas. Celular: 5 linhas; desktop: a tabela inteira */}
-          <div className="ll-central-card ll-c-tabela" style={{ background: CREME }}>
-            <Cabecalho titulo={t('📊 Tabela', '📊 Table')} sub={p.divName.toLowerCase()} link={t('abrir', 'open')} onClick={() => p.onTab('tabelas')} />
-            {p.preTemporada ? <p style={{ margin: 0, padding: '10px 13px', fontSize: 12, fontWeight: 700, color: '#5a5647' }}>{t('Ninguém jogou ainda. A tabela começa a contar no 1º jogo.', 'Nobody has played yet. The table starts counting from the first match.')}</p> :
+          {!p.posJogo&&<div className="ll-central-card ll-c-tabela" style={{ background: CREME }}>
+            <Cabecalho titulo={t('📊 Tabela', '📊 Table')} sub={(p.tabelaComp?.titulo ?? p.divName).toLowerCase()} link={t('abrir', 'open')} onClick={() => p.onTab('tabelas')} />
+            {p.tabelaComp ? <button type="button" className="ll-central-link" onClick={() => p.onTab('tabelas')} style={{ width: '100%' }}>
+              {p.tabelaComp.linhas.map((x, i) => { const eu = p.tabelaComp!.linhas.findIndex(y => y.you); const noCel = i < 4 || x.you || (eu < 4 && i === 4); return (
+                <div key={x.name} className={`ll-central-row${noCel ? '' : ' ll-central-not-desk'}`} style={{ padding: '6px 9px', gap: 6, fontSize: 11.5, background: x.you ? '#FFF3C4' : undefined, outline: x.you ? `2px solid ${GOLD}` : undefined, outlineOffset: -2 }}>
+                  <span style={{ width: 17, color: '#777' }}>{i + 1}º</span><Escudo nome={x.name} size={18} /><span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{x.name}</span><b>{x.pts}</b>
+                </div>
+              ) })}
+            </button> : p.preTemporada ? <p style={{ margin: 0, padding: '10px 13px', fontSize: 12, fontWeight: 700, color: '#5a5647' }}>{t('Ninguém jogou ainda. A tabela começa a contar no 1º jogo.', 'Nobody has played yet. The table starts counting from the first match.')}</p> :
             <button type="button" className="ll-central-link" onClick={() => p.onTab('tabelas')} style={{ width: '100%' }}>
               {tabelaCurta.map(x => { const pos = posDe(x.name) ?? 0; return (
                 <div key={x.name} className={`ll-central-row${noCelular.has(x.name) ? '' : ' ll-central-not-desk'}`} style={{ padding: '6px 9px', gap: 6, fontSize: 11.5, background: x.you ? '#FFF3C4' : undefined, outline: x.you ? `2px solid ${GOLD}` : undefined, outlineOffset: -2 }}>
@@ -427,7 +541,7 @@ export function CentralCarreira(p: CentralProps) {
                 </div>
               ) })}
             </button>}
-          </div>
+          </div>}
           <div className="ll-central-lado">
           {/* 📣 O GIRO: só a rodada já revelada. Celular: 3 jogos (o seu, o do líder, o jogaço);
               desktop: a rodada inteira, ao lado da tabela, no padrão das caixas creme (Diego 03/10). */}
@@ -499,33 +613,12 @@ export function CentralCarreira(p: CentralProps) {
             ))}
             </div>
           </div>}
-          {/* 🗓️ AGENDA = os próximos jogos do seu clube (18/11) → abre Jogos */}
-          {!p.agendaVelha && p.agenda.length > 0 && <div className="ll-central-card ll-c-agenda" style={{ background: CREME }}>
-            <Cabecalho titulo={t('🗓️ Próximos jogos', '🗓️ Upcoming matches')} link={t('jogos', 'matches')} onClick={() => p.onTab('jogos')} />
-            <div className="ll-central-agenda-lista">
-            {p.agenda.map((a, i) => { const d = new Date(a.dia); const dow = d.toLocaleDateString(en ? 'en-GB' : 'pt-BR', { weekday: 'short', timeZone: 'UTC' }).replace('.', ''); const mes = d.toLocaleDateString(en ? 'en-GB' : 'pt-BR', { month: 'short', timeZone: 'UTC' }).replace('.', ''); return (
-              <div key={i} className="ll-central-row" style={{ padding: '7px 9px', gap: 9, alignItems: 'center' }}>
-                <span style={{ width: 44, flex: 'none', textAlign: 'center', border: `2px solid ${INK}`, borderRadius: 8, background: i === 0 ? GOLD : '#fff', lineHeight: 1.05, padding: '3px 0' }}>
-                  <small style={{ ...OSW, display: 'block', fontSize: 9, letterSpacing: '.06em' }}>{dow}</small>
-                  <b style={{ ...OSW, display: 'block', fontSize: 16 }}>{d.getUTCDate()}</b>
-                  <small style={{ ...OSW, display: 'block', fontSize: 9 }}>{mes}</small>
-                </span>
-                <Escudo nome={a.adv} size={26} />
-                <span style={{ fontSize: 11, lineHeight: 1.2, minWidth: 0, flex: 1 }}>
-                  <b style={{ ...OSW, fontSize: 13.5, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.adv}</b>
-                  <small style={{ color: '#555', fontWeight: 700, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{en ? a.comp[1] : a.comp[0]}{a.fase ? ` · ${a.fase}` : ''}</small>
-                  {a.onde && <small style={{ color: '#7a5a1e', fontWeight: 800, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>📍 {a.casa ? t('no seu estádio', 'at your ground') + ' · ' : ''}{a.onde}</small>}
-                </span>
-                {a.casa != null && <Chip bg="#fff">{a.casa ? t('🏟️ casa', '🏟️ home') : t('🚌 fora', '🚌 away')}</Chip>}
-              </div>
-            ) })}
-            </div>
-          </div>}
+          {!p.posJogo&&agendaCard('ll-c-agenda ll-c-agenda-pc')}
           </div>
         </div>
 
         <div className="ll-central-dir">
-          {p.sede && !p.direta && <CartaoSede s={p.sede} janela={p.sedeJanela} cls="ll-c-sede-pc" onMapa={() => p.onSedeMapa ? p.onSedeMapa(p.sede?.vista) : p.onTab('estadio')} />}
+          {p.sede && !p.direta && <CartaoSede s={p.sede} quantidade={p.sedeQuantidade} aoAssistir={p.onSedeAssistiu} aoPular={p.onSedeSeguir} pularTodos={p.onSedePularTodos} janela={p.sedeJanela} cls="ll-c-sede-pc" onElenco={() => p.onTab('elenco')} onMapa={() => p.onSedeMapa ? p.onSedeMapa(p.sede?.vista) : p.onTab('estadio')} />}
           {/* 📰 O MARTELO do meio da temporada */}
           <div className="ll-central-card ll-central-martelo ll-c-martelo" style={{ background: '#FBF5E4', borderRadius: 8 }}>
             <div style={{ padding: '10px 13px 6px', textAlign: 'center', borderBottom: `3px double ${INK}` }}>
@@ -543,7 +636,7 @@ export function CentralCarreira(p: CentralProps) {
             {p.jornal.noticias.map((n, i) => (
               <div key={i} className={`ll-central-row${i >= 5 ? ' ll-central-not-desk' : ''}`}>
                 <span style={{ fontSize: 16 }}>{n.emoji}</span>
-                <span style={{ flex: 1, lineHeight: 1.3 }}>{en ? n.en : n.pt}</span>
+                <span style={{ flex: 1, lineHeight: 1.3 }}>{en ? n.en : n.pt}{n.deal&&p.onDeal&&<button type="button" className="ll-central-link" onClick={()=>p.onDeal?.(n.deal!.name)} style={{display:'block',marginTop:6}}>{t('Ver negociação →','View deal →')}</button>}</span>
                 <Chip bg="#fff">{en ? n.tag[1] : n.tag[0]}</Chip>
               </div>
             ))}

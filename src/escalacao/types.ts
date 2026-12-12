@@ -89,6 +89,12 @@ export function duplaPodeAgir(
 export type Fame = 1 | 2 | 3 | 4 | 5
 
 export interface Card {
+  /** @deprecated Só leitura para limpar bancadas locais rejeitadas; nunca criado no jogo. */
+  calibracaoCarreira?: import('./hierarquia-inicial-carreira').MarcaCalibracao
+  /** Brasil Oficial: base contratual do atleta; taxa paga/buyPrice continua separada. */
+  valorBaseCarreira?: number
+  /** 🪜 06/12: sondado de time de fundo que virou lote — o clube de onde veio (decide quem pode dar lance pela série do clube). */
+  origemClube?: string
   id: string
   name: string
   club: string
@@ -107,6 +113,7 @@ export interface Card {
    *  pegá-la no monte (senão "deixar vencer" sairia mais barato que renovar) e (2) ele
    *  recebe no máximo o valor oficial quando ela é vendida. */
   semContrato?: boolean
+  sondadoPor?: number // 🕵️ 27/11 carreira online: reserva de AMIGO sondada — id de quem sondou (preferência de igualar; o dono não dá lance; ninguém quis = volta pro dono)
   /** 💰 SÓ O TETO, sem a punição de não poder recuperar (19/09). Nasceu do caso do
    *  Garrincha (Rei da Bola FC) e do Maradona (Raiva Cajuri FC): quem LISTA um jogador
    *  está vendendo por vontade própria, e o Diego é categórico — *"ele listou o jogador,
@@ -121,7 +128,7 @@ export interface Card {
   paidAntes?: number
   /** 🧱 LEILÃO DE CLUBES: esta "carta" é um PACOTE — o setor de um clube (todos os
    *  goleiros do Palmeiras…). Quem ganha convoca os que vão jogar depois do pregão. */
-  pacote?: { clube: string; cartas: Card[]; /** 🏳️ pacote de seleção (31/10) */ selecao?: boolean; /** 📅 década do pacote, ex. 1990 (31/10) */ decada?: number }
+  pacote?: { clube: string; cartas: Card[]; /** 🏳️ pacote de seleção (31/10) */ selecao?: boolean; /** 📅 década do pacote, ex. 1990 (31/10) */ decada?: number; /** 🏅 tema do Leilão de Conquistas (25/11) */ conquista?: string }
   /** 🎩 KINGS (12/11): esta carta é um PRESIDENTE (mora na vaga 'LAT' da Kings, que não tem lateral). Não entra em campo;
    *  bate o pênalti do presidente. A carta leva as cores do time no lugar da cor da categoria (`kings-presidentes.ts`). */
   presidente?: boolean
@@ -186,6 +193,10 @@ export interface EmpCard {
 // da rodada até o técnico decidir (regras completas no comentário do EscState).
 export type EventoTipo = 'noitada' | 'expulsao' | 'lesao'
 export interface EventoAtivo {
+  /** New events are settled in Squad before selecting a match presentation. */
+  momento?: 'preparacao' | 'partida'
+  club?:string
+  year?:number
   season: number   // temporada do evento (marca o "1 por temporada")
   round: number    // rodada (0-based) em que apareceu — o jogo que AINDA vai rolar
   mgrId: number    // clube do evento (o ativo na hora — multiclube não mistura)
@@ -222,9 +233,19 @@ export interface EventoManchete { season: number; round: number; emoji: string; 
 // ESCOLHE daqui pra frente é o `'3-4-3z'` (3 ZAG · 4 MEI · 3 ATA, sem lateral). A chave `'3-4-3'` continua existindo e valendo
 // do jeito antigo (2 laterais + 1 zagueiro) só pra quem JÁ estava nela — ninguém fica com o time quebrado. Na tela os dois se
 // chamam "3-4-3" (`rotuloFormacao`).
-export type FormationKey = '4-3-3' | '4-4-2' | '4-5-1' | '3-4-3' | '3-4-3z' | '5-3-2' | '4-2-4' | '5-4-1' | 'kings' | 'pokemon'
+// 🛡️ 23/11 (Diego: *"poderia ter 352 c 5 meias q hj só tem c dois laterais"*): mesmo caminho do 3-4-3 — o 3-5-2 de verdade é a
+// chave `'3-5-2z'` (3 ZAG · 5 MEI · 2 ATA, sem lateral). O 3-5-2 ANTIGO (5-3-2 com os laterais de alas, `formationView '3-5-2'`)
+// continua valendo pra quem já estava nele; na tela os dois se chamam "3-5-2".
+export type FormationKey = '4-3-3' | '4-4-2' | '4-5-1' | '3-4-3' | '3-4-3z' | '3-5-2z' | '5-3-2' | '4-2-4' | '5-4-1' | 'kings' | 'pokemon' | FormacaoFutsal
+// ⚽🟦 FUTSAL (06/12, mockup `scripts/mockups/futsal/futsal.png`, Diego: *"ok, pode fazer"*): 5 por time (goleiro + 4). O baralho do
+// futsal junta zagueiros+laterais na DEFESA (vaga 'ZAG') e meias+atacantes no ATAQUE (vaga 'ATA'); o leilão tem 3 levas. Todas
+// as formações têm a MESMA conta de vagas (1 · 2 · 2) — o que muda é o DESENHO na quadra (quem fica onde). Só nasce no START com futsal.
+export type FormacaoFutsal = 'fs-2-2' | 'fs-1-2-1' | 'fs-3-1' | 'fs-1-3' | 'fs-2-1-1' | 'fs-1-1-2'
+export const FORMACOES_FUTSAL: readonly FormacaoFutsal[] = ['fs-2-2', 'fs-1-2-1', 'fs-3-1', 'fs-1-3', 'fs-2-1-1', 'fs-1-1-2']
+export const FUTSAL_INICIAL: FormacaoFutsal = 'fs-2-2'
+export const ehFutsal = (f: FormationKey | string | undefined | null): f is FormacaoFutsal => typeof f === 'string' && f.startsWith('fs-')
 /** 👑 11/11 (Diego: *"formação coloca 2 2 2"*): o NOME que aparece na tela. A chave 'kings' continua no save/motor; a pessoa lê 2-2-2. */
-export const rotuloFormacao = (f: FormationKey | string | undefined): string => f === 'kings' ? '2-2-2' : f === '3-4-3z' ? '3-4-3' : (f ?? '')
+export const rotuloFormacao = (f: FormationKey | string | undefined): string => f === 'kings' ? '2-2-2' : ehFutsal(f) ? f.slice(3) : f === '3-4-3z' ? '3-4-3' : f === '3-5-2z' ? '3-5-2' : (f ?? '')
 
 export const FORMATIONS: Record<FormationKey, Record<Sector, number>> = {
   '4-3-3': { GOL: 1, LAT: 2, ZAG: 2, MEI: 3, ATA: 3 },
@@ -232,6 +253,7 @@ export const FORMATIONS: Record<FormationKey, Record<Sector, number>> = {
   '4-5-1': { GOL: 1, LAT: 2, ZAG: 2, MEI: 5, ATA: 1 },
   '3-4-3': { GOL: 1, LAT: 2, ZAG: 1, MEI: 4, ATA: 3 }, // 🗡️ o 3-4-3 ANTIGO (2 lat + 1 zag): só quem já estava nele (13/11)
   '3-4-3z': { GOL: 1, LAT: 0, ZAG: 3, MEI: 4, ATA: 3 }, // 🛡️ o 3-4-3 de verdade (13/11): 3 zagueiros, 4 meias, 3 atacantes
+  '3-5-2z': { GOL: 1, LAT: 0, ZAG: 3, MEI: 5, ATA: 2 }, // 🛡️ o 3-5-2 de verdade (23/11): 3 zagueiros, 5 meias, 2 atacantes
   '5-3-2': { GOL: 1, LAT: 2, ZAG: 3, MEI: 3, ATA: 2 }, // 🧱 muralha: 5 na defesa (2 lat + 3 zag), retranca
   '4-2-4': { GOL: 1, LAT: 2, ZAG: 2, MEI: 2, ATA: 4 }, // 🔥 tudo no ataque: 4 atacantes DE VERDADE (exigência do Diego: "424 não pode ser 433")
   '5-4-1': { GOL: 1, LAT: 2, ZAG: 3, MEI: 4, ATA: 1 }, // 🚌 ônibus: 5 atrás + 4 meias segurando, 1 lá na frente
@@ -240,11 +262,14 @@ export const FORMATIONS: Record<FormationKey, Record<Sector, number>> = {
   kings: { GOL: 1, LAT: 1, ZAG: 2, MEI: 2, ATA: 2 }, // 🎩 12/11: a vaga 'LAT' da Kings é o PRESIDENTE (não entra em campo)
   // ⚡ MODO POKÉMON (25/10, só a conta do Diego, em teste): 6 pokémon nos 5 setores do motor, que viram LOTES (pokemon-modo.ts)
   pokemon: { GOL: 1, LAT: 1, ZAG: 1, MEI: 1, ATA: 2 },
+  // ⚽🟦 FUTSAL: goleiro + 2 da Defesa + 2 do Ataque, em toda formação (o desenho é que muda)
+  'fs-2-2': { GOL: 1, LAT: 0, ZAG: 2, MEI: 0, ATA: 2 }, 'fs-1-2-1': { GOL: 1, LAT: 0, ZAG: 2, MEI: 0, ATA: 2 }, 'fs-3-1': { GOL: 1, LAT: 0, ZAG: 2, MEI: 0, ATA: 2 },
+  'fs-1-3': { GOL: 1, LAT: 0, ZAG: 2, MEI: 0, ATA: 2 }, 'fs-2-1-1': { GOL: 1, LAT: 0, ZAG: 2, MEI: 0, ATA: 2 }, 'fs-1-1-2': { GOL: 1, LAT: 0, ZAG: 2, MEI: 0, ATA: 2 },
 }
 
 /** ⚽ 04/11 (Diego): as formações "de verdade" que a carreira oferece — as mesmas abrem na convocação do Leilão de Clubes
  *  e das Copas de seleções (acende só a que o elenco fecha). Kings e Pokémon nunca entram aqui. */
-export const FORMACOES_JOGO: readonly FormationKey[] = ['4-3-3', '4-4-2', '4-5-1', '3-4-3z', '5-3-2', '4-2-4', '5-4-1']
+export const FORMACOES_JOGO: readonly FormationKey[] = ['4-3-3', '4-4-2', '4-5-1', '3-4-3z', '3-5-2z', '5-3-2', '4-2-4', '5-4-1']
 
 export type Tactic = 'retranca' | 'equilibrio' | 'ataque'
 
@@ -426,12 +451,19 @@ export type ViceState = {
   /** 🆕 21/11 (opcionais: sala que já estava jogando não tem) — 🛞 pneu furado até quando · 🐊 jacaré: vítima → quem armou ·
    *  💼 missão: técnico → índice da carta da mesa que vale o bônus */
   pneuAte?: Record<number, number>
+  /** 🆕 03/12: 🏚️ esconderijo — até quando ninguém mira nele · ❤️ parceria (Lucia, meu amor) — os dois amarrados (ida e volta) */
+  esconderijoAte?: Record<number, number>
+  /** 🚨 03/12: chegou em 5 estrelas → a polícia está chegando: até quando ele pode fugir (Funilaria/Mergulho) antes do BUSTED */
+  cercado?: Record<number, number>
+  parceria?: Record<number, number>
   jacare?: Record<number, number>
   missao?: Record<number, number>
   /** 📡🎯 o segredo que só quem usou vê: X9 (nomes das próximas cartas) e Sniper (o ranking naquele momento) */
   segredo: Record<number, { tipo: 'x9' | 'sniper'; linhas: string[]; ate: number }>
   /** 📣 o que aconteceu, pra sala inteira (mais novo em cima) */
-  feed: { id: number; pt: string; en: string; t: number; busted?: boolean; /** 🆕 21/11: a cena especial na tela de todos */ cena?: 'aviao' | 'paraquedas' | 'jacare' }[]
+  feed: { id: number; pt: string; en: string; t: number; busted?: boolean; /** 🆕 21/11: a cena especial na tela de todos */ cena?: 'aviao' | 'paraquedas' | 'jacare'
+    /** 🎬 03/12: quem fez o quê em quem (a cena entre os escudos). Opcional: aparelho velho ignora */
+    g?: string; de?: number; para?: number; volta?: 'colete' | 'fuga' }[]
   /** contador pra id do feed e pro dado andar */
   n: number
 }
@@ -683,12 +715,18 @@ export interface LibertaTeam {
   grupo: number       // 0..7  (A..H)
   isManager: boolean  // veio da liga (tem elenco) ou é clube do continente (só atk/def)
   baseAtk: number; baseDef: number
+  /** 🌍 Só Super Mundial (26/11): o clube de VERDADE do Mundial de 2025 (joga com as cartas dele) */
+  clubeReal?: string
   pts: number; w: number; d: number; l: number; gf: number; ga: number
 }
 export interface LibertaState {
   fase: 'grupos' | 'mata'
   times: LibertaTeam[]              // os 32
   rodada: number                    // 0..6 da fase de grupos
+  /** 🌍 quantas rodadas tem a fase de grupos (sem o campo = 6, a Libertadores). O Super Mundial tem 3 (turno único). */
+  rodadas?: number
+  /** 🌍 é o Só Super Mundial (26/11): chave de 2025 e mata-mata em jogo único */
+  superMundial?: boolean
   fixtures: [number, number][][]    // 6 rodadas × 16 jogos (todos os grupos juntos)
   lastResults: MatchResult[]        // resultados da última rodada de grupo
   scorers?: ScorerRow[]             // artilharia DA LIBERTADORES (grupos; passa pro quickCopa no mata-mata)
@@ -841,6 +879,8 @@ export interface EscState {
   leilaoSelecao?: boolean
   /** 📅 31/10 (em teste): com leilaoClubes, o pacote é de clube/seleção NUMA DÉCADA ("Meio do Milan · anos 90") */
   leilaoDecada?: boolean
+  /** 🏅 25/11: Leilão de Conquistas (pacote = tema de conquista) */
+  leilaoConquistas?: boolean
   /** 🧱 a convocação já foi feita nesta partida (o pacote já virou cartas) */
   leilaoClubesConvocado?: boolean
   /** 🧱 relógio da convocação (80s, igual à Copa) — ms */
@@ -855,6 +895,8 @@ export interface EscState {
   convocacaoFormacao?: Record<number, FormationKey>
   /** 🔨 modo PREGÃO ABERTO ligado nesta partida (16/10, em teste) */
   pregaoAberto?: boolean
+  /** 🃏 26/11 (Diego): pregão aberto com UMA carta na mesa mesmo com 11+ clubes (escolha de quem cria) */
+  paUmaCarta?: boolean
   /** 🌴 sala Vice City (19/11): pregão aberto com cartas de golpe */
   viceCity?: boolean
   /** 🃏 19/11: quantas cartas de golpe cada técnico recebe (3 padrão · 4 · 5), escolha de quem cria */
@@ -898,7 +940,7 @@ export interface EscState {
   clubCash?: Record<string, number> // carreira online: caixa dos OUTROS times (CPUs + reservas de fundo, tudo que não é humano/fiador), por teamKey. Base por divisão + título/acesso/queda. Aparece no ranking pra todo time ter grana real.
   careerHonors?: Record<string, { A: number; B: number; C: number; D: number; V?: number }> // carreira online: títulos por divisão de CADA time (chave = m<id> humano / nome do CPU), acumulados por temporada; base do Ranking
   careerCronica?: Record<string, { t: number; div: string; campeao?: 1; copa?: 1; sup?: 1 }[]> // 📼 MEMÓRIA DO JORNAL (Diego 24/08): uma linha POR TEMPORADA por clube humano (chave m<id>) — divisão jogada, título da divisão, Copa, Supercopa. É daqui que o jornal puxa manchete de história ("3º título seguido", "acabou o jejum"). Começa a gravar a partir de agora (o passado não tem como reconstruir); teto de 200 temporadas.
-  /** 🌎 T40+: campanha internacional congelada por temporada; ausente nos saves antigos. */
+  /** 🌎 campanha internacional congelada por temporada (desde a T1 desde 27/11; Brasil Oficial T40+); ausente nos saves antigos. */
   careerInternational?: import('./career-international-season').InternationalCampaign | null
   /** 🌎 Histórico por temporada, independente do clube representado; ausente nos saves antigos. */
   careerMuseums?: Record<number, import('./museu-clube').MuseuClubeSave>
@@ -920,14 +962,19 @@ export interface EscState {
   /** 💾 ESCALAÇÃO A e B salvas (23/10, carreira): mgrId → 'A'|'B' → o time guardado por CARTA (`escalacao-salva.ts`) */
   careerEscalacoes?: Record<number, { A?: import('./escalacao-salva').EscalacaoSalva; B?: import('./escalacao-salva').EscalacaoSalva; /** qual dos dois entrou por último e com quais 11 — é o que a pílula mostra */ ativo?: { qual: 'A' | 'B'; ids: string[] } }>
   careerLineup?: Record<number, Record<number, string[]>> // carreira online: escalação (XI) POR JOGO (mgrId → rodada → ids dos 11 titulares); vale da rodada em diante, como a tática
-  careerSubMode?: 'dinamico' | 'intervalo' // 🔁 SÓ CARREIRA OFFLINE (Diego 12/08): como o técnico faz troca. 'dinamico' (padrão) = como sempre foi (troca vale pro PRÓXIMO jogo, sem pausa). 'intervalo' = o jogo PARA aos 45' e abre o banner pra trocar SÓ pro 2º tempo. Preferência do técnico, NÃO zera entre temporadas.
+  careerSubMode?: 'dinamico' | 'intervalo' // 27/11: legado ignorado no futebol; preferência ainda usada no basquete.
   /** 🧯 22/11: quando o técnico LIGOU o "só no intervalo" (temporada + rodada). O modo vale do jogo SEGUINTE — ligar entre dois jogos fazia o jogo já apitado esperar um intervalo que nunca viria. */
   careerSubModeDesde?: { s: number; r: number }
-  careerHalftime?: Record<number, Record<number, { xi2: string[]; formation?: FormationKey; tactic?: Tactic; revisao?: number; /** 🔁 23/11: trocas/tática com o jogo rolando (t = instante do motor, ids das cartas) — só aquele jogo */ aoVivo?: { t: number; sai?: string; entra?: string; tactic?: Tactic }[] }>> // 🔁 decisão de intervalo POR RODADA (mgrId → rodada 0-based → time do 2º tempo). xi2 = os 11 ids que entram no 2º tempo (no máx. 3 diferentes do 1º tempo, mesma posição/formação — validado no reducer). Só vale pro 2º tempo daquele jogo; NÃO muda o time do próximo (isso é no careerLineup). Zera entre temporadas. Motor re-simula o 2º tempo com sub-rng ISOLADO (não cascateia em outros jogos).
+  careerMatchInjury?:import('./lesao-partida').LesaoPartida
+  careerNeighborhood?:Record<number,import('./cenas-bairro-model').DiarioBairro>
+  careerMemory?:Record<number,import('./career-memory').ClubMemory>
+  careerCupLive?: Record<string,import('./career-live-plan').CareerCupLive>
+  careerCupActive?: string
+  careerHalftime?: Record<number, Record<number, { xi2: string[]; formation?: FormationKey; tactic?: Tactic; revisao?: number; /** 🔁 23/11: trocas/tática com o jogo rolando (t = instante do motor, ids das cartas) — só aquele jogo */ aoVivo?: { t: number; sai?: string; entra?: string; tactic?: Tactic; formation?:FormationKey }[] }>> // 🔁 decisão de intervalo POR RODADA (mgrId → rodada 0-based → time do 2º tempo). xi2 = os 11 ids que entram no 2º tempo (no máx. 3 diferentes do 1º tempo, mesma posição/formação — validado no reducer). Só vale pro 2º tempo daquele jogo; NÃO muda o time do próximo (isso é no careerLineup). Zera entre temporadas. Motor re-simula o 2º tempo com sub-rng ISOLADO (não cascateia em outros jogos).
   careerColetiva?: Record<number, import('./coletiva').ColetivaSave> // 🎙️ COLETIVA DE IMPRENSA (19/10): por clube (mgrId). Histórico das respostas, promessas, fama, arquirrival e os efeitos pendentes (moral no próximo jogo / clássico). Só carreira solo. Ausente = nunca deu coletiva.
   // 🌐 CARREIRA ONLINE v2 (19/10, só conta do Diego): este aparelho roda a carreira SOLO do próprio clube e os outros clubes de gente chegam pelas gavetas (`carreira-online-v2.ts`). Ausente = carreira solo de sempre (nada muda).
   // `comanda` = este aparelho conduz as fases de TODOS (leilão etc.: o dono, ou o vice no dia dele); `espelho` = este aparelho só ASSISTE o leilão do dono (o que ele aperta vai pro dono).
-  co2?: { sala: string; assento: number; gavetas: import('./carreira-online-v2').GavetaPublica[]; comanda?: boolean; espelho?: boolean; minha?: import('./carreira-online-v2').GavetaPublica; congeladoAte?: number }
+  co2?: { /** 📰 03/12: rodadas que a turma jogou sem mim (alcançadas de uma vez) — a Central mostra o resumo uma vez */ ausencia?: { t: number; de: number; ate: number }; sala: string; assento: number; gavetas: import('./carreira-online-v2').GavetaPublica[]; comanda?: boolean; espelho?: boolean; minha?: import('./carreira-online-v2').GavetaPublica; congeladoAte?: number; /** 🔄 26/11 virada: temporada em que ESTE aparelho fechou o próprio clube (a gaveta leva o `fechamento`) */ fechou?: number; /** 🔄 virada: o meu estado de antes do leilão de todos, guardado só na memória enquanto eu espelho o leilão do dono (volta junto no fim, `co2JuntaVirada`) */ base?: EscState; /** 🔄 virada: clubes de gente que NÃO fecharam a temporada (fora do leilão; contrato vencido renova sozinho) */ fora?: number[]; /** 🕵️ 27/11: quem sondou cada carta (cardId → mgrId), juntado dos fechamentos pelo dono */ sondou?: Record<string, number>; /** 🕵️ titulares de cada clube de gente (o sondar de amigo só pega reserva) */ tit?: Record<number, string[]>; /** 🌍 27/11: a MINHA decisão na Copa do Mundo da temporada (vai na gaveta) */ minhaCopa?: import('./co2-copa-mundo').Co2CopaEscolha; /** 🌎 27/11: a MINHA decisão na Libertadores/Champions da temporada (vai na gaveta) */ minhaIntl?: import('./co2-internacional').Co2IntlEscolha; /** ✍️ 27/11: faltei na virada — quem renovou sozinho (recado discreto ao voltar, fecha no ✕) */ renovadosFora?: { season: number; nomes: string[] } }
   /** ⚽🧠 MOTOR NOVO NA CARREIRA (20/10, só a conta do Diego por enquanto): a partir de qual temporada/rodada (0-based, o próximo
    *  jogo) o SEU jogo é decidido pelo motor v2. Rodada já jogada nunca muda. Ausente = simulação de sempre, byte a byte. */
   motor2Desde?: { season: number; round: number }
@@ -948,6 +995,7 @@ export interface EscState {
   tvExtraVisto?: boolean // 📺 aviso ÚNICO da cota extra de TV (vídeo nas redes, Diego 23/08) já mostrado — aparece 1x na virada de temporada, pra conta antiga ou nova, e nunca mais.
   /** 💸 MERCADO DA TEMPORADA (03/10, pra Central): TODO negócio do pregão desta temporada — de todo clube,
    *  humano ou bot. Só a temporada atual (a virada começa lista nova), no máximo 80 lotes, só exibição. */
+  careerTransferHistory?:import('./career-transfer-history').CareerDeal[]
   careerMercado?: { season: number; lotes: { name: string; pos: string; team: string; teamId: number; paid: number; via: 'leilao' | 'monte' | 'desempate' }[] }
   careerLedger?: LedgerEntry[] // 🧾 carreira SOLO: livro-caixa (extrato + transferências) — só exibição, nunca realimenta o caixa. Cresce ao longo da carreira; limitado às últimas ~250 entradas.
   careerLedgers?: Record<number, LedgerEntry[]> // 🧾 carreira ONLINE: livro-caixa por técnico (mgrId → extrato). Offline usa careerLedger (single).
@@ -1004,7 +1052,7 @@ export interface EscState {
   // pra uma LIBERTADORES DE 32 — eles + os 24 clubes do continente
   // (`LIBERTA_CLUBS`), em 8 grupos de 4. Copa dos 8 e Libertadores nunca rodam
   // juntas: é uma OU a outra, e o seletor da tela reflete isso.
-  copaMode?: 'liga' | 'liga_copa' | 'liga_liberta' | 'liga_champions' | 'champions' | 'relampago' // 'champions' = SÓ Champions (25/09): sem liga, direto na tabela de 36 — rápido offline e salas online
+  copaMode?: 'liga' | 'liga_copa' | 'liga_liberta' | 'liga_champions' | 'champions' | 'relampago' | 'supermundial' // 'champions' = SÓ Champions (25/09): sem liga, direto na tabela de 36 — rápido offline e salas online
   // ⚡ MATA-MATA RELÂMPAGO (28/10, Diego: *"faz c 16 então msm e 32 a pessoa escolhe ao criar e pênalti padrão igual as outras
   // normais"*): só sala online. Leilão de sempre → chave sorteada → ida e volta, final em jogo único (*"tem q ter ida e volta,
   // somente final que não"*); empate no agregado = os pênaltis automáticos de sempre. Sem liga. `relampagoChave` = o tamanho da chave que o dono escolheu ao criar (bots completam).
@@ -1315,13 +1363,18 @@ export interface EscState {
   careerIntent: boolean // ao ir pro setup, sinaliza que é carreira (não partida rápida)
   /** 🇧🇷 BRASIL OFICIAL (15/11): carreira com clube REAL. Só existe nessa carreira; liga as cartas de `data-oficial.ts`. */
   /** `giro` (19/11): a partir de qual temporada os clubes de FORA (Liberta/Sula/Mundial) sorteiam o elenco de novo todo ano */
-  oficial?: { clube: string; desde: number; giro?: number; /** novas inscrições continentais a partir desta temporada */ vagasDesde?: number }
+  /** Mercado de bots já realizado nesta temporada; não repete gasto ao retomar janela. */
+  /** Shared management starts prospectively; old played seasons stay intact. */
+  careerManagementSince?: number
+  oficialMercadoBotsSeason?: number
+  oficialFisica?: { season: number; cal: Record<number, number[]>; clubes?: Record<string, number[]>; copas?: Record<string, import('./carreira-fisica').JogoFisicoOficial> }
+  oficial?: { clube: string; desde: number; giro?: number; /** @deprecated Removido ao ler uma antiga bancada local; não afeta partidas. */ forcaInicial?: import('./hierarquia-inicial-carreira').CalibracaoInicial; /** novas inscrições continentais a partir desta temporada */ vagasDesde?: number; /** revisão econômica prospectiva, sem cobrança retroativa */ economiaDesde?: number }
   /** 🏟️ Brasil Oficial: o ESTADUAL de cada temporada, guardado quando termina (campeão, rebaixados e a classificação final —
    *  é dela que saem as vagas da Copa do Brasil do ano seguinte). Gravado no fim (`ESTADUAL_FEITO`): o resultado mostrado nunca
    *  muda depois, mesmo que a escalação mude. */
   /** 🏆 Brasil Oficial: os campeões de cada temporada (Série A e Copa do Brasil) — é deles a Supercopa Rei da temporada seguinte */
   oficialCampeoes?: { temporada: number; serieA: string; serieAVice: string; copa: string; copaVice: string; serieATop?: string[]; liberta?: string; libertaVice?: string; sula?: string; intercontinental?: string; /** 17/11: campeões da C e da D (vaga na 3ª fase da Copa do Brasil seguinte) */ campeaoC?: string; campeaoD?: string }[]
-  oficialEstaduais?: { temporada: number; nome: string; campeao: string; vice: string; caem: string[]; classificacao: string[] }[]
+  oficialEstaduais?: { temporada: number; nome: string; campeao: string; vice: string; caem: string[]; classificacao: string[]; /** 🌵 29/11 */ nordeste?: { campeao: string; vice: string }; /** 🏆 07/12: campeão da Supercopa Rei (antes não era guardado) */ supercopaRei?: { campeao: string; vice: string } }[]
   // 🎭 Identidade visual do presidente. Campo opcional para saves antigos e
   // puramente cosmético: não interfere em leilão, nível, dinheiro ou partidas.
   careerPresident?: {

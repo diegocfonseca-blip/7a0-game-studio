@@ -9,6 +9,7 @@
          pra nao ficar POR BAIXO da barrinha (ver a barra Inicio/Regras/Album). -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Leilão Legends</title>
+    <link rel="stylesheet" href="/site-info/site.css">
     <!-- 🛡️ SEM TRADUTOR AUTOMÁTICO (13/09, "Ops, algo deu errado" nas quartas da Copa,
          Chrome no iPhone: "The object can not be found here" em removeChild). O tradutor
          do navegador reescreve os textos da tela por fora do React; na próxima troca de
@@ -18,12 +19,43 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <!-- Google AdSense (verificação do site + futura base do vídeo recompensado).
-         async = carrega em paralelo, NÃO atrasa o jogo. Nenhum anúncio aparece
-         sem a gente criar um bloco — isto aqui é só a fundação/verificação. -->
+    <!-- Google AdSense: carregador existente para verificação. A configuração de
+         anúncios automáticos fica no painel; este código não confirma aprovação H5. -->
+    <!-- 🍪 06/12 escolha de cookies (auditoria AdSense): quem tocou em "Só o necessário" fica com anúncio NÃO
+         personalizado e o pixel da Meta desligado (consent revoke). A escolha fica no aparelho (ll_cookies). -->
+    <script>
+    try { window.__llCookies = localStorage.getItem('ll_cookies') } catch (e) { window.__llCookies = null }
+    if (window.__llCookies === 'nao') { (window.adsbygoogle = window.adsbygoogle || []).requestNonPersonalizedAds = 1 }
+    // 🍪 08/12 (auditoria, Diego "Sim" — por enquanto só na conta dele): quem ainda não escolheu fica com o Google ESPERANDO
+    // (pauseAdRequests); "Só o necessário" liga o não personalizado na hora e solta os pedidos. Liberar geral = COOKIE_ESPERA_GERAL = true.
+    window.__llEspera = (function () {
+      var COOKIE_ESPERA_GERAL = true // 🟢 08/12: Diego "pode publicar p todos já"
+      if (COOKIE_ESPERA_GERAL) return true
+      try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && /^sb-.*-auth-token$/.test(k)) { var v = JSON.parse(localStorage.getItem(k) || '{}'); var u = v.user || (v.currentSession && v.currentSession.user); if (u && u.email === 'diego.c.fonseca@gmail.com') return true } } } catch (e) {}
+      return false
+    })()
+    if (window.__llEspera && window.__llCookies !== 'sim' && window.__llCookies !== 'nao') { (window.adsbygoogle = window.adsbygoogle || []).pauseAdRequests = 1 }
+    </script>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7150600438130611" crossorigin="anonymous"></script>
+    <!-- 📈 Pixel da Meta (06/12, campanha do Diego). Só liga em leilaolegends.com: localhost, prévias e
+         bidlegendsarena.com não mandam nada. Os eventos do jogo saem de src/escalacao/pixel.ts, sem dado pessoal. -->
+    <script>
+    if (/(^|\.)leilaolegends\.com$/.test(location.hostname)) {
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    if (window.__llCookies === 'nao') fbq('consent', 'revoke');
+    fbq('init', '1465110659121387');
+    fbq('track', 'PageView');
+    }
+    </script>
 
-  <meta name="description" content="Leilão às cegas de lendas do futebol brasileiro. Monte o melhor time em 5 pregões cegos e dispute 38 rodadas pra provar quem entende de bola.">
+  <meta name="description" content="Jogo de futebol com leilões de jogadores, partidas contra a máquina, salas online e modo carreira. Monte seu time e dispute campeonatos.">
 
   <meta property="og:site_name" content="Leilão Legends">
   <meta property="og:title" content="Leilão Legends">
@@ -41,7 +73,43 @@
   <meta name="twitter:image" content="https://leilaolegends.com/og.png?v=4">
 </head>
   <body>
-    <div id="root" translate="no"></div>
+    <noscript><img height="1" width="1" style="display:none" alt=""
+    src="https://www.facebook.com/tr?id=1465110659121387&ev=PageView&noscript=1"
+    /></noscript>
+    <div id="root" translate="no"><!--PUBLIC_HOME--></div>
     <script type="module" src="/src/main.tsx"></script>
+    <!-- 🍪 aviso de cookies: aparece até a pessoa escolher, uma vez só por aparelho. Fora do React (não mexe no jogo). -->
+    <script>
+    (function () {
+      if (window.__llCookies === 'sim' || window.__llCookies === 'nao') return
+      var en = false; try { var l = localStorage.getItem('bl_lang'); en = l ? l === 'en' : !/^pt/i.test(navigator.language || '') } catch (e) {}
+      var T = en
+        ? ['We use cookies to measure visits and show ads. Some partners (Google and Meta) may personalise ads.', 'Accept', 'Essential only', 'Privacy']
+        : ['Usamos cookies para medir visitas e mostrar anúncios. Parceiros como Google e Meta podem personalizar anúncios.', 'Aceitar', 'Só o necessário', 'Privacidade']
+      function mostra() {
+        var d = document.createElement('div'); d.id = 'll-cookies'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Cookies')
+        d.style.cssText = 'position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483000;width:min(560px,calc(100% - 24px));background:#F4ECD6;color:#0C0C0C;border:3px solid #0C0C0C;border-radius:14px;box-shadow:4px 4px 0 #0C0C0C;padding:12px 14px;font:13px/1.4 Arial,sans-serif;display:flex;flex-wrap:wrap;gap:10px;align-items:center'
+        var p = document.createElement('p'); p.style.cssText = 'margin:0;flex:1 1 260px'
+        p.appendChild(document.createTextNode('🍪 ' + T[0] + ' '))
+        var a = document.createElement('a'); a.href = 'privacidade/'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = T[3]; a.style.color = 'inherit'; p.appendChild(a)
+        var bt = function (txt, val, cor) {
+          var b = document.createElement('button'); b.type = 'button'; b.textContent = txt
+          b.style.cssText = 'font:700 13px Oswald,Arial,sans-serif;text-transform:uppercase;border:2px solid #0C0C0C;border-radius:9px;padding:9px 14px;box-shadow:2px 2px 0 #0C0C0C;cursor:pointer;min-height:40px;background:' + cor
+          b.onclick = function () {
+            try { localStorage.setItem('ll_cookies', val) } catch (e) {}
+            window.__llCookies = val
+            if (window.fbq) window.fbq('consent', val === 'sim' ? 'grant' : 'revoke')
+            if (window.__llEspera) { var g = (window.adsbygoogle = window.adsbygoogle || []); if (val === 'nao') g.requestNonPersonalizedAds = 1; g.pauseAdRequests = 0 }
+            d.remove()
+          }
+          return b
+        }
+        var box = document.createElement('div'); box.style.cssText = 'display:flex;gap:8px;margin-left:auto'
+        box.appendChild(bt(T[2], 'nao', '#fff')); box.appendChild(bt(T[1], 'sim', '#FFC400'))
+        d.appendChild(p); d.appendChild(box); document.body.appendChild(d)
+      }
+      if (document.body) mostra(); else document.addEventListener('DOMContentLoaded', mostra)
+    })()
+    </script>
   </body>
 </html>

@@ -25,10 +25,13 @@ const oposta = cor => luminance(cor) > .45 ? '#1c1c1c' : '#f2f2f2'
 const valida = c => /^#[0-9a-f]{6}$/i.test(c ?? '')
 /** A ficha completa de um time: a cadastrada em UNIFORMES, ou uma lisa montada das cores do clube (cor1 = principal).
  *  `contraste`: cor que o jogo escolheu pra não brigar com o rival (kit-contrast.mjs) — vira o CORPO, mesmo em ficha cadastrada. */
+// 🐍 02/12 (Diego): clubes com argolas (listras DEITADAS) — a mesma lista de `LISTRAS_DEITADAS` (camisas-2d.ts), pelo nome limpo
+export const LISTRAS_H_CLUBES = new Set(['tricolor do arruda'])
+const chaveListraH = n => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N} ]/gu, ' ').toLowerCase().replace(/\s+/g, ' ').trim().replace(/\s+(fc|ec|sc)$/, '').trim()
 export function uniformeDoTime(nome, cor1, cor2, contraste = null) {
   const fixo = UNIFORMES[nome]
   const c1 = valida(cor1) ? cor1 : '#ffffff', c2 = valida(cor2) && cor2.toLowerCase() !== c1.toLowerCase() ? cor2 : oposta(c1)
-  const k = fixo ? { ...fixo } : { tipo: 'liso', corpo: c1, detalhe: c2, gola: c2, calcao: c2, meiao: c1 }
+  const k = fixo ? { ...fixo } : LISTRAS_H_CLUBES.has(chaveListraH(nome)) ? { tipo: 'listras_h', corpo: c1, detalhe: c2, gola: c2, calcao: c1, meiao: c1, n: 7, largura: .5 } : { tipo: 'liso', corpo: c1, detalhe: c2, gola: c2, calcao: c2, meiao: c1 }
   if (valida(contraste)) { k.corpo = contraste; k.mangas = contraste }
   return completa(k)
 }

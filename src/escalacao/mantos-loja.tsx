@@ -9,7 +9,7 @@
 import { useState } from 'react'
 import { tr } from './lang'
 import { PixMP, type ProdutoMp } from './pix-mp'
-import { meusKits, recarregaKits, salvaKit, trocaKits, useMeuSocio, meuMantoC3 } from './manto'
+import { meusKits, recarregaKits, salvaKit, trocaKits, useMeuSocio, meuMantoC3, meuClubeDeitado } from './manto'
 import { logApoio } from './apoio'
 
 const INK = '#0C0C0C', GREEN = '#1B7A3D', GOLD = '#FFC400', CREAM = '#F4ECD6'
@@ -19,35 +19,49 @@ const PALETA = ['#0C0C0C', '#FFFFFF', '#C2452F', '#8E1B1B', '#E8503A', '#F28C28'
   '#2B6CFF', '#0E3E86', '#5BC0EB', '#7C3AED', '#E84C9A', '#8B5A2B', '#9AA0A6']
 
 /** ⚽ a bolinha do Campo 2D (estilo jogo de botão) */
-export function BotaoCamisa({ cores, n = 10, size = 46 }: { cores: string[]; n?: number; size?: number }) {
+// 🐍 02/12 (arte do Tricolor do Arruda): listras DEITADAS — fundo claro, faixa escura em cima e a 3ª cor embaixo, com o claro
+// sempre no meio (o preto nunca encosta no vermelho). As mesmas regras da peça do campinho (campo2d-marcador.ts).
+const lumC = (c: string) => { const v = parseInt((c || '#888888').replace('#', '').slice(0, 6).padEnd(6, '8'), 16); return ((v >> 16) & 255) * .299 + ((v >> 8) & 255) * .587 + (v & 255) * .114 }
+const tresDeitadas = (cores: string[]) => { const cs = cores.filter(Boolean), o = [...cs].sort((a, b) => lumC(a) - lumC(b)); const escuro = o[0], claro = o[o.length - 1]; return { claro, escuro, outro: cs.find(c => c !== escuro && c !== claro) ?? escuro } }
+export function BotaoCamisa({ cores, n = 10, size = 46, deitadas = false }: { cores: string[]; n?: number; size?: number; deitadas?: boolean }) {
   const [c1, c2, c3] = cores
-  const id = `bc${cores.join('').replace(/#/g, '')}${n}`
+  const id = `bc${cores.join('').replace(/#/g, '')}${n}${deitadas ? 'h' : ''}`
+  const d = deitadas ? tresDeitadas(cores) : null
   return <svg width={size} height={size} viewBox="0 0 46 46" aria-hidden="true">
     <defs><clipPath id={id}><circle cx="23" cy="23" r="19" /></clipPath></defs>
     <ellipse cx="25" cy="27" rx="19" ry="17" fill="rgba(0,0,0,.35)" />
-    <g clipPath={`url(#${id})`}><rect width="46" height="46" fill={c1} />
+    {d ? <g clipPath={`url(#${id})`}><rect width="46" height="46" fill={d.claro} />{c1 !== d.claro
+      ? <>{[d.escuro, d.claro, d.outro, d.claro, d.escuro, d.claro, d.outro].map((c, i) => <rect key={i} y={4 + i * 38 / 7} width="46" height={38 / 7 + .3} fill={c} />)}</>
+      : <><rect y="14.6" width="46" height="6.8" fill={d.escuro} /><rect y="25.3" width="46" height="6.8" fill={d.outro} /></>}</g>
+    : <g clipPath={`url(#${id})`}><rect width="46" height="46" fill={c1} />
       {c2 && <><rect x="12" width="6" height="46" fill={c2} /><rect x="28" width="6" height="46" fill={c2} /></>}
-      {c3 && <rect x="22" width="2.4" height="46" fill={c3} />}</g>
+      {c3 && <rect x="22" width="2.4" height="46" fill={c3} />}</g>}
     <circle cx="23" cy="23" r="19" fill="none" stroke="#000" strokeWidth="2.5" />
     <text x="23" y="28.5" textAnchor="middle" fontFamily="Oswald" fontWeight="700" fontSize="15" fill="#fff" stroke="#000" strokeWidth="3" paintOrder="stroke">{n}</text>
   </svg>
 }
 /** 🃏 o boneco sem rosto, de camisa */
-function Silhueta({ cores }: { cores: string[] }) {
+export function Silhueta({ cores, deitadas = false, segunda = false }: { cores: string[]; deitadas?: boolean; segunda?: boolean }) {
   const [c1, c2, c3] = cores
   const corpo = 'M4 54 Q4 30 20 28 Q36 30 36 54Z'
+  const d = deitadas ? tresDeitadas(cores) : null
+  const id = `sl${cores.join('').replace(/#/g, '')}${segunda ? 2 : 1}`
+  // 1ª: listras desde o ombro (preto · branco · vermelho · branco…) · 2ª: o peito branco e as listras da metade pra baixo (a arte)
+  const faixas = d ? (segunda ? [[41, d.escuro], [47, d.outro]] : [[30, d.escuro], [36, d.outro], [42, d.escuro], [48, d.outro]]) as [number, string][] : []
   return <svg width="40" height="54" viewBox="0 0 40 54" aria-hidden="true">
     <circle cx="20" cy="15" r="9" fill="#9c9278" stroke="#000" strokeWidth="2" />
-    <path d={corpo} fill={c1} stroke="#000" strokeWidth="2" />
+    {d ? <><defs><clipPath id={id}><path d={corpo} /></clipPath></defs>
+      <g clipPath={`url(#${id})`}><rect width="40" height="54" fill={d.claro} />{faixas.map(([y, c]) => <rect key={y} y={y} width="40" height="3.4" fill={c} />)}</g></>
+    : <><path d={corpo} fill={c1} stroke="#000" strokeWidth="2" />
     {c2 && <path d="M14 29.5 L14 54 M26 29.5 L26 54" stroke={c2} strokeWidth="4" />}
-    {c3 && <path d="M20 28 L20 54" stroke={c3} strokeWidth="1.6" />}
+    {c3 && <path d="M20 28 L20 54" stroke={c3} strokeWidth="1.6" />}</>}
     <path d={corpo} fill="none" stroke="#000" strokeWidth="2" />
   </svg>
 }
-function Previa({ cores, n }: { cores: string[]; n: number }) {
+export function Previa({ cores, n, deitadas = meuClubeDeitado() }: { cores: string[]; n: number; deitadas?: boolean }) {
   return <div style={{ display: 'flex', gap: 6, alignItems: 'center', flex: 'none' }}>
-    <div style={{ width: 60, height: 60, borderRadius: 8, border: `2px solid ${INK}`, display: 'grid', placeItems: 'center', background: 'repeating-linear-gradient(0deg,#2f8a3e 0 10px,#38974a 10px 20px)' }}><BotaoCamisa cores={cores} n={n} /></div>
-    <div style={{ width: 42, height: 60, border: `2px solid ${INK}`, borderRadius: 6, background: '#efe6cc', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', overflow: 'hidden' }}><Silhueta cores={cores} /></div>
+    <div style={{ width: 60, height: 60, borderRadius: 8, border: `2px solid ${INK}`, display: 'grid', placeItems: 'center', background: 'repeating-linear-gradient(0deg,#2f8a3e 0 10px,#38974a 10px 20px)' }}><BotaoCamisa cores={cores} n={n} deitadas={deitadas} /></div>
+    <div style={{ width: 42, height: 60, border: `2px solid ${INK}`, borderRadius: 6, background: '#efe6cc', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', overflow: 'hidden' }}><Silhueta cores={cores} deitadas={deitadas} segunda={n !== 10} /></div>
   </div>
 }
 const bola = (c: string, extra: React.CSSProperties = {}) => ({ width: 24, height: 24, borderRadius: '50%', border: `2px solid ${INK}`, background: c, flex: 'none', ...extra }) as React.CSSProperties
@@ -113,7 +127,7 @@ export function MantosNaLoja({ h2, sub, card, preco, reais }: { h2: React.CSSPro
     setMsg('')
     setMsg(await trocaKits(k1, k2) ? tr('✅ Trocado! Vale no próximo jogo.', '✅ Swapped! Applies from the next match.') : tr('⚠️ Não deu agora. Tenta de novo.', '⚠️ Couldn’t do it now. Try again.'))
   }
-  const botaoPreco = (c: Compra, cinza = false) => <button onClick={() => compra(c)} style={{ ...preco, ...(cinza ? { background: '#e6dfc8', color: INK } : {}) }}>{reais(c.valor)}</button>
+  const botaoPreco = (c: Compra, cinza = false) => <button onClick={() => compra(c)} style={{ ...preco, ...(cinza ? { background: '#e6dfc8', color: INK } : {}) }}>{`${tr('Comprar','Buy')} · ${reais(c.valor)}`}</button>
   const ok = (t: string) => <span style={{ ...OSW, fontSize: 12, background: GREEN, color: '#fff', borderRadius: 6, padding: '3px 7px', border: `2px solid ${INK}`, whiteSpace: 'nowrap' }}>{t}</span>
   const slot = (n: 1 | 2, cores: string[] | null, titulo: string, linha: string, dir: React.ReactNode) => {
     const mostra = cores ?? (n === 1 ? ['#C2452F', '#FFFFFF'] : ['#FFFFFF', '#C2452F'])
@@ -197,14 +211,14 @@ function ArteBox({ titulo, subt, icone, nome, texto, tem, producao, trava = null
 }) {
   const aqui = comprando?.produto === item.produto
   return <>
-    <h2 style={{ ...h2, marginTop: 18 }}>{titulo} <span style={sub}>{subt}</span></h2>
+    <h2 id={`loja-${item.produto.replaceAll('_','-')}`} style={{ ...h2, marginTop: 18 }}>{titulo} <span style={sub}>{subt}</span></h2>
     <div style={{ ...card }}>
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', background: '#fff', border: `3px solid ${INK}`, borderRadius: 12, padding: 10, opacity: trava && !tem ? .6 : 1 }}>
         <span style={{ width: 54, height: 54, border: `2px solid ${INK}`, borderRadius: 10, display: 'grid', placeItems: 'center', fontSize: 30, background: '#efe6cc', flex: 'none' }}>{icone}</span>
         <div style={{ flex: 1 }}><b style={{ ...OSW, fontSize: 16, textTransform: 'uppercase' }}>{nome}</b><p style={{ margin: '2px 0 0', fontSize: 11.5, fontWeight: 700, color: '#3a372e', lineHeight: 1.35 }}>{texto}</p></div>
         {producao ? <span style={{ ...OSW, fontSize: 12, color: '#7C3AED', textAlign: 'center' }}>{tr('🎨 EM PRODUÇÃO', '🎨 IN PROGRESS')}</span>
           : tem ? <span style={{ ...OSW, fontSize: 12, color: GREEN, whiteSpace: 'nowrap' }}>{tr('✓ JÁ É SEU', '✓ YOURS')}</span>
-          : <button disabled={!!trava} onClick={() => aoComprar(item)} style={{ ...preco, opacity: trava ? .5 : 1, cursor: trava ? 'not-allowed' : 'pointer' }}>{reais(item.valor)}</button>}
+          : <button disabled={!!trava} onClick={() => aoComprar(item)} style={{ ...preco, opacity: trava ? .5 : 1, cursor: trava ? 'not-allowed' : 'pointer' }}>{`${tr('Comprar','Buy')} · ${reais(item.valor)}`}</button>}
       </div>
       {trava && !tem && <p style={{ fontSize: 11.5, fontWeight: 800, margin: '8px 2px 0', color: '#C2452F', lineHeight: 1.35 }}>{trava}</p>}
       {producao && <p style={{ fontSize: 11.5, fontWeight: 700, margin: '8px 2px 0', color: '#55594c', lineHeight: 1.35 }}>{tr('O Diego está fazendo a sua arte. Quando ficar pronta, ela aparece no jogo sozinha.', 'Diego is making your art. When it’s ready, it shows up in the game by itself.')}</p>}

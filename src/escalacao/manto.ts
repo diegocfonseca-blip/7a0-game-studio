@@ -11,6 +11,7 @@ import { loggedEmail } from './apoio'
 import { registraMeuBatismo } from './mimos'
 import { getLang } from './lang' // 🌐 NOME_MSG sai no idioma do botão BR/EN
 import { releConta } from './conta-vez' // 📉 30/10: só relê quando a conta muda (ou foi pagar)
+import { listrasDeitadas } from './camisas-2d' // 🐍 02/12: listras deitadas (Tricolor do Arruda)
 
 // 🛡️ ESCUDO AVULSO PAGO (19/11) — conta → chave em LOGOS_PRONTAS (escudos.tsx). Quem comprou só o escudo
 // (sem batismo/sócio) vê ele no PRÓPRIO clube, pelo e-mail, igual ao escudo de batismo. Os outros jogadores
@@ -184,9 +185,22 @@ export const MANTO_CONTAS: Record<string, [string, string]> = {
   'leodicasttro@hotmail.com': ['#F8F3F0', '#0A0703'],
   // ⚫⚓ Tunaldo FC — PRETO e CINZA, MEDIDOS na camisa que o dono mandou (22/11): preto do corpo (#0F0F0F) e o cinza do 9/âncora/punhos (#706F6F).
   'faertes9@gmail.com': ['#0F0F0F', '#706F6F'],
+  // 🐸👑 Pirituba SF — AZUL e ROSA, MEDIDOS na camisa que o dono mandou (23/11): azul do corpo (#0199F6, 45%) e o rosa das faixas (#FC22BC, 23%).
+  'pedrosilveira0810@gmail.com': ['#0199F6', '#FC22BC'],
+  // 🐷💚 Vila Yolanda FC — VERDE e BRANCO, MEDIDOS na camisa que o dono mandou (30/11): verde do corpo (#025221, 63%) e o branco das faixas/gola/P (#F2F2F1, 16%).
+  'vf291204@gmail.com': ['#025221', '#F2F2F1'],
+  // 🎩🐇 Daddy & Alice in Borderland — ROXO e PRETO do losango, MEDIDOS na camisa que o dono mandou (10/12): roxo (#750B73, 42%) e preto (#1C0A19, 51%); gola/punho dourados (#F9AF15).
+  'mickael.mearepresentacoes@gmail.com': ['#750B73', '#1C0A19'],
+  // 🦅💚 Sporting Alagoas — VERDE-ESCURO e VERDE-CLARO das listras, MEDIDOS na camisa que o dono mandou (11/12): faixa escura (#013311) e faixa clara (#10B810).
+  'marcelinho77augusto77@gmail.com': ['#013311', '#10B810'],
+  // 👑🍷 Femininos FC — PRETO e DOURADO, MEDIDOS na camisa que o dono mandou (02/12): preto do corpo (#140F0B) e o dourado das faixas (#F8B703).
+  'matheusferrettia@gmail.com': ['#140F0B', '#F8B703'],
+  // 🎸👑 Sport Clube Betasso — GRENÁ e BRANCO, MEDIDOS na camisa que o dono mandou (23/11): grená do corpo (#890329, 44%) e o branco das listras/gola (#F7F4F4, 12%).
+  'caiomooca2013@gmail.com': ['#890329', '#F7F4F4'],
   // 🐆👑 Lavras FC — PRETO e DOURADO, MEDIDOS na camisa que o dono mandou (16/11): preto do corpo (#0A0806) e o dourado das
   // faixas/gola (#F3AD03).
   'hugopereirabrito@gmail.com': ['#0A0806', '#F3AD03'],
+  'lavrasfc.pro@gmail.com': ['#0A0806', '#F3AD03'], // 🐆 Lavras FC (26/11) — mesmas cores do Eight8 FC
   // ⭐🦁 Vila Esporte Clube — PRETO e BRANCO, MEDIDOS na camisa que o dono mandou (27/10): preto das listras/mangas (58%, #0C0C0C)
   // e o branco das listras (32%, #DADADA).
   'oluisantonio.contato@gmail.com': ['#0C0C0C', '#DADADA'],
@@ -385,6 +399,7 @@ const MANTO_ANGLE: Record<string, number> = {
   careca_ruivo: 0,      // 🔴⚫ Murriz FC — horizontais (rubro-negro)
   saoluiz_pitbull: 0,   // 🔴⚫⚪ São Luiz FC — horizontais: a camisa NOVA do dono (16/09) é de argolas, não de listras em pé. Sem esta linha o manto dele sairia vertical (o padrão) e não bateria com a camisa de verdade
   porco_marinheiro: 0,  // 🐷⚓ Marinheiros AS — horizontais (marujo/Palmeiras)
+  cobra_arruda: 0,      // 🐍 Tricolor do Arruda FC — horizontais (02/12, a arte das duas camisas que o dono mandou)
 }
 // ângulo da listra do MEU manto (pelo meu mascote). Só o próprio dono decora o seu.
 export function meuMantoAngle(): number {
@@ -491,3 +506,5 @@ const NOME_MSG_EN: Record<string, string> = {
 }
 // 🌐 lê o idioma na hora do uso (mesmo truque do POS_LABEL): quem faz NOME_MSG[k] não muda nada
 export const NOME_MSG: Record<string, string> = new Proxy(NOME_MSG_PT, { get: (_t, k: string) => (getLang() === 'en' ? NOME_MSG_EN : NOME_MSG_PT)[k] })
+/** 🐍 02/12: o MEU clube (dono do batismo) tem listras deitadas? (Tricolor do Arruda — `LISTRAS_DEITADAS`, camisas-2d.ts) */
+export const meuClubeDeitado = (): boolean => !!(meu?.ativo && meu.escudoTime && listrasDeitadas(meu.escudoTime))

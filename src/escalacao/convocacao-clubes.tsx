@@ -6,6 +6,7 @@
 //  · quem não for convocado vai pros bots (o motor faz isso no CONVOCAR_CLUBES).
 // Setor sem pacote (ninguém ganhou nem no monte) o motor completa com sobra DE
 // VERDADE — nunca jogador de mentira.
+import { rotuloFormacao } from './types'
 import { SeloPacote } from './selo-clube' // 🧱 selo estilo B dos clubes reais (28/09) · 🏳️ selo do pacote (31/10)
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useEsc, vagasBase, formacaoCabeNosPacotes } from './store'
@@ -16,7 +17,8 @@ import { JogadorNoCampo, VagaNoCampo } from './jogadorcampo' // 🧍 a MESMA pe�
 import { useLegendPresentation } from './presentation-release'
 import { agoraSala } from './relogio' // ⏱️ no online o relógio é o do DONO da sala
 import { logTravaSalva } from './analytics'
-import { SECTORS, FORMACOES_JOGO, FORMATIONS, duplaPodeAgir, type Card, type FormationKey, type Sector, type WonCard } from './types'
+import { SECTORS, FORMACOES_JOGO, FORMACOES_FUTSAL, FORMATIONS, ehFutsal, duplaPodeAgir, type Card, type FormationKey, type Sector, type WonCard } from './types'
+import { QuemEJogador } from './quem-e-jogador'
 import { PlacaGol } from './patrocinio-visual' // 🏟️ placas atrás dos gols (17/10)
 import { useTelaPC } from './sport'
 import './convocacao-pc.css' // 🖥️ 04/11: no PC, 3 colunas (só desenho)
@@ -131,6 +133,7 @@ export function EscConvocacaoClubes() {
           )}
           {seg !== null && faltamFechar.length > 0 && <p style={{ ...OSWALD, fontWeight: 900, fontSize: 26, margin: 0 }}>⏱️ {seg}s</p>}
         </Box>
+        {faltamFechar.length > 0 && <QuemEJogador />}{/* 🃏 23/11: joguinho enquanto a turma fecha (some sozinho quando a convocação acaba) */}
       </Shell>
     )
   }
@@ -181,14 +184,25 @@ export function EscConvocacaoClubes() {
 
         </div>
         <div className="cv-left space-y-3">
-        {!bb && !emDupla && (
+        {/* ⚽🟦 07/12: no futsal escolhe o DESENHO aqui (as vagas não mudam, a convocação fica) */}
+        {!bb && !emDupla && ehFutsal(form) && (
+          <div data-futsal-formacoes>
+            <p style={{ ...OSWALD, fontWeight: 900, fontSize: 12, margin: '0 0 4px', textTransform: 'uppercase' }}>{t('🟦 Formação', '🟦 Formation')}</p>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 5 }}>
+              {FORMACOES_FUTSAL.map(f => { const on = form === f; return (
+                <button className="ov3-surface" key={f} onClick={() => { setForm(f); setAviso(null) }} style={{ border: `2.5px solid ${INK}`, borderRadius: 9, padding: '6px 4px', ...OSWALD, fontWeight: 900, fontSize: 13, cursor: 'pointer', background: on ? GOLD : '#fff', boxShadow: on ? `2px 2px 0 0 ${INK}` : 'none' }}>{rotuloFormacao(f)}</button>) })}
+            </div>
+          </div>
+        )}
+        {!bb && !emDupla && !ehFutsal(form) /* ⚽🟦 futsal: as vagas são sempre 1·2·2 — o desenho troca depois, na partida */ && (
           <div>
             <p style={{ ...OSWALD, fontWeight: 900, fontSize: 12, margin: '0 0 4px', textTransform: 'uppercase' }}>{t('⚽ Formação', '⚽ Formation')}</p>
             <div className="cv-forms" style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
-              {FORMACOES_JOGO.flatMap((f): [FormationKey, boolean][] => f === '5-3-2' ? [[f, false], [f, true]] : [[f, false]]).map(([f, ala]) => {
+              {/* 🛡️ 23/11: o 3-5-2 agora é o de verdade ('3-5-2z') — sai o botão de alas do 5-3-2 */}
+              {FORMACOES_JOGO.map((f): [FormationKey, boolean] => [f, false]).map(([f, ala]) => {
                 const ok = formacaoCabeNosPacotes((me.squad ?? []) as WonCard[], f)
                 const falta = ok ? null : SECTORS.find(sec => (lotes[sec]?.pacote?.cartas.length ?? 0) < FORMATIONS[f][sec])
-                const on = form === f && alas === ala, nome = ala ? '3-5-2' : f
+                const on = form === f && alas === ala, nome = ala ? '3-5-2' : rotuloFormacao(f) /* 🛡️ 23/11: '3-4-3z' é a chave, a tela mostra 3-4-3 */
                 return (
                   <button className="ov3-surface" key={nome} disabled={!ok} onClick={() => { if (f === form) { setAlas(ala); return } setForm(f); setAlas(ala); setSel({}); setAviso(null) }}
                     title={falta ? t(`Seu pacote de ${nomeSec(falta, 2)} não tem gente pra ${nome}`, `Your ${nomeSec(falta, 2)} pack is too small for ${nome}`) : (ala ? t('Mesmos jogadores do 5-3-2: os laterais sobem como alas', 'Same players as 5-3-2: the full-backs push up as wing-backs') : undefined)}
@@ -203,7 +217,7 @@ export function EscConvocacaoClubes() {
         )}
 
         <div className="cv-tabs" style={{ display: 'flex', gap: 4 }}>
-          {SECTORS.map(s => {
+          {SECTORS.filter(s => !ehFutsal(form) || vagas(s) > 0).map(s => {
             const ok = meuSetor(s) && doSetor(s).length >= precisa(s)
             return (
               <button key={s} onClick={() => { setTab(s); setAviso(null) }} style={{ flex: 1, border: `2.5px solid ${INK}`, borderRadius: 10, padding: '4px 2px', fontWeight: 900, fontSize: 11, ...OSWALD, cursor: 'pointer', background: ok ? GREEN : tab === s ? GOLD : '#fff', color: ok ? '#fff' : INK, boxShadow: tab === s ? `2px 2px 0 0 ${INK}` : 'none' }}>
@@ -275,11 +289,28 @@ export function EscConvocacaoClubes() {
         ) : (
         <div style={{ border: `3px solid ${INK}`, borderRadius: 14, overflow: 'hidden', boxShadow: `4px 4px 0 0 ${INK}` }}>
           <div style={{ background: INK, color: '#fff', height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <span style={{ ...OSWALD, fontWeight: 900, fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.5 }}>{me.teamName} · {alas ? '3-5-2' : form}</span>
+            <span style={{ ...OSWALD, fontWeight: 900, fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.5 }}>{me.teamName} · {ehFutsal(form) ? `FUTSAL ${rotuloFormacao(form)}` : alas ? '3-5-2' : rotuloFormacao(form)}</span>
           </div>
           <PlacaGol lado="cima" alt={24} />
-          <div style={{ background: `repeating-linear-gradient(180deg, ${GREEN} 0 34px, #166332 34px 68px)`, padding: '10px 8px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {(['ATA', 'MEI', 'DEF', 'GOL'] as const).map(row => {
+          {/* ⚽🟦 futsal: a quadra azul, sem a linha do meio (07/12, Diego: "não apareceu o de futsal") */}
+          <div style={{ background: ehFutsal(form) ? 'linear-gradient(160deg,#1f78d6 0%,#1769c2 45%,#125aa8 100%)' : `repeating-linear-gradient(180deg, ${GREEN} 0 34px, #166332 34px 68px)`, padding: '10px 8px', display: 'flex', flexDirection: 'column', gap: ehFutsal(form) ? 18 : 10 }}>
+            {ehFutsal(form) ? (() => {
+              // ⚽🟦 09/12 (Diego: "mudando a formação na convocação e não muda nada"): a quadra segue o desenho da formação (1-3 = 1 atrás e
+              // 3 na frente…). Vagas seguem 1 · 2 · 2: os da Defesa primeiro, de trás pra frente.
+              const linhas = rotuloFormacao(form).split('-').map(Number)
+              const quatro: { s: Sector; c: Card | null }[] = []
+              for (const s of ['ZAG', 'ATA'] as Sector[]) { const p = doSetor(s); for (let i = 0; i < vagas(s); i++) quatro.push({ s, c: p[i] ?? null }) }
+              let k = 0
+              const filas = linhas.map(n => quatro.slice(k, (k += n))).reverse()
+              const gol = doSetor('GOL')
+              filas.push(Array.from({ length: vagas('GOL') }, (_, i) => ({ s: 'GOL' as Sector, c: gol[i] ?? null })))
+              return filas.map((slots, r) => (
+                <div key={r} style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-end', gap: 4 }}>
+                  {slots.map((sl, i) => sl.c
+                    ? <JogadorNoCampo key={i} nome={sl.c.name} clube={sl.c.club} ano={sl.c.year} tag={sl.s === 'ZAG' ? 'DEF' : sl.s} alt={pc ? 64 : 52} fonteNome={pc ? 11.5 : 10} rosto={rostosOn} />
+                    : <VagaNoCampo key={i} tag={sl.s === 'ZAG' ? 'DEF' : sl.s} alt={pc ? 64 : 52} />)}
+                </div>))
+            })() : (['ATA', 'MEI', 'DEF', 'GOL'] as const).map(row => {
               // 🪽 3-5-2: laterais nas pontas da linha do meio (alas); atrás só os 3 zagueiros
               const secs: Sector[] = row === 'DEF' ? (alas ? ['ZAG'] : ['LAT', 'ZAG']) : row === 'MEI' && alas ? ['LAT', 'MEI'] : [row]
               let slots: { s: Sector; c: Card | null }[] = []
@@ -290,8 +321,8 @@ export function EscConvocacaoClubes() {
                   {/* 🧍 igual ao campinho da carreira (Diego 27/09: "da mesma forma que do carreira, sem
                       fundo"): boneco solto na grama; a lenda que tem rosto no jogo aparece com o rosto */}
                   {slots.map((sl, i) => sl.c
-                    ? <JogadorNoCampo key={i} nome={sl.c.name} clube={sl.c.club} ano={sl.c.year} tag={sl.s} alt={pc ? 64 : 52} fonteNome={pc ? 11.5 : 10} rosto={rostosOn} />
-                    : <VagaNoCampo key={i} tag={sl.s} alt={pc ? 64 : 52} />)}
+                    ? <JogadorNoCampo key={i} nome={sl.c.name} clube={sl.c.club} ano={sl.c.year} tag={ehFutsal(form) && sl.s === 'ZAG' ? 'DEF' : sl.s} alt={pc ? 64 : 52} fonteNome={pc ? 11.5 : 10} rosto={rostosOn} />
+                    : <VagaNoCampo key={i} tag={ehFutsal(form) && sl.s === 'ZAG' ? 'DEF' : sl.s} alt={pc ? 64 : 52} />)}
                 </div>
               )
             })}

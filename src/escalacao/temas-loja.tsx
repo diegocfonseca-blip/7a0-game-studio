@@ -83,11 +83,12 @@ export function TemasNaLoja({ temBatismo, fundador, h2, sub, card, preco, reais 
       )}
     </div>
 
-    {/* 🛡️ DO SEU CLUBE — só quem tem clube batizado */}
-    <div style={{ ...card, marginTop: 8, opacity: temBatismo ? 1 : .75 }}>
-      <b style={{ ...OSW, fontSize: 17, textTransform: 'uppercase', display: 'block' }}>🛡️ {tr('Tema do seu clube', 'Your club theme')} · {reais(precoClube)}</b>
+    <p style={{ fontSize: 12, fontWeight: 800, margin: '12px 0 4px' }}>{tr('Tema Escudo: incluído em qualquer plano ativo. Escolha ao criar uma sala.', 'Crest theme: included with any active plan. Choose it when you host a room.')}</p>
+    {/* Arte exclusiva do clube batizado é outro produto já existente. */}
+    <div id="loja-tema-do-clube" style={{ ...card, marginTop: 8, opacity: temBatismo ? 1 : .75 }}>
+      <b style={{ ...OSW, fontSize: 17, textTransform: 'uppercase', display: 'block' }}>🛡️ {tr('Tema de arte exclusiva do seu clube', 'Exclusive artwork room theme')} · {reais(precoClube)}</b>
       <small style={{ fontSize: 11, fontWeight: 700, lineHeight: 1.3, display: 'block', marginTop: 2 }}>{tr('Feito com a arte do SEU clube batizado: escudo gigante no fundo, a mascote na tela e as cores do manto, em 2 versões (escura e clara). A gente monta depois do Pix, em até 2 dias.', 'Made with YOUR named club’s art: giant crest in the background, the mascot on screen and your kit colours, in 2 versions (dark and light). We build it after the Pix, within 2 days.')}</small>
-      {fundador && <p style={{ fontSize: 11.5, fontWeight: 800, margin: '6px 0 0', color: '#7a4d00' }}>🖋 {tr(`Fundador: o tema do seu clube já vem no plano (1 tema). Quer mais? Por ${reais(PRECO_FUNDADOR)} você ganha o tema do clube + uma 2ª cor de fundo com a sua mascote. O do time de coração é à parte.`, `Founder: your club theme comes with the plan (1 theme). Want more? For ${reais(PRECO_FUNDADOR)} you get the club theme + a 2nd background colour with your mascot. Your team theme is sold separately.`)}</p>}
+      {fundador && <p style={{ fontSize: 11.5, fontWeight: 800, margin: '6px 0 0', color: '#7a4d00' }}>🖋 {tr(`Fundador tem um tema de mascote no plano. O pacote com arte exclusiva é avulso. Por ${reais(PRECO_FUNDADOR)} você ganha o tema do clube + uma 2ª cor de fundo com a sua mascote. O do time de coração é à parte.`, `Founder includes one mascot theme. The exclusive artwork bundle is sold separately. For ${reais(PRECO_FUNDADOR)} you get the club theme + a 2nd background colour with your mascot. Your team theme is sold separately.`)}</p>}
       {temBatismo
         ? (pagando === 'clube'
           ? <div style={{ marginTop: 10 }}><PixMP key="tema-clube" produto="tema_clube" valor={precoClube} /></div>

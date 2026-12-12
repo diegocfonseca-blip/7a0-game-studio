@@ -1,3 +1,4 @@
+import { identidadeDoMeuClube, useIdentidadeRevision } from './clube-identidade-private'
 import type { DisputaPenaltisCampo } from './campo2d-penaltis'
 import {desenharMarcadorCampo2D,desenharNomeCampo2D} from './campo2d-marcador'
 import { registraMotorAoVivo, assinaturaAoVivo } from './ao-vivo'
@@ -10,12 +11,12 @@ import {ancorarMinutoCampo,passoRelogioCampo,suspenderRelogioCampo} from './camp
 // Regras dele que moram aqui:
 //   · 👕 a bolinha é a CAMISA do time (cor + número; nunca a cor da categoria); camisa parecida → o visitante entra com a 2ª cor;
 //   · 👑 só lenda tem rostinho (anel grosso na cor do time); o resto, o número;
-//   · ⚽ no gol entra o MASCOTE do time (quem tem) ou "GOOOL" + escudo (quem não tem), com a faixinha do autor — sem rosto;
+//   · ⚽ no gol do 2D aparece o autor; lenda com arte da própria carta ganha avatar. Mascote continua no Placar e HUD do estádio;
 //   · 🖥️ no DESKTOP o campo é DEITADO (mockup aprovado 20/10: *"desktop talvez seja melhor horizontal"*) com o estádio completo
 //     (3 fileiras de torcida, placas nas laterais, bandeirão atrás do gol); no CELULAR fica em pé e o campo NÃO encolhe: a faixa
 //     da torcida tem a largura de sempre e as placas ficam só atrás dos gols (*"no móvel não vai diminuir o espaço do campo?"*).
 import { campoNaTela } from './campo2d-modo'
-import { camisasDoJogo } from './camisas-2d'
+import { camisasDoJogo, listrasDeitadas } from './camisas-2d'
 import { kitDoTime, kit2DoTime } from './camisas-2d-dados'
 import { CARIMBO_GOL } from './mascotes'
 import { climaDoJogo, noiteDoJogo, type Clima } from './campo2d-clima'
@@ -30,11 +31,15 @@ import { estiloPisca, gritoGol } from './radio-pisca' // 📻 a faixa pisca no g
 import { nomeLimpo } from './escudos'
 import { useCampo2DLiberado, useCampo2DTester } from './sport'
 import { pousoDaBola, velocidadeBola, ehBomba, golDeLonge, balancoRede, tremorTrave, vitimaDoChapeu, alturaQuique, QUIQUE_DUR, esticaGoleiro, riscoCarrinho, casaAtacando, type BolaVista } from './campo2d-efeitos'
-import { playTrave } from './sound'
+import { playTrave, criarClimaSonoroCampo2D } from './sound'
+import { criarTorcidaCampo2D, reacaoTorcida2D } from './campo2d-torcida'
+import { criarTecnicoNaLateral, desgasteDaPequenaArea, malhaDaRede, pintarCabeceira } from './campo2d-estadio'
+import { BandeiroesCampo2D, coresBandeiraoCampo2D } from './campo2d-bandeiroes'
+import { ehFutsal } from './types'
 import { emCampoKings, placarParaKTela as placarParaK, type Kings2D } from './kings-liga' // 👑 quantos em campo a cada minuto da Kings (a MESMA conta da regra)
 import { MIN_BOLA, MIN_MATCHBALL } from './kings'
 import { criaRastro, pontoRastro, rastroVisivel, arteBolinhaRastro, criaNomeNaBola } from './campo2d-apresentacao'
-import { FestaGolCampo2D, publicarFestaCampo2D, publicarTelaoCampo2D } from './campo2d-festa'
+import { FestaGolCampo2D, publicarFestaCampo2D, publicarTelaoCampo2D, type FestaCampo2D } from './campo2d-festa'
 import { alvoBandeirinhas, sinalDaBandeira, desenhaFotografos, desenhaBandeira, arredoresParaMapa, type CenaArredores } from './campo2d-arredores'
 import { criaColetorCampo2D, fraseQuase, QUASE_FAIXA_MS, QUASE_ANEL_MS, type QuaseCampo2D, type ResumoCampo2D } from './campo2d-resumo'
 import { ResumoApitoCampo2D, BotaoReplayCampo2D, publicarApitoCampo2D, publicarQuaseCampo2D, QUASE_CSS, estiloQuase, type ReplayCampo2D } from './campo2d-resumo-ui'
@@ -73,6 +78,8 @@ export interface Campo2DProps {
   /** 🔁 23/11: trocas com o jogo rolando (carreira, motor novo) — entram na agenda do motor que está na tela */
   aoVivo?: AoVivoM2[]
   mapOnly?:boolean
+  /** Suspende a fonte oculta quando só o placar oficial está sendo visto. Mantém motor/agenda para retomar sem perder trocas. */
+  simular?:boolean
   /** 🧪 só a bancada: força o clima (pras fotos) */
   climaForcado?: Clima
   /** 🧪 só a bancada: força o jogo de noite (pras fotos) */
@@ -150,16 +157,23 @@ function juntaBonusKings<G extends { min: number; home: boolean; name: string }>
   }
   return out
 }
-export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, pausado, tatica, semNarra, motorExperimental, climaForcado, noiteForcada, estadio, replay: replay0, onSimulationMinute, mapMatchId, mapOnly, disputaPenaltis, kings, aoVivo }: Campo2DProps) {
+export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, pausado, tatica, semNarra, motorExperimental, climaForcado, noiteForcada, estadio, replay: replay0, onSimulationMinute, mapMatchId, mapOnly, simular=true, disputaPenaltis, kings, aoVivo }: Campo2DProps) {
+  const estadioDetalhado = !mapOnly && !kings
+  // ⚽🟦 06/12: quadra azul, 5 por time (ginásio: sem chuva, sem noite, sem terra). As copas convocadas mandam a formação de campo
+  // guardada na convocação — 5 contra 5 é futsal de qualquer jeito.
+  const futsal = ehFutsal(casa.formacao) || ehFutsal(fora.formacao) || (!kings && casa.cartas?.length === 5 && fora.cartas?.length === 5)
+  const formFs = (f?: string) => (futsal && !ehFutsal(f) ? 'fs-2-2' : f)
   const replay = replay0 && !kings // 👑 a Kings muda quem está em campo no meio do jogo: a fita (que guarda por posição na lista) não serve
   const t = useT()
   useEffect(() => { if(mapOnly)return;campoNaTela(1); return () => campoNaTela(-1) }, [mapOnly]) // 📢 o telão da página se esconde: o deste campinho fica embaixo dele
   const cv = useRef<HTMLCanvasElement | null>(null)
+  const cabeceiraCima = useRef<HTMLCanvasElement | null>(null)
+  const cabeceiraBaixo = useRef<HTMLCanvasElement | null>(null)
   const caixa = useRef<HTMLDivElement | null>(null)
   const [larg, setLarg] = useState(360)
   const [narra, setNarra] = useState('')
   const [placarPenV, setPlacarPenV] = useState<[number,number]|null>(null)
-  const [festa, setFesta] = useState<{ lado: 0 | 1; autor: string; assist?: string; min: number } | null>(null)
+  const [festa, setFesta] = useState<FestaCampo2D | null>(null)
   const [placarV, setPlacarV] = useState<[number, number]>([0, 0])
   // 📻 26/10: no gol a faixa do locutor pisca (igual à rádio do placar cinema), na cor de quem marcou ⇄ creme —
   // e para JUNTO com a festa do gol (Diego: *"quando a mascote sai… o pisca para ao mesmo tempo"*)
@@ -168,18 +182,23 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
   const [bolaK, setBolaK] = useState<Kings2D['bola'] | null>(null)
   const deitado = larg >= DEITADO_A_PARTIR
   // 🌤️ o céu deste jogo (preso na semente: a sala inteira vê o mesmo) — ☀️ sombra atravessando · ☁️ luz chapada · 🌧️ chuva (rara)
-  const clima = kings ? 'nublado' : climaForcado ?? climaDoJogo(sementeDasChances(roundKey, casa.nome, fora.nome))
+  const clima = kings || futsal ? 'nublado' : climaForcado ?? climaDoJogo(sementeDasChances(roundKey, casa.nome, fora.nome))
   // 🌙 de vez em quando o jogo é de noite, com os refletores acesos (preso na semente, como o clima)
-  const noite = kings ? false : noiteForcada ?? noiteDoJogo(sementeDasChances(roundKey, casa.nome, fora.nome)) // ✅ aprovado pelo Diego (21/10)
+  const noite = kings || futsal ? false : noiteForcada ?? noiteDoJogo(sementeDasChances(roundKey, casa.nome, fora.nome)) // ✅ aprovado pelo Diego (21/10)
   // 🌱🏟️ o estádio de quem joga em casa: o gramado melhora com as obras (terra → perfeito) e a torcida enche com as ampliações
   const gramaPct = clamp(estadio?.grama ?? 100, 0, 100) / 100
-  const lotacao = clamp(estadio?.lotacao ?? 1, 0.04, 1)
+  const lotacaoSalva = estadio?.lotacao ?? 1
+  const lotacao = Number.isFinite(lotacaoSalva) ? clamp(lotacaoSalva, 0, 1) : 1
   // 👕 camisas (06/11, Diego): batismo veste o MANTO · gente sem plano bege · Craque prata · Lenda dourado (a cor que já chega)
   // · bot a de hoje — e no choque o visitante troca pra 2ª cor do manto ou pra reserva branca/preta (regras em camisas-2d.ts)
+  useIdentidadeRevision()
+  const patternCasa=identidadeDoMeuClube(casa.nome).camisa?.padrao,patternFora=identidadeDoMeuClube(fora.nome).camisa?.padrao
   const kitCasaK = kitDoTime(casa.nome, casa.cor || '#C2452F', chaveMascoteFixa).join(','), kitForaK = kitDoTime(fora.nome, fora.cor || '#2B6CFF', chaveMascoteFixa).join(',')
   const kitFora2K = (kit2DoTime(fora.nome) ?? []).join(',') // 🎽 09/11: a 2ª camisa do visitante (Loja)
   const [camCasa, camFora] = useMemo(() => camisasDoJogo(kitCasaK.split(','), kitForaK.split(','), kitFora2K ? kitFora2K.split(',') : null), [kitCasaK, kitForaK, kitFora2K])
   const corCasa = camCasa.cor, corFora = camFora.cor
+  const deitCasa = listrasDeitadas(casa.nome) && !camCasa.reserva, deitFora = listrasDeitadas(fora.nome) && !camFora.reserva // 🐍 02/12: argolas (Tricolor do Arruda)
+  const torcidaCasaK = coresBandeiraoCampo2D(casa.nome,kitCasaK.split(',')).join(','), torcidaForaK = coresBandeiraoCampo2D(fora.nome,kitForaK.split(',')).join(',')
   const listrasK = `${camCasa.listras.join(',')}|${camFora.listras.join(',')}`
   // o jogo do campinho: um por rodada (mesma semente das chances → o que a rádio narra é o que o campinho mostra)
   const jogo = useMemo(() => {
@@ -192,7 +211,7 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
     // de verdade do mesmo minuto e o campinho sobe 2 de uma vez. Só desenho: a soma continua a mesma do placar.
     const golsK = kings ? juntaBonusKings(gols) : gols
     const evs = eventosDoJogo(golsK, chances, c => quemFinalizou(c.home ? casa.cartas : fora.cartas, { ...c, fim: 'fora' }, c.home ? casa.nome : fora.nome))
-    return new Jogo2D(seed, casa.cartas ?? [], fora.cartas ?? [], evs, t('pt', 'en') === 'en', [casa.formacao, fora.formacao], kings?.posse ?? 0)
+    return new Jogo2D(seed, casa.cartas ?? [], fora.cartas ?? [], evs, t('pt', 'en') === 'en', [formFs(casa.formacao), formFs(fora.formacao)], kings?.posse ?? 0)
     }
     return mapMatchId?motorCompartilhadoCampo2D(mapMatchId,create):create()
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -231,6 +250,7 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
   if (tatica) jogo.tatica = tatica
   // ⏱️ o minuto do placar chega inteiro; aqui ele vira contínuo (até o próximo inteiro) pro campinho andar liso
   const msPorMin = Math.max(400, roundMs * 0.82) / 93
+  const ritmoAtual=useRef(msPorMin);ritmoAtual.current=msPorMin
   // 🐌 FIM DA CÂMERA LENTA (Diego 20/10: *"do nada a bola fica em câmera lenta"*): o campinho calculava o ritmo pela duração
   // do jogo, mas o relógio de cima nem sempre anda nesse ritmo (a Copa da carreira conta 90' no tempo de 93', o online chega
   // pela rede aos trancos). Com o relógio um pouco mais lento, o campinho encostava no limite e ia FREANDO até o minuto
@@ -276,6 +296,9 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
   }, [])
 
   useEffect(() => {
+    // A súmula oficial já conduz o placar. Sem campo visível, nenhuma
+    // animação/simulação paralela precisa competir com o celular.
+    if(mapOnly&&!simular){vivo.current.onSimulationMinute?.(null);return}
     let raf = 0,lastMapPaint=-Infinity
     const surfaceOwner={}
     const c = cv.current; if (!c) return
@@ -305,6 +328,45 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
     // o que já foi pra tela mora FORA do efeito: ele roda de novo a cada render e não pode esquecer que o GOL já está aberto
     const ult = ultimos.current
     const placas = placasDoCampo()
+    if (cabeceiraCima.current && cabeceiraBaixo.current) {
+      pintarCabeceira(cabeceiraCima.current, CW, 53, torcidaForaK.split(','), false, lotacao)
+      pintarCabeceira(cabeceiraBaixo.current, CW, 53, torcidaCasaK.split(','), true, lotacao)
+    }
+    const faixaPublicidade = !deitado && estadioDetalhado ? document.createElement('canvas') : null
+    if (faixaPublicidade) {
+      faixaPublicidade.width = Math.max(1, Math.round(S * 3.15 * dpr))
+      faixaPublicidade.height = Math.round(L * S * dpr)
+    }
+    let faixaSlot = NaN, logosProntos = -1
+    const pintarPublicidadeEmPe = (g: CanvasRenderingContext2D, slot: number) => {
+      if (!faixaPublicidade || !placas.length) return
+      const p = faixaPublicidade
+      const prontas = placas.reduce((total, placa) => total + Number(!!placa.logo && img(placa.logo).complete), 0)
+      if (faixaSlot !== slot || logosProntos !== prontas) {
+        faixaSlot = slot; logosProntos = prontas
+        const a = p.getContext('2d')!
+        const altura = p.height / 4, largura = p.width
+        a.save()
+        a.translate(largura, 0); a.rotate(Math.PI / 2)
+        for (let i = 0; i < 4; i++) {
+          const placa = placas[(slot + i) % placas.length]
+          const fundo = placa.fundo.startsWith('linear') ? GOLD : placa.fundo
+          a.fillStyle = fundo; a.fillRect(i * altura, 0, altura - 1, largura)
+          const logo = placa.logo ? img(placa.logo) : null
+          if (logo?.complete && logo.naturalWidth) {
+            const { w, h } = tamanhoMarcaNaPlaca(largura, placa.prop ?? 3, altura - 6)
+            a.drawImage(logo, (i + .5) * altura - w / 2, (largura - h) / 2, w, h)
+          } else {
+            a.fillStyle = claro(fundo) ? INK : '#fff'
+            a.font = fonte(largura * .61); a.textAlign = 'center'; a.textBaseline = 'middle'
+            a.fillText(placa.nome, (i + .5) * altura, largura / 2, altura - 6)
+          }
+        }
+        a.restore()
+      }
+      const [x, y] = tr(W + .35, 0)
+      g.drawImage(p, x, y, p.width / dpr, p.height / dpr)
+    }
 
     // 🏟️ A TORCIDA: em pé, nas faixas dos lados (3 colunas, a largura de sempre); deitado, em cima e embaixo (3 fileiras)
     const faixaTorcida = (() => {
@@ -315,62 +377,30 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
       const w = (PADX - 3.5) * S
       return [{ x: 0, y: 0, w, h: CH }, { x: CW - w, y: 0, w, h: CH }]
     })()
-    // 🏟️ DIVISÃO DA TORCIDA (Diego 20/10: *"70% do time da casa… o lado esquerdo é completo da casa… separa com algo preto
-    // como se fossem grades de separação… e aí vem a torcida do rival no canto superior direito"*): uma arquibancada é toda da
-    // casa; na outra a rival fica na ponta de CIMA/DIREITA, atrás de uma grade preta. 60% de uma faixa = 30% do estádio.
-    const FRACAO_RIVAL = 0.6
-    // (em pé: a faixa da DIREITA, a rival em cima · deitado: a faixa de CIMA, a rival na direita)
-    const faixaRival = deitado ? 0 : 1
-    const ehRival = (fi: number, p: number) => fi === faixaRival && (deitado ? p > 1 - FRACAO_RIVAL : p < FRACAO_RIVAL)
-    const torcida = (g: CanvasRenderingContext2D, festa: 0 | 1 | null, tt: number, leve = false) => {
-      faixaTorcida.forEach((f, fi) => {
-        g.fillStyle = '#1b232c'; g.fillRect(f.x, f.y, f.w, f.h)
-        const fileiras = 3, ao = deitado ? f.h : f.w, al = deitado ? f.w : f.h
-        const n = Math.max(12, Math.round(al / (S * 1.35)))
-        // a grade: um vão de ~1,6 m sem ninguém, com as barras pretas
-        const corte = fi === faixaRival ? (deitado ? 1 - FRACAO_RIVAL : FRACAO_RIVAL) : -1, vao = (S * 1.6) / al
-        for (let r = 0; r < fileiras; r++) {
-          const base = (r + 0.5) / fileiras * ao
-          g.fillStyle = r % 2 ? '#232c36' : '#1f2831'
-          if (deitado) g.fillRect(f.x, f.y + base - ao / fileiras / 2, f.w, ao / fileiras); else g.fillRect(f.x + base - ao / fileiras / 2, f.y, ao / fileiras, f.h)
-          for (let i = 0; i < n; i++) {
-            const p = (i + 0.5) / n
-            if (corte >= 0 && Math.abs(p - corte) < vao) continue // (ninguém em cima da grade)
-            const ao2 = p * al + ((i * 7 + r * 3) % 5 - 2) * 0.6
-            // 🏟️ casa vazia onde o estádio ainda não enche: o lugar sem ninguém vira cadeira (um quadradinho apagado)
-            if (lotacao < 1 && ((Math.imul(i + 1, 0x9E3779B1) ^ Math.imul(r + 7, 0x85EBCA6B) ^ Math.imul(fi + 3, 0xC2B2AE35)) >>> 0) / 4294967296 >= lotacao) {
-              const qx = deitado ? f.x + ao2 : f.x + base, qy = deitado ? f.y + base : f.y + ao2, q = Math.max(1.4, S * 0.34)
-              g.fillStyle = 'rgba(120,135,150,.28)'; g.fillRect(qx - q, qy - q, q * 2, q * 2); continue
-            }
-            const rival = ehRival(fi, p)
-            // 🎉 no gol pula a torcida DE QUEM FEZ (antes era um sorteio que misturava as duas)
-            // (📣 07/11: `leve` = a casa atacando — pula 1 em cada 3, mais baixinho)
-            const pula = festa != null && (rival ? festa === 1 : festa === 0) && (i + r) % (leve ? 3 : 2) === 0 ? Math.abs(Math.sin(tt * (leve ? 7 : 9) + i + r)) * (leve ? 1.6 : 2.5) : 0
-            const px0 = deitado ? f.x + ao2 : f.x + base, py0 = deitado ? f.y + base - pula : f.y + ao2 - pula
-            g.beginPath(); g.arc(px0, py0, Math.max(1.6, S * 0.42), 0, 7); g.fillStyle = rival ? corFora : corCasa; g.globalAlpha = 0.9; g.fill(); g.globalAlpha = 1
-          }
-        }
-        if (corte >= 0) {
-          // 🚧 a grade de separação: poste grosso nas pontas + barras finas, tudo preto
-          const c = corte * al, w0 = vao * al * 1.6
-          g.save(); g.fillStyle = '#05070a'
-          if (deitado) {
-            g.fillRect(f.x + c - w0 / 2, f.y, w0, f.h); g.fillStyle = '#3a434d'
-            for (let k = 0; k <= 4; k++) g.fillRect(f.x + c - w0 / 2 + (k / 4) * (w0 - 1.5), f.y, k % 4 === 0 ? 2.5 : 1.2, f.h)
-          } else {
-            g.fillRect(f.x, f.y + c - w0 / 2, f.w, w0); g.fillStyle = '#3a434d'
-            for (let k = 0; k <= 4; k++) g.fillRect(f.x, f.y + c - w0 / 2 + (k / 4) * (w0 - 1.5), f.w, k % 4 === 0 ? 2.5 : 1.2)
-          }
-          g.restore()
-        }
-      })
-    }
+    const torcida = mapOnly ? null : criarTorcidaCampo2D(faixaTorcida, deitado, S, lotacao, [torcidaCasaK.split(','), torcidaForaK.split(',')], dpr, estadioDetalhado)
+    const climaSonoro = criarClimaSonoroCampo2D()
+    const reduzMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const mudouVisibilidade = () => { if(document.hidden)climaSonoro.update(null) }
+    document.addEventListener('visibilitychange',mudouVisibilidade)
+    let tempoTorcida = 0, ultimoTempoCena = -1
+    let golVisto = '', tempoDoGol = 0
+    // 06/12: ⭐ aro dourado em quem fez o gol (uns segundos) · 🙌 as cabeceiras pulando no gol e na vitória
+    let artilheiro: { nome: string; lado: 0 | 1; ate: number } | null = null
+    const quadroCabeceira: [number, number] = [0, 0]
+    const tecnicosDaLateral = estadioDetalhado
+      ? [corCasa, corFora].map(cor => criarTecnicoNaLateral(Math.max(5.5, S * 2.05), deitado, cor, dpr))
+      : null
     // 🪧 placas de propaganda NAS LATERAIS (só deitado — em pé elas ficam atrás dos gols, em HTML, como sempre)
     const placasLaterais = (g: CanvasRenderingContext2D, slot: number) => {
       if (!deitado || !placas.length) return
       const [, yTop] = tr(0, 0), [, yBot] = tr(W, 0), alt = 2.4 * S, [x0] = tr(0, 0), [x1] = tr(0, L), n = 5, w = (x1 - x0) / n
       for (const yy of [yTop - alt - 0.8 * S, yBot + 0.8 * S]) {
         for (let i = 0; i < n; i++) {
+          if (estadioDetalhado && yy > yTop && i > 0 && i < n - 1) {
+            g.fillStyle = '#5a6653'
+            g.fillRect(x0 + i * w, yy, w + .5, alt)
+            continue
+          }
           const p: PlacaCampo = placas[(slot + i + (yy > yTop ? 1 : 0)) % placas.length]
           const fundo = p.fundo.startsWith('linear') ? GOLD : p.fundo
           g.fillStyle = fundo; g.fillRect(x0 + i * w + 1, yy, w - 2, alt)
@@ -382,19 +412,14 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
             g.fillStyle = claro(fundo) ? INK : '#fff'; g.font = fonte(alt * 0.55); g.textAlign = 'center'; g.fillText(p.nome.toUpperCase(), x0 + i * w + w / 2, yy + alt * 0.7)
           }
         }
-      }
-    }
-    // 🚩 bandeirão da torcida atrás de cada gol (só deitado: na ponta sobra espaço)
-    const bandeirao = (g: CanvasRenderingContext2D) => {
-      if (!deitado) return
-      for (const [lado, nome, cor] of [[0, casa.nome, corCasa], [1, fora.nome, corFora]] as const) {
-        // o mandante ataca pra esquerda → a torcida dele fica atrás do gol da DIREITA (o gol que ele defende)
-        const [gx] = tr(34, lado === 0 ? L : 0), [, gy] = tr(34, 0)
-        const X = lado === 0 ? gx + 4.4 * S : gx - 4.4 * S, alt = 36 * S, w = 3.2 * S
-        g.save(); g.translate(X, gy); g.rotate(-Math.PI / 2)
-        g.fillStyle = cor; g.globalAlpha = 0.92; g.beginPath(); g.moveTo(-alt / 2, -w / 2); g.lineTo(alt / 2, -w / 2 + 1); g.lineTo(alt / 2 - 2, w / 2); g.lineTo(-alt / 2 - 2, w / 2 - 1); g.closePath(); g.fill(); g.globalAlpha = 1
-        g.fillStyle = claro(cor) ? INK : '#fff'; g.font = fonte(w * 0.62, 900); g.textAlign = 'center'; g.fillText(nomeLimpo(nome).toUpperCase().slice(0, 14), 0, w * 0.22)
-        g.restore()
+        if (estadioDetalhado && yy > yTop) {
+          g.save()
+          g.setLineDash([S * .44, S * .36])
+          g.strokeStyle = 'rgba(240,236,204,.55)'
+          g.lineWidth = Math.max(1, S * .15)
+          for (const inicio of [L * .24, L * .61]) g.strokeRect(...rect(W + .45, inicio, 2.35, L * .15))
+          g.restore()
+        }
       }
     }
     // 🟩 o fundo parado (gramado, linhas, arquibancada, bandeirão) desenhado UMA vez — o celular agradece
@@ -449,13 +474,32 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
         rg.addColorStop(0, '#1a1630'); rg.addColorStop(1, '#08080e'); g.fillStyle = rg
         g.fillRect(Math.min(ax0, ax1), Math.min(ay0, ay1), Math.abs(ax1 - ax0), Math.abs(ay1 - ay0))
       }
+      // ⚽🟦 a QUADRA do futsal: piso azul (mais escuro em volta, a área de escape), com o brilho de taco encerado
+      if (futsal) {
+        g.fillStyle = '#0f4c8a'; g.fillRect(fx, fy, fw, fh)
+        const [qx, qy, qw, qh] = rect(0, 0, W, L)
+        g.fillStyle = '#1769c2'; g.fillRect(qx, qy, qw, qh)
+        for (let i = 0; i < 10; i++) { const [x, y, w, h] = rect(0, (i * L) / 10, W, L / 10 + 0.2); if (i % 2) { g.fillStyle = 'rgba(255,255,255,.035)'; g.fillRect(x, y, w, h) } }
+        const br = g.createLinearGradient(qx, qy, qx + qw, qy + qh); br.addColorStop(0, 'rgba(255,255,255,.10)'); br.addColorStop(0.45, 'rgba(255,255,255,0)'); br.addColorStop(1, 'rgba(0,0,0,.10)')
+        g.fillStyle = br; g.fillRect(qx, qy, qw, qh)
+      }
+      if (estadioDetalhado && gramaPct >= .65 && !futsal) desgasteDaPequenaArea(g, W, L, S, tr)
       // linhas (na várzea a cal é mais fraquinha)
-      g.strokeStyle = `rgba(255,255,255,${(0.62 + gramaPct * 0.28).toFixed(2)})`; g.lineWidth = Math.max(1.5, S * 0.35)
+      g.strokeStyle = futsal ? '#fff' : `rgba(255,255,255,${(0.62 + gramaPct * 0.28).toFixed(2)})`; g.lineWidth = Math.max(1.5, S * (futsal ? 0.45 : 0.35))
       g.strokeRect(...rect(0, 0, W, L))
       { const [ax, ay] = tr(0, L / 2), [bx, by] = tr(W, L / 2); g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke() }
       { const [mx, my] = tr(34, L / 2); g.beginPath(); g.arc(mx, my, 9.15 * S, 0, 7); g.stroke(); g.beginPath(); g.arc(mx, my, Math.max(1.5, S * 0.3), 0, 7); g.fillStyle = '#fff'; g.fill() }
       for (const s of [1, -1]) {
         const y0 = s > 0 ? 0 : L
+        if (futsal) {
+          // área em MEIA-LUA (o "6 metros" do futsal, na proporção desta quadra), marca do pênalti e a 2ª marca (tiro livre)
+          const [gx, gy] = tr(34, y0), meia: [number, number] = deitado ? (s > 0 ? [-Math.PI / 2, Math.PI / 2] : [Math.PI / 2, Math.PI * 1.5]) : (s > 0 ? [0, Math.PI] : [Math.PI, Math.PI * 2])
+          g.beginPath(); g.arc(gx, gy, 16.5 * S, meia[0], meia[1]); g.stroke()
+          g.fillStyle = '#fff'
+          for (const d of [11, 22]) { const [mx, my] = tr(34, s > 0 ? d : L - d); g.beginPath(); g.arc(mx, my, Math.max(1.5, S * 0.32), 0, 7); g.fill() }
+          for (const cxm of [0, W]) { const [ex, ey] = tr(cxm, y0); g.beginPath(); g.arc(ex, ey, 1 * S, 0, 7); g.stroke() }
+          continue
+        }
         g.strokeRect(...rect(13.85, s > 0 ? 0 : L - 16.5, 40.3, 16.5))
         g.strokeRect(...rect(24.85, s > 0 ? 0 : L - 5.5, 18.3, 5.5))
         const [mx, my] = tr(34, s > 0 ? 11 : L - 11)
@@ -468,6 +512,16 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
         g.beginPath(); g.arc(mx, my, 9.15 * S, ang[0], ang[1]); g.stroke()
         for (const cxm of [0, W]) { const [ex, ey] = tr(cxm, y0); g.beginPath(); g.arc(ex, ey, 1 * S, 0, 7); g.stroke() } // escanteios
       }
+      if (estadioDetalhado && !deitado) {
+        g.save()
+        g.setLineDash([S * .44, S * .36])
+        g.strokeStyle = 'rgba(240,236,204,.55)'
+        g.lineWidth = Math.max(1, S * .15)
+        for (const inicio of [L * .24, L * .61]) {
+          g.strokeRect(...rect(-2.8, inicio, 2.35, L * .15))
+        }
+        g.restore()
+      }
       // 👑 o círculo do meio em NEON: azul (casa) e rosa (visitante), cada um na sua metade
       if (kings) {
         const [mx, my] = tr(34, L / 2), r = 9.15 * S, meio = deitado ? 0 : Math.PI / 2
@@ -476,8 +530,6 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
           g.beginPath(); g.arc(mx, my, r, a0 - Math.PI / 2, a0 + Math.PI / 2); g.stroke(); g.restore()
         }
       }
-      torcida(g, null, 0)
-      bandeirao(g)
       if (noite) {
         // 🌙 NOITE: uma capa de escuro por cima de tudo, com a luz dos 4 refletores "furando" a capa — onde a luz bate, o gramado
         // aparece com a cor de verdade; a arquibancada e o meio do céu ficam no escuro
@@ -519,7 +571,7 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
     // 🔁 04/11: o rastro do MAPA (o que o Diego gostou) — mesma regra e mesma bolinha de luz (campo2d-apresentacao.ts)
     const rastroMapa = criaRastro(), bolinha = arteBolinhaRastro(), nomeNaBola = criaNomeNaBola()
     // ✨ 07/11: memória dos efeitos de lance (só desenho; tempos em segundos DE JOGO, então pausar/acelerar acompanha)
-    const fx = { ant: null as { x: number; y: number; t: number } | null, bomba: [] as [number, number][], saiu: null as { x: number; y: number; golY: number; t: number } | null,
+    const fx = { duelos: [] as {x:number;y:number;t:number}[], ant: null as { x: number; y: number; t: number } | null, bomba: [] as [number, number][], saiu: null as { x: number; y: number; golY: number; t: number } | null,
       redeLonge: false, redeK: '', trave: null as { y0: number; t0: number; x: number } | null, chapeu: null as { a: Atleta; ate: number } | null,
       saida: null as { x: number; y: number; lado: 0 | 1 } | null, donoAnt: null as Atleta | null,
       hAnt: 0, quique: -1, voo: null as { lado: 0 | 1; x: number; t0: number } | null, riscos: [] as { x0: number; y0: number; x1: number; y1: number }[],
@@ -530,6 +582,7 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
     // no mesmo ponto do corpo, cara de robô); (3) a bola anda lisa entre o pé e o passe.
     const afasta = new Map<Atleta, { x: number; y: number; px: number; py: number; v: number }>()
     const bolaVis = { x: NaN, y: NaN }
+    const direcoes = new Map<Atleta, number>()
     let tAnt = jogo.t
     const quadro = () => {
       const { casa, fora, fechado, pausado, t, igualMapa, disputaPenaltis } = vivo.current
@@ -539,7 +592,7 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
       }
       const agora = performance.now(), dt = Math.min(250, agora - antes); antes = agora
       if(pausado&&!fechado)relogio.current=suspenderRelogioCampo(relogio.current,simMin,agora)
-      else simMin = passoRelogioCampo(simMin,dt,agora,relogio.current,!!fechado,msPorMin)
+      else simMin = passoRelogioCampo(simMin,dt,agora,relogio.current,!!fechado,ritmoAtual.current)
       const fi = fita.current
       if (fi.de !== jogo) { fi.de = jogo; fi.atual = []; fi.gols = []; vendo.current = null }
       const col = coletor.current
@@ -604,22 +657,49 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
       if (cena.placar[0] !== ult.placar[0] || cena.placar[1] !== ult.placar[1]) { ult.placar = [cena.placar[0], cena.placar[1]]; setPlacarV(ult.placar) }
       const fk = cena.festa ? `${cena.festa.lado}|${cena.festa.autor}|${cena.festa.min}` : ''
       if (fk !== ult.festa) {
-        ult.festa = fk; setFesta(cena.festa ? { lado: cena.festa.lado, autor: cena.festa.autor, assist: cena.festa.assist, min: vivo.current.kings ? placarParaK(cena.festa.min) : cena.festa.min } : null) // 👑 Kings: o minuto da Kings (0–40)
+        ult.festa = fk
+        const gol = cena.festa
+        // Fotografia de quem estava em campo no gol: inclui reservas que entraram ao vivo e replays.
+        const atleta = gol && cena.atl.find(p => p.lado === gol.lado && p.nome === gol.autor)
+        const lado = gol && (gol.lado === 0 ? vivo.current.casa : vivo.current.fora)
+        const candidatas = gol && lado ? (lado.cartas2 ?? lado.cartas ?? []).filter(c => c.name === gol.autor) : []
+        const carta = atleta?.carta ?? (candidatas.length === 1 ? candidatas[0] : undefined)
+        setFesta(gol ? { lado: gol.lado, autor: gol.autor, assist: gol.assist, min: vivo.current.kings ? placarParaK(gol.min) : gol.min,
+          jogador: carta ? { name: carta.name, club: carta.club, year: carta.year, fame: carta.fame, fake: carta.fake } : undefined } : null) // 👑 Kings: minuto 0–40
         if (replay && cena.festa && !vendo.current && fi.atual.length > 5) { fi.gols.push({ autor: cena.festa.autor, min: cena.festa.min, quadros: fi.atual.slice() }); setTemReplay(true) }
       }
       // 🙈 25/10 (Diego: *"gostei da ideia, 2D escondido tá errado"*): campinho ESCONDIDO (aba Clube/Central com o jogo por trás)
       // continua andando o relógio e o motor (acima) — mas não DESENHA nada: ninguém está vendo, e o desenho disputava o celular
       // com o mapa 3D. Ao aparecer, o próximo quadro já desenha no tamanho real (o efeito reinicia quando a largura muda).
       const mapFPS=mapMatchId?demandaSuperficieCampo2D(mapMatchId):0
-      if (escondido&&(!mapFPS||agora-lastMapPaint<1000/mapFPS-.5)) { raf = requestAnimationFrame(quadro); return }
+      if (escondido&&(!mapFPS||agora-lastMapPaint<1000/mapFPS-.5)) { if (!(mapOnly && mapFPS)) climaSonoro.update(null); raf = requestAnimationFrame(quadro); return } // 🔊 07/12: no jogo 3D (mapOnly) a torcida segue tocando entre um quadro e outro
       lastMapPaint=agora
-      const R = penalti ? Math.max(6, S * 1.25) : Math.max(8, S * 1.95)
+      const R = penalti ? Math.max(6, S * 1.25) : futsal ? Math.max(10, S * 2.6) : Math.max(8, S * 1.95)
       const e = cena.entre, mis = (a: number | undefined, b: number) => a == null ? b : a + (b - a) * e
       // 🟩 o fundo parado vem pronto do cache; por cima, só o que mexe
       cx.drawImage(fundo, 0, 0, CW, CH)
-      if (cena.festa) torcida(cx, cena.festa.lado, cena.t) // 🎉 no gol a torcida de quem fez pula
-      else if (vivo.current.efeitosLance && !penalti && !rv && casaAtacando(cena.bola.dono)) torcida(cx, 0, cena.t, true) // 📣 a casa atacando: a arquibancada dela se agita
-      placasLaterais(cx, Math.floor(Date.now() / PLACA_MS))
+      const reacao = reacaoTorcida2D(cena, quaseVivo.current?.q)
+      // 🏁 06/12 (Diego: "o 5×0 termina com todo mundo parado"): acabou e teve vencedor → o time, a torcida, o técnico e o
+      // bandeirão dele comemoram. Só desenho; o som e a narração seguem como sempre.
+      const fimLado: 0 | 1 | null = fechado && !penalti && !disputaPenaltis && !cena.festa && !rv && cena.placar[0] + cena.placar[1] >= vivo.current.nGols && cena.placar[0] !== cena.placar[1] ? (cena.placar[0] > cena.placar[1] ? 0 : 1) : null
+      if (cena.t !== ultimoTempoCena) { tempoTorcida += Math.min(.05, dt / 1000); ultimoTempoCena = cena.t }
+      else if (fimLado != null && !reduzMovimento) tempoTorcida += Math.min(.05, dt / 1000)
+      if (fk !== golVisto) { golVisto = fk; tempoDoGol = tempoTorcida; if (cena.festa) artilheiro = { nome: cena.festa.autor, lado: cena.festa.lado, ate: tempoTorcida + 9 } }
+      const ladoEmFesta = cena.festa ? cena.festa.lado : fimLado
+      if (cabeceiraCima.current && cabeceiraBaixo.current && !escondido) {
+        const q = reduzMovimento || ladoEmFesta == null ? 0 : 1 + (Math.floor(tempoTorcida * 6) % 2)
+        const qs: [number, number] = [ladoEmFesta === 1 ? q : 0, ladoEmFesta === 0 ? q : 0]
+        if (qs[0] !== quadroCabeceira[0]) { quadroCabeceira[0] = qs[0]; pintarCabeceira(cabeceiraCima.current, CW, 53, torcidaForaK.split(','), false, lotacao, qs[0] as 0 | 1 | 2) }
+        if (qs[1] !== quadroCabeceira[1]) { quadroCabeceira[1] = qs[1]; pintarCabeceira(cabeceiraBaixo.current, CW, 53, torcidaCasaK.split(','), true, lotacao, qs[1] as 0 | 1 | 2) }
+      }
+      const tecnicoComemorando = !!fk && !reduzMovimento && !rv && tempoTorcida - tempoDoGol < .55
+      torcida?.desenhar(cx, reduzMovimento ? 0 : tempoTorcida, agora, fimLado != null ? { tipo: 'gol', lado: fimLado, forca: 1 } : reacao)
+      // 🔊 07/12 (Diego): o som da torcida do 2D (grito, "uhh" no quase) também toca no jogo 3D do mapa — a fonte é este campinho escondido
+      climaSonoro.update((!escondido || (!!mapOnly && mapFPS > 0)) && !document.hidden && !vivo.current.pausado && !rv && !penalti
+        ? (reacao.tipo === 'quase' ? .9 : .96 + reacao.forca * .2) * Math.sqrt(lotacao) : null)
+      const placaSlot = Math.floor(Date.now() / PLACA_MS)
+      placasLaterais(cx, placaSlot)
+      pintarPublicidadeEmPe(cx, placaSlot)
       // 🌧️ a chuva caindo (riscos finos descendo, baratos: ~70 linhas por quadro)
       if (clima === 'chuva') {
         cx.strokeStyle = 'rgba(210,225,255,.35)'; cx.lineWidth = 1
@@ -651,7 +731,7 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
         // 🟫 gramado marcado: risco onde teve carrinho (motor novo: evento 'carrinho' · o de sempre: a narração do carrinho)
         const tempoAgora = cena.t >= 45 * SEG_POR_MIN ? 1 : 0
         if (tempoAgora !== fx.tempo) { fx.tempo = tempoAgora; fx.riscos.length = 0 } // (o risco fica até o fim do TEMPO)
-        const marca = (quem: Atleta | undefined) => { if (quem && fx.riscos.length < 40) fx.riscos.push(riscoCarrinho(quem, cena.bola)) }
+        const marca = (quem: Atleta | undefined) => { if (quem) { if (fx.riscos.length < 40) fx.riscos.push(riscoCarrinho(quem, cena.bola)); fx.duelos.push({x:quem.x,y:quem.y,t:cena.t}); if(fx.duelos.length>4)fx.duelos.shift() } }
         // (só o motor NOVO tem evento de carrinho — o de sempre também tem `eventos`, mas são os gols do jogo)
         const evs = 'vx' in cena.bola ? (cena as { eventos?: { tipo: string; a?: string; lado: number }[] }).eventos : undefined
         if (evs) { if (fx.iEv > evs.length) fx.iEv = 0; for (; fx.iEv < evs.length; fx.iEv++) { const e = evs[fx.iEv]; if (e.tipo === 'carrinho' || e.tipo === 'desarme') marca(cena.atl.find(p => p.nome === e.a && p.lado === e.lado)) } }
@@ -674,10 +754,11 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
         const g = cena.rede && cena.rede.y0 === y0 ? (fxOn ? balancoRede(cena.t - cena.rede.t0, fx.redeLonge) : Math.sin((cena.t - cena.rede.t0) * 30) * 0.9 * Math.max(0, 1 - (cena.t - cena.rede.t0))) : 0
         const tr0 = fxOn && fx.trave && fx.trave.y0 === y0 ? tremorTrave(cena.t - fx.trave.t0) : 0 // 🔔 a trave tremendo
         const [x, y, w, h] = rect(30.34 + tr0, s > 0 ? -2.2 - g : L, 7.32, 2.2 + g)
-        cx.fillStyle = 'rgba(255,255,255,.35)'; cx.fillRect(x, y, w, h)
+        cx.fillStyle = estadioDetalhado ? 'rgba(14,25,19,.42)' : 'rgba(255,255,255,.35)'; cx.fillRect(x, y, w, h)
         cx.lineWidth = Math.max(2, S * 0.5); cx.strokeStyle = '#fff'; cx.strokeRect(x, y, w, h)
         cx.strokeStyle = 'rgba(255,255,255,.4)'; cx.lineWidth = 1
-        for (let i = 1; i < 4; i++) { cx.beginPath(); if (deitado) { cx.moveTo(x + (w * i) / 4, y); cx.lineTo(x + (w * i) / 4, y + h) } else { cx.moveTo(x, y + (h * i) / 4); cx.lineTo(x + w, y + (h * i) / 4) } cx.stroke() }
+        if (estadioDetalhado) malhaDaRede(cx, x, y, w, h, deitado)
+        else for (let i = 1; i < 4; i++) { cx.beginPath(); if (deitado) { cx.moveTo(x + (w * i) / 4, y); cx.lineTo(x + (w * i) / 4, y + h) } else { cx.moveTo(x, y + (h * i) / 4); cx.lineTo(x + w, y + (h * i) / 4) } cx.stroke() }
       }
       // 📸 os fotógrafos atrás dos gols (flash no gol)
       if (!penalti) desenhaFotografos(cx, tr, R, cena as unknown as CenaArredores)
@@ -689,24 +770,40 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
       }
       // 🧑‍💼 O PRESIDENTE NA BEIRA DO CAMPO (21/10, Diego: *"para quem tem um personagem"*): o boneco da conta, um pouco mais
       // pra frente na lateral que o técnico; no gol do time dele, pula de alegria
+      // 🔘 06/12 (Diego: "o presidente eu prefiro com o rostinho do usuário em forma de botão também"): peça de BOTÃO igual
+      // à dos jogadores (base, sombra, aro na cor do clube), na área técnica. Quem tem presidente não ganha o bonequinho do técnico.
+      const temPres: [boolean, boolean] = [false, false]
       for (const [lado, pres, yy] of [[0, vivo.current.casa.presidente, L * 0.6], [1, vivo.current.fora.presidente, L * 0.4]] as const) {
         const foto = pres ? img(pres) : null
         if (!foto || !foto.complete || !foto.naturalWidth) continue
-        const RP = Math.max(9, S * 1.9), pula = cena.festa && cena.festa.lado === lado ? Math.abs(Math.sin(cena.t * 9)) * RP * 0.6 : 0
-        const [X, Y0] = deitado ? tr(W + PADT * 0.55, yy) : tr(-PADX * 0.42, yy), Y = Y0 - pula
-        cx.save(); cx.beginPath(); cx.arc(X, Y, RP, 0, 7); cx.fillStyle = GOLD; cx.fill(); cx.clip(); cx.drawImage(foto, X - RP, Y - RP, RP * 2, RP * 2); cx.restore()
-        cx.beginPath(); cx.arc(X, Y, RP, 0, 7); cx.lineWidth = 2.5; cx.strokeStyle = INK; cx.stroke()
+        temPres[lado] = true
+        const RP = Math.max(9, S * 1.95), comemora = (cena.festa && cena.festa.lado === lado) || fimLado === lado
+        const pula = comemora ? Math.abs(Math.sin((cena.festa ? cena.t : tempoTorcida) * 9)) * RP * 0.6 : 0
+        const [X, Y0] = estadioDetalhado ? tr(deitado ? W + PADT * .60 : -PADX * .30, lado === 0 ? L * .64 : L * .36) : deitado ? tr(W + PADT * 0.55, yy) : tr(-PADX * 0.42, yy), Y = Y0 - pula
+        const cor = lado === 0 ? corCasa : corFora
+        cx.beginPath(); cx.ellipse(X + 1, Y0 + RP * .53, RP * 1.08, RP * .62, 0, 0, 7); cx.fillStyle = 'rgba(0,0,0,.28)'; cx.fill()
+        cx.beginPath(); cx.arc(X, Y + 2, RP + 1, 0, 7); cx.fillStyle = '#111913'; cx.fill()
+        cx.save(); cx.beginPath(); cx.arc(X, Y, RP, 0, 7); cx.fillStyle = '#fff'; cx.fill(); cx.clip(); cx.drawImage(foto, X - RP, Y - RP, RP * 2, RP * 2); cx.restore()
+        cx.beginPath(); cx.arc(X, Y, RP, 0, 7); cx.lineWidth = 3.5; cx.strokeStyle = cor; cx.stroke()
+        cx.beginPath(); cx.arc(X, Y, RP + 2.2, 0, 7); cx.lineWidth = 1.5; cx.strokeStyle = GOLD; cx.stroke()
+        cx.beginPath(); cx.arc(X, Y, RP * .84, Math.PI * 1.08, Math.PI * 1.75); cx.lineWidth = Math.max(1, RP * .11); cx.strokeStyle = 'rgba(255,255,255,.55)'; cx.stroke()
         const rot = t('PRESIDENTE', 'PRESIDENT')
-        if (deitado) { cx.font = fonte(Math.max(7, S * 0.8)); cx.fillStyle = GOLD; cx.textAlign = 'center'; cx.fillText(rot, X, Y + RP + S * 1.0) }
-        else { cx.save(); cx.translate(X, Y + RP + 4); cx.rotate(-Math.PI / 2); cx.font = fonte(Math.max(7, S * 1.0)); cx.textAlign = 'right'; cx.fillStyle = GOLD; cx.fillText(rot, 0, 4); cx.restore() }
+        if (deitado) { cx.font = fonte(Math.max(7, S * 0.8)); cx.fillStyle = GOLD; cx.textAlign = 'center'; cx.fillText(rot, X, Y0 + RP + S * 1.0) }
+        else { cx.save(); cx.translate(X, Y0 + RP + 5); cx.rotate(-Math.PI / 2); cx.font = fonte(Math.max(7, S * 1.0)); cx.textAlign = 'right'; cx.fillStyle = GOLD; cx.fillText(rot, 0, 4); cx.restore() }
       }
       for (const [lado, tec, yy] of [[0, casa.tecnico, L * 0.72], [1, fora.tecnico, L * 0.28]] as const) {
-        if (!tec) continue
         const RR = Math.max(7, S * 1.5), camisa = lado === 0 ? corCasa : corFora
-        const [X, Y] = deitado ? tr(W + PADT * 0.55, yy) : tr(-PADX * 0.42, yy)
-        cx.fillStyle = 'rgba(0,0,0,.55)'; cx.fillRect(X - RR - 3, Y - RR - 3, (RR + 3) * 2, (RR + 3) * 2) // a área técnica
-        cx.beginPath(); cx.arc(X, Y, RR, 0, 7); cx.fillStyle = '#1b1b1b'; cx.fill(); cx.lineWidth = 2.5; cx.strokeStyle = camisa; cx.stroke()
-        cx.font = `${Math.round(RR * 1.1)}px sans-serif`; cx.textAlign = 'center'; cx.fillText('🧢', X, Y + RR * 0.4)
+        const [X, Y] = estadioDetalhado
+          ? tr(deitado ? W + PADT * .60 : -PADX * .30, lado === 0 ? L * .64 : L * .36)
+          : deitado ? tr(W + PADT * .55, yy) : tr(-PADX * .42, yy)
+        if (estadioDetalhado && temPres[lado]) continue // 🔘 o botão do presidente já está na área técnica
+        tecnicosDaLateral?.[lado](cx, X, Y, (tecnicoComemorando && cena.festa?.lado === lado) || (fimLado === lado && Math.sin(tempoTorcida * 5) > -.3))
+        if (!tec) continue
+        if (!estadioDetalhado) {
+          cx.fillStyle = 'rgba(0,0,0,.55)'; cx.fillRect(X - RR - 3, Y - RR - 3, (RR + 3) * 2, (RR + 3) * 2)
+          cx.beginPath(); cx.arc(X, Y, RR, 0, 7); cx.fillStyle = '#1b1b1b'; cx.fill(); cx.lineWidth = 2.5; cx.strokeStyle = camisa; cx.stroke()
+          cx.font = `${Math.round(RR * 1.1)}px sans-serif`; cx.textAlign = 'center'; cx.fillText('🧢', X, Y + RR * 0.4)
+        }
         const nm = nomeLimpo(tec).split(' ').slice(-1)[0].toUpperCase()
         if (deitado) { cx.font = fonte(Math.max(8, S * 0.95)); cx.fillStyle = '#fff'; cx.textAlign = 'center'; cx.fillText(nm, X, Y + RR + S * 1.1) }
         else { cx.save(); cx.translate(X, Y + RR + 4); cx.rotate(-Math.PI / 2); cx.font = fonte(Math.max(8, S * 1.25)); cx.textAlign = 'right'; cx.fillStyle = '#fff'; cx.fillText(nm, 0, 4); cx.restore() }
@@ -789,6 +886,13 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
           cx.globalAlpha = a0
         }
       }
+      if (fxOn) for (const duelo of fx.duelos) {
+        const idade = cena.t - duelo.t
+        if (idade < 0 || idade > .45) continue
+        const [dx,dy] = tr(duelo.x,duelo.y), raio = R*(1+idade*1.8)
+        cx.save();cx.globalAlpha=(1-idade/.45)*.65;cx.strokeStyle='#fff1b8';cx.lineWidth=2
+        cx.beginPath();cx.arc(dx,dy,raio,-.7,.7);cx.stroke();cx.beginPath();cx.arc(dx,dy,raio,Math.PI-.7,Math.PI+.7);cx.stroke();cx.restore()
+      }
       // 👁️ onde cada um APARECE (afastados uns dos outros) e com que velocidade está correndo
       const dtJ = Math.max(0, cena.t - tAnt); tAnt = cena.t
       const vis = cena.atl.map((p, i) => ({ p, x: penalti?.jogadores[i]?.x ?? mis(p.ax, p.x), y: penalti?.jogadores[i]?.y ?? mis(p.ay, p.y), ox: 0, oy: 0 }))
@@ -835,12 +939,9 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
         const idade = cena.t - fx.voo.t0, k = esticaGoleiro(idade), gk = cena.atl.find(p => p.lado === fx.voo!.lado && p.grupo === 'GOL'), q = gk && pos.get(gk)
         if (idade > 0.7) fx.voo = null
         else if (gk && q && k > 0) {
-          // (o pulo é sempre pro lado do chute — se a bola veio no meio, pro lado do canto mais perto — e longo o bastante pra se ver fora do boneco)
-          const lado = Math.abs(fx.voo.x - q.x) > 0.4 ? Math.sign(fx.voo.x - q.x) : fx.voo.x >= W / 2 ? 1 : -1, alc = (R / S) * 3.2 * k // (medido no tamanho do BONECO: em metros ficava escondido embaixo dele)
-          const [ax, ay] = tr(q.x, q.y), [bx2, by2] = tr(q.x + lado * alc, q.y)
-          cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(ax, ay); cx.lineTo(bx2, by2)
-          cx.strokeStyle = INK; cx.lineWidth = R * 1.15; cx.stroke(); cx.strokeStyle = gk.lado === 0 ? corCasa : corFora; cx.lineWidth = R * 0.85; cx.stroke() // o corpo esticado
-          cx.beginPath(); cx.arc(bx2, by2, R * 0.55, 0, 7); cx.fillStyle = '#FFE600'; cx.fill(); cx.lineWidth = 2; cx.strokeStyle = INK; cx.stroke() // a luva
+          const lado = Math.abs(fx.voo.x-q.x)>.4?Math.sign(fx.voo.x-q.x):fx.voo.x>=W/2?1:-1, alc=(R/S)*3.2*k
+          for(let i=0;i<3;i++){const [ax,ay]=tr(q.x+lado*alc*.45*i/3,q.y);cx.beginPath();cx.arc(ax,ay,R,0,7);cx.fillStyle=gk.lado===0?corCasa:corFora;cx.globalAlpha=.09+i*.04;cx.fill()}
+          cx.globalAlpha=1
           pos.set(gk, { ...q, x: q.x + lado * alc * 0.45 })
         }
       }
@@ -855,7 +956,15 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
         // 🙌 a festa curta da disputa: o batedor no gol, o goleiro na defesa — pula no lugar, com o emoji em cima
         const festaPen = penalti?.comemora && cena.atl.indexOf(p) === penalti.comemora.indice ? penalti.comemora : null
         if (festaPen) { const pulo = Math.abs(Math.sin(cena.t * 11)) * R * 0.7; cx.font = `${Math.round(R * 1.5)}px sans-serif`; cx.textAlign = 'center'; cx.fillText(festaPen.tipo === 'gol' ? '🙌' : '🧤', X, Y - R - pulo - 3) }
-        desenharMarcadorCampo2D(cx,X,festaPen?Y-Math.abs(Math.sin(cena.t*11))*R*0.5:Y,R,{name:comNome.has(p)&&!igualMapa?p.nome:'',color:camisa,stripes:(p.lado===0?camCasa:camFora).listras,number:String(numero.get(p)??''),portrait:im,owned:penalti ? cena.atl.indexOf(p)===penalti.batedor : p===cena.bola.dono,step:correndo?Math.sin(cena.t*14+p.bx):0})
+        const alvoDirecao = Math.atan2(deitado?q.dx:q.dy,deitado?q.dy:q.dx), antigaDirecao = direcoes.get(p) ?? alvoDirecao
+        const direcao = dtJ <= 0 ? antigaDirecao : antigaDirecao + Math.atan2(Math.sin(alvoDirecao-antigaDirecao),Math.cos(alvoDirecao-antigaDirecao))*Math.min(1,dt/110)
+        if(correndo)direcoes.set(p,direcao)
+        const pulaFim = fimLado === p.lado ? Math.abs(Math.sin(tempoTorcida * 6 + p.bx)) * R * .38 : 0
+        if (artilheiro && artilheiro.lado === p.lado && artilheiro.nome === p.nome && !penalti) {
+          if (tempoTorcida > artilheiro.ate && !cena.festa) artilheiro = null
+          else { const pu = .5 + .5 * Math.sin(tempoTorcida * 9); cx.beginPath(); cx.arc(X, Y, R * (1.42 + pu * .22), 0, 7); cx.fillStyle = `rgba(255,196,0,${.22 + pu * .2})`; cx.fill(); cx.lineWidth = Math.max(2.5, R * .24); cx.strokeStyle = GOLD; cx.stroke(); cx.lineWidth = 1.2; cx.strokeStyle = INK; cx.stroke() }
+        }
+        desenharMarcadorCampo2D(cx,X,festaPen?Y-Math.abs(Math.sin(cena.t*11))*R*.5:cena.festa?.lado===p.lado?Y-Math.abs(Math.sin(tempoTorcida*7+p.bx))*R*.14:Y-pulaFim,R,{name:comNome.has(p)&&!igualMapa?p.nome:'',color:camisa,stripes:(p.lado===0?camCasa:camFora).listras,deitadas:p.lado===0?deitCasa:deitFora,pattern:p.lado===0?patternCasa:camFora.reserva?undefined:patternFora,number:String(numero.get(p)??''),portrait:im,owned:penalti ? cena.atl.indexOf(p)===penalti.batedor : p===cena.bola.dono,step:correndo?Math.sin(cena.t*14+p.bx):0,heading:correndo?direcao:undefined})
       }
       for (const [X, Y, nome] of nomesPorCima) desenharNomeCampo2D(cx, X, Y, R, nome)
       // 👑 o BANCO da Kings, na lateral: quem ainda não entrou (apagadinho) e quem cumpre cartão (com o cartão do lado)
@@ -915,7 +1024,7 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
         cx.save(); cx.beginPath(); cx.arc(bx, cy, rb, 0, 7); cx.clip(); cx.fillStyle = '#151515'
         for (let k = 0; k < 4; k++) { const a = giro + k * 1.75, rr = k ? rb * 0.95 : 0, gx = bx + Math.cos(a) * rr, gy = cy + Math.sin(a) * rr, g5 = rb * (k ? 0.36 : 0.42)
           cx.beginPath(); for (let v = 0; v < 5; v++) { const aa = a + v * 1.2566; v ? cx.lineTo(gx + Math.cos(aa) * g5, gy + Math.sin(aa) * g5) : cx.moveTo(gx + Math.cos(aa) * g5, gy + Math.sin(aa) * g5) } cx.closePath(); cx.fill() }
-        cx.restore(); cx.beginPath(); cx.arc(bx, cy, rb, 0, 7); cx.lineWidth = 1.6; cx.strokeStyle = '#111'; cx.stroke()
+        cx.restore(); cx.beginPath(); cx.arc(bx, cy, rb, 0, 7); cx.lineWidth = Math.max(1.7, rb*.3); cx.strokeStyle = '#111'; cx.stroke()
       }
       // 🎬 pênaltis: o corte de câmera do começo (a tela clareia e todo mundo já está perto do seu lugar — ninguém cruza ninguém)
       if (penalti && penalti.corte > 0) { const a0 = cx.globalAlpha; cx.globalAlpha = penalti.corte; cx.fillStyle = '#0C0C0C'; cx.fillRect(0, 0, CW, CH); cx.globalAlpha = a0 }
@@ -932,7 +1041,7 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
       if(mapMatchId&&mapFPS){
         const [sx,sy,sw,sh]=rect(-1.5,-2,W+3,L+4)
         publicarSuperficieCampo2D({id:mapMatchId,owner:surfaceOwner,canvas:c,rect:{x:sx*dpr,y:sy*dpr,width:sw*dpr,height:sh*dpr},landscape:deitado,minute:simMin,
-          players:cena.atl.map((p,i)=>({key:String(i),name:p.nome,side:p.lado===0?'home':'away',keeper:p.grupo==='GOL',x:L/2-pos.get(p)!.y,z:pos.get(p)!.x-W/2,radius:R/S,marker:{name:p.nome,color:p.lado===0?corCasa:corFora,stripes:(p.lado===0?camCasa:camFora).listras,number:String(numero.get(p)??''),portrait:rostoDe.get(p.nome)??null,owned:penalti ? cena.atl.indexOf(p)===penalti.batedor : p===cena.bola.dono}})),
+          players:cena.atl.map((p,i)=>({key:String(i),name:p.nome,side:p.lado===0?'home':'away',keeper:p.grupo==='GOL',x:L/2-pos.get(p)!.y,z:pos.get(p)!.x-W/2,radius:R/S,marker:{name:p.nome,color:p.lado===0?corCasa:corFora,stripes:(p.lado===0?camCasa:camFora).listras,deitadas:p.lado===0?deitCasa:deitFora,pattern:p.lado===0?patternCasa:camFora.reserva?undefined:patternFora,number:String(numero.get(p)??''),portrait:rostoDe.get(p.nome)??null,owned:penalti ? cena.atl.indexOf(p)===penalti.batedor : p===cena.bola.dono}})),
           net:cena.rede?{sign:cena.rede.y0===0?1:-1,time:cena.rede.t0,age:cena.t-cena.rede.t0}:undefined,score:[cena.placar[0],cena.placar[1]],narration:cena.narra,arredores:penalti?undefined:arredoresParaMapa(cena as unknown as CenaArredores,auxs),penalties:estadoPenalti?{score:disputaPenaltis!.config.invertido?[estadoPenalti.placar[1],estadoPenalti.placar[0]]:estadoPenalti.placar,finished:estadoPenalti.encerrado}:undefined,clima,falas:[fala(0),fala(1)],autorGol:cena.festa?.autor??'',tecnicos:[casa.tecnico?nomeLimpo(casa.tecnico).split(' ').slice(-1)[0].toUpperCase():'',fora.tecnico?nomeLimpo(fora.tecnico).split(' ').slice(-1)[0].toUpperCase():''],referee:{x:L/2-juiz.y,z:juiz.x-W/2},
           ball:{x:L/2-bolaVis.y,y:.11+mis(bA.h,cena.bola.h),z:bolaVis.x-W/2},
           quase:qv&&!penalti?{side:qv.q.lado===0?'home':'away',x:L/2-qv.q.y,z:qv.q.x-W/2,age:qIdade,trave:qv.q.tipo==='trave'}:undefined,
@@ -944,8 +1053,8 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
       raf = requestAnimationFrame(quadro)
     }
     raf = requestAnimationFrame(quadro)
-    return () => {cancelAnimationFrame(raf);if(mapMatchId)soltarSuperficieCampo2D(mapMatchId,surfaceOwner)}
-  }, [jogo, larg, deitado, corCasa, corFora, listrasK, msPorMin, noite, gramaPct, lotacao, mapMatchId])
+    return () => {cancelAnimationFrame(raf); climaSonoro.dispose();document.removeEventListener('visibilitychange',mudouVisibilidade);if(mapMatchId)soltarSuperficieCampo2D(mapMatchId,surfaceOwner)}
+  }, [jogo, larg, deitado, corCasa, corFora, torcidaCasaK, torcidaForaK, listrasK, deitCasa, deitFora, patternCasa, patternFora, noite, gramaPct, lotacao, mapMatchId, mapOnly, simular, estadioDetalhado, futsal])
 
   const time = festa ? (festa.lado === 0 ? casa : fora) : null
   // 📺 07/11: o TELÃO do estádio — quando a festa do gol termina, ele fica ~10 s com o escudo e o nome de quem fez
@@ -989,12 +1098,20 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
   useEffect(() => { if (mapMatchId) publicarQuaseCampo2D(mapMatchId, quase ? { ...quase, txt: quaseTxt } : null) }, [mapMatchId, quase, quaseTxt])
   useEffect(() => () => { if (mapMatchId) { publicarApitoCampo2D(mapMatchId, null); publicarQuaseCampo2D(mapMatchId, null) } }, [mapMatchId])
   const altPlaca = Math.max(22, Math.round(larg / 16))
+  const cabeceiras = !deitado && estadioDetalhado
+  // 🏁 06/12: fim de jogo NO CAMPO (o resumo com os números continua embaixo). Só quando o placar da tela já é o final.
+  const fimNaTela = !!fechado && !festa && !disputaPenaltis && !kings && !mapOnly && placarV[0] + placarV[1] >= gols.length
+  const vencedorTela: 0 | 1 | null = fimNaTela && placarV[0] !== placarV[1] ? (placarV[0] > placarV[1] ? 0 : 1) : null
+  const ladoFestaTela: 0 | 1 | null = festa ? festa.lado : vencedorTela
+  const clubesBandeirao = [{ nome: casa.nome, escudo: casa.escudo, cores: torcidaCasaK.split(',') },
+    { nome: fora.nome, escudo: fora.escudo, cores: torcidaForaK.split(',') }] satisfies Parameters<typeof BandeiroesCampo2D>[0]['clubes']
   return (
     <div ref={caixa} style={{ marginBottom: 10 }}>
-      <div style={{ position: 'relative', width: larg, margin: '0 auto', border: `3px solid ${INK}`, borderRadius: 14, overflow: 'hidden', boxShadow: `3px 3px 0 ${INK}`, background: '#1b232c' }}>
-        {!deitado && <PlacaGol lado="cima" alt={altPlaca} />}
+      <div data-cena-host="" /* 🎬 01/12: a final e o campeão em 3D entram neste quadro */ style={{ position: 'relative', width: larg, margin: '0 auto', border: `3px solid ${INK}`, borderRadius: 14, overflow: 'hidden', boxShadow: `3px 3px 0 ${INK}`, background: '#1b232c' }}>
+        {cabeceiras ? <canvas ref={cabeceiraCima} data-arquibancada-movel="cima" aria-hidden style={{ width: '100%', height: 53, display: 'block' }} /> : !deitado && <PlacaGol lado="cima" alt={altPlaca} />}
         <div style={{ position: 'relative' }}>
           <canvas ref={cv} style={{ display: 'block' }} />
+          {!mapOnly && !cabeceiras && <BandeiroesCampo2D horizontal={deitado} parado={!!pausado || !!fechado} clubes={clubesBandeirao} golLado={ladoFestaTela} />}
           {/* 👑 Kings: o escudo de cada time PROJETADO no chão da sua metade (a casa defende embaixo/à direita) e o brilho da bola do fim */}
           {kings && [casa, fora].map((lado, i) => lado.escudo ? <div key={i} aria-hidden style={{ position: 'absolute', pointerEvents: 'none', opacity: 0.16, transform: 'scale(1.6)', filter: 'grayscale(.2)', ...(deitado ? { top: '50%', marginTop: -55, [i === 0 ? 'right' : 'left']: '22%' } : { left: '50%', marginLeft: -55, [i === 0 ? 'bottom' : 'top']: '25%' }) }}>{lado.escudo}</div> : null)}
           {kings && bolaK && <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', boxShadow: `inset 0 0 ${Math.round(larg / 9)}px ${bolaK === 'vermelha' ? '#ff2b2b' : '#FFC400'}` }} />}
@@ -1004,13 +1121,25 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
           <div style={{ position: 'absolute', left: 8, ...(placarPenV && !deitado ? { bottom: 8 } : { top: 8 }), ...OSW, fontSize: deitado ? 15 : 12, background: INK, color: '#fff', border: '2px solid #fff', borderRadius: 8, padding: deitado ? '3px 10px' : '2px 8px', display: 'flex', gap: 6, alignItems: 'center', pointerEvents: 'none' }}>
             <span style={{ width: 8, height: 8, borderRadius: 2, background: corCasa, border: '1px solid #fff' }} />{sigla(casa.nome)} <b style={{ color: GOLD }}>{placarV[0]} × {placarV[1]}</b> {sigla(fora.nome)}<span style={{ width: 8, height: 8, borderRadius: 2, background: corFora, border: '1px solid #fff' }} /><span style={{ opacity: .8 }}>{placarPenV ? `${t('PÊN', 'PENS')} ${placarPenV[0]}–${placarPenV[1]}` : fechado ? t('FIM', 'FT') : `${kings ? placarParaK(minuto) : Math.min(90, minuto)}'`}</span>
           </div>
-          <Telao2D deitado={deitado} larg={larg} gol={telao} casa={casa} fora={fora} />
+          <Telao2D deitado={deitado} compacto={cabeceiras} larg={larg} gol={telao} casa={casa} fora={fora} />
+          {fimNaTela && <div data-fim-campo2d style={{ position: 'absolute', left: '50%', top: deitado ? '50%' : '46%', transform: 'translate(-50%,-50%)', width: 'max-content', maxWidth: '84%', textAlign: 'center', pointerEvents: 'none', animation: 'c2dFimEntra .45s cubic-bezier(.3,1.4,.5,1)' }}>
+            <style>{'@keyframes c2dFimEntra{from{opacity:0;transform:translate(-50%,-50%) scale(.6)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}'}</style>
+            <div style={{ ...OSW, fontWeight: 900, fontSize: Math.round(Math.min(larg, 560) / 11), lineHeight: 1, color: GOLD, textShadow: `3px 3px 0 ${INK}`, WebkitTextStroke: `1px ${INK}` }}>{t('FIM DE JOGO', 'FULL TIME')}</div>
+            <div style={{ ...OSW, marginTop: 6, display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: Math.round(Math.min(larg, 560) / 17), background: INK, color: '#fff', border: '2px solid #fff', borderRadius: 10, padding: '3px 12px', boxShadow: `3px 3px 0 ${INK}` }}>
+              {sigla(casa.nome)} <b style={{ color: GOLD }}>{placarV[0]} × {placarV[1]}</b> {sigla(fora.nome)}
+            </div>
+            <div style={{ ...OSW, marginTop: 6, fontSize: Math.round(Math.min(larg, 560) / 24), background: '#fff', color: INK, border: `2px solid ${INK}`, borderRadius: 9, padding: '2px 10px', boxShadow: `2px 2px 0 ${INK}`, display: 'inline-block', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {vencedorTela == null ? t('🤝 Tudo igual', '🤝 All square') : `🏆 ${t('Vitória do', 'Win for')} ${nomeLimpo(vencedorTela === 0 ? casa.nome : fora.nome)}`}
+            </div>
+          </div>}
         </div>
-        {!deitado && <PlacaGol lado="baixo" alt={altPlaca} />}
+        {cabeceiras ? <>
+          <canvas ref={cabeceiraBaixo} data-arquibancada-movel="baixo" aria-hidden style={{ width: '100%', height: 53, display: 'block' }} />
+          <BandeiroesCampo2D cabeceiras horizontal={false} parado={!!pausado || !!fechado} clubes={clubesBandeirao} golLado={ladoFestaTela} />
+        </> : !deitado && <PlacaGol lado="baixo" alt={altPlaca} />}
         {festa && time && (
-          // ⚽ o GOL: mascote grande (quem tem) ou GOOOL + escudo; embaixo a faixinha do autor — o mesmo teatro uma vez só
-          // (o MESMO componente aparece por cima do campo do mapa — campo2d-festa.tsx)
-          <FestaGolCampo2D festa={{ ...festa, mascote: time.mascote, escudo: time.escudo }} larg={larg} />
+          // ⚽ 28/11: no campinho só o autor (avatar se lenda); a ponte do HUD acima conserva mascote/escudo.
+          <FestaGolCampo2D festa={festa} larg={larg} destacarAutor />
         )}
       </div>
       {replayCtl && (
@@ -1031,11 +1160,12 @@ export function Campo2D({ roundKey, casa, fora, gols, roundMs, minuto, fechado, 
 
 // 📺 o TELÃO do estádio (07/11, mockup pro Diego): na arquibancada de cima (deitado) ou no canto atrás do gol de cima (em pé).
 // Parado = os dois escudos e "AO VIVO" (o placar já está no selo da TV); depois de um gol = escudo + GOL + nome + minuto.
-function Telao2D({ deitado, larg, gol, casa, fora }: { deitado: boolean; larg: number; gol: { lado: 0 | 1; autor: string; min: number } | null; casa: Campo2DProps['casa']; fora: Campo2DProps['fora'] }) {
+function Telao2D({ deitado, compacto, larg, gol, casa, fora }: { deitado: boolean; compacto: boolean; larg: number; gol: { lado: 0 | 1; autor: string; min: number } | null; casa: Campo2DProps['casa']; fora: Campo2DProps['fora'] }) {
   const t = useT()
   const S0 = deitado ? larg / (L + PADL * 2) : larg / (W + PADX * 2)
   const box = deitado
     ? { left: larg * 0.74, top: S0 * 0.7, width: larg * 0.22, height: (PADT - 3.2) * S0 - S0 * 1.4 }
+    : compacto && !gol ? { right: 5, top: 3, width: 58, height: 16 }
     : { left: (50 + PADX) * S0, top: 2, width: larg - (50 + PADX) * S0 - 3, height: PAD * S0 - 3 }
   const h = box.height - 6
   const esc = (n: ReactNode, k: number) => n ? (
@@ -1058,9 +1188,9 @@ function Telao2D({ deitado, larg, gol, casa, fora }: { deitado: boolean; larg: n
         </>
       ) : (
         <>
-          {esc(casa.escudo, h * 0.8)}
+          {!compacto && esc(casa.escudo, h * 0.8)}
           <span style={{ ...OSW, color: '#E8503A', fontSize: Math.max(8, Math.round(fs * 0.8)), textShadow: '0 0 6px rgba(232,80,58,.7)' }}>● {t('AO VIVO', 'LIVE')}</span>
-          {esc(fora.escudo, h * 0.8)}
+          {!compacto && esc(fora.escudo, h * 0.8)}
         </>
       )}
     </div>

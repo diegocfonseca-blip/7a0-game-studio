@@ -149,6 +149,18 @@ for (const rivals of [9, 10, 15]) {
   if (clubes >= 11) assert.ok(lanceMesa2, 'o humano conseguiu dar lance na mesa 2')
   console.log(`   ${clubes} clubes · ${clubes >= 11 ? 'duas mesas' : 'uma mesa'} · ${Math.round(ticks * PA_TICK_MS / 60000)} min de pregão`)
 }
+// 🃏 UMA CARTA POR VEZ EM SALA GRANDE (26/11, Diego: "dê opção ao usuário… quer com uma carta ou duas"): com a escolha
+// `paUmaCarta`, 15 rivais (16 clubes) abrem UMA mesa só; sem ela, duas. E a escolha nunca vaza pra partida seguinte.
+{
+  let u = reducer({} as EscState, { type: 'NEW_GAME' } as never)
+  u = reducer(u, { type: 'START', teamName: 'Testador FC', formation: '4-3-3', rivals: 15, career: false, league: 'both', copaMode: 'liga_copa', intro: false, pregaoAberto: true, paUmaCarta: true } as never)
+  assert.equal(!!u.pa?.duplo, false, '16 clubes com "uma por vez": UMA mesa só')
+  assert.equal(u.paUmaCarta, true)
+  u = reducer(u, { type: 'START', teamName: 'Testador FC', formation: '4-3-3', rivals: 15, career: false, league: 'both', copaMode: 'liga_copa', intro: false, pregaoAberto: true } as never)
+  assert.equal(!!u.pa?.duplo, true, 'sem a escolha, 16 clubes voltam pras DUAS mesas')
+  assert.equal(u.paUmaCarta, undefined, 'a escolha não vaza pra partida seguinte')
+  console.log('🃏 sala grande: "uma por vez" abre uma mesa; o padrão continua com duas')
+}
 // 🧱 CLUBES + PREGÃO ABERTO (17/10, Diego: "apareceu envelope de clubes e não o leilão aberto"): o lote é o PACOTE do clube,
 // cada técnico leva UM por setor, o pregão termina e cai na convocação com todo mundo de time fechado
 {
@@ -215,6 +227,26 @@ for (const rivals of [1, 19]) {
   assert.equal(x.pa!.fila.filter(c => c.id.startsWith('pa-extra-')).length, 0, 'sem carta extra por clube')
   assert.ok(x.pa!.fila.length >= precisa, `${clubes} clubes: baralho cobre as ${precisa} vagas (${x.pa!.fila.length})`)
   console.log(`➕ ${clubes} clubes: ${x.pa!.fila.length} cartas na mesa pra ${precisa} vagas`)
+}
+// 🧹 02/12 (vídeo do Diego, Currículo no pregão aberto: "os bots davam lance e mesmo assim ia pra sobra"): quem tinha jogado o Brasil
+// Oficial levava a marca `oficial` pra Partida Rápida, e a régua do Oficial ("só clube brasileiro da série") recusava todo arremate.
+{
+  let q = reducer({} as EscState, { type: 'NEW_GAME' } as never)
+  ;(q as unknown as { oficial: unknown }).oficial = { clube: 'Santa Cruz', desde: 1, economiaDesde: 1 } // sobra de uma carreira do Oficial
+  q = reducer(q, { type: 'START', teamName: 'Praia Clube', formation: '4-3-3', rivals: 3, career: false, league: 'todos', copaMode: 'liga_copa', intro: false, pregaoAberto: true, clubes: true, conquistas: true } as never)
+  assert.equal(q.oficial, undefined, 'partida rápida não herda o Brasil Oficial')
+  const lider: Record<string, number | null> = {}, vend = new Map<string, { mgr: number | null }>()
+  let t = 0
+  while (q.screen === 'auction' && t++ < 40000) {
+    avanca(PA_TICK_MS)
+    const mv = paMesa(q, 0)
+    if (mv?.card) lider[mv.card.id] = mv.M.lider
+    q = reducer(q, { type: 'PREGAO_ABERTO_TICK' } as never)
+    for (const v of q.pa?.vendidos ?? []) vend.set(v.cardId, v)
+  }
+  const perdidos = [...vend].filter(([id, v]) => v.mgr == null && lider[id] != null).length
+  assert.equal(perdidos, 0, 'pacote com lance nunca vai pra sobra')
+  console.log(`🧹 Currículo depois do Brasil Oficial: ${[...vend.values()].filter(v => v.mgr != null).length} pacotes vendidos, nenhum lance perdido`)
 }
 Date.now = realNow
 process.exit(0)

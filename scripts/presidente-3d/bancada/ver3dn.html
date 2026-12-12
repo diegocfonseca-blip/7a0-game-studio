@@ -1,0 +1,28 @@
+<!doctype html><html><body style="margin:0;background:#F4ECD6">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+const q=new URLSearchParams(location.search),W=+(q.get('w')||720),H=+(q.get('h')||480),zoom=q.get('zoom')==='1';
+const tom=(q.get('tom')||'175,111,65').split(',').map(v=>v/255);
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(r.domElement);
+const s=new THREE.Scene();s.background=new THREE.Color(q.get('bg')||'#F4ECD6');
+s.add(new THREE.HemisphereLight(0xffffff,0x998866,2.0));const d=new THREE.DirectionalLight(0xffffff,1.5);d.position.set(3,4,2);s.add(d);
+const L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);const dir=q.get('dir')||'out';
+const load=n=>new Promise((ok,er)=>L.load(dir+'/'+n+'.glb',g=>ok(g),undefined,er));
+function pinta(root,ref,ud){root.traverse(m=>{if(!m.isMesh)return;if(!m.geometry.attributes.normal)m.geometry.computeVertexNormals();const mat=m.material;if(!(ud&&ud.tipo==='roupa'))mat.side=THREE.DoubleSide;mat.onBeforeCompile=sh=>{sh.uniforms.uRef={value:new THREE.Vector3(...ref.map(v=>v/255))};sh.uniforms.uAlvo={value:new THREE.Vector3(...tom)};const ro=ud&&ud.tipo==='roupa';sh.uniforms.uCorte={value:ro?ud.corte:0};sh.uniforms.uBhx={value:ro?ud.bhx:0};sh.vertexShader='varying vec3 vPc;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvPc=position;');
+ sh.fragmentShader='uniform vec3 uRef;uniform vec3 uAlvo;uniform float uCorte;uniform float uBhx;varying vec3 vPc;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+ vec3 cs=pow(max(diffuseColor.rgb,vec3(0.0)),vec3(1.0/2.2));float lt=dot(cs,vec3(.299,.587,.114)),lr=dot(uRef,vec3(.299,.587,.114));
+ vec3 c8=cs*255.0;float mx=max(c8.r,max(c8.g,c8.b)),mn=min(c8.r,min(c8.g,c8.b)),sp=mx-mn;float w=smoothstep(12.0,22.0,c8.r-c8.g)*smoothstep(2.0,10.0,c8.g-c8.b)*smoothstep(26.0,36.0,sp)*(1.0-smoothstep(140.0,165.0,sp))*smoothstep(100.0,120.0,c8.r)*smoothstep(0.6,0.75,lt/lr)*(1.0-smoothstep(0.0,14.0,(c8.g-c8.b)-(c8.r-c8.g)));
+ float kk=lt/lr;kk=kk<1.0?kk:1.0+(kk-1.0)*0.3;vec3 tt=clamp(uAlvo*kk,0.0,1.0);diffuseColor.rgb=pow(mix(cs,tt,w),vec3(2.2));
+ if(uCorte>0.0&&vPc.x>uBhx-0.01&&(vPc.y>uCorte+0.003||(w>0.3&&abs(vPc.z)<0.025&&vPc.y>uCorte-0.025)))discard;`)};mat.needsUpdate=true})}
+Promise.all([load(q.get('r')),load(q.get('c'))]).then(gs=>{
+ const piv=new THREE.Group();s.add(piv);for(const g of gs){let ud={};g.scene.traverse(o=>{if(o.userData&&o.userData.pele)ud=o.userData});pinta(g.scene,ud.pele||[190,120,75],ud);piv.add(g.scene)}
+ const b=new THREE.Box3().setFromObject(piv),sz=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());
+ const N=3;r.autoClear=false;r.clear();const angs=[-Math.PI/2,-Math.PI/2+1.1,Math.PI/2];
+ for(let i=0;i<N;i++){const cam=new THREE.PerspectiveCamera(30,(W/N)/H,0.01,100);
+  if(zoom){const hy=b.max.y-sz.y*0.13;cam.position.set(0,hy,sz.y*0.62);cam.lookAt(0,hy,0)}else{cam.position.set(0,c.y,sz.y*2.0);cam.lookAt(0,c.y,0)}
+  piv.rotation.y=angs[i];r.setViewport(i*W/N,0,W/N,H);r.setScissor(i*W/N,0,W/N,H);r.setScissorTest(true);r.render(s,cam)}
+ document.title='ok'},e=>{document.title='erro '+e});
+</script></body></html>

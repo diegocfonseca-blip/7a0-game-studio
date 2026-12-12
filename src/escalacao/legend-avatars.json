@@ -1454,5 +1454,117 @@
     "year": 1949,
     "src": "/avatars/lendas-v3/alfredo-di-stefano-millonarios-1949.webp",
     "transparent": true
+  },
+  {
+    "name": "Virgil van Dijk",
+    "club": "Liverpool",
+    "year": 2019,
+    "src": "/avatars/lendas-v3/virgil-van-dijk-liverpool-2019.webp",
+    "transparent": true
+  },
+  {
+    "name": "Kevin Keegan",
+    "club": "Liverpool",
+    "year": 1977,
+    "src": "/avatars/lendas-v3/kevin-keegan-liverpool-1977.webp",
+    "transparent": true
+  },
+  {
+    "name": "Kevin Keegan",
+    "club": "Hamburg",
+    "year": 1979,
+    "src": "/avatars/lendas-v3/kevin-keegan-hamburg-1979.webp",
+    "transparent": true
+  },
+  {
+    "name": "Marcel Desailly",
+    "club": "Milan",
+    "year": 1994,
+    "src": "/avatars/lendas-v3/marcel-desailly-milan-1994.webp",
+    "transparent": true
+  },
+  {
+    "name": "Thibaut Courtois",
+    "club": "Real Madrid",
+    "year": 2022,
+    "src": "/avatars/lendas-v3/thibaut-courtois-real-madrid-2022.webp",
+    "transparent": true
+  },
+  {
+    "name": "Casemiro",
+    "club": "Real Madrid",
+    "year": 2017,
+    "src": "/avatars/lendas-v3/casemiro-real-madrid-2017.webp",
+    "transparent": true
+  },
+  {
+    "name": "David Villa",
+    "club": "Barcelona",
+    "year": 2010,
+    "src": "/avatars/lendas-v3/david-villa-barcelona-2010.webp",
+    "transparent": true
+  },
+  {
+    "name": "Gareth Bale",
+    "club": "Real Madrid",
+    "year": 2018,
+    "src": "/avatars/lendas-v3/gareth-bale-real-madrid-2018.webp",
+    "transparent": true
+  },
+  {
+    "name": "Falcão",
+    "club": "Malwee/Jaraguá",
+    "year": 2004,
+    "src": "/avatars/lendas-v3/falcao-malwee-jaragua-2004.webp",
+    "transparent": true
+  },
+  {
+    "name": "Manoel Tobias",
+    "club": "Vasco",
+    "year": 2000,
+    "src": "/avatars/lendas-v3/manoel-tobias-vasco-2000.webp",
+    "transparent": true
+  },
+  {
+    "name": "Ricardinho",
+    "club": "Inter Movistar",
+    "year": 2017,
+    "src": "/avatars/lendas-v3/ricardinho-inter-movistar-2017.webp",
+    "transparent": true
+  },
+  {
+    "name": "Gerard Piqué",
+    "club": "Barcelona",
+    "year": 2011,
+    "src": "/avatars/lendas-v3/gerard-pique-barcelona-2011.webp",
+    "transparent": true
+  },
+  {
+    "name": "Frank Rijkaard",
+    "club": "Milan",
+    "year": 1990,
+    "src": "/avatars/lendas-v3/frank-rijkaard-milan-1990.webp",
+    "transparent": true
+  },
+  {
+    "name": "Matthias Sammer",
+    "club": "Dortmund",
+    "year": 1996,
+    "src": "/avatars/lendas-v3/matthias-sammer-dortmund-1996.webp",
+    "transparent": true
+  },
+  {
+    "name": "David Villa",
+    "club": "Valencia",
+    "year": 2009,
+    "src": "/avatars/lendas-v3/david-villa-valencia-2009.webp",
+    "transparent": true
+  },
+  {
+    "name": "Antoine Griezmann",
+    "club": "Atlético de Madrid",
+    "year": 2018,
+    "src": "/avatars/lendas-v3/antoine-griezmann-atletico-de-madrid-2018.webp",
+    "transparent": true
   }
 ]

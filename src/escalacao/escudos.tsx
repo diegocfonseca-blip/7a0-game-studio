@@ -15,6 +15,8 @@
 // 🖼️ EXCEÇÃO APROVADA (Diego, 10/08): batismo pode usar ARTE PRÓPRIA em imagem
 // quando o dono manda o arquivo (caso Tôka10). Regra prática: webp comprimido,
 // kit inteiro ≤ ~40 KB (o site tem ~3 MB, então isso é ~1% — irrelevante).
+import { identidadeDoMeuClube, useIdentidadeRevision } from './clube-identidade-private'
+import type { EscudoIdentidade } from './clube-identidade-model'
 import { ESCUDOS_NBA } from './escudos-nba'
 import { getSport } from './sport'
 import { escudosOficiaisLigados } from './escudo-oficial-chave'
@@ -90,6 +92,12 @@ import hgigantesEscudoImg from './img/hgigantes-escudo.webp' // 🧔⚽ Históri
 import cearaspEscudoImg from './img/cearasp-escudo.webp' // 👑⚫ Ceará SP Club (lucasnicodemosqq): arte própria do dono, 19/11
 import imperioEscudoImg from './img/imperio-escudo.webp' // 👑🦡 Império FC (leodicasttro): arte própria do dono, 20/11
 import tunaldoEscudoImg from './img/tunaldo-escudo.webp' // ⚫⚓ Tunaldo FC (faertes9, batismo de 22/11): arte própria do dono
+import vilayolandaEscudoImg from './img/vilayolanda-escudo.webp' // 🐷💚 Vila Yolanda FC (vf291204, Fundador de 30/11): arte própria do dono
+import daddyaliceEscudoImg from './img/daddyalice-escudo.webp' // 🎩🐇 Daddy & Alice in Borderland (mickael.mearepresentacoes, Fundador nº33): arte própria do dono, 10/12
+import sportingAlagoasEscudoImg from './img/sporting-alagoas-escudo.webp' // 🦅💚 Sporting Alagoas (marcelinho77augusto77, Batismo de 11/12): arte própria do dono
+import femininosEscudoImg from './img/femininos-escudo.webp' // 👑🍷 Femininos FC (matheusferrettia, Fundador de 02/12): arte própria do dono
+import betassoEscudoImg from './img/betasso-escudo.webp' // 🎸👑 Sport Clube Betasso (caiomooca2013, Fundador de 23/11): arte própria do dono
+import piritubaEscudoImg from './img/pirituba-escudo.webp' // 🐸👑 Pirituba SF (pedrosilveira0810, Fundador de 23/11): arte própria do dono
 import lavrasEscudoImg from './img/lavras-escudo.webp' // 🐆👑 Lavras FC (hugopereirabrito): arte própria do dono, 16/11
 import cabritiiinEscudoImg from './img/cabritiiin-escudo.webp' // 🐐👑 Cabritiiin F.C (lucassaboia14): arte própria do dono, 13/11
 import duarteEscudoImg from './img/duarte-escudo.webp' // 🧤👑 Duarte FC (luizfelipeduarte212): arte própria do dono, 18/11
@@ -1019,10 +1027,41 @@ const imperioEscudoRender = (size: number) => (
 const tunaldoEscudoRender = (size: number) => (
   <img src={tunaldoEscudoImg} height={size} width={Math.round(size * 227 / 360)} alt="Tunaldo FC" style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
 )
+// 🐸👑 PIRITUBA SF (pedrosilveira0810, batismo FUNDADOR nº105 de 23/11) — Várzea, no assento do bot Doze Contra Onze. 📏 309×360, 29 KB.
+// Escudo redondo azul e rosa com coroa, o Pererecão de boné rosa e "SF · SEX FOOTBALL". Fundo verde chroma tirado; conferido sobre vermelho.
+// 👑🍷 FEMININOS FC (matheusferrettia, batismo FUNDADOR nº108 de 02/12) — Várzea, no assento do bot Society do Zé. 📏 256×360, 28 KB.
+// Escudo preto e dourado com coroa, louros, a mesa da ceia e a bola. Fundo verde chroma tirado; conferido sobre vermelho.
+// 🎩🐇 DADDY & ALICE IN BORDERLAND (mickael.mearepresentacoes, FUNDADOR nº33 desde 08/08; ex-Dérick FC) — arte nova de 10/12. 📏 234×360, 29 KB.
+// Escudo roxo e dourado com coroa: o pai de cartola (Chapeleiro), a Alice piscando, o Gato de Cheshire, cartas, relógio e cogumelos.
+// Fundo verde chroma tirado; conferido sobre roxo e creme.
+const daddyaliceEscudoRender = (size: number) => (
+  <img src={daddyaliceEscudoImg} height={size} width={Math.round(size * 234 / 360)} alt="Daddy & Alice in Borderland" style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
+)
+// 🦅💚 SPORTING ALAGOAS (marcelinho77augusto77, Batismo de 11/12) — Várzea, no assento do bot Campo de Terra SC. 📏 286×360, 28 KB.
+// Escudo verde com faixas brancas, o leão dourado e o "SCA" em cima. Fundo verde chroma tirado; conferido sobre vermelho e creme.
+const sportingAlagoasEscudoRender = (size: number) => (
+  <img src={sportingAlagoasEscudoImg} height={size} width={Math.round(size * 286 / 360)} alt="Sporting Alagoas" style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
+)
+const femininosEscudoRender = (size: number) => (
+  <img src={femininosEscudoImg} height={size} width={Math.round(size * 256 / 360)} alt="Femininos FC" style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
+)
+// 🐷💚 VILA YOLANDA FC (vf291204, batismo FUNDADOR nº107 de 30/11) — Várzea, no assento do bot Boleiros da Brisa. 📏 234×360, 28 KB.
+// Escudo verde e branco com a estrela vermelha, "PALMEIRAS · VILA YOLANDA · FC", o P e os louros. Fundo verde chroma tirado; conferido sobre vermelho e creme.
+const vilayolandaEscudoRender = (size: number) => (
+  <img src={vilayolandaEscudoImg} height={size} width={Math.round(size * 234 / 360)} alt="Vila Yolanda FC" style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
+)
+// 🎸👑 SPORT CLUBE BETASSO (caiomooca2013, batismo FUNDADOR nº106 de 23/11) — Várzea, no assento do bot Falta Técnica FC. 📏 258×360, 28 KB.
+// Escudo grená e branco: o Beto de boné tomando a lata, o violão atrás, "BETASSO · SPORT CLUBE" e a bola. Fundo verde chroma tirado; conferido sobre verde.
+const betassoEscudoRender = (size: number) => (
+  <img src={betassoEscudoImg} height={size} width={Math.round(size * 258 / 360)} alt="Sport Clube Betasso" style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
+)
+const piritubaEscudoRender = (size: number) => (
+  <img src={piritubaEscudoImg} height={size} width={Math.round(size * 309 / 360)} alt="Pirituba SF" style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
+)
 // 🐆👑 LAVRAS FC (hugopereirabrito, batismo de 16/11) — Várzea, no assento do bot Galáticos do Bairro. 📏 258×360, 24 KB.
 // Escudo preto e dourado com a pantera e "LAVRAS FC E-SPORTS". Fundo verde chroma tirado (o desenho não tem verde); conferido sobre creme.
 const lavrasEscudoRender = (size: number) => (
-  <img src={lavrasEscudoImg} height={size} width={Math.round(size * 258 / 360)} alt="Lavras FC" style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
+  <img src={lavrasEscudoImg} height={size} width={Math.round(size * 258 / 360)} alt="Escudo" style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
 )
 // 🦁🇧🇷 LEÕES DA TUF EC (sergioricardocf16, batismo de 14/11, dado pelo Diego) — Várzea, no assento do bot Chuteira Rachada FC.
 // 📏 278×360, 29 KB. O leão de boné e moletom fazendo o L, branco/vermelho/azul. Fundo verde chroma tirado; conferido sobre vermelho.
@@ -1812,11 +1851,55 @@ export const LOGOS_PRONTAS: Record<string, (size: number) => ReactNode> = {
   'Tunaldo F.C.': tunaldoEscudoRender,
   'Tunaldo EC': tunaldoEscudoRender,
   'Tunaldo SC': tunaldoEscudoRender,
-  // 🐆👑 Lavras FC (hugopereirabrito) — BATISMO. As 4 formas do nome (regra 20/08). O Galáticos do Bairro (bot que cedeu o assento)
-  // continua no jogo rápido, por isso o nome velho NÃO desenha o escudo novo.
+  // 🐸👑 Pirituba SF (pedrosilveira0810) — BATISMO FUNDADOR. As formas do nome (regra 20/08). O Doze Contra Onze continua no jogo rápido.
+  'Pirituba SF': piritubaEscudoRender,
+  // 🐷💚 Vila Yolanda FC (vf291204) — BATISMO FUNDADOR. As formas do nome (regra 20/08). O Boleiros da Brisa continua no jogo rápido.
+  // 🎩🐇 Daddy & Alice in Borderland (mickael.mearepresentacoes) — FUNDADOR nº33. As formas do nome (regra 20/08) + o nome curto.
+  'Daddy & Alice in Borderland': daddyaliceEscudoRender,
+  'Daddy & Alice': daddyaliceEscudoRender,
+  'Daddy & Alice FC': daddyaliceEscudoRender,
+  'Daddy & Alice EC': daddyaliceEscudoRender,
+  'Daddy & Alice in Borderland FC': daddyaliceEscudoRender,
+  'Daddy & Alice in Borderland EC': daddyaliceEscudoRender,
+  // 👑🍷 Femininos FC (matheusferrettia) — BATISMO FUNDADOR. As formas do nome (regra 20/08). O Society do Zé continua no jogo rápido.
+  // 🦅💚 Sporting Alagoas (marcelinho77augusto77) — BATISMO. As formas do nome (regra 20/08) + o SCA e o nome antigo da conta.
+  'Sporting Alagoas': sportingAlagoasEscudoRender,
+  'Sporting Alagoas FC': sportingAlagoasEscudoRender,
+  'Sporting Alagoas EC': sportingAlagoasEscudoRender,
+  'Sporting Alagoas SC': sportingAlagoasEscudoRender,
+  'SCA': sportingAlagoasEscudoRender,
+  'Real Torres EC': sportingAlagoasEscudoRender,
+  'Femininos FC': femininosEscudoRender,
+  'Femininos': femininosEscudoRender,
+  'Femininos EC': femininosEscudoRender,
+  'Femininos SC': femininosEscudoRender,
+  'Vila Yolanda FC': vilayolandaEscudoRender,
+  'Vila Yolanda': vilayolandaEscudoRender,
+  'Vila Yolanda EC': vilayolandaEscudoRender,
+  'Palmeiras Vila Yolanda': vilayolandaEscudoRender,
+  'Palmeiras Vila Yolanda FC': vilayolandaEscudoRender,
+  // 🎸👑 Sport Clube Betasso (caiomooca2013) — BATISMO FUNDADOR. As formas do nome (regra 20/08). O Falta Técnica FC continua no jogo rápido.
+  'Sport Clube Betasso': betassoEscudoRender,
+  'Betasso': betassoEscudoRender,
+  'Betasso FC': betassoEscudoRender,
+  'Betasso EC': betassoEscudoRender,
+  'Betasso SC': betassoEscudoRender,
+  'Betasso Sport Clube': betassoEscudoRender,
+  'SC Betasso': betassoEscudoRender,
+  'Pirituba': piritubaEscudoRender,
+  'Pirituba Sex Football': piritubaEscudoRender,
+  'Pirituba FC': piritubaEscudoRender,
+  'Pirituba EC': piritubaEscudoRender,
+  'Pirituba S.F': piritubaEscudoRender,
+  // 🐆👑 Eight8 FC (hugopereirabrito, ex-Lavras FC) — BATISMO. As 4 formas do nome (regra 20/08). (25/11: renomeado de Lavras FC → Eight8 FC a pedido do Diego; o nome Lavras FC ficou LIVRE pra qualquer um).
+  // O nome velho NÃO desenha mais o escudo: quem criar um "Lavras FC" agora é outra pessoa. O Galáticos do Bairro também não.
+  'Eight8 FC': lavrasEscudoRender,
+  'Eight8': lavrasEscudoRender,
+  'Eight8 EC': lavrasEscudoRender,
+  'Eight8 SC': lavrasEscudoRender,
+  // 🐆👑 Lavras FC (lavrasfc.pro, 26/11) — BATISMO por EXCEÇÃO do Diego: mesma arte do Eight8 FC. As 4 formas do nome.
   'Lavras FC': lavrasEscudoRender,
   'Lavras': lavrasEscudoRender,
-  'Lavrasfc': lavrasEscudoRender,
   'Lavras EC': lavrasEscudoRender,
   'Lavras SC': lavrasEscudoRender,
   // 🦁🇧🇷 Leões da Tuf EC (sergioricardocf16) — BATISMO. As 4 formas do nome (regra 20/08).
@@ -2065,30 +2148,35 @@ const logoPronta = (n: string) => {
 // `escudos-oficiais.ts`, arquivo fora do bundle). Liga/desliga junto do baralho do modo (`setActiveCatalog` no store); fora do
 // modo nada muda.
 export { ligaEscudosOficiais } from './escudo-oficial-chave'
-export function Escudo({ nome: nomeCru, size = 30, title, automatic=false }: { nome: string; size?: number; title?: string; automatic?:boolean }) {
+export function Escudo({ nome: nomeCru, size = 30, title, automatic=false, original=false, design }: { nome: string; size?: number; title?: string; automatic?:boolean; original?:boolean; design?:EscudoIdentidade }) {
+  useIdentidadeRevision() // 🎨 04/12: a personalização dos clubes da sala chega depois — o escudo se redesenha quando chega
+  const personalizado=design ?? (!automatic && !original ? identidadeDoMeuClube(nomeCru).escudo : undefined)
+  const gerado=automatic || !!personalizado
   const nome = nomeLimpo(nomeCru) || nomeCru // 🧼 mesmo escudo com ou sem o selo do tier
   // 🏀🛡️ 18/11 (Diego: *"pedi escudos oficiais"*): no basquete, as 30 franquias da NBA usam o logo OFICIAL (public/escudos-nba)
-  const nba = getSport() === 'basquete' && !automatic ? ESCUDOS_NBA[nome] : undefined
+  const nba = getSport() === 'basquete' && !gerado ? ESCUDOS_NBA[nome] : undefined
   if (nba) return <img src={`${import.meta.env.BASE_URL}${nba.src}`} alt={title ?? nome} title={title ?? nome} width={Math.round(size * nba.w / nba.h)} height={size} style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
-  const of = escudosOficiaisLigados() && !automatic ? (ESCUDOS_OFICIAIS as Record<string, { src: string; w: number; h: number }>)[nome] : undefined
+  const of = escudosOficiaisLigados() && !gerado ? (ESCUDOS_OFICIAIS as Record<string, { src: string; w: number; h: number }>)[nome] : undefined
   if (of) return <img src={`${import.meta.env.BASE_URL}${of.src}`} alt={title ?? nome} title={title ?? nome} width={Math.round(size * of.w / of.h)} height={size} style={{ flex: 'none', display: 'block', objectFit: 'contain' }} />
   // logo artesanal: bate pelo nome EXATO; se não achar, tenta o nome ATUAL do
   // batismo (save antigo que ficou com o nome velho — ex.: "Cuiabagre" →
   // "Império Samambaia"). Assim a logo comprada aparece mesmo em carreira antiga.
-  const pronta = automatic ? null : logoPronta(nome) ?? logoPronta(newestTeamName(nome))
+  const pronta = gerado ? null : logoPronta(nome) ?? logoPronta(newestTeamName(nome))
   if (pronta) return <>{pronta(size)}</>
-  const d = escudoDe(nome)
+  const base=escudoDe(nome)
+  const d=personalizado?.modo==='custom'?{...base,...personalizado,sim:personalizado.simbolo==='nome'?base.sim:null}:base
+  const emoji=personalizado?.modo==='custom'&&personalizado.simbolo==='emoji'?personalizado.emoji:null
   const mini = size < 40
   const shape = SHAPES[d.shape]
-  const cid = 'esc' + hashNome(nome).toString(36)
+  const cid = 'esc' + hashNome(nome+JSON.stringify(personalizado??null)).toString(36)
   const w = Math.round(size * 200 / 240)
   return (
     <svg width={w} height={size} viewBox="0 0 200 240" aria-label={title ?? nome} role="img" style={{ flex: 'none', display: 'block' }}>
       <defs><clipPath id={cid}><path d={shape} /></clipPath></defs>
       <path d={shape} fill={d.c1} />
-      <g clipPath={`url(#${cid})`}>{padrao(d.pat, d.c2)}</g>
+      <g clipPath={`url(#${cid})`}>{padrao(d.pat, d.c2)}{personalizado?.modo==='custom'&&personalizado.c3&&<path d="M76 0V240M124 0V240" stroke={personalizado.c3} strokeWidth="7" />}</g>
       <path d={shape} fill="none" stroke={INK} strokeWidth={mini ? 9 : 7} strokeLinejoin="round" />
-      {d.sim
+      {emoji ? <text x="100" y="143" textAnchor="middle" fontSize="83">{emoji}</text> : d.sim
         // escala pra NENHUM símbolo encostar na borda (o mini cresce um tico: na
         // tabela o que vale é enxergar a silhueta). O centro do escudo é ~(100,118).
         ? <g transform={`translate(100 118) scale(${mini ? 1 : .88}) translate(-100 -118)`}>{SIM[d.sim](d.c2)}</g>

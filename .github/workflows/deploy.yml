@@ -75,8 +75,8 @@ jobs:
           cp -r leilao-sub-dist/. final-dist/leilao-legends-38/
           echo "leilaolegends.com" > final-dist/CNAME
 
-      # 🗄️ Publicar sem derrubar quem está jogando (21/10): mantém no ar, por 3 dias, os arquivos das versões
-      # anteriores — quem está com o jogo aberto segue na versão dele até atualizar por conta própria.
+      # 🗄️ Publicar sem derrubar quem está jogando (21/10): prioriza a versão no ar e mantém os arquivos recentes
+      # dentro do orçamento de publicação — quem está com o jogo aberto segue na versão dele até atualizar por conta própria.
       - name: Mantém a versão anterior no ar
         continue-on-error: true
         run: |
@@ -99,5 +99,5 @@ jobs:
       - uses: actions/deploy-pages@v4
         id: deploy
         with:
-          # A sincronização pode ultrapassar os 10 min padrão sem falhar.
-          timeout: 1800000
+          # O GitHub Pages limita a sincronização a 10 minutos.
+          timeout: 600000

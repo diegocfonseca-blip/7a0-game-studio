@@ -1,0 +1,70 @@
+<!doctype html><html><body>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {MeshoptSimplifier} from './lib/mo/meshopt_simplifier.module.js';
+await MeshoptSimplifier.ready;
+const L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);
+const load=n=>new Promise((ok,er)=>L.load('g/'+n+'.glb',g=>ok(g.scene),undefined,er));
+function pixels(tex){const im=tex.image,c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);return{d:x.getImageData(0,0,c.width,c.height).data,w:c.width,h:c.height,c}}
+function cor(px,u,v){u=u-Math.floor(u);v=v-Math.floor(v);const x=Math.min(px.w-1,Math.floor(u*px.w)),y=Math.min(px.h-1,Math.floor(v*px.h)),i=(y*px.w+x)*4;return[px.d[i],px.d[i+1],px.d[i+2]]}
+const ehPele=([r,g,b])=>{const mx=Math.max(r,g,b),mn=Math.min(r,g,b);return r>120&&r>g+12&&g>b+8&&mx-mn>28&&mx-mn<140&&g>70};
+const brancoForte=([r,g,b])=>Math.min(r,g,b)>150&&Math.max(r,g,b)-Math.min(r,g,b)<30;
+const ehBranco=([r,g,b])=>Math.min(r,g,b)>105&&Math.max(r,g,b)-Math.min(r,g,b)<42;
+// lê todos os triângulos em coordenadas de mundo
+function tris(root){root.updateMatrixWorld(true);const out=[];root.traverse(m=>{if(!m.isMesh)return;const g=m.geometry,pos=g.attributes.position,uv=g.attributes.uv,idx=g.index,px=pixels(m.material.map),n=idx?idx.count:pos.count,gi=i=>idx?idx.getX(i):i,v=new THREE.Vector3();
+ const P=new Float32Array(pos.count*3);for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(m.matrixWorld);P[i*3]=v.x;P[i*3+1]=v.y;P[i*3+2]=v.z}
+ out.push({m,P,uv,idx,n,gi,px})});return out}
+// quadro comum: unidade = envergadura das mãos (z), pés em y=0, centro x/z pelas pernas
+function quadro(T){let zmin=1e9,zmax=-1e9,ymin=1e9,ymax=-1e9;for(const t of T)for(let i=0;i<t.P.length;i+=3){zmin=Math.min(zmin,t.P[i+2]);zmax=Math.max(zmax,t.P[i+2]);ymin=Math.min(ymin,t.P[i+1]);ymax=Math.max(ymax,t.P[i+1])}
+ const s=1/(zmax-zmin);let xs=0,zs=0,k=0;for(const t of T)for(let i=0;i<t.P.length;i+=3){if((t.P[i+1]-ymin)*s<0.25){xs+=t.P[i];zs+=t.P[i+2];k++}}
+ return{s,ox:xs/k,oy:ymin,oz:zs/k,alt:(ymax-ymin)*s}}
+const tx=(q,P,i)=>[(P[i]-q.ox)*q.s,(P[i+1]-q.oy)*q.s,(P[i+2]-q.oz)*q.s];
+function refPele(T,q,alt){const acc=[0,0,0];let k=0;for(const t of T){for(let j=0;j<t.n;j+=3){const a=t.gi(j);const [x,y,z]=tx(q,t.P,a*3);if(Math.abs(z)<0.28||y<0.40*alt||y>0.62*alt)continue;const c=cor(t.px,t.uv.getX(a),t.uv.getY(a));if(!ehPele(c))continue;acc[0]+=c[0];acc[1]+=c[1];acc[2]+=c[2];k++}}
+ return k>50?acc.map(v=>Math.round(v/k)):[222,168,128]}
+
+// ilha de triângulos apagados, pequena e cercada de triângulos que ficam = buraco na barba/rosto (pelo claro confundido com camisa): volta
+function tapa(dec,P){const key=i=>Math.round(P[i*3]*2e4)+','+Math.round(P[i*3+1]*2e4)+','+Math.round(P[i*3+2]*2e4);const wid=new Map(),W=i=>{const k=key(i);let v=wid.get(k);if(v===undefined){v=wid.size;wid.set(k,v)}return v};
+ const ed=new Map(),E=(p,q)=>p<q?p+'_'+q:q+'_'+p;dec.forEach((d,ti)=>{const w=[W(d[0]),W(d[1]),W(d[2])];d.w=w;for(const[p,q]of[[w[0],w[1]],[w[1],w[2]],[w[2],w[0]]]){const k=E(p,q);let l=ed.get(k);if(!l)ed.set(k,l=[]);l.push(ti)}});
+ const viz=ti=>{const w=dec[ti].w,o=[];for(const[p,q]of[[w[0],w[1]],[w[1],w[2]],[w[2],w[0]]]){const l=ed.get(E(p,q));if(l.length<2)o.push(-1);for(const u of l)if(u!==ti)o.push(u)}return o};
+ const vis=new Uint8Array(dec.length);let n=0;
+ for(let i=0;i<dec.length;i++){if(dec[i][3]||vis[i])continue;const comp=[i],st=[i];vis[i]=1;let aberto=false,miny=1e9;
+  while(st.length){const ti=st.pop();miny=Math.min(miny,dec[ti][4]);for(const u of viz(ti)){if(u<0){aberto=true;continue}if(dec[u][3])continue;if(!vis[u]){vis[u]=1;comp.push(u);st.push(u)}}if(comp.length>400)aberto=true}
+  if((!aberto&&comp.length<=400||comp.length<=150)&&miny>=CUT-0.01){for(const ti of comp)dec[ti][3]=true;n+=comp.length}}
+ return n}
+// pescoço do corpo (acima do corte, atrás/lados) encolhe 7% pra dentro: some dentro da cabeça e só aparece onde haveria vão
+function encolhe(t,q){if(!t.P._enc){for(let i=0;i<t.P.length;i+=3){const p=tx(q,t.P,i);if(p[1]<CUT-0.02)continue;const f=Math.min(1,(p[1]-(CUT-0.02))/0.03),k=1-0.07*f;
+  const nx=BHX+(p[0]-BHX)*k,nz=p[2]*k;t.P[i]=nx/q.s+q.ox;t.P[i+2]=nz/q.s+q.oz}t.P._enc=1}}
+let CUT=null,BASE=null,BHX=0;
+const pertoBase=(x,y,z,lim)=>{const ix=Math.round(x/0.01),iy=Math.round(y/0.01),iz=Math.round(z/0.01);for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)for(let c=-2;c<=2;c++){const e=BASE.get((ix+a)+','+(iy+b)+','+(iz+c));if(e&&(e[0]-x)**2+(e[1]-y)**2+(e[2]-z)**2<lim*lim)return true}return false};
+const lum=([r,g,b])=>0.3*r+0.59*g+0.11*b;
+window.processa=async(nome,tipo)=>{
+ const root=await load(nome),T=tris(root),q=quadro(T);
+ if(tipo==='base'){CUT=0.862*q.alt;BASE=new Map();{let sx=0,k=0;for(const t of T)for(let i=0;i<t.P.length;i+=3){const p=tx(q,t.P,i);if(p[1]>CUT+0.02){sx+=p[0];k++}}BHX=sx/k}for(const t of T)for(let i=0;i<t.P.length;i+=3){const [x,y,z]=tx(q,t.P,i);if(y<0.6*q.alt)continue;const k=Math.round(x/0.01)+','+Math.round(y/0.01)+','+Math.round(z/0.01);if(!BASE.has(k))BASE.set(k,[x,y,z])}return {cut:CUT,alt:q.alt,n:BASE.size}}
+ const skin=refPele(T,q,q.alt),grupo=new THREE.Group();
+ // eixo da cabeça (só pras cabeças)
+ let hx=0,hz=0,hk=0;if(tipo==='cabeca')for(const t of T)for(let i=0;i<t.P.length;i+=3){const [x,y,z]=tx(q,t.P,i);if(y>CUT+0.02){hx+=x;hz+=z;hk++}}hx/=hk||1;hz/=hk||1;
+ let total=0,fica=0;
+ for(const t of T){const keep=[],dec=[];for(let j=0;j<t.n;j+=3){const a=t.gi(j),b=t.gi(j+1),c=t.gi(j+2);let y=0,x=0,z=0;for(const k of[a,b,c]){const p=tx(q,t.P,k*3);x+=p[0]/3;y+=p[1]/3;z+=p[2]/3}
+   let ok;if(tipo==='roupa')ok=y<CUT+0.045;else{
+    const uv=t.uv,cs=[cor(t.px,(uv.getX(a)+uv.getX(b)+uv.getX(c))/3,(uv.getY(a)+uv.getY(b)+uv.getY(c))/3),cor(t.px,uv.getX(a),uv.getY(a)),cor(t.px,uv.getX(b),uv.getY(b)),cor(t.px,uv.getX(c),uv.getY(c))];
+    const frente=x>hx+0.02&&y>CUT-0.07,claro=lum(cs[0])>100,camisa=(cs.filter(brancoForte).length>=2&&(!frente||y<CUT+0.005||pertoBase(x,y,z,0.006)))||(y<CUT+0.04&&!frente&&cs.filter(ehBranco).length>=2)||(y<CUT+0.02&&cs.filter(c=>Math.min(...c)>125&&Math.max(...c)-Math.min(...c)<38).length>=2&&pertoBase(x,y,z,0.009));
+    if(y>=CUT+0.04)ok=true;else if(y>=CUT-0.003)ok=!camisa;else if(y<0.66*q.alt||Math.hypot(x-hx,z-hz)>0.24)ok=false;else ok=(cs.filter(ehPele).length<2||(y>=CUT-0.03&&Math.hypot(x-hx,z-hz)<0.075)||(frente&&y>=CUT-0.045&&Math.hypot(x-hx,z-hz)<0.11))&&!camisa}
+   dec.push([a,b,c,ok,y]);total++}
+  if(tipo==='cabeca')tapa(dec,t.P);if(tipo==='roupa')encolhe(t,q);for(const[a,b,c,ok]of dec)if(ok){keep.push(a,b,c);fica++}
+  if(!keep.length)continue;
+  // geometria compacta, já no quadro comum
+  const nm=new THREE.Matrix3().getNormalMatrix(t.m.matrixWorld),nA=t.m.geometry.attributes.normal,nv=new THREE.Vector3();const map=new Map(),pos=[],uvs=[],nrm=[],ind=[];for(const k of keep){let n=map.get(k);if(n===undefined){n=map.size;map.set(k,n);pos.push(...tx(q,t.P,k*3));uvs.push(t.uv.getX(k),t.uv.getY(k));if(nA){nv.fromBufferAttribute(nA,k).applyMatrix3(nm).normalize();nrm.push(nv.x,nv.y,nv.z)}}ind.push(n)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));if(nrm.length)g.setAttribute('normal',new THREE.Float32BufferAttribute(nrm,3));const alvo=1;if(false){const [ni]=MeshoptSimplifier.simplify(new Uint32Array(ind),new Float32Array(pos),3,Math.floor(ind.length*alvo/3)*3,0.0015,['LockBorder']);ind.length=0;for(const v of ni)ind.push(v)}
+  g.setIndex(ind);
+  const tex=t.m.material.map;tex.userData.mimeType='image/jpeg';
+  const mat=new THREE.MeshStandardMaterial({map:tex,roughness:0.85,metalness:0});const mesh=new THREE.Mesh(g,mat);grupo.add(mesh)}
+ grupo.userData={pele:skin,corte:CUT,tipo,bhx:BHX};
+ const ex=new GLTFExporter();const buf=await ex.parseAsync(grupo,{binary:true,maxTextureSize:1024});
+ const u8=new Uint8Array(buf);let s='';for(let i=0;i<u8.length;i+=32768)s+=String.fromCharCode.apply(null,u8.subarray(i,i+32768));
+ return {b64:btoa(s),skin,fica,total,alt:q.alt}};
+document.title='pronto';
+</script></body></html>

@@ -7,6 +7,7 @@
 // · "Online agora" = batida do jogo (`live_beats`) nos últimos 3 min, lida SÓ quando a lista abre — nada de canal nem
 //   mensagem periódica (regra do tráfego, 04/10).
 // · Cada um com a cor do PRÓPRIO plano (grátis = bege) e o presidente só de quem tem (Craque+); sem boneco, vai a inicial.
+import { TacasRanking, DivAmigosSegunda } from './div-segunda' // 🏆📣 11/12 Ranking por divisões
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { createRoot, type Root } from 'react-dom/client'
@@ -14,7 +15,8 @@ import { supabase } from '../lib/supabase'
 import { tr } from './lang'
 import { SocialJanela as Janela } from './social-layout'
 import { APOIO_PERKS, ApoioSheen, vesteCor, CORES_EXTRA, type ApoioTier, type CorExtra } from './apoio'
-import { PresidenteDaConta } from './presidente-avatar'
+import { PresidenteDaConta, PresidenteEmPeDaConta, usePresidenteDe } from './presidente-avatar'
+import { pedeLoja } from './loja-clube'
 import { Escudo } from './escudos'
 import type { CompId } from './competicoes-visual'
 import { TrofeuPerfil } from './trofeus-perfil' // Coleção padronizada aprovada em 08/11.
@@ -99,25 +101,50 @@ export function PerfilPublico({ uid, onClose, onAbrirOutro }: { uid: string; onC
   const abrir = (u: string) => { if (onAbrirOutro) onAbrirOutro(u); else setAtual(u) }
   const acao = async (fn: () => PromiseLike<unknown>) => { setOcupado(true); try { await fn() } finally { setOcupado(false); carrega(atual) } }
 
+  // 🖋 08/12 (Diego: batismo é pelo e-mail): quem tem batismo aparece com o clube do BATISMO (escudo dele); sem batismo, o da carreira
+  const [batismo, setBatismo] = useState<string | null>(null)
+  useEffect(() => {
+    setBatismo(null)
+    if (!atual) return
+    let vivo = true
+    void supabase.rpc('esc_batismos_das_contas', { p_uids: [atual] }).then(({ data }) => { const v = (data as Record<string, string> | null)?.[atual]; if (vivo && v) setBatismo(v) }, () => {})
+    return () => { vivo = false }
+  }, [atual])
+  const bonecoDele = usePresidenteDe(p && p !== 'erro' ? p.uid : null) // 🧍 04/12: o próprio perfil sem boneco ganha o convite pra montar
   const perk = vesteCor(APOIO_PERKS[(p && p !== 'erro' && p.tier && APOIO_PERKS[p.tier]) ? p.tier : 'bege'], p && p !== 'erro' && p.cor && p.cor in CORES_EXTRA ? p.cor as CorExtra : null) // 🎨 02/11
   return (
     <Janela tipo="perfil" titulo={tr('👤 Perfil', '👤 Profile')} onClose={onClose}><div className="social-profile-body"><div className="social-profile-grid">
       {p === null && <p style={{ textAlign: 'center', fontWeight: 800, margin: '24px 0' }}>{tr('carregando…', 'loading…')}</p>}
       {p === 'erro' && <p style={{ textAlign: 'center', fontWeight: 800, margin: '24px 0' }}>{tr('Não consegui abrir esse perfil agora. Tenta de novo.', 'Couldn’t open this profile right now. Try again.')}</p>}
       {p && p !== 'erro' && <>
-        <div className="social-profile-identity" data-profile-tier={p.tier ?? 'bege'} style={{ position: 'relative', overflow: 'hidden', border: `3px solid ${INK}`, borderRadius: 16, boxShadow: `4px 4px 0 ${INK}`, padding: 12, marginTop: 10, background: perk.grad, display: 'flex', gap: 12, alignItems: 'center' }}>
+        {/* 🧍 04/12 (mockup scripts/mockups/perfil-tela-cheia/cla-v2.png, Diego: "Ok pode fazer"): o presidente EM PÉ, grande, num
+            palco na cor do plano; quem não montou aparece com o boneco básico (sem aviso de "sem personagem"). */}
+        <div className="social-profile-identity social-profile-palco" data-profile-tier={p.tier ?? 'bege'} style={{ position: 'relative', overflow: 'hidden', border: `3px solid ${INK}`, borderRadius: 16, boxShadow: `4px 4px 0 ${INK}`, padding: '12px 12px 0', marginTop: 10, background: perk.grad, display: 'flex', gap: 12, alignItems: 'flex-end' }}>
           {perk.holo > 0 && <ApoioSheen holo={perk.holo} dur={3} />}
-          <div style={{ position: 'relative', zIndex: 2 }}>
-            <PresidenteDaConta uid={p.uid} size={86} reserva={p.clube ? <span style={{ width: 86, height: 86, borderRadius: '50%', border: `3px solid ${INK}`, background: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><Escudo nome={p.clube} size={60} /></span> : <Bolinha nome={p.nome} size={86} />} />
+          <div className="social-profile-boneco" style={{ position: 'relative', zIndex: 2, flex: 'none', alignSelf: 'flex-end' }}>
+            <PresidenteEmPeDaConta uid={p.uid} altura={260} />
           </div>
-          <div style={{ position: 'relative', zIndex: 2, minWidth: 0 }}>
+          <div style={{ position: 'relative', zIndex: 2, minWidth: 0, alignSelf: 'flex-start', paddingBottom: 12 }}>
             <div style={{ ...OSW, fontSize: 22, lineHeight: 1, color: INK }}>{p.nome}</div>
-            {p.clube && <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4, ...OSW, fontSize: 13, color: INK }}><Escudo nome={p.clube} size={22} />{p.clube}</div>}
+            {(batismo || p.clube) && <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4, ...OSW, fontSize: 13, color: INK }}><Escudo nome={(batismo || p.clube)!} size={22} />{batismo || p.clube}</div>}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 6 }}>
               {p.fundador_n != null && <span style={{ ...OSW, fontSize: 10.5, background: INK, color: GOLD, borderRadius: 7, padding: '2px 7px' }}>🖋 {tr('Fundador nº', 'Founder no.')} {p.fundador_n}</span>}
               {p.tier === 'ouro' && <span style={{ ...OSW, fontSize: 10.5, background: INK, color: GOLD, borderRadius: 7, padding: '2px 7px' }}>👑 {tr('Lenda', 'Legend')}</span>}
               {p.tier === 'prata' && <span style={{ ...OSW, fontSize: 10.5, background: INK, color: '#E6ECF2', borderRadius: 7, padding: '2px 7px' }}>⭐ Craque</span>}
             </div>
+            {/* 🧍 04/12 (Diego: "só o personagem nesse pedaço gigante de fundo… meio cru"): o resumo dele em blocos do lado do boneco */}
+            <div className="social-palco-chips">
+              {[
+                p.semana ? [`${p.semana.pos}º`, tr('ranking da semana', 'weekly ranking'), `${p.semana.titulos} ${Date.now() >= Date.parse('2026-12-07T03:00:00Z') ? 'pts' : p.semana.titulos === 1 ? tr('título', 'title') : tr('títulos', 'titles')}`] : null, // 🏆 07/12: semana em pontos desde 07/12
+                [p.sempre ? `${p.sempre.pos}º` : '—', tr('ranking do online', 'online ranking'), p.sempre ? (Date.now() >= Date.parse('2026-12-07T03:00:00Z') ? tr(`geral · ${p.sempre.titulos} pts`, `all-time · ${p.sempre.titulos} pts`) : tr(`geral · ${p.sempre.titulos} ${p.sempre.titulos === 1 ? 'título' : 'títulos'}`, `all-time · ${p.sempre.titulos} ${p.sempre.titulos === 1 ? 'title' : 'titles'}`)) : tr('sem título ainda', 'no title yet')],
+                p.rank ? [`${p.rank.pos}º`, tr('ranking da carreira', 'career ranking'), tr(`temporada ${p.rank.temporada}`, `season ${p.rank.temporada}`)] : null,
+                [`🥇${p.medalhas?.ouro ?? 0} 🥈${p.medalhas?.prata ?? 0} 🥉${p.medalhas?.bronze ?? 0}`, tr('pódios da semana', 'weekly podiums'), ''],
+              ].filter((x): x is string[] => !!x).map(([a, b, c]) => (
+                <span key={b} className="social-palco-chip"><b>{a}</b><small>{b}{c ? ` · ${c}` : ''}</small></span>
+              ))}
+            </div>
+            {p.sou_eu && !bonecoDele && <button type="button" style={{ ...OSW, marginTop: 10, fontSize: 13, background: GOLD, color: INK, border: `2px solid ${INK}`, borderRadius: 10, boxShadow: `2px 2px 0 ${INK}`, padding: '8px 10px', cursor: 'pointer' }}
+              onClick={() => { if (pedeLoja('loja-presidente')) onClose(); else window.alert(tr('Monte o seu presidente na 🛒 Loja do Clube, na tela inicial (cartão 👤 Meu perfil).', 'Create your president in the 🛒 Club Shop, on the home screen (👤 My profile card).')) }}>🎨 {tr('Montar meu presidente', 'Create my president')}</button>}
           </div>
         </div>
 
@@ -167,20 +194,7 @@ export function PerfilPublico({ uid, onClose, onAbrirOutro }: { uid: string; onC
             </div>}
           </div>
         )}
-        {/* 📊 28/10 (mockup perfil-trofeus.png, Diego): os DOIS rankings lado a lado e discretos — carreira (o melhor save, na
-            temporada dele) e o online de TODOS OS TEMPOS ("rank do online não deixa só global e não mensal") */}
-        <div className="social-profile-ranks" style={{ display: 'flex', gap: 8, marginTop: 10 }}>
-          {([
-            [p.rank ? `${p.rank.pos}º` : '—', tr('📊 Ranking da carreira', '📊 Career ranking'), p.rank ? tr(`temporada ${p.rank.temporada}`, `season ${p.rank.temporada}`) : tr('sem carreira na nuvem', 'no cloud career')],
-            [p.sempre ? `${p.sempre.pos}º` : '—', tr('🔨 Ranking do online', '🔨 Online ranking'), p.sempre ? tr(`geral · ${p.sempre.titulos} ${p.sempre.titulos === 1 ? 'título' : 'títulos'}`, `all-time · ${p.sempre.titulos} ${p.sempre.titulos === 1 ? 'title' : 'titles'}`) : tr('sem título ainda', 'no title yet')],
-          ] as const).map(([num, rot, sub]) => (
-            <div key={rot} style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 7, background: '#FFF7DA', border: `2px solid ${INK}`, borderRadius: 12, padding: '6px 8px', color: INK }}>
-              <span style={{ ...OSW, fontSize: 21, lineHeight: 1 }}>{num}</span>
-              <span style={{ minWidth: 0, fontSize: 10.5, fontWeight: 800, color: '#555', lineHeight: 1.15 }}><b style={{ display: 'block', color: INK }}>{rot}</b>{sub}</span>
-            </div>
-          ))}
-        </div>
-
+        {/* 📊 04/12 (Diego: "não precisa ter isso aqui, se vai repetir em cima"): os dois rankings foram pros blocos do palco */}
         {/* 🏆 títulos da carreira com as TAÇAS do jogo (as da Sala de Troféus): ganhou = colorida com ×N; falta = apagadinha */}
         <div className="social-profile-career" style={caixa}>
           <p style={h3}>🏆 {tr('Títulos na carreira', 'Career titles')}</p>
@@ -201,14 +215,12 @@ export function PerfilPublico({ uid, onClose, onAbrirOutro }: { uid: string; onC
             ['liberta', tacas?.libertadores ?? 0, 'Libertadores'], ['champions', tacas?.champions ?? 0, 'Champions'],
             ['relampago', tacas?.relampago ?? 0, tr('Relâmpago', 'Lightning')], ['mundo', tacas?.mundial ?? 0, tr('Copa do Mundo', 'World Cup')],
             ['riosp', tacas?.regional ?? 0, tr('Regionais', 'Regionals')],
+            ['supermundial', tacas?.supermundial ?? 0, tr('Super Mundial', 'Super Club World Cup')], // 🌍 26/11
           ]} />
-          <div style={{ display: 'flex', gap: 8, justifyContent: 'center', marginTop: 8, ...OSW, fontSize: 15, color: INK }}>
-            <span title={tr('1º da semana', '1st of the week')}>🥇 {p.medalhas?.ouro ?? 0}</span>
-            <span title={tr('2º da semana', '2nd of the week')}>🥈 {p.medalhas?.prata ?? 0}</span>
-            <span title={tr('3º da semana', '3rd of the week')}>🥉 {p.medalhas?.bronze ?? 0}</span>
-          </div>
-          <p style={{ fontSize: 10, color: '#777', fontWeight: 700, margin: '4px 0 0', textAlign: 'center' }}>{tr('medalhas do pódio do ranking semanal', 'weekly ranking podium medals')}</p>
+          {/* 🥇 04/12 (Diego: "deixe as medalhas em cima e não embaixo"): as medalhas do pódio semanal moram no palco do perfil */}
         </div>
+        {/* 🏆 11/12 (Diego: "tem q ter diferenciação… q é da série A das divisões"): taças do Ranking por divisões, separadas */}
+        <TacasRanking uid={p.uid} />
 
         {/* 🔥 o rival que ESTA pessoa marcou, com o placar de títulos do online desde o dia em que marcou */}
         {p.rival && <div className="social-profile-rival" style={{ ...caixa, background: '#FFE3D6' }}>
@@ -396,6 +408,7 @@ export function MeusAmigos({ onClose, abaInicial = 'amigos', querCriar }: { onCl
       })()}
 
         {Array.isArray(lista) && aba === 'amigos' && <>
+          <DivAmigosSegunda />{/* 😂 11/12: quem subiu/caiu no Ranking desta segunda, com Zoar/Parabéns/Respeito */}
           {salaEspera && <p className="social-content-card">📣 {tr(`Você está na sala ${salaEspera}: toque em CHAMAR num amigo online e ele recebe o convite na hora.`, `You are in room ${salaEspera}: tap INVITE on an online friend and they get it right away.`)}</p>}
           {recebidos.length > 0 && <details className="social-mobile-requests"><summary>{tr(`✉ ${recebidos.length} PEDIDOS DE AMIZADE`, `✉ ${recebidos.length} FRIEND REQUESTS`)}<small>{tr('Ver pedidos ↓', 'View requests ↓')}</small></summary>{pedidosRecebidos}</details>}
           <div className="social-friend-columns"><div className="social-friend-main">

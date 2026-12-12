@@ -4,11 +4,13 @@
 // motor (`viceAlvoServe`, `viceTravaLance`) — nada de regra própria na tela (regra de ouro contra botão mudo).
 import { useEffect, useRef, useState } from 'react'
 import { playSireneCurta, playEstrela, playGolpe } from './sound'
-import { useEsc, viceAlvoServe, viceTravaLance, vicePodeUsar } from './store'
+import { useEsc, viceAlvoServe, viceTravaLance, vicePodeUsar, vicePenaN } from './store'
 import { useT } from './lang'
 import { agoraSala } from './relogio'
 import { playSirene } from './sound'
 import { GOLPES, VICE_BUSTED_EM, type GolpeId } from './vice-city'
+import { ViceCenaTopo, type FeedCena } from './vice-cenas' // 🎬 03/12: a carta vira cena entre os escudos (Diego + Futpoint)
+import { useViceCenas } from './sport'
 
 const INK = '#0C0C0C', NEON = '#ff4fd8', CIANO = '#4ff3ff', OURO = '#ffd24d'
 const OSW = { fontFamily: 'Oswald, sans-serif', fontWeight: 900, textTransform: 'uppercase' as const }
@@ -69,6 +71,8 @@ export function ViceCityMao() {
   if (v.colete[you.id]) meus.push(t('🛡️ Colete', '🛡️ Vest'))
   if (v.fuga[you.id]) meus.push(t('🚁 Fuga pronta', '🚁 Escape ready'))
   if (v.propina[you.id]) meus.push(t('💵 Propina: próxima carta pela metade', '💵 Bribe: next card half price'))
+  if ((v.esconderijoAte?.[you.id] ?? 0) > agora) meus.push(t(`🏚️ Escondido: ${Math.ceil((v.esconderijoAte![you.id] - agora) / 1000)} s`, `🏚️ Hidden: ${Math.ceil((v.esconderijoAte![you.id] - agora) / 1000)} s`))
+  if (v.parceria?.[you.id] !== undefined) { const par = state.managers.find(m => m.id === v.parceria![you.id])?.teamName ?? '?'; meus.push(t(`❤️ Amarrado com o ${par}: o próximo golpe pega os dois`, `❤️ Tied to ${par}: the next heist hits both`)) }
   if (state.pa && v.missao?.[you.id] === state.pa.idx) meus.push(t(`💼 Missão: leve esta carta e ganhe +10`, `💼 Mission: win this card for +10`))
   const meusJacares = Object.entries(v.jacare ?? {}).filter(([, dono]) => dono === you.id).map(([vit]) => state.managers.find(m => m.id === +vit)?.teamName).filter(Boolean)
   if (meusJacares.length) meus.push(t(`🐊 Jacaré de tocaia no ${meusJacares.join(', ')}`, `🐊 Gator waiting on ${meusJacares.join(', ')}`))
@@ -120,7 +124,7 @@ export function ViceCityMao() {
                 <button key={r.id} disabled={!ok} onClick={() => usar(escolhendo, r.id)}
                   style={{ display: 'flex', alignItems: 'center', gap: 8, background: ok ? '#fff' : 'rgba(255,255,255,.35)', color: INK, border: `2px solid ${INK}`, borderRadius: 9, padding: '6px 8px', cursor: ok ? 'pointer' : 'not-allowed', textAlign: 'left' }}>
                   <b style={{ ...OSW, fontSize: 13, flex: 1 }}>{r.teamName}</b>
-                  <span style={{ fontSize: 10.5, fontWeight: 700 }}>{escolhendo === 'roubo' ? (ultimo ? t(`último: ${ultimo}`, `last: ${ultimo}`) : t('ainda não levou ninguém', 'no player yet')) : !ok ? t('não dá agora', 'not now') : ''}</span>
+                  <span style={{ fontSize: 10.5, fontWeight: 700 }}>{escolhendo === 'roubo' ? (ultimo ? t(`último: ${ultimo}`, `last: ${ultimo}`) : t('ainda não levou ninguém', 'no player yet')) : !ok ? ((v.esconderijoAte?.[r.id] ?? 0) > agoraSala() ? t('🏚️ escondido', '🏚️ hidden') : t('não dá agora', 'not now')) : ''}</span>
                 </button>
               )
             })}
@@ -241,7 +245,7 @@ const VICE_V2_CSS = `
 @media (prefers-reduced-motion:reduce){.vice-cena-aviao,.vice-cena-caixote,.vice-cena-para,.vice-cena-jacare{animation:none}}
 `
 export function ViceOverlays() {
-  const { state } = useEsc()
+  const { state, dispatch } = useEsc()
   const t = useT()
   const v = state.pa?.vice
   const you = state.managers[state.youIdx]
@@ -252,6 +256,9 @@ export function ViceOverlays() {
   const mao = (v && you ? (v.mao[you.id] ?? []) : []) as GolpeId[]
   const sorteio = !!v && !!you && !fechouSorteio && (v.sorteioAte ?? 0) > agora && mao.length > 0
   // ② a faixa do golpe: só o que acontece DEPOIS que a tela abriu (quem entra no meio não recebe a reprise)
+  const cenasOn = useViceCenas()
+  const cenasRef = useRef(cenasOn); cenasRef.current = cenasOn
+  const [cena, setCena] = useState<FeedCena | null>(null)
   const visto = useRef<number | null>(null)
   const [faixa, setFaixa] = useState<{ id: number; pt: string; en: string; busted?: boolean; cena?: 'aviao' | 'paraquedas' | 'jacare' } | null>(null)
   const ult = v?.feed[0]
@@ -261,6 +268,9 @@ export function ViceOverlays() {
     if (ult.id <= visto.current) return
     visto.current = ult.id
     if (ult.pt.startsWith('🌴')) return
+    if (ult.pt.startsWith('🚨 A POLÍCIA ESTÁ CHEGANDO')) { try { playSireneCurta(2) } catch { /* som nunca quebra */ } return } // a faixa do cerco já está na tela (03/12)
+    // 🎬 03/12: quem tem as cenas vê a carta ganhar vida entre os escudos NO LUGAR da faixa (as 3 cenas grandes de 21/11 e o BUSTED seguem como eram)
+    if (cenasRef.current && ult.g && typeof ult.de === 'number' && !ult.busted && !ult.cena) { setCena(ult); return }
     setFaixa(ult)
     if (ult.busted) { try { playSirene() } catch { /* som nunca quebra o jogo */ } }
     const tm = setTimeout(() => setFaixa(f => (f && f.id === ult.id ? null : f)), ult.busted ? 6500 : ult.cena ? 4400 : 3200)
@@ -282,6 +292,35 @@ export function ViceOverlays() {
   return (
     <>
       <style>{VICE_V2_CSS}</style>
+      {/* 🚨 03/12: a polícia está chegando — 10 s pra fugir com Funilaria ou Mergulho (a sala toda vê; quem está cercado ganha os botões) */}
+      {Object.entries(v.cercado ?? {}).filter(([, ate]) => ate > agora).slice(0, 1).map(([id, ate]) => {
+        const cid = +id, cm = state.managers.find(m => m.id === cid)
+        const seg = Math.max(0, Math.ceil((ate - agora) / 1000))
+        if (cid !== you.id) return (
+          <div key={id} className="vice-busted-pisca" style={{ position: 'fixed', left: 12, right: 12, top: 118, maxWidth: 460, margin: '0 auto', zIndex: 62, pointerEvents: 'none', background: INK, border: '4px solid #ff3b3b', borderRadius: 14, padding: '8px 10px', textAlign: 'center', boxShadow: '0 0 18px #ff3b3b' }}>
+            <p style={{ ...OSW, margin: 0, fontSize: 16, color: '#fff' }}>{t(`🚨 A polícia está chegando no ${cm?.teamName ?? '?'}… ${seg} s`, `🚨 The police are coming for ${cm?.teamName ?? '?'}… ${seg} s`)}</p>
+          </div>
+        )
+        const fugas = (['funilaria', 'mergulho'] as GolpeId[]).filter(g => mao.includes(g))
+        return (
+          <div key={id} style={{ position: 'fixed', inset: 0, zIndex: 64, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 14, background: 'rgba(0,0,0,.55)' }}>
+            <div className="vice-sirene" style={{ position: 'absolute', inset: 0, border: '10px solid #ff2b2b', pointerEvents: 'none' }} />
+            <div style={{ position: 'relative', width: '100%', maxWidth: 440, background: INK, border: `5px solid ${OURO}`, borderRadius: 20, boxShadow: '6px 6px 0 #000', padding: '14px 14px 16px', textAlign: 'center' }}>
+              <p className="vice-busted-pisca" style={{ ...OSW, margin: 0, fontSize: 30, lineHeight: 1.05, color: '#ff3b3b', textShadow: '0 0 12px #ff3b3b' }}>{t('🚨 A polícia está chegando!', '🚨 The police are coming!')}</p>
+              <p style={{ ...OSW, margin: '6px 0 0', fontSize: 44, lineHeight: 1, color: OURO }}>{seg}s</p>
+              <p style={{ margin: '6px 0 10px', fontSize: 13, fontWeight: 700, color: '#fff' }}>{fugas.length ? t('Você tem 5 estrelas. Fuja agora:', 'You have 5 stars. Escape now:') : t('Você tem 5 estrelas e nenhuma carta de fuga (🎨 Funilaria ou 🤿 Mergulho).', 'You have 5 stars and no escape card (🎨 Respray or 🤿 Dive).')}</p>
+              <div style={{ display: 'grid', gap: 8 }}>
+                {fugas.map(g => (
+                  <button key={g} onClick={() => dispatch({ type: 'VICE_USAR', mgrId: you.id, golpe: g, by: state.youUid })}
+                    style={{ ...OSW, fontSize: 18, background: OURO, color: INK, border: `3px solid ${INK}`, borderRadius: 12, padding: '10px 12px', boxShadow: '3px 3px 0 #000', cursor: 'pointer' }}>
+                    {GOLPES[g].emoji} {t(GOLPES[g].nome[0], GOLPES[g].nome[1])} · {g === 'funilaria' ? t('zera tudo', 'clears all') : t('−2 estrelas', '−2 stars')}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )
+      })}
       {v.busted !== undefined && (() => { const pego = state.managers.find(m => m.id === v.busted); return pego ? (
         <div style={{ position: 'fixed', left: 12, top: 74, zIndex: 60, maxWidth: 230, background: 'rgba(0,0,0,.78)', border: '3px solid #ff3b3b', borderRadius: 12, padding: '4px 9px', fontSize: 11.5, fontWeight: 800, color: '#fff', pointerEvents: 'none', lineHeight: 1.25 }}>
           {t(`🚔 Polícia pegou ${pego.teamName}. Ninguém mais leva estrela.`, `🚔 Police caught ${pego.teamName}. No more stars for anyone.`)}
@@ -293,12 +332,12 @@ export function ViceOverlays() {
             : <span key={i} style={{ color: 'rgba(255,255,255,.25)' }}>★</span>)}
         </div>
       )}
-      {sirene > 0 && (
+      {sirene > 0 && !(v.cercado?.[you.id]) && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 59, pointerEvents: 'none' }}>
           <div className="vice-sirene" style={{ position: 'absolute', inset: 0, border: '10px solid #ff2b2b' }} />
           <div style={{ position: 'absolute', left: 12, right: 12, top: 118, maxWidth: 460, margin: '0 auto', background: INK, border: `4px solid ${OURO}`, borderRadius: 16, padding: '10px 12px', textAlign: 'center' }}>
             <p style={{ ...OSW, margin: 0, fontSize: 22, color: OURO }}>{t('🚨 Você está sendo procurado', '🚨 You are wanted')}</p>
-            <p style={{ margin: '3px 0 0', fontSize: 13, fontWeight: 700, color: '#fff' }}>{minhas >= VICE_BUSTED_EM ? t('5 estrelas: a polícia te pegou! No fim do pregão seus 5 melhores viram Profissionais.', '5 stars: the police got you! When the auction ends your 5 best become Pros.') : t(`Levou o ${minhas}º golpe. Com ${VICE_BUSTED_EM} ⭐ vem o BUSTED.`, `Hit #${minhas}. At ${VICE_BUSTED_EM} ⭐ you get BUSTED.`)}</p>
+            <p style={{ margin: '3px 0 0', fontSize: 13, fontWeight: 700, color: '#fff' }}>{minhas >= VICE_BUSTED_EM ? t(`5 estrelas: a polícia te pegou! No fim do pregão seus ${vicePenaN(you.formation)} melhores viram Profissionais.`, `5 stars: the police got you! When the auction ends your ${vicePenaN(you.formation)} best become Pros.`) : t(`Levou o ${minhas}º golpe. Com ${VICE_BUSTED_EM} ⭐ vem o BUSTED.`, `Hit #${minhas}. At ${VICE_BUSTED_EM} ⭐ you get BUSTED.`)}</p>
           </div>
         </div>
       )}
@@ -322,6 +361,7 @@ export function ViceOverlays() {
           {faixa.cena === 'jacare' && <div className="vice-cena-jacare">🐊</div>}
         </div>
       )}
+      {cena && <ViceCenaTopo key={cena.id} cena={cena} managers={state.managers} euId={you.id} onFim={() => setCena(c => (c && c.id === cena.id ? null : c))} />}
       {faixa && !faixa.busted && (
         <div key={faixa.id} className="vice-faixa-golpe" style={{ position: 'fixed', left: 0, right: 0, top: '38%', zIndex: 61, pointerEvents: 'none', background: faixa.busted ? 'linear-gradient(90deg,#7a0d0d,#C2452F)' : `linear-gradient(90deg,#C2452F,${NEON})`, borderTop: `4px solid ${INK}`, borderBottom: `4px solid ${INK}`, padding: '14px 16px', textAlign: 'center', boxShadow: `0 0 30px ${NEON}` }}>
           <p style={{ ...OSW, margin: '0 auto', maxWidth: 640, fontSize: 21, lineHeight: 1.25, color: '#fff', textShadow: `2px 2px 0 ${INK}` }}>{t(faixa.pt, faixa.en)}</p>

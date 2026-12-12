@@ -1,0 +1,25 @@
+.c2d-bandeiroes{position:absolute;inset:0;pointer-events:none;overflow:hidden;contain:layout paint}
+.c2d-bandeirao{position:absolute;overflow:hidden;display:flex;align-items:center;gap:4px;flex-direction:column;width:4.1%;height:16%;border:1px solid #070b09;border-bottom:3px solid #070b09;border-radius:2px 2px 5px 5px;box-shadow:1px 2px 0 #0007;transform-origin:50% 0;animation:c2dPano 3.8s ease-in-out infinite alternate;animation-play-state:var(--c2d-bandeira-play);padding:4px 1px;box-sizing:border-box}
+.c2d-bandeirao:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#fff3,transparent 25%,#0002 52%,transparent 78%,#fff2);pointer-events:none}
+.c2d-bandeirao-0{left:.5%;top:70%}.c2d-bandeirao-1{right:.5%;top:16%;animation-delay:-1.8s}
+.c2d-bandeirao-escudo{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;flex:none;filter:drop-shadow(0 1px 1px #fff9)}
+.c2d-bandeirao-escudo>*{max-width:100%!important;max-height:100%!important;width:auto!important;height:100%!important;object-fit:contain}
+.c2d-bandeirao-nome{writing-mode:vertical-rl;max-height:76%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 clamp(5px,1.4vw,8px)/1 Oswald,sans-serif;text-transform:uppercase;color:#fff;text-shadow:1px 1px #000,-1px -1px #000}
+.c2d-bandeiroes-horizontal .c2d-bandeirao{width:3.7%;height:42%;top:29%;padding:7px 2px;gap:8px}
+.c2d-bandeiroes-horizontal .c2d-bandeirao-0{left:auto;right:1.7%}.c2d-bandeiroes-horizontal .c2d-bandeirao-1{right:auto;left:1.7%}
+.c2d-bandeiroes-horizontal .c2d-bandeirao-nome{font-size:clamp(8px,1vw,12px);max-height:72%}
+@keyframes c2dPano{from{transform:skewY(-1.3deg) scaleX(.96)}to{transform:skewY(1.3deg) scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.c2d-bandeirao{animation:none}}
+
+.c2d-bandeirao-escudo :is(img,svg){max-width:100%!important;max-height:100%!important;width:auto!important;height:100%!important;object-fit:contain}
+
+.c2d-bandeiroes-cabeceiras .c2d-bandeirao{left:50%;right:auto;margin-left:-24%;width:48%;height:46px;display:grid;place-items:center;padding:2px;gap:0;transform-origin:center;z-index:1}
+.c2d-bandeiroes-cabeceiras .c2d-bandeirao-0{top:auto;bottom:3px}
+.c2d-bandeiroes-cabeceiras .c2d-bandeirao-1{top:3px}
+.c2d-bandeiroes-cabeceiras .c2d-bandeirao-escudo{width:35px;height:35px}
+.c2d-bandeiroes-cabeceiras .c2d-bandeirao-nome{display:none}
+
+/* 06/12: no gol (e na vitória) o bandeirão de quem marcou balança forte; o de sempre continua no balanço leve */
+.c2d-bandeirao.c2d-bandeirao-gol{animation:c2dPanoGol .46s ease-in-out infinite alternate;animation-play-state:running;z-index:2}
+@keyframes c2dPanoGol{from{transform:translateY(2px) skewY(-5deg) skewX(-7deg) scale(1.03,.94)}to{transform:translateY(-3px) skewY(5deg) skewX(7deg) scale(1.1,1.08)}}
+@media(prefers-reduced-motion:reduce){.c2d-bandeirao.c2d-bandeirao-gol{animation:none}}

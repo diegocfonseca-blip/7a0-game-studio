@@ -545,7 +545,40 @@ export type Baralho = 'BR' | 'EU' | 'WORLD'
 // ⚠️ Ao adicionar uma carta com nome que JÁ EXISTE no jogo, ponha as duas aqui.
 //    O `npm run paises` acusa quem ficar de fora.
 export const PAIS_POR_CARTA: Record<string, string> = {
+  'Palhinha|Cruzeiro|1976': 'Brasil', 'Martinelli|Arsenal|2023': 'Brasil', // 🆕 Lote 51: xarás (o Palhinha do Cruzeiro de 76 e o Gabriel Martinelli) ≠ Palhinha do Fulham e Martinelli do Fluminense
+  // 🆕 Lote 51: a carta antiga da MESMA pessoa também por carta (senão o aviso de nome repetido acusa)
+  'Alex Sandro|Juventus|2018': 'Brasil', 'James Rodríguez|São Paulo|2023': 'Colômbia', 'James Rodríguez|Real Madrid|2015': 'Colômbia', 'Thiago Almada|Botafogo|2024': 'Argentina', 'Payet|Marseille|2017': 'França', 'Saúl Ñíguez|Atlético de Madrid|2016': 'Espanha', 'Gabriel Jesus|Palmeiras|2016': 'Brasil', 'Samuel Lino|Atlético de Madrid|2024': 'Brasil', 'Diego Costa|Atlético de Madrid|2014': 'Espanha', 'Eduardo Vargas|U. de Chile|2011': 'Chile', 'Douglas Costa|Bayern|2016': 'Brasil', 'Jordan Henderson|Liverpool|2019': 'Inglaterra', 'Otávio|Al-Nassr|2024': 'Portugal', 'Thomas Müller|Bayern|2014': 'Alemanha', 'Reus|Dortmund|2013': 'Alemanha', 'Son Heung-min|Tottenham|2020': 'Coreia do Sul', 'Julián Álvarez|Atlético de Madrid|2025': 'Argentina',
+  // 🆕 Lote 51 (11/12): país de cada carta nova (por carta, pra nenhum xará herdar o país errado)
+  'Hugo Souza|Corinthians|2024': 'Brasil', 'Mayke|Palmeiras|2022': 'Brasil', 'Lucas Piton|Vasco|2024': 'Brasil', 'Alex Sandro|Flamengo|2025': 'Brasil', 'Khellven|Athletico-PR|2022': 'Brasil', 'Diogo Barbosa|Fluminense|2023': 'Brasil',
+  'Marçal|Botafogo|2023': 'Brasil', 'Igor Vinícius|São Paulo|2021': 'Brasil', 'Nathan Silva|Atlético-MG|2021': 'Brasil', 'Robert Renan|Internacional|2023': 'Brasil', 'Ignácio|Fluminense|2025': 'Brasil', 'De la Cruz|Flamengo|2024': 'Uruguai',
+  'Nacho Fernández|Atlético-MG|2021': 'Argentina', 'Zé Rafael|Palmeiras|2022': 'Brasil', 'Aníbal Moreno|Palmeiras|2024': 'Argentina', 'Erick Pulgar|Flamengo|2023': 'Chile', 'Gregore|Botafogo|2024': 'Brasil', 'Zaracho|Atlético-MG|2021': 'Argentina',
+  'Payet|Vasco|2023': 'França', 'Martinelli|Fluminense|2023': 'Brasil', 'Saúl Ñíguez|Flamengo|2025': 'Espanha', 'Matheus Henrique|Cruzeiro|2024': 'Brasil', 'Caio Alexandre|Bahia|2024': 'Brasil', 'Terans|Athletico-PR|2022': 'Uruguai',
+  'Erick|Athletico-PR|2022': 'Brasil', 'Lucas Evangelista|Red Bull Bragantino|2023': 'Brasil', 'Battaglia|Atlético-MG|2024': 'Argentina', 'Lucas Romero|Cruzeiro|2024': 'Argentina', 'Christian|Cruzeiro|2025': 'Brasil', 'Pablo Maia|São Paulo|2023': 'Brasil',
+  'Rodrigo Nestor|São Paulo|2023': 'Brasil', 'Patrick de Paula|Palmeiras|2020': 'Brasil', 'Gabriel Menino|Palmeiras|2020': 'Brasil', 'Alexsander|Fluminense|2023': 'Brasil', 'Igor Gomes|São Paulo|2021': 'Brasil', 'Matías Rojas|Corinthians|2023': 'Paraguai',
+  'Medel|Vasco|2023': 'Chile', 'Thaciano|Bahia|2023': 'Brasil', 'Alex Santana|Athletico-PR|2022': 'Brasil', 'Savarino|Botafogo|2024': 'Venezuela', 'Júnior Santos|Botafogo|2024': 'Brasil', 'Samuel Lino|Flamengo|2025': 'Brasil',
+  'Canobbio|Athletico-PR|2023': 'Uruguai', 'Diego Costa|Atlético-MG|2021': 'Espanha', 'Lucero|Fortaleza|2024': 'Argentina', 'Moisés|Fortaleza|2023': 'Brasil', 'Mendoza|Ceará|2022': 'Colômbia', 'Serna|Fluminense|2025': 'Colômbia',
+  'Rafael Navarro|Atlético-MG|2025': 'Brasil', 'Marcos Leonardo|Santos|2023': 'Brasil', 'Gabriel Veron|Palmeiras|2020': 'Brasil', 'Kauã Elias|Fluminense|2024': 'Brasil', 'Breno Lopes|Palmeiras|2020': 'Brasil', 'Eduardo Vargas|Atlético-MG|2021': 'Chile',
+  'Pedro Raul|Goiás|2021': 'Brasil', 'Douglas Costa|Grêmio|2021': 'Brasil', 'Eduardo Sasha|Red Bull Bragantino|2023': 'Brasil', 'Thiago Borbas|Red Bull Bragantino|2024': 'Uruguai', 'Saulo Mineiro|Ceará|2023': 'Brasil', 'Luan Cândido|Red Bull Bragantino|2023': 'Brasil',
+  'Tadeu|Goiás|2023': 'Brasil', 'Trubin|Benfica|2024': 'Ucrânia', 'Robert Sánchez|Chelsea|2024': 'Espanha', 'Ben White|Arsenal|2024': 'Inglaterra', 'Dalot|Man United|2023': 'Portugal', 'Di Lorenzo|Napoli|2023': 'Itália',
+  'Udogie|Tottenham|2024': 'Itália', 'Balde|Barcelona|2023': 'Espanha', 'Rico Lewis|Man City|2023': 'Inglaterra', 'Miguel Gutiérrez|Girona|2024': 'Espanha', 'Wan-Bissaka|Man United|2020': 'Inglaterra', 'Tomori|Milan|2022': 'Inglaterra',
+  'Rrahmani|Napoli|2023': 'Kosovo', 'Tah|Leverkusen|2024': 'Alemanha', 'Colwill|Chelsea|2025': 'Inglaterra', 'Gonçalo Inácio|Sporting|2024': 'Portugal', 'António Silva|Benfica|2023': 'Portugal', 'Wesley Fofana|Chelsea|2023': 'França',
+  'Lobotka|Napoli|2023': 'Eslováquia', 'Koopmeiners|Atalanta|2024': 'Holanda', 'Mason Mount|Chelsea|2021': 'Inglaterra', 'Gravenberch|Liverpool|2025': 'Holanda', 'Palhinha|Fulham|2023': 'Portugal', 'Eze|Crystal Palace|2024': 'Inglaterra',
+  'Zubimendi|Real Sociedad|2024': 'Espanha', 'Merino|Real Sociedad|2023': 'Espanha', 'Otávio|Porto|2022': 'Portugal', 'Locatelli|Juventus|2022': 'Itália', 'Rabiot|Juventus|2023': 'França', 'Luis Alberto|Lazio|2021': 'Espanha',
+  'Fermín López|Barcelona|2024': 'Espanha', 'Nkunku|RB Leipzig|2022': 'França', 'Gabriel Jesus|Arsenal|2023': 'Brasil', 'Ferran Torres|Barcelona|2023': 'Espanha', 'Iñaki Williams|Athletic Bilbao|2021': 'Gana', 'Oyarzabal|Real Sociedad|2021': 'Espanha',
+  'Gnabry|Bayern|2020': 'Alemanha', 'Guirassy|Stuttgart|2024': 'Guiné', 'Kolo Muani|Eintracht Frankfurt|2023': 'França', 'Retegui|Atalanta|2025': 'Itália', 'Jonathan David|Lille|2023': 'Canadá', 'Gonçalo Ramos|Benfica|2022': 'Portugal',
+  'Santiago Giménez|Feyenoord|2024': 'México', 'Kyogo Furuhashi|Celtic|2023': 'Japão', 'Garnacho|Man United|2024': 'Argentina', 'Mudryk|Chelsea|2023': 'Ucrânia', 'Callum Wilson|Newcastle|2023': 'Inglaterra', 'Rochet|Nacional-URU|2023': 'Uruguai',
+  'Al-Owais|Al-Hilal|2022': 'Arábia Saudita', 'Frank Fabra|Boca Juniors|2022': 'Colômbia', 'Casco|River Plate|2021': 'Argentina', 'Saud Abdulhamid|Al-Hilal|2022': 'Arábia Saudita', 'Al-Bulaihi|Al-Hilal|2022': 'Arábia Saudita', 'James Rodríguez|León|2025': 'Colômbia',
+  'Al-Dawsari|Al-Hilal|2022': 'Arábia Saudita', 'Riqui Puig|LA Galaxy|2023': 'Espanha', 'Diego Valdés|América do México|2023': 'Chile', 'Luciano Acosta|FC Cincinnati|2023': 'Argentina', 'Igor Coronado|Al-Ittihad|2023': 'Brasil', 'Mastantuono|River Plate|2025': 'Argentina',
+  'Echeverri|River Plate|2024': 'Argentina', 'Enzo Fernández|River Plate|2022': 'Argentina', 'Valentín Barco|Boca Juniors|2023': 'Argentina', 'Zenón|Boca Juniors|2024': 'Argentina', 'Cristian Medina|Boca Juniors|2023': 'Argentina', 'Thiago Almada|Atlanta United|2022': 'Argentina',
+  'Reus|LA Galaxy|2025': 'Alemanha', 'Forsberg|New York Red Bulls|2024': 'Suécia', 'Jordan Henderson|Al-Ettifaq|2023': 'Inglaterra', 'Shaqiri|Chicago Fire|2022': 'Suíça', 'Guardado|León|2024': 'México', 'Edwin Cardona|Racing|2023': 'Colômbia',
+  'Son Heung-min|LAFC|2025': 'Coreia do Sul', 'Julián Álvarez|River Plate|2022': 'Argentina', 'Thomas Müller|Vancouver Whitecaps|2025': 'Alemanha', 'Bouanga|LAFC|2023': 'Gabão', 'Merentiel|Boca Juniors|2024': 'Uruguai', 'Hamdallah|Al-Ittihad|2023': 'Marrocos',
+  'Ighalo|Al-Hilal|2022': 'Nigéria', 'Berterame|Monterrey|2024': 'México', 'Driussi|Austin FC|2023': 'Argentina', 'Facundo Torres|Orlando City|2024': 'Uruguai', 'Marega|Al-Hilal|2022': 'Mali', 'Benteke|DC United|2024': 'Bélgica',
+  'Bernardeschi|Toronto|2023': 'Itália', 'Carrasco|Al-Shabab|2024': 'Bélgica',
   'Neto|Corinthians|1990': 'Brasil', 'Neto|Valencia|2019': 'Brasil', // 📅 Lote 49: o goleiro Neto (outra pessoa que o Neto do Corinthians)
+  // 🌐 Lote 50 (08/12): cartas que vieram das copas/carreira pro leilão online
+  'Pedro Rocha|Remo|2025': 'Brasil', // xará do Pedro Rocha uruguaio do Peñarol
+  'Andoni Goikoetxea|Athletic Bilbao|1984': 'Espanha', 'Papu Gómez|Atalanta|2020': 'Argentina', 'Josip Iličić|Atalanta|2020': 'Eslovênia', 'Naby Keïta|Salzburg|2016': 'Guiné', 'Juan Arango|Borussia Mönchengladbach|2012': 'Venezuela', 'Ademola Lookman|Atalanta|2024': 'Nigéria', 'Gerard Moreno|Villarreal|2021': 'Espanha', 'Giuseppe Rossi|Villarreal|2011': 'Itália', 'Luka Jović|Eintracht Frankfurt|2019': 'Sérvia',
+  'Freddie Ljungberg|Seattle Sounders|2009': 'Suécia', 'Víctor Espárrago|Nacional-URU|1971': 'Uruguai', 'Luis Díaz|Junior Barranquilla|2018': 'Colômbia', 'Washington|Urawa Reds|2006': 'Brasil', 'Obafemi Martins|Seattle Sounders|2014': 'Nigéria', 'Waldemar Victorino|Nacional-URU|1980': 'Uruguai', 'Usuriaga|Atlético Nacional|1989': 'Colômbia',
   // 📅 Lote 48 (02/11)
   'Ricardo|Sporting|2004': 'Portugal', 'Benítez|Internacional|1979': 'Paraguai', 'Jesé Rodríguez|Real Madrid|2014': 'Espanha', 'Diego Milito|Inter|2010': 'Argentina', 'Pablo Zabaleta|Man City|2012': 'Argentina', 'Rafinha|Bayern|2014': 'Brasil', 'Rafinha|Flamengo|2019': 'Brasil',
   // 📚 Lote 45 (30/10): a outra carta destes já tem país por carta, então a nova também precisa
@@ -1142,6 +1175,10 @@ export function paisDe(name: string, baralho: Baralho, club?: string, year?: num
 // que ninguém conferiu ainda — pode ser outra pessoa, como foi o Pedro.
 // ⚠️ Só entra aqui depois de OLHAR as duas cartas. Na dúvida, deixa de fora.
 export const MESMO_JOGADOR = new Set<string>([
+  // 🆕 Lote 51 (11/12): mesma pessoa em outro baralho (conferido um a um)
+  'Alex Sandro', 'James Rodríguez', 'Thiago Almada', 'Payet', 'Saúl Ñíguez', 'Gabriel Jesus', 'Samuel Lino', 'Diego Costa', 'Eduardo Vargas', 'Douglas Costa', 'Jordan Henderson', 'Otávio', 'Thomas Müller', 'Reus', 'Son Heung-min', 'Julián Álvarez',
+  // 🌐 Lote 50 (08/12): mesma pessoa em outro baralho (conferido um a um)
+  'Figueroa', 'Yerry Mina', 'Arrascaeta', 'Guerrero', 'Germán Cano', 'Keirrison', 'Hugo Lloris', 'Antonio Valencia', 'Sergio Ramos', 'Giorgio Chiellini', 'Gary Medel', 'Keisuke Honda', 'Moisés Caicedo', 'Gareth Bale', 'Olivier Giroud', 'Claudio Pizarro', 'Hirving Lozano', 'Asamoah Gyan',
   // 📅 Lote 48 (02/11): mesma pessoa em outro baralho
   'Rafinha', 'Douglas Santos', 'Michael', 'Sergio Romero', 'Emmanuel Adebayor', 'Jesé Rodríguez', 'Pablo Zabaleta', 'Diego Milito', 'Tevez',
   // 📚 Lote 45 (30/10): a carta nova (clube do outro continente) é a MESMA pessoa da carta que já existia — conferido um a um

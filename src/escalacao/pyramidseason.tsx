@@ -1,10 +1,35 @@
+import { memoizaPorRodada } from './simulacao-por-rodada'
+import { bateBusca } from './busca'
+import { entradasJogoCo2, type Co2Entrada } from './co2-jogo-model'
+import {leFotoCo2} from './co2-jogo-model'
+import { usePartidaCo2 } from './co2-jogo'
+import {careerMoments,careerRivalStory,type CareerMoment} from './career-living-model'
+import {postMatchTable} from './career-post-match-table'
+import {COPA_CARREIRA_ANCORA,COPA_CARREIRA_CICLO} from './copa-mundo-calendario'
+import {gestaoAtiva,carreiraSoloFutebol} from './carreira-regras'
+import {fatosDoBairro} from './cenas-bairro-fatos'
+import {LesaoAoVivo} from './lesao-ao-vivo'
+import {faseDaLesao} from './lesao-partida'
+import {reservasDoEvento,escalaSemLesionado,escalaIntegraPreparo,historiaLesaoPreparo} from './evento-preparo'
+import {prepararRepeticaoCena} from './cenas-bairro-playback'
+import {pedidoCena,cenaPodeAparecer} from './cenas-bairro-model'
+import {dealDescription} from './career-transfer-history'
+import {formacoes15On} from './sport'
+import {CareerBudgetPlanner,CareerCoachFit} from './career-planning-ui'
+import {cupMatchMinute,cupLiveEntry,liveFormations,liveInitialIds,validateLivePlan,type CareerLiveDecision} from './career-live-plan'
+import {cenasDoBairro,lerCenasLidas,guardarCenasLidas} from './cenas-bairro-central'
+import {repetirCenaCentral} from './cena-central-playback'
+import './mercado-carreira.css'
+import {eventosFisicos, type JogoFisicoOficial} from './carreira-fisica'
+import {posicaoComparavel} from './carreira-economia'
 import {CareerAuctionHint} from './career-start-guide'
-import { PainelSubstituir, BotaoSubstituir } from './substituir-ao-vivo' // 🔁 23/11: troca com o jogo rolando
+import { PainelSubstituir, BotaoSubstituir, PlacarSubstituicoes } from './substituir-ao-vivo' // 🔁 23/11: troca com o jogo rolando
 import { instanteDaTroca } from './ao-vivo'
 import {MuseuClube,MuseuMelhoria} from './museu-clube-ui'
 import {OwnerPrimary} from './owner-online-visual'
 import {useFootballMatchPilotAccess} from './football-match-pilot'
 import {publishFootballClock,footballClockContext,footballTestRoom} from './football-live-tactics'
+import {MatchPresentationClockContext,matchPresentationMinute} from './match-presentation-clock'
 import { careerVisualV2, CareerVisualProvider, CareerBrand, CareerHeading, CareerMarketSteps, CareerSection, CareerSectionLinks, CareerBalance, useCareerVisualV2 } from './career-visual-v2'
 import { climaDoJogo } from './campo2d-clima'
 import { expectativaBotsCarreira } from './calibracao-bots-carreira'
@@ -31,8 +56,9 @@ import {RitmoCampoProvider} from './presidencia-velocidade'
 import { MENSAIS } from './planos-regras'
 import { assinarMensal } from './vendria-checkout'
 import { PixMP } from './pix-mp'
-import { Co2Temporada, useCo2FimDaVirada } from './co2-telas' // 🌐 carreira online v2 (19/10)
-import { useCo2 } from './co2'
+import { Co2Temporada, useCo2FimDaVirada, Co2FecharTemporada, Co2ViradaEspera, Co2CopaMundo } from './co2-telas' // 🌐 carreira online v2 (19/10)
+import { Co2Tuiter } from './co2-turma' // 🐤 27/11: TUITER na Central da carreira online (o resumo da turma saiu: "muita informação")
+import { useCo2, co2Agora, co2Mundo } from './co2'
 import { mesclaEntradas, congelaMeu, type EntradasMundo } from './carreira-online-v2' // 🌐 carreira online v2 (19/10)
 import {useAssistindoCampo} from './presidencia-campo-observacao'
 import {duracaoPartidaCampo,avancarMinutoCampo} from './presidencia-partida-tempo'
@@ -94,25 +120,29 @@ import { CATALOG, CATALOG_EU, CATALOG_BOTH, DIVISION_TEAMS, TIMES_ELITE, EXTRA_D
 import { SELOS } from './selos-clubes'
 import type { EscState, Card, Manager, Sector, WonCard, LedgerEntry, EmpCard, FormationKey, AgCard, AgEvento, EventoAtivo } from './types'
 import { SECTORS, FORMATIONS, FORMACOES_JOGO, rotuloFormacao } from './types'
-import { sorteiaEvento, eventoTituloBanner, eventoEmoji, traitDe, historiaDesgaste, EVENTO_MIN_ROUND, EVENTO_MAX_ROUND } from './eventos'
+import { sorteiaEvento, eventoTituloBanner, eventoEmoji, traitDe, EVENTO_MIN_ROUND, EVENTO_MAX_ROUND } from './eventos'
 import type { EventoCard } from './eventos'
 import { planoCansacoBot, premioColocacaoBot, type PlanoBot } from './bots-banco' // 🔁 rival com banco (13/10)
-import { condicaoAtiva, gasDoElenco, jogosDoElenco, modsDoElenco, modVolta, pctVolta, estadoGas, pctBarra, corBarra, sugerirRodizio, sorteiaLesaoDesgaste, chaveCarry, GAS_CANSADO } from './condicao'
+import { condicaoAtiva, gasDoElenco, jogosDoElenco, modsDoElenco, modGas, modVolta, pctVolta, estadoGas, pctBarra, corBarra, sugerirRodizio, sorteiaLesaoDesgaste, chaveCarry, GAS_CANSADO, GAS_JOGO, GAS_BANCO } from './condicao'
 import { agoraSala } from './relogio' // ⏱️ contagem do online corre na hora do DONO da sala
 import { PREPARADORES, preparadorDe, temAutomatico, salarioPreparador, precoRenovacaoPreparador, precoPrep, jogosPorDescanso, CONTRATO_MAX, CONTRATO_PRAZOS, type Preparador } from './preparadores' // 🏋️ preparador físico (15/09) // 😓 gás (12/09) · barra = leitura (13/09)
 import type { RenewAnos, ArtilheiroPremio } from './store'
 import { baralhoOficial, semBaseEscondida, elencoReservaOficial } from './baralho-oficial-carga' // 🇧🇷 Brasil Oficial (15/11): cartas só deste modo (pedaço separado)
-import { clubeOficial, cartasDoClube, sorteiaElenco, CLUBES_BR_OUTROS, CLUBES_BR_TODOS, MINIMO_TIME, type ClubeOficial } from './brasil-oficial'
+import { clubeOficial, cartasDoClube, sorteiaElenco, CLUBES_BR_OUTROS, CLUBES_BR_TODOS, MINIMO_TIME, ESTADUAL_DA_UF, type ClubeOficial } from './brasil-oficial'
+import { serieDProximoAno, campanhaDaSerieD, terceiraFaseDaSerieD, SERIE_D_PELOS_ESTADUAIS, cotaSerieD } from './serie-d-oficial'
+import { CentralSemDivisao } from './central-sem-divisao'
+import './central.css'
 import { CLUBES_MESTRA } from './brasil-oficial-clubes'
 const clubesSemDivisao = () => CLUBES_BR_OUTROS.filter(c => c.div === 'E').map(c => c.nome)
 import { turnoUnico, turnoEReturno, type Joga, type Penaltis } from './campeonato-oficial'
 import { simulaEstadual, NOME_ESTADUAL, ESTADUAIS, type ResultadoEstadual } from './estaduais'
+import { vagasNordeste, simulaNordeste, premioNordesteDet, NOME_NORDESTE, type ResultadoNordeste } from './nordeste-oficial'
 import { ESTRANGEIROS_SULA_2026, simulaSulAmericana, NOME_SULA, DATAS_SULA, type VagasSula, type ResultadoSula } from './sul-americana-oficial'
 import { simulaIntercontinental, europaDaTemporada, INTERCONTINENTAL_2026, CLUBES_INTERCONTINENTAL, NOME_INTERCONTINENTAL, type ResultadoIntercontinental } from './intercontinental-oficial'
 import { simulaLibertadores, ESTRANGEIROS_LIBERTA_2026, DATAS_LIBERTA, NOME_LIBERTADORES, type VagasLiberta, type ResultadoLiberta } from './libertadores-oficial'
 import { sequenciaPenaltis, sequenciaGuardada, disputaPenaltis, ordemBatedores, type CartaBatedor } from './penaltis'
 import { marcaCarreiraJogada } from './store' // 🗑️ 18/11
-import { useEsc, divOficialDe, savePyramidCloud, voltaProUltimoSalvo, ultimaSubidaNuvem, useNuvemSoAparelho, salvarBloqueado, useSalvarBloqueado, diasTesteSalvar, squadPayroll, contratoCpuFalta, sondarLiberado, filialSlots, filialSaleValue, ownedRealCount, vagaCheio, elencoCheio, CRIA_HISTORIAS_VAGA, isFillerClub, ehFake, valorOficial, renewOptions, renewCost, catalogTodos, agenciaEstadio, ident, previewCriaNomes, SOCIO_MENSAL, SOCIO_BOAS_VINDAS, RANKING_SEMANA_MOEDAS, CLA_SEMANA_MOEDAS, TV_EXTRA_POR_VIDEO, TV_EXTRA_ANTIGO, TV_COTA, saf2Janela, segundoClube, clubePrincipal, saf2DivDaSaf, saf2Tacas, saf2Valor2o, temSafAgencia } from './store'
+import { useEsc, clubeAoAlcance, divOficialDe, savePyramidCloud, salvarSemConta, voltaProUltimoSalvo, ultimaSubidaNuvem, carreiraTemAlteracoes, useNuvemSoAparelho, salvarBloqueado, useSalvarBloqueado, salaryOfCard, squadPayroll, contratoAtletaFalta, clubesNacionaisDoMercado, reservaTransferivelOficial, reservaDeAmigoCo2, podeRetirarOficial, contratacaoOficialPermitida, sondarLiberado, filialSlots, filialSaleValue, ownedRealCount, vagaCheio, elencoCheio, CRIA_HISTORIAS_VAGA, isFillerClub, ehFake, valorOficial, renewOptions, renewCost, catalogTodos, agenciaEstadio, ident, previewCriaNomes, SOCIO_MENSAL, SOCIO_BOAS_VINDAS, RANKING_SEMANA_MOEDAS, CLA_SEMANA_MOEDAS, TV_EXTRA_POR_VIDEO, TV_EXTRA_ANTIGO, TV_COTA, saf2Janela, segundoClube, clubePrincipal, saf2DivDaSaf, saf2Tacas, saf2Valor2o, temSafAgencia } from './store'
 import { masterIntlAberto } from './master-historia' // 🎯 metas internacionais do Master (17/10)
 import { sectorNome, extraNome, empresarioIncome, empCat, EMP_ORDER, EMP_META, empCatUnlocked, agenciaRenda, AG_VALUES, AG_FOLK_BONUS, sectorsDone, sectorPct, hasExtra, STADIUM_SECTORS, STADIUM_EXTRAS, sponsorBetHit, sponsorBetValue, stadiumOccupancy, sponsorBrandOf, masterAtivo } from './estadiodata'
 import type { EmpCat, StadiumSave, SponsorBetTier } from './estadiodata'
@@ -125,7 +155,7 @@ import { StadiumTab, StadiumSvg, MasterBanner, MasterFaixa, sponsorLogoEstampa, 
 import { CareerStadiumView } from './career-stadium-view'
 import { UnlockBanner } from './unlockbanner'
 import { Escudo, escudoDe, nomeLimpo } from './escudos'
-import { carreataAtiva, obrasEmCanteiro, humorDoBoteco } from './presidencia-cidade-viva' // 🎥 a cena do bairro na Central (17/11)
+import { carreataAtiva, obrasEmCanteiro } from './presidencia-cidade-viva' // 🎥 a cena do bairro na Central (17/11)
 import sedeBotecoFesta from './img/sede-boteco-festa.webp'
 import sedeBotecoTriste from './img/sede-boteco-triste.webp'
 import sedeObra from './img/sede-obra-loja.webp'
@@ -145,20 +175,22 @@ import { useRitmo2D, useVel2DAqui, useVel3DAqui, setVel2D } from './ritmo2d'
 import { useCampo2DLigado, useCampo2DExtras, ligaCampo2D, useQuadra2DLigada } from './campo2d-modo'
 import { AvatarLote1, avatarLote1 } from './avatar-lote1' // 🧑 rosto da lenda (mesma peça do campinho e da carta)
 import { CopaMundoGate, loadCopaSave, mergedMundialMural, copaMundoDaTemporada, bandeiraDe } from './copa-mundo'
-import { internationalQualifiers, internationalChoice, isInternationalCareerTester } from './career-international'
+import { internationalQualifiers, internationalChoice, isInternationalCareerTester, intlDesdeDe, INTERNATIONAL_CLUBS } from './career-international'
+import { vezDaIntl, clubesTomados, amigosDaIntl, filaIntl, titulosDaIntl, contaTitulosIntl, decidiuIntl, piorXIIntl, escolhaAutomatica, INTL_PRAZO_ESCOLHA_S, INTL_PRAZO_CONVOCA_S, type Co2IntlEscolha } from './co2-internacional' // 🌎 27/11 Libertadores/Champions únicas na carreira online
 import { CareerInternationalView, topoInternacional, CarreiraPresidente } from './career-international-view'
 import type { InternationalHistoryEntry } from './career-international-season'
 import { internationalTitleCounts } from './career-international-rank-snapshot'
 import { supabase } from '../lib/supabase'
-import { useSaf2, useBotBanco, usePixMp, useCampo2DLiberado, useMotor2Carreira, useStatsPlacar, useKingsLiberada } from './sport'
+import { useSaf2, useBotBanco, usePixMp, useCampo2DLiberado, useMotor2Carreira, useStatsPlacar, useKingsLiberada, useDivSegunda } from './sport'
+import { moedasDaDiv } from './div-moedas' // 🏆📊 11/12 moedas do Ranking por divisões
 import { LojaButton } from './loja-clube' // 🏢➡️⚽ SAF que vira 2º clube (13/10 · só conta do Diego por enquanto)
 import { ehPagante, precisaMigrar, podeTransferir, EMPRESTIMOS_ENTRE_CLUBES } from './saf2'
 import { Saf2SafPainel, Saf2Clube2Painel, Saf2Migracao } from './saf2-telas'
-import { useAgenciaLiberada, useEscadaLiberada, usePenaltiTeste, useCopaBrasilLiberada, useBarraCarreira, useTelaDesfecho, useSubAbasGrudadas, useFormacoes15, useElencoNovo, useAliciarJogador, useLojaLiberada, useInternacionalCarreiraLiberada, useInternacionalCarreiraAuthResolvida, useCentralCarreira, useColecoesLiberadas, planos2Liberado } from './sport'
+import { useAgenciaLiberada, useEscadaLiberada, usePenaltiTeste, useCopaBrasilLiberada, useBarraCarreira, useTelaDesfecho, useSubAbasGrudadas, useFormacoes15, useElencoNovo, useAliciarJogador, useLojaLiberada, useInternacionalCarreiraLiberada, useInternacionalCarreiraAuthResolvida, useCentralCarreira, useColecoesLiberadas, planos2Liberado, useIntlT1 } from './sport'
 import {DesktopRankSummary} from './desktop-layout'
-import { CentralCarreira } from './central'
+import { CentralCarreira, FaixaSalvar } from './central'
 import { ColecoesDaCarreira } from './album-colecoes' // 📚 receber coleção de clube dentro da carreira (04/10) // 📺 a home do modo carreira (03/10, só a conta do Diego)
-import type { CentralSede, CentralAgenda, CentralAgendaVelha, CentralJogo, CentralArte, FaixaSalvarProps, RaioX } from './central'
+import type { CentralAgenda, CentralAgendaVelha, CentralJogo, CentralArte, FaixaSalvarProps, RaioX } from './central'
 import { JanelaNuvemPlanos } from './nuvem-planos' // ☁️ 19/10: salvar sem plano → os planos
 import { redacaoDaCentral } from './central-noticias'
 import type { Contratacao } from './central-noticias'
@@ -189,14 +221,15 @@ import presidentPolo from './img/career-president-polo.webp'
 import presidentSocial from './img/career-president-social.webp'
 import presidentTerno from './img/career-president-terno.webp'
 import { setJogoDaTela } from './sound'
-import { mascoteDaSala, estouEmSala } from './mimos'
+import { mascoteDoCantoDaSala, estouEmSala } from './mimos'
 import { playDia, playApitoCurto, playFlash } from './sound'
 import { startCrowd, stopCrowd, playWhistle, crowdRoar, TORCIDA_NOVA, playChute, playDefesa, playQuase, playSubiu, playCaiu, playCaixa } from './sound' // 📣 torcida e apito: a CARREIRA não tinha nenhum dos dois (18/09)
 import { lanceDoGol } from './lances'
-import { chancesDoJogo, sementeDasChances, narraChance, quemFinalizou, vereditoDaChance, CHANCE_MS, GOL_ENTRA_MS, type FimDaChance } from './chances' // ⚽🥅 o golzinho com lances (26/09) // 🎙️ como a bola entrou (Diego 19/09) — só na prévia da conta dele por enquanto
+import { chancesDoJogo, chancesDoRelato, sementeDasChances, narraChance, quemFinalizou, vereditoDaChance, CHANCE_MS, GOL_ENTRA_MS, type FimDaChance } from './chances' // ⚽🥅 o golzinho com lances (26/09) // 🎙️ como a bola entrou (Diego 19/09) — só na prévia da conta dele por enquanto
 import { radioDoJogo, radioNoMinuto, narraRadio, type CartaRadio } from './radio'
 import { craqueDoJogo, fraseCraque, fraseRetro, type Retro } from './retrospecto' // 🆚⭐ (13/10) // 📻 Rádio Legends: uma frase dentro do placar (13/10)
 import { PlacaGol } from './patrocinio-visual' // 🏟️ placas atrás dos gols (17/10)
+import { Co2ForaJornal, type ForaJogo } from './co2-fora' // 📰 03/12 carreira online: enquanto você esteve fora
 import { coletivaSana, modsDaColetiva, montaColetiva, respondeColetiva, escolheArquirrival, famaDoPresidente, fechaPromessas, melhoresFrases, retrospectoTexto, type ColetivaPronta, type Ctx as ColetivaCtx, type Estilo as ColetivaEstilo } from './coletiva' // 🎙️ coletiva de imprensa (19/10)
 import { ColetivaAviso, ColetivaPasso, SalaImprensa } from './coletiva-ui'
 import { useColetiva, useCalendarioCarreira, useRaioX, usePreviaDiego, usePreviaCentral, mapa3dLiberado, useFluxoCentral, useJanelaNova, useCentralDireta } from './sport'
@@ -270,11 +303,11 @@ function ManualChipPlacar() {
   </div>
 }
 
-function ManualLockButton() {
+export function ManualLockButton() { // (exportado só pra bancada scripts/teste-cadeados)
   const tem2d = useTem2D() // 05/11: quem tem o 2D (⭐ Craque Salas) vê o botão do 2D em cima e o cadeado só do Manual
   const com2d = useCampo2DLiberado() && !tem2d && false // 🏆 07/11: na carreira o 2D é de graça — o cadeado é só do Manual
   // 💳 26/10 (oferta na hora aprovada: *"Manual trancado = 24 h 9,90 · 14,90/mês · ver planos"*): o toque no cadeado abre AS OFERTAS ali
-  // mesmo — ⭐ Craque Completo 14,90/mês (Vendria) e ver todos os planos. Cada toque cai no painel #admin "Quem apertou nos planos".
+  // mesmo — 👑 Lenda 14,90/mês (Vendria) e ver todos os planos. Cada toque cai no painel #admin "Quem apertou nos planos".
   // ⏱️ 26/10 (Diego: *"9,90 avulso por 24 horas ou 14,90 no Craque Completo… e por último ver todos os planos"*): o avulso é o Pix
   // 'manual_24h' — o banco libera o Manual por 24 h depois do pagamento (`esc_direitos_de`).
   const [aberto, setAberto] = useState(false), [pix24, setPix24] = useState(false)
@@ -293,11 +326,23 @@ function ManualLockButton() {
       </button>
       {aberto && (
         <div style={{ marginTop: 8, background: '#FFF7DB', border: `2.5px solid ${INK}`, borderRadius: 12, padding: 10, display: 'flex', flexDirection: 'column', gap: 8, color: INK }}>
-          <p style={{ margin: 0, fontSize: 12, fontWeight: 800, lineHeight: 1.35 }}>{tr('🎮 Com o Modo Manual você manda no ritmo do jogo e pula quando quiser.', '🎮 With Manual Mode you control the pace and skip whenever you like.')}</p>
+          {/* 💳 07/12 (Diego aprovou): o 👑 LENDA vem em CIMA, dourado, dizendo o que traz; o avulso de 24 h desce, menor (antes era o
+              contrário: 9,90 por um dia em destaque e o mês inteiro escondido embaixo) */}
+          <div style={{ background: 'linear-gradient(160deg,#FFE79A,#FFC400 40%,#E8A200 70%,#FFDD70)', border: `2.5px solid ${INK}`, borderRadius: 12, boxShadow: `3px 3px 0 ${INK}`, padding: '10px 12px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
+              <b style={{ ...OSWALD, fontWeight: 900, fontSize: 18 }}>{tr('👑 LENDA', '👑 LEGEND')}</b>
+              <b style={{ ...OSWALD, fontWeight: 900, fontSize: 20 }}>{reaisPlano(MENSAIS.craque_completo.preco)}<small style={{ fontSize: 11 }}>{tr('/mês', '/mo')}</small></b>
+            </div>
+            <ul style={{ listStyle: 'none', margin: '6px 0 8px', padding: 0, fontSize: 12.5, fontWeight: 800, lineHeight: 1.5 }}>
+              <li>✅ {tr('Manual na carreira: pausa, acelera e pula', 'Manual in your career: pause, speed up and skip')}</li>
+              <li>✅ {tr('Nome dourado + nível e olheiro até Lenda', 'Gold name + levels and scout up to Legend')}</li>
+              <li>✅ {tr('4 carreiras salvas e salas à vontade', '4 saved careers and unlimited rooms')}</li>
+            </ul>
+            <button onClick={() => { logApoio('🎮 manual trancado → Craque Completo (Vendria)'); void assinarMensal('craque_completo', tr) }} style={{ ...btn, background: GREEN, color: '#fff', fontSize: 15 }}>{tr(`ASSINAR POR ${reaisPlano(MENSAIS.craque_completo.preco)}/MÊS`, `SUBSCRIBE FOR ${reaisPlano(MENSAIS.craque_completo.preco)}/MONTH`)}</button>
+            <p style={{ margin: '5px 2px 0', fontSize: 10.5, fontWeight: 700, color: '#3d3420', lineHeight: 1.3 }}>{tr('Assine com o MESMO e-mail da sua conta do jogo.', 'Subscribe with the SAME e-mail as your game account.')}</p>
+          </div>
           {pix24 ? <div style={{ background: '#fff', borderRadius: 12, padding: 8 }}><PixMP produto="manual_24h" valor={9.9} aoPagar={() => { setPix24(false); setAberto(false) }} /></div>
-            : <button onClick={() => { logApoio('🎮 manual trancado → avulso 24 h (R$ 9,90)'); setPix24(true) }} style={{ ...btn, background: 'linear-gradient(160deg,#FFE79A,#FFC400 40%,#E8A200 70%,#FFDD70)' }}>{tr('⏱️ MANUAL POR 24 HORAS · R$ 9,90 AVULSO', '⏱️ MANUAL FOR 24 HOURS · R$ 9.90 ONE-OFF')}</button>}
-          <button onClick={() => { logApoio('🎮 manual trancado → Craque Completo (Vendria)'); void assinarMensal('craque_completo', tr) }} style={{ ...btn, background: '#fff' }}>{tr(`⭐ CRAQUE COMPLETO · ${reaisPlano(MENSAIS.craque_completo.preco)}/MÊS`, `⭐ STAR COMPLETE · ${reaisPlano(MENSAIS.craque_completo.preco)}/MONTH`)}</button>
-          <p style={{ margin: '-3px 2px 0', fontSize: 10.5, fontWeight: 700, color: '#5a5040', lineHeight: 1.3 }}>{tr('Assine com o MESMO e-mail da sua conta do jogo.', 'Subscribe with the SAME e-mail as your game account.')}</p>
+            : <button onClick={() => { logApoio('🎮 manual trancado → avulso 24 h (R$ 9,90)'); setPix24(true) }} style={{ ...btn, background: '#fff', fontSize: 12, padding: '8px 12px', boxShadow: `2px 2px 0 ${INK}` }}>{tr('⏱️ Só hoje: Manual por 24 horas · R$ 9,90', '⏱️ Just today: Manual for 24 hours · R$ 9.90')}</button>}
           <ApoieButton startScreen="choice" trigger={open => (
             <button onClick={() => { logApoio('🎮 manual trancado → ver todos os planos'); open() }} style={{ ...btn, background: '#fff' }}>{tr('💛 VER TODOS OS PLANOS', '💛 SEE ALL THE PLANS')}</button>
           )} />
@@ -347,7 +392,7 @@ export const GOAL_TUNE = { v2: { base: 1.35, home: 0.25, coef: 0.055 }, v3: { ba
 
 // ── motor de simulação por elenco (espelha o da Dinastia) ──
 const NEED: Record<Sector, number> = { GOL: 1, LAT: 2, ZAG: 2, MEI: 3, ATA: 3 }
-export type PoolCard = Card
+export type PoolCard = Card & {gasMod?: number}
 export const mid = (c: PoolCard) => (c.lo + c.hi) / 2
 // 🔓 exportados (Diego 15/08, sem mudar nenhuma linha de lógica): a Copa do
 // Brasil (`copa-brasil.ts`) precisa do MESMO motor de simulação (mesma
@@ -411,7 +456,76 @@ export function confrontoDaRodada(teams: SimTeam[], divSeed: number, rodada: num
   return (fix[rodada - 1] ?? []).map(([hi, ai]) => [teams[slot[hi]], teams[slot[ai]]] as [SimTeam, SimTeam]).filter(([h, a]) => h && a)
 }
 
-export interface SimTeam { name: string; you: boolean; human: boolean; rival?: boolean; dorm?: boolean; backstop?: boolean; teamId: number; squad: PoolCard[]; xi: PoolCard[]; formation?: FormationKey; pts: number; w: number; d: number; l: number; gf: number; ga: number }
+export interface PlanoClubeOficial { fisicaAtiva?: boolean; taticas: Record<number, Tac>; escalacoes: Record<number, string[]>; tecnico?: { lo: number; hi: number }; banco?: number; inicio?: Record<string, number>; evento?: EscState['eventoTemporada']; desdeR?: number; copas?: {r:number;ids:string[]}[]; gasAgora?: Record<string, number>; jogosFisicos?: string[]; jogosCopas?: Record<string,JogoFisicoOficial> }
+/** Contexto explícito: copas consomem as mesmas escolhas do clube que a liga. */
+const contextosOficiais=new WeakMap<object,{elencos?:Record<string,Card[]>}>()
+export function vinculaPlanosOficiais(world: Record<Div, SimTeam[]>, state: EscState): Record<Div, SimTeam[]> {
+  // 🌐 07/12: carreira online fica FORA do plano físico/tático por clube — ele lê tática/escalação/gás do PRÓPRIO save pra todos os
+  // clubes de gente, e no aparelho de cada um só existe o próprio (os dos amigos chegam pelas gavetas). Ligar aqui faria cada aparelho
+  // ver um placar diferente. O desgaste do MEU clube (copas contando na liga) segue pelos `mods` da gaveta.
+  if (!(state.oficial || gestaoAtiva(state)) || state.onlineMode === 'online' || state.co2) return world
+  const fisicaAtiva=gestaoAtiva(state)&&(!!state.oficial||condicaoAtiva(state))
+  const jogosFisicos=state.oficialFisica?.season === state.seasonNo ? Object.keys(state.oficialFisica.copas??{}) : []
+  const out=Object.fromEntries(DIVS.map(d => [d, world[d].map(t => {
+    const nome = state.careerTecnicos?.[t.name], tec = nome ? tecnicoPorNome(nome) : undefined
+    const faixa = tec ? FAIXA_POR_DIV[tec.div] : undefined
+    const inicio = Object.fromEntries(t.squad.map(c => [c.id, t.human ? state.condicaoCarry?.[chaveCarry(c)]?.g ?? 100 : state.botCarry?.[chaveCarry(c)] ?? 100]))
+    const datas = state.oficialFisica?.season === state.seasonNo ? new Set(state.oficialFisica.clubes?.[t.name] ?? state.oficialFisica.cal[t.teamId] ?? (!state.oficial || d === 'A' || d === 'B' ? Array.from({length:38},(_,r)=>r) : [])) : undefined
+    const eventos = eventosFisicos(state, t.name, t.squad)
+    const gasAgora = !fisicaAtiva ? {} : t.human ? gasDoElenco(state.careerLineup?.[t.teamId], Math.min(38,state.round), t.squad, 0, inicio, preparadorDe(state.careerPreparador?.[t.name])?.banco, datas, eventos) : planoCansacoBot({squad:t.squad,need:t.formation?FORMATIONS[t.formation]:NEED,inicio,seed:(state.seed^Math.imul(state.seasonNo,2654435761))>>>0,seasonNo:state.seasonNo,nome:t.name,banco:preparadorDe(state.careerPreparador?.[t.name])?.banco,rodadas:Math.min(38,state.round),rodadasComJogo:datas,copas:eventos}).gasFim
+    return { ...t, planoOficial: { fisicaAtiva, gasAgora, jogosFisicos, jogosCopas: state.oficialFisica?.season===state.seasonNo?state.oficialFisica.copas:undefined, copas: eventosFisicos(state, t.name, t.squad), evento: t.human ? state.eventoTemporada : undefined, desdeR: state.condicaoDesde === state.seasonNo ? state.condicaoDesdeR ?? 0 : 0, inicio: Object.fromEntries(t.squad.map(c => [c.id, t.human ? state.condicaoCarry?.[chaveCarry(c)]?.g ?? 100 : state.botCarry?.[chaveCarry(c)] ?? 100])), taticas: state.careerTactics?.[t.teamId] ?? {}, escalacoes: state.careerLineup?.[t.teamId] ?? {}, banco: preparadorDe(state.careerPreparador?.[t.name])?.banco,
+      ...(tec && faixa ? { tecnico: { lo: tec.lo ?? faixa.lo, hi: tec.hi ?? faixa.hi } } : {}) } }
+  })])) as Record<Div, SimTeam[]>
+  contextosOficiais.set(out,{elencos:state.cpuSquads})
+  return out
+}
+export function fisicaDaCopa() {
+  const gas = new Map<string, Record<string, number>>()
+  const inicios = new Map<string,Record<string,Record<string,number>>>()
+  const escalacoes=new Map<string,Record<string,string[]>>()
+  const consumidos=new Set<string>()
+  return {
+    inicio(id:string) { return inicios.get(id) },
+    clubes(id:string) { return escalacoes.get(id) },
+    prepara(t: SimTeam,id?:string): SimTeam {
+      if (!t.planoOficial?.fisicaAtiva) return t
+      const guardado=id?t.planoOficial.jogosCopas?.[id]:undefined
+      const salvo=guardado?.inicio?.[t.name]
+      const g = salvo?Object.fromEntries(t.squad.map(c=>[c.id,salvo[chaveCarry(c)]??100])):gas.get(t.name) ?? {...t.planoOficial.gasAgora}
+      gas.set(t.name,g)
+      if(id){const x=inicios.get(id)??{};x[t.name]=Object.fromEntries(t.squad.filter(c=>!c.fake&&(g[c.id]??100)!==100).map(c=>[chaveCarry(c),g[c.id]??100]));inicios.set(id,x)}
+      let xi=t.xi
+      // Reabrir a fase usa a escalação e o gás que ela realmente teve.
+      const ids=salvo?guardado?.clubes[t.name]:undefined
+      if(ids){const byKey=new Map(t.squad.map(c=>[chaveCarry(c),c]));xi=ids.map(k=>byKey.get(k)!).filter(Boolean)}
+      else if(!t.human){const rot=sugerirRodizio(xi.map(c=>c.id),t.squad.filter(c=>!c.fake),g,new Set());if(rot){const byId=new Map(t.squad.map(c=>[c.id,c]));xi=rot.ids.map(id=>byId.get(id)!).filter(Boolean)}}
+      if(id){const x=escalacoes.get(id)??{};x[t.name]=xi.filter(c=>!c.fake).map(chaveCarry);escalacoes.set(id,x)}
+      return {...t,xi:xi.map(c=>({...c,gasMod:modGas(g[c.id]??100)}))}
+    },
+    jogou(id: string, ...times: SimTeam[]) {
+      if(consumidos.has(id))return
+      consumidos.add(id)
+      for(const t of times) {
+        if(!t.planoOficial?.fisicaAtiva)continue
+        const g=gas.get(t.name)??{...t.planoOficial.gasAgora}
+        const emCampo=new Set(t.xi.map(c=>c.id))
+        for(const c of t.squad)g[c.id]=Math.round((emCampo.has(c.id)?Math.max(0,(g[c.id]??100)-GAS_JOGO):Math.min(100,(g[c.id]??100)+(t.planoOficial.banco??GAS_BANCO)))*10)/10
+        gas.set(t.name,g)
+      }
+    }
+  }
+}
+
+/** O bot estatístico e o Motor2 recebem o mesmo desgaste, uma vez só. */
+export function rollFormCopa(t: SimTeam, tac: Tac, opp: Tac, rng: ()=>number) {
+  return rollForm(t.planoOficial?.fisicaAtiva?t.xi.map(c=>({...c,lo:c.lo+(c.gasMod??0),hi:c.hi+(c.gasMod??0)})):t.xi,tac,opp,rng)
+}
+
+export function taticaOficialCopa(t: SimTeam, slot: number, sorteada: Tac): Tac {
+  return t.human && t.planoOficial ? tacAt({ [t.teamId]: t.planoOficial.taticas }, t.teamId, slot) : sorteada
+}
+
+export interface SimTeam { cupOnline?:Record<string,Co2Entrada>; cupLive?:EscState['careerCupLive']; planoOficial?: PlanoClubeOficial; name: string; you: boolean; human: boolean; rival?: boolean; dorm?: boolean; backstop?: boolean; teamId: number; squad: PoolCard[]; xi: PoolCard[]; formation?: FormationKey; pts: number; w: number; d: number; l: number; gf: number; ga: number }
 // 🃏 `club`/`year` = a IDENTIDADE DA CARTA (19/09). Ordem do Diego: *"primeira que
 // não pode ser por nome, e sim por carta"*. O `cardId` não serve pra isso porque o
 // leilão dá id novo pra mesma pessoa todo ano; quem não muda é nome|clube|ano — a
@@ -566,6 +680,9 @@ export function buildPyramid(managers: Manager[], youId: number, seed: number, d
   for (const m of managers.filter((mm, i) => i < 20 || mm.mine)) {
     const t = mk(m.teamName, (m.squad as WonCard[]).map(c => ({ ...c })), m.isHuman, m.id === youId, m.id, !!m.backstop, !!m.rival, !!m.dormindo, m.formation)
     if (!temColoc(`m${m.id}`)) semHistoria.add(t)
+    // 🚪 01/12 Brasil Oficial: o SEU clube sem divisão nacional (não renovou a vaga na D) fica no canto 'V', que no Oficial não tem
+    // campeonato — a liga não escala ninguém dali, mas o estadual e as copas acham o elenco de verdade dele (`fabricaTimesOficiais`)
+    if (oficial && m.isHuman && placements?.[`m${m.id}`] === 'E') { world.V.push(t); continue }
     world[divOf(`m${m.id}`, hasV ? 'V' : 'D')].push(t)
   }
   const cpuDiv = new Map<string, Div>()
@@ -586,6 +703,8 @@ export function buildPyramid(managers: Manager[], youId: number, seed: number, d
     // tudo e o dono via "a SAF não sobe nunca". Regra: se a ficha salva não fecha
     // os 11, completa com a receita (base) — posição por posição, sem repetir
     // carta. Ficha completa segue byte a byte como sempre foi.
+    // 🟫 01/12 Brasil Oficial: quem saiu da Série D (não renovou pelo estadual) fica fora da pirâmide até ganhar a vaga de novo
+    if (oficial && placements?.[plKey] === 'E') continue
     const squad = salva && bestXI(salva).length === 11 ? salva : completaComBase(salva ?? [], base)
     const tCpu = mk(name, squad as PoolCard[], false, false, -1)
     if (!temColoc(plKey)) semHistoria.add(tCpu)
@@ -631,7 +750,7 @@ function oficialFundo(managers: Manager[], seed: number, placements?: Record<str
   const precisa = Object.keys(pl).some(n => !/^m\d+$/.test(n) && !nomesDosTecnicos.has(n) && !cpuSquads?.[n])
   const sorteados = precisa ? seedCpuSquadsOficial({ managers, seed, careerPlacements: pl }) : {}
   for (const nome of Object.keys(pl)) {
-    if (/^m\d+$/.test(nome) || nomesDosTecnicos.has(nome)) continue
+    if (/^m\d+$/.test(nome) || nomesDosTecnicos.has(nome) || pl[nome] === 'E') continue
     const sq = cpuSquads?.[nome] ?? sorteados[nome]
     if (sq) out.set(nome, sq as PoolCard[])
   }
@@ -648,7 +767,7 @@ export function seedCpuSquads(managers: Manager[], seed: number, deck: 'br' | 'e
 // 🇧🇷 BRASIL OFICIAL (15/11): os clubes REAIS das outras divisões ganham o PRÓPRIO elenco sorteado (as mesmas regras e a mesma
 // semente do clube do usuário, `iniciaBrasilOficial` no store); C e D (ainda não reais — Fase 1) seguem a receita de sempre.
 // Carta que já tem dono num clube real nunca aparece repetida num time de C/D.
-export function seedCpuSquadsOficial(state: { managers: Manager[]; seed: number; careerPlacements?: Record<string, string> | null }): Record<string, Card[]> {
+export function seedCpuSquadsOficial(state: { managers: Manager[]; seed: number; careerPlacements?: Record<string, string> | null; oficial?: EscState['oficial'] }): Record<string, Card[]> {
   const out: Record<string, Card[]> = {}
   const base = catalogTodos()
   const CATALOG_OFICIAL = baralhoOficial()
@@ -664,11 +783,11 @@ export function seedCpuSquadsOficial(state: { managers: Manager[]; seed: number;
   for (const m of state.managers) for (const c of m.squad) donos.add(ident(c))
   const semente = (txt: string) => { let h = state.seed >>> 0; for (let i = 0; i < txt.length; i++) h = Math.imul(h ^ txt.charCodeAt(i), 0x01000193) >>> 0; return h }
   for (const nome of Object.keys(pl)) {
-    if (nome.startsWith('m') && /^m\d+$/.test(nome)) continue
+    if ((nome.startsWith('m') && /^m\d+$/.test(nome)) || pl[nome] === 'E') continue
     const cl = clubeOficial(nome)
     if (!cl) continue
     const el = sorteiaElenco(cartasDoClube(cl, cat), semente(cl.nome)).elenco
-    out[nome] = el.map((x, i) => ({ ...x.carta, pos: x.pos, id: `of-${x.pos}-${i}-${semente(nome) % 100000}` }) as Card)
+    out[nome] = el.map((x, i) => ({ ...x.carta, pos: x.pos, id: `of-${x.pos}-${i}-${semente(nome) % 100000}` } as Card))
     for (const c of out[nome]) donos.add(ident(c))
   }
   // (15/11, noite) a receita de fundo SAIU: no Brasil Oficial toda divisão é de clube real — a receita punha clubes de
@@ -698,7 +817,7 @@ export function computePromotions(tables: Record<Div, SimTeam[]>): Record<string
  * A D do ano seguinte = quem ficou + quem caiu da C, completada até 96 com clubes reais SEM divisão (sorteio pela semente).
  * ⚠️ PROVISÓRIO até o motor dos estaduais: na vida real a vaga na D vem pelo estadual (INCERTO como reproduzir sem ele).
  */
-export function promocoesOficial(tables: Record<Div, SimTeam[]>, fases: FasesOficiais, seed: number, foraDaPiramide: string[]): Record<string, string> {
+export function promocoesOficial(tables: Record<Div, SimTeam[]>, fases: FasesOficiais, seed: number, foraDaPiramide: string[], estaduais?: (uf: string) => string[] | null, humanosSemDivisao: { id: number; nome: string }[] = []): Record<string, string> {
   const pl: Record<string, string> = {}
   const key = (nome: string) => { for (const d of DIVS) { const t = (tables[d] ?? []).find(x => x.name === nome); if (t) return teamKey(t) } return nome }
   for (const d of DIVS) for (const t of (tables[d] ?? [])) pl[teamKey(t)] = d
@@ -708,6 +827,30 @@ export function promocoesOficial(tables: Record<Div, SimTeam[]>, fases: FasesOfi
   for (const n of fases.C.sobem ?? []) pl[key(n)] = 'B'
   for (const n of fases.C.caem ?? []) pl[key(n)] = 'D'
   for (const n of fases.D.sobem ?? []) pl[key(n)] = 'C'
+  // 🟫 01/12: a D do ano seguinte sai dos ESTADUAIS, como no real (`serie-d-oficial.ts`). Só com a classificação dos estaduais na mão
+  // e a D do ano jogada até o fim; senão segue a régua antiga logo abaixo (ninguém sai da D).
+  if (SERIE_D_PELOS_ESTADUAIS && estaduais && fases.D.sobem?.length) {
+    const nomeDe = new Map<string, string>()
+    for (const d of DIVS) for (const t of (tables[d] ?? [])) nomeDe.set(teamKey(t), t.name)
+    const divDoNome = (n: string) => { for (const d of DIVS) { const t = (tables[d] ?? []).find(x => x.name === n); if (t) return pl[teamKey(t)] } return pl[n] }
+    const naElite = new Set<string>([...CLUBES_BR_TODOS.map(c => c.nome), ...nomeDe.values()].filter(n => { const d = divDoNome(n); return d === 'A' || d === 'B' || d === 'C' }))
+    // os rivais com técnico da sua turma nunca saem; o SEU clube sai como qualquer um (Diego 01/12: "Sim" — igual ao real)
+    // ⚠️ régua do jogo: o SEU clube só pode sair se tiver por onde VOLTAR — o estadual dele existe no modo e ele está na lista de quem
+    // joga. Clube de estado sem estadual no modo (AC, AP, DF…) ou fora da lista do próprio estadual nunca sai (ficaria preso pra sempre).
+    const temVolta = (nome: string) => { const uf = clubeOficial(nome)?.uf; const est = uf ? ESTADUAL_DA_UF[uf] : undefined; return !!est && !!estaduais(est)?.includes(nome) }
+    const fixos = new Set(DIVS.flatMap(d => (tables[d] ?? []).filter(t => t.teamId >= 0 && (!t.human || !temVolta(t.name))).map(t => t.name)))
+    const r = serieDProximoAno({
+      caemDaC: fases.C.caem ?? [], naElite, fixos,
+      campanhaD: campanhaDaSerieD(fases.D.grupos, fases.D.mataMata), terceiraFase: terceiraFaseDaSerieD(fases.D.mataMata),
+      clubes: CLUBES_BR_TODOS.map(c => ({ nome: c.nome, uf: c.uf })), classificacao: uf => ESTADUAL_DA_UF[uf] ? estaduais(ESTADUAL_DA_UF[uf]) : null,
+    })
+    const entra = new Set(r.clubes)
+    for (const t of (tables.D ?? [])) { const k = teamKey(t); if (pl[k] === 'D' && !entra.has(t.name)) pl[k] = 'E' }
+    for (const n of r.clubes) pl[key(n)] = 'D'
+    // quem já estava sem divisão: volta pra D só se ganhou a vaga; senão continua fora
+    for (const h of humanosSemDivisao) { pl[`m${h.id}`] = entra.has(h.nome) ? 'D' : 'E'; delete pl[h.nome] }
+    return pl
+  }
   const naD = Object.values(pl).filter(v => v === 'D').length
   if (naD < 96) {
     const r = mulberry(hashNome(`D|completa|${fases.ano}`, seed))
@@ -901,7 +1044,7 @@ export function torcidaDeltas(tables: Record<Div, SimTeam[]>, newPlacements: Rec
   for (const d of DIVS) tables[d].forEach((t, i) => {
     if (!t.human) return
     const key = teamKey(t)
-    let delta = torcidaDeltaByPos(i + 1)
+    let delta = torcidaDeltaByPos(posicaoComparavel(i + 1, tables[d].length))
     const nd = newPlacements[key] as Div | undefined
     if (nd && nd !== d) delta += DIV_RANK[nd] > DIV_RANK[d] ? 5 : -5 // subiu/caiu de verdade
     out[key] = delta
@@ -938,7 +1081,7 @@ export function torcidaHistEntries(tables: Record<Div, SimTeam[]>, newPlacements
     if (!t.human) return
     const key = teamKey(t)
     const pos = i + 1
-    const entries: { delta: number; motivo: string }[] = [{ delta: torcidaDeltaByPos(pos), motivo: `${pos}º lugar` }]
+    const entries: { delta: number; motivo: string }[] = [{ delta: torcidaDeltaByPos(posicaoComparavel(pos, tables[d].length)), motivo: `${pos}º lugar` }]
     const nd = newPlacements[key] as Div | undefined
     if (nd && nd !== d) {
       const subiu = DIV_RANK[nd] > DIV_RANK[d]
@@ -1048,7 +1191,7 @@ function botXI(t: SimTeam, r: number, plans?: BotPlans): PoolCard[] {
 // 🔁 INTERVALO (carreira offline): decisão do 2º tempo por técnico/rodada. O 1º
 // tempo roda IGUAL (rng compartilhado intocado); só o 2º tempo do jogo do humano
 // é re-simulado com um rng ISOLADO — por isso nenhum outro jogo/divisão muda.
-export type RoundHalftime = Record<number, Record<number, { xi2: string[]; formation?: FormationKey; tactic?: Tac; revisao?: number; aoVivo?: { t: number; sai?: string; entra?: string; tactic?: Tac }[] }>>
+export type RoundHalftime = Record<number, Record<number, { xi2: string[]; formation?: FormationKey; tactic?: Tac; revisao?: number; aoVivo?: CareerLiveDecision[] }>>
 // 🧢 técnicos ATIVOS na simulação (por NOME de time): faixa lo–hi + a partir de
 // qual rodada o efeito vale nesta temporada (0 = desde o começo). Ausente/vazio
 // = simulação byte a byte como sempre foi (ninguém sem técnico muda NADA).
@@ -1067,7 +1210,7 @@ export type RoundPenalty = Record<number, Record<number, { scored: boolean; take
 const SEM_TATICAS: RoundTactics = {}
 const SEM_ESCALACAO: RoundLineups = {}
 const SEM_INTERVALO: RoundHalftime = {}
-const SEM_AO_VIVO: { t: number; sai?: string; entra?: string; tactic?: Tac }[] = []
+const SEM_AO_VIVO:CareerLiveDecision[] = []
 const SEM_PENALTI: RoundPenalty = {}
 // ⚽ PLANO DE PÊNALTIS DA TEMPORADA (determinístico, só carreira offline): sorteia
 // QUANTOS pênaltis a temporada reserva (0, 1 ou 2 — nunca mais) e em QUAIS jogos
@@ -1084,7 +1227,7 @@ export function penaltyPlan(seasonSeed: number): number[] {
   while (out.size < n && guard++ < 60) out.add(4 + Math.floor(rng() * 31)) // índices 4..34
   return [...out]
 }
-export function simDivTo(teams: SimTeam[], div: Div, seed: number, round: number, scorers: Map<string, SeasonScorer>, tactics: RoundTactics, lineups: RoundLineups, lastMatches?: SimMatch[], capElite = 1.2, realGoals = false, fairBoost: boolean | 5 | 6 | 7 | 8 = false, mods: RoundMods = {}, halftime: RoundHalftime = {}, penalty: RoundPenalty = {}, assists?: Map<string, SeasonAssist>, tecs?: SimTecnicos, cardMods: RoundCardMods = {}, botPlans?: BotPlans, m2Desde?: number, recepcaoDesde?: number, regrasM2?: { criterios?: boolean; disputadas?: number; intervaloAberto?: boolean }, calendario?: [number, number][][]) {
+export function simDivTo(teams: SimTeam[], div: Div, seed: number, round: number, scorers: Map<string, SeasonScorer>, tactics: RoundTactics, lineups: RoundLineups, lastMatches?: SimMatch[], capElite = 1.2, realGoals = false, fairBoost: boolean | 5 | 6 | 7 | 8 = false, mods: RoundMods = {}, halftime: RoundHalftime = {}, penalty: RoundPenalty = {}, assists?: Map<string, SeasonAssist>, tecs?: SimTecnicos, cardMods: RoundCardMods = {}, botPlans?: BotPlans, m2Desde?: number, recepcaoDesde?: number, regrasM2?: { criterios?: boolean; disputadas?: number; intervaloAberto?: boolean; online?: Record<string, Co2Entrada> }, calendario?: [number, number][][]) {
   const rng = mulberry((seed ^ 0x51ED2C) >>> 0)
   // 🇧🇷 BRASIL OFICIAL (15/11): `calendario` = rodadas PRÓPRIAS (pares [casa, fora] direto nos índices de `teams`) — o motor
   // dos campeonatos reais (campeonato-oficial.ts) monta fase de grupos, turno único e ida e volta com isso. Sem ele: o
@@ -1266,6 +1409,7 @@ export function simDivTo(teams: SimTeam[], div: Div, seed: number, round: number
     // foi consumido do mesmo jeito → nenhum outro jogo muda); aqui o placar e os autores deste jogo passam a ser os do motor v2,
     // com os MESMOS 11 na MESMA ordem do campinho, a tática, o gás, a formação e a troca do intervalo. Só a partir de `m2Desde`.
     let m2e: EntradaM2 | undefined
+    const onlineMatch = regrasM2?.online?.[`liga:${seed}:${div}:${r}:${hi}:${ai}`]
     // 🔁 23/11: trocas com o jogo rolando (só o lado de gente): ids → cartas do elenco, com o gás da rodada
     const entraramAoVivo: PoolCard[] = []
     const aoVivoM2 = (() => {
@@ -1276,7 +1420,7 @@ export function simDivTo(teams: SimTeam[], div: Div, seed: number, round: number
         const en = x.entra ? mp.get(x.entra) : undefined
         const entra = en ? comMods([en], cardMods[humanTid]?.[r])[0] : undefined
         if (entra) entraramAoVivo.push(entra)
-        return { t: x.t, lado, sai: x.sai ? mp.get(x.sai)?.name : undefined, entra: entra as never, tatica: x.tactic != null ? taticaM2(x.tactic) : undefined }
+        return { t: x.t, lado, sai: x.sai ? mp.get(x.sai)?.name : undefined, entra: entra as never, tatica: x.tactic != null ? taticaM2(x.tactic) : undefined,formacao:x.formation,...(x.injury?{lesao:true}:{}),...(x.emergencyKeeper?{goleiroEmergencia:mp.get(x.emergencyKeeper)?.name}:{}) }
       })
       return out.length ? out : undefined
     })()
@@ -1287,10 +1431,11 @@ export function simDivTo(teams: SimTeam[], div: Div, seed: number, round: number
         tatica2:regrasM2?.criterios && hd ? [taticaM2(H.human ? hd.tactic ?? th : th),taticaM2(A.human ? hd.tactic ?? ta : ta)] : undefined, seed: sementeM2(seed, div, r, hi, ai), casa: hxi as never, fora: axi as never, fCasa: H.formation, fFora: A.formation,
         tatica: [taticaM2(th), taticaM2(ta)], bots: [!H.human, !A.human], tecnico: [lvlH, lvlA], evento: [mh, ma],
         casa2: hxi2 as never, fora2: axi2 as never, fCasa2: hxi2 ? hd?.formation ?? H.formation : undefined, fFora2: axi2 ? hd?.formation ?? A.formation : undefined })
+      if (onlineMatch) m2e = entradaM2({ ...onlineMatch.initial, preservarGuardado: false })
       const res = resultadoM2(m2e)
       const tira = (teamName: string, e: { id: string }) => { const k = `${teamName}:${e.id}`; const row = scorers.get(k); if (row) { row.goals--; if (row.goals <= 0) scorers.delete(k) } }
       hFinal.forEach(e => tira(H.name, e)); aFinal.forEach(e => tira(A.name, e))
-      const doLado = (home: boolean) => { const t = home ? H : A; return { t, cartas: [...(home ? hxi : axi), ...((home ? hxi2 : axi2) ?? []), ...((home ? H.human : A.human) ? entraramAoVivo : [])] } }
+      const doLado = (home: boolean) => { const t = home ? H : A; return { t, cartas: [...(onlineMatch?.rosters[home ? 0 : 1] ?? []), ...(home ? hxi : axi), ...((home ? hxi2 : axi2) ?? []), ...((home ? H.human : A.human) ? entraramAoVivo : [])] } }
       const novos: { h: typeof hFinal; a: typeof aFinal } = { h: [], a: [] }
       for (const g of res.gols) {
         const { t, cartas } = doLado(g.home)
@@ -1323,7 +1468,7 @@ export function simDivTo(teams: SimTeam[], div: Div, seed: number, round: number
     if (hgF > agF) { H.pts += 3; H.w++; A.l++ } else if (agF > hgF) { A.pts += 3; A.w++; H.l++ } else { H.pts++; A.pts++; H.d++; A.d++ }
     if (lastMatches && r === nr - 1) {
       const goals: Goal[] = [...hFinal.map(e => ({ ...e, home: true })), ...aFinal.map(e => ({ ...e, home: false }))].sort((x, y) => x.min - y.min)
-      lastMatches.push({ h: H.name, a: A.name, hg: hgF, ag: agF, hId: H.teamId, aId: A.teamId, you: !!(H.you || A.you), hum: !!(H.human || A.human), goals, hxi, axi, hf: H.formation, af: A.formation, hxi2, axi2, hf2: hxi2 ? hd?.formation ?? H.formation : undefined, af2: axi2 ? hd?.formation ?? A.formation : undefined, m2: m2e }) // 📻 a escalação vai junto pra rádio citar o jogador
+      lastMatches.push({ h: H.name, a: A.name, hg: hgF, ag: agF, hId: H.teamId, aId: A.teamId, you: !!(H.you || A.you), hum: !!(H.human || A.human), goals, hxi: onlineMatch ? m2e?.casa as never : hxi, axi: onlineMatch ? m2e?.fora as never : axi, hf: onlineMatch ? m2e?.fCasa : H.formation, af: onlineMatch ? m2e?.fFora : A.formation, hxi2, axi2, hf2: hxi2 ? hd?.formation ?? H.formation : undefined, af2: axi2 ? hd?.formation ?? A.formation : undefined, m2: m2e }) // 📻 a escalação vai junto pra rádio citar o jogador
     }
   }
 }
@@ -1334,7 +1479,7 @@ export function simDivTo(teams: SimTeam[], div: Div, seed: number, round: number
 export function sortDiv(teams: SimTeam[]) { return teams.slice().sort((a, b) => b.pts - a.pts || b.w - a.w || (b.gf - b.ga) - (a.gf - a.ga) || b.gf - a.gf) }
 
 // simula as 4 divisões até a rodada atual — resultado idêntico em todos os aparelhos
-export function simulatePyramid(world: Record<Div, SimTeam[]>, seed: number, round: number, tactics: RoundTactics = {}, lineups: RoundLineups = {}, capElite = 1.2, realGoals = false, fairBoost: boolean | 5 | 6 | 7 | 8 = false, mods: RoundMods = {}, halftime: RoundHalftime = {}, penalty: RoundPenalty = {}, tecs?: SimTecnicos, cardMods: RoundCardMods = {}, botPlans?: BotPlans, m2Desde?: number, recepcaoDesde?: number, regrasM2?: { criterios?: boolean; disputadas?: number; intervaloAberto?: boolean }): { tables: Record<Div, SimTeam[]>; scorers: SeasonScorer[]; scorersAll: SeasonScorer[]; matches: Record<Div, SimMatch[]>; goalsByCard: Record<string, number>; assistsByCard: Record<string, number>; assistsAll: SeasonAssist[]; divTop: Record<Div, SeasonScorer | undefined> } {
+export function simulatePyramid(world: Record<Div, SimTeam[]>, seed: number, round: number, tactics: RoundTactics = {}, lineups: RoundLineups = {}, capElite = 1.2, realGoals = false, fairBoost: boolean | 5 | 6 | 7 | 8 = false, mods: RoundMods = {}, halftime: RoundHalftime = {}, penalty: RoundPenalty = {}, tecs?: SimTecnicos, cardMods: RoundCardMods = {}, botPlans?: BotPlans, m2Desde?: number, recepcaoDesde?: number, regrasM2?: { criterios?: boolean; disputadas?: number; intervaloAberto?: boolean; online?: Record<string, Co2Entrada> }): { tables: Record<Div, SimTeam[]>; scorers: SeasonScorer[]; scorersAll: SeasonScorer[]; matches: Record<Div, SimMatch[]>; goalsByCard: Record<string, number>; assistsByCard: Record<string, number>; assistsAll: SeasonAssist[]; divTop: Record<Div, SeasonScorer | undefined> } {
   const scorers = new Map<string, SeasonScorer>()
   const assists = new Map<string, SeasonAssist>() // 🅰️ garçons da temporada
   const tables = {} as Record<Div, SimTeam[]>
@@ -1371,6 +1516,8 @@ export type FasesOficiais = {
   C: { fases: { nome: string; tabela: SimTeam[] }[]; final: ConfrontoSim | null; sobem?: string[]; caem?: string[]; campeao?: string; formato: 'turno-unico' | 'dois-grupos' }
   D: { grupos: { nome: string; tabela: SimTeam[] }[]; mataMata: { nome: string; confrontos: ConfrontoSim[] }[]; sobem?: string[]; campeao?: string }
   /** 🗓️ os jogos dos clubes de GENTE na C/D (rodada global, mandante, visitante) — o que a tela usa pra "seu próximo jogo" */
+  datasClubes?: Record<string, number[]>
+  gasBots?: Record<string, number>
   agenda: { r: number; casa: string; fora: string; fase: string }[]
 }
 const zera = (t: SimTeam): SimTeam => ({ ...t, pts: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0 })
@@ -1379,7 +1526,8 @@ const dataNaRodada = (k: number, total: number) => Math.ceil(k * 38 / total)
 const datasJogadas = (ini: number, len: number, total: number, round: number) => { let n = 0; for (let k = ini + 1; k <= ini + len; k++) if (dataNaRodada(k, total) <= round) n++; return n }
 const hashNome = (txt: string, seed: number) => { let h = seed >>> 0; for (let i = 0; i < txt.length; i++) h = Math.imul(h ^ txt.charCodeAt(i), 0x01000193) >>> 0; return h }
 
-export function simulaTemporadaOficial(world: Record<Div, SimTeam[]>, seed: number, round: number, ano: number, tactics: RoundTactics = {}, lineups: RoundLineups = {}, capElite = 1.2, realGoals = false, fairBoost: boolean | 5 | 6 | 7 | 8 = false, mods: RoundMods = {}, halftime: RoundHalftime = {}, penalty: RoundPenalty = {}, tecs?: SimTecnicos, cardMods: RoundCardMods = {}, botPlans?: BotPlans, m2Desde?: number, recepcaoDesde?: number, regrasM2?: { criterios?: boolean; disputadas?: number; intervaloAberto?: boolean }): ReturnType<typeof simulatePyramid> & { oficial: FasesOficiais } {
+export function simulaTemporadaOficial(world: Record<Div, SimTeam[]>, seed: number, round: number, ano: number, tactics: RoundTactics = {}, lineups: RoundLineups = {}, capElite = 1.2, realGoals = false, fairBoost: boolean | 5 | 6 | 7 | 8 = false, mods: RoundMods = {}, halftime: RoundHalftime = {}, penalty: RoundPenalty = {}, tecs?: SimTecnicos, cardMods: RoundCardMods = {}, botPlans?: BotPlans, m2Desde?: number, recepcaoDesde?: number, regrasM2?: { criterios?: boolean; disputadas?: number; intervaloAberto?: boolean; online?: Record<string, Co2Entrada> }): ReturnType<typeof simulatePyramid> & { oficial: FasesOficiais } {
+  const datasFisicas = new Map<string, Set<number>>()
   // A e B: o caminho de sempre (C, D e V vazias — o simDivTo pula vaga vazia sem consumir dado)
   const base = simulatePyramid({ ...world, C: [], D: [], V: [] }, seed, round, tactics, lineups, capElite, realGoals, fairBoost, mods, halftime, penalty, tecs, cardMods, botPlans, m2Desde, recepcaoDesde, regrasM2)
   const scorers = new Map<string, SeasonScorer>(base.scorersAll.map(x => [`${x.teamName}:${x.cardId}`, { ...x }]))
@@ -1391,8 +1539,24 @@ export function simulaTemporadaOficial(world: Record<Div, SimTeam[]>, seed: numb
   // 🎮 o SEU time joga as datas da sua série com tudo que vale na liga de sempre: escalação, tática, intervalo, pênalti, cansaço,
   // técnico e motor novo — por isso o calendário de cada fase é estendido pras RODADAS GLOBAIS (data k → rodada dataNaRodada(k);
   // rodada sem data = vazia). Assim a escalação da rodada R é a mesma que o resto do jogo usa, e o jogo da rodada é o da tela.
-  const jogaGlobal = (ts: SimTeam[], d: Div, nome: string, cal: [number, number][][], ate: number, sc: Map<string, SeasonScorer>, as: Map<string, SeasonAssist>, lm: SimMatch[]) =>
-    simDivTo(ts, d, fs(d, nome), ate, sc, tactics, lineups, lm, capElite, realGoals, fairBoost, mods, halftime, penalty, as, tecs, cardMods, botPlans, m2Desde, recepcaoDesde, regrasM2, cal)
+  const jogaGlobal = (ts: SimTeam[], d: Div, nome: string, cal: [number, number][][], ate: number, sc: Map<string, SeasonScorer>, as: Map<string, SeasonAssist>, lm: SimMatch[]) => {
+    cal.forEach((pares, r) => pares.forEach(([h, a]) => [h, a].forEach(i => { const t = ts[i]; if (t) { const ds = datasFisicas.get(t.name) ?? new Set<number>(); ds.add(r); datasFisicas.set(t.name, ds) } })))
+    oficial.datasClubes ??= {}
+    for(const [name,rs] of datasFisicas) oficial.datasClubes[name]=[...rs].sort((a,b)=>a-b)
+    const cm = { ...cardMods }, bp = { ...botPlans }
+    for (const t of ts) {
+      const plano = t.planoOficial; if (!plano?.fisicaAtiva) continue
+      const datas = datasFisicas.get(t.name) ?? new Set<number>()
+      if (t.human) cm[t.teamId] = modsDoElenco(lineups[t.teamId], 38, t.squad, r => lineupAt(lineups, t.teamId, r, t.squad, t.formation).map(c => c.id), plano.evento, ano - 2025, plano.desdeR ?? 0, plano.inicio, plano.banco, datas, plano.copas)
+      else {
+        const planoBot = planoCansacoBot({ squad: t.squad, need: t.formation ? FORMATIONS[t.formation] : NEED, inicio: plano.inicio, seed, seasonNo: ano - 2025, nome: t.name, rodadas: 38, banco: plano.banco, rodadasComJogo: datas, copas: plano.copas })
+        bp[t.name] = planoBot
+        oficial.gasBots ??= {}
+        for (const c of t.squad) oficial.gasBots[chaveCarry(c)] = planoBot.gasFim[c.id] ?? 100
+      }
+    }
+    return simDivTo(ts, d, fs(d, nome), ate, sc, tactics, lineups, lm, capElite, realGoals, fairBoost, mods, halftime, penalty, as, tecs, cm, Object.keys(bp).length ? bp : botPlans, m2Desde, recepcaoDesde, regrasM2, cal)
+  }
   const paraGlobal = (cal: [number, number][][], ini: number, total: number): [number, number][][] => {
     const fim = dataNaRodada(ini + cal.length, total)
     const g: [number, number][][] = Array.from({ length: fim }, () => [])
@@ -1692,7 +1856,7 @@ export function melhorDoMundo(scorers: SeasonScorer[], assists: SeasonAssist[]):
 // ida e volta, final única, pênaltis no empate. Determinística (semente +
 // temporada + classificação), então bate igual offline e em todos os clientes
 // online. Reaproveita a MESMA simulação de jogo da liga (rollForm/poisson). ──
-export interface CopaTie { /** 🏟️ jogo de PONTOS CORRIDOS na esteira (estadual): ninguém "avança" nem "vence o confronto" */ liga?: true; a: SimTeam; b: SimTeam; aDiv: Div; bDiv: Div; aggA: number; aggB: number; pens?: [number, number]; win: 'a' | 'b'; goals: Goal[]; legs: [number, number][]; legGoals: Goal[][]; /** ⚽🧠 jogo (ida/volta) decidido pelo motor novo: o campinho monta o MESMO motor com isto */ legM2?: (EntradaM2 | undefined)[] }
+export interface CopaTie { /** 🏟️ jogo de PONTOS CORRIDOS na esteira (estadual): ninguém "avança" nem "vence o confronto" */ liga?: true; a: SimTeam; b: SimTeam; aDiv: Div; bDiv: Div; aggA: number; aggB: number; pens?: [number, number]; win: 'a' | 'b'; goals: Goal[]; legs: [number, number][]; legGoals: Goal[][]; /** ⚽🧠 jogo (ida/volta) decidido pelo motor novo: o campinho monta o MESMO motor com isto */ legFisicaIds?: string[]; legFisicaInicio?: (JogoFisicoOficial["inicio"] | undefined)[]; legFisicaClubes?: (JogoFisicoOficial["clubes"] | undefined)[]; legM2?: (EntradaM2 | undefined)[] }
 export interface CopaRound { name: string; ties: CopaTie[]; slot?: number } // slot = rodada-fantasma de onde essa fase lê a escalação (38 = 1ª fase, 39 = a seguinte…)
 // ⚽🅰️ `goalsByCard`/`assistsByCard` (19/09): a conta COMPLETA por carta. As listas
 // `scorers`/`assists` acima são cortadas no top 20 da competição, então não servem
@@ -1718,12 +1882,15 @@ const COPA_DIV_STRENGTH: Record<Div, number> = { A: 10, B: 6, C: 3, D: 0, V: 0 }
 // dois). Os gols voltam já com a CARTA do autor e do garçom; perna-de-pau e gol contra não levam crédito (id vazio).
 export interface GolCopaM2 { name: string; min: number; id: string; assist?: string; assistId?: string; carta?: PoolCard; garcom?: PoolCard }
 export function jogoCopaM2(seed: number, seasonNo: number, tag: string, jogo: number, H: SimTeam, A: SimTeam, th: Tac, ta: Tac, versao?: VersaoM2): { e: EntradaM2; hg: number; ag: number; h: GolCopaM2[]; a: GolCopaM2[] } {
-  const e = entradaM2({ versao, preservarGuardado:true, somenteConsulta:true, partidaId:`copa:${seed}:${seasonNo}:${tag}:${jogo}:${H.name}:${A.name}`, seed: sementeM2((seed ^ Math.imul(seasonNo, 0x9E3779B1)) >>> 0, tag, jogo, 0, 0), casa: H.xi as never, fora: A.xi as never, fCasa: H.formation, fFora: A.formation,
-    tatica: [taticaM2(th), taticaM2(ta)], bots: [!H.human, !A.human] })
+  const base = entradaM2({ versao, preservarGuardado:true, somenteConsulta:true, partidaId:`copa:${seed}:${seasonNo}:${tag}:${jogo}:${H.name}:${A.name}`, seed: sementeM2((seed ^ Math.imul(seasonNo, 0x9E3779B1)) >>> 0, tag, jogo, 0, 0), casa: H.xi as never, fora: A.xi as never, fCasa: H.formation, fFora: A.formation,
+    tatica: [taticaM2(th), taticaM2(ta)], bots: [!H.human, !A.human], ...(H.planoOficial || A.planoOficial ? { tecnico: [H, A].map((t, i) => { const tec = t.planoOficial?.tecnico; return tec ? tec.lo + mulberry((seed ^ Math.imul(jogo + i + 1, 7919)) >>> 0)() * (tec.hi - tec.lo) : null }) as [number | null, number | null] } : {}) })
+  const control=(H.cupLive??A.cupLive)?.[base.partidaId??'']
+  const online=(H.cupOnline??A.cupOnline)?.[base.partidaId??'']
+  const e=entradaM2(online?.initial??cupLiveEntry(base,control,control?.managerId===A.teamId?A.squad:H.squad))
   const res = resultadoM2(e)
   const out: { h: GolCopaM2[]; a: GolCopaM2[] } = { h: [], a: [] }
   for (const g of res.gols) {
-    const xi = g.home ? H.xi : A.xi
+    const xi = g.home ? [...H.xi,...H.squad,...(online?.rosters[0]??[])] : [...A.xi,...A.squad,...(online?.rosters[1]??[])]
     if (g.contra) { (g.home ? out.h : out.a).push({ name: `${g.nome} (contra)`, min: g.min, id: '' }); continue }
     const c = xi.find(x => x.name === g.nome)
     const gc = g.assist ? xi.find(x => x.name === g.assist) : undefined
@@ -1828,9 +1995,12 @@ export function computeCopa(tables: Record<Div, SimTeam[]>, seed: number, season
     })
     return evs
   }
-  const leg = (H: { t: SimTeam; div: Div }, A: { t: SimTeam; div: Div }, homeAdv: boolean) => {
-    const th = TACS[Math.floor(rng() * 3)], ta = TACS[Math.floor(rng() * 3)]
-    const fh = rollForm(H.t.xi, th, ta, rng), fa = rollForm(A.t.xi, ta, th, rng)
+  const fisica=fisicaDaCopa()
+  const leg = (h: { t: SimTeam; div: Div }, a: { t: SimTeam; div: Div }, homeAdv: boolean) => {
+    const fisicaId=`copa:${seed}:${seasonNo}:L:${legSeq+1}:${h.t.name}:${a.t.name}`
+    const H={...h,t:fisica.prepara(h.t,fisicaId)},A={...a,t:fisica.prepara(a.t,fisicaId)}
+    const th = taticaOficialCopa(H.t,38+fase,TACS[Math.floor(rng() * 3)]), ta = taticaOficialCopa(A.t,38+fase,TACS[Math.floor(rng() * 3)])
+    const fh = rollFormCopa(H.t, th, ta, rng), fa = rollFormCopa(A.t, ta, th, rng)
     // na Copa (cruzando divisões) a força vem do ELENCO + um gradiente de prestígio
     // por divisão (A mais forte, D o azarão) — NÃO o boost da liga (que é
     // compensação de filler dentro da série e até favorece a C). Assim a Série A é
@@ -1846,24 +2016,27 @@ export function computeCopa(tables: Record<Div, SimTeam[]>, seed: number, season
     const hg = poisson(lh, rng), ag = poisson(la, rng)
     const hEvs = credit(H, H.t.xi, hg), aEvs = credit(A, A.t.xi, ag)
     const jogo = ++legSeq
+    fisica.jogou(fisicaId,H.t,A.t)
+    const fisicaDados={fisicaId,inicio:fisica.inicio(fisicaId),clubes:fisica.clubes(fisicaId)}
     const velho = { hg, ag, hEvs: marcaPasses(H, H.t.xi, hEvs, jogo), aEvs: marcaPasses(A, A.t.xi, aEvs, jogo) }
-    if (!m2On || !(H.t.human || A.t.human)) return { ...velho, hg0: hg, ag0: ag, m2: undefined as EntradaM2 | undefined }
+    if (!m2On || !(H.t.human || A.t.human)) return { ...fisicaDados,...velho, hg0: hg, ag0: ag, m2: undefined as EntradaM2 | undefined }
     // ⚽🧠 jogo de gente: o motor novo decide (a conta acima só serviu pra gastar o dado igual)
     desfazCopa(H, velho.hEvs); desfazCopa(A, velho.aEvs)
     const n = jogoCopaM2(seed, seasonNo, 'L', jogo, H.t, A.t, th, ta, versao)
-    return { hg: n.hg, ag: n.ag, hEvs: creditaCopa(H, n.h), aEvs: creditaCopa(A, n.a), hg0: hg, ag0: ag, m2: n.e }
+    return { ...fisicaDados,hg: n.hg, ag: n.ag, hEvs: creditaCopa(H, n.h), aEvs: creditaCopa(A, n.a), hg0: hg, ag0: ag, m2: n.e }
   }
   const playTie = (a: { t: SimTeam; div: Div }, b: { t: SimTeam; div: Div }, single: boolean): CopaTie => {
     let aggA = 0, aggB = 0, velhoA = 0, velhoB = 0
     const goals: Goal[] = []
     const legs: [number, number][] = [] // placar de cada jogo (ida, volta) — [gols A, gols B]
     const legGoals: Goal[][] = [] // gols de cada jogo separados (home = A marcou), pra animar ida e depois volta
+    const legFisicaIds:string[]=[],legFisicaInicio:(JogoFisicoOficial['inicio']|undefined)[]=[],legFisicaClubes:(JogoFisicoOficial['clubes']|undefined)[]=[]
     const legM2: (EntradaM2 | undefined)[] = []
-    const l1 = leg(a, b, true); aggA += l1.hg; aggB += l1.ag; velhoA += l1.hg0; velhoB += l1.ag0; legM2.push(l1.m2) // ida: a joga em casa
+    const l1 = leg(a, b, true); aggA += l1.hg; aggB += l1.ag; velhoA += l1.hg0; velhoB += l1.ag0; legM2.push(l1.m2);legFisicaIds.push(l1.fisicaId);legFisicaInicio.push(l1.inicio);legFisicaClubes.push(l1.clubes) // ida: a joga em casa
     const g1: Goal[] = [...l1.hEvs.map(e => ({ ...e, home: true })), ...l1.aEvs.map(e => ({ ...e, home: false }))].sort((x, y) => x.min - y.min)
     g1.forEach(e => goals.push(e)); legs.push([l1.hg, l1.ag]); legGoals.push(g1)
     if (!single) {
-      const l2 = leg(b, a, true); aggB += l2.hg; aggA += l2.ag; velhoB += l2.hg0; velhoA += l2.ag0; legM2.push(l2.m2) // volta: b em casa
+      const l2 = leg(b, a, true); aggB += l2.hg; aggA += l2.ag; velhoB += l2.hg0; velhoA += l2.ag0; legM2.push(l2.m2);legFisicaIds.push(l2.fisicaId);legFisicaInicio.push(l2.inicio);legFisicaClubes.push(l2.clubes) // volta: b em casa
       const g2: Goal[] = [...l2.aEvs.map(e => ({ ...e, home: true })), ...l2.hEvs.map(e => ({ ...e, home: false }))].sort((x, y) => x.min - y.min)
       g2.forEach(e => goals.push(e)); legs.push([l2.ag, l2.hg]); legGoals.push(g2)
     }
@@ -1875,7 +2048,7 @@ export function computeCopa(tables: Record<Div, SimTeam[]>, seed: number, season
     const mexeu = legM2.some(Boolean)
     if (aggA === aggB) { pens = mexeu ? pensCopaM2(seed, seasonNo, 'L', legSeq) : pensVelho!; win = pens[0] > pens[1] ? 'a' : 'b' }
     else win = aggA > aggB ? 'a' : 'b'
-    return { a: a.t, b: b.t, aDiv: a.div, bDiv: b.div, aggA, aggB, pens, win, goals, legs, legGoals, legM2: mexeu ? legM2 : undefined }
+    return { a: a.t, b: b.t, aDiv: a.div, bDiv: b.div, aggA, aggB, pens, win, goals, legs, legGoals, legFisicaIds,legFisicaInicio,legFisicaClubes,legM2: mexeu ? legM2 : undefined }
   }
   const roundNames = ['Oitavas', 'Quartas', 'Semifinal', 'Final']
   const rounds: CopaRound[] = []
@@ -1949,8 +2122,8 @@ export function computePlayoffB(tabelaB: SimTeam[], seed: number, seasonNo: numb
   }
   let jogoN = 0
   const leg = (H: SimTeam, A: SimTeam) => {
-    const th = TACS[Math.floor(rng() * 3)] as Tac, ta = TACS[Math.floor(rng() * 3)] as Tac
-    const fh = rollForm(H.xi, th, ta, rng), fa = rollForm(A.xi, ta, th, rng)
+    const th = taticaOficialCopa(H, PLAYOFF_B_SLOT, TACS[Math.floor(rng() * 3)] as Tac), ta = taticaOficialCopa(A, PLAYOFF_B_SLOT, TACS[Math.floor(rng() * 3)] as Tac)
+    const fh = rollFormCopa(H, th, ta, rng), fa = rollFormCopa(A, ta, th, rng)
     const lkH = 0.85 + rng() * 0.30, lkA = 0.85 + rng() * 0.30
     fh.atk *= lkH; fh.def *= lkH; fa.atk *= lkA; fa.def *= lkA
     const qual = (atk: number) => Math.max(0.5, Math.min(capElite, atk / 66))
@@ -1985,6 +2158,8 @@ export function computePlayoffB(tabelaB: SimTeam[], seed: number, seasonNo: numb
 /** 🏟️ marca das páginas do ESTADUAL na esteira das copas (começam com isto) */
 export const ESTADUAL_PREFIXO = '🏟️ '
 export const ehPaginaEstadual = (nome?: string) => !!nome && nome.startsWith(ESTADUAL_PREFIXO)
+/** 🌵 29/11 a Copa do Nordeste anda nas MESMAS páginas do estadual (prefixo 🏟️); isto separa uma da outra onde o nome aparece */
+export const ehPaginaNordeste = (nome?: string) => !!nome && nome.startsWith(`${ESTADUAL_PREFIXO}Copa do Nordeste`)
 /**
  * 🏟️ BRASIL OFICIAL · O ESTADUAL DO SEU CLUBE na carreira: monta o time de cada clube (os da pirâmide como estão; os só-estaduais
  * pelo sorteio de sempre das cartas deles), joga o estadual no formato real (`estaduais.ts`) com a física das copas — e o motor
@@ -1995,6 +2170,7 @@ export const ehPaginaEstadual = (nome?: string) => !!nome && nome.startsWith(EST
  *  sorteio de sempre das cartas dele (mesma semente = mesmo elenco). `null` = sem baralho do modo ou clube desconhecido. */
 /** `giro` = a temporada, quando os clubes de FORA sorteiam o elenco de novo todo ano (19/11); sem ele, o elenco de sempre */
 export function fabricaTimesOficiais(world: Record<Div, SimTeam[]>, seed: number, giro?: number): ((nome: string) => { t: SimTeam; div: Div } | null) | null {
+  const contexto=contextosOficiais.get(world)
   const todos = new Map<string, { t: SimTeam; div: Div }>()
   for (const d of DIVS) for (const t of world[d] ?? []) todos.set(t.name, { t, div: d })
   const base = catalogTodos(), CAT = baralhoOficial()
@@ -2014,7 +2190,7 @@ export function fabricaTimesOficiais(world: Record<Div, SimTeam[]>, seed: number
     const vistas = new Set(existentes.map(x => `${x.carta.name}|${x.carta.club}|${x.carta.year}`))
     const cartas = [...existentes, ...elencoReservaOficial(nome).filter(c => !vistas.has(`${c.name}|${c.club}|${c.year}`)).map(carta => ({ pos: carta.pos, carta: { ...carta, id: '' } }))]
     if (!br && (Object.keys(MINIMO_TIME) as Sector[]).some(p => cartas.filter(x => x.pos === p).length < MINIMO_TIME[p])) return null
-    const squad = sorteiaElenco(cartas, semente(!br && giro ? `${cl.nome}|T${giro}` : cl.nome)).elenco.map((x, i) => ({ ...x.carta, pos: x.pos, id: `of-${x.pos}-${i}-${semente(nome) % 100000}` })) as unknown as PoolCard[]
+    const squad = (br&&contexto?.elencos?.[nome]) || sorteiaElenco(cartas, semente(!br && giro ? `${cl.nome}|T${giro}` : cl.nome)).elenco.map((x, i) => ({ ...x.carta, pos: x.pos, id: `of-${x.pos}-${i}-${semente(nome) % 100000}` } as PoolCard))
     const novo = { t: { name: nome, you: false, human: false, rival: false, dorm: false, backstop: false, teamId: -1, squad, xi: bestXI(squad), pts: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0 } as SimTeam, div: 'V' as Div }
     todos.set(nome, novo)
     return novo
@@ -2032,6 +2208,8 @@ export type CtxCopaBrasilOficial = {
   prev?: { campeaoC?: string; campeaoD?: string } | null
   /** classificação final do estadual (do campeão ao último) — é dela que sai a cota do estado */
   classificacao?: (estadual: string) => string[] | null
+  /** 🌵 29/11 campeão da Copa do Nordeste do ano anterior (3ª fase) */
+  nordeste?: string | null
 }
 // 🇧🇷 17/11 (Diego: "faça como foi em 26… parecido"): a cota de vagas de cada federação = a de 2026 (Ranking Nacional de
 // Federações 2026: 6·6·5·5·5·4…3 = 102), contada na própria lista real de 2026 (critério 3 = quem entrou na 1ª ou 2ª fase).
@@ -2059,7 +2237,7 @@ function entradasCopaBrasil2027(world: Record<Div, SimTeam[]>, time: (nome: stri
   const rank: Record<Div, number> = { A: 0, B: 1, C: 2, D: 3, V: 4 }
   // ── critério 2 (3ª fase) ──
   const nome = (n: string) => clubeOficial(n)?.nome ?? n
-  const crit2 = [ctx.prev?.campeaoC, ctx.prev?.campeaoD, 'Confiança', 'Paysandu', 'Ponte Preta', 'Barra'].map(n => n && nome(n))
+  const crit2 = [ctx.prev?.campeaoC, ctx.prev?.campeaoD, ctx.nordeste ?? undefined, 'Confiança', 'Paysandu', 'Ponte Preta', 'Barra'].map(n => n && nome(n))
   for (const n of crit2) { if (out[2].length >= 4) break; const x = pega(n ?? undefined); if (x) out[2].push(x) }
   // (save velho sem os campeões da C/D e a lista acima esgotada: o melhor de fora pela divisão fecha as 4 — régua minha, pra a chave fechar)
   for (const n of DIVS.flatMap(d => (world[d] ?? []).map(t => t.name))) { if (out[2].length >= 4) break; const x = pega(n); if (x) out[2].push(x) }
@@ -2129,7 +2307,7 @@ export function computeSupercopaRei(casa: string, fora: string, world: Record<Di
   const A = fab?.(casa)?.t, B = fab?.(fora)?.t
   if (!A || !B) return null
   const rng = mulberry((seed ^ Math.imul(seasonNo, 0x9E3779B1) ^ 0x5EC0A4) >>> 0)
-  const th = TACS[Math.floor(rng() * 3)] as Tac, ta = TACS[Math.floor(rng() * 3)] as Tac
+  const th = taticaOficialCopa(A, 0, TACS[Math.floor(rng() * 3)] as Tac), ta = taticaOficialCopa(B, 0, TACS[Math.floor(rng() * 3)] as Tac)
   const fh = rollForm(A.xi, th, ta, rng), fa = rollForm(B.xi, ta, th, rng)
   const qual = (atk: number) => Math.max(0.5, Math.min(capElite, atk / 66))
   const G = realGoals ? GOAL_TUNE.v3 : GOAL_TUNE.v2
@@ -2143,8 +2321,24 @@ export function computeSupercopaRei(casa: string, fora: string, world: Record<Di
   const win: 'a' | 'b' = pens ? (pens[0] > pens[1] ? 'a' : 'b') : hg > ag ? 'a' : 'b'
   return { name: SUPERCOPA_REI, slot: 0, ties: [{ a: A, b: B, aDiv: 'A', bDiv: 'A', aggA: hg, aggB: ag, pens, win, goals, legs: [[hg, ag]], legGoals: [goals], legM2: m2 ? [m2] : undefined }] }
 }
+// 📅 05/12: cada página do estadual tem o SEU dia (de 3 em 3 dias, a última cai no sábado da pré-temporada). Antes a Central
+// mostrava todas no mesmo sábado e o cabeçalho de Jogos mostrava outra data pro mesmo jogo.
+const diaDoEstadual = (sn: number, i: number, total: number): number => diaPreTemporada(sn) - Math.max(0, total - 1 - Math.max(0, i)) * 3 * 86400000
+
 export function computeEstadualCarreira(estadual: string, world: Record<Div, SimTeam[]>, seed: number, seasonNo: number, capElite = 1.2, realGoals = false, lineups: RoundLineups = {}, m2On = false, versao?: VersaoM2): { resultado: ResultadoEstadual; rounds: CopaRound[] } | null {
   return computeCompeticaoOficial({ nome: NOME_ESTADUAL[estadual] ?? estadual, prefixo: ESTADUAL_PREFIXO, tag: 'EST', sal: 0xE57AD0, slot: 0, sim: (joga, pen) => simulaEstadual(estadual, (seed ^ Math.imul(seasonNo, 0x85EBCA6B)) >>> 0, joga, pen) }, world, seed, seasonNo, capElite, realGoals, lineups, m2On, versao)
+}
+/** 🌵 29/11 a Copa do Nordeste na esteira da pré-temporada, logo depois do estadual (mesmas páginas/telas do estadual). `null` = falta
+ *  clube no modo. Só entra na TELA de quem disputa; a de quem não disputa corre por baixo (pro campeão ir à Copa do Brasil). */
+export function computeNordesteCarreira(seasonNo: number, classificacao: (estadual: string) => string[] | null, fora: ReadonlySet<string>, world: Record<Div, SimTeam[]>, seed: number, capElite = 1.2, realGoals = false, m2On = false, versao?: VersaoM2): { resultado: ResultadoNordeste; rounds: CopaRound[] } | null {
+  const fab = fabricaTimesOficiais(world, seed)
+  if (!fab) return null
+  const rank: Record<Div, number> = { A: 0, B: 1, C: 2, D: 3, V: 4 }
+  const doEstado = (uf: string) => CLUBES_BR_TODOS.filter(c => c.uf === uf).map(c => ({ n: c.nome, d: fab(c.nome)?.div })).filter(c => c.d).sort((a, b) => rank[a.d!] - rank[b.d!]).map(c => c.n)
+  const v = vagasNordeste(seasonNo, classificacao, fora, n => !!fab(n), doEstado)
+  let res: ResultadoNordeste | null = null
+  const out = computeCompeticaoOficial({ nome: NOME_NORDESTE, prefixo: ESTADUAL_PREFIXO, tag: 'NE', sal: 0x0E5D, slot: 0, sim: (joga, pen) => (res = simulaNordeste(v, (seed ^ Math.imul(seasonNo, 0x2C1B3C6D)) >>> 0, seasonNo, joga, pen)) }, world, seed, seasonNo, capElite, realGoals, {}, m2On, versao)
+  return out && res ? { resultado: res, rounds: out.rounds } : null
 }
 /** 🏆 a Libertadores do Brasil Oficial na esteira das copas (páginas depois da Série e do playoff da B). `null` = falta clube
  *  no baralho do modo (algum dos 47 não fecha um time) ou o usuário não está nela. */
@@ -2246,13 +2440,14 @@ export function premioLibertadoresDet(res: ResultadoLiberta, nome: string): { v:
 }
 export function premioLibertadores(res: ResultadoLiberta, nome: string): number { return premioLibertadoresDet(res, nome)?.v ?? 0 }
 function computeCompeticaoOficial(cfg: { nome: string; prefixo: string; tag: string; sal: number; slot: number; sim: (joga: Joga, pen: Penaltis) => ResultadoEstadual | null }, world: Record<Div, SimTeam[]>, seed: number, seasonNo: number, capElite = 1.2, realGoals = false, lineups: RoundLineups = {}, m2On = false, versao?: VersaoM2, giro?: number): { resultado: ResultadoEstadual; rounds: CopaRound[] } | null {
+  const fisica = fisicaDaCopa()
   const fab = fabricaTimesOficiais(world, seed, giro)
   if (!fab) return null
   const todos = new Map<string, SimTeam>()
   const time = (nome: string): SimTeam | null => {
     const x = fab(nome)
     if (!x) return null
-    const t = x.t.human ? { ...x.t, xi: lineupAt(lineups, x.t.teamId, cfg.slot, x.t.squad, x.t.formation) } : x.t
+    const t = x.t.human ? { ...x.t, xi: lineupAt(x.t.planoOficial ? { [x.t.teamId]: x.t.planoOficial.escalacoes } : lineups, x.t.teamId, cfg.slot, x.t.squad, x.t.formation) } : x.t
     todos.set(nome, t)
     return t
   }
@@ -2270,14 +2465,16 @@ function computeCompeticaoOficial(cfg: { nome: string; prefixo: string; tag: str
     return evs
   }
   // o que cada partida foi (pra página da esteira): gols com autor e, no jogo do usuário, a entrada do motor novo
-  const det = new Map<string, { goals: Goal[]; m2?: EntradaM2 }>()
+  const det = new Map<string, { goals: Goal[]; m2?: EntradaM2; fisicaId: string; inicio?: JogoFisicoOficial["inicio"]; clubes?: JogoFisicoOficial["clubes"] }>()
   const chaveJ = (casa: string, fora: string, ctx: { fase: string; rodada: number; perna?: number }) => `${ctx.fase}|${ctx.rodada}|${ctx.perna ?? 0}|${casa}|${fora}`
   let jogoN = 0
   const joga = (casa: string, fora: string, ctx: { serie: string; fase: string; rodada: number; perna?: 1 | 2 }) => {
-    const H = time(casa), A = time(fora)
+    const h = time(casa), a = time(fora)
+    const fisicaId = `copa:${seed}:${seasonNo}:${cfg.tag}:${jogoN+1}:${casa}:${fora}`
+    const H = h ? fisica.prepara(h,fisicaId) : null, A = a ? fisica.prepara(a,fisicaId) : null
     if (!H || !A) return { gc: 0, gf: 0 }
-    const th = TACS[Math.floor(rng() * 3)] as Tac, ta = TACS[Math.floor(rng() * 3)] as Tac
-    const fh = rollForm(H.xi, th, ta, rng), fa = rollForm(A.xi, ta, th, rng)
+    const th = taticaOficialCopa(H, cfg.slot, TACS[Math.floor(rng() * 3)] as Tac), ta = taticaOficialCopa(A, cfg.slot, TACS[Math.floor(rng() * 3)] as Tac)
+    const fh = rollFormCopa(H, th, ta, rng), fa = rollFormCopa(A, ta, th, rng)
     const lkH = 0.85 + rng() * 0.30, lkA = 0.85 + rng() * 0.30
     fh.atk *= lkH; fh.def *= lkH; fa.atk *= lkA; fa.def *= lkA
     const qual = (atk: number) => Math.max(0.5, Math.min(capElite, atk / 66))
@@ -2288,7 +2485,8 @@ function computeCompeticaoOficial(cfg: { nome: string; prefixo: string; tag: str
     const jogo = ++jogoN
     let m2: EntradaM2 | undefined
     if (m2On && (H.human || A.human)) { const n = jogoCopaM2(seed, seasonNo, cfg.tag, jogo, H, A, th, ta, versao); m2 = n.e; hg = n.hg; ag = n.ag; hEvs = n.h.map(golCopaSemCarta); aEvs = n.a.map(golCopaSemCarta) }
-    det.set(chaveJ(casa, fora, ctx), { goals: [...hEvs.map(e => ({ ...e, home: true })), ...aEvs.map(e => ({ ...e, home: false }))].sort((x, y) => x.min - y.min), m2 })
+    fisica.jogou(fisicaId,H,A)
+    det.set(chaveJ(casa, fora, ctx), { fisicaId, inicio:fisica.inicio(fisicaId), clubes:fisica.clubes(fisicaId), goals: [...hEvs.map(e => ({ ...e, home: true })), ...aEvs.map(e => ({ ...e, home: false }))].sort((x, y) => x.min - y.min), m2 })
     return { gc: hg, gf: ag }
   }
   // pênaltis: a disputa sorteada de verdade (placar e vencedor), guardada pra página mostrar o mesmo placar
@@ -2307,7 +2505,7 @@ function computeCompeticaoOficial(cfg: { nome: string; prefixo: string; tag: str
       for (let r = 1; r <= nRod; r++) {
         const ties: CopaTie[] = js.filter(j => j.ctx.rodada === r).map(j => {
           const d = det.get(chaveJ(j.casa, j.fora, j.ctx))
-          return { liga: true as const, a: T(j.casa), b: T(j.fora), aDiv: 'A' as Div, bDiv: 'A' as Div, aggA: j.gc, aggB: j.gf, win: j.gc >= j.gf ? 'a' as const : 'b' as const, goals: d?.goals ?? [], legs: [[j.gc, j.gf]] as [number, number][], legGoals: [d?.goals ?? []], legM2: d?.m2 ? [d.m2] : undefined }
+          return { liga: true as const, a: T(j.casa), b: T(j.fora), aDiv: 'A' as Div, bDiv: 'A' as Div, aggA: j.gc, aggB: j.gf, win: j.gc >= j.gf ? 'a' as const : 'b' as const, goals: d?.goals ?? [], legs: [[j.gc, j.gf]] as [number, number][], legGoals: [d?.goals ?? []], legFisicaIds: d ? [d.fisicaId] : undefined, legFisicaInicio:d?[d.inicio]:undefined, legFisicaClubes:d?[d.clubes]:undefined, legM2: d?.m2 ? [d.m2] : undefined }
         })
         if (ties.length) rounds.push({ name: `${cfg.prefixo}${nomeEst} · ${f.nome} · rodada ${r}/${nRod}`, ties, slot: cfg.slot })
       }
@@ -2321,7 +2519,7 @@ function computeCompeticaoOficial(cfg: { nome: string; prefixo: string; tag: str
         const aggA = ida.gc + (volta ? volta.gf : 0), aggB = ida.gf + (volta ? volta.gc : 0)
         const legM2 = d1?.m2 || d2?.m2 ? [d1?.m2, d2?.m2].slice(0, volta ? 2 : 1) : undefined
         return { a: T(A0), b: T(B0), aDiv: 'A' as Div, bDiv: 'A' as Div, aggA, aggB, pens: c.penaltis ? (() => { const p = pensDe.get(`${f.nome}|${c.a}|${c.b}`) ?? [5, 4]; const [pa, pb] = c.a === A0 ? p : [p[1], p[0]]; return [pa, pb] as [number, number] })() : undefined, win: c.vencedor === A0 ? 'a' as const : 'b' as const,
-          goals: [...(d1?.goals ?? []), ...g2], legs: volta ? [[ida.gc, ida.gf], [volta.gf, volta.gc]] : [[ida.gc, ida.gf]], legGoals: volta ? [d1?.goals ?? [], g2] : [d1?.goals ?? []], legM2 }
+          goals: [...(d1?.goals ?? []), ...g2], legs: volta ? [[ida.gc, ida.gf], [volta.gf, volta.gc]] : [[ida.gc, ida.gf]], legGoals: volta ? [d1?.goals ?? [], g2] : [d1?.goals ?? []], legFisicaIds: [d1?.fisicaId,d2?.fisicaId].filter((x): x is string=>!!x), legFisicaInicio:[d1?.inicio,d2?.inicio], legFisicaClubes:[d1?.clubes,d2?.clubes], legM2 }
       })
       if (ties.length) rounds.push({ name: `${cfg.prefixo}${nomeEst} · ${f.nome}`, ties, slot: cfg.slot })
     }
@@ -2888,7 +3086,7 @@ function ConvocacaoAgencia({ current, pool, st, hasFilial, onClose, onSave }: { 
       nx[k] = c; return nx
     })
   }
-  const list = pool.filter(c => c.pos === tab).filter(c => !q || c.name.toLowerCase().includes(q.toLowerCase()))
+  const list = q.trim() ? pool.filter(c => bateBusca(q, c.name, c.club, c.year)) : pool.filter(c => c.pos === tab) // 🔎 05/12: sem acento e em todas as posições
   const countPos = (p: Sector) => Object.values(sel).filter(c => c.pos === p).length
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,.78)', overflowY: 'auto', padding: '18px 12px 30px' }}>
@@ -3078,6 +3276,34 @@ function PremioSemana() {
   }, [state.seed, state.careerOnline, state.onlineMode, dispatch])
   if (!aviso) return null
   return <div style={{ position: 'fixed', left: '50%', top: 16, transform: 'translateX(-50%)', zIndex: 9999, background: GREEN, color: '#fff', border: `3px solid ${INK}`, borderRadius: 14, boxShadow: `3px 3px 0 ${INK}`, padding: '10px 16px', ...OSWALD, fontWeight: 900, fontSize: 16, whiteSpace: 'nowrap' }}>🏆 +{aviso.moedas} 🪙 {[aviso.pos ? tr(`· ${aviso.pos}º no Ranking da Semana`, `· #${aviso.pos} in the Weekly Ranking`) : '', aviso.cla ? tr(`· clã em ${aviso.cla}º`, `· clan #${aviso.cla}`) : ''].join(' ')}!</div>
+}
+/** 🏆📊 11/12: moedas do top 4 do Ranking por divisões (e dos 4 que saem da Fila) — caem na 1ª carreira que abrir depois da
+ *  segunda. O banco trava 1× por semana (`esc_div_resgata`); o VALOR vem de `DIV_MOEDAS` (div-moedas.ts). Só testers por enquanto. */
+function PremioDivCarreira() {
+  const { state, dispatch } = useEsc()
+  const on = useDivSegunda()
+  const [aviso, setAviso] = useState<number | null>(null)
+  const feito = useRef<number | null>(null)
+  useEffect(() => {
+    if (!on || state.onlineMode === 'online' || !state.careerOnline || !state.seed || feito.current === state.seed) return
+    feito.current = state.seed
+    let vivo = true
+    supabase.rpc('esc_div_moedas_pendentes').then(async ({ data }) => {
+      let soma = 0
+      for (const p of (Array.isArray(data) ? data as { semana: string }[] : [])) {
+        const { data: r } = await supabase.rpc('esc_div_resgata', { p_semana: p.semana, p_seed: state.seed })
+        const x = r as { div: number; pos: number; mov: string | null; dobro: boolean } | null
+        if (!x) continue
+        const div = x.mov === 'entra' ? 6 : x.div
+        dispatch({ type: 'RANKING_DIV_CREDIT', div, pos: x.pos, dobro: !!x.dobro, semana: p.semana })
+        soma += moedasDaDiv(div, x.pos, !!x.dobro)
+      }
+      if (vivo && soma > 0) { setAviso(soma); setTimeout(() => setAviso(null), 6000) }
+    }, () => {})
+    return () => { vivo = false }
+  }, [on, state.seed, state.careerOnline, state.onlineMode, dispatch])
+  if (!aviso) return null
+  return <div style={{ position: 'fixed', left: '50%', top: 64, transform: 'translateX(-50%)', zIndex: 9999, background: GREEN, color: '#fff', border: `3px solid ${INK}`, borderRadius: 14, boxShadow: `3px 3px 0 ${INK}`, padding: '10px 16px', ...OSWALD, fontWeight: 900, fontSize: 16, whiteSpace: 'nowrap' }}>🏆 +{aviso} 🪙 {tr('· prêmio do Ranking por divisões!', '· Ranking divisions prize!')}</div>
 }
 /** 🏦 moedas compradas na LOJA com destino ESTA carreira (`esc_mp_destino`): caem sozinhas quando a carreira abre */
 function DepositoPix() {
@@ -3513,6 +3739,7 @@ function FinancasTab({ ledger, caixa, seasonNo, squad, marketValues, club, bb = 
   const lbl = (k: LedgerEntry['kind']) => k === 'reward' ? tr('🏆 Prêmios da temporada', '🏆 Season prizes') : k === 'gate' ? tr('🎟️ Bilheteria', '🎟️ Gate money') : k === 'salary' ? tr('💸 Folha salarial', '💸 Payroll') : k === 'saf' ? tr('🏢 Prêmios da SAF', '🏢 SAF prizes') : k === 'stadium' ? (bb ? tr('🏟️ Obra na arena', '🏟️ Arena works') : tr('🏟️ Obra no estádio', '🏟️ Stadium works')) : k === 'safbuy' ? tr('🏢 Compra da SAF', '🏢 SAF purchase') : k === 'safsell' ? tr('🏢 Venda da SAF', '🏢 SAF sale') : k === 'clube2buy' ? tr('🏛️ Compra do 2º clube', '🏛️ 2nd club purchase') : k === 'clube2sell' ? tr('🏛️ Venda do 2º clube', '🏛️ 2nd club sale') : k === 'clube2interno' ? tr('🔁 Entre os seus clubes', '🔁 Between your clubs') : k === 'empresario' ? tr('💼 Renda do Empresário', '💼 Agent income') : k === 'opening' ? tr('🏁 Saldo inicial', '🏁 Opening balance') : k === 'bico' ? tr('🕴️ Bico de Folga', '🕴️ Side Job') : k === 'socio' ? tr('🎟️ Moedas de sócio', '🎟️ Member coins') : ''
   return (
     <div className={`ll-financial-layout${visualV2 ? ' cv2-finances' : ''}`}>
+      {!bb&&<CareerBudgetPlanner/>}
       {club&&<p className="clube-financas-contexto">{tr(`Caixa do ${club}. Entradas e saídas abaixo correspondem à temporada ${summarySeason} do extrato; valores futuros não estão somados ao caixa.`,`Balance of ${club}. Income and expenses below refer to season ${summarySeason} in the statement; future values are not added to the balance.`)}</p>}
       {/* RESUMO fixo: caixa atual + saldo da temporada */}
       <div style={{ ...box(), background: caixa < 0 ? `linear-gradient(160deg, ${FIN_RED}, #7a1b10)` : `linear-gradient(160deg, ${GREEN}, #14401f)`, color: '#fff', padding: '12px 14px', marginBottom: 10 }}>
@@ -3638,13 +3865,15 @@ function FinancasTab({ ledger, caixa, seasonNo, squad, marketValues, club, bb = 
 // Copa Legends, não tem descompasso com "8" igual tinha no Jogo Rápido).
 const zone = (rank: number) => rank <= 4 ? '#D8F0DE' : rank >= 17 ? '#F9D8D3' : undefined
 const th: React.CSSProperties = { color: 'rgba(0,0,0,0.7)', fontWeight: 900, fontSize: 10.5 }
-function ZoneLegend() {
+function ZoneLegend({ oficialA }: { oficialA?: boolean }) {
   const chip = (bg: string, label: string, border = false) => <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}><i style={{ width: 10, height: 10, borderRadius: 3, display: 'inline-block', background: bg, border: border ? '1px solid rgba(0,0,0,0.3)' : 'none' }} />{label}</span>
+  // 🇧🇷 05/12: na Série A do Brasil Oficial as faixas são as REAIS (Libertadores · Sul-Americana · rebaixamento), não G4/Z4
+  if (oficialA) return <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 9, fontWeight: 700, color: 'rgba(0,0,0,0.6)', flexWrap: 'wrap', justifyContent: 'flex-end' }}>{chip('#BFD9F2', 'Libertadores', true)}{chip('#D8F0DE', tr('Sul-Americana', 'Sudamericana'), true)}{chip('#F9D8D3', tr('Rebaixamento', 'Relegation'), true)}</div>
   return <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 9, fontWeight: 700, color: 'rgba(0,0,0,0.6)' }}>{chip(GOLD, 'G4', true)}{chip('#fff', tr('Meio', 'Mid'), true)}{chip('#F9D8D3', 'Z4', true)}</div>
 }
 const UP_OF: Partial<Record<Div, Div>> = { B: 'A', C: 'B', D: 'C' }
 const DOWN_OF: Partial<Record<Div, Div>> = { A: 'B', B: 'C', C: 'D' }
-function DivTable({ div, teams, colors, mine, final, safTeam, safCol }: { div: Div; teams: SimTeam[]; colors: Record<number, FCol>; mine?: boolean; final?: boolean; safTeam?: string; safCol?: FCol }) {
+function DivTable({ div, teams, colors, mine, final, safTeam, safCol, oficial }: { /** 🇧🇷 Brasil Oficial: a Série A mostra as faixas reais */ oficial?: boolean; div: Div; teams: SimTeam[]; colors: Record<number, FCol>; mine?: boolean; final?: boolean; safTeam?: string; safCol?: FCol }) {
   // temporada FECHADA: setinhas animadas de acesso (▲ verde) e queda (▼ vermelha)
   // pra TODOS os times, e um banner quando é VOCÊ que sobe/cai/é campeão.
   const youPos = final && mine ? teams.findIndex(t => t.you) + 1 : 0
@@ -3663,7 +3892,7 @@ function DivTable({ div, teams, colors, mine, final, safTeam, safCol }: { div: D
   return (
     <div className="ll-division-table" style={{ ...box(mine ? '#FFFBEB' : '#fff'), padding: 12, marginBottom: 12, overflowX: 'auto' }}>
       <div className="ll-division-table-heading" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-        <p style={{ fontWeight: 900, fontSize: 13, ...OSWALD, margin: 0 }}>{DIV_LABEL[div]}{mine ? tr(' · você', ' · you') : ''}</p><ZoneLegend />
+        <p style={{ fontWeight: 900, fontSize: 13, ...OSWALD, margin: 0 }}>{DIV_LABEL[div]}{mine ? tr(' · você', ' · you') : ''}</p><ZoneLegend oficialA={!!oficial && div === 'A'} />
       </div>
       {final && <style>{'@keyframes divUp{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}@keyframes divDown{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}'}</style>}
       {banner && (
@@ -3678,15 +3907,17 @@ function DivTable({ div, teams, colors, mine, final, safTeam, safCol }: { div: D
             const colored = t.human || t.rival
             // 🏢 a SUA SAF (clube-satélite) veste a sua cor + selo 💼 pra você reconhecer
             const isSaf = !colored && !!safCol && !!safTeam && t.name === safTeam
-            const bg = colored ? (fc?.light ?? '#eee') : isSaf ? safCol!.light : zone(i + 1)
+            const ofA = !!oficial && div === 'A'
+            const bg = colored ? (fc?.light ?? '#eee') : isSaf ? safCol!.light : ofA ? (i < 5 ? '#DCEBFA' : i < 11 ? '#E3F3E7' : i >= 16 ? '#F9D8D3' : undefined) : zone(i + 1)
             const nameColor = colored ? (fc?.solid ?? INK) : isSaf ? safCol!.solid : INK
             return (
               <tr key={t.name + i} style={{ borderTop: '1px solid rgba(0,0,0,0.1)', background: bg, fontWeight: colored || isSaf ? 800 : 500 }}>
                 <td style={{ paddingRight: 4, whiteSpace: 'nowrap' }}>
                   {i + 1}
-                  {i + 1 <= 4 && <span style={{ fontSize: 7, fontWeight: 900, borderRadius: 4, padding: '1px 3px', marginLeft: 2, background: GOLD, border: '1px solid rgba(0,0,0,.4)', color: INK }}>G4</span>}
-                  {g8 && i + 1 > 4 && i + 1 <= 8 && <span title={tr('G8: convite pra Libertadores/Champions', 'Top 8: invitation to Libertadores/Champions')} style={{ fontSize: 7, fontWeight: 900, borderRadius: 4, padding: '1px 3px', marginLeft: 2, background: '#BFE6CB', border: '1px solid rgba(0,0,0,.4)', color: INK }}>G8</span>}
-                  {i + 1 >= 17 && <span style={{ fontSize: 7, fontWeight: 900, borderRadius: 4, padding: '1px 3px', marginLeft: 2, background: '#F9D8D3', border: '1px solid rgba(0,0,0,.4)', color: INK }}>Z4</span>}
+                  {ofA && i < 11 && <span style={{ fontSize: 7, fontWeight: 900, borderRadius: 4, padding: '1px 3px', marginLeft: 2, background: i < 5 ? '#BFD9F2' : '#D8F0DE', border: '1px solid rgba(0,0,0,.4)', color: INK }}>{i < 5 ? 'LIB' : 'SUL'}</span>}
+                  {!ofA && i + 1 <= 4 && <span style={{ fontSize: 7, fontWeight: 900, borderRadius: 4, padding: '1px 3px', marginLeft: 2, background: GOLD, border: '1px solid rgba(0,0,0,.4)', color: INK }}>G4</span>}
+                  {g8 && !ofA && i + 1 > 4 && i + 1 <= 8 && <span title={tr('G8: convite pra Libertadores/Champions', 'Top 8: invitation to Libertadores/Champions')} style={{ fontSize: 7, fontWeight: 900, borderRadius: 4, padding: '1px 3px', marginLeft: 2, background: '#BFE6CB', border: '1px solid rgba(0,0,0,.4)', color: INK }}>G8</span>}
+                  {i + 1 >= 17 && <span style={{ fontSize: 7, fontWeight: 900, borderRadius: 4, padding: '1px 3px', marginLeft: 2, background: '#F9D8D3', border: '1px solid rgba(0,0,0,.4)', color: INK }}>{ofA ? tr('CAI', 'DOWN') : 'Z4'}</span>}
                   {final && i < 4 && UP_OF[div] && <span style={{ display: 'inline-block', color: '#1B7A3D', fontWeight: 900, marginLeft: 2, animation: 'divUp 1.4s ease-in-out infinite' }}>▲</span>}
                   {final && i === 0 && div === 'A' && <span style={{ marginLeft: 2 }}>🏆</span>}
                   {final && i >= teams.length - 4 && DOWN_OF[div] && <span style={{ display: 'inline-block', color: '#B23B2E', fontWeight: 900, marginLeft: 2, animation: 'divDown 1.4s ease-in-out infinite' }}>▼</span>}
@@ -3810,7 +4041,7 @@ export function PyramidTables({ tables, order, colors, myDiv, final, safTeam, sa
   // a artilharia saiu daqui (foi pra aba Rank) — a aba Tabelas fica só com as 4 tabelas.
   // The match sidebar is narrower than the desktop viewport. Fit one or two
   // tables to the space actually available, keeping the original division order.
-  return <div className="desk-grid2 ll-pyramid-tables">{(order ?? DIVS).map(d => oficial && d !== 'A' ? <div key={d}><p style={{ fontWeight: 900, fontSize: 14, ...OSWALD, margin: '0 0 6px' }}>{DIV_LABEL[d]}</p><TabelaOficial div={d} tables={tables} fases={oficial} /></div> : <DivTable key={d} div={d} teams={tables[d]} colors={cols} mine={d === myDiv} final={final} safTeam={safTeam} safCol={safCol} />)}</div>
+  return <div className="desk-grid2 ll-pyramid-tables">{(order ?? DIVS).map(d => oficial && d !== 'A' ? <div key={d}><p style={{ fontWeight: 900, fontSize: 14, ...OSWALD, margin: '0 0 6px' }}>{DIV_LABEL[d]}</p><TabelaOficial div={d} tables={tables} fases={oficial} /></div> : <DivTable key={d} div={d} teams={tables[d]} colors={cols} mine={d === myDiv} final={final} safTeam={safTeam} safCol={safCol} oficial={!!oficial} />)}</div>
 }
 // caixa de artilharia reutilizável (temporada e todos os tempos) — top N já pronto.
 function ArtilhariaBox({ scorers, colors, title, sub, foot, safTeam, safCol, semDiv }: { scorers: SeasonScorer[]; colors?: Record<number, FCol>; title: string; sub?: string; foot?: string; safTeam?: string; safCol?: FCol; semDiv?: boolean }) {
@@ -3974,14 +4205,14 @@ function GarconsBox({ assists, colors, title, sub, foot, safTeam, safCol }: { as
 // Artilharia da TEMPORADA separada por SÉRIE (A › B › C › D), top 5 de cada —
 // em vez de uma lista única misturando todas as divisões. Deixa claro quem é o
 // goleador de cada série (é ele que vira artilheiro/piso da divisão).
-function ArtilhariaByDiv({ scorers, colors, title, sub, foot, safTeam, safCol }: { scorers: SeasonScorer[]; colors?: Record<number, FCol>; title: string; sub?: string; foot?: string; safTeam?: string; safCol?: FCol }) {
+function ArtilhariaByDiv({ scorers, colors, title, sub, foot, safTeam, safCol, divisions=DIVS }: { scorers: SeasonScorer[]; colors?: Record<number, FCol>; title: string; sub?: string; foot?: string; safTeam?: string; safCol?: FCol; divisions?: readonly Div[] }) {
   const cols = colors ?? {}
   const total = scorers.length
   return (
     <div style={{ ...box('#fff'), padding: 12, marginBottom: 12, overflowX: 'auto' }}>
       <p style={{ fontWeight: 900, fontSize: 13, ...OSWALD, margin: '0 0 2px' }}>{title}</p>
       {sub && <p style={{ fontSize: 9.5, fontWeight: 700, color: 'rgba(0,0,0,0.5)', margin: '0 0 8px' }}>{sub}</p>}
-      {total === 0 ? <p style={{ fontSize: 11, color: 'rgba(0,0,0,0.6)', fontWeight: 700 }}>{tr('Sem gols ainda. Bola rolando…', 'No goals yet. Ball rolling…')}</p> : DIVS.map(d => {
+      {total === 0 ? <p style={{ fontSize: 11, color: 'rgba(0,0,0,0.6)', fontWeight: 700 }}>{tr('Sem gols ainda. Bola rolando…', 'No goals yet. Ball rolling…')}</p> : divisions.map(d => {
         const top = scorers.filter(s => s.div === d).slice(0, 5) // já vêm ordenados por gols
         return (
           <div key={d} style={{ marginBottom: 10 }}>
@@ -4016,13 +4247,13 @@ function ArtilhariaByDiv({ scorers, colors, title, sub, foot, safTeam, safCol }:
 
 // 🅰️ OS GARÇONS DA TEMPORADA (24/08) — irmã gêmea da ArtilhariaByDiv, só que
 // contando quem DEU o passe. Mesmo visual, mesma leitura, top 5 por série.
-export function GarconsByDiv({ assists, colors, title, sub, foot, safTeam, safCol }: { assists: SeasonAssist[]; colors?: Record<number, FCol>; title: string; sub?: string; foot?: string; safTeam?: string; safCol?: FCol }) {
+export function GarconsByDiv({ assists, colors, title, sub, foot, safTeam, safCol, divisions=DIVS }: { assists: SeasonAssist[]; colors?: Record<number, FCol>; title: string; sub?: string; foot?: string; safTeam?: string; safCol?: FCol; divisions?: readonly Div[] }) {
   const cols = colors ?? {}
   return (
     <div style={{ ...box('#fff'), padding: 12, marginBottom: 12, overflowX: 'auto' }}>
       <p style={{ fontWeight: 900, fontSize: 13, ...OSWALD, margin: '0 0 2px' }}>{title}</p>
       {sub && <p style={{ fontSize: 9.5, fontWeight: 700, color: 'rgba(0,0,0,0.5)', margin: '0 0 8px' }}>{sub}</p>}
-      {assists.length === 0 ? <p style={{ fontSize: 11, color: 'rgba(0,0,0,0.6)', fontWeight: 700 }}>{tr('Nenhum passe pro gol ainda. Bola rolando…', 'No assists yet. Ball rolling…')}</p> : DIVS.map(d => {
+      {assists.length === 0 ? <p style={{ fontSize: 11, color: 'rgba(0,0,0,0.6)', fontWeight: 700 }}>{tr('Nenhum passe pro gol ainda. Bola rolando…', 'No assists yet. Ball rolling…')}</p> : divisions.map(d => {
         const top = assists.filter(a => a.div === d).slice(0, 5)
         return (
           <div key={d} style={{ marginBottom: 10 }}>
@@ -4250,6 +4481,9 @@ export function useApitoDeLargada(competicao: string | null | undefined, partida
 // ⚔️ 25/10 (Diego, carreira organizada): o que vai LOGO EMBAIXO DOS GOLS no placar (a tática, na aba Jogos + Tabela). Quem
 // monta o placar não precisa saber de nada — quem quer pôr algo ali só embrulha o placar neste contexto.
 export const AbaixoDosGolsCtx = createContext<ReactNode>(null)
+/** 🏟️ 29/11 (Diego: *"qd eu apertar em ver jogo no placar ou 2d e dps apertar em clube deve mostrar o mapa C seus botões… e não mostrar dentro do campo"*):
+ *  o jogo só vai pro estádio do mapa quando a pessoa escolheu o 🏟️ Campo 3D. No Placar/2D o mapa fica livre (o jogo continua igual). */
+export const PublicaEstadioCtx = createContext<boolean>(true)
 export function LiveScoreCard(props: Parameters<typeof LiveScoreCardBody>[0]&{broadcastTransition?:ReactNode}) {
   const {state}=useEsc(),club=state.managers[state.youIdx]?.teamName
   const pilot=useFootballMatchPilotAccess(state).enabled
@@ -4285,7 +4519,7 @@ function LiveScoreCardBody({ neutro, pausado, homeName, awayName, homeColor, awa
   // CASA deste jogo. Eu em casa = o meu canto; eu visitante numa sala = o do dono da casa (pela mascote que o servidor deu ao assento).
   // Jogo neutro/de terceiros e basquete = torcida padrão. Ao sair da tela, volta pro padrão.
   useEffect(() => {
-    setJogoDaTela(neutro || basket ? null : { souCasa: !!youIsHome, mascoteCasa: !youIsHome && estouEmSala() ? mascoteDaSala(homeName) : null })
+    setJogoDaTela(neutro || basket ? null : { souCasa: !!youIsHome, mascoteCasa: !youIsHome && estouEmSala() ? mascoteDoCantoDaSala(homeName) : null })
     return () => setJogoDaTela(null)
   }, [homeName, youIsHome, neutro, !!basket]) // eslint-disable-line react-hooks/exhaustive-deps
   // O chaveamento simula fases futuras. Só a partida apresentada passa a
@@ -4316,12 +4550,15 @@ function LiveScoreCardBody({ neutro, pausado, homeName, awayName, homeColor, awa
   const presConta = usePresidenteConta()
   const presImg = useImagemBusto(c2d ? presConta.value : null)
   const fieldSpeed=stadiumMatch&&presidentFieldAccount&&Number.isFinite(stadiumMatch.speed)?Math.max(.25,Math.min(8,stadiumMatch.speed!)):1
+  const contextClock=useContext(MatchPresentationClockContext)
+  const presentationClock=!basket&&!relogioKings&&!enhancedCareer&&displayMinute==null?contextClock:null
   // 🐌 com o 📺 Campo 2D ligado o lance do ESTÁDIO não aparece — mas o relógio continuava PARANDO a cada chance e a cada gol
   // esperando essa cena invisível, e o campinho ia freando até o relógio voltar: a "câmera lenta do nada" (Diego 20/10). Com
-  // o 2D, o relógio é o de todo mundo.
-  const privateField=!!stadiumMatch&&presidentFieldAccount&&!!enhancedCareer&&!basket&&!c2d&&!elencos?.m2
-  const officialField=!!stadiumMatch&&presidentFieldAccount&&!!enhancedCareer&&!!elencos?.m2&&!basket
+  // o 2D, o relógio é o de todo mundo. No placar rápido também: somente
+  // quem está vendo o estádio precisa aguardar os movimentos físicos.
   const watchingField=useAssistindoCampo()
+  const privateField=watchingField&&!!stadiumMatch&&presidentFieldAccount&&!!enhancedCareer&&!basket&&!c2d&&!elencos?.m2
+  const officialField=!!stadiumMatch&&presidentFieldAccount&&!!enhancedCareer&&!!elencos?.m2&&!basket
   const watchedField=useRef({id:stadiumMatch?.id,watched:false})
   if(watchedField.current.id!==stadiumMatch?.id)watchedField.current={id:stadiumMatch?.id,watched:false}
   if((privateField||officialField)&&watchingField)watchedField.current.watched=true
@@ -4336,7 +4573,7 @@ function LiveScoreCardBody({ neutro, pausado, homeName, awayName, homeColor, awa
   const incidentKey=`${privateField}:${stadiumMatch?.id??''}:${roundKey}`
   const incidentCalendar=useRef({key:incidentKey,duration:roundMs*fieldSpeed})
   if(incidentCalendar.current.key!==incidentKey)incidentCalendar.current={key:incidentKey,duration:roundMs*fieldSpeed}
-  const incidentRoundMs=privateField?incidentCalendar.current.duration:roundMs
+  const incidentRoundMs=presentationClock?presentationClock.initialDuration:privateField?incidentCalendar.current.duration:roundMs
   const presentedGoals=useRef<{key:string;assisted:Map<number,boolean>}>({key:incidentKey,assisted:new Map()})
   if(presentedGoals.current.key!==incidentKey)presentedGoals.current={key:incidentKey,assisted:new Map()}
   // 🔓 19/09: a apresentação da CARREIRA saiu da prévia e foi pra todo mundo, por ordem
@@ -4392,6 +4629,11 @@ function LiveScoreCardBody({ neutro, pausado, homeName, awayName, homeColor, awa
     if (controlledMinute) return
     if (finished) { setMin(93); return }
     if (pausado) { retomaRef.current = true; return } // ⏸️ fica no minuto em que estava (fieldMinute guarda)
+    if(presentationClock){
+      const tick=()=>{const minute=matchPresentationMinute(presentationClock);fieldMinute.current={round:roundKey,half:!!resumeHalf,minute};setMin(Math.round(minute))}
+      tick();const timer=setInterval(tick,40)
+      return()=>clearInterval(timer)
+    }
     if(privateField&&stadiumMatch){
       const same=fieldMinute.current.round===roundKey&&fieldMinute.current.half===!!resumeHalf
       fieldMinute.current={round:roundKey,half:!!resumeHalf,minute:same?fieldMinute.current.minute:resumeHalf?45:0}
@@ -4413,7 +4655,8 @@ function LiveScoreCardBody({ neutro, pausado, homeName, awayName, homeColor, awa
     // 2× e 4× ficavam iguais. E termina EXATO no fim do jogo (nada de liberar o
     // "próxima" antes do apito). Piso de 400ms pra nunca ficar instantâneo.
     const dur = officialFieldWatching?fieldDuration:Math.max(400, roundMs * 0.82)
-    // 🔁 INTERVALO (carreira offline com toggle): se vai pausar aos 45' e AINDA não
+    // 27/11: futebol usa trocas durante a partida. A preferência antiga só continua no basquete; xi2 dos saves permanece válido.
+  // 🔁 INTERVALO (carreira offline com toggle): se vai pausar aos 45' e AINDA não
     // resolveu, o relógio roda 0→45 e trava; depois de resolver (resumeHalf) retoma
     // 45→93. Sem pausa, é 0→93 como sempre. `span` mantém o ritmo proporcional.
     const mesmaParte=fieldMinute.current.round===roundKey&&fieldMinute.current.half===!!resumeHalf
@@ -4440,12 +4683,24 @@ function LiveScoreCardBody({ neutro, pausado, homeName, awayName, homeColor, awa
       if (m >= 93) clearInterval(iv)
     }, 40)
     return () => clearInterval(iv)
-  }, [roundKey, finished, roundMs, pauseAtHalf, resumeHalf, controlledMinute,privateField,fieldDuration,officialFieldWatching, pausado])
+  }, [roundKey, finished, roundMs, pauseAtHalf, resumeHalf, controlledMinute,privateField,fieldDuration,officialFieldWatching, pausado,presentationClock])
   const idiomaOficial=getLang()==='en'
   const apresentarMotorOficial=presidentFieldAccount&&!!elencos?.m2
   const provaOficial=useMemo(()=>!basket&&presidentFieldAccount&&elencos?.m2?prepararReplayOficial(elencos.m2,goals,idiomaOficial):null,[basket,presidentFieldAccount,elencos?.m2,goals,idiomaOficial])
   const relatoOficial=useRelatoPartidaOficial(provaOficial?.valid?provaOficial.relato:null,{id:stadiumMatch?.id??`${roundKey}:${homeName}:${awayName}`,minute:min,minuteMs:officialMinuteMs,paused:atHalf||!!pausado,finished:!!finished||min>=93})
   const done = min >= 93
+  // ⚽🥅 24/11: no motor novo o gol entra no placar pelo relato — e agora a bolinha do golzinho também voa pra rede junto
+  const [golPalco, setGolPalco] = useState<{ side: 'h' | 'a'; key: number } | null>(null)
+  const golsRelato = relatoOficial?.goalCount ?? 0
+  const golsRelatoAntes = useRef(golsRelato)
+  useEffect(() => {
+    const antes = golsRelatoAntes.current; golsRelatoAntes.current = golsRelato
+    if (!relatoOficial || !provaOficial || golsRelato <= antes) return
+    const g = provaOficial.relato.goals[golsRelato - 1]; if (!g) return
+    setGolPalco({ side: g.home ? 'h' : 'a', key: 7000 + golsRelato })
+    const t = setTimeout(() => setGolPalco(null), CHANCE_MS / fieldSpeed)
+    return () => clearTimeout(t)
+  }, [golsRelato]) // eslint-disable-line react-hooks/exhaustive-deps
   // 🛟 no FIM mostra TODOS os gols — o placar do card TEM que bater com o da
   // tabela (antes, gol nos acréscimos além do relógio sumia da tela e o
   // resultado exibido divergia da pontuação: vitória virava empate etc.).
@@ -4639,7 +4894,8 @@ function LiveScoreCardBody({ neutro, pausado, homeName, awayName, homeColor, awa
   // decide quantas cabem é o `roundMs` (11 s no online = 1 por lado; carreira, mais).
   // Os gols continuam sendo os da simulação: a bola entra na rede no MESMO instante
   // em que o placar já mudava. Módulo puro: `chances.ts` (trava `npm run chances`).
-  const chances = useMemo(() => (basket || !cinematic || apresentarMotorOficial) ? [] : chancesDoJogo(sementeDasChances(roundKey, homeName, awayName), goals, incidentRoundMs), [basket, cinematic, apresentarMotorOficial, roundKey, homeName, awayName, goals, incidentRoundMs])
+  // ⚽ 24/11: no motor novo a bola chuta com os lances DO JOGO (defesas e trave do relato oficial) — antes ficava parada no meio
+  const chances = useMemo(() => (basket || !cinematic) ? [] : apresentarMotorOficial ? (provaOficial?.valid ? chancesDoRelato(provaOficial.relato.events) : []) : chancesDoJogo(sementeDasChances(roundKey, homeName, awayName), goals, incidentRoundMs), [basket, cinematic, apresentarMotorOficial, provaOficial, roundKey, homeName, awayName, goals, incidentRoundMs])
   // 📻 RÁDIO LEGENDS (Diego 13/10): uma frase dentro do placar, trocando a cada lance — longe (±3′) de gol e de chance
   // ⚽ 26/10: com a escalação na mão a rádio narra os toques na bola, com o nome de quem encosta nela
   const radioComNomes = !!(elencos?.casa?.length && elencos?.fora?.length)
@@ -4788,10 +5044,15 @@ function LiveScoreCardBody({ neutro, pausado, homeName, awayName, homeColor, awa
   const replayOficialBloqueado=!!provaOficial&&!provaOficial.valid
   const avisoReplay=replayOficialBloqueado?<p role="status">{emIngles?'The saved result was preserved. This older match has no compatible field replay yet.':'O resultado salvo foi preservado. Este jogo antigo ainda não tem reprodução de campo compatível.'}</p>:null
   const estadoEstadio:EstadoPartidaEstadio|null=!replayOficialBloqueado&&stadiumMatch&&presidentFieldAccount&&enhancedCareer&&!basket?{officialNarration:estadoPenaltis?tr(estadoPenaltis.mensagem,estadoPenaltis.mensagemEn):relatoOficial?.narration,officialTeams:[homeName,awayName],officialInput:elencos?.m2,officialMinuteMs,context:stadiumMatch,minute:elencos?.m2?min:minAvisado,period:min>45||resumeHalf?2:1,homeScore:hg,awayScore:ag,homeColor,awayColor,paused:atHalf||!!pausado,finished:fechado&&(!estadoPenaltis||estadoPenaltis.encerrado),chance:!voo&&!fechado&&lance?.roundKey===roundKey?{id:stadiumMatch.id+':chance:'+lance.key,home:lance.side==='h',minute:lance.minute,startedAt:lance.startedAt,speed:lance.speed,plan:lance.plan,clock:lance.clock,outcome:lance.fim}:undefined,goal:voo?{id:stadiumMatch.id+':'+(voo.dentro?Math.max(0,confirmados-1):confirmados),home:voo.side==='h',startedAt:voo.startedAt,speed:voo.speed,plan:voo.plan,clock:voo.clock,minute:fila[voo.dentro?Math.max(0,confirmados-1):confirmados]?.min,name:fila[voo.dentro?Math.max(0,confirmados-1):confirmados]?.name??'',scorerId:fila[voo.dentro?Math.max(0,confirmados-1):confirmados]?.id,assistId:fila[voo.dentro?Math.max(0,confirmados-1):confirmados]?.assistId,assist:fila[voo.dentro?Math.max(0,confirmados-1):confirmados]?.assist,phase:voo.dentro?'confirmed':'shot'}:undefined}:null
+  const publicaNoEstadio=useContext(PublicaEstadioCtx)
   const reportarTempo2D=useCallback((minute:number|null)=>{if(stadiumMatch?.id)publicarTempoCampo2D(stadiumMatch.id,minute)},[stadiumMatch?.id])
+  // O placar usa os eventos oficiais e não espera um movimento invisível.
+  // A fonte mantém o motor/agenda montados para alternar a vista sem perder
+  // trocas, mas só simula/desenha enquanto alguém acompanha o campo.
+  const simularCampoNoFundo=watchingField
   const fonteMapa2D=!!estadoEstadio&&presidentFieldAccount
   const campo2dEl = (c2d||fonteMapa2D) && !replayOficialBloqueado ? (
-    <Campo2D aoVivo={elencos?.m2?.aoVivo} disputaPenaltis={disputaPenaltis} mapOnly={!c2d} mapMatchId={fonteMapa2D?stadiumMatch?.id:undefined} pausado={presidentFieldAccount&&(atHalf||!!pausado)} onSimulationMinute={elencos?.m2&&estadoEstadio?reportarTempo2D:undefined} roundKey={roundKey} minuto={min} roundMs={officialFieldWatching?fieldDuration/.82:roundMs/* 🧊 21/11: vendo o jogo no estádio, o relógio de cima anda no tempo do CAMPO (120 s); o campinho-fonte seguia no tempo da rodada, corria 1 minuto num tranco e congelava até o próximo */} gols={goals} fechado={!!finished || min >= 93}
+    <Campo2D simular={c2d||simularCampoNoFundo} aoVivo={elencos?.m2?.aoVivo} disputaPenaltis={disputaPenaltis} mapOnly={!c2d} mapMatchId={fonteMapa2D?stadiumMatch?.id:undefined} pausado={presidentFieldAccount&&(atHalf||!!pausado)} onSimulationMinute={elencos?.m2&&estadoEstadio?reportarTempo2D:undefined} roundKey={roundKey} minuto={min} roundMs={officialFieldWatching?fieldDuration/.82:roundMs/* 🧊 21/11: vendo o jogo no estádio, o relógio de cima anda no tempo do CAMPO (120 s); o campinho-fonte seguia no tempo da rodada, corria 1 minuto num tranco e congelava até o próximo */} gols={goals} fechado={!!finished || min >= 93}
       casa={lado2d(homeName, homeColor, mascotHome, elencos?.casa, homeEmblem, (min >= 45 && elencos?.fCasa2) || elencos?.fCasa, elencos?.casa2)} fora={lado2d(awayName, awayColor, mascotAway, elencos?.fora, awayEmblem, (min >= 45 && elencos?.fFora2) || elencos?.fFora, elencos?.fora2)}
       tatica={elencos?.m2 ? undefined : [c2dX.taticaDe(homeName), c2dX.taticaDe(awayName)]}
       motorExperimental={elencos?.m2 ? (() => novoMotor2(elencos.m2!, emIngles)) as never : undefined} climaForcado={elencos?.m2?.clima}
@@ -4807,7 +5068,7 @@ function LiveScoreCardBody({ neutro, pausado, homeName, awayName, homeColor, awa
       </div>)}
     </div>
   ) : null
-  const fonteMapaEscondida=!c2d&&campo2dEl?<div hidden aria-hidden="true" data-fonte-campo2d-mapa>{campo2dEl}</div>:null
+  const fonteMapaEscondida=!c2d&&campo2dEl?<div hidden aria-hidden="true" data-fonte-campo2d-mapa data-simulacao-suspensa={!simularCampoNoFundo}>{campo2dEl}</div>:null
   const campo2dComTelao = c2d&&campo2dEl ? <>{campo2dEl}{golsDo2D}{abaixoDosGols}<GiroDaRodada doCampo cinema={cinematic} /></> : null
   // 🏀🗺️ 18/11: o MESMO jogo vai pra arena do mapa (aba Clube) — placar cinema ou quadra, tanto faz: é o mesmo roteiro
   const quadraMapa = basket && planoBB && stadiumMatch ? (() => {
@@ -4831,7 +5092,7 @@ function LiveScoreCardBody({ neutro, pausado, homeName, awayName, homeColor, awa
       {quadraMapa}{abaixoDosGols}<GiroDaRodada doCampo cinema={cinematic} />
     </>
   }
-  if (campo2dComTelao) return <>{avisoReplay}{estadoEstadio&&<PublicarPartidaEstadio state={estadoEstadio}/>} {campo2dComTelao}{penaltyPanel}</>
+  if (campo2dComTelao) return <>{avisoReplay}{estadoEstadio&&publicaNoEstadio&&<PublicarPartidaEstadio state={estadoEstadio} simularCampo={simularCampoNoFundo}/>} {campo2dComTelao}{penaltyPanel}</>
   if (cinematic) return <>{fonteMapaEscondida}{quadraMapa}<OnlineScorePresentation enhanced={enhancedOnline || (privatePreview && enhancedCareer)}
     big={grande} result={grande ? resultado : null}
     homeName={homeName} awayName={awayName} homeColor={homeColor} awayColor={awayColor}
@@ -4899,6 +5160,7 @@ function LiveScoreCardBody({ neutro, pausado, homeName, awayName, homeColor, awa
     // 🎬 a bola do GOL sai no minuto do gol (`voo`) e o resto da festa só depois que
     //    ela entra — o `voo` fica até a rede parar de balançar (ver GOL_ENTRA_MS)
     palco={voo ? { side: voo.side, speed:voo.speed, clock:voo.clock, impactMs:voo.plan?.durationMs, shotStartMs:voo.plan?.sequence?.shotStartMs, fim: 'gol', key: voo.key, veredito: vereditoDaChance('gol', emIngles) }
+      : golPalco ? { side: golPalco.side, speed: fieldSpeed, fim: 'gol', key: golPalco.key, veredito: vereditoDaChance('gol', emIngles) }
       : lance ? { side: lance.side, speed:lance.speed, clock:lance.clock, impactMs:lance.plan?.durationMs, shotStartMs:lance.plan?.sequence?.shotStartMs, fim: lance.fim, key: lance.key, veredito: lance.plan?.finishing?.surface==='travessao'?tr('NO TRAVESSÃO!','OFF THE CROSSBAR!'):vereditoDaChance(lance.fim, emIngles) } : null}
     stamp={`${goalStamp}${last ? ` ${last.name} ${minTxt(last.min)}′` : ''}${lanceUltimo ? ` — ${lanceUltimo}` : ''}`}
     // 🎙️ enquanto a chance está na tela, o texto dela ganha do apito inicial/intervalo
@@ -4916,12 +5178,12 @@ function LiveScoreCardBody({ neutro, pausado, homeName, awayName, homeColor, awa
       }} />
     )}
     {avisoReplay}
-    {estadoEstadio&&<PublicarPartidaEstadio state={estadoEstadio}/>/* 26/10 (Diego): saiu o "⚽ ACOMPANHAR NO ESTÁDIO" de baixo do placar — o mapa continua recebendo o jogo */}
+    {estadoEstadio&&publicaNoEstadio&&<PublicarPartidaEstadio state={estadoEstadio} simularCampo={simularCampoNoFundo}/>/* 26/10 (Diego): saiu o "⚽ ACOMPANHAR NO ESTÁDIO" de baixo do placar — o mapa continua recebendo o jogo */}
     {abaixoDosGols}
    </>
   return (<>
     {fonteMapaEscondida}{quadraMapa}
-    <div style={{ ...box(classico ? '#FFF4D6' : '#fff'), overflow: 'hidden', marginBottom: 10, position: 'relative', ...(basket ? { color: INK } : null) /* 🏀 17/11: no fundo escuro do visual novo os nomes das cestas herdavam o creme e sumiam */ }}>
+    <div data-cena-host="" /* 🎬 01/12: a final e o campeão em 3D entram neste quadro */ style={{ ...box(classico ? '#FFF4D6' : '#fff'), overflow: 'hidden', marginBottom: 10, position: 'relative', ...(basket ? { color: INK } : null) /* 🏀 17/11: no fundo escuro do visual novo os nomes das cestas herdavam o creme e sumiam */ }}>
       <style>{'@keyframes coPulse{0%{box-shadow:0 0 0 0 rgba(255,91,77,.6)}70%{box-shadow:0 0 0 7px rgba(255,91,77,0)}100%{box-shadow:0 0 0 0 rgba(255,91,77,0)}}@keyframes coGoalFlash{0%{opacity:0}14%{opacity:.32}100%{opacity:0}}@keyframes coBump{0%{transform:scale(1)}28%{transform:scale(1.4)}60%{transform:scale(.9)}100%{transform:scale(1)}}@keyframes coFade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}@keyframes coBanner{0%{opacity:0;transform:translateY(-6px)}100%{opacity:1;transform:none}}@keyframes goalsScroll{0%{transform:translateY(0)}100%{transform:translateY(-50%)}}@keyframes coCarimba{0%{opacity:0;transform:scale(2.9) rotate(-24deg)}16%{opacity:1;transform:scale(.9) rotate(-8deg)}26%{transform:scale(1.05) rotate(-8deg)}34%{transform:scale(1) rotate(-8deg)}74%{opacity:1;transform:scale(1) rotate(-8deg)}100%{opacity:0;transform:scale(1.35) rotate(-8deg)}}' + CARIMBO_KEYFRAMES}</style>
       {classico && <div style={{ position: 'absolute', top: 8, left: 8, zIndex: 3, background: INK, color: GOLD, fontSize: 9.5, fontWeight: 900, ...OSWALD, padding: '2px 7px', borderRadius: 6, letterSpacing: 0.5 }}>{tr('🥊 CLÁSSICO', '🥊 DERBY')}</div>}
       {/* 🎨 topo agora acumula os dois papéis (Diego 15/08): narração (apito
@@ -4976,7 +5238,7 @@ function LiveScoreCardBody({ neutro, pausado, homeName, awayName, homeColor, awa
 }
 
 // wrapper da CARREIRA: resolve cores por técnico e passa pro placar compartilhado.
-function MyMatchCard({ pausado, m, youName, finished, col, colors, roundKey, roundMs = ROUND_MS, pauseAtHalf, onReachHalf, resumeHalf, onMinuteChange, stadiumMatch, semCarimbo }: { pausado?: boolean; m: SimMatch; youName: string; finished?: boolean; col: FCol; colors?: Record<number, FCol>; roundKey: number; roundMs?: number; pauseAtHalf?: boolean; onReachHalf?: () => void; resumeHalf?: boolean; onMinuteChange?: (minute:number)=>void; stadiumMatch?:ContextoPartidaEstadio; semCarimbo?: boolean }) {
+function MyMatchCard({ displayMinute, pausado, m, youName, finished, col, colors, roundKey, roundMs = ROUND_MS, pauseAtHalf, onReachHalf, resumeHalf, onMinuteChange, stadiumMatch, semCarimbo }: { displayMinute?:number; pausado?: boolean; m: SimMatch; youName: string; finished?: boolean; col: FCol; colors?: Record<number, FCol>; roundKey: number; roundMs?: number; pauseAtHalf?: boolean; onReachHalf?: () => void; resumeHalf?: boolean; onMinuteChange?: (minute:number)=>void; stadiumMatch?:ContextoPartidaEstadio; semCarimbo?: boolean }) {
   const iAmHome = m.h === youName
   const oppId = iAmHome ? m.aId : m.hId
   const oppCol = colors?.[oppId]?.solid ?? '#3A7CA5'
@@ -4989,7 +5251,7 @@ function MyMatchCard({ pausado, m, youName, finished, col, colors, roundKey, rou
     const actual = result.gols.map(g => JSON.stringify([g.home, g.nome, g.min])).sort()
     return result.placar[0] === m.hg && result.placar[1] === m.ag && JSON.stringify(actual) === JSON.stringify(expected)
   }, [m.m2, m.hg, m.ag, m.goals])
-  return <><LiveScoreCard enhancedCareer stadiumMatch={officialSafe?stadiumMatch:undefined} onMinuteChange={onMinuteChange} homeName={m.h} awayName={m.a} homeColor={iAmHome ? col.solid : oppCol} awayColor={iAmHome ? oppCol : col.solid}
+  return <><LiveScoreCard displayMinute={displayMinute} enhancedCareer stadiumMatch={officialSafe?stadiumMatch:undefined} onMinuteChange={onMinuteChange} homeName={m.h} awayName={m.a} homeColor={iAmHome ? col.solid : oppCol} awayColor={iAmHome ? oppCol : col.solid}
     youIsHome={iAmHome} goals={m.goals} roundKey={roundKey} roundMs={roundMs} finished={finished} pausado={pausado} pauseAtHalf={pauseAtHalf} onReachHalf={onReachHalf} resumeHalf={resumeHalf} elencos={{ casa: m.hxi, fora: m.axi, fCasa: m.hf, fFora: m.af, casa2: m.hxi2, fora2: m.axi2, fCasa2: m.hf2, fFora2: m.af2, m2: m.m2 }} semCarimbo={semCarimbo} />{stadiumMatch&&!officialSafe&&<p role="status">A reprodução 3D desta partida está indisponível: os dados de movimento não incluem todos os eventos oficiais.</p>}</>
 }
 
@@ -5064,8 +5326,8 @@ export function FaixaPlacarEstadio({matchId,...props}:Parameters<typeof FaixaPla
  const presentation=match?{min:match.minute,fim:match.finished,hg:match.homeScore,ag:match.awayScore}:{}
  return <FaixaPlacarMini {...props} {...presentation}/>
 }
-function PlacarQueEncolhe({ pausado, m, youName, finished, col, colors, roundKey, roundMs, pauseAtHalf, onReachHalf, resumeHalf, onMinuteChange, topo, escondido, onEncolheu, stadiumMatch, semCarimbo }: {
-  pausado?: boolean
+function PlacarQueEncolhe({ displayMinute, pausado, m, youName, finished, col, colors, roundKey, roundMs, pauseAtHalf, onReachHalf, resumeHalf, onMinuteChange, topo, escondido, onEncolheu, stadiumMatch, semCarimbo }: {
+  displayMinute?: number; pausado?: boolean
   m: SimMatch; youName: string; finished?: boolean; col: FCol; colors?: Record<number, FCol>; roundKey: number; roundMs?: number
   pauseAtHalf?: boolean; onReachHalf?: () => void; resumeHalf?: boolean; onMinuteChange?: (minute: number) => void
   topo: number; escondido?: boolean; onEncolheu: (v: boolean) => void; stadiumMatch?:ContextoPartidaEstadio; semCarimbo?: boolean
@@ -5086,7 +5348,7 @@ function PlacarQueEncolhe({ pausado, m, youName, finished, col, colors, roundKey
   return (
     <>
       <div ref={caixa} className="ll-cx-placar">
-        <MyMatchCard stadiumMatch={stadiumMatch} m={m} youName={youName} finished={finished} col={col} colors={colors} roundKey={roundKey}
+        <MyMatchCard displayMinute={displayMinute} stadiumMatch={stadiumMatch} m={m} youName={youName} finished={finished} col={col} colors={colors} roundKey={roundKey}
           roundMs={roundMs} pausado={pausado} pauseAtHalf={pauseAtHalf} onReachHalf={onReachHalf} resumeHalf={resumeHalf} onMinuteChange={reportar} semCarimbo={semCarimbo} />
       </div>
       {fora && !escondido && (
@@ -5188,7 +5450,7 @@ function HalftimeBanner({ mgr, baseXIids, baseTactic, homeName, awayName, homeG,
                 de sempre (+ a atual, se for conta nova). Aqui é sempre a CONTA do
                 motor (sem maquiagem: intervalo é ajuste rápido). */}
             {((): FormationKey[] => {
-              const base = ['4-3-3', '4-4-2', '4-5-1', '3-4-3z', '5-3-2'] as FormationKey[]
+              const base = ['4-3-3', '4-4-2', '4-5-1', '3-4-3z', '3-5-2z', '5-3-2'] as FormationKey[]
               if (!quinze15) return base
               const nomeT = escStH.careerTecnicos?.[mgr.teamName]
               const tt = nomeT ? tecnicoPorNome(nomeT) : undefined
@@ -5654,6 +5916,7 @@ type EstatUI = {
 type CareerSquadTarget = 'overview' | 'formation' | 'reserves' | 'staff'
 type CareerSquadRequest = { target: CareerSquadTarget; revision: number }
 function ElencoField({ navigationRequest, mgr, col, xiIds, xi, goals, assists, selId, onTap, seasonNo, contratosOn, olheiros, overTodos, condicao, estat, antesFolha, dicaTrocaNoTopo }: { /** 📋 Liga Draft: o overall de todo jogador do elenco aparece sempre */ overTodos?: boolean; mgr: Manager; col: FCol; xiIds: Set<string>; xi?: WonCard[]; goals?: Record<string, number>; assists?: Record<string, number>; selId: string | null; onTap?: (id: string) => void; seasonNo?: number; contratosOn?: boolean; olheiros?: boolean; condicao?: CondicaoUI; estat?: EstatUI; antesFolha?: React.ReactNode; dicaTrocaNoTopo?: boolean; navigationRequest?: CareerSquadRequest }) {
+  const { state: stEl } = useEsc()
   const visualV2 = useCareerVisualV2()
   // 🧹 ENXUGADA (Diego 14/09: *"tá com muita informação desnecessária"*): o texto
   // longo do preparador só abre no "?" — quem já sabe a regra nunca mais lê.
@@ -5670,6 +5933,8 @@ function ElencoField({ navigationRequest, mgr, col, xiIds, xi, goals, assists, s
   const elencoNovo = useElencoNovo()
   const larga = useTelaLarga() && elencoNovo
   const [abaLista, setAbaLista] = useState<'tit' | 'res' | 'saf'>('tit')
+  // 🚫🏢 28/11 (Diego): carreira online sem SAF — nem a aba aparece
+  const semSaf = !!useEsc().state.co2
   // 🏛️🌱 AS PÍLULAS VIRARAM DESTINO (Diego 18/09, pegou AO VIVO na live do Futpoint:
   // *"hoje quando apertava nessas pílulas tava jogando pro final da tela sem nada"*).
   // Elas nasceram em 18/09 como ATALHO — só rolavam a tela até a caixa lá no pé. Num
@@ -5766,7 +6031,7 @@ function ElencoField({ navigationRequest, mgr, col, xiIds, xi, goals, assists, s
       : ['linear-gradient(150deg,#DBD1B5,#B2A583)', INK]
     return <span style={{ ...OSWALD, flex: 'none', fontWeight: 700, fontSize: chipMenor ? 8.5 : 9.5, border: `1.5px solid ${INK}`, borderRadius: 6, padding: chipMenor ? '0 3px' : '0 5px', background: g, color: ink2, lineHeight: '13px' }}>{c.lo}–{c.hi}</span>
   }
-  const salaryOn = (seasonNo ?? 1) >= 4 // 🔓 salário/folha só aparecem a partir da 4ª temporada
+  const salaryOn = !!stEl.oficial || (seasonNo ?? 1) >= 4 // 🔓 salário/folha só aparecem a partir da 4ª temporada
   const sel = selId ? mgr.squad.find(c => c.id === selId) ?? null : null
   // acende como alvo: mesma posição e pelo menos um dos dois é titular — ou seja,
   // titular↔reserva (entra no time) E titular↔titular (troca de lado no campo).
@@ -5788,7 +6053,6 @@ function ElencoField({ navigationRequest, mgr, col, xiIds, xi, goals, assists, s
   // (losango, alas, líbero…) com FAIXAS FIXAS — goleiro, zaga e ataque sempre na
   // mesma altura, só o miolo redistribui (padrão do Diego, mockup campinhos-v5).
   // Sem a trava, nada disto roda e o campinho fica byte a byte como era.
-  const { state: stEl } = useEsc() // só leitura: ficha do técnico + folha com ele
   const quinze = useFormacoes15() && stEl.onlineMode !== 'online' // 🎽 online segue com as 5
   // 🪽 07/11 (Diego: "coloque 352 na liga draft"): na Liga Draft (e no Bafo, 22/11: "aperta 3-5-2 mas tá fazendo 5-3-2") o 3-5-2 é o 5-3-2 com os laterais subindo como alas — só o desenho
   const fView = quinze || ((stEl.minhaLigaDraft || stEl.bafo2) && mgr.formation === '5-3-2' && mgr.formationView === '3-5-2') ? formacaoAtual(mgr) : null
@@ -5979,7 +6243,7 @@ function ElencoField({ navigationRequest, mgr, col, xiIds, xi, goals, assists, s
     const g = condicao && !sel.fake ? pctBarra(condicao.gas[sel.id] ?? 100) : null
     const gasValorSal = [
       ...(g != null ? [dadoSel(tr('GÁS', 'ENERGY'), `${g}%`, corBarra(condicao!.gas[sel.id] ?? 100))] : []),
-      ...(salaryOn ? [dadoSel(tr('VALOR', 'VALUE'), String(sel.paid ?? 0), '#FFE79A'), dadoSel(tr('SAL.', 'WAGE'), String(Math.round((sel.paid ?? 0) / 10)), '#FFE79A')] : []),
+      ...(salaryOn ? [dadoSel(tr('VALOR', 'VALUE'), String(stEl.oficial ? valorOficial(stEl, sel) : sel.paid ?? 0), '#FFE79A'), dadoSel(tr('SAL.', 'WAGE'), String(salaryOfCard(sel)), '#FFE79A')] : []),
     ]
     // 🔢 O TOTAL É SEMPRE NO SEU CLUBE, não a carreira do cara no futebol: o jogo
     // só anota elenco de humano, então jogo feito em outro time não entra. Ele
@@ -6113,7 +6377,7 @@ function ElencoField({ navigationRequest, mgr, col, xiIds, xi, goals, assists, s
         <span style={{ fontSize: 17 }}>💸</span>
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: 'block', fontWeight: 900, fontSize: 11.5, ...OSWALD, color: '#fff', letterSpacing: 0.3 }}>{tr('FOLHA DO TIME', 'TEAM PAYROLL')}</span>
-          <span style={{ display: 'block', fontSize: 8.5, fontWeight: 700, color: 'rgba(255,255,255,.55)' }}>{tr('cobrada no fim da temporada · piso ÷ 10 por jogador', 'charged at the end of the season · floor ÷ 10 per player')}{salTec + salPrep > 0 ? (salPrep > 0 && salTec > 0 ? tr(' · + a comissão', ' · + the staff') : salPrep > 0 ? tr(' · + o preparador', ' · + the fitness coach') : tr(' · + o técnico', ' · + the coach')) : ''}</span>
+          <span style={{ display: 'block', fontSize: 8.5, fontWeight: 700, color: 'rgba(255,255,255,.55)' }}>{stEl.oficial ? ((seasonNo ?? 1) < 4 ? tr('Previsão: cobrança a partir da 4ª temporada. Agora: zero.', 'Forecast: charges start in season 4. Currently: zero.') : tr('Cobrança anual · referência contratual por atleta', 'Annual charge · contract reference per player')) : tr('cobrada no fim da temporada · piso ÷ 10 por jogador', 'charged at the end of the season · floor ÷ 10 per player')}{salTec + salPrep > 0 ? (salPrep > 0 && salTec > 0 ? tr(' · + a comissão', ' · + the staff') : salPrep > 0 ? tr(' · + o preparador', ' · + the fitness coach') : tr(' · + o técnico', ' · + the coach')) : ''}</span>
         </span>
         <span style={{ textAlign: 'right', flexShrink: 0 }}>
           <span style={{ display: 'block', fontWeight: 900, fontSize: 17, ...OSWALD, color: '#E7503A', lineHeight: 1 }}>{folha}</span>
@@ -6200,7 +6464,7 @@ function ElencoField({ navigationRequest, mgr, col, xiIds, xi, goals, assists, s
       <div id={ID_TITULARES} style={{ display: 'flex', gap: 5, marginBottom: 7 }}>
         {abaBtn('tit', `⭐ ${tr('TITULARES', 'STARTERS')} (${titulares.length})`)}
         {abaBtn('res', `🔁 ${tr('RESERVAS', 'SUBS')} (${reservasProprias}/${tetoBanco})`)}
-        {abaBtn('saf', `🏢 SAF (${emprestados})`)}
+        {!semSaf && abaBtn('saf', `🏢 SAF (${emprestados})`)}
       </div>
       <div style={{ background: '#F4ECD6', border: `3px solid ${INK}`, borderRadius: 13, padding: larga ? 9 : 6, boxShadow: `3px 3px 0 ${INK}` }}>
         {cabecalhoTabela}
@@ -6246,7 +6510,7 @@ function ElencoField({ navigationRequest, mgr, col, xiIds, xi, goals, assists, s
           <p style={{ fontSize: 13.5, fontWeight: 900, ...OSWALD, color: sel ? GREEN : INK, margin: 0, lineHeight: 1.2 }}>
             {getLang() === 'en'
               ? (sel ? <>🔁 Swap <b>{sel.name}</b> for which {POS_LABEL[sel.pos].toLowerCase().replace(/s$/, '')}? Tap a highlighted one 👇</> : <>🔁 Make your swaps here: tap one player, then the other.</>)
-              : sel ? <>🔁 Trocar <b>{sel.name}</b> por qual {POS_LABEL[sel.pos].toLowerCase()}? Toque um aceso 👇</> : <>🔁 Faça suas trocas aqui: toque num jogador e depois no outro.</>}
+              : sel ? <>🔁 Trocar <b>{sel.name}</b> por qual {({ GOL: 'goleiro', LAT: 'lateral', ZAG: 'zagueiro', MEI: 'meia', ATA: 'atacante' } as Record<string, string>)[sel.pos] ?? POS_LABEL[sel.pos].toLowerCase()}? Toque um aceso 👇</> : <>🔁 Faça suas trocas aqui: toque num jogador e depois no outro.</>}
           </p>
           {!sel && <p style={{ fontSize: 11, fontWeight: 700, color: '#5a5647', margin: '3px 0 0' }}>{tr('Vale do próximo jogo em diante.', 'Applies from the next match on.')}</p>}
         </div>
@@ -6521,11 +6785,11 @@ function ElencoField({ navigationRequest, mgr, col, xiIds, xi, goals, assists, s
 }
 // 📤 Compartilhar elenco: gera a arte aprovada (header na cor do time + campinho
 // + listas com gols/valor + rodapé) e abre o compartilhar nativo do celular.
-function ShareElencoBtn({ mgr, col, xi, xiIds, goals, divName, tablePos, seasonNo, coins, titles }: {
+function ShareElencoBtn({ mgr, col, xi, xiIds, goals, divName, tablePos, seasonNo, coins, titles, moment }: {
   mgr: Manager; col: FCol; xi: WonCard[]; xiIds: Set<string>; goals: Record<string, number>
-  divName: string; tablePos: number; seasonNo: number; coins: number; titles: number
+  divName: string; tablePos: number; seasonNo: number; coins: number; titles: number; moment?:CareerMoment
 }) {
-  const [busy, setBusy] = useState(false)
+  const [busy, setBusy] = useState(false),[shareError,setShareError]=useState(false)
   // 🧑 a MESMA regra do campinho (`useLegendPresentation`): se a pessoa vê o
   // rosto da lenda na tela, a imagem compartilhada sai com rosto também.
   // ⚠️ Tem que ser ESTE hook, não o `useOnlinePreview` daqui de cima — aquele é
@@ -6533,7 +6797,7 @@ function ShareElencoBtn({ mgr, col, xi, xiIds, goals, divName, tablePos, seasonN
   const rostosOn = useLegendPresentation()
   const go = async () => {
     if (busy) return
-    setBusy(true)
+    setBusy(true);setShareError(false)
     try {
       const g = (c: WonCard) => goals[c.id] ?? 0
       const of = (pos: Sector) => xi.filter(c => c.pos === pos)
@@ -6550,22 +6814,23 @@ function ShareElencoBtn({ mgr, col, xi, xiIds, goals, divName, tablePos, seasonN
       // brilho) pra imagem compartilhada também — igual à aba Elenco.
       const perk = myApoioPerk()
       await shareElenco({
+        moment:moment?{title:tr(...moment.title),detail:tr(...moment.detail)}:undefined,
         teamName: mgr.teamName + apoioSelo(), divName, tablePos, seasonNo, formation: mgr.formation,
         titles, squadValue: mgr.squad.reduce((s2, c) => s2 + (c.paid ?? 0), 0), coins,
         color: col.solid, tierGrad: perk?.grad, tierHolo: perk?.holo ?? 0, fieldRows, reservas,
         // 🛡️👕 nome LIMPO (chave do escudo/mascote) e o manto medido do clube
         teamRaw: mgr.teamName, manto: meuManto(), rostos: rostosOn,
       })
-    } finally { setBusy(false) }
+    } catch {setShareError(true)} finally { setBusy(false) }
   }
   return (
     <div style={{ marginBottom: 12 }}>
       <button onClick={go} disabled={busy}
         style={{ width: '100%', border: `3px solid ${INK}`, borderRadius: 12, padding: '12px 8px', fontWeight: 900, fontSize: 15, ...OSWALD, background: 'linear-gradient(180deg,#FFE07A,#F5B301)', boxShadow: `4px 4px 0 0 ${INK}`, cursor: 'pointer', color: INK }}>
-        {busy ? tr('🎨 Gerando a arte…', '🎨 Building the image…') : tr('📤 COMPARTILHAR MEU ELENCO', '📤 SHARE MY SQUAD')}
+        {busy ? tr('🎨 Gerando a arte…', '🎨 Building the image…') : (moment?tr('📤 COMPARTILHAR ESTE MOMENTO','📤 SHARE THIS MOMENT'):tr('📤 COMPARTILHAR MEU ELENCO', '📤 SHARE MY SQUAD'))}
       </button>
-      <p style={{ fontFamily: 'Arial, sans-serif', fontSize: 10, fontWeight: 700, color: 'rgba(0,0,0,0.5)', textAlign: 'center', marginTop: 5 }}>
-        {tr('gera a imagem do teu time — mostra teu elenco e marca a gente! 📲 @leilaolegendscom', 'builds your team image — show off your squad and tag us! 📲 @leilaolegendscom')}
+      <p className="ll-share-cap" style={{ fontFamily: 'Arial, sans-serif', fontSize: 10, fontWeight: 700, color: 'rgba(0,0,0,0.5)', textAlign: 'center', marginTop: 5 }}>
+        {shareError?tr('Não foi possível gerar a imagem. Tente novamente.','The image could not be generated. Try again.'):moment?tr(...moment.detail):tr('gera a imagem do teu time — mostra teu elenco e marca a gente! 📲 @leilaolegendscom', 'builds your team image — show off your squad and tag us! 📲 @leilaolegendscom')}
       </p>
     </div>
   )
@@ -6648,7 +6913,7 @@ function CartaTecnico({ nome, mostraFaixa, misterio }: { nome: string; mostraFai
           <span key={f} style={{ ...OSWALD, fontWeight: 800, fontSize: 9.5, border: `2px solid ${INK}`, borderRadius: 8, padding: '2px 7px', background: 'rgba(255,255,255,.85)', color: INK }}>{f}</span>
         ))}
       </div>
-      <p style={{ fontSize: 9, fontWeight: 700, opacity: .75, margin: '5px 0 0', lineHeight: 1.35 }}>{catTecRotulo(t.div)} = {ficha.formacoes.length} {getLang() === 'en' ? (ficha.formacoes.length > 1 ? 'systems' : 'system') : `esquema${ficha.formacoes.length > 1 ? 's' : ''}`} — {tr('as formações que ele usa de verdade.', 'the formations he really uses.')}</p>
+      <p style={{ fontSize: 9, fontWeight: 700, opacity: .75, margin: '5px 0 0', lineHeight: 1.35 }}>{catTecRotulo(t.div)} = {ficha.formacoes.length} {getLang() === 'en' ? (ficha.formacoes.length > 1 ? 'systems' : 'system') : `esquema${ficha.formacoes.length > 1 ? 's' : ''}`} — {tr('repertório disponível no jogo.', 'available systems in the game.')}</p>
     </div>
   )
 }
@@ -6789,7 +7054,7 @@ function MeuTecnicoBox({ mgr }: { mgr: Manager }) {
       <p style={{ ...OSWALD, fontWeight: 900, fontSize: 9.5, letterSpacing: .7, color: '#8a8266', margin: '0 0 6px', textTransform: 'uppercase' }}>{tr('🧢 Técnico', '🧢 Head coach')}</p>
       {nome ? (
         <>
-          <CartaTecnico nome={nome} mostraFaixa />
+          <CartaTecnico nome={nome} mostraFaixa /><CareerCoachFit manager={mgr}/>
           <p style={{ fontSize: 10, fontWeight: 800, color: '#5a5647', margin: '6px 2px 0', textAlign: 'center' }}>
             💰 {tr('valor', 'value')} {valor || '—'} · 💸 {tr('salário', 'salary')} {Math.round(valor / 10)}/{tr('temporada', 'season')} · 📝 {tr('contrato', 'contract')}: {fim != null ? (falta > 0 ? (getLang() === 'en' ? `${falta} season${falta > 1 ? 's' : ''} left` : `falta${falta > 1 ? 'm' : ''} ${falta} temporada${falta > 1 ? 's' : ''}`) : tr('VENCIDO', 'EXPIRED')) : '—'}
             {fim != null && falta <= 0 ? <b style={{ color: '#C2452F' }}> {tr('(VENCIDO — decida na janela de contratos)', '(EXPIRED — decide in the contracts window)')}</b> : null}
@@ -6798,7 +7063,7 @@ function MeuTecnicoBox({ mgr }: { mgr: Manager }) {
       ) : (
         <div style={{ border: `3px dashed ${INK}`, borderRadius: 14, background: '#FBF6E8', padding: '10px 12px' }}>
           <p style={{ fontWeight: 900, fontSize: 12, ...OSWALD, margin: 0 }}>{tr('Você ainda não tem técnico', 'You don\'t have a coach yet')}</p>
-          <p style={{ fontSize: 10, fontWeight: 700, color: '#5a5647', margin: '3px 0 0', lineHeight: 1.4 }}>{getLang() === 'en' ? <>Without a coach you only play <b>4-3-3</b> and <b>4-4-2</b>. To get one: in the window before the auction, tab <b>🕵️ Scout</b>, mark a coach and fight for him at the auction.</> : <>Sem técnico você joga só no <b>4-3-3</b> e no <b>4-4-2</b>. Pra ter um: na janela antes do leilão, aba <b>🕵️ Sondar</b>, marque um técnico e brigue por ele no pregão.</>}</p>
+          <p style={{fontSize:12}}>{tr('Sem técnico, você mantém o esquema atual. Se faltar gente para montá-lo, as opções de emergência aparecem no seletor. Sonde um técnico no Mercado para liberar outras formações.','Without a coach you keep the current formation. If you cannot field it, emergency options appear in the selector. Scout a coach in Market to unlock other formations.')}</p><CareerCoachFit manager={mgr}/>
         </div>
       )}
     </div>
@@ -6815,8 +7080,9 @@ function useJanelaNovaOn(): boolean {
 }
 // 🕵️ os clubes da SUA série — a conta ÚNICA do Sondar e do Mercado (bots da sua divisão + rivais escolhidos + times de fundo, que
 // vêm da receita da pirâmide). Era copiada nas duas telas; a confirmação do leilão e a virada da janela nova leem a mesma.
-type ClubeSerie = { teamName: string; squad: WonCard[]; fundo?: boolean }
+type ClubeSerie = { teamName: string; squad: WonCard[]; fundo?: boolean; amigo?: boolean }
 function clubesDaSerie(state: EscState, mundo: ReturnType<typeof buildPyramid>, divAtual: DivTec): ClubeSerie[] {
+  if(state.oficial||gestaoAtiva(state))return clubesNacionaisDoMercado(state)
   const pl = state.careerPlacements ?? {}
   const fundoSquad = new Map((mundo[divAtual as Div] ?? []).filter(t => t.teamId < 0).map(t => [t.name, t.squad as unknown as WonCard[]]))
   const rivaisTime = new Set((state.careerRivals ?? []).map(r => newestTeamName(r.team)))
@@ -6828,6 +7094,8 @@ function clubesDaSerie(state: EscState, mundo: ReturnType<typeof buildPyramid>, 
     if (dm !== divAtual && !m.auctionOnly && !rivaisTime.has(newestTeamName(m.teamName))) continue
     vistos.add(m.teamName); out.push({ teamName: m.teamName, squad: m.squad as WonCard[] })
   }
+  // 🕵️ 27/11 carreira online: os clubes dos AMIGOS (qualquer divisão) — só o reserva deles pode ser sondado (`reservaDeAmigoCo2`)
+  if (state.co2) for (const m of state.managers) if (m.isHuman && m.id !== state.managers[state.youIdx]?.id) { vistos.add(m.teamName); out.push({ teamName: m.teamName, squad: m.squad as WonCard[], amigo: true }) }
   for (const [k, v] of Object.entries(pl)) {
     if (v !== divAtual || /^m\d+$/.test(k)) continue
     const nome = newestTeamName(k)
@@ -6859,7 +7127,7 @@ function alvosDeOlho(state: EscState, clubes: ClubeSerie[], divAtual: DivTec, ol
     if (noClube || semClube) out.tec = d.tec
   }
   if (d.jog && jogadorOn) for (const c of clubes) {
-    const x = c.squad.find(k => !ehFake(k) && !k.cria && !k.emprestado && `${k.name}|${k.club}|${k.year}` === d.jog!.chave && contratoCpuFalta(k.id, state.seed, sn) <= 0 && sondarLiberado(k, olheiroTier))
+    const x = c.squad.find(k => !ehFake(k) && !k.cria && !k.emprestado && `${k.name}|${k.club}|${k.year}` === d.jog!.chave && (contratoAtletaFalta({...state,seasonNo:sn},k) <= 0 || reservaTransferivelOficial(state,c.squad,k,state.managers.find(m=>m.teamName===c.teamName)?.formation) || (!!c.amigo && !!reservaDeAmigoCo2(state, k.id))) && sondarLiberado(k, olheiroTier))
     if (x) { out.jog = { card: x, clube: c }; break }
   }
   return out
@@ -6918,7 +7186,7 @@ export function ConfirmaLeilao({ mgr, onIr, onMercado }: { mgr: Manager; onIr: (
       {vao.map(c => item(`v:${c.id}`, c.pos, c.name, tr('✔ vai a leilão — você pode recomprar', '✔ goes to auction — you can buy back'), true))}
       {ficam.map(f => item(`f:${f.card.id}`, f.card.pos, f.card.name, `🔒 ${tr('não vai', 'stays')}: ${motivoNaoListarTxt(f.motivo)}`, false))}
       {!vao.length && !ficam.length && vazio(sn + 1 < 3 ? tr('Ninguém — a venda libera na 3ª temporada.', 'Nobody — selling unlocks in season 3.') : tr('Ninguém. Seu elenco segue inteiro.', 'Nobody. Your squad stays whole.'))}
-      <p style={{ fontSize: 10.5, fontWeight: 700, color: '#5a5647', margin: '8px 0 10px', lineHeight: 1.4 }}>{tr('As cartas novas do leilão vêm como sempre. Se tiver contrato vencendo, a tela de 📝 Contratos abre antes do pregão.', 'The new auction cards come as always. If a contract is ending, the 📝 Contracts screen opens before the auction.')}</p>
+      <p style={{ fontSize: 10.5, fontWeight: 700, color: '#5a5647', margin: '8px 0 10px', lineHeight: 1.4 }}>{state.co2 ? tr('Na carreira online: você resolve os 📝 Contratos, fecha a sua temporada e o dono abre o leilão de todos.', 'In the online career: you sort your 📝 Contracts, close your season and the owner opens everyone’s auction.') : tr('As cartas novas do leilão vêm como sempre. Se tiver contrato vencendo, a tela de 📝 Contratos abre antes do pregão.', 'The new auction cards come as always. If a contract is ending, the 📝 Contracts screen opens before the auction.')}</p>
       <button onClick={onIr} style={{ width: '100%', border: `3px solid ${INK}`, borderRadius: 14, padding: 13, fontWeight: 900, fontSize: 15, background: GOLD, color: INK, boxShadow: `4px 4px 0 0 ${INK}`, cursor: 'pointer', ...OSWALD, marginBottom: onMercado ? 9 : 0 }}>{tr('🔨 Ir pro leilão agora', '🔨 Go to the auction now')}</button>
       {onMercado && <button onClick={onMercado} style={{ width: '100%', border: `3px solid ${INK}`, borderRadius: 14, padding: 11, fontWeight: 900, fontSize: 14, background: '#fff', color: INK, boxShadow: `3px 3px 0 0 ${INK}`, cursor: 'pointer', ...OSWALD }}>{tr('🛒 Voltar pro Mercado e mexer', '🛒 Back to the Market to change')}</button>}
     </div>
@@ -6950,8 +7218,12 @@ function useAplicaDeOlho(mgr: Manager | undefined, on: boolean): boolean {
 // 1 jogador por janela, só quem fica sem contrato, olheiro pela categoria, carta virada). O que a aba acrescenta: ficar DE OLHO
 // durante a temporada em quem fica livre no fim dela — na janela, o Sondar transforma isso no sondado (ver `deOlho` no AliciarSection).
 // A lista é a da SUA série de agora (subiu/caiu, muda junto), clube por clube na ordem da tabela, com busca e filtros.
-export function MercadoAba({ mgr, ordem }: { mgr: Manager; ordem: string[] }) {
+export function MercadoAba({ mgr, ordem,dealFocus,onClearDeal }: { mgr: Manager; ordem: string[];dealFocus?:string;onClearDeal?:()=>void }) {
   const { state, dispatch } = useEsc()
+  const visualV2=useCareerVisualV2()
+  const [painel,setPainel]=useState<'sondar'|'vender'|'contratos'|'negocios'>(dealFocus?'negocios':'sondar')
+  const [verProtegidos,setVerProtegidos]=useState(false)
+  const [soSerie,setSoSerie]=useState(true)
   const [busca, setBusca] = useState('')
   const [posF, setPosF] = useState<Sector | 'TEC' | null>(null)
   const [soLivres, setSoLivres] = useState(true)
@@ -6967,9 +7239,11 @@ export function MercadoAba({ mgr, ordem }: { mgr: Manager; ordem: string[] }) {
     return [...clubesCrus].sort((x, y) => (lugar.get(x.teamName) ?? 99) - (lugar.get(y.teamName) ?? 99) || x.teamName.localeCompare(y.teamName))
   }, [clubesCrus, ordem])
   const jnOn = useJanelaNovaOn() // 🔨 janela nova (21/11): o Mercado ganha o "📋 Pôr à venda"
-  const [verVenda, setVerVenda] = useState(false)
+  const [verVenda, setVerVenda] = useState(true)
   useEffect(() => { dispatch({ type: 'ALICIAR_SEED' }) }, [dispatch, divAtual]) // 🧢 sorteia os técnicos da série (o mesmo do Sondar; idempotente, vai pro save)
   const [verTecs, setVerTecs] = useState(false)
+  const [pagina,setPagina]=useState(1)
+  useEffect(()=>setPagina(1),[busca,posF,soLivres,soSerie])
   if (state.onlineMode === 'online') return null
   const rivais = new Set((state.careerRivals ?? []).map(r => newestTeamName(r.team)))
   const lugar = new Map(ordem.map((n, i) => [n, i + 1]))
@@ -6978,29 +7252,29 @@ export function MercadoAba({ mgr, ordem }: { mgr: Manager; ordem: string[] }) {
   const norm = (x: string) => x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
   const q = norm(busca.trim())
   // 📝 contrato: a janela roda DEPOIS do seasonNo++ (store, virada), então "fica livre na janela" = falta 1 hoje
-  const contratoJog = (id: string) => { const f = contratoCpuFalta(id, state.seed, sn); return { livre: f === 1, ate: f === 0 ? sn + 4 : sn + f - 1 } }
+  const contratoJog = (c: WonCard) => { const f = contratoAtletaFalta(state,c), reg = !!state.oficial || carreiraSoloFutebol(state) || gestaoAtiva(state); return { livre: reg ? f <= 1 : f === 1, ate: reg && c.contratoAte != null ? c.contratoAte : f === 0 ? sn + 4 : sn + f - 1 } } // 🌐 a mesma régua do contratoAtletaFalta
   const contratoTec = (clube: string) => { const fim = state.careerTecnicoContrato?.[clube]; return { livre: fim == null || fim <= sn, ate: fim ?? sn } }
   let escondidos = 0
-  type Jog = { card: WonCard; livre: boolean; ate: number; chave: string }
+  type Jog = { card: WonCard; livre: boolean; ate: number; chave: string; negociavel:boolean; podeSair:boolean; categoria:boolean }
   const blocos = clubes.map(c => {
     const jogs: Jog[] = []
     for (const x of c.squad) {
       if (ehFake(x) || x.cria || x.emprestado) continue
       if (!sondarLiberado(x, olheiroTier)) { escondidos++; continue }
-      const k = contratoJog(x.id)
-      jogs.push({ card: x, ...k, chave: `${x.name}|${x.club}|${x.year}` })
+      const k = contratoJog(x)
+      jogs.push({ card: x, ...k, chave: `${x.name}|${x.club}|${x.year}`,negociavel:reservaTransferivelOficial(state,c.squad,x,state.managers.find(m=>m.teamName===c.teamName)?.formation),podeSair:podeRetirarOficial(state,c.squad,x.pos,state.managers.find(m=>m.teamName===c.teamName)?.formation),categoria:contratacaoOficialPermitida(state,mgr,x,c.teamName) })
     }
     jogs.sort((a, b) => Number(b.livre) - Number(a.livre) || SECTORS.indexOf(a.card.pos) - SECTORS.indexOf(b.card.pos))
     const tecNome = tecMap[c.teamName] ?? null
     const tec = tecNome ? { nome: tecNome, ...contratoTec(c.teamName) } : null
     return { ...c, jogs, tec }
   })
-  const passa = (nome: string, pos: Sector | 'TEC', livre: boolean) => (!soLivres || livre) && (!posF || posF === pos) && (!q || norm(nome).includes(q))
+  const passa = (nome: string, pos: Sector | 'TEC', livre: boolean,clube='') => (!soLivres || livre) && (!posF || posF === pos) && (!q || norm(nome+' '+clube).includes(q))
   const usados = new Set(Object.values(tecMap).filter(Boolean))
   const tecLivres = poolDaDiv(divAtual).filter(t => !usados.has(t.nome))
   const divRot = divAtual === 'V' ? 'Várzea' : `${tr('Série', 'Serie')} ${divAtual}`
   const lotes = state.careerMercado?.season === sn ? state.careerMercado.lotes : []
-  const transf = [...lotes].sort((a, b) => b.paid - a.paid)
+  const transf = (dealFocus?(state.careerTransferHistory??[]).filter(l=>l.name===dealFocus):[...lotes]).sort((a,b)=>b.paid-a.paid)
   const meusAcabando = (mgr.squad as WonCard[]).filter(c => !c.cria && c.contratoAte != null && c.contratoAte <= sn).sort((a, b) => SECTORS.indexOf(a.pos) - SECTORS.indexOf(b.pos))
   // 🧢🏋️ 18/11 (item (a)): a comissão também aparece aqui — no Oficial, quem vence e não é renovado na janela vai embora
   const meuTec = tecMap[mgr.teamName] ?? null, fimMeuTec = state.careerTecnicoContrato?.[mgr.teamName]
@@ -7014,7 +7288,7 @@ export function MercadoAba({ mgr, ordem }: { mgr: Manager; ordem: string[] }) {
   const titulo = (t: string) => <p style={{ ...OSWALD, fontWeight: 900, fontSize: 19, textTransform: 'uppercase', margin: 0 }}>{t}</p>
   const sub = (t: React.ReactNode) => <p style={{ fontSize: 12, fontWeight: 600, color: '#4a4536', margin: '2px 0 10px', lineHeight: 1.4 }}>{t}</p>
   const pil = (on: boolean, rot: string, onClick: () => void) => (
-    <button key={rot} type="button" onClick={onClick} style={{ ...OSWALD, fontWeight: 800, fontSize: 11.5, background: on ? INK : '#fff', color: on ? '#fff' : INK, border: `2px solid ${INK}`, borderRadius: 999, padding: '2px 10px', cursor: 'pointer', whiteSpace: 'nowrap' }}>{rot}</button>
+    <button key={rot} aria-pressed={on} type="button" onClick={onClick} style={{ ...OSWALD, fontWeight: 800, fontSize: 11.5, background: on ? INK : '#fff', color: on ? '#fff' : INK, border: `2px solid ${INK}`, borderRadius: 999, padding: '2px 10px', cursor: 'pointer', whiteSpace: 'nowrap' }}>{rot}</button>
   )
   const virada = (pos: string) => (
     <span style={{ flex: 'none', width: 34, height: 46, border: `2.5px solid ${INK}`, borderRadius: 7, background: `repeating-linear-gradient(45deg, ${GOLD} 0 5px, #f2b400 5px 10px)`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', ...OSWALD, fontWeight: 900, fontSize: 10, lineHeight: 1 }}>
@@ -7028,7 +7302,7 @@ export function MercadoAba({ mgr, ordem }: { mgr: Manager; ordem: string[] }) {
     </button>
   )
   const linha = (key: string, icone: React.ReactNode, nome: string, info: React.ReactNode, livre: boolean, on: boolean, acao: React.ReactNode) => (
-    <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 8, background: on ? '#E6F3EA' : livre ? '#fff' : '#efe9d8', border: `2.5px solid ${on ? GREEN : INK}`, borderRadius: 11, padding: '5px 8px', marginBottom: 6, opacity: livre || on ? 1 : .72 }}>
+    <div key={key} className={`ll-mk-player ${on ? 'is-selected' : ''}`} style={{ display: 'flex', alignItems: 'center', gap: 8, background: on ? '#E6F3EA' : livre ? '#fff' : '#efe9d8', border: `2.5px solid ${on ? GREEN : INK}`, borderRadius: 11, padding: '5px 8px', marginBottom: 6, opacity: livre || on ? 1 : .72 }}>
       {icone}
       <div style={{ flex: 1, minWidth: 0 }}>
         <p style={{ ...OSWALD, fontWeight: 800, fontSize: 14.5, textTransform: 'uppercase', margin: 0, lineHeight: 1.1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{nome}</p>
@@ -7041,48 +7315,61 @@ export function MercadoAba({ mgr, ordem }: { mgr: Manager; ordem: string[] }) {
   const ficaLivre = tr(`⏳ fica livre no fim da T${sn}`, `⏳ free at the end of S${sn}`)
   const ate = (t: number) => tr(`contrato até a T${t}`, `contract until S${t}`)
   const vaga = (ic: string, rot: string, txt: string | null) => (
-    <div style={{ flex: 1, minWidth: 0, border: `3px ${txt ? 'solid' : 'dashed'} ${txt ? GREEN : INK}`, background: txt ? '#E6F3EA' : 'rgba(255,255,255,.6)', borderRadius: 13, padding: '8px 9px' }}>
+    <div className="ll-mk-target" style={{ flex: 1, minWidth: 0, border: `3px ${txt ? 'solid' : 'dashed'} ${txt ? GREEN : INK}`, background: txt ? '#E6F3EA' : 'rgba(255,255,255,.6)', borderRadius: 13, padding: '8px 9px' }}>
       <p style={{ ...OSWALD, fontWeight: 800, fontSize: 11, letterSpacing: '.06em', color: '#5a5647', margin: 0 }}>{ic} {rot}</p>
       <p style={{ ...OSWALD, fontWeight: 900, fontSize: 15, textTransform: 'uppercase', margin: '3px 0 0', lineHeight: 1.1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{txt ? `✔ ${txt}` : tr('escolha 1 abaixo', 'pick 1 below')}</p>
     </div>
   )
   const filtrando = !!q || !!posF
+  const alcanca=(nome:string)=>!(state.oficial||gestaoAtiva(state)||state.co2)||clubeAoAlcance(state,mgr,nome)!==false // 🪜 06/12: série do clube ≤ a sua
+  const serieDe=(nome:string)=>state.careerPlacements?.[state.managers.find(m=>m.teamName===nome)?.marketTeam??('m'+state.managers.find(m=>m.teamName===nome)?.id)]??state.careerPlacements?.[nome]
+  const visiveis=blocos.filter(c=>(!(state.oficial||gestaoAtiva(state))||!soSerie||serieDe(c.teamName)===divAtual)&& (c.jogs.some(j=>passa(j.card.name,j.card.pos,j.livre,c.teamName)) || !!(c.tec&&passa(c.tec.nome,'TEC',c.tec.livre,c.teamName))))
   return (
     <div className="ll-mercado" style={{ paddingBottom: 8 }}>
-      <p style={{ fontSize: 12.5, fontWeight: 600, margin: '0 0 12px', lineHeight: 1.5, color: '#d9d0b8' }}>
-        {tr('A janela abre depois da última rodada', 'The window opens after the last round')} · <span style={{ ...OSWALD, fontWeight: 800, fontSize: 11, border: '2px solid #d9d0b8', borderRadius: 999, padding: '1px 8px', whiteSpace: 'nowrap' }}>{olheiroNome}</span>
-      </p>
+      <header className="ll-mk-hero">
+        <Escudo nome={mgr.teamName} size={48} />
+        <div><small>{tr('DIRETORIA DE FUTEBOL','FOOTBALL DEPARTMENT')}</small><h3>{visualV2?tr('Planeje a próxima janela','Plan the next window'):tr('Central de transferências','Transfer centre')}</h3><p>{visualV2?tr('A compra é decidida no pregão.','Signings are decided at auction.'):tr('Planeje a próxima janela. A compra é decidida no pregão.','Plan the next window. Signings are decided at auction.')}</p></div>
+        <span className="ll-mk-wallet">{state.careerCoins?.[mgr.id]??mgr.money} 🪙<small>{tr('CAIXA DO CLUBE','CLUB FUNDS')}</small></span>
+      </header>
+      <div className="ll-mk-status"><span>● {tr('Janela após a última rodada','Window after the last round')}</span><b>{olheiroNome}</b></div>
+      <nav className="ll-mk-tabs" aria-label={tr('Áreas do mercado','Market sections')}>
+        {([['sondar',tr('Sondar','Scout')],...(jnOn?[['vender',tr('Vender','Sell')]]:[]),['contratos',tr('Contratos','Contracts')],['negocios',tr('Negócios','Deals')]] as [typeof painel,string][]).map(([id,nome])=><button key={id} type="button" aria-pressed={painel===id} onClick={()=>setPainel(id)}>{nome}</button>)}
+      </nav>
         {/* 📋 PÔR À VENDA (21/11, janela nova): marca durante a temporada quem vai a leilão na próxima janela — a MESMA regra do
             listar (`motivoNaoListar`), e quem está travado diz o porquê. Só guarda a marca: o jogador segue jogando até a virada.
             Fica EM CIMA da grade: no celular a lista do Sondar é comprida (a série inteira) e a venda sumiria lá embaixo. */}
-        {jnOn && (() => {
+        {jnOn && painel==='vender' && (() => {
           const marcas = (state.aVendaMercado ?? []).filter(id => mgr.squad.some(c => c.id === id))
           const meus = (mgr.squad as WonCard[]).filter(c => !ehFake(c)).sort((x, y) => SECTORS.indexOf(x.pos) - SECTORS.indexOf(y.pos))
-          const lista = verVenda ? meus : meus.filter(c => marcas.includes(c.id))
+          const protegidos=meus.filter(c=>!marcas.includes(c.id)&&!!motivoNaoListar(state.contratosOn,mgr,c.id,marcas,sn+1,sn))
+          const lista = verVenda ? meus.filter(c=>verProtegidos||!protegidos.includes(c)) : meus.filter(c => marcas.includes(c.id))
           const posBox = (pos: string) => <span style={{ flex: 'none', width: 34, height: 46, border: `2.5px solid ${INK}`, borderRadius: 7, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', ...OSWALD, fontWeight: 900, fontSize: 11 }}>{pos}</span>
           return (
-            <div style={caixa} data-mercado-venda>
+            <div className="ll-mk-panel ll-mk-sale" style={caixa} data-mercado-venda>
               {titulo(tr('📋 Pôr à venda', '📋 Put up for sale'))}
               {sub(<>{tr('Marque quem você topa vender. Ele joga a temporada normal e ', 'Mark who you’re willing to sell. He plays the season as usual and ')}<b>{tr('vai a leilão na próxima janela', 'goes to auction in the next window')}</b>{tr(' — você pode recomprar; se outro levar, ele sai e você fica com as moedas. Dá pra mudar até lá.', ' — you can buy him back; if someone else takes him, he leaves and you keep the coins. You can change until then.')}</>)}
               {sn + 1 < 3 ? <p style={{ fontSize: 12, fontWeight: 700, color: '#6b6553', margin: '0 0 8px' }}>🔒 {tr('A venda libera na 3ª temporada — na próxima janela você só compra reservas.', 'Selling unlocks in season 3 — in the next window you only buy reserves.')}</p> : <>
-                {!lista.length && <p style={{ fontSize: 12, fontWeight: 700, color: '#6b6553', margin: '0 0 8px' }}>{tr('Ninguém à venda por enquanto.', 'Nobody for sale for now.')}</p>}
+                {protegidos.length>0&&<div className="ll-mk-protected"><b>{tr(`${protegidos.length} jogadores com restrição para venda.`,`${protegidos.length} players with sale restrictions.`)}</b><span>{tr('Veja o motivo e o que falta para liberar cada jogador.','Check each player’s restriction and how to lift it.')}</span><button type="button" onClick={()=>setVerProtegidos(v=>!v)}>{verProtegidos?tr('Ocultar protegidos','Hide protected'):tr('Ver jogadores protegidos','View protected players')}</button></div>}
+                {!lista.length && <p style={{ fontSize: 12, fontWeight: 700, color: '#6b6553', margin: '0 0 8px' }}>{verVenda?tr('Nenhum jogador disponível para venda com estes filtros.','No player available for sale with these filters.'):tr('Ninguém à venda por enquanto.','Nobody for sale for now.')}</p>}
                 {lista.map(c => {
                   const on = marcas.includes(c.id)
                   const mot = on ? null : motivoNaoListar(state.contratosOn, mgr, c.id, marcas, sn + 1, sn)
                   return linha(`v:${c.id}`, posBox(c.pos), c.name,
-                    <span style={{ color: on ? GREEN : '#6b6553' }}>{on ? tr(`✔ vai a leilão no fim da T${sn}`, `✔ goes to auction at the end of S${sn}`) : mot ? `🔒 ${motivoNaoListarTxt(mot)}` : <><b style={{ color: INK }}>over {c.lo}–{c.hi}</b> · {c.club}</>}</span>, !mot, on,
+                    <span style={{ color: on ? GREEN : '#6b6553' }}>{on ? tr(`✔ vai a leilão no fim da T${sn}`, `✔ goes to auction at the end of S${sn}`) : mot ? <span title={motivoNaoListarTxt(mot)}>{mot==='posicao'?tr('🔒 Necessário nesta posição','🔒 Needed in this position'):motivoNaoListarTxt(mot)}</span> : <><b style={{ color: INK }}>over {c.lo}–{c.hi}</b> · {c.club}</>}</span>, !mot, on,
                     mot ? null : <button type="button" onClick={() => dispatch({ type: 'A_VENDA_MERCADO', cardId: c.id })} style={{ flex: 'none', ...OSWALD, fontWeight: 900, fontSize: 11, textTransform: 'uppercase', border: `2.5px solid ${on ? GREEN : INK}`, background: on ? GREEN : GOLD, color: on ? '#fff' : INK, borderRadius: 10, padding: '5px 8px', boxShadow: '2px 2px 0 #000', cursor: 'pointer', whiteSpace: 'nowrap' }}>{on ? tr('✔ À venda', '✔ For sale') : tr('📋 Vender', '📋 Sell')}</button>)
                 })}
-                <button type="button" onClick={() => setVerVenda(v => !v)} style={{ width: '100%', ...OSWALD, fontWeight: 800, fontSize: 12, textTransform: 'uppercase', background: 'none', border: 'none', textDecoration: 'underline', cursor: 'pointer', margin: '0 0 6px' }}>{verVenda ? tr('ver só quem está à venda', 'show only who is for sale') : tr(`escolher no elenco (${meus.length})`, `pick from the squad (${meus.length})`)}</button>
+                {(marcas.length>0||meus.length>protegidos.length)&&<button type="button" onClick={() => setVerVenda(v => !v)} style={{ width: '100%', ...OSWALD, fontWeight: 800, fontSize: 12, textTransform: 'uppercase', background: 'none', border: 'none', textDecoration: 'underline', cursor: 'pointer', margin: '0 0 6px' }}>{verVenda ? tr('ver só quem está à venda', 'show only who is for sale') : tr(`escolher no elenco (${meus.length})`, `pick from the squad (${meus.length})`)}</button>}
               </>}
             </div>
           )
         })()}
-      <div className="ll-mercado-grade">
-      <div style={caixa}>
+      <div className={`ll-mercado-grade ll-mk-view-${painel}`}>
+      {painel==='sondar'&&<div className="ll-mk-panel" style={caixa}>
         {titulo(tr('🕵️ Sondar · 1 técnico + 1 jogador', '🕵️ Scout · 1 coach + 1 player'))}
-        {sub(<>{tr('Fique ', 'Keep ')}<b>{tr('de olho', 'an eye')}</b>{tr(' durante a temporada em quem tem contrato acabando. Na janela, ele vira o seu ', ' during the season on whoever’s contract is ending. In the window he becomes your ')}<b>{tr('sondado', 'scouting target')}</b>{tr(' e vai pro pregão, igual sempre. Dá pra trocar até lá.', ' and goes to the auction, as always. You can change until then.')}</>)}
-        <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
+        {sub(tr('Acompanhe 1 jogador e 1 técnico para a próxima janela. Você pode trocar os alvos até lá.','Follow 1 player and 1 coach for the next window. Targets can be changed until then.'))}
+        {/* 💡 26/11 (Diego: "deixe a msg… do reserva e jogador sem contrato juntos que podem ser sondados"): a regra inteira numa linha */}
+        {(state.oficial || gestaoAtiva(state)) && sub(tr('Pode ser sondado: 🆓 jogador sem contrato e 🪑 reserva de outro clube (esse ainda tem contrato: você paga a transferência). Titular nunca.', 'Can be scouted: 🆓 out-of-contract players and 🪑 another club\'s reserves (still under contract: you pay the transfer). Starters never.'))}
+        <div className="ll-mk-targets" style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
           {vaga('🧢', tr('TÉCNICO', 'COACH'), deOlho.tec ?? null)}
           {vaga('⚽', tr('JOGADOR', 'PLAYER'), deOlho.jog ? deOlho.jog.nome : null)}
         </div>
@@ -7094,13 +7381,15 @@ export function MercadoAba({ mgr, ordem }: { mgr: Manager; ordem: string[] }) {
           {pil(posF === 'TEC', tr('🧢 TÉC', '🧢 COACH'), () => setPosF(posF === 'TEC' ? null : 'TEC'))}
         </div>
         <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginBottom: 11 }}>
-          {pil(soLivres, tr('⏳ SÓ QUEM FICA LIVRE', '⏳ ONLY WHO GETS FREE'), () => setSoLivres(true))}
+          {pil(soLivres, tr('LIVRES NA PRÓXIMA JANELA', 'FREE NEXT WINDOW'), () => setSoLivres(true))}
           {pil(!soLivres, tr('TODOS OS CONTRATOS', 'ALL CONTRACTS'), () => setSoLivres(false))}
         </div>
-        <p style={{ ...OSWALD, fontWeight: 800, fontSize: 11.5, letterSpacing: '.08em', color: '#5a5647', margin: '0 0 7px', textTransform: 'uppercase' }}>{divRot} · {clubes.length} {tr('clubes · na ordem da tabela', 'clubs · table order')}</p>
-        {blocos.map(c => {
-          const js = c.jogs.filter(j => passa(j.card.name, j.card.pos, j.livre))
-          const tecOk = c.tec && passa(c.tec.nome, 'TEC', c.tec.livre)
+        <p style={{ ...OSWALD, fontWeight: 800, fontSize: 11.5, letterSpacing: '.08em', color: '#5a5647', margin: '0 0 7px', textTransform: 'uppercase' }}>{(state.oficial||gestaoAtiva(state))&&!soSerie?tr('Todas as séries','All divisions'):divRot} · {visiveis.length} {tr('clubes com alvos','clubs with targets')}</p>
+        {(state.oficial||gestaoAtiva(state))&&<div className="ll-mk-scope">{pil(soSerie,tr('MINHA SÉRIE','MY DIVISION'),()=>setSoSerie(true))}{pil(!soSerie,state.oficial?tr('BRASIL TODO','ALL BRAZIL'):tr('TODAS AS SÉRIES','ALL DIVISIONS'),()=>setSoSerie(false))}</div>}
+        {!visiveis.length&&<p className="ll-mk-empty">{tr('Nenhum alvo com estes filtros. Tente outra posição, contrato ou série.','No targets with these filters. Try another position, contract or division.')}</p>}
+        <div className="ll-mk-clubs">{visiveis.slice((pagina-1)*8,pagina*8).map(c => {
+          const js = c.jogs.filter(j => passa(j.card.name, j.card.pos, j.livre,c.teamName))
+          const tecOk = c.tec && passa(c.tec.nome, 'TEC', c.tec.livre,c.teamName)
           if (filtrando && !js.length && !tecOk) return null
           const nLivres = c.jogs.filter(j => j.livre).length
           const resumo = [
@@ -7110,10 +7399,10 @@ export function MercadoAba({ mgr, ordem }: { mgr: Manager; ordem: string[] }) {
           ].filter(Boolean).join(' · ')
           const open = aberto === c.teamName || filtrando
           return (
-            <div key={c.teamName} style={{ border: `3px solid ${INK}`, borderRadius: 14, background: '#fff', marginBottom: 8, boxShadow: '2px 2px 0 #000', overflow: 'hidden' }}>
-              <button type="button" onClick={() => setAberto(aberto === c.teamName ? null : c.teamName)} style={{ display: 'flex', alignItems: 'center', gap: 9, width: '100%', padding: '7px 10px', background: open ? '#FFF6D6' : '#fff', border: 'none', borderBottom: open ? `2px solid ${INK}` : 'none', cursor: 'pointer', textAlign: 'left', color: INK }}>
+            <div key={c.teamName} className="ll-mk-club" style={{ border: `3px solid ${INK}`, borderRadius: 14, background: '#fff', marginBottom: 8, boxShadow: '2px 2px 0 #000', overflow: 'hidden' }}>
+              <button className="ll-mk-club-head" aria-expanded={open} type="button" onClick={() => setAberto(aberto === c.teamName ? null : c.teamName)} style={{ display: 'flex', alignItems: 'center', gap: 9, width: '100%', padding: '7px 10px', background: open ? '#FFF6D6' : '#fff', border: 'none', borderBottom: open ? `2px solid ${INK}` : 'none', cursor: 'pointer', textAlign: 'left', color: INK }}>
                 <span style={{ ...OSWALD, fontWeight: 800, fontSize: 12, color: '#6b6553', width: 24, flex: 'none' }}>{lugar.get(c.teamName) ? `${lugar.get(c.teamName)}º` : ''}</span>
-                <Escudo nome={c.teamName} size={28} />
+                <Escudo nome={c.teamName} size={34} />
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <span style={{ display: 'block', ...OSWALD, fontWeight: 900, fontSize: 15, textTransform: 'uppercase', lineHeight: 1.1 }}>{nomeLimpo(c.teamName) || c.teamName}{rivais.has(newestTeamName(c.teamName)) && <span style={{ fontSize: 10, background: '#C2452F', color: '#fff', borderRadius: 6, padding: '0 5px', marginLeft: 6, verticalAlign: 2 }}>RIVAL</span>}</span>
                   <span style={{ display: 'block', fontSize: 11, fontWeight: 700, color: '#5a5647', marginTop: 1 }}>{resumo}</span>
@@ -7124,17 +7413,20 @@ export function MercadoAba({ mgr, ordem }: { mgr: Manager; ordem: string[] }) {
                 <div style={{ padding: '8px 8px 2px' }}>
                   {js.map(j => {
                     const on = deOlho.jog?.chave === j.chave
-                    return linha(`j:${j.chave}`, virada(j.card.pos), j.card.name, <><b style={{ color: INK }}>over {j.card.lo}–{j.card.hi}</b> · {j.livre ? ficaLivre : ate(j.ate)}</>, j.livre, on,
-                      j.livre || on ? botao(on, () => dispatch({ type: 'DE_OLHO', jog: { chave: j.chave, nome: j.card.name, clube: c.teamName, pos: j.card.pos } })) : cadeado(j.ate))
+                    const disponivel=(j.livre||j.negociavel)&&j.podeSair&&j.categoria
+                    return linha(`j:${j.chave}`, virada(j.card.pos), j.card.name, <><b style={{ color: INK }}>over {j.card.lo}–{j.card.hi}</b> · {j.livre ? ficaLivre : j.negociavel ? tr(`Reserva negociável · ${ate(j.ate)}`,`Negotiable reserve · ${ate(j.ate)}`) : ate(j.ate)}</>, disponivel, on,
+                      disponivel || on ? botao(on, () => dispatch({ type: 'DE_OLHO', jog: { chave: j.chave, nome: j.card.name, clube: c.teamName, pos: j.card.pos } })) : !j.podeSair||!j.categoria ? <span style={{fontSize:10,fontWeight:800}}>{!j.podeSair?tr('Sem reposição','No replacement'):tr('🙅 não quer vir','🙅 not interested')}</span> : cadeado(j.ate))
                   })}
-                  {tecOk && c.tec && linha(`t:${c.tec.nome}`, bone, c.tec.nome, c.tec.livre ? ficaLivre : ate(c.tec.ate), c.tec.livre, deOlho.tec === c.tec.nome,
-                    c.tec.livre || deOlho.tec === c.tec.nome ? botao(deOlho.tec === c.tec.nome, () => dispatch({ type: 'DE_OLHO', tec: c.tec!.nome })) : cadeado(c.tec.ate))}
+                  {tecOk && c.tec && linha(`t:${c.tec.nome}`, bone, c.tec.nome, c.tec.livre ? ficaLivre : ate(c.tec.ate), c.tec.livre && alcanca(c.teamName), deOlho.tec === c.tec.nome,
+                    !alcanca(c.teamName) && deOlho.tec !== c.tec.nome ? <span style={{fontSize:10,fontWeight:800}}>{tr('🙅 não quer vir','🙅 not interested')}</span> : c.tec.livre || deOlho.tec === c.tec.nome ? botao(deOlho.tec === c.tec.nome, () => dispatch({ type: 'DE_OLHO', tec: c.tec!.nome })) : cadeado(c.tec.ate))}
                   {!js.length && !tecOk && <p style={{ fontSize: 11.5, fontWeight: 700, color: '#6b6553', margin: '2px 0 8px' }}>{soLivres ? tr('Ninguém daqui fica livre nesta temporada.', 'Nobody here gets free this season.') : tr('Ninguém pra mostrar.', 'Nobody to show.')}</p>}
                 </div>
               )}
             </div>
           )
         })}
+        </div>
+        {visiveis.length>8&&<nav className="ll-mk-pages" aria-label={tr('Páginas de clubes','Club pages')}><button type="button" disabled={pagina<=1} onClick={()=>{setPagina(p=>p-1);setAberto(null)}}>‹ {tr('Anterior','Previous')}</button><span>{tr('Página','Page')} {pagina} / {Math.ceil(visiveis.length/8)}</span><button type="button" disabled={pagina>=Math.ceil(visiveis.length/8)} onClick={()=>{setPagina(p=>p+1);setAberto(null)}}>{tr('Próxima','Next')} ›</button></nav>}
         {(!posF || posF === 'TEC') && (() => {
           const ls = tecLivres.filter(t => !q || norm(t.nome).includes(q))
           if (!ls.length) return null
@@ -7148,20 +7440,20 @@ export function MercadoAba({ mgr, ordem }: { mgr: Manager; ordem: string[] }) {
         })()}
         {escondidos > 0 && <p style={{ fontSize: 11.5, fontWeight: 700, color: '#5a5647', margin: '6px 0 4px', lineHeight: 1.4 }}>🔒 {tr(`Mais ${escondidos} jogador${escondidos > 1 ? 'es estão' : ' está'} acima do seu olheiro.`, `${escondidos} more player${escondidos > 1 ? 's are' : ' is'} above your scout.`)} {olheiroTier === 'ouro' ? '' : olheiroTier === 'prata' ? tr('👑 Olheiro Lenda acha lendas.', '👑 Legend Scout finds legends.') : tr('⭐ Olheiro Craque acha craques; 👑 Olheiro Lenda acha lendas.', '⭐ Star Scout finds stars; 👑 Legend Scout finds legends.')}</p>}
         <p style={{ fontSize: 11, fontWeight: 600, color: '#6b6553', margin: '0 0 4px', lineHeight: 1.4 }}>{tr('O over aparece até onde o seu olheiro alcança (básico: profissional, bom e promessa · ⭐ Craque: até craque · 👑 Lenda: até lenda). Se o clube renovar com ele antes da janela, ele não vem.', 'The rating shows as far as your scout reaches (basic: pro, good and prospect · ⭐ Star: up to stars · 👑 Legend: up to legends). If the club renews him before the window, he doesn’t come.')}</p>
-      </div>
-      <div>
-        <div style={caixa}>
+      </div>}
+      {(painel==='negocios'||painel==='contratos')&&<div>
+        {painel==='negocios'&&<div className="ll-mk-panel" style={caixa}>
           {titulo(tr('📰 Transferências', '📰 Transfers'))}
-          {sub(tr(`Quem foi pra onde nos leilões da T${sn}.`, `Who went where in the S${sn} auctions.`))}
+          {sub(dealFocus?tr(`Negócios registrados de ${dealFocus}.`,`Recorded deals for ${dealFocus}.`):tr(`Quem foi pra onde nos leilões da T${sn}.`,`Who went where in the S${sn} auctions.`))}{dealFocus&&<button type="button" onClick={()=>{onClearDeal?.();setPainel('negocios')}}>{tr('Ver todos os negócios da temporada','View all season deals')}</button>}
           {!transf.length && <p style={{ fontSize: 12, fontWeight: 700, color: '#6b6553', margin: '0 0 8px' }}>{tr('Nenhum negócio anotado nesta temporada ainda.', 'No deals recorded this season yet.')}</p>}
           {(verTodasTransf ? transf : transf.slice(0, 8)).map((l, i) => {
             const voce = l.teamId === mgr.id
             return linha(`tr:${i}`, <span style={{ fontSize: 20, flex: 'none' }}>{l.via === 'monte' ? '🃏' : '🔨'}</span>, l.name,
-              <span style={{ color: '#4a4536' }}>{l.pos} · → <b>{nomeLimpo(l.team) || l.team}{voce ? tr(' (você)', ' (you)') : ''}</b> · {l.paid} 🪙</span>, false, voce, null)
+              <span style={{ color: '#4a4536' }}>{'season' in l?dealDescription(l as import('./career-transfer-history').CareerDeal,getLang()==='en'):null}{'season' in l?<br/>:null}{l.pos} · → <b>{nomeLimpo(l.team) || l.team}{voce ? tr(' (você)', ' (you)') : ''}</b> · {l.paid} 🪙</span>, false, voce, null)
           })}
           {transf.length > 8 && <button type="button" onClick={() => setVerTodasTransf(v => !v)} style={{ width: '100%', ...OSWALD, fontWeight: 800, fontSize: 12, textTransform: 'uppercase', background: 'none', border: 'none', textDecoration: 'underline', cursor: 'pointer', margin: '0 0 6px' }}>{verTodasTransf ? tr('ver menos', 'show less') : tr(`ver todos (${transf.length})`, `show all (${transf.length})`)}</button>}
-        </div>
-        <div style={caixa}>
+        </div>}
+        {painel==='contratos'&&<div className="ll-mk-panel" style={caixa}>
           {titulo(tr('📋 Seus contratos acabando', '📋 Your expiring contracts'))}
           {sub(tr('Quem do SEU elenco fica livre no fim da temporada. Renovar ou deixar ir continua na janela, como sempre.', 'Who in YOUR squad gets free at the end of the season. Renew or let go in the window, as always.'))}
           {comissaoAcabando.map(x => linha(`cm:${x.nome}`, <span style={{ flex: 'none', width: 34, height: 46, border: `2.5px solid ${INK}`, borderRadius: 7, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20 }}>{x.ic}</span>,
@@ -7169,8 +7461,8 @@ export function MercadoAba({ mgr, ordem }: { mgr: Manager; ordem: string[] }) {
           {!meusAcabando.length && !comissaoAcabando.length && <p style={{ fontSize: 12, fontWeight: 700, color: '#6b6553', margin: '0 0 8px' }}>{tr('Ninguém do seu elenco fica livre nesta temporada.', 'Nobody in your squad gets free this season.')}</p>}
           {meusAcabando.map(c => linha(`m:${c.id}`, <span style={{ flex: 'none', width: 34, height: 46, border: `2.5px solid ${INK}`, borderRadius: 7, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', ...OSWALD, fontWeight: 900, fontSize: 11 }}>{c.pos}</span>,
             c.name, tr(`acaba na T${c.contratoAte} · renovar na janela`, `ends in S${c.contratoAte} · renew in the window`), true, false, null))}
-        </div>
-      </div>
+        </div>}
+      </div>}
       </div>
     </div>
   )
@@ -7237,7 +7529,8 @@ export function AliciarSection({ mgr, onPular }: { mgr: Manager; onPular?: () =>
   // 🏟️ o elenco dos TIMES DE FUNDO vem da mesma conta que monta a pirâmide na tela
   // da temporada — é receita determinística, então dá o mesmo time sempre.
   const { clubes: clubesCrus } = useClubesDaSerie(mgr) // 21/11: a conta virou `clubesDaSerie` (a mesma do Mercado e da janela nova)
-  const clubes = useMemo(() => [...clubesCrus].sort((x, y) => x.teamName.localeCompare(y.teamName)), [clubesCrus])
+  // 🪜 06/12: no Sondar só aparece quem está AO ALCANCE — clube da sua série ou de baixo (Mercado mostra o resto com "não quer vir")
+  const clubes = useMemo(() => [...clubesCrus].filter(c => !(state.oficial || gestaoAtiva(state) || state.co2) || clubeAoAlcance(state, mgr, c.teamName) !== false).sort((x, y) => x.teamName.localeCompare(y.teamName)), [clubesCrus, state, mgr]) // eslint-disable-line react-hooks/exhaustive-deps
   const divRot = divAtual === 'V' ? 'Várzea' : `Série ${divAtual}`
   const totalMarcado = marcadosT.length + marcadosJ.length
   // 📰 depois de marcar, a HISTORINHA de bastidor conta por que o sondado vai
@@ -7257,16 +7550,17 @@ export function AliciarSection({ mgr, onPular }: { mgr: Manager; onPular?: () =>
   }
   const usados = new Set(Object.values(map).filter(Boolean))
   for (const tt of poolDaDiv(divAtual)) if (!usados.has(tt.nome)) tecs.push({ nome: tt.nome, clube: null, falta: 0, rival: false, pais: tt.pais })
-  type LinhaJog = { card: WonCard; clube: typeof clubes[number]; falta: number }
+  type LinhaJog = { card: WonCard; clube: typeof clubes[number]; falta: number; negociavel: boolean }
   const jogs: LinhaJog[] = []
   let escondidos = 0
   if (jogadorOn) for (const c of clubes) for (const x of c.squad) {
     if (ehFake(x) || x.cria || x.emprestado) continue
     if (!marcadosJ.includes(x.id) && !sondarLiberado(x, olheiroTier)) { escondidos++; continue }
-    jogs.push({ card: x, clube: c, falta: contratoCpuFalta(x.id, state.seed, state.seasonNo) })
+    if (c.amigo && !reservaDeAmigoCo2(state, x.id)) continue // 🕵️ titular de amigo nem aparece: só reserva
+    jogs.push({ card: x, clube: c, falta: contratoAtletaFalta(state,x), negociavel: c.amigo || reservaTransferivelOficial(state,c.squad,x,state.managers.find(m=>m.teamName===c.teamName)?.formation) })
   }
   const tecLivres = tecs.filter(t => t.falta <= 0).length
-  const jogLivres = jogs.filter(j => j.falta <= 0).length
+  const jogLivres = jogs.filter(j => j.falta <= 0 || j.negociavel).length
   const nomeTecMarcado = marcadosT[0] ?? null
   const jogMarcado = jogs.find(j => marcadosJ.includes(j.card.id)) ?? null
   // 👀 MERCADO (Brasil Oficial, 18/11): quem o técnico deixou DE OLHO durante a temporada chega aqui como o sondado — passando pelo
@@ -7377,24 +7671,26 @@ export function AliciarSection({ mgr, onPular }: { mgr: Manager; onPular?: () =>
         {!visiveis.length && <p style={{ fontSize: 11, fontWeight: 800, color: '#5a5647', textAlign: 'center', margin: '14px 0' }}>{tr('😶 Seu olheiro não achou ninguém sem contrato ao alcance dele.', '😶 Your scout found nobody out of contract within his reach.')}</p>}
         {setores.map(pos => {
           const doSetor = visiveis.filter(j => j.card.pos === pos)
-          const livres = doSetor.filter(j => j.falta <= 0 || ehMarcado(j)).sort((a, b) => a.card.name.localeCompare(b.card.name) || a.clube.teamName.localeCompare(b.clube.teamName))
-          const presos = doSetor.filter(j => j.falta > 0 && !ehMarcado(j)).sort((a, b) => a.falta - b.falta || a.card.name.localeCompare(b.card.name))
+          const livres = doSetor.filter(j => j.falta <= 0 || j.negociavel || ehMarcado(j)).sort((a, b) => a.card.name.localeCompare(b.card.name) || a.clube.teamName.localeCompare(b.clube.teamName))
+          const presos = doSetor.filter(j => j.falta > 0 && !j.negociavel && !ehMarcado(j)).sort((a, b) => a.falta - b.falta || a.card.name.localeCompare(b.card.name))
           if (!doSetor.length) return null
           const mostra = verTrav[pos] ? [...livres, ...presos] : livres
           return (
             <div key={pos}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: GREEN, color: '#fff', border: `3px solid ${INK}`, borderRadius: 10, padding: '4px 10px', margin: '12px 0 7px', boxShadow: `2px 2px 0 0 ${INK}` }}>
                 <span style={{ ...OSWALD, fontWeight: 900, fontSize: 13, textTransform: 'uppercase', letterSpacing: '.04em' }}>{POS_LABEL[pos]}</span>
-                <span style={{ fontSize: 10.5, fontWeight: 900 }}>{getLang() === 'en' ? `${livres.length} free` : `${livres.length} ${livres.length === 1 ? 'livre' : 'livres'}`}</span>
+                <span style={{ fontSize: 10.5, fontWeight: 900 }}>{getLang() === 'en' ? `${livres.length} available` : `${livres.length} ${livres.length === 1 ? 'disponível' : 'disponíveis'}`}</span>
               </div>
               {!livres.length && !verTrav[pos] && <p style={{ fontSize: 10.5, fontWeight: 800, color: '#5a5647', margin: '0 2px 6px' }}>{tr('😶 Ninguém sem contrato nesta posição.', '😶 Nobody out of contract in this position.')}</p>}
               {mostra.map(j => {
                 const x = j.card, c = j.clube
                 const marcado = ehMarcado(j)
-                const trava = j.falta > 0 ? (getLang() === 'en' ? `${j.falta} left` : `falta${j.falta > 1 ? 'm' : ''} ${j.falta}`) : (!marcado && marcadosJ.length >= 1 ? '1/1' : undefined)
+                const dono = state.managers.find(m=>m.teamName===c.teamName)
+                const travaRegra = (state.oficial||gestaoAtiva(state)||state.co2) && !contratacaoOficialPermitida(state,mgr,x,c.teamName) ? tr('🙅 Não quer vir','🙅 Not interested') : (state.oficial||gestaoAtiva(state)) && !podeRetirarOficial(state,c.squad,x.pos,dono?.formation) ? tr('Sem reposição','No replacement') : undefined
+                const trava = travaRegra ?? (j.falta > 0 && !j.negociavel ? (getLang() === 'en' ? `${j.falta} left` : `falta${j.falta > 1 ? 'm' : ''} ${j.falta}`) : (!marcado && marcadosJ.length >= 1 ? '1/1' : undefined))
                 return linha(`j:${x.id}:${c.teamName}`, marcado, trava, () => dispatch({ type: 'ALICIAR_MARCAR', cardId: x.id, ...(c.fundo ? { card: x, clube: c.teamName, squad: c.squad } : {}) }),
                   <>{x.name}</>,
-                  <>📍 {tr('está no', 'at')} {rivais.has(c.teamName) ? '⚔️ ' : ''}{c.teamName} · {contratoTxt(j.falta)}</>,
+                  <>📍 {tr('está no', 'at')} {c.amigo ? '🤝 ' : rivais.has(c.teamName) ? '⚔️ ' : ''}{c.teamName} · {c.amigo ? tr('reserva de amigo: vai pro leilão de todos, o dinheiro é dele', 'a friend\'s reserve: goes to everyone\'s auction, the money is theirs') : j.negociavel && j.falta > 0 ? tr('reserva disponível para transferência', 'reserve available for transfer') : contratoTxt(j.falta)}</>,
                   marcado ? historiaSondagem(x.name, 'jog', c.teamName, state.seasonNo) : null,
                   { pos: x.pos, etiqueta: `${x.club} · ${x.year}` })
               })}
@@ -7553,6 +7849,41 @@ export function BaseBox({ mgr, criaNames, seed, onSubir }: { mgr: Manager; criaN
   )
 }
 
+// 🪽 06/12 (Diego, reclamação do Fabulous EC): as DUAS formas do 3-5-2 lado a lado — com 2 laterais de alas (5-3-2 + vista '3-5-2') ou com
+// 5 meias ('3-5-2z'). Trocar remonta o XI sozinho pelo CHANGE_FORMATION de sempre, que recusa se faltar jogador de verdade.
+function Escolha352({ alas, missFor, btnStyle, onSet, sutil }: { alas: boolean; missFor: (f: FormationKey) => string[]; btnStyle: (cur: boolean, can: boolean) => React.CSSProperties; onSet: (f: FormationKey, view?: string) => void; /** 🧩 salas online (mockup aprovado 06/12): só uma linha de pílulas pequenas */ sutil?: boolean }) {
+  const opcoes: { k: string; on: boolean; motor: FormationKey; view?: string; pt: string; en: string }[] = [
+    { k: 'alas', on: alas, motor: '5-3-2', view: '3-5-2', pt: 'Com 2 laterais (alas)', en: 'With 2 wing-backs' },
+    { k: 'meias', on: !alas, motor: '3-5-2z', pt: 'Com 5 meias', en: 'With 5 midfielders' },
+  ]
+  const falta = opcoes.find(o => !o.on && missFor(o.motor).length > 0)
+  if (sutil) return (
+    <div style={{ marginTop: 7 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', fontSize: 10.5, fontWeight: 800, color: 'rgba(0,0,0,.6)' }}>
+        {tr('jeito:', 'style:')}
+        {[opcoes[1], opcoes[0]].map(o => {
+          const can = o.on || missFor(o.motor).length === 0
+          return <button key={o.k} disabled={!can} onClick={() => { if (can && !o.on) onSet(o.motor, o.view) }}
+            style={{ border: `1.5px solid ${o.on ? INK : 'rgba(0,0,0,.35)'}`, borderRadius: 999, padding: '3px 9px', fontSize: 10.5, fontWeight: 800, background: o.on ? INK : '#fff', color: o.on ? '#fff' : 'rgba(0,0,0,.6)', opacity: can ? 1 : .45, cursor: can && !o.on ? 'pointer' : 'default' }}>{tr(o.pt.replace('Com', 'com'), o.en.replace('With', 'with'))}</button>
+        })}
+      </div>
+      {falta && <p style={{ fontSize: 9.5, fontWeight: 700, color: '#b23b2e', margin: '4px 0 0', lineHeight: 1.35 }}>{getLang() === 'en' ? <>⚠️ To play it <b>{falta.en.toLowerCase()}</b> you're missing <b>{missFor(falta.motor).join(', ')}</b>.</> : <>⚠️ Pra jogar <b>{falta.pt.toLowerCase()}</b> faltam <b>{missFor(falta.motor).join(', ')}</b>.</>}</p>}
+    </div>
+  )
+  return (
+    <div style={{ marginTop: 8 }}>
+      <p style={{ fontSize: 10, fontWeight: 800, color: 'rgba(0,0,0,.6)', margin: '0 0 4px' }}>{tr('3-5-2 de que jeito?', 'Which 3-5-2?')}</p>
+      <div style={{ display: 'flex', gap: 6 }}>
+        {opcoes.map(o => {
+          const can = o.on || missFor(o.motor).length === 0
+          return <button key={o.k} disabled={!can} onClick={() => { if (can && !o.on) onSet(o.motor, o.view) }}
+            style={{ ...btnStyle(o.on, can), flex: '1 1 50%', fontSize: 11 }}>{tr(o.pt, o.en)}{o.on ? ' ✓' : ''}</button>
+        })}
+      </div>
+      {falta && <p style={{ fontSize: 9.5, fontWeight: 700, color: '#b23b2e', margin: '4px 0 0', lineHeight: 1.35 }}>{getLang() === 'en' ? <>⚠️ To play it <b>{falta.en.toLowerCase()}</b> you're missing <b>{missFor(falta.motor).join(', ')}</b>.</> : <>⚠️ Pra jogar <b>{falta.pt.toLowerCase()}</b> faltam <b>{missFor(falta.motor).join(', ')}</b>.</>}</p>}
+    </div>
+  )
+}
 export function SquadTab({ tatica, mgr, col, coins, xiIds, xi, goals, assists, onSwap, list, selId = null, seasonNo, perkOverride, onSetFormation, contratosOn, olheiros, overTodos, subMode, onSetSubMode, criaDeEvento, condicao, estat, criaBase, ab }: { overTodos?: boolean; /** ⚔️ 25/10: a tática do próximo jogo, logo abaixo da formação (conta do Diego) */ tatica?: ReactNode; /** 💾 Time A/B (23/10): a 3ª pílula ao lado de Formação/Trocas + o painel/aviso que ela abre */ ab?: { rotulo: string; render: (aberto: boolean, fechar: () => void) => ReactNode }; mgr: Manager; col: FCol; coins: number; xiIds?: Set<string>; xi?: WonCard[]; goals?: Record<string, number>; assists?: Record<string, number>; onSwap?: (id: string) => void; list?: { listed: Set<string>; canList: (c: WonCard) => boolean; onList: (id: string) => void }; selId?: string | null; seasonNo?: number; perkOverride?: ApoioPerk; onSetFormation?: (f: FormationKey, view?: string) => void; contratosOn?: boolean; olheiros?: boolean; subMode?: 'dinamico' | 'intervalo'; onSetSubMode?: (m: 'dinamico' | 'intervalo') => void; criaDeEvento?: boolean; condicao?: CondicaoUI; estat?: EstatUI; criaBase?: { onSubir: (pos: Sector, nome: string, historia: number) => void } }) {
   const visualV2 = useCareerVisualV2()
   const [navigationRequest,setNavigationRequest]=useState<CareerSquadRequest>({target:'overview',revision:0})
@@ -7762,7 +8093,9 @@ export function SquadTab({ tatica, mgr, col, coins, xiIds, xi, goals, assists, o
               <p style={{ fontWeight: 900, fontSize: 11.5, ...OSWALD, margin: '0 0 6px', color: INK }}>{tr('🎽 Formação', '🎽 Formation')}{meuTecT ? tr(' do técnico', ' (coach\'s)') : ''}</p>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: daCasa && !doTec.has(daCasa) ? 8 : 0 }}>
                 {cardapio.map(f => {
-                  const cur = atual.rotulo === f.rotulo
+                  // 🪽 06/12 (Diego, reclamação do Fabulous EC): o 3-5-2 tem DUAS formas e o técnico escolhe — o botão acende nas duas, e
+                  // a escolha "com laterais × com 5 meias" aparece logo embaixo (`tresCincoDois`).
+                  const cur = f.rotulo === '3-5-2' ? atual.rotulo === '3-5-2' : atual.rotulo === f.rotulo && atual.motor === f.motor
                   const can = cur || missFor(f.motor).length === 0
                   const heranca = !!daCasa && f.rotulo === daCasa && !doTec.has(f.rotulo)
                   return (
@@ -7778,6 +8111,7 @@ export function SquadTab({ tatica, mgr, col, coins, xiIds, xi, goals, assists, o
                   )
                 })}
               </div>
+              {atual.rotulo === '3-5-2' && <Escolha352 alas={atual.motor === '5-3-2'} missFor={missFor} btnStyle={btnStyle} onSet={onSetFormation} />}
               {/* 🧹 (Diego 14/09): a explicação da herança só aparece quando a formação
                   herdada está APERTADA — *"escreva 'herança do técnico anterior' quando
                   apertado"*. Em vez de um parágrafo fixo, é uma linha só, contextual. */}
@@ -7786,7 +8120,7 @@ export function SquadTab({ tatica, mgr, col, coins, xiIds, xi, goals, assists, o
               )}
               {/* 🔒 sem técnico: explica a trava E o caminho pra destravar */}
               {!meuTecT && (
-                <p style={{ fontSize: 9.5, fontWeight: 700, color: '#8a6d00', margin: '6px 0 0', lineHeight: 1.4 }}>{getLang() === 'en' ? <>🧢 <b>Without a coach the team only plays {atual.rotulo}</b> — it\'s the system it already trains; nobody at the club knows how to set up another. To unlock more formations, <b>hire a coach</b>: in the window before the auction, <b>🕵️ Scout</b> tab. {atual.rotulo} stays on the menu afterwards (becomes 🧳 inherited).{socorro ? <><br />🛟 <b>I unlocked the basics now</b> because your squad can\'t form {atual.rotulo} — pick 4-3-3 or 4-4-2 to field the team.</> : null}</> : <>🧢 <b>Sem técnico o time só joga o {atual.rotulo}</b> — é o esquema que ele já treina, ninguém no clube sabe montar outro. Pra abrir mais formações, <b>contrate um técnico</b>: na janela antes do leilão, aba <b>🕵️ Sondar</b>. O {atual.rotulo} continua no cardápio depois (vira 🧳 herança).{socorro ? <><br />🛟 <b>Liberei o básico agora</b> porque seu elenco não monta o {atual.rotulo} — escolha 4-3-3 ou 4-4-2 pra escalar o time.</> : null}</>}</p>
+                <p style={{ fontSize: 9.5, fontWeight: 700, color: '#8a6d00', margin: '6px 0 0', lineHeight: 1.4 }}>{getLang() === 'en' ? <>🧢 <b>Without a coach the team only plays {atual.rotulo}</b> — it\'s the system it already trains; nobody at the club knows how to set up another. To unlock more formations, <b>hire a coach</b>: in the <b>🛒 Market › 🕵️ Scout</b> tab. {atual.rotulo} stays on the menu afterwards (becomes 🧳 inherited).{socorro ? <><br />🛟 <b>I unlocked the basics now</b> because your squad can\'t form {atual.rotulo} — pick 4-3-3 or 4-4-2 to field the team.</> : null}</> : <>🧢 <b>Sem técnico o time só joga o {atual.rotulo}</b> — é o esquema que ele já treina, ninguém no clube sabe montar outro. Pra abrir mais formações, <b>contrate um técnico</b>: na aba <b>🛒 Mercado › 🕵️ Sondar</b>. O {atual.rotulo} continua no cardápio depois (vira 🧳 herança).{socorro ? <><br />🛟 <b>Liberei o básico agora</b> porque seu elenco não monta o {atual.rotulo} — escolha 4-3-3 ou 4-4-2 pra escalar o time.</> : null}</>}</p>
               )}
               {bloqueadas.length
                 ? <p style={{ fontSize: 9.5, fontWeight: 700, color: '#b23b2e', margin: '6px 0 0', lineHeight: 1.35 }}>{getLang() === 'en' ? <>⚠️ To play <b>{bloqueadas[0].rotulo}</b> you\'re missing <b>{missFor(bloqueadas[0].motor).join(', ')}</b>. Sign at the auction or bring from the SAF.</> : <>⚠️ Pra jogar <b>{bloqueadas[0].rotulo}</b> faltam <b>{missFor(bloqueadas[0].motor).join(', ')}</b>. Contrate no leilão ou traga da SAF.</>}</p>
@@ -7797,16 +8131,17 @@ export function SquadTab({ tatica, mgr, col, coins, xiIds, xi, goals, assists, o
         // dica: as formações pra onde AINDA falta gente (pra ele saber o que buscar)
         // 📋 Liga Draft (04/11): as 7 formações do jogo, acesas pelo que o elenco tem; o resto segue com as 5 de sempre
         const elenco22 = !!escSt.minhaLigaDraft || !!escSt.bafo2 // 📋🃏 modos de elenco de 22: as 7 formações do jogo (+ o 3-5-2)
-        const listaForm: readonly FormationKey[] = elenco22 ? FORMACOES_JOGO : ['4-3-3', '4-4-2', '4-5-1', '3-4-3z', '5-3-2']
+        const listaForm: readonly FormationKey[] = elenco22 ? FORMACOES_JOGO : ['4-3-3', '4-4-2', '4-5-1', '3-4-3z', '3-5-2z', '5-3-2']
+        const alasAgora = mgr.formation === '5-3-2' && mgr.formationView === '3-5-2'
         const blocked = listaForm.filter(f => f !== mgr.formation && missFor(f).length > 0)
         return (
           <div style={{ background: '#fff', border: `2px solid ${INK}`, borderRadius: 8, padding: '7px 9px', marginBottom: 10 }}>
             <p style={{ fontWeight: 900, fontSize: 11.5, ...OSWALD, margin: '0 0 6px', color: INK }}>{tr('🎽 Formação', '🎽 Formation')}</p>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               {/* 🪽 07/11: na Liga Draft entra o 3-5-2 logo depois do 5-3-2 — mesmos jogadores, os laterais sobem como alas */}
-              {listaForm.flatMap((f): [FormationKey, string | undefined][] => elenco22 && f === '5-3-2' ? [[f, undefined], [f, '3-5-2']] : [[f, undefined]]).map(([f, vista]) => {
-                const alasAgora = mgr.formation === '5-3-2' && mgr.formationView === '3-5-2'
-                const cur = mgr.formation === f && (vista === '3-5-2' ? alasAgora : !(f === '5-3-2' && alasAgora))
+              {/* 🛡️ 23/11: o 3-5-2 de verdade ('3-5-2z') está na lista; o de alas (5-3-2 + laterais) só aparece pra quem JÁ joga nele */}
+              {listaForm.map((f): [FormationKey, string | undefined] => [f, undefined]).map(([f, vista]) => {
+                const cur = f === '3-5-2z' ? mgr.formation === '3-5-2z' || alasAgora : mgr.formation === f && (vista === '3-5-2' ? alasAgora : !(f === '5-3-2' && alasAgora)) // 🪽 06/12: na carreira online o botão 3-5-2 vale pras duas formas
                 const can = cur || missFor(f).length === 0
                 return (
                   <button key={vista ?? f} disabled={!can} onClick={() => { if (can && !cur) onSetFormation(f, vista) }}
@@ -7817,6 +8152,7 @@ export function SquadTab({ tatica, mgr, col, coins, xiIds, xi, goals, assists, o
                 )
               })}
             </div>
+            {(mgr.formation === '3-5-2z' || alasAgora) && <Escolha352 alas={alasAgora} missFor={missFor} btnStyle={btnStyle} onSet={onSetFormation} sutil={elenco22} />}
             {/* 📋 21/11 (reclamação na Liga Draft: "às vezes não tá aparecendo formação"): TODAS aparecem; a apagada é a que o elenco
                 ainda não fecha — e aqui diz o que falta em CADA uma (antes só dizia da primeira e mandava "contratar no leilão ou SAF") */}
             {elenco22 && blocked.length > 0
@@ -7833,9 +8169,9 @@ export function SquadTab({ tatica, mgr, col, coins, xiIds, xi, goals, assists, o
       })()}
       {/* 🔓 Substituições acabaram de liberar (T2, onSwap só existe com canSub true):
           avisa ANTES do seletor de modo, senão o botão só "aparece" sem explicar nada. */}
-      {elenco && onSetSubMode && onSwap && (
+      {elenco && onSwap && (onSetSubMode || escSt.sport!=='basquete') && (
         <div className="ll-elenco-help"><UnlockBanner k="sub" tag={tr('🔁 novo controle', '🔁 new control')} title={tr('Substituições liberadas', 'Substitutions unlocked')}>
-          {getLang() === 'en' ? <>Now you can swap <b>a starter for a sub MID-season</b> — not just in the starting line-up. Choose below how you prefer to make the swap.</> : <>Agora dá pra trocar <b>titular por reserva NO MEIO da temporada</b> — não só na escalação inicial. Escolha embaixo como prefere fazer a troca.</>}
+          {escSt.sport!=='basquete' ? <>{tr('Aqui você define os titulares dos próximos jogos. Durante a partida, use Substituir: até três trocas, válidas só naquele jogo. Uma reposição por lesão continua enquanto o jogador estiver fora.','Here you set the starters for upcoming matches. During a match, use Substitute: up to three changes, valid only for that match. An injury replacement stays while the player is unavailable.')}</> : getLang() === 'en' ? <>Now you can swap <b>a starter for a sub MID-season</b> — not just in the starting line-up. Choose below how you prefer to make the swap.</> : <>Agora dá pra trocar <b>titular por reserva NO MEIO da temporada</b> — não só na escalação inicial. Escolha embaixo como prefere fazer a troca.</>}
         </UnlockBanner></div>
       )}
       {elenco && criaDeEvento && (
@@ -7880,7 +8216,9 @@ export function SquadTab({ tatica, mgr, col, coins, xiIds, xi, goals, assists, o
         <>
           {(seasonNo ?? 1) >= 4 && (
             <UnlockBanner k="salario" tag={tr('💰 novo custo', '💰 new cost')} title={tr('Salário chegou', 'Salaries have arrived')} ctaBg="#C2452F" ctaColor="#fff">
-              {getLang() === 'en' ? <>From now on the club pays <b>salaries every month</b> for the whole squad (the amount is each card\'s price paid ÷ 10). Keep an eye on the till — expensive players weigh more on the payroll.</> : <>A partir de agora o clube paga <b>salário todo mês</b> pelo elenco inteiro (o valor é o preço pago ÷ 10 de cada carta). Fique de olho na caixa — jogador caro pesa mais na folha.</>}
+              {escSt.oficial
+                ? tr('A partir da 4ª temporada, o clube paga os salários no fim de cada temporada. No Brasil Oficial, cada atleta tem um valor de referência pelo nível e categoria; o salário anual é esse valor dividido por 10, arredondado, com mínimo de 1 moeda. Isso vale também para atletas herdados ou recebidos sem taxa de transferência.', 'From season 4, the club pays wages at the end of each season. In Official Brazil, each player has a reference value based on level and category; annual wages are that value divided by 10, rounded, with a minimum of 1 coin. This also applies to inherited players and free transfers.')
+                : getLang() === 'en' ? <>From now on the club pays <b>salaries at the end of each season</b> for the whole squad (the amount is each card\'s price paid ÷ 10). Keep an eye on the till — expensive players weigh more on the payroll.</> : <>A partir de agora o clube paga <b>salário no fim de cada temporada</b> pelo elenco inteiro (o valor é o preço pago ÷ 10 de cada carta). Fique de olho na caixa — jogador caro pesa mais na folha.</>}
             </UnlockBanner>
           )}
           {/* 😓 GUIA DA CARREIRA: o gás chegou (liga ao chegar na Série C; quem já está em C/B/A, na próxima rodada). Fecha
@@ -7888,8 +8226,8 @@ export function SquadTab({ tatica, mgr, col, coins, xiIds, xi, goals, assists, o
           {condicao && (
             <UnlockBanner k="condicao" tag={tr('😓 regra nova', '😓 new rule')} title={tr('Seus jogadores agora cansam', 'Your players get tired now')} ctaBg={GREEN} ctaColor="#fff">
               {getLang() === 'en'
-                ? <>Série C is professional football: from this round on, every match as a starter burns energy and every round on the bench gives some back — and <b>it carries over between seasons</b>, it doesn't reset. Around <b>54 matches</b> he is still fine; near the <b>55th</b> he gets <b>tired</b> (😓, −1 in the match), near the <b>60th</b> he is <b>running on empty</b> (🥵, −2 and double the injury risk), from the <b>65th</b> on he is <b>completely spent</b> (🚑, −3 and triple the risk). From 🥵 on he can also <b>break down</b> (5% per match; 10% when 🚑) and miss 1-3 rounds. Injuries come back <b>gradually</b> (60% → 80% → 100%). Watch the <b>bar under each player</b> and use the bench: the fitness coach suggests the rotation, but <b>you</b> decide. Bots don't get tired — rotate well and you won't feel a thing either.</>
-                : <>Série C é futebol profissional: a partir desta rodada, cada jogo como titular gasta gás e cada rodada no banco devolve um tanto — e isso <b>atravessa as temporadas</b>, não zera na virada. Até uns <b>54 jogos</b> ele aguenta inteiro; lá pelo <b>55º</b> fica <b>cansado</b> (😓, −1 no jogo), pelo <b>60º</b> está <b>no limite</b> (🥵, −2 e o dobro de risco de lesão), do <b>65º</b> em diante <b>esgotado</b> (🚑, −3 e o triplo). De 🥵 em diante ele também pode <b>se machucar de desgaste</b> (5% por jogo; 10% quando 🚑) e ficar 1-3 rodadas fora. Lesão volta <b>aos poucos</b> (60% → 80% → 100%). Olha a <b>barrinha embaixo de cada jogador</b> e usa o banco: o preparador sugere o rodízio, mas quem decide é <b>você</b>. Os bots não cansam — rodizie bem e você também não sente nada.</>}
+                ? <>Série C is professional football: from this round on, every match as a starter burns energy and every round on the bench gives some back — and <b>it carries over between seasons</b>, it doesn't reset. Around <b>54 matches</b> he is still fine; near the <b>55th</b> he gets <b>tired</b> (😓, −1 in the match), near the <b>60th</b> he is <b>running on empty</b> (🥵, −2 and double the injury risk), from the <b>65th</b> on he is <b>completely spent</b> (🚑, −3 and triple the risk). From 🥵 on he can also <b>break down</b> (5% per match; 10% when 🚑) and miss 1-3 rounds. Injuries come back <b>gradually</b> (60% → 80% → 100%). Watch the <b>bar under each player</b> and use the bench: the fitness coach suggests the rotation, but <b>you</b> decide. Bots in your division also rotate and accumulate fatigue. Being tired is not an injury: fatigue injuries only become possible at the limit, and are never guaranteed.</>
+                : <>Série C é futebol profissional: a partir desta rodada, cada jogo como titular gasta gás e cada rodada no banco devolve um tanto — e isso <b>atravessa as temporadas</b>, não zera na virada. Até uns <b>54 jogos</b> ele aguenta inteiro; lá pelo <b>55º</b> fica <b>cansado</b> (😓, −1 no jogo), pelo <b>60º</b> está <b>no limite</b> (🥵, −2 e o dobro de risco de lesão), do <b>65º</b> em diante <b>esgotado</b> (🚑, −3 e o triplo). De 🥵 em diante ele também pode <b>se machucar de desgaste</b> (5% por jogo; 10% quando 🚑) e ficar 1-3 rodadas fora. Lesão volta <b>aos poucos</b> (60% → 80% → 100%). Olha a <b>barrinha embaixo de cada jogador</b> e usa o banco: o preparador sugere o rodízio, mas quem decide é <b>você</b>. Os bots da sua divisão também têm rodízio e desgaste. Cansado não é lesionado: o risco por desgaste só começa no limite e nunca é certeza de lesão.</>}
             </UnlockBanner>
           )}
           <ElencoField navigationRequest={visualV2 ? navigationRequest : undefined} mgr={mgr} col={col} xiIds={xiIds!} xi={xi} goals={goals} assists={assists} selId={selId} onTap={onSwap} seasonNo={seasonNo} contratosOn={contratosOn} olheiros={olheiros} overTodos={overTodos} condicao={condicao} estat={estat}
@@ -7931,12 +8269,15 @@ export function SquadTab({ tatica, mgr, col, coins, xiIds, xi, goals, assists, o
 // TÍTULOS (Série A → B → C → D) e depois DINHEIRO, com desempate em cascata. ──
 type Honors = { A: number; B: number; C: number; D: number; V?: number }
 const EMPTY_HONORS: Honors = { A: 0, B: 0, C: 0, D: 0, V: 0 }
-function RankingTab({ tables, honors, copaHonors, supercopaHonors, coins, clubCash, colors, youId, seasonNo, myDiv, safTeam, seed, brasil, intlHistory = [], oficialCampeoes, oficialEstaduais }: { tables: Record<Div, SimTeam[]>; honors: Record<string, Honors>; copaHonors: Record<string, number>; supercopaHonors?: Record<string, number>; coins: Record<number, number>; clubCash: Record<string, number>; colors: Record<number, FCol>; youId: number; seasonNo?: number; myDiv?: Div | null; safTeam?: string; seed?: number; brasil?: boolean; intlHistory?: InternationalHistoryEntry[]; oficialCampeoes?: { liberta?: string; sula?: string; intercontinental?: string }[]; oficialEstaduais?: { nome: string; campeao: string }[] }) {
+function RankingTab({ tables, honors, copaHonors, supercopaHonors, coins, clubCash, colors, youId, seasonNo, myDiv, safTeam, seed, brasil, intlHistory = [], oficialCampeoes, oficialEstaduais }: { tables: Record<Div, SimTeam[]>; honors: Record<string, Honors>; copaHonors: Record<string, number>; supercopaHonors?: Record<string, number>; coins: Record<number, number>; clubCash: Record<string, number>; colors: Record<number, FCol>; youId: number; seasonNo?: number; myDiv?: Div | null; safTeam?: string; seed?: number; brasil?: boolean; intlHistory?: InternationalHistoryEntry[]; oficialCampeoes?: { liberta?: string; sula?: string; intercontinental?: string }[]; oficialEstaduais?: { nome: string; campeao: string; nordeste?: { campeao: string }; supercopaRei?: { campeao: string } }[] }) {
   // 🇧🇷 Brasil Oficial (16/11): Libertadores e Sul-Americana REAIS gravam o campeão pelo NOME em `oficialCampeoes`.
   const libOf: Record<string, number> = {}, sulaOf: Record<string, number> = {}, interOf: Record<string, number> = {} // 🌐 Intercontinental conta como Mundial
   for (const e of oficialCampeoes ?? []) { if (e.liberta) libOf[e.liberta] = (libOf[e.liberta] ?? 0) + 1; if (e.sula) sulaOf[e.sula] = (sulaOf[e.sula] ?? 0) + 1; if (e.intercontinental) interOf[e.intercontinental] = (interOf[e.intercontinental] ?? 0) + 1 }
   const estOf: Record<string, number> = {} // 🏟️ estadual: 5 pts (Diego 17/11, "ok" — igual à Série C)
   for (const e of oficialEstaduais ?? []) estOf[e.campeao] = (estOf[e.campeao] ?? 0) + 1
+  // 🌵🏆 07/12 (Tricolor do Arruda): Copa do Nordeste vale 5 (= estadual) e a Supercopa Rei 15 (= Supercopa) — Diego
+  const neOf: Record<string, number> = {}, srOf: Record<string, number> = {}
+  for (const e of oficialEstaduais ?? []) { if (e.nordeste?.campeao) neOf[e.nordeste.campeao] = (neOf[e.nordeste.campeao] ?? 0) + 1; if (e.supercopaRei?.campeao) srOf[e.supercopaRei.campeao] = (srOf[e.supercopaRei.campeao] ?? 0) + 1 }
   // 🏆 o nome exibido do troféu de Copa troca conforme a conta é tester ou
   // não (mesmo contador careerCopaHonors serve pras duas — Diego 16/08:
   // "não são coisas novas, só alterou o nome e o formato", ninguém perde
@@ -7958,7 +8299,7 @@ function RankingTab({ tables, honors, copaHonors, supercopaHonors, coins, clubCa
     // campeão pelo NOME, então a ponte tem que ser pela corrente de NOMES
     // (oldChain do NOME) — antes usava só oldChain(key)='m{id}' (vazio p/ humano),
     // e o 🌍 sumia da linha ao renomear (bug 10/08).
-    return { t, key, h: pick(honors) ?? EMPTY_HONORS, copas: pick(copaHonors) ?? 0, supercopa: pick(supercopaHonors ?? {}) ?? 0, money, wc: [...new Set([t.name, key, ...olds, ...oldChain(t.name)])].reduce((n, o) => n + (cmTitles[o] ?? 0), 0), intl: t.teamId === youId ? intlHistory : [], libOf: libOf[t.name] ?? 0, sulaOf: sulaOf[t.name] ?? 0, interOf: interOf[t.name] ?? 0, estOf: estOf[t.name] ?? 0 }
+    return { t, key, h: pick(honors) ?? EMPTY_HONORS, copas: pick(copaHonors) ?? 0, supercopa: pick(supercopaHonors ?? {}) ?? 0, money, wc: [...new Set([t.name, key, ...olds, ...oldChain(t.name)])].reduce((n, o) => n + (cmTitles[o] ?? 0), 0), intl: t.teamId === youId ? intlHistory : [], libOf: libOf[t.name] ?? 0, sulaOf: sulaOf[t.name] ?? 0, interOf: interOf[t.name] ?? 0, estOf: estOf[t.name] ?? 0, neOf: neOf[t.name] ?? 0, srOf: srOf[t.name] ?? 0 }
   })
   // ordem (docs/conceito-copa-brasil.md §7.3, FECHADO — Supercopa é o único
   // critério NOVO, logo depois da Copa; a Copa em si NÃO trocou de posição
@@ -7972,8 +8313,8 @@ function RankingTab({ tables, honors, copaHonors, supercopaHonors, coins, clubCa
   const ptsLinha = (x: typeof rows[number]) => {
     const intl = internationalTitleCounts(x.intl, seasonNo ?? Infinity)
     return pontosDeTitulos({
-      world: x.wc, copa: x.copas, supercopa: x.supercopa,
-      mundial: intl.mundial_titles + x.interOf, libertadores: intl.libertadores_titles + x.libOf, champions: intl.champions_titles, sula: x.sulaOf, estadual: x.estOf,
+      world: x.wc, copa: x.copas, supercopa: x.supercopa + x.srOf,
+      mundial: intl.mundial_titles + x.interOf, libertadores: intl.libertadores_titles + x.libOf, champions: intl.champions_titles, sula: x.sulaOf, estadual: x.estOf + x.neOf,
       A: x.h.A, B: x.h.B, C: x.h.C, D: x.h.D, V: x.h.V ?? 0,
     })
   }
@@ -7996,16 +8337,19 @@ function RankingTab({ tables, honors, copaHonors, supercopaHonors, coins, clubCa
   // 🏟️ estaduais ganhos (Brasil Oficial): só na estante, sem ponto no ranking até o Diego dizer quanto vale
   const myEst = (oficialEstaduais ?? []).filter(e => e.campeao === meuNome).length
   const nomeEst = (oficialEstaduais ?? []).find(e => e.campeao === meuNome)?.nome ?? ''
+  const myNe = neOf[meuNome] ?? 0, mySr = srOf[meuNome] ?? 0
   const myIntl = { lib: myIntlCounts.libertadores_titles + (libOf[meuNome] ?? 0), champ: myIntlCounts.champions_titles, mundial: myIntlCounts.mundial_titles + (interOf[meuNome] ?? 0) }
   // ⚠️ o total TEM que somar a VÁRZEA também (faltava — o título de Várzea
   // aparecia na fileira de troféus embaixo mas NÃO entrava no "Total: X 🏆",
   // então quem começou a carreira na Várzea via um troféu a menos na conta).
-  const totalT = myH.A + myH.B + myH.C + myH.D + (myH.V ?? 0) + myCopas + mySupercopa + myWorld + myIntl.lib + myIntl.champ + myIntl.mundial + mySula + myEst
+  const totalT = myH.A + myH.B + myH.C + myH.D + (myH.V ?? 0) + myCopas + mySupercopa + myWorld + myIntl.lib + myIntl.champ + myIntl.mundial + mySula + myEst + myNe + mySr
   const trofeus = [
     ...(myWorld > 0 ? [{ key: 'mundo', label: tr('Copa do Mundo', 'World Cup'), n: myWorld, bg: INK, c: GOLD }] : []),
     ...(myIntl.mundial > 0 ? [{ key: 'mundial', label: oficialCampeoes ? 'Intercontinental' : 'Mundial de Clubes', n: myIntl.mundial, bg: '#7C3AED', c: '#fff' }] : []),
     ...(myIntl.lib > 0 ? [{ key: 'libertadores', label: 'Libertadores', n: myIntl.lib, bg: '#1B7A3D', c: '#fff' }] : []),
     ...(myEst > 0 ? [{ key: 'estadual', label: (NOME_ESTADUAL[nomeEst] ?? nomeEst) || tr('Estadual', 'State league'), n: myEst, bg: '#E8503A', c: '#fff' }] : []),
+    ...(myNe > 0 ? [{ key: 'nordeste', label: 'Copa do Nordeste', n: myNe, bg: '#F2A900', c: INK }] : []),
+    ...(mySr > 0 ? [{ key: 'supercopa-rei', label: 'Supercopa Rei', n: mySr, bg: '#0D4FCC', c: '#fff' }] : []),
     ...(mySula > 0 ? [{ key: 'sula', label: 'Sul-Americana', n: mySula, bg: '#2B3038', c: '#C9A227' /* cores da taça real (Diego 17/11: ok) */ }] : []),
     ...(myIntl.champ > 0 ? [{ key: 'champions', label: 'Champions League', n: myIntl.champ, bg: '#0D4FCC', c: '#fff' }] : []),
     ...(myCopas > 0 ? [{ key: 'copa', label: copaLabel, n: myCopas, bg: brasil ? '#0EA658' : GOLD, c: brasil ? '#fff' : INK }] : []),
@@ -8018,7 +8362,7 @@ function RankingTab({ tables, honors, copaHonors, supercopaHonors, coins, clubCa
       <p style={{ fontWeight: 900, fontSize: 13, ...OSWALD, margin: '0 0 2px' }}>{tr('🏆 RANKING GERAL', '🏆 OVERALL RANKING')}</p>
       <p style={{ fontSize: 9.5, fontWeight: 700, color: 'rgba(0,0,0,0.5)', margin: '0 0 8px' }}>{getLang() === 'en' ? <>Every title is worth points and the rank ADDS them up: 🌍 <b>{PTS_TITULO.mundo}</b> · 🏆 Cup <b>{PTS_TITULO.copa}</b> · 🏆 A <b>{PTS_TITULO.A}</b> · 🏆🔵 Supercopa <b>{PTS_TITULO.supercopa}</b> · B <b>{PTS_TITULO.B}</b> · C <b>{PTS_TITULO.C}</b> · D <b>{PTS_TITULO.D}</b> · 🌱 <b>{PTS_TITULO.V}</b>. Tied? 💰 breaks it. The <b>top {VAGAS_MUNDO}</b> qualify for the 🌍 World Cup.</> : <>Cada título vale ponto e o rank SOMA: 🌍 <b>{PTS_TITULO.mundo}</b> · 🏆 Copa <b>{PTS_TITULO.copa}</b> · 🏆 A <b>{PTS_TITULO.A}</b> · 🏆🔵 Supercopa <b>{PTS_TITULO.supercopa}</b> · B <b>{PTS_TITULO.B}</b> · C <b>{PTS_TITULO.C}</b> · D <b>{PTS_TITULO.D}</b> · 🌱 <b>{PTS_TITULO.V}</b>. Empatou, o 💰 desempata. Os <b>{VAGAS_MUNDO} primeiros</b> pegam vaga na 🌍 Copa do Mundo.</>}</p>
       {intlHistory.length > 0 && <p style={{ fontSize: 10, fontWeight: 800, color: '#1B7A3D', margin: '0 0 8px' }}>🌍 Copa do Mundo +{PTS_TITULO.mundo} · 🌐 Mundial de Clubes +{PTS_TITULO.mundial} · 🌎 Libertadores +{PTS_TITULO.libertadores} · 🌍 Champions +{PTS_TITULO.champions} · 🇧🇷 Copa do Brasil +{PTS_TITULO.copa}</p>}
-      {oficialCampeoes && <p style={{ fontSize: 10, fontWeight: 800, color: '#1B7A3D', margin: '0 0 8px' }}>🌎 Libertadores +{PTS_TITULO.libertadores} · 🌎 {tr('Sul-Americana', 'Sudamericana')} +{PTS_TITULO.sula} · 🏟️ {tr('Estadual', 'State league')} +{PTS_TITULO.estadual}</p>}
+      {oficialCampeoes && <p style={{ fontSize: 10, fontWeight: 800, color: '#1B7A3D', margin: '0 0 8px' }}>🌎 Libertadores +{PTS_TITULO.libertadores} · 🌎 {tr('Sul-Americana', 'Sudamericana')} +{PTS_TITULO.sula} · 🏟️ {tr('Estadual', 'State league')} +{PTS_TITULO.estadual} · 🌵 Copa do Nordeste +{PTS_TITULO.estadual} · 🏆 Supercopa Rei +{PTS_TITULO.supercopa}</p>}
       <table style={{ width: '100%', fontSize: 12, borderCollapse: 'collapse' }}>
         <thead><tr style={{ textAlign: 'left' }}><th style={{ ...th, paddingRight: 4 }}>#</th><th style={th}>{tr('Time', 'Team')}</th><th style={{ ...th, textAlign: 'center' }}>{tr('Títulos', 'Titles')}</th><th style={{ ...th, textAlign: 'right' }}>PTS</th><th style={{ ...th, textAlign: 'right' }}>💰</th></tr></thead>
         <tbody>
@@ -8050,12 +8394,14 @@ function RankingTab({ tables, honors, copaHonors, supercopaHonors, coins, clubCa
                 </td>
                 <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
                   {/* 🌱 o V entra na conta (07/09): clube que só tem título de Várzea aparecia "—", como se nunca tivesse ganhado nada */}
-                  {(r.h.A + r.h.B + r.h.C + r.h.D + (r.h.V ?? 0) + r.copas + r.supercopa + r.wc + intlMundial + intlLibertadores + intlChampions + r.sulaOf + r.estOf) === 0 ? <span style={{ opacity: 0.3 }}>—</span> : <>
+                  {(r.h.A + r.h.B + r.h.C + r.h.D + (r.h.V ?? 0) + r.copas + r.supercopa + r.wc + intlMundial + intlLibertadores + intlChampions + r.sulaOf + r.estOf + r.neOf + r.srOf) === 0 ? <span style={{ opacity: 0.3 }}>—</span> : <>
                     {/* ordem dos selos = ordem de peso no desempate (Mundo › A › Copa › Supercopa › B › C › D), pra bater com o que decide quem fica na frente */}
                     {r.wc > 0 && <span style={{ display: 'inline-block', fontSize: 9, fontWeight: 900, color: GOLD, background: INK, borderRadius: 4, padding: '0 4px', marginLeft: 2 }}>{tr('🌍Mundo', '🌍World')}{r.wc > 1 ? r.wc : ''}</span>}
                     {intlMundial > 0 && <span style={{ display: 'inline-block', fontSize: 9, fontWeight: 900, color: GOLD, background: INK, borderRadius: 4, padding: '0 4px', marginLeft: 2 }}>🌐Mundial{intlMundial > 1 ? intlMundial : ''}</span>}
                     {intlLibertadores > 0 && <span style={{ display: 'inline-block', fontSize: 9, fontWeight: 900, color: '#fff', background: '#1B7A3D', borderRadius: 4, padding: '0 4px', marginLeft: 2 }}>🌎Libertadores{intlLibertadores > 1 ? intlLibertadores : ''}</span>}
                     {r.estOf > 0 && <span style={{ display: 'inline-block', fontSize: 9, fontWeight: 900, color: '#fff', background: '#E8503A', borderRadius: 4, padding: '0 4px', marginLeft: 2 }}>🏟️{r.estOf > 1 ? r.estOf : ''}</span>}
+                    {r.neOf > 0 && <span style={{ display: 'inline-block', fontSize: 9, fontWeight: 900, color: INK, background: '#F2A900', borderRadius: 4, padding: '0 4px', marginLeft: 2 }}>🌵Nordeste{r.neOf > 1 ? r.neOf : ''}</span>}
+                    {r.srOf > 0 && <span style={{ display: 'inline-block', fontSize: 9, fontWeight: 900, color: '#fff', background: '#0D4FCC', borderRadius: 4, padding: '0 4px', marginLeft: 2 }}>🏆Supercopa Rei{r.srOf > 1 ? r.srOf : ''}</span>}
                     {r.sulaOf > 0 && <span style={{ display: 'inline-block', fontSize: 9, fontWeight: 900, color: '#C9A227', background: '#2B3038', borderRadius: 4, padding: '0 4px', marginLeft: 2 }}>🌎Sul-Americana{r.sulaOf > 1 ? r.sulaOf : ''}</span>}
                     {intlChampions > 0 && <span style={{ display: 'inline-block', fontSize: 9, fontWeight: 900, color: '#fff', background: '#0D4FCC', borderRadius: 4, padding: '0 4px', marginLeft: 2 }}>🌍Champions{intlChampions > 1 ? intlChampions : ''}</span>}
                     {(r.h.A ?? 0) > 0 && <span style={{ display: 'inline-block', fontSize: 9, fontWeight: 900, color: '#fff', background: DIV_TAG.A.bg, borderRadius: 4, padding: '0 4px', marginLeft: 2 }}>🏆{DIV_TAG.A.l}{r.h.A}</span>}
@@ -8115,7 +8461,13 @@ function RankingTab({ tables, honors, copaHonors, supercopaHonors, coins, clubCa
 // só o que cada um já tinha feito até ali. Só conta quem jogou com Agência 2.0.
 interface GlobalRankRow { user_id: string; season_no: number; team_name: string; honors_a: number; honors_b: number; honors_c: number; honors_d: number; honors_v: number; copa_titles: number; supercopa_titles?: number; world_titles: number; mundial_titles?: number; libertadores_titles?: number; champions_titles?: number; money: number }
 type GlobalRankRpc = 'esc_pyramid_rank' | 'esc_pyramid_career_rank' | 'esc_pyramid_my_rank'
-export async function globalRankRpc(name: GlobalRankRpc, args: Record<string, number | string>, experimental: boolean) {
+// 🏆 26/11 (Diego: "Tem q separar"): cada modo de carreira tem o PRÓPRIO ranking global, com a mesma regra. A Tradicional segue nas
+// funções de sempre; o Brasil Oficial lê as `_modo` (banco: supabase/migrations/20261126120000_ranking_por_modo.sql).
+export type ModoRank = 'tradicional' | 'oficial'
+export const modoRankDe = (oficial: unknown): ModoRank => (oficial ? 'oficial' : 'tradicional')
+const RPC_MODO: Record<GlobalRankRpc, string> = { esc_pyramid_rank: 'esc_pyramid_rank_modo', esc_pyramid_career_rank: 'esc_pyramid_career_rank_modo', esc_pyramid_my_rank: 'esc_pyramid_my_rank_modo' }
+export async function globalRankRpc(name: GlobalRankRpc, args: Record<string, number | string>, experimental: boolean, modo: ModoRank = 'tradicional') {
+  if (modo !== 'tradicional') return supabase.rpc(RPC_MODO[name], { ...args, p_modo: modo })
   if (!experimental) return supabase.rpc(name, args)
   const next = await supabase.rpc(`${name}_v2`, args)
   if (!next.error || !['PGRST202', '42883'].includes(next.error.code ?? '')) return next
@@ -8141,8 +8493,8 @@ export async function globalRankRpc(name: GlobalRankRpc, args: Record<string, nu
 //     38 rodadas;
 //   • a SUPERCOPA vale MENOS que a liga (15) porque é UM jogo, e você só entra
 //     nela por já ter ganho a liga ou a copa (o ponto grande já veio antes);
-//   • a COPA DO MUNDO segue valendo muito (200) por ser o endgame — só existe
-//     da T100 em diante e só uma vez a cada 10 temporadas.
+//   • a COPA DO MUNDO segue valendo 200; o calendário atual é de quatro
+//     temporadas e a participação depende do ranking.
 //
 // ⚠️ ESTA MESMA CONTA decide o TOP 32 que se classifica pra Copa do Mundo (o
 // mural de clubes usa `pontosDeTitulos` também). Os dois têm que andar JUNTOS —
@@ -8226,7 +8578,7 @@ function GlobalRankConvite() {
 //    posição dela. A fininha SOME quando a de agora vira a melhor.
 // A linha fininha não ocupa posição e ninguém mais a enxerga.
 // (o top 5 do ranking global na Central saiu em 26/10 — Diego: *"tire o rank global da central, deixe na aba do rank"*)
-function GlobalRankTab({ myTeamName, seasonNo, careerId, intlHistory = [], experimental = false }: { myTeamName: string; seasonNo: number; careerId?: number; intlHistory?: InternationalHistoryEntry[]; experimental?: boolean }) {
+function GlobalRankTab({ myTeamName, seasonNo, careerId, intlHistory = [], experimental = false, modo = 'tradicional' }: { myTeamName: string; seasonNo: number; careerId?: number; intlHistory?: InternationalHistoryEntry[]; experimental?: boolean; modo?: ModoRank }) {
   const [rows, setRows] = useState<GlobalRankRow[] | null>(null)
   // a carreira que você está jogando AGORA (posição + títulos dela)
   const [atual, setAtual] = useState<(GlobalRankRow & { pos: number; total: number }) | null>(null)
@@ -8250,8 +8602,8 @@ function GlobalRankTab({ myTeamName, seasonNo, careerId, intlHistory = [], exper
         const uid = auth?.user?.id ?? null
         if (alive) setMeUid(uid)
         const [cur, prev] = await Promise.all([
-          globalRankRpc('esc_pyramid_rank', { p_season: seasonNo, p_limit: 50 }, experimental),
-          seasonNo > 1 ? globalRankRpc('esc_pyramid_rank', { p_season: seasonNo - 1, p_limit: 50 }, experimental) : Promise.resolve({ data: [], error: null }),
+          globalRankRpc('esc_pyramid_rank', { p_season: seasonNo, p_limit: 50 }, experimental, modo),
+          seasonNo > 1 ? globalRankRpc('esc_pyramid_rank', { p_season: seasonNo - 1, p_limit: 50 }, experimental, modo) : Promise.resolve({ data: [], error: null }),
         ])
         if (cur.error) throw cur.error
         const curRows = (cur.data ?? []) as GlobalRankRow[]
@@ -8264,7 +8616,7 @@ function GlobalRankTab({ myTeamName, seasonNo, careerId, intlHistory = [], exper
         // 🪄 a carreira de AGORA: onde ela ficaria na tabela dos outros. Busca à
         // parte porque é informação SÓ SUA — não entra no ranking de ninguém.
         if (uid && careerId != null) {
-          const { data: cr } = await globalRankRpc('esc_pyramid_career_rank', { p_season: seasonNo, p_user_id: uid, p_career_id: careerId }, experimental)
+          const { data: cr } = await globalRankRpc('esc_pyramid_career_rank', { p_season: seasonNo, p_user_id: uid, p_career_id: careerId }, experimental, modo)
           const row = (cr ?? [])[0] as (GlobalRankRow & { pos: number; total: number }) | undefined
           if (alive && row) {
             const local = internationalTitleCounts(intlHistory, seasonNo)
@@ -8276,7 +8628,7 @@ function GlobalRankTab({ myTeamName, seasonNo, careerId, intlHistory = [], exper
           }
         }
         if (uid && !curRows.some(r => r.user_id === uid)) {
-          const { data: mr } = await globalRankRpc('esc_pyramid_my_rank', { p_season: seasonNo, p_user_id: uid }, experimental)
+          const { data: mr } = await globalRankRpc('esc_pyramid_my_rank', { p_season: seasonNo, p_user_id: uid }, experimental, modo)
           const row = (mr ?? [])[0] as { pos: number; total: number } | undefined
           if (alive && row) setMyRank({ pos: row.pos, total: row.total })
         }
@@ -8285,7 +8637,7 @@ function GlobalRankTab({ myTeamName, seasonNo, careerId, intlHistory = [], exper
       }
     })()
     return () => { alive = false }
-  }, [seasonNo, careerId, intlHistory.length, experimental])
+  }, [seasonNo, careerId, intlHistory.length, experimental, modo])
   const loading = rows === null
   // 🔁 A TROCA: na SUA linha entra a carreira de agora, no lugar da sua melhor.
   // Depois a lista é reordenada pelo mesmo critério do servidor, pra a posição
@@ -8304,6 +8656,7 @@ function GlobalRankTab({ myTeamName, seasonNo, careerId, intlHistory = [], exper
   return (
     <div style={{ ...box('#fff'), padding: 12, marginBottom: 12, overflowX: 'auto' }}>
       <p style={{ fontWeight: 900, fontSize: 13, ...OSWALD, margin: '0 0 2px' }}>{tr('🌍 RANKING GLOBAL DE USUÁRIOS', '🌍 GLOBAL USER RANKING')}</p>
+      <p style={{ fontSize: 10.5, fontWeight: 800, margin: '0 0 6px', color: modo === 'oficial' ? '#1B7A3D' : '#7C3AED' }}>{modo === 'oficial' ? tr('🇧🇷 Só carreiras do Brasil Oficial', '🇧🇷 Brasil Oficial careers only') : tr('🛠️ Só carreiras da Tradicional', '🛠️ Classic careers only')}</p>
       {intlHistory.some(e => e.mundial || e.libertadores || e.champions) && <p style={{ fontSize: 10, fontWeight: 800, background: '#E7D9FF', padding: 8, borderRadius: 8 }}>Prévia local da sua carreira: Mundial +50 · Libertadores +40 · Champions +40 pontos por título. A posição compartilhada ainda vem do servidor e pode diferir desta prévia.</p>}
       <p style={{ fontSize: 9.5, fontWeight: 700, color: 'rgba(0,0,0,0.5)', margin: '0 0 8px' }}>{getLang() === 'en' ? <>Every title is worth points and the ranking ADDS UP: 🌍 World Cup <b>{PTS_TITULO.mundo}</b> · 🏆 Copa do Brasil <b>{PTS_TITULO.copa}</b> · 🏆 Série A <b>{PTS_TITULO.A}</b> · 🏆🔵 Supercup <b>{PTS_TITULO.supercopa}</b> · 🏆 B <b>{PTS_TITULO.B}</b> · 🏆 C <b>{PTS_TITULO.C}</b> · 🏆 D <b>{PTS_TITULO.D}</b> · 🌱 Várzea <b>{PTS_TITULO.V}</b>. Tied on points, 💰 breaks the tie. The SAME math as your save's ranking. Real people only, top 50, and only those playing with Agency 2.0.</> : <>Cada título vale ponto e o ranking SOMA: 🌍 Copa do Mundo <b>{PTS_TITULO.mundo}</b> · 🏆 Copa do Brasil <b>{PTS_TITULO.copa}</b> · 🏆 Série A <b>{PTS_TITULO.A}</b> · 🏆🔵 Supercopa <b>{PTS_TITULO.supercopa}</b> · 🏆 B <b>{PTS_TITULO.B}</b> · 🏆 C <b>{PTS_TITULO.C}</b> · 🏆 D <b>{PTS_TITULO.D}</b> · 🌱 Várzea <b>{PTS_TITULO.V}</b>. Empatou nos pontos, o 💰 desempata. A MESMA conta do ranking do seu save. Só gente de verdade, top 50, e só quem joga com a Agência 2.0.</>}</p>
       <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', background: 'linear-gradient(160deg,#F3EBFF,#E7D9FF)', border: `2.5px solid ${INK}`, borderRadius: 12, padding: '9px 11px', marginBottom: 8 }}>
@@ -8788,7 +9141,7 @@ function MyCopaMatchInner({ neutro, pensOrcamento, stadiumContext, onFieldMinute
           via escudo genérico e gol sem mascote NA COPA, enquanto na liga (que
           passa o nome cru) estava tudo certo. O card já escreve "VOCÊ"
           embaixo do nome sozinho, então o sufixo era só ruído. */}
-      <LiveScoreCard neutro={neutro} estadoPenaltis={penaltisCampo.estado} disputaPenaltis={penaltisCampo.sessao} enhancedCareer stadiumMatch={stadiumMatch} displayMinute={!fieldClock&&privateMatch ? (done ? 93 : Math.round(pos - legIdx * 90)) : undefined} homeName={homeT.name} awayName={awayT.name} homeColor={colOf(homeT)} awayColor={colOf(awayT)}
+      <LiveScoreCard pausado={pausado} neutro={neutro} estadoPenaltis={penaltisCampo.estado} disputaPenaltis={penaltisCampo.sessao} enhancedCareer stadiumMatch={stadiumMatch} displayMinute={!fieldClock&&privateMatch ? (done ? 93 : Math.round(pos - legIdx * 90)) : undefined} homeName={homeT.name} awayName={awayT.name} homeColor={colOf(homeT)} awayColor={colOf(awayT)}
         youIsHome={!!homeT.you} goals={goals} roundKey={phase * 10 + legIdx} roundMs={roundMs} elencos={{ casa: homeT.xi, fora: awayT.xi, fCasa: homeT.formation, fFora: awayT.formation, m2: tie.legM2?.[legIdx] }} finished={done&&!presenting} onMinuteChange={presenting||fieldClock?reportFieldMinute:undefined} footTint={footTint} />
       {showDone && (
         <div style={{ ...box('#fff'), padding: '6px 10px', marginTop: -4, textAlign: 'center' }}>
@@ -9049,16 +9402,18 @@ function CopaBracket({ copa, colors, youId, tables, ord, myDiv, reveal, scorers,
 // banco 1 jogo OU "escalar assim mesmo" (queda pequena só naquele jogo).
 // Expulsão/lesão (vermelho) obrigam a troca — só escolhe QUEM assume a vaga.
 // 🔬 exportado só pra bancada (`scripts/teste-evento/`)
-export function EventoBanner({ ev, reservas, onDecide }: {
+export function EventoBanner({ ev, reservas, onDecide, resolvido=false }: {
   ev: EventoAtivo
   reservas: WonCard[]
+  resolvido?:boolean
   onDecide: (escolha: 'troca' | 'campo', subId?: string) => void
 }) {
   const visualV2 = useCareerVisualV2()
   const [subId, setSubId] = useState(reservas[0]?.id ?? '')
+  const escolhido=reservas.some(c=>c.id===subId)?subId:reservas[0]?.id??''
   const noit = ev.tipo === 'noitada'
   const headGrad = noit ? 'linear-gradient(150deg,#7C3AED,#4C1D95)' : 'linear-gradient(150deg,#C2452F,#7a2418)'
-  const trait = traitDe(ev.nome)
+  const trait = ev.tipo==='lesao'?null:traitDe(ev.nome,ev.club,ev.year)
   return (
     <div className={visualV2 ? "cv2-root cv2-injury-panel" : undefined} style={{ background: '#fff', color: INK, border: `3px solid ${INK}`, borderRadius: 16, overflow: 'hidden', boxShadow: `4px 4px 0 0 ${INK}`, marginBottom: 12 }}>
       <div style={{ padding: '10px 13px', fontWeight: 900, fontSize: 16, color: '#fff', borderBottom: `3px solid ${INK}`, background: headGrad, ...OSWALD, textTransform: 'uppercase', letterSpacing: 0.5 }}>{eventoTituloBanner(ev.tipo, ev.rodadas, !!ev.desgaste)}</div>
@@ -9074,22 +9429,23 @@ export function EventoBanner({ ev, reservas, onDecide }: {
         <p style={{ fontSize: 13, fontWeight: 700, color: '#3a3527', lineHeight: 1.5, margin: '0 0 10px' }}>{ev.historia}</p>
         {noit && <p style={{ ...OSWALD, fontWeight: 900, fontSize: 12.5, textTransform: 'uppercase', margin: '0 0 8px' }}>{tr('O que você faz, presidente?', 'What do you do, chairman?')}</p>}
         {/* quem assume a vaga (mesma posição = formação NUNCA quebra) */}
-        <div style={{ border: `2.5px solid ${INK}`, borderRadius: 11, overflow: 'hidden', marginBottom: 10 }}>
+        {!resolvido&&<div style={{ border: `2.5px solid ${INK}`, borderRadius: 11, overflow: 'hidden', marginBottom: 10 }}>
           <div style={{ background: INK, color: GOLD, fontFamily: OSWALD.fontFamily, fontWeight: 900, fontSize: 10, textTransform: 'uppercase', letterSpacing: 1, padding: '5px 10px' }}>{tr(`quem assume a vaga de ${ev.pos}?`, `who takes the ${ev.pos} spot?`)}</div>
           {reservas.map(c => (
-            <button key={c.id} onClick={() => setSubId(c.id)} style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', padding: '7px 10px', borderTop: `1.5px solid rgba(0,0,0,.12)`, borderLeft: 'none', borderRight: 'none', borderBottom: 'none', background: subId === c.id ? '#EAF6EE' : '#fff', fontWeight: 800, fontSize: 12, cursor: 'pointer', textAlign: 'left' }}>
+            <button key={c.id} onClick={() => setSubId(c.id)} style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', padding: '7px 10px', borderTop: `1.5px solid rgba(0,0,0,.12)`, borderLeft: 'none', borderRight: 'none', borderBottom: 'none', background: escolhido === c.id ? '#EAF6EE' : '#fff', fontWeight: 800, fontSize: 12, cursor: 'pointer', textAlign: 'left' }}>
               ⚽ {c.name}
-              {subId === c.id && <span style={{ marginLeft: 'auto', fontFamily: OSWALD.fontFamily, fontWeight: 900, fontSize: 9.5, background: GREEN, color: '#fff', borderRadius: 6, padding: '2px 8px' }}>{tr('ENTRAR ✓', 'IN ✓')}</span>}
+              {escolhido === c.id && <span style={{ marginLeft: 'auto', fontFamily: OSWALD.fontFamily, fontWeight: 900, fontSize: 9.5, background: GREEN, color: '#fff', borderRadius: 6, padding: '2px 8px' }}>{tr('ENTRAR ✓', 'IN ✓')}</span>}
             </button>
           ))}
-        </div>
+        </div>}
+        {resolvido&&<p>{tr('Você já retirou o jogador da escalação. Confirme para continuar.','You already removed the player from the lineup. Confirm to continue.')}</p>}
         <div className={visualV2 ? "cv2-decision-footer" : undefined} style={{ display: 'flex', gap: 8 }}>
-          <button onClick={() => subId && onDecide('troca', subId)} disabled={!subId}
+          <button onClick={() => onDecide('troca', resolvido?undefined:escolhido)} disabled={!resolvido&&!escolhido}
             style={{ flex: 1, border: `2.5px solid ${INK}`, borderRadius: 11, padding: '9px 6px', fontWeight: 900, fontSize: 12, textTransform: 'uppercase', textAlign: 'center', boxShadow: `2px 2px 0 ${INK}`, lineHeight: 1.25, background: '#EAF6EE', cursor: 'pointer', ...OSWALD }}>
-            {noit ? tr('😤 Banco por 1 jogo', '😤 Benched for 1 match') : tr('✅ Confirmar a troca', '✅ Confirm the swap')}
+            {resolvido?tr('✅ Confirmar escalação','✅ Confirm lineup'):noit ? tr('😤 Banco por 1 jogo', '😤 Benched for 1 match') : tr('✅ Confirmar a troca', '✅ Confirm the swap')}
             <small style={{ display: 'block', fontFamily: 'Arial, sans-serif', fontSize: 9.5, fontWeight: 700, textTransform: 'none', marginTop: 2, color: 'rgba(0,0,0,.6)' }}>{noit ? tr('volta descansado na próxima', 'back rested next match') : tr(`volta em ${ev.rodadas} ${ev.rodadas === 1 ? 'rodada' : 'rodadas'}`, `back in ${ev.rodadas} ${ev.rodadas === 1 ? 'round' : 'rounds'}`)}</small>
           </button>
-          {noit && (
+          {noit && !resolvido && (
             <button onClick={() => onDecide('campo')}
               style={{ flex: 1, border: `2.5px solid ${INK}`, borderRadius: 11, padding: '9px 6px', fontWeight: 900, fontSize: 12, textTransform: 'uppercase', textAlign: 'center', boxShadow: `2px 2px 0 ${INK}`, lineHeight: 1.25, background: GOLD, cursor: 'pointer', ...OSWALD }}>
               {tr('🙏 Escalar assim mesmo', '🙏 Play him anyway')}
@@ -9111,9 +9467,10 @@ export function EventoSemReservaBanner({ ev, onEscolher, onCampo }: {
   onCampo?: () => void // só noitada — "escalar assim mesmo", sem chamar ninguém da base
 }) {
   const [nome, setNome] = useState(ev.criaOptions?.[0] ?? '')
+  const escolhido=(ev.criaOptions??[]).includes(nome)?nome:ev.criaOptions?.[0]??''
   const noit = ev.tipo === 'noitada'
   const headGrad = noit ? 'linear-gradient(150deg,#7C3AED,#4C1D95)' : 'linear-gradient(150deg,#C2452F,#7a2418)'
-  const trait = traitDe(ev.nome)
+  const trait = ev.tipo==='lesao'?null:traitDe(ev.nome,ev.club,ev.year)
   return (
     <div style={{ background: '#fff', color: INK, border: `3px solid ${INK}`, borderRadius: 16, overflow: 'hidden', boxShadow: `4px 4px 0 0 ${INK}`, marginBottom: 12 }}>
       <div style={{ padding: '10px 13px', fontWeight: 900, fontSize: 16, color: '#fff', borderBottom: `3px solid ${INK}`, background: headGrad, ...OSWALD, textTransform: 'uppercase', letterSpacing: 0.5 }}>{eventoTituloBanner(ev.tipo, ev.rodadas, !!ev.desgaste)}</div>
@@ -9132,14 +9489,14 @@ export function EventoSemReservaBanner({ ev, onEscolher, onCampo }: {
         <div style={{ border: `2.5px solid ${INK}`, borderRadius: 11, overflow: 'hidden', marginBottom: 10 }}>
           <div style={{ background: INK, color: GOLD, fontFamily: OSWALD.fontFamily, fontWeight: 900, fontSize: 10, textTransform: 'uppercase', letterSpacing: 1, padding: '5px 10px' }}>{tr('quem sobe do Sub-20?', 'who comes up from the U-20s?')}</div>
           {(ev.criaOptions ?? []).map(n => (
-            <button key={n} onClick={() => setNome(n)} style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', padding: '7px 10px', borderTop: `1.5px solid rgba(0,0,0,.12)`, borderLeft: 'none', borderRight: 'none', borderBottom: 'none', background: nome === n ? '#EAF6EE' : '#fff', fontWeight: 800, fontSize: 12, cursor: 'pointer', textAlign: 'left' }}>
+            <button key={n} onClick={() => setNome(n)} style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', padding: '7px 10px', borderTop: `1.5px solid rgba(0,0,0,.12)`, borderLeft: 'none', borderRight: 'none', borderBottom: 'none', background: escolhido === n ? '#EAF6EE' : '#fff', fontWeight: 800, fontSize: 12, cursor: 'pointer', textAlign: 'left' }}>
               🌱 {n}
-              {nome === n && <span style={{ marginLeft: 'auto', fontFamily: OSWALD.fontFamily, fontWeight: 900, fontSize: 9.5, background: GREEN, color: '#fff', borderRadius: 6, padding: '2px 8px' }}>{tr('SOBE ✓', 'UP ✓')}</span>}
+              {escolhido === n && <span style={{ marginLeft: 'auto', fontFamily: OSWALD.fontFamily, fontWeight: 900, fontSize: 9.5, background: GREEN, color: '#fff', borderRadius: 6, padding: '2px 8px' }}>{tr('SOBE ✓', 'UP ✓')}</span>}
             </button>
           ))}
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
-          <button onClick={() => nome && onEscolher(nome)} disabled={!nome}
+          <button onClick={() => escolhido && onEscolher(escolhido)} disabled={!escolhido}
             style={{ flex: 1, border: `2.5px solid ${INK}`, borderRadius: 11, padding: '9px 6px', fontWeight: 900, fontSize: 12, textTransform: 'uppercase', textAlign: 'center', boxShadow: `2px 2px 0 ${INK}`, lineHeight: 1.25, background: '#EAF6EE', cursor: 'pointer', ...OSWALD }}>
             {tr('✅ Confirmar', '✅ Confirm')}
             <small style={{ display: 'block', fontFamily: 'Arial, sans-serif', fontSize: 9.5, fontWeight: 700, textTransform: 'none', marginTop: 2, color: 'rgba(0,0,0,.6)' }}>{tr(`de graça, sem contrato · volta em ${ev.rodadas} ${ev.rodadas === 1 ? 'rodada' : 'rodadas'}`, `free, no contract · back in ${ev.rodadas} ${ev.rodadas === 1 ? 'round' : 'rounds'}`)}</small>
@@ -9792,42 +10149,43 @@ function useSalvarNuvem(ativo: boolean): FaixaSalvarProps | undefined {
   const { state } = useEsc()
   const stRef = useRef(state); stRef.current = state
   const [logado, setLogado] = useState<boolean | null>(null)
-  const [fase, setFase] = useState<'quieto' | 'salvando' | 'salvo' | 'salvo_local' | 'salvo_aparelho' | 'salvo_7d'>('quieto')
+  const [fase, setFase] = useState<'quieto' | 'salvando' | 'salvo' | 'salvo_local' | 'salvo_aparelho' | 'falhou' | 'falhou_local' | 'conflito'>('quieto')
   const soAparelho = useNuvemSoAparelho(state.seed) // ☁️⭐ conta grátis + carreira nova (07/10)
   const bloqueado = useSalvarBloqueado(!!state.oficial) // 🔒 04/11: sem plano, carreira não salva
   const [, setTick] = useState(0)
   useEffect(() => {
     if (!ativo) return
     let vivo = true
-    supabase.auth.getUser().then(r => { if (vivo) setLogado(!!r.data?.user) }, () => { if (vivo) setLogado(false) })
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event,session) => { if (vivo) setLogado(!!session?.user) })
     const iv = setInterval(() => setTick(x => x + 1), 30_000) // o "há N min" anda sozinho
-    return () => { vivo = false; clearInterval(iv) }
+    return () => { vivo = false; subscription.unsubscribe(); clearInterval(iv) }
   }, [ativo])
   // 🧪 bancada do vite (sem Supabase): finge logado pra fotografar a faixa; a chave some do build
   const logadoDev = import.meta.env.DEV && (() => { try { return localStorage.getItem('esc-central-dev-logado') === '1' } catch { return false } })()
   const onClick = useCallback(async () => {
     const st = stRef.current
-    if (salvarBloqueado(!!state.oficial)) return // 🔒 04/11: sem plano o botão só abre os planos (a faixa cuida disso)
-    try { localStorage.setItem('esc-solo-career', JSON.stringify(st)); localStorage.setItem('esc-solo-career-at', String(Date.now())) } catch { /* cota cheia — ignora */ }
+    if (salvarBloqueado(!!st.oficial)) return // 🔒 04/11: sem plano o botão só abre os planos (a faixa cuida disso)
     setFase('salvando')
-    let res: 'nuvem' | 'nuvem7' | 'aparelho' | 'bloqueado' | undefined
-    try { res = await savePyramidCloud(st, true) } catch { /* o local já guardou */ }
-    const subiu = !!ultimaSubidaNuvem(st.seed) && Date.now() - (ultimaSubidaNuvem(st.seed)?.at ?? 0) < 15_000
-    // ☁️ 26/10: conta sem plano, 1º salvamento na nuvem → avisa do prazo de 7 dias (uma vez por aparelho)
-    const avisa7 = res === 'nuvem7' && (() => { try { if (localStorage.getItem('esc-teste5d-visto')) return false; localStorage.setItem('esc-teste5d-visto', '1'); return true } catch { return false } })()
-    setFase(res === 'aparelho' ? 'salvo_aparelho' : avisa7 ? 'salvo_7d' : subiu ? 'salvo' : 'salvo_local'); setTick(x => x + 1)
-    setTimeout(() => setFase('quieto'), avisa7 ? 6000 : 2400)
+    let res: Awaited<ReturnType<typeof savePyramidCloud>> = 'falhou'
+    try { res = await savePyramidCloud(st, true, true) } catch { res = 'falhou' }
+    // 💾 24/11: falhou de verdade (3 tentativas) — nada de "salvo": a faixa avisa e o toque tenta de novo
+    if (res !== 'nuvem' && res !== 'aparelho') { setFase(res === 'falhou_local' || res === 'conflito' ? res : 'falhou'); setTimeout(() => setFase('quieto'), 6000); return }
+    const subiu = res === 'nuvem'
+    setFase(res === 'aparelho' ? 'salvo_aparelho' : subiu ? 'salvo' : 'salvo_local'); setTick(x => x + 1)
+    setTimeout(() => setFase('quieto'), 2400)
   }, [])
   if (!ativo) return undefined
+  if (bloqueado && salvarSemConta()) return { estado: 'sem_conta', onClick } // 👤 24/11: sem conta não salva — o botão abre a conta grátis
   if (bloqueado) return { estado: 'bloqueado', onClick } // 🔒 04/11: sem plano não salva — o botão vira cadeado e abre os planos
-  if (fase !== 'quieto') return { estado: fase, onClick, onCraque: fase === 'salvo_aparelho' ? abreCraqueNuvem : undefined, diasTeste: diasTesteSalvar() }
-  if (logado === false && !logadoDev) return { estado: 'deslogado', onClick }
+  if (fase !== 'quieto') return { estado: fase, onClick, onCraque: fase === 'salvo_aparelho' ? abreCraqueNuvem : undefined }
+  if (logado === false && !logadoDev) return { estado: 'sem_conta', onClick }
   if (soAparelho) return { estado: 'so_aparelho', onClick, onCraque: abreCraqueNuvem }
   const sub = ultimaSubidaNuvem(state.seed)
   if (!sub) return { estado: 'nunca', onClick }
   const ha = Math.floor((Date.now() - sub.at) / 60_000)
   const mesmaTemporada = (state.seasonNo ?? 1) === sub.seasonNo
   const atrasado = !mesmaTemporada || (state.round ?? 0) > sub.round
+  if (!atrasado && carreiraTemAlteracoes(state.seed)) return { estado: 'alterado', onClick }
   return atrasado ? { estado: 'atrasado', ha, rodadas: mesmaTemporada ? (state.round ?? 0) - sub.round : undefined, onClick } : { estado: 'em_dia', ha, onClick }
 }
 
@@ -9884,7 +10242,7 @@ export function BbClubeOverlay({ onClose, inline }: { onClose: () => void; /** �
             <MultiClubeBuy jaTem={state.multiClube?.team} opcoes={multiOpcoes} coins={coins} preco={4000} isLenda={isLenda}
               onBuy={team => dispatch({ type: 'BUY_MULTICLUBE', team })} bb />
           ) : (
-            <StadiumTab st={state.stadiums?.[youId]} coins={coins} clubPage={pagina}
+            <StadiumTab nomeReal={state.oficial && !estadioDoClube(state.oficial.clube).inventado ? estadioDoClube(state.oficial.clube).nome : undefined} st={state.stadiums?.[youId]} coins={coins} clubPage={pagina}
               onInvest={sec => dispatch({ type: 'STADIUM_INVEST', mgrId: youId, sector: sec })}
               onBuild={e => dispatch({ type: 'STADIUM_BUILD', mgrId: youId, ext: e })} bb
               // 🏀🗺️ 16/11 (Diego: *"pq apareceu essa maquete se já tem o mapa p todos… mapa q tem q ser p basquete"*): na ABA Clube
@@ -9974,13 +10332,27 @@ export function PyramidSeasonScreen() {
   const [planosSair, setPlanosSair] = useState(false) // ☁️ 19/10: sem plano, "Sair e salvar" mostra os planos
   const salvarTravado = useSalvarBloqueado(!!state.oficial) // 🔒 04/11: sem plano a carreira não salva
   const [planosSalvar, setPlanosSalvar] = useState(false)
+  const semConta = salvarTravado && salvarSemConta() // 👤 24/11: sem conta o cadeado abre a conta grátis, não os planos
+  const [contaSalvar, setContaSalvar] = useState(false)
   // 🚪 15/11: "Só sair" pergunta antes e, confirmado, volta a carreira pro último salvamento (`voltaProUltimoSalvo`)
   const [sairSem, setSairSem] = useState<null | 'pergunta' | 'voltando' | 'sem_salvo' | 'sem_rede'>(null)
-  const sairESalvar = () => { try { localStorage.setItem('esc-solo-career', JSON.stringify(state)); localStorage.setItem('esc-solo-career-at', String(Date.now())) } catch { /* cota cheia — ignora */ } savePyramidCloud(state, true); if (soAparelhoPe) setPlanosSair(true); else dispatch({ type: 'GO_LOBBY' }) }
+  // 💾 24/11 (caso do Milan, temporada 121 perdida): o "Sair e salvar" ESPERA a nuvem confirmar e só então sai.
+  // Antes ele disparava o envio e já ia pra home (que baixava o save inteiro junto) — no celular a página reiniciou
+  // e o envio morreu calado. Falhou (3 tentativas) = fica na carreira, com o aviso embaixo do botão.
+  const [sairSalvando, setSairSalvando] = useState<null | 'salvando' | 'falhou' | 'falhou_local' | 'conflito'>(null)
+  const sairESalvar = async () => {
+    if (sairSalvando === 'salvando') return
+    setSairSalvando('salvando')
+    let r: Awaited<ReturnType<typeof savePyramidCloud>> = 'falhou'
+    try { r = await savePyramidCloud(state, true, true) } catch { r = 'falhou' }
+    if (r !== 'nuvem' && r !== 'aparelho') { setSairSalvando(r === 'falhou_local' || r === 'conflito' ? r : 'falhou'); return }
+    setSairSalvando(null)
+    if (soAparelhoPe) setPlanosSair(true); else dispatch({ type: 'GO_LOBBY' })
+  }
   const privatePreview = useOnlinePreview()
   const presidentAccount = usePresidentPreview()
   const presidentPending = usePresidentPreviewPending() && !mapaEstadioDisponivel(false) && mapaEstadioDisponivel(true) // espera só na conta candidata à prévia
-  const presidentAvailable = PRESIDENT_INTEGRATION_RELEASED && (presidentAccount||!state.co2&&mapaEstadioDisponivel(false)) && podeAlterarPresidencia(state,state.managers[state.youIdx]?.id ?? -1)
+  const presidentAvailable = PRESIDENT_INTEGRATION_RELEASED && (presidentAccount||mapaEstadioDisponivel(false)) /* 🗺️ 28/11: o mapa vale na carreira online também (Diego: "o mapa deve funcionar obviamente"), cada um no seu clube; o JOGO 3D não */ && podeAlterarPresidencia(state,state.managers[state.youIdx]?.id ?? -1)
   const stadiumMapAvailable = presidentAvailable && mapaEstadioDisponivel(presidentAccount)
   // A prévia V25 muda somente a apresentação. A simulação, o save, as Copas e
   // a autoridade do host continuam passando pelos mesmos caminhos abaixo.
@@ -10066,12 +10438,16 @@ export function PyramidSeasonScreen() {
   // mostra a simulação, despausa"*. A Central é a única aba que esconde o placar ao vivo — lá o relógio da partida (liga e
   // Copa) PARA no minuto em que estava e nenhuma rodada nova começa; voltando, segue do mesmo minuto. Na carreira online v2
   // quem manda no tempo é o dono da sala, então lá não pausa.
-  const pausaCentral = tab === 'central' && !state.co2
+  const [subAberto, setSubAberto] = useState(false)
+  const lesaoJogo=state.careerMatchInjury
+  const lesaoAguarda=(state.co2?!!co2Agora().jogos.find(j=>j.temporada===state.seasonNo&&j.rodada===state.round-1)?.clinica?.[state.managers[state.youIdx]?.id]:true)&&!!lesaoJogo&&lesaoJogo.status==='programada'&&lesaoJogo.season===state.seasonNo&&lesaoJogo.round===state.round-1&&(state.co2||scoreClock.round===state.round&&scoreClock.minute>=lesaoJogo.minute)
+  const pausaCentral = (tab === 'central'||subAberto||lesaoAguarda) && !state.co2
   const [rankSub, setRankSub] = useState<'clubes' | 'arti' | 'garcons' | 'ouro' | 'global'>('arti')
+  const [rankScope,setRankScope]=useState<'mine'|'all'>('mine')
   const [clubeSub, setClubeSub] = useState<'estadio' | 'loja' | 'financas' | 'escritorio' | 'patrocinio' | 'presidencia' | 'agencia' | 'veiculos' | 'arena' | 'museu' | 'estrutura' | 'negocios'>('estadio') // 🏟️/💰/💼/🤝/🕴️ sub-abas da aba Clube
   const clubeMapaApi=useRef<ControleComplexo|null>(null)
   const [mapaProntoN,setMapaProntoN]=useState(0)
-  const mapaComoClube = stadiumMapAvailable && state.onlineMode!=='online' && !state.co2
+  const mapaComoClube = stadiumMapAvailable && state.onlineMode!=='online'
 
   const [tvFoco, setTvFoco] = useState(false) // 📺 veio do banner "quero televisionar" → rola até o card da TV e dá o brilho
   const lojaLib = useLojaLiberada() // 🛍️ Loja do Clube (liberada geral em 15/09; a porta de verdade é a OBRA da loja no estádio)
@@ -10085,7 +10461,10 @@ export function PyramidSeasonScreen() {
   // 🏛️ `state.youIdx` entra nas dependências (07/09): ao passar o comando pro 2º
   // clube, o `you` do mundo continuava no clube antigo até outra coisa mexer —
   // "minha colocação", "minha divisão" e o desfecho descreviam o clube errado.
-  const worldVivo = useMemo(() => buildPyramid(state.managers, state.managers[state.youIdx]?.id ?? 0, state.seed, state.deckLeague, state.careerPlacements, state.cpuSquads, !!state.oficial), [state.seed, state.managers.length, state.deckLeague, state.careerPlacements, state.seasonNo, state.cpuSquads, state.youIdx]) // eslint-disable-line react-hooks/exhaustive-deps
+  // 🌐 27/11 carreira online: o elenco dos AMIGOS chega pelas gavetas no meio da temporada — o mundo tem que refazer quando ele muda,
+  // senão este aparelho simula com o elenco velho e a tabela sai diferente da dos outros. Solo: assinatura vazia, nada muda.
+  const co2Elencos = state.co2 ? state.managers.filter(m => m.isHuman).map(m => `${m.id}:${m.formation}:${m.squad.map(c => c.id).join(',')}`).join('|') : ''
+  const worldVivo = useMemo(() => buildPyramid(state.managers, state.managers[state.youIdx]?.id ?? 0, state.seed, state.deckLeague, state.careerPlacements, state.cpuSquads, !!state.oficial), [state.seed, state.managers.length, state.deckLeague, state.careerPlacements, state.seasonNo, state.cpuSquads, state.youIdx, co2Elencos]) // eslint-disable-line react-hooks/exhaustive-deps
   // 🧊 DEPOIS DO APITO, O PASSADO NÃO MUDA MAIS (conserto 24/09 — caso do Futpoint FC).
   // A tela REFAZ as 38 rodadas a partir do elenco de AGORA, e a janela de empréstimo
   // fica nesta mesma tela: trazer um jogador da SAF mexia em `cpuSquads`, a conta era
@@ -10095,7 +10474,17 @@ export function PyramidSeasonScreen() {
   // elenco até cair um título bom. Agora o mundo daquela temporada é fotografado no
   // apito e a foto vale até a virada. Ver `congela-temporada.ts`.
   const fotoDoMundo = useRef<Congelado<typeof worldVivo> | null>(null)
-  const world = congelaNoApito(fotoDoMundo, done, state.seasonNo ?? 1, worldVivo)
+  const worldBase = congelaNoApito(fotoDoMundo, done, state.seasonNo ?? 1, worldVivo)
+  const co2SnPartida = useCo2()
+  const co2Encerrado = !!state.co2 && co2SnPartida.sala?.fase === 'espera' && (state.round ?? 0) > 0 // 🌙 05/12: dia encerrado ≠ pausado (a Central dizia 'pausado' até pro dono)
+  const co2Pausado = !!state.co2 && !!co2SnPartida.sala?.pausado // ⏸ 03/12: a Central e o cabeçalho dizem a mesma coisa que a faixa de Jogos
+  const co2M2 = co2SnPartida.mundo?.m2
+  const co2Entradas = useMemo(() => state.co2 ? entradasJogoCo2(co2SnPartida.jogos) : undefined, [state.co2?.sala, co2SnPartida.jogos])
+  const world = useMemo(() => {
+    const base=vinculaPlanosOficiais(worldBase,state)
+    if(state.co2&&co2Entradas)return Object.fromEntries(DIVS.map(d=>[d,base[d].map(t=>({...t,cupOnline:co2Entradas}))]))as Record<Div,SimTeam[]>
+    return !state.careerOnline||state.onlineMode==='online'||state.co2||!state.careerCupLive?base:Object.fromEntries(DIVS.map(d=>[d,base[d].map(t=>({...t,cupLive:state.careerCupLive}))]))as Record<Div,SimTeam[]>
+  }, [worldBase, state.round, state.seasonNo, state.oficial, state.careerTactics, state.careerLineup, state.careerTecnicos, state.careerPreparador, state.condicaoCarry, state.botCarry, state.eventoTemporada, state.condicaoDesdeR, state.oficialFisica,state.careerCupLive,state.careerManagementSince,co2Entradas])
   // ⚠️ os quatro abaixo entram como DEPENDÊNCIA de useMemo (a simulação): quando o
   // save não tem o campo, tem que cair num vazio ESTÁVEL (SEM_*), nunca num `{}`
   // inline — ver o comentário dos SEM_* lá em cima (Copa presa no 1', 13/09).
@@ -10200,9 +10589,9 @@ export function PyramidSeasonScreen() {
     if (!condOn) return {}
     const me = state.managers[state.youIdx]
     if (!me) return {}
-    const mods = modsDoElenco(careerLineup[me.id], round, me.squad, r => lineupAt(careerLineup, me.id, r, me.squad, me.formation).map(c => c.id), state.eventoTemporada, state.seasonNo ?? 1, condDesdeR, condInicio?.g, criteriosDaTemporada(state) ? preparadorDe(state.careerPreparador?.[me.teamName])?.banco : undefined)
+    const mods = modsDoElenco(careerLineup[me.id], round, me.squad, r => lineupAt(careerLineup, me.id, r, me.squad, me.formation).map(c => c.id), state.eventoTemporada, state.seasonNo ?? 1, condDesdeR, condInicio?.g, criteriosDaTemporada(state) ? preparadorDe(state.careerPreparador?.[me.teamName])?.banco : undefined, !state.oficial&&gestaoAtiva(state)&&state.oficialFisica?.season===state.seasonNo?new Set(state.oficialFisica.cal[me.id]??[]):undefined, !state.oficial&&gestaoAtiva(state)?eventosFisicos(state,me.teamName,me.squad):[])
     return Object.keys(mods).length ? { [me.id]: mods } : {}
-  }, [condOn, state.managers, state.youIdx, careerLineup, round, state.eventoTemporada, state.seasonNo, condDesdeR, condInicio, state.careerPreparador, state.criteriosCarreiraDesde, state.criteriosCarreiraAte])
+  }, [condOn, state.managers, state.youIdx, careerLineup, round, state.eventoTemporada, state.seasonNo, condDesdeR, condInicio, state.careerPreparador, state.criteriosCarreiraDesde, state.criteriosCarreiraAte,state.oficialFisica])
   // 🧮 UMA HISTÓRIA SÓ (conserto 14/09). A tela precisa da temporada em duas
   // alturas: a rodada ATUAL (`live`) e a rodada já REVELADA (`shown`, usada
   // enquanto a partida anima, pra tabela não entregar o resultado antes do apito).
@@ -10273,7 +10662,6 @@ export function PyramidSeasonScreen() {
   useEffect(()=>{if(recepcaoConta&&!state.motor2RecepcaoDesde)dispatch({type:'LIGA_RECEPCAO_M2'})},[recepcaoConta,state.motor2RecepcaoDesde,dispatch])
   const recepcaoDesde=recepcaoM2Desde(state,loggedEmail())
   // 🌐 carreira online v2: vale o carimbo da SALA (o mesmo em todo aparelho), da rodada 1 da temporada carimbada em diante
-  const co2M2 = useCo2().mundo?.m2
   const m2Desde = state.co2 ? (co2M2 != null && (state.seasonNo ?? 1) >= co2M2 ? 0 : undefined)
     : !m2Ok || !state.motor2Desde ? undefined
     : state.motor2Desde.season === (state.seasonNo ?? 1) ? state.motor2Desde.round : state.motor2Desde.season < (state.seasonNo ?? 1) ? 0 : undefined
@@ -10297,16 +10685,32 @@ export function PyramidSeasonScreen() {
   const m2Copa = m2Desde != null && (copaMid ? m2Desde < 5 : m2Desde < 38)
   const recepcaoCopa = versaoComCriterios(versaoRecepcaoNaCopa(recepcaoDesde, copaMid ? 5 : 38), criteriosDaTemporada(state))
   // 🇧🇷 Brasil Oficial: a temporada no formato REAL de cada série (B com playoff, C em fases, D com 96) — ano = 2025 + temporada
-  const simulaAte = useCallback((ate: number): ReturnType<typeof simulatePyramid> & { oficial?: FasesOficiais } => {
-    const regras = { criterios: criteriosDaTemporada(state), disputadas: round, intervaloAberto: state.booksSeason !== state.seasonNo }
+  const simulaAte = useMemo(() => memoizaPorRodada((ate: number): ReturnType<typeof simulatePyramid> & { oficial?: FasesOficiais } => {
+    const regras = { criterios: criteriosDaTemporada(state), disputadas: round, intervaloAberto: state.booksSeason !== state.seasonNo, online: co2Entradas }
     if (state.oficial) return simulaTemporadaOficial(world, seasonSeed, ate, 2025 + (state.seasonNo ?? 1), entradasSim.tactics, entradasSim.lineups, capElite, realGoals, fairBoost, entradasSim.mods, entradasSim.halftime, entradasSim.penalty, entradasSim.tecs, entradasSim.cardMods, botPlans, m2Desde, recepcaoDesde, regras)
     return simulatePyramid(world, seasonSeed, ate, entradasSim.tactics, entradasSim.lineups, capElite, realGoals, fairBoost, entradasSim.mods, entradasSim.halftime, entradasSim.penalty, entradasSim.tecs, entradasSim.cardMods, botPlans, m2Desde, recepcaoDesde, regras)
-  },
-    [state.oficial, world, seasonSeed, entradasSim, capElite, realGoals, fairBoost, botPlans, m2Desde, recepcaoDesde, state.criteriosCarreiraDesde, state.criteriosCarreiraAte, state.onlineMode, state.co2, state.careerOnline, state.sport, state.seasonNo, state.booksSeason, round])
+  }),
+    [state.oficial, world, seasonSeed, entradasSim, capElite, realGoals, fairBoost, botPlans, m2Desde, recepcaoDesde, co2Entradas, state.criteriosCarreiraDesde, state.criteriosCarreiraAte, state.onlineMode, state.co2, state.careerOnline, state.sport, state.seasonNo, state.booksSeason, round])
   // 💾 os resultados do motor novo que o SAVE já tem (antes de simular) — e, depois de cada tela, o que foi calculado agora vai pro save
   carregaGuardados(state.m2Res, state.seasonNo ?? 1, `${loggedEmail() ?? 'local'}:${state.seed}`)
   useEffect(() => { const n = tiraNovos(); if (n && state.careerOnline && state.onlineMode !== 'online') dispatch({ type: 'GUARDA_M2', novos: n }) })
   const live = useMemo(() => simulaAte(round), [simulaAte, round])
+  const calendarioFisico = useMemo(() => {
+    if (!gestaoAtiva(state)) return undefined
+    const cal: Record<number, number[]> = {}
+    for (const m of state.managers.filter(m => m.isHuman)) {
+      const div = state.careerPlacements?.[`m${m.id}`]
+      cal[m.id] = !state.oficial || div === 'A' || div === 'B' ? Array.from({length:38}, (_, r) => r) : [...new Set((live.oficial?.agenda ?? []).filter(j => j.casa === m.teamName || j.fora === m.teamName).map(j => j.r - 1))].sort((a,b) => a-b)
+    }
+    return cal
+  }, [live.oficial, state.oficial, state.managers, state.careerPlacements,state.seasonNo,state.careerManagementSince])
+  const calendarioFisicoKey = JSON.stringify(calendarioFisico)
+  const calendarioClubesKey = JSON.stringify(live.oficial?.datasClubes)
+  useEffect(() => {
+    if (calendarioFisico && (state.oficialFisica?.season !== state.seasonNo || JSON.stringify(state.oficialFisica.cal) !== calendarioFisicoKey || JSON.stringify(state.oficialFisica.clubes) !== calendarioClubesKey)) dispatch({type:'OFICIAL_CALENDARIO_FISICO',season:state.seasonNo,cal:calendarioFisico,clubes:live.oficial?.datasClubes})
+  }, [calendarioFisicoKey, calendarioClubesKey, state.seasonNo, state.oficialFisica])
+  const onlinePartida = usePartidaCo2(state, Object.values(live.matches).flat(), entradasSim.cardMods, Math.round(baseRoundMs / speedFactor * .82))
+
   const matches = live.matches // os jogos da RODADA ATUAL — são eles que animam na tela
   // a TABELA de classificação (pontos) fica no estado de ANTES da partida que
   // está animando na sua tela — os pontos só entram quando o relógio dela acaba.
@@ -10315,6 +10719,10 @@ export function PyramidSeasonScreen() {
   // (o efeito que controla o `revealed` mora mais abaixo, DEPOIS das definições de
   // intervalo/pênalti — ele precisa saber se a partida está PAUSADA esperando o
   // técnico, senão o relógio do reveal dispara com o jogo parado. Bug 14/08.)
+  useEffect(()=>{
+    const l=state.careerMatchInjury
+    if(l?.status==='resolvida'&&l.season===state.seasonNo&&l.round===round-1&&(onlinePartida.active?onlinePartida.ready:privateLeagueFinished))dispatch({type:'FINISH_MATCH_INJURY'})
+  },[onlinePartida.active,onlinePartida.ready,privateLeagueFinished,state.careerMatchInjury,state.seasonNo,round,dispatch])
   // 🙈 ANTI-SPOILER: a artilharia, os gols por jogador (ex.: "Romário 3") e os
   // líderes de artilharia saem da rodada JÁ REVELADA — não da atual. Sem isto,
   // os gols da partida apareciam ANTES dela animar (a tabela já segurava, mas a
@@ -10328,7 +10736,11 @@ export function PyramidSeasonScreen() {
   // (Brasil Oficial: a D joga só em algumas datas — quem diz se a rodada tem jogo é a série A, que joga todas)
   const hasMatches = round >= 1 && (state.oficial ? matches.A.length > 0 : matches.D.length > 0)
   const youId = state.managers[state.youIdx]?.id ?? 0
-  const intlEnabled = useInternacionalCarreiraLiberada()
+  // 🌍 27/11: na carreira online a Liberta/Champions/Mundial vai ser UMA só pra turma (em construção) — até lá, a campanha individual
+  // fica desligada lá (senão dois amigos seriam campeões da mesma Libertadores)
+  const intlEnabled = useInternacionalCarreiraLiberada() // 🌎 27/11: na carreira online também (única pra todos, desde a T1)
+  const intlT1 = useIntlT1()
+  const intlDesde = intlDesdeDe(state, intlT1) // 🔓 Diego 27/11: *"que temporada 40 o quê… desde o início já"* — tradicional e online desde a T1 (Brasil Oficial: 40)
   // 🌍 RANKING GLOBAL (14/08): grava um retrato dos SEUS troféus a cada temporada
   // nova, pra montar o rank travado na temporada de quem olha (anti-spoiler — ver
   // `esc_pyramid_rank` no banco). Só carreira com Agência 2.0, offline, e só 1×
@@ -10361,7 +10773,7 @@ export function PyramidSeasonScreen() {
         const supercopas = state.careerSupercopaHonors?.[`m${youId}`] ?? 0
         // 🌍 SÓ CONTA COPA DO MUNDO QUE CABE NESTA CARREIRA (17/08). Duas travas
         // no mesmo lugar, e as duas são "não dá pra ter o que ainda não jogou":
-        //   • a Copa do Mundo só existe da temporada 100 em diante;
+        //   • a Copa do Mundo pode existir desde a primeira temporada;
         //   • e ninguém pode ter ganho uma edição FUTURA da própria carreira —
         //     é o mesmo princípio do ranking ("ninguém vê o futuro de ninguém").
         // Isto é o cinto de segurança do bug que o Diego achou: o mural vazava da
@@ -10371,7 +10783,7 @@ export function PyramidSeasonScreen() {
         // próxima temporada que a pessoa jogar — sem precisar mexer no aparelho
         // dela nem apagar nada à mão.
         const world = mergedMundialMural(state.seed, state.copaMundoMural)
-          .filter(m => m.voce && m.season >= 100 && m.season <= (state.seasonNo ?? 0)).length
+          .filter(m => m.voce && m.season >= COPA_CARREIRA_ANCORA && m.season <= (state.seasonNo ?? 0)).length
         // 🛡️ TRAVA DE SANIDADE (19/08, caso do Paduz): NINGUÉM PODE TER MAIS
         // TÍTULO DO QUE TEMPORADA JOGADA. Ele começou carreira nova e ela nasceu
         // com 31 Séries A e 28 Copas — dá pra ver nos saves dele no banco: a
@@ -10407,7 +10819,7 @@ export function PyramidSeasonScreen() {
         // plaquinha: os títulos ficam presos na carreira.
         const { error: baseRankError } = await supabase.from('esc_pyramid_rank_snap').upsert({
           user_id: data.user.id, career_id: state.seed ?? 0, season_no: state.seasonNo, team_name: you.teamName,
-          honors_a: hA, honors_b: hB, honors_c: hC, honors_d: hD, honors_v: hV,
+          honors_a: hA, honors_b: hB, honors_c: hC, honors_d: hD, honors_v: hV, modo: modoRankDe(state.oficial),
           copa_titles: copasOk, supercopa_titles: supersOk, world_titles: worldOk, money,
         })
         if (baseRankError) { clearPendingRank(); return }
@@ -10532,6 +10944,7 @@ export function PyramidSeasonScreen() {
   // campeão, prêmios e carta ficam idênticos pra sempre — e o técnico segue
   // mexendo no time à vontade, que nada disso alcança o que já foi decidido.
   const copaXiFixo = state.copaXiSeason === state.seasonNo ? state.copaXi : undefined
+  const mundoCo2 = useCo2().mundo // 🌐 26/11: regras/escalação da copa do fim carimbadas pelo dono (carreira online)
   const lineupsCopa = useMemo<RoundLineups>(() => {
     // 🌐 `entradasSim.lineups` = a escalação de sempre na solo; na carreira online v2 já vem com a dos outros clubes
     if (!copaXiFixo) return entradasSim.lineups // 1ª vez: a Copa nasce da escalação de agora (é ela que vai ser congelada logo abaixo)
@@ -10541,11 +10954,20 @@ export function PyramidSeasonScreen() {
   }, [entradasSim.lineups, copaXiFixo])
   useEffect(() => {
     if (!done || !state.careerOnline || state.copaXiSeason === state.seasonNo) return
+    // 🌐🏆 26/11: na carreira online quem congela é o DONO e manda no mundo; os outros aparelhos usam exatamente essa
+    if (state.co2 && !state.co2.comanda) {
+      const cx = mundoCo2?.copaXi
+      if (cx && cx.season === (state.seasonNo ?? 1)) dispatch({ type: 'FREEZE_COPA_XI', season: cx.season, xi: cx.xi })
+      return
+    }
     const xi: Record<number, string[]> = {}
-    for (const m of state.managers) if (m.isHuman) xi[m.id] = lineupAt(careerLineup, m.id, 38, m.squad, m.formation).map(c => c.id)
+    // 🌐 26/11: na carreira online a escalação dos OUTROS clubes vem das gavetas (a local deles aqui é velha)
+    const fonteXi = state.co2 ? entradasSim.lineups : careerLineup
+    for (const m of state.managers) if (m.isHuman) xi[m.id] = lineupAt(fonteXi, m.id, 38, m.squad, m.formation).map(c => c.id)
     dispatch({ type: 'FREEZE_COPA_XI', season: state.seasonNo ?? 1, xi })
+    if (state.co2?.comanda) { const mm = co2Agora().mundo; if (mm) void co2Mundo('virada', state.seasonNo ?? 1, 38, { ...mm, copaXi: { season: state.seasonNo ?? 1, xi }, ...(mm.fim ? {} : { fim: { copaBR: cbUnlockedConta } }) }) } // 🛡️ carreira que começou sem o carimbo da regra: o dono carimba aqui
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [done, state.seasonNo, state.copaXiSeason])
+  }, [done, state.seasonNo, state.copaXiSeason, mundoCo2?.copaXi?.season])
   // 🏆🇧🇷 COPA DO BRASIL LEGENDS (em construção, 15/08): só a conta liberada
   // (copaBrasilLiberada, ver sport.ts) joga essa Copa no lugar da Legends —
   // pra todo mundo o resto desta tela nem sabe que ela existe. `copaBR` é o
@@ -10554,7 +10976,13 @@ export function PyramidSeasonScreen() {
   // no MESMO formato que a Copa Legends sempre teve, então toda a UI de
   // baixo (chaveamento, placar ao vivo, prêmios, `copaRound`) funciona sem
   // precisar saber qual das duas Copas está rolando.
-  const cbUnlocked = useCopaBrasilLiberada()
+  const cbUnlockedConta = useCopaBrasilLiberada()
+  // 🌐🏆 26/11: na carreira online a copa do fim tem que ser a MESMA em todo aparelho — vale o que o dono carimbou no mundo
+  const co2Fim = mundoCo2?.fim
+  const cbUnlocked = state.co2 && co2Fim ? co2Fim.copaBR : cbUnlockedConta
+  // 🌐🛡️ 27/11 (Diego: *"isso não pode ocorrer"*): na carreira online a copa do fim só existe quando a regra do dono (`mundo.fim`) e a
+  // escalação congelada (`copaXi`) já chegaram neste aparelho. Antes disso não se calcula NADA de copa — nem placar, nem prêmio.
+  const copaCo2Pronta = !state.co2 || (!!co2Fim && state.copaXiSeason === state.seasonNo)
   // 🗑️ 18/11: abrir/jogar a carreira conta como "jogou" na regra dos 5 dias de quem não tem plano (o save pode estar travado)
   useEffect(() => { if (state.onlineMode !== 'online') marcaCarreiraJogada(state.seed) }, [state.seed, state.seasonNo, round, state.onlineMode])
   // 🛒 aba Mercado (18/11): nasceu no Brasil Oficial e foi levada pra carreira de sempre (*"pode fazer tudo daí"*) — por enquanto só na
@@ -10573,19 +11001,37 @@ export function PyramidSeasonScreen() {
     const prev = state.oficialCampeoes?.find(e => e.temporada === n - 1) ?? null
     const meu = state.oficialEstaduais?.find(e => e.temporada === n)
     const cache = new Map<string, string[] | null>()
-    return { seasonNo: n, prev, classificacao: (est: string) => {
+    const nordeste = state.oficialEstaduais?.find(e => e.temporada === n - 1)?.nordeste?.campeao ?? null
+    return { seasonNo: n, prev, nordeste, classificacao: (est: string) => {
       if (meu && meu.nome && (meu.nome === est || NOME_ESTADUAL[est] === meu.nome) && meu.classificacao.length) return meu.classificacao
-      if (!cache.has(est)) { let c: string[] | null = null; try { c = computeEstadualCarreira(est, world, state.seed, n, capElite, realGoals)?.resultado.classificacao ?? null } catch { c = null } cache.set(est, c) }
+      // Classificação de referência não recebe o desgaste das copas atuais.
+      // Reaplicar esse desgaste à seleção das vagas trocava inscritos e criava um ciclo de gravações.
+      if (!cache.has(est)) { let c: string[] | null = null; try { c = computeEstadualCarreira(est, worldBase, state.seed, n, capElite, realGoals)?.resultado.classificacao ?? null } catch { c = null } cache.set(est, c) }
       return cache.get(est) ?? null
     } }
-  }, [state.oficial, state.seasonNo, state.oficialCampeoes, state.oficialEstaduais, world, state.seed, capElite, realGoals])
+  }, [state.oficial, state.seasonNo, state.oficialCampeoes, state.oficialEstaduais, worldBase, state.seed, capElite, realGoals])
+  // 🚪 01/12: o seu clube SEM divisão nacional este ano (não renovou a vaga na D) — só volta pela classificação do estadual
+  const humanosSemDivisao = useMemo(() => state.oficial ? state.managers.filter(m => m.isHuman && state.careerPlacements?.[`m${m.id}`] === 'E').map(m => ({ id: m.id, nome: m.teamName })) : [], [state.oficial, state.managers, state.careerPlacements])
+  // 🟫 01/12: a classificação final dos estaduais DESTE ano decide quem joga a Série D do ano que vem (`serie-d-oficial.ts`).
+  // Mesma conta da Copa do Brasil: o SEU estadual como foi jogado; os outros simulados por baixo (mesma semente). Só é lida no fim do ano.
+  const estaduaisDoAno = useMemo(() => {
+    if (!state.oficial) return undefined
+    const n = state.seasonNo ?? 1
+    const meu = state.oficialEstaduais?.find(e => e.temporada === n)
+    const cache = new Map<string, string[] | null>()
+    return (est: string) => {
+      if (meu && meu.nome && (meu.nome === est || NOME_ESTADUAL[est] === meu.nome) && meu.classificacao.length) return meu.classificacao
+      if (!cache.has(est)) { let c: string[] | null = null; try { c = computeEstadualCarreira(est, worldBase, state.seed, n, capElite, realGoals)?.resultado.classificacao ?? null } catch { c = null } cache.set(est, c) }
+      return cache.get(est) ?? null
+    }
+  }, [state.oficial, state.seasonNo, state.oficialEstaduais, worldBase, state.seed, capElite, realGoals])
   // 🇧🇷 no Brasil Oficial a Copa do Brasil é a REAL (126 clubes, 9 fases — `entradasCopaBrasilOficial`), sem esperar desbloqueio
   const copaBR = useMemo(() => {
-    if (!(done || copaMid)) return null
+    if (!(done || copaMid) || !copaCo2Pronta) return null
     const base = copaMid ? world : tables
     if (state.oficial) { const ent = entradasCopaBrasilOficial(base, state.seed, ctxCopaOficial); return ent ? computeCopaBrasil(base, state.seed, state.seasonNo, capElite, realGoals, lineupsCopa, m2Copa, recepcaoCopa, ent) : null }
     return cbUnlocked ? computeCopaBrasil(base, state.seed, state.seasonNo, capElite, realGoals, lineupsCopa, m2Copa, recepcaoCopa) : null
-  }, [state.oficial, done, copaMid, world, cbUnlocked, tables, state.seed, state.seasonNo, capElite, realGoals, lineupsCopa, m2Copa, recepcaoCopa, ctxCopaOficial])
+  }, [state.oficial, done, copaMid, world, cbUnlocked, tables, state.seed, state.seasonNo, capElite, realGoals, lineupsCopa, m2Copa, recepcaoCopa, ctxCopaOficial, copaCo2Pronta])
   // 🏆🔵 SUPERCOPA LEGENDS: campeão da Série A × campeão da Copa do Brasil,
   // jogo único, logo depois que a Copa do Brasil termina (docs/conceito-
   // copa-brasil.md § 5). Já sai calculada junto (é determinística — não
@@ -10605,9 +11051,10 @@ export function PyramidSeasonScreen() {
     // Legends? Esse modo são copas originais"*. Até a Copa do Brasil REAL entrar, a temporada do modo não tem copa nacional.
     if (state.oficial) return copaBR ? copaBrasilAsCopaResult(copaBR, null) : null // só a Copa do Brasil REAL (a Supercopa real ainda não entrou)
     if (!done && !copaMid) return null
+    if (!copaCo2Pronta) return null // 🌐 carreira online: esperando a regra/escalação do dono
     if (cbUnlocked && copaBR) return copaBrasilAsCopaResult(copaBR, supercopaTie)
     return computeCopa(copaMid ? world : tables, state.seed, state.seasonNo, capElite, realGoals, lineupsCopa, m2Copa, recepcaoCopa)
-  }, [state.oficial, done, copaMid, world, cbUnlocked, copaBR, supercopaTie, tables, state.seed, state.seasonNo, capElite, realGoals, lineupsCopa, m2Copa, recepcaoCopa])
+  }, [state.oficial, done, copaMid, world, cbUnlocked, copaBR, supercopaTie, tables, state.seed, state.seasonNo, capElite, realGoals, lineupsCopa, m2Copa, recepcaoCopa, copaCo2Pronta])
   // 🇧🇷 BRASIL OFICIAL · PLAYOFF DA SÉRIE B NA TELA: terminou a 38ª entre o 3º e o 6º da B, o playoff (3º×6º e 4º×5º, ida e volta)
   // entra como mais uma página da esteira pós-temporada — a MESMA da Supercopa (placar, Manual, campinho, intervalo). É este
   // resultado (e não o simulado de fundo) que decide quem sobe; a tabela só mostra o playoff depois de ele ser jogado.
@@ -10672,6 +11119,25 @@ export function PyramidSeasonScreen() {
   useEffect(() => { setEstadualOn(false) }, [state.seasonNo])
   const estadualCalc = useMemo(() => estadualNome && round === 0 && !estadualFeito ? computeEstadualCarreira(estadualNome, world, state.seed, state.seasonNo, capElite, realGoals, {}, m2Desde != null && m2Desde <= 1, recepcaoCopa) : null,
     [estadualNome, round, estadualFeito, world, state.seed, state.seasonNo, capElite, realGoals, m2Desde, recepcaoCopa]) // eslint-disable-line react-hooks/exhaustive-deps
+  // 🌵 29/11 COPA DO NORDESTE (Diego: *"igual estadual… só pra quem disputa"*): formato real de 2026, logo depois do estadual. Vagas =
+  // campeão e vice dos estaduais do ANO ANTERIOR (o SEU como foi jogado; os outros simulados por baixo, como na Copa do Brasil); quem
+  // está na Libertadores/Sul-Americana do ano não joga. Calculada sempre na pré-temporada (o campeão vai pra 3ª fase da Copa do Brasil
+  // seguinte); só entra na tela de quem disputa.
+  const nordesteCalc = useMemo(() => {
+    if (!state.oficial || round !== 0 || estadualFeito) return null
+    const n = state.seasonNo ?? 1
+    const lib = inscricoesConmebol?.liberta, sul = inscricoesConmebol?.sula
+    const fora = new Set<string>([...(lib ? [...lib.grupos, ...lib.fase2, ...lib.fase1] : []), ...(sul ? [...sul.grupos, ...sul.fase1] : [])])
+    const meuAnt = state.oficialEstaduais?.find(e => e.temporada === n - 1)
+    const cache = new Map<string, string[] | null>()
+    const cls = (est: string) => {
+      if (meuAnt && meuAnt.nome && (meuAnt.nome === est || NOME_ESTADUAL[est] === meuAnt.nome) && meuAnt.classificacao.length) return meuAnt.classificacao
+      if (!cache.has(est)) { let c: string[] | null = null; try { c = computeEstadualCarreira(est, worldBase, state.seed, n - 1, capElite, realGoals)?.resultado.classificacao ?? null } catch { c = null } cache.set(est, c) }
+      return cache.get(est) ?? null
+    }
+    try { return computeNordesteCarreira(n, cls, fora, world, state.seed, capElite, realGoals, m2Desde != null && m2Desde <= 1, recepcaoCopa) } catch { return null }
+  }, [state.oficial, round, estadualFeito, state.seasonNo, inscricoesConmebol, state.oficialEstaduais, worldBase, world, state.seed, capElite, realGoals, m2Desde, recepcaoCopa]) // eslint-disable-line react-hooks/exhaustive-deps
+  const nordesteMinha = !!nordesteCalc && nordesteCalc.resultado.classificacao.includes(meuNomeLib)
   // 🏆 Supercopa Rei: os campeões da temporada ANTERIOR (gravados no fim dela) abrem a temporada, antes do estadual
   const supercopaRei = useMemo(() => {
     if (!state.oficial || round !== 0 || estadualFeito) return null
@@ -10680,13 +11146,15 @@ export function PyramidSeasonScreen() {
     const fora = prev.copa === prev.serieA ? prev.copaVice : prev.copa
     return fora ? computeSupercopaRei(prev.serieA, fora, world, state.seed, state.seasonNo ?? 1, capElite, realGoals, m2Desde != null && m2Desde <= 1, recepcaoCopa) : null
   }, [state.oficial, state.oficialCampeoes, state.seasonNo, round, estadualFeito, world, state.seed, capElite, realGoals, m2Desde, recepcaoCopa]) // eslint-disable-line react-hooks/exhaustive-deps
-  const preRounds = useMemo(() => [...(interDev && interCalc ? interCalc.rounds.filter(r => r.ties.some(t => t.a.name === meuNomeLib || t.b.name === meuNomeLib)) : []), ...(supercopaRei ? [supercopaRei] : []), ...(estadualCalc?.rounds ?? [])], [supercopaRei, estadualCalc, interDev, interCalc, meuNomeLib])
+  const preRounds = useMemo(() => [...(interDev && interCalc ? interCalc.rounds.filter(r => r.ties.some(t => t.a.name === meuNomeLib || t.b.name === meuNomeLib)) : []), ...(supercopaRei ? [supercopaRei] : []), ...(estadualCalc?.rounds ?? []), ...(nordesteMinha && nordesteCalc ? nordesteCalc.rounds : [])], [supercopaRei, estadualCalc, interDev, interCalc, meuNomeLib, nordesteMinha, nordesteCalc])
+  const nordesteIni = preRounds.length - (nordesteMinha && nordesteCalc ? nordesteCalc.rounds.length : 0)
   const estadualPendente = preRounds.length > 0 && !estadualFeito && !estadualOn
   // ⏭️ 22/11 (Diego, print: *"por que tá aparecendo pra ver supercopa? se meu time não vai jogar"*): o botão só fala da Supercopa Rei se o
   // SEU time joga ela; senão fala do que é seu (o estadual, ou a temporada). A Supercopa sem você passa direto, como toda fase sem o seu time.
   const supercopaMinha = !!supercopaRei?.ties.some(t => t.a?.teamId === youId || t.b?.teamId === youId)
   const temEstadualMeu = !!estadualCalc?.rounds.some(r => r.ties.some(t => t.a?.teamId === youId || t.b?.teamId === youId))
-  const rotuloAbre = (pt: string, en: string): string => supercopaMinha ? tr(`${pt} a Supercopa Rei`, `${en} the Supercopa Rei`) : temEstadualMeu || !supercopaRei ? tr(`${pt} o ${nomeEstadual}`, `${en} the ${nomeEstadual}`) : tr(`${pt} a temporada`, `${en} the season`)
+  const temNordesteSo = !temEstadualMeu && nordesteMinha
+  const rotuloAbre = (pt: string, en: string): string => supercopaMinha ? tr(`${pt} a Supercopa Rei`, `${en} the Supercopa Rei`) : temNordesteSo ? tr(`${pt} a Copa do Nordeste`, `${en} the Copa do Nordeste`) : temEstadualMeu || !supercopaRei ? tr(`${pt} o ${nomeEstadual}`, `${en} the ${nomeEstadual}`) : tr(`${pt} a temporada`, `${en} the season`)
   const nomeEstadual = estadualNome ? (NOME_ESTADUAL[estadualNome] ?? estadualNome) : ''
   // 📅 a esteira da temporada: as páginas do MEIO da temporada (Copa do Brasil + Libertadores) em ordem de semana, e depois as do
   // fim (a final da Libertadores, que é em novembro, e o playoff da B). `semanasMeio[k]` = a rodada da Série em cuja semana a página
@@ -10742,11 +11210,79 @@ export function PyramidSeasonScreen() {
   const intlAuthReady = useInternacionalCarreiraAuthResolvida()
   const intlHistory = intlEnabled ? (state.careerInternationalHistory ?? []) : []
   const intlCampaign = intlEnabled && state.careerInternational?.season === state.seasonNo ? state.careerInternational : null
-  const intlRequired = intlEnabled && !!state.careerOnline && state.onlineMode !== 'online' && state.seasonNo >= 40 && done
-  const intlPendente = state.careerOnline && state.onlineMode !== 'online' && state.seasonNo >= 40 && done && ((!intlAuthReady) || (intlRequired && !intlHistory.some(entry => entry.season === state.seasonNo)))
+  const intlRequired = intlEnabled && !!state.careerOnline && state.onlineMode !== 'online' && state.seasonNo >= intlDesde && done
+  const intlPendente = state.careerOnline && state.onlineMode !== 'online' && state.seasonNo >= intlDesde && done && ((!intlAuthReady) || (intlRequired && !intlHistory.some(entry => entry.season === state.seasonNo)))
   const intlQualifiers = useMemo(() => internationalQualifiers(tables.A, copaBrOk ? copaBR?.champion : null, teamKey), [tables.A, copaBrOk, copaBR?.champion])
+  // 🌎🧑‍🤝‍🧑 27/11 CARREIRA ONLINE: a fila dos convites (clubes de gente no G8/Copa, na ordem da prioridade), quem já aceitou qual
+  // clube e — quando todos decidiram — os amigos que entram na MESMA campanha em todo aparelho
+  const intlCo2 = useMemo(() => {
+    if (!state.co2 || !intlEnabled) return null
+    const season = state.seasonNo ?? 1
+    const fila = filaIntl(intlQualifiers.filter(q => q.team.human && q.team.teamId >= 0).map(q => ({ mgrId: q.team.teamId, priority: q.priority, name: q.team.name })))
+    const escolhas: Record<number, Co2IntlEscolha | undefined> = {}
+    for (const g of state.co2.gavetas) if (g.intl) escolhas[g.mgrId] = g.intl
+    if (state.co2.minhaIntl) escolhas[youId] = state.co2.minhaIntl
+    // ⏱️ escolha AUTOMÁTICA (relógio da Dinâmica esgotou ou o dono pulou): o clube carimbado pelo dono + os piores 11 — vale por cima
+    // do que a pessoa tiver mandado (todo aparelho monta a MESMA campanha)
+    const auto = mundoCo2?.intlAuto?.season === season ? mundoCo2.intlAuto.por : {}
+    for (const [id, club] of Object.entries(auto)) escolhas[Number(id)] = club ? { season, club, xi: piorXIIntl(club) ?? [] } : { season, club: null }
+    const vez = vezDaIntl(fila, escolhas, [], season)
+    const nomeDe = (id: number) => state.managers.find(m => m.id === id)?.teamName ?? fila.find(v => v.mgrId === id)?.name ?? '?'
+    const filaVez = fila.map(v => {
+      const e = escolhas[v.mgrId]
+      const estado = decidiuIntl(e, season) ? (e!.club ?? 'sem') + (v.mgrId in auto ? ' 🤖' : '') : v.mgrId === vez ? (e?.club ? 'convoca' : 'vez') : 'espera'
+      return { ...v, estado }
+    })
+    const minha = escolhas[youId]?.season === season ? escolhas[youId] : undefined
+    const vezE = vez != null ? escolhas[vez] : undefined
+    const fase: 'escolha' | 'convoca' = vezE?.season === season && vezE.club ? 'convoca' : 'escolha'
+    const relogio = mundoCo2?.modo === 'dinamica' && vez != null && mundoCo2.intlVez?.season === season && mundoCo2.intlVez.mgrId === vez && mundoCo2.intlVez.fase === fase
+      ? new Date(mundoCo2.intlVez.desde).getTime() + (fase === 'escolha' ? INTL_PRAZO_ESCOLHA_S : INTL_PRAZO_CONVOCA_S) * 1000 : null
+    return {
+      fila: filaVez, vez, fase, prazo: relogio, pulado: false, qualificado: fila.some(v => v.mgrId === youId),
+      decidi: decidiuIntl(minha, season), automatica: youId in auto,
+      tomados: clubesTomados(escolhas, season, youId), minha,
+      // quem está acima da vez já decidiu: os clubes deles saem da lista do pior clube
+      tomadosAntes: vez != null ? clubesTomados(escolhas, season, vez) : [],
+      amigos: vez === null ? amigosDaIntl(escolhas, season, youId, nomeDe) : null,
+    }
+  }, [state.co2, intlEnabled, intlQualifiers, state.seasonNo, youId, mundoCo2?.intlAuto, mundoCo2?.intlVez, mundoCo2?.modo, state.managers])
+  // ⏱️ o DONO carimba o relógio quando a vez (ou a fase: escolher → convocar) muda, e dá o automático quando ele esgota (só na ⚡ Dinâmica)
+  const intlVezChave = intlCo2 && intlCo2.vez != null ? `${state.seasonNo}:${intlCo2.vez}:${intlCo2.fase}` : ''
+  useEffect(() => {
+    if (!state.co2?.comanda || !intlCo2 || intlCo2.vez == null || mundoCo2?.modo !== 'dinamica' || !intlRequired) return
+    const mm = co2Agora().mundo ?? mundoCo2
+    const iv = mm.intlVez
+    if (iv?.season === (state.seasonNo ?? 1) && iv.mgrId === intlCo2.vez && iv.fase === intlCo2.fase) return
+    void co2Mundo('virada', null, null, { ...mm, intlVez: { season: state.seasonNo ?? 1, mgrId: intlCo2.vez, fase: intlCo2.fase, desde: new Date().toISOString() } })
+  }, [intlVezChave, state.co2?.comanda, mundoCo2?.modo, intlRequired]) // eslint-disable-line react-hooks/exhaustive-deps
+  const intlDaAuto = (id: number) => {
+    const mm = co2Agora().mundo ?? mundoCo2
+    if (!mm || !intlCo2) return
+    const season = state.seasonNo ?? 1
+    const reservado = state.co2?.gavetas.find(g => g.mgrId === id)?.intl ?? (id === youId ? state.co2?.minhaIntl : undefined)
+    const e = escolhaAutomatica(season, reservado?.season === season ? reservado.club : null, intlCo2.tomadosAntes)
+    const por = { ...(mm.intlAuto?.season === season ? mm.intlAuto.por : {}), [id]: e.club }
+    void co2Mundo('virada', null, null, { ...mm, intlAuto: { season, por } })
+  }
+  useEffect(() => {
+    if (!state.co2?.comanda || !intlCo2?.prazo || intlCo2.vez == null) return
+    const vez = intlCo2.vez
+    const t = setTimeout(() => intlDaAuto(vez), Math.max(0, intlCo2.prazo - Date.now()) + 500)
+    return () => clearTimeout(t)
+  }, [intlCo2?.prazo, intlCo2?.vez, state.co2?.comanda]) // eslint-disable-line react-hooks/exhaustive-deps
   const intlPriority = intlQualifiers.find(entry => entry.team.teamId === youId)?.priority ?? null
-  const intlChoices = internationalChoice(intlEnabled, state.seasonNo, intlQualifiers, `m${youId}`, teamKey)
+  const intlChoices = useMemo(() => {
+    const base = internationalChoice(intlEnabled && (state.seasonNo ?? 1) >= intlDesde, state.seasonNo ?? 1, intlQualifiers, `m${youId}`, teamKey)
+    // 🌎 carreira online (Diego 27/11): TODOS os clubes convidam quem tem vaga — o de cima escolhe primeiro; clube que amigo já aceitou sai da lista
+    return intlCo2 ? (base.length ? INTERNATIONAL_CLUBS.filter(c => !intlCo2.tomados.includes(c.name)) : []) : base
+  }, [intlEnabled, intlDesde, state.seasonNo, intlQualifiers, youId, intlCo2])
+  // 🏆 o DONO carimba no mundo quem levou cada título (é o que entra no ranking de clubes, igual em todo aparelho)
+  useEffect(() => {
+    if (!state.co2?.comanda || !intlCampaign || !mundoCo2 || (mundoCo2.intlHist ?? []).some(h => h.season === intlCampaign.season)) return
+    const mm = co2Agora().mundo ?? mundoCo2
+    void co2Mundo('virada', null, null, { ...mm, intlHist: [...(mm.intlHist ?? []), titulosDaIntl(intlCampaign)] })
+  }, [state.co2?.comanda, intlCampaign, mundoCo2])
   const intlStats = useMemo(() => intlCampaign && !intlPendente ? intlCampaign.statistics : [], [intlCampaign, intlPendente])
   const intlPorCarta = useMemo(() => {
     const gl: Record<string, number> = {}, ass: Record<string, number> = {}, jogos: Record<string, number> = {}
@@ -10848,12 +11384,13 @@ export function PyramidSeasonScreen() {
   // escreve — igual ao `state.round` da liga). Em SOLO continua 100% local, sem risco.
   const copaOnline = state.careerOnline && state.onlineMode === 'online'
   const [localCopaRound, setLocalCopaRound] = useState(() => state.copaDoneSeason === state.seasonNo ? 999 : 0)
-  const copaRound = copaOnline ? (state.copaRound ?? (state.copaDoneSeason === state.seasonNo ? 999 : 0)) : localCopaRound
+  const copaRound = copaOnline||!!state.co2 ? (state.copaRound ?? (state.copaDoneSeason === state.seasonNo ? 999 : 0)) : localCopaRound
   const setCopaRound = (upd: number | ((r: number) => number)) => {
     if (copaOnline) {
       if (!state.isHost) return // só o host decide a fase — convidado só observa o estado sincronizado
       dispatch({ type: 'SET_COPA_ROUND', round: typeof upd === 'function' ? upd(copaRound) : upd })
-    } else setLocalCopaRound(upd)
+    } else if(state.co2)dispatch({type:'SET_COPA_ROUND',round:typeof upd==='function'?upd(copaRound):upd})
+    else setLocalCopaRound(upd)
   }
   const [copaPos, setCopaPos] = useState(0) // relógio da fase (0..nLegs*90) no nível da TELA (o placar fica em cima das abas)
   const [copaReady, setCopaReady] = useState(false) // 🎮 no manual, libera a "Próxima fase" quando a fase acaba de animar
@@ -10873,7 +11410,7 @@ export function PyramidSeasonScreen() {
   // NOVA antes do apito. Zera JÁ na renderização (o efeito abaixo religa a animação).
   const copaRoundRef = useRef(copaRound)
   if (copaRoundRef.current !== copaRound) { copaRoundRef.current = copaRound; setCopaPos(0) }
-  useEffect(() => { setCopaRound(state.copaDoneSeason === state.seasonNo ? 999 : 0); setCopaPos(0) }, [state.seasonNo, state.copaDoneSeason])
+  useEffect(() => { setCopaRound(state.copaDoneSeason === state.seasonNo ? 999 : state.co2?state.copaRound??0:0); setCopaPos(0) }, [state.seasonNo, state.copaDoneSeason])
   const nCopaRounds = copa?.rounds.length ?? 0
   // 📅 COPA NAS QUARTAS (etapa 2 do calendário): as fases da Copa (sem a Supercopa) se espalham pela temporada — a fase k é
   // jogada na QUARTA da semana da rodada `copaSemanas[k]` da Liga. `copaMidOn` liga quando a quarta chega (no bloco do
@@ -10910,11 +11447,14 @@ export function PyramidSeasonScreen() {
       const [v, fase] = r.campeao === eu ? [E.campeao, en ? 'champions' : 'campeão'] : r.vice === eu ? [E.vice, en ? 'runners-up' : 'vice'] : caiuSemi ? [E.semi, en ? 'semi-finalist' : 'semifinal'] : [E.participou, en ? 'took part' : 'participou']
       premios.push({ coins: v as number, txt: `🏟️ ${nomeE} · ${fase}` })
     }
+    const ne = nordesteCalc?.resultado
+    const pn = ne && nordesteMinha ? premioNordesteDet(ne, eu) : null
+    if (pn) premios.push({ coins: pn.v, txt: `🌵 ${NOME_NORDESTE} · ${en ? pn.fase[1] : pn.fase[0]}` })
     // (sem estadual no modo, a marca vale pra pré-temporada: a Supercopa já foi jogada)
-    dispatch({ type: 'ESTADUAL_FEITO', premios, estadual: { temporada: state.seasonNo ?? 1, nome: r ? estadualNome! : '', campeao: r?.campeao ?? '', vice: r?.vice ?? '', caem: r?.caem ?? [], classificacao: r?.classificacao ?? [] } })
+    dispatch({ type: 'ESTADUAL_FEITO', premios, estadual: { temporada: state.seasonNo ?? 1, nome: r ? estadualNome! : '', campeao: r?.campeao ?? '', vice: r?.vice ?? '', caem: r?.caem ?? [], classificacao: r?.classificacao ?? [], ...(ne ? { nordeste: { campeao: ne.campeao, vice: ne.vice } } : {}), ...(sr?.win ? { supercopaRei: { campeao: (sr.win === 'a' ? sr.a : sr.b).name, vice: (sr.win === 'a' ? sr.b : sr.a).name } } : {}) } })
     setEstadualOn(false); setCopaRound(0)
   }, [estadualOn, preRounds, copaRound]) // eslint-disable-line react-hooks/exhaustive-deps
-  const copaFinished = done && (!copa || nCopaRounds === 0 || copaRound >= nCopaRounds)
+  const copaFinished = done && copaCo2Pronta && (!copa || nCopaRounds === 0 || copaRound >= nCopaRounds) // 🌐 carreira online: sem a copa do dono, a temporada não fecha
   // 💰 18/11 (Diego: *"vai sendo eliminado mas ganha alguma coisa… sempre deixando claro pro usuário"*): no Brasil Oficial, quando a
   // ÚLTIMA página do seu clube numa copa já passou na tela (caiu, ou a copa acabou), um aviso diz quanto aquela campanha rendeu. Mesma
   // régua do caixa (`economia-oficial.ts`); o dinheiro entra no fechamento da temporada. Fechou o aviso, não volta (`fechaAviso`).
@@ -10982,6 +11522,21 @@ export function PyramidSeasonScreen() {
     const tb = tables.B ?? []
     return { ...o, B: copaFinished ? { playoff: conf, sobem: [tb[0]?.name, tb[1]?.name, ...conf.map(c => c.vencedor!)].filter(Boolean) as string[] } : { playoff: null, sobem: o.B.sobem } }
   }, [shown.oficial, playoffB, tables, copaFinished])
+  useEffect(() => {
+    if (!gestaoAtiva(state) || !copa) return
+    const jogos: JogoFisicoOficial[] = []
+    for (const fase of copa.rounds.slice(0, copaFinished ? copa.rounds.length : copaRound)) for (const tie of fase.ties) {
+      for (let l=0;l<(tie.legs?.length ?? 1);l++) {
+        const id = tie.legFisicaIds?.[l] ?? tie.legM2?.[l]?.partidaId ?? `fisica:${state.seed}:${state.seasonNo}:${fase.name}:${tie.a.name}:${tie.b.name}:${l}`
+        if (state.oficialFisica?.season === state.seasonNo && state.oficialFisica.copas?.[id]) continue
+        const e = tie.legM2?.[l], casaA = l === 0
+        const a = e ? (casaA ? e.casa : e.fora) : tie.a.xi
+        const b = e ? (casaA ? e.fora : e.casa) : tie.b.xi
+        jogos.push({id,r:Math.min(38,round),inicio:tie.legFisicaInicio?.[l],clubes:tie.legFisicaClubes?.[l]??{[tie.a.name]:a.filter(c=>!c.fake&&c.club!=null&&c.year!=null).map(c=>chaveCarry({...c,club:c.club!,year:c.year!})),[tie.b.name]:b.filter(c=>!c.fake&&c.club!=null&&c.year!=null).map(c=>chaveCarry({...c,club:c.club!,year:c.year!}))}})
+      }
+    }
+    if (jogos.length) dispatch({type:'OFICIAL_COPA_FISICA',season:state.seasonNo,jogos})
+  }, [state.oficial, copa, copaRound, copaFinished, state.oficialFisica, state.seasonNo,state.careerManagementSince])
   useEffect(()=>{
     if(!m2Ok||!copa)return
     // Pular uma fase também oficializa seus jogos, mas nunca os próximos.
@@ -11237,7 +11792,7 @@ export function PyramidSeasonScreen() {
   // (copaFinished) mostra tudo. Assim ninguém lê o artilheiro antes dos jogos.
   const copaScorersShown = useMemo<SeasonScorer[]>(() => {
     if (!copa) return []
-    const upto = copaFinished ? copa.rounds.length : copaRound // fases apitadas
+    const upto = copaFinished ? copa.rounds.length : Math.min(copaRound, copa.rounds.length) // fases apitadas (🛡️ 05/12: copaRound vira 999 com a copa já fechada; sem o teto lia fase que não existe e a tela caía)
     const m = new Map<string, SeasonScorer>()
     for (let r = 0; r < upto; r++) if (!foraDaCopa(copa.rounds[r].name) || copa.rounds[r].name === 'Supercopa') for (const tie of copa.rounds[r].ties) for (const g of tie.goals) {
       const t = g.home ? tie.a : tie.b, div = g.home ? tie.aDiv : tie.bDiv
@@ -11252,7 +11807,7 @@ export function PyramidSeasonScreen() {
   const conmebolScorers = useMemo(() => {
     const out = { liberta: [] as SeasonScorer[], sula: [] as SeasonScorer[] }
     if (!state.oficial || !copa) return out
-    const upto = copaFinished ? copa.rounds.length : copaRound
+    const upto = copaFinished ? copa.rounds.length : Math.min(copaRound, copa.rounds.length)
     for (const [k, eh] of [['liberta', ehPaginaLiberta], ['sula', ehPaginaSula]] as const) {
       const m = new Map<string, SeasonScorer>()
       for (let r = 0; r < upto; r++) if (eh(copa.rounds[r].name)) for (const tie of copa.rounds[r].ties) for (const g of tie.goals) {
@@ -11280,7 +11835,7 @@ export function PyramidSeasonScreen() {
     if (!copaFinished || !state.careerOnline || state.onlineMode === 'online') return
     if (state.booksSeason === state.seasonNo) return
     const sb = scorerRewards(divTop)
-    const cr = copaBrOk && copaBR ? copaBrasilRewardsAsCopaRewards(copaBR, supercopaTie) : copaRewards(copa ?? { rounds: [], champion: null, championDiv: null, vice: null, viceDiv: null, scorers: [] })
+    const cr = copaBrOk && copaBR ? copaBrasilRewardsAsCopaRewards(copaBR, supercopaTie, !!state.oficial) : copaRewards(copa ?? { rounds: [], champion: null, championDiv: null, vice: null, viceDiv: null, scorers: [] })
     const mrg = (a: Record<number, number>, b: Record<number, number>) => { const o = { ...a }; for (const k in b) o[+k] = (o[+k] ?? 0) + b[+k]; return o }
     // 🎟️ ocupação por técnico (carreira nova) — colocação final vira renda do estádio
     const stadiumOcc: Record<number, number> = {}
@@ -11288,7 +11843,7 @@ export function PyramidSeasonScreen() {
     // convertida em %, e a loja precisa do lugar pra saber a faixa: campeão ·
     // classificação · se manteve · caiu)
     const finalPos: Record<number, number> = {}
-    for (const d of DIVS) tables[d].forEach((t, i) => { if (t.human && t.teamId >= 0) { stadiumOcc[t.teamId] = stadiumOccupancy(i + 1, state.stadiums?.[t.teamId]); finalPos[t.teamId] = i + 1 } })
+    for (const d of DIVS) tables[d].forEach((t, i) => { if (t.human && t.teamId >= 0) { stadiumOcc[t.teamId] = stadiumOccupancy(state.oficial ? posicaoComparavel(i + 1, tables[d].length) : i + 1, state.stadiums?.[t.teamId]); finalPos[t.teamId] = i + 1 } })
     // 🥇 artilheiro com linha própria no extrato (17/10) — o dinheiro já está nos `rewards`, aqui ele ganha nome
     const artilheiros = artilheirosDaTemporada(divTop, copaBrOk && copaBR ? null : copa, copaBrOk && copaBR ? copaBR : null, copaBrOk && copaBR ? supercopaTie : null, getLang() === 'en')
     const conquistas = conquistasDaTemporada(copaBrOk && copaBR ? null : copa, copaBrOk && copaBR ? copaBR : null, copaBrOk && copaBR ? supercopaTie : null) // 🎯 metas do Master
@@ -11311,11 +11866,11 @@ export function PyramidSeasonScreen() {
     // 🇧🇷 Oficial: liga pelo formato REAL (campeão de cada série, todo acesso, toda queda) e Copa do Brasil fase a fase (18/11)
     let liga = seasonRewards(tables), copaR = cr.rewards
     if (state.oficial && oficialEfetivo) {
-      const lo = premiosLigaOficial(tables, oficialEfetivo, promocoesOficial(tables, oficialEfetivo, state.seed, clubesSemDivisao()), en)
+      const lo = premiosLigaOficial(tables, oficialEfetivo, promocoesOficial(tables, oficialEfetivo, state.seed, clubesSemDivisao(), estaduaisDoAno, humanosSemDivisao), en)
       liga = lo.rewards; artilheiros.unshift(...lo.linhas)
       if (copaBR) { const co = premiosCdbOficial(copaBR, en); copaR = co.rewards; artilheiros.push(...co.linhas) }
     }
-    dispatch({ type: 'CLOSE_SEASON_BOOKS', rewards: mrg(mrg(mrg(liga, sb.rewards), copaR), lib), stadiumOcc, finalPos, artilheiros, conquistas })
+    dispatch({ type: 'CLOSE_SEASON_BOOKS', placements: state.oficial && oficialEfetivo ? promocoesOficial(tables, oficialEfetivo, state.seed, clubesSemDivisao(), estaduaisDoAno, humanosSemDivisao) : undefined, rewards: mrg(mrg(mrg(liga, sb.rewards), copaR), lib), stadiumOcc, finalPos, artilheiros, conquistas })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [copaFinished, state.booksSeason, state.seasonNo])
   // 🏛️ MULTICLUBES: momento SEGURO pra trocar = nenhuma rodada nem Copa animando na
@@ -11337,6 +11892,10 @@ export function PyramidSeasonScreen() {
   const libIni = copa && copaFase && ehPaginaConmebol(copaFase.name) ? copa.rounds.findIndex(r => contMesma(r.name)) : -1
   const libGruposOn = copaPlaying && libIni >= 0 && !!copaFase && ehPaginaConmebol(copaFase.name) && copaFase.name.includes('Fase de grupos')
   const libGrupos = useMemo(() => contInter ? undefined : (contSula ? sulaCalc : libertaCalc)?.resultado.fases.find(f => f.nome === 'Fase de grupos')?.tabelas.map(t => ({ nome: t.nome, times: t.tabela.map(l => l.time) })), [libertaCalc, sulaCalc, contSula, contInter])
+  // 🌵 a Copa do Nordeste usa as páginas do estadual: quando a esteira chega nela, nome, tabela (grupos) e títulos são DELA
+  const neNaTela = estadualOn && nordesteMinha && !!copaFase && ehPaginaNordeste(copaFase.name) && copaPlaying
+  const nomeEstAgora = copaFase && ehPaginaNordeste(copaFase.name) ? NOME_NORDESTE : nomeEstadual
+  const gruposNordesteTela = neNaTela ? nordesteCalc?.resultado.fases[0]?.tabelas.map(t => ({ nome: t.nome, times: t.tabela.map(l => l.time) })) : undefined
   const copaFaseName = copaFase ? (copaFase.name === 'Final' ? 'Final' : copaFase.name === PLAYOFF_B ? tr('Playoff de acesso', 'Promotion play-off') : ehPaginaEstadual(copaFase.name) ? copaFase.name.slice(ESTADUAL_PREFIXO.length).split(' · ').slice(1).join(' · ') : ehPaginaConmebol(copaFase.name) ? copaFase.name.slice(LIBERTA_PREFIXO.length).split(' · ').slice(1).join(' · ') : copaFase.name) : ''
   // 🐛 (16/08) antes assumia "só a Final é jogo único, resto é ida e volta" —
   // válido pra Copa Legends (4 fases) mas ERRADO pra Copa do Brasil (Peneira,
@@ -11366,9 +11925,11 @@ export function PyramidSeasonScreen() {
     return assinaGiroFeito(feito => { if (feito === giro) setGiroOk(giro) })
   }, [pend3d?.giro]) // eslint-disable-line react-hooks/exhaustive-deps
   const preparaCampo3D = (tipo: 'liga' | 'copa' | 'estreia', chave: string) => {
+    if(checarPreparo(tipo!=='copa'&&!chave.endsWith(':c')))return false
     const giro = `${state.seed}:${chave}:${++giroSeq.current}`
     setGiroOk(''); setPend3d({ tipo, chave, giro })
     pedeCameraDoMapa(mapa3dLiberado() ? 'abertura' : 'field2d', giro)
+    return true
   }
   // 🧭 21/11 (Diego: a Central pergunta em TODO jogo — a escolha vale pra UM jogo só): ida e volta são DOIS jogos. A volta ganha
   // chave própria (":v") e a fase PARA no apito da ida (copaPos === 90) até a nova escolha na Central — antes a volta começava
@@ -11384,6 +11945,16 @@ export function PyramidSeasonScreen() {
   }, [copaPlaying, copaRound, !!copaFase, !!myCopaTie]) // eslint-disable-line react-hooks/exhaustive-deps
   const copaSegura = fluxoCentral && copaPlaying && !!myCopaTie && !state.co2 && state.onlineMode !== 'online' && copaOk !== chaveCopa && (copaPos === 0 || (copaVolta && copaPos === 90))
   const otherCopaTies = copaFase ? copaFase.ties.filter(t => t !== myCopaTie) : []
+  const cupLegIndex=Math.min(copaNLegs-1,Math.floor(copaPos/90))
+  const cupInput=myCopaTie?.legM2?.[cupLegIndex]
+  const cupLiveKey=cupInput?.partidaId??''
+  const cupLive=state.careerCupLive?.[cupLiveKey]
+  useEffect(()=>{
+    if(!cupInput||!copaPlaying||!myCopaTie||state.onlineMode==='online'||state.co2)return
+    const done=copaPos>=(cupLegIndex+1)*90
+    if(done){if(cupLive&&!cupLive.finished)dispatch({type:'FINISH_CUP_LIVE',partidaId:cupLiveKey});return}
+    if(!cupLive)dispatch({type:'REGISTER_CUP_LIVE',mgrId:youId,initial:cupInput})
+  },[cupLiveKey,copaPlaying,copaPos>=(cupLegIndex+1)*90,!!cupLive,cupLive?.finished,state.onlineMode,state.co2,youId])
   // Só a conta autorizada e os XI válidos usam o relógio físico. A Copa online
   // mantém o relógio e a autoridade do host; os resultados não são recalculados.
   const copaCampo=!!myCopaTie&&!!contextoPartidaCompeticao({enabled:presidentAvailable&&state.onlineMode!=='online',id:'validar-copa',home:myCopaTie.a,away:myCopaTie.b})
@@ -11409,9 +11980,9 @@ export function PyramidSeasonScreen() {
   const tunelOn = tunelSeg != null && tunelSeg > 0
   const pausaFesta = festaOnC || tunelOn // ⏸️ festa ou túnel na tela: a Copa para onde estava
   const reportMinuteCopaCampo=useCallback((legIndex:number,minute:number)=>{
-    if(copaRoundRef.current!==copaRound)return
+    if(state.co2||copaRoundRef.current!==copaRound)return
     setCopaPos(previous=>Math.max(previous,posicaoCopaNoCampo(legIndex,minute,copaNLegs)))
-  },[copaRound,copaNLegs])
+  },[copaRound,copaNLegs,state.co2?.sala])
   const [pensCampoFinalizado, setPensCampoFinalizado] = useState('')
   const chavePensCampo = `${seasonSeed}:${copaRound}:${myCopaTie?.a.teamId}:${myCopaTie?.b.teamId}`
   const concluiuPensCampo = useCallback(() => setPensCampoFinalizado(chavePensCampo), [chavePensCampo])
@@ -11430,11 +12001,21 @@ export function PyramidSeasonScreen() {
   // outras chaves). Eles têm que sair daqui juntos, senão um apita antes do outro.
   // 📺 no Campo 2D cada jogo da Copa também dura o mesmo da liga: 2× no auto, 1:30 no Manual (05/11)
   const copaLegMs = campo2d ? Math.round(DUR_2D_MS * 0.82) : manual ? COPA_LEG_MS : COPA_LEG_MS + AUTO_EXTRA_MS
+  const copaChaveOnline=`copa:${state.seed}:${state.seasonNo}:${copaRound}:${copaFase?.name}:${cupLegIndex}`
+  const partidasCopaOnline=(copaFase?.ties??[]).map(t=>({hId:t.a.teamId,aId:t.b.teamId,m2:t.legM2?.[Math.min(cupLegIndex,t.legs.length-1)]}))as SimMatch[]
+  const onlineCopa=usePartidaCo2(state,partidasCopaOnline,entradasSim.cardMods,Math.round(copaLegMs/speedFactor),{chave:copaChaveOnline,enabled:copaPlaying&&partidasCopaOnline.some(m=>!!m.m2)})
+  const partidaAoVivo=copaPlaying?onlineCopa:onlinePartida
+  useEffect(()=>{
+    if(!onlineCopa.active||!copaPlaying)return
+    if(!onlineCopa.game){setCopaReady(false);return}
+    setCopaPos(cupLegIndex*90+onlineCopa.minute*90/93)
+    if(onlineCopa.ready&&cupLegIndex===copaNLegs-1){copaReadyDe.current=copaRound;setCopaReady(true)}
+  },[onlineCopa.active,onlineCopa.game,onlineCopa.minute,copaRound,cupLegIndex,copaNLegs,copaPlaying])
   const copaClock=useRef({key:'',elapsed:0})
   // cada JOGO rola ~copaLegMs (como uma partida da liga): toca a IDA inteira e
   // depois a VOLTA, todos os jogos juntos. Avança de fase quando termina + folga.
   useEffect(() => {
-    if (!copaPlaying) return
+    if (!copaPlaying||onlineCopa.active) return
     const clockKey=`${seasonSeed}:${copaRound}:${copaNLegs}:${copaFaseTotal}`
     if(copaClock.current.key!==clockKey){copaClock.current={key:clockKey,elapsed:0};setCopaPos(0);setCopaReady(false)}
     if (pausaCentral || pausaFesta || copaSegura) return // ⏸️ na Central (ou com festa/túnel na tela) a Copa para onde estava (volta do mesmo ponto)
@@ -11477,7 +12058,12 @@ export function PyramidSeasonScreen() {
     return () => { copaClock.current.elapsed+=(Date.now()-t0)*sf; clearInterval(iv); if (rdy) clearTimeout(rdy); if (adv) clearTimeout(adv); if (segura) clearTimeout(segura) }
     // 🔒 dependência PRIMITIVA (copaPenMs), nunca o objeto do confronto: se a Copa for
     // remontada por qualquer motivo, o relógio NÃO reinicia (13/09, Copa presa no 1').
-  }, [copaPlaying, copaRound, copaNLegs, copaFaseTotal, state.simSpeed, manual, copaLegMs, copaPenMs, copaCampo, pausaCentral, pausaFesta, pensNoCampo, copaSegura])
+  }, [onlineCopa.active,copaPlaying, copaRound, copaNLegs, copaFaseTotal, state.simSpeed, manual, copaLegMs, copaPenMs, copaCampo, pausaCentral, pausaFesta, pensNoCampo, copaSegura])
+  useEffect(()=>{
+    if(!onlineCopa.active||!onlineCopa.ready||cupLegIndex!==copaNLegs-1||manual||pensNoCampo)return
+    const timer=setTimeout(()=>{if(!disputaRolandoNaTela())avancaCopaAuto()},2200+(copaPenMs??0))
+    return()=>clearTimeout(timer)
+  },[onlineCopa.active,onlineCopa.ready,cupLegIndex,copaNLegs,copaRound,manual,pensNoCampo,copaPenMs])
   useEffect(()=>{
     if(!copaPlaying||!(copaCampo||pensNoCampo)||!copaCampoEncerrado)return
     if (myCopaTie?.pens && pensCampoFinalizado !== chavePensCampo) return
@@ -11514,14 +12100,14 @@ export function PyramidSeasonScreen() {
   // pro sorteio da lesão). null = condição desligada nesta carreira/temporada.
   // 🏋️ o banco devolve o que o preparador devolve — o MESMO número que o `guardaCansaco`
   // usa na virada (store.tsx). Se os dois discordassem, a barrinha da tela mentiria.
-  const condGas = useMemo(() => (condOn && mgrMe ? gasDoElenco(careerLineup[youId], round, mgrMe.squad, condDesdeR, condInicio?.g, meuPreparador?.banco) : null), [condOn, mgrMe, careerLineup, youId, round, condDesdeR, condInicio, meuPreparador])
-  const condJogos = useMemo(() => (condOn && mgrMe ? jogosDoElenco(careerLineup[youId], round, mgrMe.squad, condDesdeR, condInicio?.j) : null), [condOn, mgrMe, careerLineup, youId, round, condDesdeR, condInicio])
+  const condGas = useMemo(() => (condOn && mgrMe ? gasDoElenco(careerLineup[youId], round, mgrMe.squad, condDesdeR, condInicio?.g, meuPreparador?.banco, calendarioFisico ? new Set(calendarioFisico[youId] ?? []) : undefined, eventosFisicos(state, mgrMe.teamName, mgrMe.squad)) : null), [condOn, mgrMe, careerLineup, youId, round, condDesdeR, condInicio, meuPreparador, calendarioFisicoKey, state.oficialFisica])
+  const condJogos = useMemo(() => (condOn && mgrMe ? jogosDoElenco(careerLineup[youId], round, mgrMe.squad, condDesdeR, condInicio?.j, calendarioFisico ? new Set(calendarioFisico[youId] ?? []) : undefined) : null), [condOn, mgrMe, careerLineup, youId, round, condDesdeR, condInicio, calendarioFisicoKey])
   // 🏃 o número que a TELA mostra: liga + copas (o `condJogos` puro continua sendo o
   // que os eventos de jogador leem no meio da temporada — lá não entra copa nenhuma).
   const condJogosTela = useMemo(() => (condJogos ? somaCartas(condJogos, jogosExtra) : null), [condJogos, jogosExtra])
   // 🧾 os NÚMEROS DA FICHA em toda carreira solo, com ou sem gás (03/10 — ver `EstatUI`). É a MESMA
   // conta que o `guardaCansaco` grava na virada: jogos da liga pela escalação + os de copa da tela.
-  const estatJogos = useMemo(() => (state.careerOnline && state.onlineMode !== 'online' && mgrMe ? somaCartas(jogosDoElenco(careerLineup[youId], round, mgrMe.squad, condDesdeR, condInicio?.j), jogosExtra) : null), [state.careerOnline, state.onlineMode, mgrMe, careerLineup, youId, round, condDesdeR, condInicio, jogosExtra])
+  const estatJogos = useMemo(() => (state.careerOnline && state.onlineMode !== 'online' && mgrMe ? somaCartas(jogosDoElenco(careerLineup[youId], round, mgrMe.squad, condDesdeR, condInicio?.j, calendarioFisico ? new Set(calendarioFisico[youId] ?? []) : undefined), jogosExtra) : null), [state.careerOnline, state.onlineMode, mgrMe, careerLineup, youId, round, condDesdeR, condInicio, jogosExtra, calendarioFisicoKey])
 
   // ─── 🎭 EVENTOS DE JOGADOR (só carreira SOLO — online segue 100% igual) ───
   const soloCareer = state.onlineMode !== 'online'
@@ -11558,24 +12144,32 @@ export function PyramidSeasonScreen() {
   const suspenso = evAtual && evAtual.season === state.seasonNo && evAtual.status === 'banco' && (evAtual.volta ?? 0) > round && evAtual.mgrId === youId ? evAtual : null
   // sorteia o causo da temporada ANTES de avançar a rodada (true = sorteou e trava;
   // o "1 por temporada" e a janela de rodadas moram no sorteio + na trava do store)
+  const abrirPreparoPendente=()=>{setPend3d(null);setEscolha2d('');setJogoOk('');escolheAba('elenco');requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelector('[data-evento-preparo]')?.scrollIntoView({block:'start',behavior:'auto'})))}
+  const registraEventoPreparo=(ev:EventoAtivo)=>{dispatch({type:'EVENTO_SET',evento:{...ev,momento:'preparacao'}});abrirPreparoPendente()}
   const maybeEvento = (): boolean => {
+    if(eventoPendente){abrirPreparoPendente();return true}
+    if(state.careerMatchInjury?.season===state.seasonNo&&state.careerMatchInjury.round===round&&state.careerMatchInjury.status==='programada')return false
     if (!eventosOn || (state.seasonNo ?? 1) < 2 || !mgrMe || seasonOver || copaPlaying) return false
     // 😓 LESÃO POR DESGASTE (12/09): fora o causo da temporada, todo jogo o 🥵/🚑
     // pode se machucar. Só quando NINGUÉM está fora/pendente/voltando (o jogo guarda
     // um causo por vez) e dentro da mesma janela de rodadas dos eventos.
-    const evAtivo = !!evAtual && evAtual.season === state.seasonNo && (evAtual.status === 'pendente' || (evAtual.status === 'banco' && round <= (evAtual.volta ?? 0) + 1))
-    if (condOn && condGas && condJogos && !evAtivo && round >= EVENTO_MIN_ROUND && round <= EVENTO_MAX_ROUND) {
+    const evAtivo = !!evAtual && evAtual.season === state.seasonNo && (evAtual.status === 'pendente' || (evAtual.status === 'banco' && round <= (evAtual.volta ?? 0) + 1) || (evAtual.status==='campo'&&round<=evAtual.round))
+    if (condOn && condGas && condJogos && (!calendarioFisico || calendarioFisico[youId]?.includes(round)) && !evAtivo && round >= EVENTO_MIN_ROUND && round <= EVENTO_MAX_ROUND) {
       const d = sorteiaLesaoDesgaste({ seed: state.seed, seasonNo: state.seasonNo ?? 1, round, xi: myXI.filter(c => !c.fake), gas: condGas })
       if (d) {
-        const jogos = condJogos[d.card.id] ?? 0
-        const base: EventoAtivo = { season: state.seasonNo ?? 1, round, mgrId: youId, tipo: 'lesao', cardId: d.card.id, nome: d.card.name, pos: d.card.pos, rodadas: d.rodadas, historia: historiaDesgaste(d.card.name, jogos + 1, state.seed ^ round), status: 'pendente', desgaste: true }
-        const reservas = mgrMe.squad.filter(c => c.pos === d.card.pos && !myXIids.has(c.id) && !c.fake)
+        const fase=faseDaLesao(state.seed,state.seasonNo??1,round)
+        if((onlinePartida.active||privateLeagueClock&&state.motor2Desde!=null&&((state.seasonNo??1)>state.motor2Desde.season||round>=state.motor2Desde.round))&&fase.durante){
+          dispatch({type:'PLAN_MATCH_INJURY',injury:{season:state.seasonNo??1,round,mgrId:youId,cardId:d.card.id,minute:fase.minute,rodadas:d.rodadas,status:'programada'}})
+          return false
+        }
+        const base: EventoAtivo = { season: state.seasonNo ?? 1, round, mgrId: youId, tipo: 'lesao', cardId: d.card.id, club:d.card.club,year:d.card.year,nome: d.card.name, pos: d.card.pos, rodadas: d.rodadas, historia: historiaLesaoPreparo(d.card.name,true,getLang()==='en'), status: 'pendente', desgaste: true }
+        const reservas = reservasDoEvento(base,myXI.map(c=>c.id),mgrMe.squad)
         if (!reservas.length) {
           const crRng = mulberry((state.seed ^ ((state.seasonNo ?? 1) * 104729) ^ (round * 7919) ^ 0xE1E27E) >>> 0)
-          dispatch({ type: 'EVENTO_SET', evento: { ...base, criaOptions: previewCriaNomes(state.criaNames ?? [], crRng, 3) } })
+          registraEventoPreparo({ ...base, criaOptions: previewCriaNomes(state.criaNames ?? [], crRng, 3) })
           return true
         }
-        dispatch({ type: 'EVENTO_SET', evento: base })
+        registraEventoPreparo(base)
         return true
       }
     }
@@ -11589,20 +12183,36 @@ export function PyramidSeasonScreen() {
     // própria mistura por temporada.
     const d = sorteiaEvento({ seed: state.seed, seasonNo: state.seasonNo ?? 1, round, xi: myXI as EventoCard[], squad: mgrMe.squad as EventoCard[], hist: state.eventoHist, avoidName: evAtual?.nome, gas: condGas ?? undefined })
     if (!d) return false
-    const base: EventoAtivo = { season: state.seasonNo ?? 1, round, mgrId: youId, tipo: d.tipo, cardId: d.card.id, nome: d.card.name, pos: d.card.pos, rodadas: d.rodadas, historia: d.historia, status: 'pendente', ...(d.variante ? { variante: d.variante } : {}) }
-    if (!d.reservas.length) {
+    const base: EventoAtivo = { season: state.seasonNo ?? 1, round, mgrId: youId, tipo: d.tipo, cardId: d.card.id, club:d.card.club,year:d.card.year,nome: d.card.name, pos: d.card.pos, rodadas: d.rodadas, historia: d.tipo==='lesao'?historiaLesaoPreparo(d.card.name,false,getLang()==='en'):d.historia, status: 'pendente', ...(d.variante ? { variante: d.variante } : {}) }
+    if (!reservasDoEvento(base,myXI.map(c=>c.id),mgrMe.squad).length) {
       // 🌱 SEM RESERVA na posição (Diego 13/08 — "malandrinho que joga só com 11" +
       // "era pra ter aparecido um banner, escolher 3 da base"): antes não travava
       // nada nenhum jogador; a 1ª correção subia um cria SOZINHO sem avisar. Agora
       // o banner abre normal (pendente) com 3 nomes gerados pro técnico escolher.
       const crRng = mulberry((state.seed ^ ((state.seasonNo ?? 1) * 104729) ^ 0xE1E27E) >>> 0)
       const opcoes = previewCriaNomes(state.criaNames ?? [], crRng, 3)
-      dispatch({ type: 'EVENTO_SET', evento: { ...base, criaOptions: opcoes } })
+      registraEventoPreparo({ ...base, criaOptions: opcoes })
       return true
     }
-    dispatch({ type: 'EVENTO_SET', evento: base })
+    registraEventoPreparo(base)
     return true
   }
+
+  const preparoCo2=useRef('')
+  useEffect(()=>{
+    const sala=co2SnPartida.sala,key=`${state.co2?.sala}:${state.seasonNo}:${round}`
+    if(!onlinePartida.active||!sala||sala.fase!=='preparo'||sala.rodada!==round||preparoCo2.current===key)return
+    preparoCo2.current=key;maybeEvento()
+  },[onlinePartida.active,co2SnPartida.sala,state.seasonNo,round]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const checarPreparo=(sortear=true)=>{if(eventoPendente){abrirPreparoPendente();return true}return sortear&&maybeEvento()}
+
+  useEffect(()=>{
+    if(!eventoPendente||eventoPendente.criaOptions?.length)return
+    const m=state.managers.find(m=>m.id===eventoPendente.mgrId);if(!m)return
+    const ids=lineupAt(careerLineup,m.id,round,m.squad,m.formation).map(c=>c.id)
+    if(ids.includes(eventoPendente.cardId)&&!reservasDoEvento(eventoPendente,ids,m.squad).length)dispatch({type:'EVENTO_PREPARAR_BASE',xi:ids})
+  },[eventoPendente,state.managers,careerLineup,round,dispatch])
 
   // ─── 🚨 CRISE FINANCEIRA (Diego 12/08, só carreira SOLO): quando o caixa
   // cruza uma barreira NOVA de -500 (-500, -1000, -1500...), o jogador de mais
@@ -11681,32 +12291,43 @@ export function PyramidSeasonScreen() {
     const cmMuralG = state.seed != null ? (loadCopaSave(state.seed)?.mural ?? []) : []
     const cmTitlesG: Record<string, number> = {}
     for (const m of cmMuralG) cmTitlesG[m.campeao] = (cmTitlesG[m.campeao] ?? 0) + 1
+    const cmTitlesCo2: Record<string, number> = {}
+    for (const m of mundoCo2?.copaHist ?? []) cmTitlesCo2[m.campeao] = (cmTitlesCo2[m.campeao] ?? 0) + 1
     // 🇧🇷 Libertadores real do Brasil Oficial: a MESMA conta do Rank (RankingTab), senão a vaga da Copa do Mundo discorda da tela
     const libOfG: Record<string, number> = {}, sulaOfG: Record<string, number> = {}, interOfG: Record<string, number> = {}
     if (state.oficial) for (const e of state.oficialCampeoes ?? []) { if (e.liberta) libOfG[e.liberta] = (libOfG[e.liberta] ?? 0) + 1; if (e.sula) sulaOfG[e.sula] = (sulaOfG[e.sula] ?? 0) + 1; if (e.intercontinental) interOfG[e.intercontinental] = (interOfG[e.intercontinental] ?? 0) + 1 }
     const estOfG: Record<string, number> = {}
     if (state.oficial) for (const e of state.oficialEstaduais ?? []) estOfG[e.campeao] = (estOfG[e.campeao] ?? 0) + 1
+    const neOfG: Record<string, number> = {}, srOfG: Record<string, number> = {} // 🌵🏆 07/12: a MESMA conta do Rank
+    if (state.oficial) for (const e of state.oficialEstaduais ?? []) { if (e.nordeste?.campeao) neOfG[e.nordeste.campeao] = (neOfG[e.nordeste.campeao] ?? 0) + 1; if (e.supercopaRei?.campeao) srOfG[e.supercopaRei.campeao] = (srOfG[e.supercopaRei.campeao] ?? 0) + 1 }
+    let ordemTab = 0
     const rws = DIVS.flatMap(d => tables[d]).map(t => {
       const key = teamKey(t)
       const olds = oldChain(key)
       const pick = <V,>(rec: Record<string, V>): V | undefined => rec[key] ?? olds.map(o => rec[o]).find(v => v !== undefined)
-      const money = t.human ? (state.careerCoins?.[t.teamId] ?? 0) : Math.round(pick(cc) ?? 0)
-      const wc = [...new Set([t.name, key, ...olds, ...oldChain(t.name)])].reduce((n, o) => n + (cmTitlesG[o] ?? 0), 0)
-      return { t, h: pick(hn) ?? EMPTY_HONORS, copas: pick(ch) ?? 0, supercopa: pick(chSC) ?? 0, money, wc, intl: t.teamId === youId ? intlHistory : [], libOf: libOfG[t.name] ?? 0, sulaOf: sulaOfG[t.name] ?? 0, interOf: interOfG[t.name] ?? 0, estOf: estOfG[t.name] ?? 0 }
+      // 🌍 27/11 carreira online: o ranking tem que sair IGUAL em todo aparelho — caixa dos amigos vem da gaveta deles, títulos da Copa do
+      // Mundo vêm do que o dono carimbou no mundo (a Copa é uma só), e os internacionais ficam de fora até eles também serem únicos
+      const caixaAmigo = state.co2 && t.human && t.teamId !== youId ? state.co2.gavetas.find(g => g.mgrId === t.teamId)?.caixa : undefined
+      const money = t.human ? (caixaAmigo ?? (t.teamId === youId || !state.co2 ? (state.careerCoins?.[t.teamId] ?? 0) : 0)) : Math.round(pick(cc) ?? 0)
+      const wc = [...new Set([t.name, key, ...olds, ...oldChain(t.name)])].reduce((n, o) => n + ((state.co2 ? cmTitlesCo2 : cmTitlesG)[o] ?? 0), 0)
+      return { t, h: pick(hn) ?? EMPTY_HONORS, copas: pick(ch) ?? 0, supercopa: pick(chSC) ?? 0, money, wc, intl: t.teamId === youId && !state.co2 ? intlHistory : [], ordem: ordemTab++, libOf: libOfG[t.name] ?? 0, sulaOf: sulaOfG[t.name] ?? 0, interOf: interOfG[t.name] ?? 0, estOf: estOfG[t.name] ?? 0, neOf: neOfG[t.name] ?? 0, srOf: srOfG[t.name] ?? 0 }
     })
     // 🏅 MESMA CONTA DE PONTOS do Rank (Diego 17/08) — e isto aqui não é
     // detalhe: é este sort que escolhe o TOP 32 que entra na Copa do
     // Mundo. Se a ordem daqui discordar da do Rank, a pessoa vê uma
     // colocação e se classifica por outra (bug de 10/08).
     const ptsDe = (x: typeof rws[number]) => {
-      const intl = internationalTitleCounts(x.intl, state.seasonNo)
+      // 🌎 27/11 carreira online: os internacionais são únicos — títulos carimbados pelo dono, só de temporadas já fechadas
+      const intl = state.co2 ? (x.t.human && x.t.teamId >= 0 ? contaTitulosIntl(mundoCo2?.intlHist, x.t.teamId, state.seasonNo ?? 1) : { mundial_titles: 0, libertadores_titles: 0, champions_titles: 0 }) : internationalTitleCounts(x.intl, state.seasonNo)
       return pontosDeTitulos({
-        world: x.wc, copa: x.copas, supercopa: x.supercopa,
-        mundial: intl.mundial_titles + x.interOf, libertadores: intl.libertadores_titles + x.libOf, champions: intl.champions_titles, sula: x.sulaOf, estadual: x.estOf,
+        world: x.wc, copa: x.copas, supercopa: x.supercopa + x.srOf,
+        mundial: intl.mundial_titles + x.interOf, libertadores: intl.libertadores_titles + x.libOf, champions: intl.champions_titles, sula: x.sulaOf, estadual: x.estOf + x.neOf,
         A: x.h.A, B: x.h.B, C: x.h.C, D: x.h.D, V: x.h.V ?? 0,
       })
     }
-    rws.sort((a, b) => ptsDe(b) - ptsDe(a) || b.money - a.money || a.t.name.localeCompare(b.t.name))
+    // 🌐 27/11 carreira online: desempate pela ordem das tabelas (igual em todo aparelho na hora) — o caixa muda no fim da temporada
+    // (prêmios da Libertadores/Copa chegam em momentos diferentes em cada aparelho) e mudaria a Copa do Mundo no meio
+    rws.sort((a, b) => ptsDe(b) - ptsDe(a) || (state.co2 ? a.ordem - b.ordem : b.money - a.money || a.t.name.localeCompare(b.t.name)))
     // 🏛️ SÓ O CLUBE PRINCIPAL VAI PRA COPA DO MUNDO (regra NOVA do Diego,
     // 11/09 — substitui a de 04/08, em que os DOIS clubes contavam).
     // Palavras dele: *"não quero mais que o segundo clube (multiclube)
@@ -11720,33 +12341,31 @@ export function PyramidSeasonScreen() {
     // nunca discordarem sobre qual é o clube principal.
     const principalId = state.multiClubeAtivo && state.multiClube ? state.multiClube.id : youId
     const meu = (id: number) => id >= 0 && id === principalId
-    const top16 = rws.slice(0, 32).map(r => ({ name: r.t.name, you: meu(r.t.teamId) })) // 🌍 Copa de 32 seleções (era 16, 20, 24 — 32 desde 02/10)
+    const top16 = rws.slice(0, 32).map(r => ({ name: r.t.name, you: meu(r.t.teamId), mgrId: r.t.human && r.t.teamId >= 0 ? r.t.teamId : null })) // 🌍 Copa de 32 seleções (era 16, 20, 24 — 32 desde 02/10) · mgrId = clube de gente (carreira online)
     const meusNoTop = rws.slice(0, 32).filter(r => meu(r.t.teamId)).map(r => r.t.teamId)
     return { top16, meusNoTop, principalId }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tables, state.careerHonors, state.careerCopaHonors, state.careerSupercopaHonors, state.clubCash, state.careerCoins, state.seed, state.multiClubeAtivo, state.multiClube, youId, state.copaMundoMural, state.careerInternationalHistory, state.oficial, state.oficialCampeoes, state.oficialEstaduais])
+  }, [tables, state.careerHonors, state.careerCopaHonors, state.careerSupercopaHonors, state.clubCash, state.careerCoins, state.seed, state.multiClubeAtivo, state.multiClube, youId, state.copaMundoMural, state.careerInternationalHistory, state.oficial, state.oficialCampeoes, state.oficialEstaduais, state.co2?.gavetas, mundoCo2?.copaHist, mundoCo2?.intlHist])
   // 🌍 ANO DE COPA DO MUNDO: ELA VEM ANTES DO JORNAL (Diego 26/09: *"a copa do
   // mundo deveria ser jogada antes então de chegar o passo 1 do jornal"*). Motivo:
   // a Bola de Ouro sai no jornal e soma gol + assistência de TODAS as competições —
   // com a Copa depois, os gols dela nunca entrariam. Então, só quando o SEU clube
   // está nela (é ano de Copa e você está no TOP 32), o roteiro abre na Copa, e a
   // Bola de Ouro, o histórico da temporada e a comissão da Agência ESPERAM ela
-  // acabar. Ano sem Copa (9 em cada 10) segue exatamente como era.
-  // 🇧🇷 Brasil Oficial: a Copa do Mundo chega por CONVITE (a seleção da sua posição no ranking dos 32). 18/11 (Diego: "não pode
-  // mais ser bloqueada… esse o começo, mas com base ainda em convites e ranking"): desde a 1ª temporada (= 2026, ano de Copa de
-  // verdade) e de 4 em 4. Era a partir da 50 (17/11). Carreira já começada: o `ensureSave` só troca a âncora se nenhuma Copa foi jogada.
-  const cmAncora = state.oficial ? 1 : 100
-  // 🇧🇷 Brasil Oficial: a Copa volta de 4 em 4 (Diego 17/11: "tb será de 4 em 4 anos"); a de sempre segue de 10 em 10
-  const cmCiclo = state.oficial ? 4 : 10
-  const cmAgenda = useMemo(() => (state.seed != null ? copaMundoDaTemporada(state.seed, state.seasonNo ?? 1, cmAncora, cmCiclo) : { ano: false, jogada: false }),
+  // acabar. Ano sem Copa segue o encerramento normal, sem parar por seleção.
+  // 🌍 26/11: ambas as carreiras têm Copa desde T1, a cada 4 temporadas, por ranking.
+  // O calendário migra preservando as edições concluídas e qualquer Copa em andamento.
+  const cmAncora = COPA_CARREIRA_ANCORA
+  const cmCiclo = COPA_CARREIRA_CICLO
+  const cmAgenda = useMemo(() => (state.seed != null ? copaMundoDaTemporada(state.seed, state.seasonNo ?? 1, cmAncora, cmCiclo,state.copaMundoMural) : { ano: false, jogada: false,proxima:1,emAndamento:false }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [state.seed, state.seasonNo, state.copaMundoStats, state.copaMundoMural, cmAncora, cmCiclo])
   const mundoAntes = done && !!state.careerOnline && state.onlineMode !== 'online' && (state.seasonNo ?? 1) >= cmAncora && cmAgenda.ano
     // (depois de jogada ela FICA na frente, mesmo se o ranking mexer com o prêmio dela)
-    && (cmVaga.top16.some(r => r.you) || state.copaMundoStats?.season === state.seasonNo)
+    && (cmVaga.top16.some(r => r.you) || cmAgenda.emAndamento || state.copaMundoStats?.season === state.seasonNo)
   const mundoPendente = mundoAntes && !cmAgenda.jogada && state.copaMundoStats?.season !== state.seasonNo
   // 🌍 22/11 (Diego, print do "nenhuma seleção te chamou": *"não precisa, só vai aparecer algo quando tiver o convite"*): o passo 3
-  // só entra no roteiro quando há o que fazer nele — Copa do Mundo com o SEU clube convidado, ou a temporada internacional (T40+).
+  // só entra no roteiro quando há o que fazer nele — Copa do Mundo com o SEU clube convidado, ou a temporada internacional (desde a T1; Brasil Oficial T40+).
   // Sem isso o roteiro é jornal → caixa → decisão. (Revê o "4 passos sempre" de 19/09 só neste ponto.)
   const passo3Vale = !!intlPendente || !!intlRequired || mundoAntes
   const fimOrdem = intlPendente || mundoAntes ? [3, 1, 2, 4] : passo3Vale ? [1, 2, 3, 4] : [1, 2, 4]
@@ -12028,7 +12647,7 @@ export function PyramidSeasonScreen() {
   // A apresentação e a partida usam o mesmo confronto e os mesmos XI.
   const contextoLigaNoEstadio = (sim: typeof live, r: number): ContextoPartidaEstadio | undefined => {
     const partida = myDiv ? sim.matches[myDiv]?.find(m => m.you) : undefined
-    if (!presidentAvailable || !partida) return undefined
+    if (!presidentAvailable || state.co2 || !partida) return undefined // 🏟️ 28/11: carreira online sem jogo 3D (só o mapa)
     const teams=Object.values(sim.tables).flat(),home=teams.find(t=>t.teamId===partida.hId),away=teams.find(t=>t.teamId===partida.aId)
     if(!home||!away)return undefined
     const xi=(t:SimTeam)=>t.human?lineupAt(entradasSim.lineups,t.teamId,r,t.squad,t.formation):botXI(t,r,botPlans)
@@ -12047,7 +12666,7 @@ export function PyramidSeasonScreen() {
   const curMatchIdx = round - 1
   const [halftimeOpen, setHalftimeOpen] = useState(false)
   const halftimeDone = !!state.careerHalftime?.[youId]?.[curMatchIdx]?.xi2?.length // (🔁 23/11: troca com o jogo rolando grava na mesma ficha sem os 11 do intervalo)
-  const halfMode = soloCareer && !state.co2 && (state.careerSubMode ?? 'dinamico') === 'intervalo' && !!myMatch && !done && !seasonOver && !copaPlaying
+  const halfMode = state.sport === 'basquete' && soloCareer && !state.co2 && (state.careerSubMode ?? 'dinamico') === 'intervalo' && !!myMatch && !done && !seasonOver && !copaPlaying
     && !(state.careerSubModeDesde && state.careerSubModeDesde.s === (state.seasonNo ?? 1) && round <= state.careerSubModeDesde.r) // 🧯 22/11: ligou o modo entre dois jogos → vale do PRÓXIMO (o jogo já apitado travava a semana)
   // fecha o banner ao virar a rodada (jogo novo) — nunca fica aberto de um jogo pro outro
   useEffect(() => { setHalftimeOpen(false) }, [round])
@@ -12073,44 +12692,70 @@ export function PyramidSeasonScreen() {
   // 🔁 SUBSTITUIR COM O JOGO ROLANDO (23/11, mockup aprovado: *"pode ser"*). Só no jogo da LIGA decidido pelo motor novo e com o relógio
   // do estádio (o placar e a tabela seguem o MINUTO do jogo — pausar o jogo pausa tudo, nada vaza antes da hora). Máx 3 trocas, mesma
   // posição, vale SÓ neste jogo (fica na ficha do jogo; o XI fixo da aba Elenco não muda). Regras de verdade: `SET_AO_VIVO` no store.
-  const [subAberto, setSubAberto] = useState(false)
   useEffect(() => { setSubAberto(false) }, [round, tab])
-  const aoVivoMeu = state.careerHalftime?.[youId]?.[curMatchIdx]?.aoVivo ?? SEM_AO_VIVO
-  const minutoJogo = scoreClock.round === state.round ? scoreClock.minute : -1
-  const subPossivel = !!myMatch?.m2 && myMatch.you && privateLeagueClock && !!stadiumMatch && !done && !seasonOver && !copaPlaying && !state.co2
-    && minutoJogo > 0 && minutoJogo < 89 && !(halftimeOpen && halfMode) && !(penaltyOpen && penMode)
-  useEffect(() => { if (subAberto && !subPossivel) setSubAberto(false) }, [subAberto, subPossivel])
-  const dadosSub = useMemo(() => {
-    if (!myMatch || !mgrMe) return null
-    const souCasa = myMatch.hId === youId
-    const xi1 = (souCasa ? myMatch.hxi : myMatch.axi) ?? [], xi2 = souCasa ? myMatch.hxi2 : myMatch.axi2
-    const base = (minutoJogo >= 45 && xi2?.length ? xi2 : xi1) as (CartaRadio & { id?: string })[]
-    const byId = new Map(mgrMe.squad.map(c => [c.id, c]))
-    const ids = base.map(c => c.id ?? '').filter(Boolean)
-    const feitas: { sai: WonCard; entra: WonCard }[] = []
-    const saiu = new Set<string>()
-    for (const x of aoVivoMeu) {
-      if (!x.sai || !x.entra) continue
-      const i = ids.indexOf(x.sai), sa = byId.get(x.sai), en = byId.get(x.entra)
-      if (i < 0 || !sa || !en) continue
-      ids[i] = x.entra; saiu.add(x.sai); feitas.push({ sai: sa, entra: en })
-    }
-    const emCampo = ids.map(id => byId.get(id)).filter((c): c is WonCard => !!c)
-    const naQuadra = new Set(ids)
-    const evS = state.eventoTemporada
-    const suspenso = (id: string) => !!evS && evS.season === state.seasonNo && evS.status === 'banco' && (evS.volta ?? 0) > state.round && evS.mgrId === youId && evS.cardId === id
-    const reservas = mgrMe.squad.filter(c => !naQuadra.has(c.id) && !saiu.has(c.id) && !c.fake && !suspenso(c.id))
-    const ultTac = [...aoVivoMeu].reverse().find(x => x.tactic)?.tactic
-    return { emCampo, reservas, feitas, tatica: (ultTac ?? tacAt(careerTactics, youId, curMatchIdx)) as Tac }
-  }, [myMatch, mgrMe, youId, minutoJogo >= 45, aoVivoMeu, state.eventoTemporada, state.seasonNo, state.round, careerTactics, curMatchIdx]) // eslint-disable-line react-hooks/exhaustive-deps
-  const gravaAoVivo = (extra: { sai?: string; entra?: string; tactic?: Tac }) => {
-    const t = instanteDaTroca(round, minutoJogo)
-    dispatch({ type: 'SET_AO_VIVO', mgrId: youId, round: curMatchIdx, aoVivo: [...aoVivoMeu, { t, ...extra }] })
+  useEffect(()=>{const l=onlinePartida.slot?.lesao;if(l&&(state.careerMatchInjury?.round!==l.round||state.careerMatchInjury.season!==l.season))dispatch({type:'PLAN_MATCH_INJURY',injury:l})},[onlinePartida.slot?.lesao])
+  useEffect(()=>{if(onlinePartida.active&&onlinePartida.slot&&onlinePartida.commands.length&&mgrMe){const initial=live.matches[myDiv!]?.find(m=>m.you)?.m2;if(initial)dispatch({type:'SET_AO_VIVO',mgrId:mgrMe.id,round:round-1,initial,aoVivo:onlinePartida.commands})}},[onlinePartida.game?.revisao]) // eslint-disable-line react-hooks/exhaustive-deps
+  const aoVivoMeu:CareerLiveDecision[] = partidaAoVivo.active?partidaAoVivo.commands:copaPlaying?(cupLive?.commands??SEM_AO_VIVO):(state.careerHalftime?.[youId]?.[curMatchIdx]?.aoVivo??SEM_AO_VIVO)
+  const minutoJogo=partidaAoVivo.active?partidaAoVivo.minute:copaPlaying?cupMatchMinute(copaPos,cupLegIndex):(scoreClock.round===state.round?scoreClock.minute:-1)
+  const liveInput=partidaAoVivo.active&&partidaAoVivo.game?leFotoCo2(partidaAoVivo.game)?.partidas[partidaAoVivo.slot?.partida??cupInput?.partidaId??'']:copaPlaying?cupLive?.initial:myMatch?.m2
+  const liveEligible=copaPlaying?(partidaAoVivo.active?!!partidaAoVivo.slot&&!partidaAoVivo.ready:!!cupLive&&!cupLive.finished&&!!cupInput):!!myMatch?.m2&&!!myMatch.you&&(privateLeagueClock&&!!stadiumMatch||partidaAoVivo.active&&!!partidaAoVivo.game)&&!done
+  // Só as decisões que já existiam ao abrir este confronto são uma retomada.
+  // Uma ordem dada agora pode ser agendada alguns instantes à frente do relógio;
+  // tratá-la como save antigo fechava o painel e soltava a pausa sozinho.
+  const limiteDaRetomada=useRef<{chave:string;minuto:number}|null>(null)
+  const chaveDaRetomada=liveInput?.partidaId??`${state.seed}:${state.seasonNo}:${round}:${copaPlaying?cupLiveKey:'liga'}:${youId}`
+  if(liveInput&&liveEligible&&!partidaAoVivo.active&&limiteDaRetomada.current?.chave!==chaveDaRetomada){
+    limiteDaRetomada.current={chave:chaveDaRetomada,minuto:Math.max(0,...aoVivoMeu.map(x=>x.t))*93/90}
   }
-  const painelSub = (modo: 'janela' | 'embaixo') => dadosSub && (
-    <PainelSubstituir modo={modo} minuto={minutoJogo} emCampo={dadosSub.emCampo} reservas={dadosSub.reservas} feitas={dadosSub.feitas} tatica={dadosSub.tatica}
-      gas={condGas ? (id => (condGas as Record<string, number>)[id]) : undefined}
-      onTroca={(sai, entra) => gravaAoVivo({ sai, entra })} onTatica={t => { if (t !== dadosSub.tatica) gravaAoVivo({ tactic: t }) }} onVoltar={() => setSubAberto(false)} />)
+  const retomarDecisoesAte=limiteDaRetomada.current?.chave===chaveDaRetomada?limiteDaRetomada.current.minuto:0
+  const retomandoDecisoes=!partidaAoVivo.active&&liveEligible&&minutoJogo>=0&&minutoJogo+.05<retomarDecisoesAte
+  const liveCanOpen=!retomandoDecisoes&&liveEligible&&!!liveInput&&(!state.co2||partidaAoVivo.canChange&&!!partidaAoVivo.slot)&&state.onlineMode!=='online'&&minutoJogo>0&&minutoJogo<89&&!(halftimeOpen&&halfMode)&&!(penaltyOpen&&penMode)
+  const dadosSub=useMemo(()=>{
+    if(!liveInput||!mgrMe)return null
+    const manager=partidaAoVivo.active&&partidaAoVivo.slot?{...mgrMe,squad:partidaAoVivo.slot.squad,formation:partidaAoVivo.slot.formation}:mgrMe
+    const base=partidaAoVivo.active&&partidaAoVivo.slot?{ids:partidaAoVivo.slot.xi,formation:partidaAoVivo.slot.formation,own:partidaAoVivo.slot.lado,halftime:undefined}:liveInitialIds(liveInput,manager),byId=new Map(manager.squad.map(c=>[c.id,c])),ev=state.eventoTemporada
+    const blocked=new Set(ev?.status==='banco'&&ev.season===state.seasonNo&&(ev.volta??0)>state.round&&ev.mgrId===youId?[ev.cardId]:[])
+    const formations=liveFormations(state,manager,manager.formation,formacoes15On()).filter(f=>!partidaAoVivo.active||partidaAoVivo.slot?.allowed.includes(f.motor)),throughTime=partidaAoVivo.active?Infinity:minutoJogo*(90/93)
+    const plan=validateLivePlan({squad:manager.squad,initial:base.ids,formation:base.formation,halftime:base.halftime,throughTime,commands:aoVivoMeu,allowed:formations.map(f=>f.motor),blocked})
+    if(!plan)return null
+    const ids=new Set(plan.ids),feitas=plan.changes.map(x=>({sai:byId.get(x.sai)!,entra:byId.get(x.entra)!}))
+    return {emCampo:plan.ids.map(id=>byId.get(id)!),reservas:manager.squad.filter(c=>!ids.has(c.id)&&!plan.left.has(c.id)&&!c.fake&&!blocked.has(c.id)),feitas,formation:plan.formation,formations,
+      tatica:([...aoVivoMeu].reverse().find(x=>x.tactic)?.tactic??(copaPlaying?(liveInput.tatica[base.own]<0?'retranca':liveInput.tatica[base.own]>0?'ataque':'equilibrio'):tacAt(careerTactics,youId,curMatchIdx)))as Tac}
+  },[liveInput,mgrMe,aoVivoMeu,minutoJogo>=45,state.eventoTemporada,state.careerTecnicos,state.careerFormacaoExtra,state.seasonNo,state.round,youId,careerTactics,curMatchIdx,copaPlaying,partidaAoVivo.slot,partidaAoVivo.active])
+  const lesaoCarta=lesaoAguarda?mgrMe?.squad.find(c=>c.id===lesaoJogo?.cardId):undefined
+  const lesaoPlayers=useMemo(()=>{
+    if(!lesaoAguarda||!liveInput||!mgrMe)return null
+    const motor=novoMotor2(partidaAoVivo.active?myMatch?.m2??liveInput:liveInput);motor.avancaAte(minutoJogo*90/93)
+    const nomes=new Set(motor.atl.filter(a=>a.lado===liveInitialIds(liveInput,mgrMe).own).map(a=>a.nome))
+    return mgrMe.squad.filter(c=>nomes.has(c.name))
+  },[lesaoAguarda,liveInput,mgrMe,minutoJogo])
+  useEffect(()=>{if(lesaoAguarda&&lesaoPlayers&&!lesaoPlayers.some(c=>c.id===lesaoJogo?.cardId))dispatch({type:'CANCEL_MATCH_INJURY'})},[lesaoAguarda,lesaoPlayers,lesaoJogo?.cardId,dispatch])
+  const subPossivel=liveCanOpen&&!!dadosSub
+  useEffect(()=>{if(subAberto&&!subPossivel)setSubAberto(false)},[subAberto,subPossivel])
+  const gravaAoVivo=(extra:{sai?:string;entra?:string;tactic?:Tac;formation?:FormationKey})=>{
+    if(!liveInput||!subPossivel)return
+    if(partidaAoVivo.active){partidaAoVivo.send([extra]);return}
+    const t=instanteDaTroca(copaPlaying?copaRound*10+cupLegIndex:round,minutoJogo)
+    const aoVivo=[...aoVivoMeu,{t,...extra}]
+    if(copaPlaying)dispatch({type:'SET_CUP_LIVE',mgrId:youId,partidaId:cupLiveKey,aoVivo})
+    else dispatch({type:'SET_AO_VIVO',mgrId:youId,round:curMatchIdx,initial:liveInput,aoVivo})
+  }
+  const gravaPlanoAoVivo=(changes:{sai:string;entra:string}[],formation:FormationKey)=>{
+    if(!liveInput||!subPossivel)return
+    if(partidaAoVivo.active){partidaAoVivo.send(changes.map(x=>({...x,formation})));return}
+    const t=instanteDaTroca(copaPlaying?copaRound*10+cupLegIndex:round,minutoJogo)
+    const aoVivo=[...aoVivoMeu,...changes.map(x=>({t,...x,formation}))]
+    if(copaPlaying)dispatch({type:'SET_CUP_LIVE',mgrId:youId,partidaId:cupLiveKey,aoVivo})
+    else dispatch({type:'SET_AO_VIVO',mgrId:youId,round:curMatchIdx,initial:liveInput,aoVivo})
+  }
+  const painelSub=(modo:'janela'|'embaixo')=>dadosSub&&<>
+    {partidaAoVivo.notice&&<p role="status">{partidaAoVivo.notice}</p>}
+    {visualV2&&modo==='embaixo'&&stadiumMatch&&myMatch&&<PlacarSubstituicoes pausado={!partidaAoVivo.active||partidaAoVivo.paused} matchId={stadiumMatch.id} home={copaPlaying?myCopaTie?.a.name??'':myMatch.h} away={copaPlaying?myCopaTie?.b.name??'':myMatch.a} minute={minutoJogo}/>}
+    <PainelSubstituir pausa={!partidaAoVivo.active||partidaAoVivo.paused} compact={visualV2} modo={modo} minuto={minutoJogo} emCampo={dadosSub.emCampo} reservas={dadosSub.reservas} feitas={dadosSub.feitas} tatica={dadosSub.tatica}
+      formation={dadosSub.formation} formations={dadosSub.formations} onPlan={gravaPlanoAoVivo} onFormation={formation=>gravaAoVivo({formation})}
+      gas={condGas?(id=>(condGas as Record<string,number>)[id]):undefined}
+      onTroca={(sai,entra,formation)=>gravaAoVivo({sai,entra,formation})} onTatica={t=>{if(t!==dadosSub.tatica)gravaAoVivo({tactic:t})}} onVoltar={()=>setSubAberto(false)}/>
+  </>
   // 🙈 ANTI-SPOILER do `revealed` (efeito mora AQUI porque precisa do intervalo/
   // pênalti): segura a rodada atual enquanto a partida anima, acompanhando a
   // VELOCIDADE (🐢/⚡, igual ao card do jogo). 🐞 BUG 14/08 (o "reserva fez gol
@@ -12126,13 +12771,14 @@ export function PyramidSeasonScreen() {
     if (state.oficial && !myMatch) { setRevealed(round); return }
     setRevealed(round - 1) // segura a rodada atual enquanto a partida anima
     if ((halfMode && !halftimeDone) || (penMode && !penaltyDone)) return // pausado esperando o técnico — não arma
+    if(onlinePartida.active){if(onlinePartida.ready)setRevealed(round);return}
     if(privateLeagueClock&&stadiumMatch){
       if(privateLeagueFinished)setRevealed(round)
       return
     }
     const t = setTimeout(() => setRevealed(round), Math.round((baseRoundMs / speedFactor) * 0.86))
     return () => clearTimeout(t)
-  }, [round, done, speedFactor, baseRoundMs, halfMode, halftimeDone, penMode, penaltyDone,privateLeagueClock,stadiumMatch?.id,privateLeagueFinished, state.oficial, !!myMatch])
+  }, [round, done, speedFactor, baseRoundMs, halfMode, halftimeDone, penMode, penaltyDone,privateLeagueClock,stadiumMatch?.id,privateLeagueFinished, state.oficial, !!myMatch,onlinePartida.active,onlinePartida.ready])
   // 🐊 mascote do usuário pra comemorar o gol de pênalti (SÓ quem tem mascote)
   const penMascArt = meuSocFesta?.ativo && meuSocFesta.mascoteKey && MASCOTES[meuSocFesta.mascoteKey] ? MASCOTES[meuSocFesta.mascoteKey] : null
 
@@ -12161,7 +12807,7 @@ export function PyramidSeasonScreen() {
   }
   // ⏩ velocidade da simulação (marcha do jogador): divide o tempo da rodada. 1 = normal.
   // O Normal do manual é ROUND_MS; o auto ganhou +1s em 13/09 (ver baseRoundMs, lá em cima).
-  const roundMs = Math.round(baseRoundMs / speedFactor)
+  const roundMs = onlinePartida.active && onlinePartida.game ? Math.round((onlinePartida.game.duration_ms ?? 90000) / onlinePartida.game.velocidade / .82) : Math.round(baseRoundMs / speedFactor)
   // 🤝 no AUTO (offline, sem manual), a rodada 0 NÃO pode andar sozinha antes do
   // técnico escolher a meta do patrocínio — senão os 9s do ROUND_MS viravam um
   // cronômetro escondido pra escolher (Diego pediu SEM tempo nenhum nessa área).
@@ -12212,7 +12858,35 @@ export function PyramidSeasonScreen() {
   // 🚫 no MANUAL, "Próxima rodada" só libera DEPOIS que o jogo termina de animar —
   // igual ao stream/rápido. Sem isto dava pra clicar sem parar e pular os jogos.
   const [timedRoundReady, setRoundReady] = useState(false)
-  const roundReady=calOn&&state.oficial&&!myMatch?true:privateLeagueClock&&stadiumMatch?privateLeagueFinished:timedRoundReady
+  const roundReady=onlinePartida.active ? onlinePartida.ready : calOn&&state.oficial&&!myMatch?true:privateLeagueClock&&stadiumMatch?privateLeagueFinished:timedRoundReady
+  // Record only completed and revealed matches. This log has no economic or simulation effects.
+  useEffect(()=>{
+    // 🌐 07/12: a carreira online também guarda a memória de clássicos/recordes do SEU clube (cada aparelho o seu; sem efeito em dinheiro/resultado)
+    if(!mgrMe||!myDiv||!state.careerOnline||state.onlineMode==='online'||state.sport==='basquete')return
+    const record=(id:string,competition:string,home:boolean,opponent:string,gf:number,ga:number,goals:Goal[],entry?:EntradaM2)=>{
+      if(state.careerMemory?.[youId]?.season===(state.seasonNo??1)&&state.careerMemory[youId].seen.includes(id))return
+      const base=entry?liveInitialIds(entry,mgrMe):undefined
+      const participantIds=new Set(base?.ids??[])
+      base?.halftime?.ids.forEach(x=>participantIds.add(x))
+      const commands=entry?.aoVivo??[]
+      commands.forEach(x=>{if(x.entra){const c=mgrMe.squad.find(c=>c.name===x.entra!.name&&c.club===x.entra!.club&&c.year===x.entra!.year);if(c)participantIds.add(c.id)}})
+      goals.filter(g=>g.home===home).forEach(g=>{if(g.id)participantIds.add(g.id);if(g.assistId)participantIds.add(g.assistId)})
+      const players=mgrMe.squad.filter(c=>!c.fake&&participantIds.has(c.id)).map(c=>({id:c.id,name:c.name,goals:goals.filter(g=>g.home===home&&g.id===c.id).length,assists:goals.filter(g=>g.home===home&&g.assistId===c.id).length}))
+      dispatch({type:'RECORD_CAREER_GAME',mgrId:youId,game:{id,season:state.seasonNo??1,competition,opponent,home,gf,ga,players}})
+    }
+    if(!copaPlaying&&round>0&&roundReady&&revealed>=round&&myMatch&&(!halfMode||halftimeDone)&&(!penMode||penaltyDone)){
+      const home=myMatch.hId===youId,id=myMatch.m2?.partidaId??`liga:${state.seed}:${state.seasonNo}:${round}:${youId}`
+      record(id,DIV_NAME[myDiv],home,home?myMatch.a:myMatch.h,home?myMatch.hg:myMatch.ag,home?myMatch.ag:myMatch.hg,myMatch.goals,myMatch.m2)
+    }
+    if(copaPlaying&&myCopaTie){
+      const rootHome=myCopaTie.a.teamId===youId
+      myCopaTie.legs.forEach(([a,b],i)=>{if(copaPos<(i+1)*90)return
+        const entry=myCopaTie.legM2?.[i],id=entry?.partidaId??`copa:${state.seed}:${state.seasonNo}:${copaRound}:${i}:${youId}`
+        // Goals and leg scores retain the root tie orientation, including the return leg.
+        record(id,copaFase?.name??tr('Copa','Cup'),i%2===0?rootHome:!rootHome,rootHome?myCopaTie.b.name:myCopaTie.a.name,rootHome?a:b,rootHome?b:a,(myCopaTie.legGoals[i]??[]).map(g=>({...g,home:i%2===0?g.home:!g.home})),entry)
+      })
+    }
+  },[state.seed,state.seasonNo,round,roundReady,revealed,halfMode,halftimeDone,penMode,penaltyDone,copaPlaying,copaRound,copaPos>=90,copaPos>=180,myMatch,myCopaTie,mgrMe])
   // 🎙️ a coletiva aberta (o bloco dela vem logo abaixo; declarada aqui porque o automático precisa saber antes)
   const [coletivaPronta, setColetivaPronta] = useState<{ pronta: ColetivaPronta; ctx: ColetivaCtx; alvo: { proximo: number | null; classico: number | null }; chave: string } | null>(null)
   const coletivaOpen = coletivaOn && !!coletivaPronta
@@ -12253,9 +12927,17 @@ export function PyramidSeasonScreen() {
   // mesmo com o jogo já acabado (foi o "embaralha tudo" que o Diego sentiu). Com o calendário, todo mundo lê ESTA marca.
   const [calApitado, setCalApitado] = useState<{ r: number; s: number }>({ r: -1, s: -1 })
   useEffect(() => { if (round > 0 && revealed >= round && roundReady) setCalApitado(a => (a.r === round && a.s === calSn ? a : { r: round, s: calSn })) }, [round, revealed, roundReady, calSn])
+  // Post-match review is local presentation state; advancing it never plays a round.
+  const [posJogoVisto,setPosJogoVisto]=useState('')
+  const posJogoChave=`${state.seed}:${calSn}:${round}`
+  // 🌐 07/12: a carreira online também mostra o pós-jogo na Central — sem calendário (as rodadas seguem o dono), só leitura: nunca segura
+  // nem joga rodada (a próxima rodada do dono troca a chave e o resumo some sozinho); o espelho do leilão fica de fora
+  const posJogoCo2=!!state.co2&&!state.co2.espelho // (a carreira online não usa o visual v2 — `careerVisualV2` — então não depende dele)
+  const posJogoPendente=(visualV2&&calOn||posJogoCo2)&&!!state.careerOnline&&fluxoCentral&&state.onlineMode!=='online'&&state.sport!=='basquete'&&!seasonOver&&!copaPlaying&&!!myMatch&&round>0
+    &&((calApitado.r===round&&calApitado.s===calSn)||(roundReady&&revealed>=round))&&(!halfMode||halftimeDone)&&(!penMode||penaltyDone)&&posJogoVisto!==posJogoChave
   const calJogoRolando = round > 0 && !(calApitado.r === round && calApitado.s === calSn) && (revealed < round || !roundReady)
   const calFase: FaseCal = copaPlaying ? 'copa' : seasonOver ? 'fim' : round === 0 ? 'pre' : calJogoRolando ? 'jogo' : 'dias'
-  const calLivre = calFase === 'dias' && !coletivaOpen && !eventoPendente && decisoesOk && !(halfMode && !halftimeDone) && !(penMode && !penaltyDone)
+  const calLivre = calFase === 'dias' && !posJogoPendente && !coletivaOpen && !eventoPendente && decisoesOk && !(halfMode && !halftimeDone) && !(penMode && !penaltyDone)
   // 🏟️ 25/10 (Diego: "não consigo ver o jogo pelo mapa… deveria ter forma de passar o dia lá"): com o mapa 3D na aba Clube, a semana
   // anda ali também — senão o "o próximo jogo começa sozinho" do mapa nunca chegava (botão mudo)
   const mapaNoClube = tab === 'estadio' && stadiumMapAvailable
@@ -12292,7 +12974,9 @@ export function PyramidSeasonScreen() {
     if (state.copaXiSeason !== calSn && mgrMe) dispatch({ type: 'FREEZE_COPA_XI', season: calSn, xi: { [youId]: myXI.map(c => c.id) } }) // 🔒 a Copa não muda mais depois da 1ª fase
     if (fluxoCentral) setCopaOk(chaveCopa) // 🧭 21/11: a forma de ver a Copa da quarta JÁ foi escolhida na Central — sem isto a fase travava e a Central perguntava de novo
     setCopaMidOn(true)
-  }, [copaPendente, copaMidOn, calFase, calI, meNaFaseCopa, state.copaXiSeason, calSn, jogoOk]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Duas competições podem ter fases na mesma semana. Ao passar uma fase sem o
+  // usuário, as flags acima continuam iguais; a página precisa acordar a fila.
+  }, [copaPendente, copaRound, copaMidOn, calFase, calI, meNaFaseCopa, state.copaXiSeason, calSn, jogoOk]) // eslint-disable-line react-hooks/exhaustive-deps
   // o automático só joga a próxima rodada quando a semana acabou (ou quando a pessoa apertou ⏩ Pular) e a Copa da quarta já foi
   const calDiasOk = !calOn || round === 0 || round >= 38 || (calI >= calTotal && !copaPendente && !copaMidOn)
   // 🏟️ 25/10 (Diego: "chega o dia do jogo e os locais do mapa ficam mais cheios… o estádio também"): no mapa 3D (conta de prévia),
@@ -12336,7 +13020,7 @@ export function PyramidSeasonScreen() {
   }, [fluxoCentral, centralDireta, calOn, tab, seasonOver, round, calFase, calLivre, copaPendente, meNaFaseCopa, copaMidOn, calI, calFim, calSn]) // eslint-disable-line react-hooks/exhaustive-deps
   // Só posiciona os XI antes do apito. Não avança rodada, relógio, gols ou tabela.
   const previa3d = useMemo<EstadoPartidaEstadio | null>(() => {
-    if (!pend3d || !presidentAvailable) return null
+    if (!pend3d || !presidentAvailable || state.co2) return null
     const eCopa = pend3d.tipo === 'copa' || pend3d.chave.endsWith(':c')
     if (eCopa) {
       const tie = myCopaTie
@@ -12461,15 +13145,21 @@ export function PyramidSeasonScreen() {
   }, [chegadaGrandeKey, !!chegadaGrande, mapaProntoN]) // eslint-disable-line react-hooks/exhaustive-deps
   // 🎥 22/11 (Diego: a cena do bairro passa AO VIVO no quadro da Central): com o cartão na tela, a câmera do mapa vai pro lugar da
   // cena — uma vez por cena e por montagem do mapa (mesma regra da chegada do ônibus). Quem escreve a marca é o `renderCentral`.
+  const [dealFocus,setDealFocus]=useState<string|undefined>()
+  const [cenasLidas,setCenasLidas]=useState<string[]>(lerCenasLidas)
+  const [reverCena,setReverCena]=useState(false)
+  const cenaAtivaRef=useRef(''),cenaAtivaScopeRef=useRef('')
+  useEffect(()=>{if(tab!=='central'){if(cenaAtivaRef.current&&sedeVistaRef.current&&tab!=='estadio')pedeVistaDoMapa('original');cenaAtivaRef.current='';setReverCena(false)}},[tab])
   const sedeVistaRef = useRef(''), sedeVistaFeita = useRef('')
   useEffect(() => {
     const marca = sedeVistaRef.current
-    if (!marca || !clubeMapaApi.current) return
+    if(!marca){sedeVistaFeita.current='';return}
+    if(!clubeMapaApi.current)return
     const feita = `${marca}#${mapaProntoN}`
     if (sedeVistaFeita.current === feita) return
     sedeVistaFeita.current = feita
     const vista = marca.split('|')[1]
-    window.setTimeout(() => { if (sedeVistaRef.current === marca) pedeVistaDoMapa(vista) }, 600) // (sem limpar na saída: o efeito roda a cada desenho e o pedido se confere sozinho)
+    window.setTimeout(() => { if (sedeVistaRef.current === marca) pedeVistaDoMapa(vista) }, 80) // (sem limpar na saída: o efeito roda a cada desenho e o pedido se confere sozinho)
   })
   useEffect(() => { if (!chegando || manual) return; const t = setTimeout(() => setChegadaFeita(chegadaKey), CAL_MS_POR_DIA); return () => clearTimeout(t) }, [chegando, manual, chegadaKey])
   // ⚽ o fim dos seus 2 últimos jogos (só no Jogos, com a semana passando — nunca durante a animação: anti-spoiler)
@@ -12502,18 +13192,18 @@ export function PyramidSeasonScreen() {
     // pênalti com resultado de outro jogo"). Agora só avança depois que `roundReady`
     // confirma que ESTA rodada terminou de animar — os dois passam a usar o MESMO
     // sinal, então não tem mais corrida entre "vira a rodada" e "abre o pênalti".
-    if (state.co2 || pausaCentral || subAberto || !state.isHost || seasonOver || manual || eventoPendente || !decisoesOk || round === 0 || (halfMode && !halftimeDone) || (penMode && !penaltyDone) || !(roundReady || (calOn && calApitado.r === round && calApitado.s === calSn)) || coletivaOpen || !calDiasOk || chegando || (calOn && round < 38 && jogoOk !== `${calSn}:${round}:l`)) return
+    if (state.co2 || posJogoPendente || pausaCentral || subAberto || !state.isHost || seasonOver || manual || eventoPendente || !decisoesOk || round === 0 || (halfMode && !halftimeDone) || (penMode && !penaltyDone) || !(roundReady || (calOn && calApitado.r === round && calApitado.s === calSn)) || coletivaOpen || !calDiasOk || chegando || (calOn && round < 38 && jogoOk !== `${calSn}:${round}:l`)) return
     const t = setTimeout(() => { if (!maybeEvento()) dispatch({ type: 'PLAY_ROUND' }) }, 250)
     return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [round, state.isHost, seasonOver, dispatch, manual, roundMs, eventoPendente, decisoesOk, halfMode, halftimeDone, penMode, penaltyDone, roundReady, coletivaOpen, pausaCentral, subAberto, calDiasOk, chegando, calOn, jogoOk, calSn])
+  }, [round, state.isHost, seasonOver, dispatch, manual, roundMs, eventoPendente, decisoesOk, halfMode, halftimeDone, penMode, penaltyDone, roundReady, coletivaOpen, pausaCentral, subAberto, calDiasOk, chegando, calOn, jogoOk, calSn,posJogoPendente])
   // C/D têm semanas sem confronto. Processa a semana vazia, respeitando Copa e decisões,
   // em vez de oferecer um estádio sem partida; funciona também no ritmo manual.
   useEffect(() => {
-    if (!fluxoCentral || !calOn || !agendaOficial || !state.isHost || !calNaTela || calFase !== 'dias' || round < 1 || round >= 38 || calI < calFim || copaPendente || copaMidOn || coletivaOpen || eventoPendente || !decisoesOk || (halfMode && !halftimeDone) || (penMode && !penaltyDone) || parDaRodada(round + 1)) return
+    if (posJogoPendente || !fluxoCentral || !calOn || !agendaOficial || !state.isHost || !calNaTela || calFase !== 'dias' || round < 1 || round >= 38 || calI < calFim || copaPendente || copaMidOn || coletivaOpen || eventoPendente || !decisoesOk || (halfMode && !halftimeDone) || (penMode && !penaltyDone) || parDaRodada(round + 1)) return
     const timer = setTimeout(() => { if (!maybeEvento()) dispatch({type:'PLAY_ROUND'}) }, 250)
     return () => clearTimeout(timer)
-  }, [fluxoCentral, calOn, agendaOficial, state.isHost, calNaTela, calFase, round, calI, calFim, copaPendente, copaMidOn, coletivaOpen, eventoPendente, decisoesOk, halfMode, halftimeDone, penMode, penaltyDone, dispatch]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [fluxoCentral, calOn, agendaOficial, state.isHost, calNaTela, calFase, round, calI, calFim, copaPendente, copaMidOn, coletivaOpen, eventoPendente, decisoesOk, halfMode, halftimeDone, penMode, penaltyDone, dispatch,posJogoPendente]) // eslint-disable-line react-hooks/exhaustive-deps
   // ⚽ o banner do pênalti abre SOZINHO quando o jogo termina de animar (tempo morto —
   // "90+2', última chance"). Enquanto não bate, a rodada não anda (gate acima).
   useEffect(() => { if (penMode && !penaltyDone && roundReady) setPenaltyOpen(true) }, [penMode, penaltyDone, roundReady])
@@ -12679,7 +13369,7 @@ export function PyramidSeasonScreen() {
     // 🧭 22/11 (Diego: "acabou o jogo no mapa 3D, dei a coletiva e voltou pro mapa do jogo, erradamente"): quem viu o jogo no 3D sai da
     // coletiva na CENTRAL — é lá que aparece o resultado da entrevista e que os dias seguem. O jogo já acabou; o mapa não tem mais o que mostrar.
     // (só quem ASSISTIU no 3D: quem está na aba Clube cuidando de estádio/patrocínio não é tirado de lá por uma coletiva que fechou)
-    if (fluxoCentral && tab === 'estadio' && viu3d.current) escolheAba('central')
+    if (fluxoCentral && tab === 'estadio' && clubeSub === 'estadio' && viu3d.current) escolheAba('central')
   }
   // no AUTOMÁTICO a sala abre sozinha assim que o jogo acaba (e fecha sozinha em 12 s): é o passo antes do próximo jogo
   // 📅 26/10: com o calendário, no MANUAL também (senão a coletiva esperando o toque segurava a semana parada no domingo)
@@ -12766,7 +13456,7 @@ export function PyramidSeasonScreen() {
     if (playoffB && !copaFinished) return null // 🇧🇷 no playoff da B: o desfecho (subiu/ficou) só depois de jogá-lo
     const tm = (tables[me.div] ?? []).find(t => t.you)
     if (!tm) return null
-    const nova = ((oficialEfetivo ? promocoesOficial(tables, oficialEfetivo, state.seed, clubesSemDivisao()) : computePromotions(tables))[teamKey(tm)] ?? me.div) as Div
+    const nova = ((oficialEfetivo ? promocoesOficial(tables, oficialEfetivo, state.seed, clubesSemDivisao(), estaduaisDoAno, humanosSemDivisao) : computePromotions(tables))[teamKey(tm)] ?? me.div) as Div
     const subiu = DIV_RANK[nova] > DIV_RANK[me.div]
     const caiu = DIV_RANK[nova] < DIV_RANK[me.div]
     const tipo: DesfechoTipo = me.champ ? 'campeao' : subiu ? 'acesso' : caiu ? 'queda' : 'ficou'
@@ -12814,6 +13504,17 @@ export function PyramidSeasonScreen() {
   const voltaPro3d = useRef(false) // 🏟️ o intervalo tirou a pessoa do 3D: ao confirmar, volta pro mapa pra ver o 2º tempo onde escolheu
   useEffect(() => { voltaPro3d.current = false }, [round, state.seasonNo]) // 22/11: a marca vale só pro jogo em que nasceu — rodada nova nunca herda uma volta pro mapa
   const escolheAba = (t: AbaCarr) => { tabTocada.current = true; if (t !== 'estadio') viu3d.current = false; setTab(jogoTabela && t === 'tabelas' ? 'jogos' : t) }
+  const posJogoEntregue=useRef('')
+  useEffect(()=>{
+    // 🧭 27/11 (Diego, print do Santa Cruz parado na aba Jogos com "Seguir pra Central"): *"qd acaba qlqr jogo seja 2d 3d ou placar vai p
+    // central já"*. Antes a vez era GASTA mesmo sem levar (se o apito pegava a tela fora da aba Jogos por um instante) e esperava a coletiva
+    // (que a própria Central abre no "Seguir"). Agora: só conta o apito de VERDADE (`calApitado`, nunca o roundReady velho da rodada
+    // anterior) e a vez só é gasta quando leva — ou quando a pessoa está em outra aba por escolha (aí não puxa ninguém).
+    const apitou=calApitado.r===round&&calApitado.s===calSn
+    if(!posJogoPendente||!apitou||coletivaSala||(halfMode&&!halftimeDone)||(penMode&&!penaltyDone)||posJogoEntregue.current===posJogoChave)return
+    posJogoEntregue.current=posJogoChave
+    if(tab==='jogos'||(tab==='estadio'&&clubeSub==='estadio'&&viu3d.current))escolheAba('central')
+  },[posJogoPendente,posJogoChave,calApitado,coletivaSala,halfMode,halftimeDone,penMode,penaltyDone,tab,clubeSub]) // eslint-disable-line react-hooks/exhaustive-deps
   // 🗺️ 03/11 (Diego): saiu da aba Clube com um lugar do mapa aberto → o painel fecha (antes reabria sozinho ao voltar)
   useEffect(() => { if (tab !== 'estadio' && mapaComoClube) setClubeSub('estadio') }, [tab, mapaComoClube])
   // 📊 com Jogos + Tabela juntos, qualquer caminho antigo que abria "Tabelas" (link, aba lembrada) cai na aba Jogos
@@ -12869,12 +13570,12 @@ export function PyramidSeasonScreen() {
   // coisas dizendo o mesmo, uma em cima da outra. (Mesma régua da `barra` do calendário, mais abaixo.)
   // 🔁 26/10, 2º print (Central/Elenco/Rank): *"esse selinho também remova lá de cima do header dessas abas"* — fora da aba Jogos ele SAI sempre
   const faixaCalAqui = jogoTabela ? tab !== 'jogos' : calOn && tab !== 'jogos' && tab !== 'central'
-  const topoMini = (barraOn && cabFora && !faixaCalAqui) ? FAIXA_H : 0
+  const topoMini = (!visualV2 && barraOn && cabFora && !faixaCalAqui) ? FAIXA_H : 0
   // A fileira gruda logo abaixo da faixa fina. De propósito ela para 6px ACIMA
   // do fim da faixa: assim o padding de cima do wrapper fica ESCONDIDO atrás da
   // faixa (que é opaca e vem por cima) e não sobra nenhuma fresta pro conteúdo
   // aparecer entre as duas. As pílulas continuam inteiras.
-  const topoSub = ((barraOn && cabFora) ? FAIXA_H - 6 : 0) + (miniPlacarOn ? MINI_PLACAR_H : 0)
+  const topoSub = ((!visualV2 && barraOn && cabFora) ? FAIXA_H - 6 : 0) + (miniPlacarOn ? MINI_PLACAR_H : 0)
   // 🐛 CONSERTO (21/08, vídeo de usuário): a fileira de pílulas aparecia BOIANDO
   // por cima da tela do intervalo. O banner do intervalo (e o do pênalti, e a
   // festa de campeão) é desenhado ANTES do bloco das abas, então ele fica na
@@ -12994,7 +13695,7 @@ export function PyramidSeasonScreen() {
   // 🧭 21/11 (Diego: "joguei UM jogo e o seguinte começou sozinho, sem a Central perguntar"): no fluxo da Central NENHUM jogo da liga
   // começa sem a escolha DAQUELE jogo (`escolha2d` = 2D/placar rápido · `liberado` = o ▶ do 3D no mapa). Sem ela, todo botão de
   // avançar (Próxima rodada do Manual, camarote) leva pra Central, onde os dias passam e a pergunta aparece. Copa da semana idem.
-  const avancarRodada = (liberado?: unknown) => { if (criseTrava || state.co2) return; if (calOn && copaPendente && meNaFaseCopa && !copaMidOn && calFase === 'dias') { setCalPasso({ r: round, s: calSn, i: Math.max(calI, CAL_QUARTA) }); if (fluxoCentral) { escolheAba('central'); return } setJogoOk(`${calSn}:${round}:c`); escolheAba('jogos'); return } if (halfMode && !halftimeDone) { setHalftimeOpen(true); return } if (penMode && !penaltyDone) { setPenaltyOpen(true); return }
+  const avancarRodada = (liberado?: unknown) => { if(posJogoPendente){escolheAba('central');return} if (criseTrava || state.co2) return; if (calOn && copaPendente && meNaFaseCopa && !copaMidOn && calFase === 'dias') { setCalPasso({ r: round, s: calSn, i: Math.max(calI, CAL_QUARTA) }); if (fluxoCentral) { escolheAba('central'); return } setJogoOk(`${calSn}:${round}:c`); escolheAba('jogos'); return } if (halfMode && !halftimeDone) { setHalftimeOpen(true); return } if (penMode && !penaltyDone) { setPenaltyOpen(true); return }
     const semEscolha = fluxoCentral && calOn && round >= 1 && round < 38 && liberado !== true && escolha2d !== `${calSn}:${round}:l`
     if (coletivaOpen) { abreColetiva(() => { if (semEscolha) escolheAba('central'); else if (!maybeEvento()) dispatch({ type: 'PLAY_ROUND' }) }); return } /* 🎙️ coletiva pendente: o toque abre a SALA (tela cheia); a rodada só anda quando ela fecha */
     if (semEscolha) { escolheAba('central'); return }
@@ -13002,7 +13703,7 @@ export function PyramidSeasonScreen() {
   // 📺 25/10 (Diego: *"botão manual, placar e etc. deveria ser lá dentro do mapa"*): o mapa 3D (conta de prévia) desenha o MESMO
   // "🎮 Controle da partida" por cima do 3D — aqui a carreira só publica o que esse controle já mostra e as MESMAS funções
   const ligaPodeAvancar = roundReady && !criseTrava && !(halfMode && !halftimeDone) && !(penMode && !penaltyDone)
-  const controleMapa: ControleMapa | null = presidentAvailable && !state.co2 && state.isHost && state.onlineMode !== 'online' && round > 0 && (!seasonOver || copaPlaying) ? {
+  const controleMapa: ControleMapa | null = presidentAvailable && !state.co2 && state.isHost && state.onlineMode !== 'online' && round > 0 && (!done || copaPlaying) ? {
     manualOk: manualAllowed, manual, velocidade: campo2d ? vel2dCarr : state.simSpeed ?? 1, // 📺 06/11: com o 2D a marcha é a do campinho (a mesma da aba Jogos)
     podeAvancar: copaPlaying ? copaPronta : ligaPodeAvancar,
     rotuloAvancar: copaPlaying ? (copaRound + 1 >= nCopaRounds ? tr('🏆 Ver o campeão', '🏆 See the champion') : tr('▶️ Próxima fase', '▶️ Next round')) : tr('▶️ Próxima rodada', '▶️ Next round'),
@@ -13025,7 +13726,7 @@ export function PyramidSeasonScreen() {
     const prox = copaNaSemana && meNaFaseCopa ? { dia: diaDaRodada(calSn, round) + CAL_QUARTA * DIA_MS, hora: 21, comp: `${tr('Copa', 'Cup')} · ${copaNome(copaRound)}`, adv: advCopa(copaRound) ?? '?', casa: true }
       : pp && rProx <= 38 ? { dia: diaDaRodada(calSn, rProx), hora: horaDaRodada(rProx), comp: tr('Liga', 'League'), adv: pp.adv, casa: pp.casa } : null
     const vazios = calFase === 'dias' ? diasEntre(diaDaRodada(calSn, round), diaDaRodada(calSn, round + 1)) : []
-    const hoje = calFase === 'pre' ? diaPreTemporada(calSn) : calFase === 'copa' ? (copaMid && !done ? diaDaRodada(calSn, round) + CAL_QUARTA * DIA_MS : diaDaFaseCopa(calSn, copaMid ? Math.max(0, copaRound - nCopaBase) : copaRound)) : calFase === 'fim' ? diaDaRodada(calSn, 38) : calFase === 'jogo' ? diaDaRodada(calSn, round) : calI > vazios.length && vazios.length > 0 ? diaDaRodada(calSn, round + 1) : calI > 0 ? vazios[Math.min(calI, vazios.length) - 1] : diaDaRodada(calSn, round)
+    const hoje = calFase === 'pre' ? (estadualPendente ? diaDoEstadual(calSn, estadualRetoma, preRounds.length) : estadualFeito ? diaDaRodada(calSn, 1) : diaPreTemporada(calSn)) : calFase === 'copa' && estadualOn ? diaDoEstadual(calSn, copaRound, preRounds.length) : calFase === 'copa' ? (copaMid && !done ? diaDaRodada(calSn, round) + CAL_QUARTA * DIA_MS : diaDaFaseCopa(calSn, copaMid ? Math.max(0, copaRound - nCopaBase) : copaRound)) : calFase === 'fim' ? diaDaRodada(calSn, 38) : calFase === 'jogo' ? diaDaRodada(calSn, round) : calI > vazios.length && vazios.length > 0 ? diaDaRodada(calSn, round + 1) : calI > 0 ? vazios[Math.min(calI, vazios.length) - 1] : diaDaRodada(calSn, round)
     const naCentral = tab === 'central'
     const grande = naCentral || tab === 'jogos'
     const pausado = calFase === 'dias' && !calNaTela && calI < calFim
@@ -13100,10 +13801,10 @@ export function PyramidSeasonScreen() {
       rotulo={prox ? (copaNaSemana && meNaFaseCopa ? tr('Copa', 'Cup') : `${tr('Rodada', 'Round')} ${rProx}`) : ''} onPular={vaiProJogo} onProximo={proximoAdv} semPular={(naCentral && (!fluxoCentral || centralDireta)) || (copaMinhaNaSemana && calI >= CAL_QUARTA) || (calI >= calFim && !(copaPendente && calI < CAL_QUARTA))}
       irJogo={!fluxoCentral && diaDoJogoNaCentral ? () => { setJogoOk(chaveCentral); escolheAba('jogos') } : undefined}
       escolha={fluxoCentral && diaDoJogoNaCentral ? {
-        d2: () => { chegaNoAuto(); ligaCampo2D(true); setJogo3d(false); setEscolha2d(chaveCentral); escolheAba('jogos') },
-        rapido: () => { chegaNoAuto(); ligaCampo2D(false); setJogo3d(false); setEscolha2d(chaveCentral); escolheAba('jogos') }, // ⚡ 20/11: placar rápido (o placar cinema), na aba Jogos
+        d2: () => { if(checarPreparo(!chaveCentral.endsWith(':c')))return;chegaNoAuto(); ligaCampo2D(true); setJogo3d(false); setEscolha2d(chaveCentral); escolheAba('jogos') },
+        rapido: () => { if(checarPreparo(!chaveCentral.endsWith(':c')))return;chegaNoAuto(); ligaCampo2D(false); setJogo3d(false); setEscolha2d(chaveCentral); escolheAba('jogos') }, // ⚡ 20/11: placar rápido (o placar cinema), na aba Jogos
         // 🏟️ 3D: apresenta o estádio antes do apito, sem depender da montagem da partida.
-        d3: () => { ligaCampo2D(false); setDaCentral(true); preparaCampo3D('liga', chaveCentral); setClubeSub('estadio'); escolheAba('estadio') /* 🏟️ 20/11: o giro do estádio JÁ na chegada; o jogo começa no ▶ */
+        d3: () => { if(checarPreparo(!chaveCentral.endsWith(':c')))return;ligaCampo2D(false); setDaCentral(true); if(!preparaCampo3D('liga', chaveCentral))return; setClubeSub('estadio'); escolheAba('estadio') /* 🏟️ 20/11: o giro do estádio JÁ na chegada; o jogo começa no ▶ */
           setTimeout(() => (document.querySelector('[data-voltar-central]') ?? document.querySelector('[data-presidencia-complexo-carreira]'))?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400) },
       } : null} /> : null
     // 📺 24-25/10 (Diego, duas vezes: *"a faixa fina não saiu do topo da Central"*): a Central NUNCA tem a faixa do calendário —
@@ -13129,11 +13830,13 @@ export function PyramidSeasonScreen() {
   const esperandoInicio = calOn && !state.co2 && (!manual || copaNaQuarta) && calFase === 'dias' && !coletivaOpen && jogoOk !== chaveJogo && (copaNaQuarta || (calDiasOk && round >= 1 && round < 38 && !chegando))
   const liberaJogo = () => setJogoOk(chaveJogo)
   // 🧭 19/11 (Diego: "faça tb"): no fluxo novo a ESTREIA da temporada também pergunta 📺 2D ou 🏟️ 3D (o resto dos jogos já pergunta na Central)
-  const estreiaEscolhe = fluxoCentral && round === 0 && decisoesOk && !estadualPendente
+  const estreiaEscolhe = fluxoCentral && round === 0 && decisoesOk && !estadualPendente && !state.co2 // 🌐 05/12: na carreira online quem começa é o DONO, pelo controle dele (o convidado apertava e ficava preso no 0×0)
   const comecaEstreia = (d3: boolean, rapido = false) => {
+    if(state.co2)return
+    if(checarPreparo())return
     ligaCampo2D(!d3 && !rapido) // ⚡ 20/11: placar rápido = sem 2D, na aba Jogos
     if (!d3) { chegaNoAuto(); if (!maybeEvento()) { dispatch({ type: 'PLAY_ROUND' }); escolheAba('jogos') } return }
-    setDaCentral(true); preparaCampo3D('estreia', `${state.seasonNo ?? 1}:estreia`); setClubeSub('estadio'); escolheAba('estadio') /* 🏟️ 20/11: o giro do estádio JÁ na chegada; o jogo começa no ▶ */
+    setDaCentral(true); if(!preparaCampo3D('estreia', `${state.seasonNo ?? 1}:estreia`))return; setClubeSub('estadio'); escolheAba('estadio') /* 🏟️ 20/11: o giro do estádio JÁ na chegada; o jogo começa no ▶ */
     setTimeout(() => (document.querySelector('[data-voltar-central]') ?? document.querySelector('[data-presidencia-complexo-carreira]'))?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400)
   }
   // 🛑 26/10 (3º print: *"continua aparecendo esse modal que eu disse que não quero"*): NADA de janela por cima. Chegou o dia, a
@@ -13188,7 +13891,7 @@ export function PyramidSeasonScreen() {
       { k: 'liga', ic: '⚽', nome: round > 0 && !done ? tr(`Liga · R${round}/38`, `League · R${round}/38`) : tr('Liga', 'League') },
       { k: 'copa', ic: '🏆', nome: !done ? tr('Copa', 'Cup') : copaBrOk ? 'Copa do Brasil' : tr('Copa Legends', 'Legends Cup') },
       ...(temSuper ? [{ k: 'super', ic: '⭐', nome: tr('Supercopa', 'Super Cup') }] : []),
-      ...(intlEnabled && (state.seasonNo ?? 1) >= 40 ? [{ k: 'intl', ic: '🌎', nome: tr('Internacional', 'International') }] : []),
+      ...(intlEnabled && (state.seasonNo ?? 1) >= intlDesde ? [{ k: 'intl', ic: '🌎', nome: tr('Internacional', 'International') }] : []),
       ...(mundoAntes ? [{ k: 'mundo', ic: '🌍', nome: tr('Copa do Mundo', 'World Cup') }] : []),
     ]
     const agora = !done ? 'liga'
@@ -13216,7 +13919,67 @@ export function PyramidSeasonScreen() {
   })()
   // 📺 22/11: os avisos de uma vez só (TV, recibos) que a fila da aba Jogos manda pra Central — preenchido no render, ANTES da Central
   const avisosCentral: React.ReactNode[] = []
+  // 📰 03/12 carreira online: "enquanto você esteve fora" — o resumo das rodadas que a turma jogou sem você (uma vez, no topo da Central)
+  const foraCo2 = state.co2?.ausencia && state.co2.ausencia.t === (state.seasonNo ?? 1) && state.co2.ausencia.ate <= round && myDiv ? state.co2.ausencia : undefined
+  let foraNode: React.ReactNode = null
+  if (foraCo2 && myDiv) {
+    try {
+      const humanos = new Set(state.managers.filter(m => m.isHuman && m.id !== youId).map(m => m.id))
+      const jogos: ForaJogo[] = []
+      const gols = new Map<string, number>()
+      for (let r = foraCo2.de + 1; r <= foraCo2.ate; r++) {
+        const m = simulaAte(r).matches[myDiv]?.find(x => x.hId === youId || x.aId === youId)
+        if (!m) continue
+        const casa = m.hId === youId
+        jogos.push({ r, adv: casa ? m.a : m.h, gf: casa ? m.hg : m.ag, ga: casa ? m.ag : m.hg, classico: humanos.has(casa ? m.aId : m.hId) })
+        for (const g of m.goals) if (g.home === casa && g.name) gols.set(g.name, (gols.get(g.name) ?? 0) + 1)
+      }
+      const posDe = (ate: number) => { if (ate <= 0) return null; const i = (simulaAte(ate).tables[myDiv] ?? []).findIndex(t => t.teamId === youId); return i >= 0 ? i + 1 : null }
+      const art = [...gols.entries()].sort((a, b) => b[1] - a[1])[0]
+      const lider = simulaAte(foraCo2.ate).tables[myDiv]?.[0]
+      if (jogos.length >= 2) foraNode = <Co2ForaJornal f={{ clube: state.managers[state.youIdx]?.teamName ?? '', de: foraCo2.de, ate: foraCo2.ate, jogos, posAntes: posDe(foraCo2.de), posDepois: posDe(foraCo2.ate), artilheiro: art ? { nome: art[0], gols: art[1] } : undefined, lider: lider && lider.teamId !== youId ? lider.name : undefined, divNome: DIV_NAME[myDiv] }} onOk={() => dispatch({ type: 'CO2_FORA_VISTO' })} />
+    } catch { foraNode = null }
+  }
+  // 🚪 01/12 ANO SEM DIVISÃO (Brasil Oficial): o seu clube não renovou a vaga na D — Central própria (`central-sem-divisao.tsx`)
+  const semDivisao = humanosSemDivisao.some(h => h.id === youId)
+  const renderSemDivisao = () => {
+    const sn = state.seasonNo ?? 1
+    const clube = state.managers[state.youIdx]?.teamName ?? ''
+    const uf = clubeOficial(clube)?.uf ?? ''
+    const cota = cotaSerieD(uf)
+    const eliteDe = new Map<string, string>((['A', 'B', 'C'] as Div[]).flatMap(d => (tables[d] ?? []).map(t => [t.name, d] as [string, string])))
+    const cls = state.oficialEstaduais?.find(e => e.temporada === sn)?.classificacao ?? null
+    let livres = 0
+    const corrida = cls ? cls.map((nome, i) => { const elite = eliteDe.get(nome) ?? null; const vaga = !elite && livres < cota; if (!elite) livres++; return { pos: i + 1, nome, eu: nome === clube, elite, vaga } }) : null
+    const minha = corrida?.find(l => l.eu)
+    const resultado: 'vaga' | 'talvez' | null = corrida && minha ? (minha.vaga ? 'vaga' : 'talvez') : null
+    const vai = (t: AbaCarr) => () => escolheAba(t)
+    const botao = eventoPendente ? { label: tr('🩹 Resolver desfalque no Elenco →', '🩹 Settle the absence in Squad →'), onClick: abrirPreparoPendente }
+      // o jogo da fase: as MESMAS três portas da Central de sempre (2D · 3D · placar)
+      : copaSegura ? { label: tr('📺 Jogar no Campo 2D', '📺 Play on the 2D pitch'), sub: tr(`${copaFaseName}${copaVolta ? ' · jogo de volta' : ''}`, `${copaFaseName}${copaVolta ? ' · second leg' : ''}`), onClick: () => { chegaNoAuto(); ligaCampo2D(true); setJogo3d(false); setEscolha2d(chaveCopa); escolheAba('jogos') },
+        alts: [
+          { label: tr('🏟️ Campo 3D', '🏟️ 3D pitch'), onClick: () => { ligaCampo2D(false); setDaCentral(true); if (!preparaCampo3D('copa', chaveCopa)) return; setClubeSub('estadio'); escolheAba('estadio'); setTimeout(() => (document.querySelector('[data-voltar-central]') ?? document.querySelector('[data-presidencia-complexo-carreira]'))?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400) } },
+          { label: tr('⚡ Placar', '⚡ Scoreboard'), onClick: () => { chegaNoAuto(); ligaCampo2D(false); setJogo3d(false); setEscolha2d(chaveCopa); escolheAba('jogos') } },
+        ] }
+      : copaPlaying ? { label: tr(`🏆 Jogar ${estadualOn ? `o ${nomeEstadual}` : 'a copa'}`, `🏆 Play ${estadualOn ? `the ${nomeEstadual}` : 'the cup'}`), sub: tr('o controle do jogo está em Jogos', 'the match controls are in Matches'), onClick: vai('jogos') }
+      : done ? { label: tr('🏁 Fim de temporada — ver', '🏁 Season over — see'), sub: tr('o roteiro está na aba Jogos', 'the wrap-up is in Matches'), onClick: vai('jogos') }
+      : round === 0 && !decisoesOk ? { label: tr('🏆 Resolver as decisões da temporada →', '🏆 Settle the season decisions →'), sub: tr('patrocínio e o resto ficam em Jogos', 'sponsorship and the rest are in Matches'), onClick: vai('jogos') }
+      : round === 0 && estadualPendente ? { label: estadualRetoma > 0 ? tr(`▶ Continuar o ${nomeEstadual}`, `▶ Continue the ${nomeEstadual}`) : tr(`▶ Começar o ${nomeEstadual}`, `▶ Start the ${nomeEstadual}`), sub: tr('é ele que dá a vaga de volta na Série D', 'it decides your way back to Série D'), onClick: () => { setCopaRound(estadualRetoma); setEstadualOn(true); escolheAba('jogos') } }
+      : !seasonOver ? { label: tr('⏩ Avançar até a virada', '⏩ Skip to the end of the season'), sub: tr('sem jogo seu até a virada — as séries rodam sem você', 'no match of yours until the turn of the season — the leagues play on'), onClick: () => { if (!maybeEvento()) dispatch({ type: 'SIM_MANY', count: 38 - round }) } }
+      : null
+    const estFeito = !!cls
+    const agenda = [
+      { quando: tr('JAN–MAR', 'JAN–MAR'), oQue: estFeito ? tr(`${nomeEstadual} jogado ✓`, `${nomeEstadual} played ✓`) : tr(`${nomeEstadual} (vale a vaga na Série D)`, `${nomeEstadual} (decides the Série D spot)`) },
+      { quando: tr('ABR–NOV', 'APR–NOV'), oQue: tr('Sem jogo seu nas séries — Copa do Brasil só se o estadual der a vaga', 'No league match of yours — Copa do Brasil only if the state league gives the spot') },
+      { quando: tr('DEZ', 'DEC'), oQue: tr('Virada da temporada (roteiro de sempre)', 'Turn of the season (the usual wrap-up)') },
+    ]
+    const d = tables.D ?? []
+    const serieD = d.length ? { rotulo: round === 0 ? tr('começa depois dos estaduais · 96 clubes em 16 grupos', 'starts after the state leagues · 96 clubs in 16 groups') : tr(`rodada ${Math.min(round, 38)} de 38 · os líderes`, `round ${Math.min(round, 38)} of 38 · the leaders`), linhas: round === 0 ? [] : d.slice(0, 3).map(t => ({ nome: t.name, pts: t.pts })) } : null
+    return <CentralSemDivisao clube={clube} temporada={sn} estadual={nomeEstadual || tr('estadual', 'state league')} cota={cota} corrida={corrida} resultado={resultado} botao={botao} agenda={agenda} serieD={serieD} onSerieD={vai('jogos')} />
+  }
   const renderCentral = () => {
+    const postTable=postMatchTable(myDiv??'',myDiv?tables[myDiv]??[]:[],agendaOficial?.find(m=>m.r===round)?.fase,oficialEfetivo)
+    if (!myDiv && semDivisao) return renderSemDivisao()
     if (!myDiv) return null
     const DIV_EN: Record<Div, string> = { A: 'Serie A', B: 'Serie B', C: 'Serie C', D: 'Serie D', V: 'Várzea' }
     const sn = state.seasonNo ?? 1
@@ -13239,7 +14002,7 @@ export function PyramidSeasonScreen() {
       const g = agendaOficial?.find(x => x.r === rJ)
       const nJogo = g ? agendaOficial!.filter(x => x.fase === g.fase && x.r <= rJ).length : 0
       const rotulo = g ? (rolandoMeu ? tr(`⚽ ${nJogo}º jogo da ${DIV_NAME[myDiv]} rolando`, `⚽ ${DIV_NAME[myDiv]} match ${nJogo} live`) : tr(`⚽ Próximo jogo · ${nJogo}º da ${DIV_NAME[myDiv]}`, `⚽ Next match · ${DIV_NAME[myDiv]} game ${nJogo}`)) : undefined
-      return par ? { rodada: rJ, casa: par[0].name, fora: par[1].name, rolando: rolandoMeu, rotulo } : null
+      return par ? { rodada: rJ, casa: par[0].name, fora: par[1].name, rolando: rolandoMeu, rotulo: co2Encerrado ? tr('🌙 Dia encerrado', '🌙 Day ended') : rolandoMeu && co2Pausado ? tr('⏸ Pausado pelo dono', '⏸ Paused by the owner') : rotulo } : null
     })()
     // 🔎 RAIO-X DO ADVERSÁRIO (31/10): só o que o jogo JÁ sabe do rival da próxima rodada da liga. O XI e o cansaço
     // saem do MESMO plano que o motor usa (`planosBots`); sem o gás ligado, cansaço fica de fora e o XI é o melhor 11.
@@ -13283,9 +14046,10 @@ export function PyramidSeasonScreen() {
     let maisCaro: Contratacao | null = null
     for (const m of state.managers) {
       if (!idsDiv.has(m.id)) continue
-      for (const c of m.squad as WonCard[]) { if (c.fake || c.cria || !(c.paid > 0)) continue; if (!maisCaro || c.paid > maisCaro.paid) maisCaro = { name: c.name, teamName: m.teamName, paid: c.paid, you: m.id === youId } }
+      for (const c of m.squad as WonCard[]) { if (c.fake || c.cria || !(c.paid > 0)) continue; if (!maisCaro || c.paid > maisCaro.paid) maisCaro = { name: c.name, teamName: m.teamName, paid: c.paid, you: m.id === youId,club:c.club,year:c.year } }
     }
-    const intlAberta = intlEnabled && sn >= 40
+    for(const item of [maiorLance,maisCaro])if(item)item.deal=[...(state.careerTransferHistory??[])].reverse().find(d=>d.name===item.name&&d.team===item.teamName&&d.paid===item.paid&&(!item.club||d.club===item.club&&d.year===item.year))
+    const intlAberta = intlEnabled && sn >= intlDesde
     const g8Faltam = Math.max(0, (tables.A?.[7]?.pts ?? 0) - meusPts)
     const outra: Div = myDiv === 'A' ? 'B' : 'A'
     // 🏆 DEPOIS DA LIGA, A CENTRAL SEGUE A COMPETIÇÃO NO AR (04/10, Diego: *"começou outras copas
@@ -13307,19 +14071,19 @@ export function PyramidSeasonScreen() {
     // competição é, e a "queda" só se procura dentro da MESMA competição (antes o estadual aparecia como "Copa do Brasil · você caiu")
     const famDe = (n: string) => ehPaginaEstadual(n) ? 'est' : n === SUPERCOPA_REI ? 'srei' : ehPaginaLiberta(n) ? 'lib' : ehPaginaSula(n) ? 'sula' : ehPaginaInter(n) ? 'inter' : n === PLAYOFF_B ? 'pob' : n === 'Supercopa' ? 'super' : 'copa'
     const famAgora = copaFase ? famDe(copaFase.name) : 'copa'
-    const compNomeAgora: [string, string] = famAgora === 'est' ? [nomeEstadual, nomeEstadual] : famAgora === 'srei' ? ['Supercopa Rei', 'Supercopa Rei'] : famAgora === 'lib' ? ['Libertadores', 'Libertadores'] : famAgora === 'sula' ? ['Sul-Americana', 'Sudamericana'] : famAgora === 'inter' ? ['Intercontinental', 'Intercontinental'] : famAgora === 'pob' ? ['Série B', 'Série B'] : famAgora === 'super' ? ['Supercopa', 'Super Cup'] : state.oficial ? ['Copa do Brasil', 'Copa do Brasil'] : copaNome
+    const compNomeAgora: [string, string] = famAgora === 'est' ? [nomeEstAgora, nomeEstAgora] : famAgora === 'srei' ? ['Supercopa Rei', 'Supercopa Rei'] : famAgora === 'lib' ? ['Libertadores', 'Libertadores'] : famAgora === 'sula' ? ['Sul-Americana', 'Sudamericana'] : famAgora === 'inter' ? ['Intercontinental', 'Intercontinental'] : famAgora === 'pob' ? ['Série B', 'Série B'] : famAgora === 'super' ? ['Supercopa', 'Super Cup'] : state.oficial ? ['Copa do Brasil', 'Copa do Brasil'] : copaNome
     const limpaFase = (n: string) => famDe(n) === 'copa' || famDe(n) === 'pob' || famDe(n) === 'super' || famDe(n) === 'srei' ? n : n.slice(n.indexOf(' ') + 1).split(' · ').slice(1).join(' · ')
     const quedaCopa = (ate: number) => { for (let i = Math.min(ate, (copa?.rounds.length ?? 0) - 1); i >= 0; i--) { if (famDe(copa!.rounds[i].name) !== famAgora) continue; const t = copa!.rounds[i].ties.find(x => x.a?.teamId === youId || x.b?.teamId === youId); if (t) { const ganhou = (t.win === 'a') === (t.a?.teamId === youId); return ganhou ? null : { fase: copa!.rounds[i].name, por: t.a?.teamId === youId ? t.b.name : t.a.name } } } return null }
     if (copaPlaying && copaFase) {
       const supercopa = copaFase.name === 'Supercopa', playoff = copaFase.name === PLAYOFF_B
-      const nome: [string, string] = supercopa ? ['Supercopa', 'Super Cup'] : playoff ? ['Série B', 'Série B'] : famAgora === 'est' ? [nomeEstadual, nomeEstadual] : famAgora === 'srei' ? ['Supercopa Rei', 'Supercopa Rei'] : famAgora === 'lib' ? ['Libertadores', 'Libertadores'] : famAgora === 'sula' ? ['Sul-Americana', 'Sudamericana'] : famAgora === 'inter' ? ['Intercontinental', 'Intercontinental'] : state.oficial ? ['Copa do Brasil', 'Copa do Brasil'] : copaNome
+      const nome: [string, string] = supercopa ? ['Supercopa', 'Super Cup'] : playoff ? ['Série B', 'Série B'] : famAgora === 'est' ? [nomeEstAgora, nomeEstAgora] : famAgora === 'srei' ? ['Supercopa Rei', 'Supercopa Rei'] : famAgora === 'lib' ? ['Libertadores', 'Libertadores'] : famAgora === 'sula' ? ['Sul-Americana', 'Sudamericana'] : famAgora === 'inter' ? ['Intercontinental', 'Intercontinental'] : state.oficial ? ['Copa do Brasil', 'Copa do Brasil'] : copaNome
       const arte: CentralArte = supercopa || famAgora === 'srei' ? 'super' : playoff || famAgora === 'est' ? 'estadio' : famAgora === 'lib' || famAgora === 'sula' || famAgora === 'inter' ? 'liberta' : copaArte
       const jogoUnico = copaNLegs === 1
       if (myCopaTie) {
         compProximo = { rodada: copaRound + 1, casa: myCopaTie.a.name, fora: myCopaTie.b.name, rolando: !copaPronta, arte,
           rotulo: `🏆 ${tr(nome[0], nome[1])} · ${copaFaseName}${copaSegura ? '' : !copaPronta ? tr(' · rolando', ' · live') : ''}`,
           frase: myCopaTie.liga ? tr('📊 Pontos corridos — vitória vale 3, empate 1', '📊 League format — 3 for a win, 1 for a draw') : jogoUnico ? tr('🎯 Mata-mata em jogo único — empatou, vai pros pênaltis', '🎯 One-off knockout — a draw goes to penalties') : tr('🎯 Ida e volta — vale o placar somado', '🎯 Two legs — aggregate score counts') }
-        compManchete = { pt: `${nome[0]} · ${copaFaseName}: ${euNome} encara ${myCopaTie.a.teamId === youId ? myCopaTie.b.name : myCopaTie.a.name}`, en: `${nome[1]} · ${copaFaseName}: ${euNome} face ${myCopaTie.a.teamId === youId ? myCopaTie.b.name : myCopaTie.a.name}`, sub: jogoUnico ? ['Jogo único: quem perder, está fora.', 'One-off: lose and you are out.'] : ['Ida e volta: quem somar mais, avança.', 'Two legs: higher aggregate goes through.'] }
+        compManchete = { pt: `${nome[0]} · ${copaFaseName}: ${euNome} encara ${myCopaTie.a.teamId === youId ? myCopaTie.b.name : myCopaTie.a.name}`, en: `${nome[1]} · ${copaFaseName}: ${euNome} face ${myCopaTie.a.teamId === youId ? myCopaTie.b.name : myCopaTie.a.name}`, sub: myCopaTie.liga ? ['Pontos corridos: vitória vale 3 pontos; empate vale 1.', 'League format: 3 points for a win; 1 for a draw.'] : jogoUnico ? ['Jogo único: quem perder, está fora.', 'One-off: lose and you are out.'] : ['Ida e volta: quem somar mais, avança.', 'Two legs: higher aggregate goes through.'] }
       } else {
         const pontosCorridos = !!copaFase.ties[0]?.liga
         const q = pontosCorridos ? null : quedaCopa(copaRound - 1)
@@ -13356,7 +14120,7 @@ export function PyramidSeasonScreen() {
         }
       }
     } else if (mundoPendente) {
-      compPalco = { arte: 'mundo', rotulo: tr('🌍 Copa do Mundo', '🌍 World Cup'), frase: tr('É ano de Copa do Mundo — ela abre o fim de temporada, em Jogos.', 'It’s a World Cup year — it opens the season wrap-up, in Matches.') }
+      compPalco = { arte: 'mundo', rotulo: tr('🌍 Copa do Mundo', '🌍 World Cup'), frase: tr('Chegou um convite de seleção para a Copa do Mundo. Confira em Jogos.', 'A national team invitation has arrived for the World Cup. Check Matches.') }
     } else if (done && copaBase && copaFinished && copaBase.rounds.length) {
       // liga e Copa encerradas: o giro mostra a decisão da Copa (o playoff da B não é a Copa)
       const final = copaBase.rounds[copaBase.rounds.length - 1]
@@ -13397,8 +14161,8 @@ export function PyramidSeasonScreen() {
       })(),
       copaChegando: [
         ...(!seasonOver && 38 - round <= 5 ? [{ nome: (copaBrOk ? ['Copa do Brasil', 'Copa do Brasil'] : ['Copa Legends', 'Legends Cup']) as [string, string], rodadasFaltam: 38 - round }] : []),
-        ...(intlEnabled && sn === 39 ? [{ nome: ['Libertadores', 'Libertadores'] as [string, string], proximaTemporada: true }] : []),
-        ...(sn >= cmAncora - 1 && cmAgenda.ano && !cmAgenda.jogada ? [{ nome: ['Copa do Mundo', 'World Cup'] as [string, string], esteAno: true }] : sn + 1 >= cmAncora && (sn + 1 - cmAncora) % cmCiclo === 0 ? [{ nome: ['Copa do Mundo', 'World Cup'] as [string, string], proximaTemporada: true }] : []),
+        ...(intlEnabled && sn === intlDesde - 1 ? [{ nome: ['Libertadores', 'Libertadores'] as [string, string], proximaTemporada: true }] : []),
+        ...(sn >= cmAncora - 1 && cmAgenda.ano && !cmAgenda.jogada ? [{ nome: ['Copa do Mundo', 'World Cup'] as [string, string], esteAno: true }] : cmAgenda.proxima===sn+1 ? [{ nome: ['Copa do Mundo', 'World Cup'] as [string, string], proximaTemporada: true }] : []),
       ],
     })
     if (compManchete) jornal.manchete = compManchete
@@ -13424,8 +14188,8 @@ export function PyramidSeasonScreen() {
     const agendaVelha: CentralAgendaVelha[] = []
     if (!state.oficial) agendaVelha.push({ arte: copaBrOk ? 'copaBr' : 'copaLeg', titulo: copaBrOk ? ['Copa do Brasil', 'Copa do Brasil'] : ['Copa Legends', 'Legends Cup'],
       sub: !seasonOver ? ['depois da rodada 38', 'after round 38'] : copaPlaying ? ['rolando agora', 'live now'] : copaFinished ? ['encerrada', 'over'] : ['começa em seguida', 'up next'] })
-    if (intlEnabled) agendaVelha.push({ arte: 'liberta', titulo: ['Libertadores', 'Libertadores'],
-      sub: sn < 40 ? [`abre na temporada 40 (faltam ${40 - sn})`, `opens in season 40 (${40 - sn} to go)`] : myDiv !== 'A' ? ['vaga: G8 da Série A ou campeão da Copa', 'spot: Serie A top 8 or Cup winner'] : minhaPos > 0 && minhaPos <= 8 ? ['você está no G8 ✓', 'you are in the top 8 ✓'] : [`G8: faltam ${g8Faltam} ponto${g8Faltam === 1 ? '' : 's'}`, `top 8: ${g8Faltam} point${g8Faltam === 1 ? '' : 's'} short`] })
+    if (intlEnabled && !state.oficial) agendaVelha.push({ arte: 'liberta', titulo: ['Libertadores', 'Libertadores'],
+      sub: sn < intlDesde ? [`abre na temporada ${intlDesde} (faltam ${intlDesde - sn})`, `opens in season ${intlDesde} (${intlDesde - sn} to go)`] : myDiv !== 'A' ? ['vaga: G8 da Série A ou campeão da Copa', 'spot: Serie A top 8 or Cup winner'] : minhaPos > 0 && minhaPos <= 8 ? ['você está no G8 ✓', 'you are in the top 8 ✓'] : [`G8: faltam ${g8Faltam} ponto${g8Faltam === 1 ? '' : 's'}`, `top 8: ${g8Faltam} point${g8Faltam === 1 ? '' : 's'} short`] })
     const proxMundo = sn <= 100 ? 100 : 100 + Math.ceil((sn - 100) / 10) * 10
     agendaVelha.push({ arte: 'mundo', titulo: ['Copa do Mundo', 'World Cup'],
       sub: sn < 100 ? [`desbloqueia na temporada 100`, `unlocks in season 100`] : cmAgenda.ano && !cmAgenda.jogada ? [cmVaga.top16.some(r => r.you) ? 'é este ano · você está no TOP 32 ✓' : 'é este ano · você está fora do TOP 32', cmVaga.top16.some(r => r.you) ? 'this year · you are in the TOP 32 ✓' : 'this year · you are outside the TOP 32'] : [`próxima edição: temporada ${proxMundo === sn ? sn + 10 : proxMundo}`, `next edition: season ${proxMundo === sn ? sn + 10 : proxMundo}`] })
@@ -13444,7 +14208,8 @@ export function PyramidSeasonScreen() {
           const partes = est ? pg.name.slice(ESTADUAL_PREFIXO.length).split(' · ') : [pg.name]
           const nome = est ? (NOME_ESTADUAL[partes[0]] ?? partes[0]) : pg.name
           const ld = advDe(tie.a, tie.b)
-          agenda.push({ dia: diaPreTemporada(sn), comp: [nome, nome], fase: est ? partes.slice(1).join(' · ') : undefined, onde: state.oficial ? estadioDoClube(ld.casa ? euNome : ld.adv).nome : undefined, ...ld, arte: 'copaBr' })
+          // 05/12: o confronto do estadual não guarda quem é o mandante (o seu clube vem sempre primeiro) — a Central dizia 'em casa, no seu estádio' em todo jogo, até contra o rival. Sem mando conhecido, não afirma.
+          agenda.push({ dia: diaDoEstadual(sn, preRounds.indexOf(pg), preRounds.length), comp: [nome, nome], fase: est ? partes.slice(1).join(' · ') : undefined, adv: ld.adv, casa: null, arte: 'copaBr' })
         }
       }
       // ⚽ a liga: os próximos jogos da fase que está correndo
@@ -13455,7 +14220,22 @@ export function PyramidSeasonScreen() {
           const par = parDaRodada(r)
           if (!par) continue
           const lado = advDe(par[0], par[1])
-          agenda.push({ dia: diaDaRodada(sn, r), comp: ligaNome, ...lado, onde: state.oficial ? estadioDoClube(lado.casa ? euNome : lado.adv).nome : undefined }) // 🏟️ no Oficial, ONDE é o jogo (o estádio do mandante)
+          // ⚔️ 03/12 carreira online: rival que é clube de GENTE da turma = clássico (retrospecto da coletiva)
+          const outroId = par[0].teamId === youId ? par[1].teamId : par[0].teamId
+          const classico = !!state.co2 && state.managers.some(m => m.id === outroId && m.isHuman && m.id !== youId)
+          let h2h: [number, number, number] | undefined
+          if (classico && myDiv) {
+            const daTemporada: [number, number, number] = [0, 0, 0]
+            for (let rr = 1; rr <= round; rr++) {
+              const m = simulaAte(rr).matches[myDiv]?.find(x => (x.hId === youId && x.aId === outroId) || (x.aId === youId && x.hId === outroId))
+              if (!m) continue
+              const gf = m.hId === youId ? m.hg : m.ag, ga = m.hId === youId ? m.ag : m.hg
+              daTemporada[gf > ga ? 0 : gf === ga ? 1 : 2]++
+            }
+            // ⚖️ só os jogos da temporada (iguais em todo aparelho): o da coletiva é de cada aparelho e os dois lados divergiam
+            h2h = daTemporada
+          }
+          agenda.push({ ...(classico ? { classico, h2h } : {}), dia: diaDaRodada(sn, r), comp: ligaNome, ...lado, onde: state.oficial ? estadioDoClube(lado.casa ? euNome : lado.adv).nome : undefined }) // 🏟️ no Oficial, ONDE é o jogo (o estádio do mandante)
           n++
         }
       }
@@ -13483,105 +14263,119 @@ export function PyramidSeasonScreen() {
       agenda.splice(5)
     }
     // 🏟️ 18/11: quando o estadual abre a temporada, a ESTREIA é ele — o camarote mostra esse jogo (e não o 1º da Série, que vem depois)
-    const estreiaEstadual = round === 0 && estadualPendente && agenda[0] && agenda[0].dia === diaPreTemporada(sn) ? agenda[0] : null
+    const estreiaEstadual = round === 0 && estadualPendente && agenda[0] && agenda[0].dia <= diaPreTemporada(sn) ? agenda[0] : null
     const proximoCentral = estreiaEstadual
       ? { rodada: 0, casa: estreiaEstadual.casa === false ? estreiaEstadual.adv : euNome, fora: estreiaEstadual.casa === false ? euNome : estreiaEstadual.adv, rolando: false, rotulo: tr(`⚽ Estreia · ${estreiaEstadual.comp[0]}`, `⚽ First match · ${estreiaEstadual.comp[1]}`) }
       : proximo
     // ▶️ o botão do camarote: o MESMO avanço do controle da partida, com as mesmas travas
+    const passoPreparacao:Record<string,[string,string,string,string]>={
+      master:['🏆 Escolher patrocinador →','🏆 Choose sponsor →','Falta fechar o patrocínio Master antes da estreia. As propostas estão em Jogos.','Choose a Master sponsor before kickoff. Offers are in Matches.'],
+      forn:['👟 Escolher fornecedor →','👟 Choose kit supplier →','A loja aguarda a escolha do fornecedor. Resolva a proposta em Jogos para continuar.','Your shop awaits a kit supplier. Resolve the offer in Matches to continue.'],
+      camisas:['👕 Definir preço das camisas →','👕 Set shirt prices →','Defina o preço das camisas desta temporada em Jogos.','Set this season’s shirt prices in Matches.'],
+      bico:['💼 Decidir proposta →','💼 Decide on the offer →','Confira a proposta pendente em Jogos antes de continuar a temporada.','Review the pending offer in Matches before continuing the season.'],
+    }
+    const preparo=passoPreparacao[passosVirada.passos[0]]
     const botao = (() => {
+      if(eventoPendente)return {label:tr('🩹 Resolver desfalque no Elenco →','🩹 Settle the absence in Squad →'),sub:tr('Escolha o substituto antes de entrar na partida.','Choose the replacement before entering the match.'),onClick:abrirPreparoPendente}
+      if (criseTrava) return { label: tr('🚪 Escolher substituto →','🚪 Choose a replacement →'), sub: tr('O jogo aguarda uma decisão sobre o elenco. Abra Jogos para resolver quem entra.','The match awaits a squad decision. Open Matches to choose a replacement.'), onClick: vai('jogos') }
+      if (halfMode && !halftimeDone && (halftimeOpen||roundReady)) return { label: tr('⏸️ Resolver intervalo →','⏸️ Resolve half-time →'), sub: tr('Confirme o time do segundo tempo para continuar a partida.','Confirm your second-half team to continue.'), onClick: avancarRodada }
+      if (penMode && !penaltyDone && (penaltyOpen||roundReady)) return { label: tr('⚽ Cobrar pênalti →','⚽ Take penalty →'), sub: tr('A partida aguarda sua cobrança em Jogos.','The match awaits your penalty in Matches.'), onClick: avancarRodada }
       if (copaSegura) return { label: tr('📺 Jogar no Campo 2D', '📺 Play on the 2D pitch'), sub: tr(`${copaFaseName}${copaVolta ? ' · jogo de volta' : ''} · 2D e placar rápido abrem na aba Jogos · 3D abre no estádio do mapa`, `${copaFaseName}${copaVolta ? ' · second leg' : ''} · 2D and quick scoreboard open in Matches · 3D opens in the map stadium`), onClick: () => { chegaNoAuto(); ligaCampo2D(true); setJogo3d(false); setEscolha2d(chaveCopa); escolheAba('jogos') },
         alt2: { label: tr('⚡ Jogar no placar rápido', '⚡ Play on the quick scoreboard'), onClick: () => { chegaNoAuto(); ligaCampo2D(false); setJogo3d(false); setEscolha2d(chaveCopa); escolheAba('jogos') } },
-        alt: { label: tr('🏟️ Jogar no Campo 3D', '🏟️ Play on the 3D pitch'), onClick: () => { ligaCampo2D(false); setDaCentral(true); preparaCampo3D('copa', chaveCopa); setClubeSub('estadio'); escolheAba('estadio') /* 🏟️ 20/11: o giro do estádio JÁ na chegada; o jogo começa no ▶ */
+        alt: { label: tr('🏟️ Jogar no Campo 3D', '🏟️ Play on the 3D pitch'), onClick: () => { ligaCampo2D(false); setDaCentral(true); if(!preparaCampo3D('copa', chaveCopa))return; setClubeSub('estadio'); escolheAba('estadio') /* 🏟️ 20/11: o giro do estádio JÁ na chegada; o jogo começa no ▶ */
           setTimeout(() => (document.querySelector('[data-voltar-central]') ?? document.querySelector('[data-presidencia-complexo-carreira]'))?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400) } } }
-      if (copaPlaying) return { label: myCopaTie ? (copaPronta ? tr('▶ Ir pra próxima fase', '▶ Go to the next round') : tr(`🏆 Jogo da ${compNomeAgora[0]} rolando — assistir`, `🏆 ${compNomeAgora[1]} match live — watch`)) : tr(`🏆 Assistir a ${compNomeAgora[0]}`, `🏆 Watch the ${compNomeAgora[1]}`), sub: tr('o controle do jogo está em Jogos', 'the match controls are in Matches'), onClick: vai('jogos') }
+      if (copaPlaying) return { label: myCopaTie ? (copaPronta ? tr('▶ Ir pra próxima fase', '▶ Go to the next round') : tr(`🏆 ${compNomeAgora[0]}: jogo rolando — assistir`, `🏆 ${compNomeAgora[1]} match live — watch`)) : tr(`🏆 Assistir a ${compNomeAgora[0]}`, `🏆 Watch the ${compNomeAgora[1]}`), sub: tr('o controle do jogo está em Jogos', 'the match controls are in Matches'), onClick: vai('jogos') }
       if (intlNoAr) return { label: compProximo ? tr('🌎 Jogar a noite internacional', '🌎 Play the international night') : tr('🌎 Abrir o futebol internacional', '🌎 Open international football'), sub: tr('em Jogos, no passo da competição', 'in Matches, at the competition step'), onClick: vai('jogos') }
       if (mundoPendente) return { label: tr('🌍 Jogar a Copa do Mundo', '🌍 Play the World Cup'), sub: tr('ela abre o roteiro, em Jogos', 'it opens the wrap-up, in Matches'), onClick: vai('jogos') }
       if (done) return { label: tr('🏁 Fim de temporada — ver', '🏁 Season over — see'), sub: tr('o roteiro está na aba Jogos', 'the wrap-up is in Matches'), onClick: vai('jogos') }
       if (seasonOver) return { label: tr('🏁 Liga encerrada — ver', '🏁 League over — see'), onClick: vai('jogos') }
+      if (state.co2 && round === 0 && decisoesOk) return state.co2.comanda
+        ? { label: tr('▶ Começar a temporada pra todos →', '▶ Start the season for everyone →'), sub: tr('O controle do dono fica na aba Jogos.', 'The owner controls are in the Matches tab.'), onClick: vai('jogos') }
+        : { label: tr('⏳ Esperando o dono começar', '⏳ Waiting for the owner to start'), sub: tr('Tudo pronto do seu lado. A temporada começa pra todos quando o dono apertar.', 'All set on your side. The season starts for everyone when the owner presses start.'), onClick: vai('jogos') }
       if (estreiaEscolhe) return { label: tr('📺 Começar no Campo 2D', '📺 Kick off on the 2D pitch'), sub: tr('2D e placar rápido abrem na aba Jogos · 3D abre no estádio do mapa', '2D and quick scoreboard open in Matches · 3D opens in the map stadium'), onClick: () => comecaEstreia(false),
         alt: { label: tr('🏟️ Começar no Campo 3D', '🏟️ Kick off on the 3D pitch'), onClick: () => comecaEstreia(true) },
         alt2: { label: tr('⚡ Começar no placar rápido', '⚡ Kick off on the quick scoreboard'), onClick: () => comecaEstreia(false, true) } }
       if (round === 0) return decisoesOk
-        ? { label: estadualPendente ? (estadualRetoma > 0 ? tr(`▶ Continuar o ${nomeEstadual}`, `▶ Continue the ${nomeEstadual}`) : rotuloAbre('▶ Começar', '▶ Start')) : tr('▶ Começar a temporada', '▶ Start the season'), sub: estadualPendente ? tr('o estadual abre a temporada; a Série vem depois', 'the state league opens the season; the Série comes next') : tr('o botão de sempre, no mesmo lugar', 'the usual button, same place'), onClick: () => { if (estadualPendente) { setCopaRound(estadualRetoma); setEstadualOn(true); escolheAba(fluxoCentral ? 'central' : 'jogos'); return } if (!maybeEvento()) { dispatch({ type: 'PLAY_ROUND' }); escolheAba('jogos') } } }
+        ? { label: estadualPendente ? (estadualRetoma > 0 ? tr(`▶ Continuar o ${nomeEstadual}`, `▶ Continue the ${nomeEstadual}`) : rotuloAbre('▶ Começar', '▶ Start')) : tr('▶ Começar a temporada', '▶ Start the season'), sub: estadualPendente ? (temNordesteSo ? tr('a Copa do Nordeste abre a temporada; a Série vem depois', 'the Copa do Nordeste opens the season; the Série comes next') : tr('o estadual abre a temporada; a Série vem depois', 'the state league opens the season; the Série comes next')) : tr('Elenco e decisões prontos: você já pode começar.','Squad and decisions ready: you can start.'), onClick: () => { if (estadualPendente) { setCopaRound(estadualRetoma); setEstadualOn(true); escolheAba(fluxoCentral ? 'central' : 'jogos'); return } if (!maybeEvento()) { dispatch({ type: 'PLAY_ROUND' }); escolheAba('jogos') } } }
         : !novaCentral ? { label: tr('Preparar minha estreia →', 'Prepare my first match →'), sub: tr('patrocínio / Master antes da 1ª rodada', 'sponsor / Master before round 1'), onClick: vai('jogos') }
-        : { label: passosVirada.passos[0] === 'master' ? tr('🏆 Escolher o Master →', '🏆 Choose the Master →') : tr('✍️ Resolver o próximo passo →', '✍️ Sort out the next step →'), sub: tr('abre o escritório, na aba Jogos', 'opens the office, in Matches'),
+        : { label: preparo?tr(preparo[0],preparo[1]):tr('✍️ Resolver o próximo passo →','✍️ Sort out the next step →'),sub:preparo?tr(preparo[2],preparo[3]):tr('Resolva a decisão pendente em Jogos antes da estreia.','Resolve the pending decision in Matches before kickoff.'),
             onClick: () => { escolheAba('jogos'); setTimeout(() => document.querySelector('[data-passos-virada]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350) } }
       if (!manualAllowed) return { label: tr('📺 Ver a rodada ao vivo', '📺 Watch the round live'), sub: tr('no automático a rodada anda sozinha', 'in auto mode the round runs by itself'), onClick: vai('jogos') }
+      if (co2Encerrado) return state.co2?.comanda
+        ? { label: tr('🌙 Você encerrou o dia', '🌙 You ended the day'), sub: tr('Pra voltar a jogar, use Retomar a carreira na aba Jogos.', 'To play again, use Resume career in the Matches tab.'), onClick: vai('jogos') }
+        : { label: tr('🌙 Dia encerrado pelo dono', '🌙 Day ended by the owner'), sub: tr('A carreira fica guardada e volta quando o dono retomar. Dá pra mexer no time.', 'The career is saved and resumes when the owner comes back. You can tweak your team.'), onClick: vai('jogos') }
+      if (co2Pausado) return { label: tr('⏸ Pausado pelo dono', '⏸ Paused by the owner'), sub: tr('A rodada volta quando o dono seguir. Dá pra mexer no time.', 'The round resumes when the owner continues. You can tweak your team.'), onClick: vai('jogos') }
       if (rolando) return { label: tr(`⏳ Rodada ${round} rolando — assistir`, `⏳ Round ${round} live — watch`), onClick: vai('jogos') }
-      if (criseTrava) return { label: tr('🚪 Decida quem fica no lugar dele', '🚪 Decide who replaces him'), sub: tr('na aba Jogos', 'in Matches'), onClick: vai('jogos') }
-      if (halfMode && !halftimeDone) return { label: tr('⏸️ Resolva o intervalo', '⏸️ Sort out half-time'), onClick: avancarRodada }
-      if (penMode && !penaltyDone) return { label: tr('⚽ Bata o pênalti', '⚽ Take the penalty'), onClick: avancarRodada }
-      return { label: tr(`▶ Jogar rodada ${round + 1}`, `▶ Play round ${round + 1}`), sub: tr('🎮 manual · o botão de sempre, no mesmo lugar', '🎮 manual · the usual button, same place'), onClick: () => { avancarRodada(); escolheAba('jogos') } } // ⏸️ o jogo roda onde aparece (na Central ele fica pausado)
+      if (state.co2) return { label: tr(`⏳ Rodada ${round + 1} com a turma`, `⏳ Round ${round + 1} with the crew`), sub: tr('Na carreira online as rodadas seguem o dono. Acompanhe em Jogos.', 'In the online career the rounds follow the owner. Follow along in Matches.'), onClick: vai('jogos') }
+      return { label: tr(`▶ Jogar rodada ${round + 1}`, `▶ Play round ${round + 1}`), sub: tr('O calendário avança quando você jogar. Confira o elenco antes de começar.','The calendar advances when you play. Check your squad before kickoff.'), onClick: () => { avancarRodada(); escolheAba('jogos') } } // ⏸️ o jogo roda onde aparece (na Central ele fica pausado)
     })()
-    // 🎥 ENQUANTO ISSO NO BAIRRO (17/11, Diego aprovou o mockup): UMA cena, só do que já acontece no mapa/na carreira —
-    // na ordem de importância: noitada (o causo da temporada) › carreata › obra › boteco depois do jogo › feira de sábado
-    const sede = ((): CentralSede | null => {
-      if (!previa) return null // 👀 18/11: a cena do bairro na Central, só na conta do Diego por enquanto
-      if (!stadiumMapAvailable) return null
-      if (novaCentral && round === 0) return null // 18/11 (Diego: "a feira está montada não tem sentido aparecer… de início"): na pré-temporada a Central é só a lista "Antes da estreia"
-      const k = `${sn}:${round}`
-      // 🎟️ 18/11 (Diego: *"no momento que vai chegar próximo do jogo, o primeiro jogo só… a torcida está chegando no estádio…
-      // falando o nome do estádio"*): na semana da 1ª partida EM CASA da carreira, a cena é a torcida indo pro estádio (uma vez só)
-      if (novaCentral && estreiaCasa && chegando) {
-        const est = estadioDoClube(euNome).nome
-        return { chave: `${k}:estreia-casa`, img: estadioNoite, rotulo: tr('Dia de jogo', 'Match day'), chapeu: tr('🎟️ Estreia em casa', '🎟️ First home game'), tom: 'bom', vista: 'matchday',
-          titulo: tr(`A torcida está chegando no ${est}`, `The fans are heading to ${est}`),
-          texto: tr(`Primeiro jogo da carreira em casa: ${euNome} × ${estreiaCasa.adv}. A rua do estádio já está enchendo.`, `First home game of the career: ${euNome} v ${estreiaCasa.adv}. The street outside is filling up.`) }
-      }
-      const ev = evAtual && evAtual.season === sn && evAtual.mgrId === youId && evAtual.tipo === 'noitada' && (evAtual.status === 'banco' ? (evAtual.volta ?? 0) > round : evAtual.status === 'campo' && evAtual.round === round) ? evAtual : null
-      if (ev && ev.variante === 'futevolei') return { chave: `${k}:futevolei`, img: sedeClube, rotulo: tr('Enquanto isso no bairro', 'Meanwhile in the neighbourhood'), hora: tr('10H DA MANHÃ', '10 AM'), chapeu: tr('🏐 Faltou o treino', '🏐 Skipped training'), tom: 'ruim',
-        titulo: tr(`${ev.nome} foi jogar futevôlei`, `${ev.nome} went to play footvolley`),
-        texto: ev.status === 'campo' ? tr('Trocou o treino pela areia do clube do bairro. Você bancou: ele joga assim mesmo.', 'He swapped training for the club sand. You backed him: he plays anyway.') : tr(`Trocou o treino pela areia do clube do bairro e ficou no banco${ev.subNome ? ` — ${ev.subNome} entra no lugar` : ''}.`, `He swapped training for the club sand and was benched${ev.subNome ? ` — ${ev.subNome} takes his place` : ''}.`) }
-      if (ev) return { chave: `${k}:noitada`, img: sedeNoite, rotulo: tr('Enquanto isso no bairro', 'Meanwhile in the neighbourhood'), hora: tr('2H DA MANHÃ', '2 AM'), chapeu: tr('🍾 Noitada · fora da concentração', '🍾 Night out · away from the team hotel'), tom: 'ruim',
-        titulo: tr(`${ev.nome} foi pra balada`, `${ev.nome} went clubbing`),
-        texto: ev.status === 'campo' ? tr(`Você bancou: ele joga no cafezinho. A torcida reza.`, `You backed him: he plays on coffee alone. The fans pray.`) : tr(`Ele ficou no banco pra pôr o sono em dia${ev.subNome ? ` — ${ev.subNome} entra no lugar` : ''}.`, `He was benched to catch up on sleep${ev.subNome ? ` — ${ev.subNome} takes his place` : ''}.`) }
-      if (carreataAtiva(state, youId)) return { chave: `${k}:carreata`, img: sedeCarreata, rotulo: tr('Enquanto isso no bairro', 'Meanwhile in the neighbourhood'), chapeu: tr('🚌 Carreata', '🚌 Victory parade'), tom: 'bom',
-        titulo: tr('A cidade é sua', 'The city is yours'), texto: tr('O ônibus aberto roda o bairro com a taça até o próximo jogo.', 'The open-top bus tours the neighbourhood with the trophy until the next match.') }
-      const obra = obrasEmCanteiro(state.stadiums?.[youId], sn, round)[0]
-      if (obra) {
-        const nome: Record<string, [string, string]> = { loja: ['A loja oficial', 'The club shop'], estac: ['O estacionamento', 'The car park'], praca: ['A praça', 'The plaza'], chopp: ['A choperia', 'The beer bar'], estacao: ['A estação do metrô', 'The metro station'], hotel: ['O hotel', 'The hotel'] }
-        const n = nome[obra.obra] ?? ['A obra', 'The building']
-        return { chave: `${k}:obra:${obra.obra}`, img: sedeObra, rotulo: tr('Enquanto isso no bairro', 'Meanwhile in the neighbourhood'), chapeu: tr('🏗️ Obra', '🏗️ Construction'), tom: 'bom',
-          titulo: tr(`${n[0]} está em obras`, `${n[1]} is under construction`), texto: tr('Tapume e guindaste no mapa — fica pronta depois do próximo jogo.', 'Hoarding and a crane on the map — ready after the next match.') }
-      }
-      const ultimo = roundReady && myMatch ? { gf: myMatch.hId === youId ? myMatch.hg : myMatch.ag, ga: myMatch.hId === youId ? myMatch.ag : myMatch.hg } : null
-      const humor = humorDoBoteco(ultimo)
-      if (humor !== 'normal') return { chave: `${k}:boteco:${humor}`, img: humor === 'festa' ? sedeBotecoFesta : sedeBotecoTriste, rotulo: tr('Enquanto isso no bairro', 'Meanwhile in the neighbourhood'), chapeu: tr('🍻 Boteco do Oswaldo', '🍻 Oswaldo\'s bar'), tom: humor === 'festa' ? 'bom' : 'ruim',
-        titulo: humor === 'festa' ? tr('Boteco em festa', 'Party at the bar') : tr('Boteco cabisbaixo', 'Gloomy at the bar'),
-        texto: humor === 'festa' ? tr(`Depois do ${ultimo!.gf} a ${ultimo!.ga}, o boteco lotou de camisa do clube.`, `After the ${ultimo!.gf}-${ultimo!.ga}, the bar is packed with club shirts.`) : tr(`Depois do ${ultimo!.gf} a ${ultimo!.ga}, só gente cabisbaixa no balcão. "Fica pra próxima."`, `After the ${ultimo!.gf}-${ultimo!.ga}, only long faces at the bar. "Next time."`) }
-      // 🧺 18/11 (Diego: "a feira não é um momento importante pro cara querer ver"): a feira de sábado saiu da Central NOVA
-      const dia = calBarra?.hoje
-      if (!novaCentral && dia != null && new Date(dia).getUTCDay() === 6) return { chave: `${k}:feira`, img: sedeFeira, rotulo: tr('Enquanto isso no bairro', 'Meanwhile in the neighbourhood'), chapeu: tr('🧺 Feira de sábado', '🧺 Saturday market'),
-        titulo: tr('A feira está montada', 'The market is up'), texto: tr('Sábado de manhã tem feira na rua do bairro — fruta, pastel e caldo de cana.', 'Saturday morning market on the neighbourhood street — fruit, pastries and sugarcane juice.') }
-      return null
-    })()
-    // 📍 18/11 (Diego: *"quando apertar qualquer coisa deve mostrar na hora no mapa o ocorrido"*): cada cena leva o mapa direto pro lugar dela
-    if (sede && novaCentral) {
-      const c = sede.chave, obraId = c.split(':obra:')[1]
-      const OBRA_VISTA: Record<string, string> = { loja: 'loja', estac: 'estacionamento', praca: 'praca', chopp: 'chopp', estacao: 'estacao', hotel: 'hotel', metro: 'metro', onibus: 'onibus', shopping: 'shopping' }
-      sede.vista = c.endsWith(':futevolei') ? 'clube-lazer' : c.endsWith(':noitada') ? 'balada' : c.endsWith(':carreata') ? 'city-street' : obraId ? (OBRA_VISTA[obraId] ?? 'region') : c.includes(':boteco:') ? 'boteco-oswaldo' : c.endsWith(':feira') ? 'feira' : undefined
+    // Cenas reais reveladas, priorizadas; Seguir avança sem mudar calendário ou resultado.
+    const evSede=evAtual&&evAtual.season===sn&&evAtual.mgrId===youId&&evAtual.tipo==='noitada'&&(evAtual.status==='banco'?(evAtual.volta??0)>round:evAtual.status==='campo'&&evAtual.round===round)?evAtual:null
+    const ultimoSede=roundReady&&myMatch?{gf:myMatch.hId===youId?myMatch.hg:myMatch.ag,ga:myMatch.hId===youId?myMatch.ag:myMatch.hg,rival:(state.careerRivals??[]).some(r=>newestTeamName(r.team)===newestTeamName(myMatch.hId===youId?myMatch.a:myMatch.h))}:null
+    const festaSede=carreataAtiva(state,youId)
+    const fatosSede=mgrMe?fatosDoBairro(state,mgrMe,roundReady&&!!myMatch):[]
+    const chegadaIlustrada=state.sport!=='basquete'&&state.onlineMode!=='online'&&!state.co2?.espelho // 🌐 07/12: carreira online também (a cena é do aparelho)
+    const todasCenasSede=previa&&!chegadaGrande&&(!novaCentral||round>0||festaSede||chegadaIlustrada&&fatosSede.some(f=>f.acao==='contratacao'))?cenasDoBairro({
+      chegadaIlustrada,mapaDisponivel:stadiumMapAvailable,
+      viagem:copaPlaying&&myCopaTie&&copaFase&&/final/i.test(copaFase.name)?{id:`${sn}:${copaRound}:${cupLiveKey}`,adversario:myCopaTie.a.teamId===youId?myCopaTie.b.name:myCopaTie.a.name,fase:copaFase.name}:undefined,fatos:fatosSede,chave:`${state.seed}:${sn}:${round}`,carreiraKey:`${state.seed}:${youId}`,tituloId:(()=>{const t=round===0?sn-1:sn,cr=state.careerCronica?.[`m${youId}`]?.find(x=>x.t===t),intl=(state.careerInternationalHistory??[]).filter(x=>x.season===t&&(x.userClubId===youId||x.userClubId===undefined&&x.userTeam===euNome));return `${t}:${cr?.campeao??0}:${cr?.copa??0}:${cr?.sup??0}:${intl.map(x=>`${x.libertadores}-${x.champions}-${x.mundial}`).join('-')}`})(),temporada:sn,rodada:round,clube:euNome,t:tr,
+      imagens:{estadio:estadioNoite,clube:sedeClube,noite:sedeNoite,carreata:sedeCarreata,obra:sedeObra,festa:sedeBotecoFesta,triste:sedeBotecoTriste,feira:sedeFeira},
+      estreia:novaCentral&&estreiaCasa&&chegando?{estadio:estadioDoClube(euNome).nome,adversario:estreiaCasa.adv}:undefined,
+      carreata:festaSede,evento:evSede?{...evSede,club:mgrMe?.squad.find(c=>c.id===evSede.cardId)?.club,year:mgrMe?.squad.find(c=>c.id===evSede.cardId)?.year,origemRodada:evSede.round}:null,obras:obrasEmCanteiro(state.stadiums?.[youId],sn,round),ultimo:ultimoSede,
+      recorde:(()=>{const r=state.careerMemory?.[youId]?.biggest;return r&&r.season===sn&&myMatch?.m2?.partidaId===r.id&&r.gf-r.ga>=4?{id:r.id,gf:r.gf,ga:r.ga,adversario:r.opponent}:undefined})(),
+      saida:(()=>{const d=[...(state.careerTransferHistory??[])].reverse().find(d=>d.from===euNome&&d.team!==euNome&&d.season===sn&&d.round===round);return d?{nome:d.name,destino:d.team,valor:d.paid}:undefined})(),
+      vendas:(()=>{const v=state.careerLoja?.[youId]?.balanco,prev=state.careerNeighborhood?.[youId]?.sales.filter(x=>v&&x.season<v.season).at(-1);return v?{season:v.season,camisas:v.camisas,anterior:prev?.count}:undefined})(),
+      desfecho:done&&copaFinished?desfecho:null,feira:!novaCentral&&calBarra?.hoje!=null&&new Date(calBarra.hoje).getUTCDay()===6,
+    }):[]
+    const diario=state.careerNeighborhood?.[youId],scopeCena=`${state.seed}:${sn}:${round}`
+    if(cenaAtivaScopeRef.current!==scopeCena){cenaAtivaScopeRef.current=scopeCena;cenaAtivaRef.current=''}
+    const cenasSede=todasCenasSede.filter(c=>!cenasLidas.includes(c.chave)&&cenaPodeAparecer(c,diario,sn,round))
+    const sede=(reverCena?todasCenasSede[0]:todasCenasSede.find(c=>c.chave===cenaAtivaRef.current&&!cenasLidas.includes(c.chave))??cenasSede[0])??null
+    if(sede)cenaAtivaRef.current=sede.chave
+    const registrarCena=()=>{if(sede)dispatch({type:'MARK_NEIGHBORHOOD_SCENE',mgrId:youId,key:sede.chave,kind:sede.acao,group:sede.grupo})}
+    const lerCena=(_todas=false,noMapa=false)=>{
+      registrarCena();cenaAtivaRef.current=''
+      if(sede)setCenasLidas(prev=>guardarCenasLidas([...prev,sede.chave]))
+      setReverCena(false)
+      if(!noMapa&&!sede?.apresentacaoCentral)pedeVistaDoMapa('original')
     }
-    sedeVistaRef.current = tab === 'central' && sede?.vista && !chegadaGrande ? `${sede.chave}|${sede.vista}` : ''
+    sedeVistaRef.current = tab === 'central' && sede?.vista && !sede.apresentacaoCentral && !chegadaGrande ? `${sede.chave}|${pedidoCena(sede.vista,sede.chave,sede.acao,reverCena,false,sede.ator)}` : ''
     const sedeNoMapa = (vista?: string) => {
-      if (vista) pedeVistaDoMapa(vista)
+      if (vista&&sede){lerCena(false,true);pedeVistaDoMapa(pedidoCena(vista,sede.chave,sede.acao,false,false,sede.ator))}
       if (fluxoCentral) setDaCentral(true) // 🧭 no mapa aparece o "← Voltar pra Central"
       setClubeSub('estadio'); escolheAba('estadio')
       setTimeout(() => (document.querySelector('[data-voltar-central]') ?? document.querySelector('[data-presidencia-complexo-carreira]'))?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400)
     }
-    return <CentralCarreira direta={centralDireta} avisos={avisosCentral.length ? avisosCentral[0] : undefined} sede={sede} sedeJanela={sede?.vista && !chegadaGrande ? <VagaDoMapa /> : undefined} onSedeMapa={sedeNoMapa} onClubDestination={target=>{setTab('estadio');setClubeSub(target==='agencia'&&!agenciaOk?'escritorio':target)}} janela={round >= 33 && !state.co2 && !state.roomId && state.onlineMode !== 'online'} janelaNova={jnOn} coletiva={coletivaCentral} seasonNo={sn} round={round} divName={DIV_NAME[myDiv]} youId={youId} euNome={euNome} proximo={compProximo ?? (compPalco ? null : proximoCentral)} palco={compPalco} formas={centralFormas} giro={compGiro ?? giro}
+    const rivalMatch=posJogoPendente&&myMatch?{casa:myMatch.h,fora:myMatch.a}:compProximo??(compPalco?null:proximoCentral)
+    const rivalNome=rivalMatch?(rivalMatch.casa===euNome?rivalMatch.fora:rivalMatch.casa):''
+    const rivalHistory=(rivaisDaCarreira.includes(rivalNome)||coletivaSave.arquirrival===rivalNome)?careerRivalStory(state.careerMemory?.[youId],rivalNome,euNome,state.careerTransferHistory):null
+    const moments=careerMoments(state,youId,done&&copaFinished)
+    if(done&&copaFinished&&desfecho&&(desfecho.tipo==='acesso'||desfecho.tipo==='campeao'&&desfecho.de!==desfecho.para))moments.unshift({id:`acesso:${sn}`,title:[`Acesso para ${desfecho.para}!`,`Promotion to ${desfecho.para}!`],detail:[`${euNome} · Temporada ${sn}`,`${euNome} · Season ${sn}`]})
+    const momentos=mgrMe&&moments.length?<details className="ll-central-card" style={{gridColumn:'1/-1',background:'#F4ECD6',color:INK,padding:14}} data-career-share-moments><summary style={{...OSWALD,cursor:'pointer',fontWeight:800}}>{tr('📤 MOMENTOS PARA COMPARTILHAR','📤 MOMENTS TO SHARE')}</summary><p style={{fontSize:12}}>{tr('Registros da sua carreira. A imagem mostra este momento e o elenco atual. Escolha o aplicativo ou baixe a imagem.','Your career records. The image shows this moment and the current squad. Choose an app or download the image.')}</p>{moments.slice(0,4).map(moment=><div key={moment.id} data-career-share-moment={moment.id}><b style={OSWALD}>{tr(...moment.title)}</b><ShareElencoBtn moment={moment} mgr={mgrMe} col={myCol} xi={myXI as WonCard[]} xiIds={myXIids} goals={golsTemporada} divName={DIV_NAME[myDiv]} tablePos={minhaPos} seasonNo={sn} coins={state.careerCoins?.[youId]??0} titles={Object.values(state.careerHonors?.[`m${youId}`]??{}).reduce((a,b)=>a+(b??0),0)}/></div>)}</details>:null
+    return <CentralCarreira rivalHistory={rivalHistory} momentos={momentos} pendingDecision={!!eventoPendente||criseTrava||(halfMode&&!halftimeDone&&(halftimeOpen||roundReady))||(penMode&&!penaltyDone&&(penaltyOpen||roundReady))||(round===0&&!decisoesOk&&!copaPlaying)} onSedeRever={todasCenasSede.some(c=>cenasLidas.includes(c.chave)||diario?.seen.some(v=>v.id===c.chave))?()=>{
+      try{localStorage.removeItem('esc-sede-fechada')}catch{}
+      if(todasCenasSede[0].apresentacaoCentral)repetirCenaCentral(todasCenasSede[0].chave);else{pedeVistaDoMapa('original');prepararRepeticaoCena(todasCenasSede[0].chave)}setReverCena(true)
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{const el=Array.from(document.querySelectorAll('[data-neighborhood-preview]')).find(el=>el.getClientRects().length>0);el?.closest('.ll-c-sede')?.scrollIntoView({block:'center',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}))
+    }:undefined} sedeReverAtivo={reverCena} direta={centralDireta} avisos={foraNode ?? (avisosCentral.length ? avisosCentral[0] : undefined)} sede={sede} sedeQuantidade={cenasSede.length} onSedeAssistiu={registrarCena} onSedeSeguir={()=>lerCena()} onSedePularTodos={()=>lerCena(true)} sedeJanela={sede?.vista && !sede.apresentacaoCentral && !chegadaGrande ? <VagaDoMapa /> : undefined} onSedeMapa={sedeNoMapa} onClubDestination={target=>{setTab('estadio');setClubeSub(target==='agencia'&&!agenciaOk?'escritorio':target)}} janela={round >= 33 && !state.co2 && !state.roomId && state.onlineMode !== 'online'} janelaNova={jnOn} coletiva={coletivaCentral} seasonNo={sn} round={round} divName={DIV_NAME[myDiv]} youId={youId} euNome={euNome} proximo={compProximo ?? (compPalco ? null : proximoCentral)} palco={compPalco} formas={centralFormas} giro={compGiro ?? giro}
       preTemporada={novaCentral && round === 0 && !seasonOver && !copaPlaying ? {
         master: masterOk ? (masterBrandAtual?.name ?? tr('assinado', 'signed')) : null,
         travado: !decisoesOk,
       } : null}
-      tabela={minha.map(t => ({ name: t.name, pts: t.pts, you: t.you }))} jornal={jornal} mercado={{ negocios, maisCaro }} onMercado={mercadoOn ? () => escolheAba('mercado') : undefined} agenda={agenda} agendaVelha={novaCentral ? null : agendaVelha} botao={botao} onTab={escolheAba} salvar={salvarNuvem}
+      posJogo={posJogoPendente?{round,tabela:postTable.table.map(t=>({name:t.name,pts:t.pts,you:t.you})),fase:postTable.phase,onContinue:()=>{if(coletivaOpen){abreColetiva(()=>setPosJogoVisto(posJogoChave));return}setPosJogoVisto(posJogoChave);if(state.co2)escolheAba('jogos')/* 🌐 na carreira online o próximo passo (PRONTO/rodada da turma) mora em Jogos */}}:undefined}
+      tabelaComp={(() => { // 🏟️ 05/12: durante o estadual a Central mostrava a tabela do Brasileirão zerada
+        if (!(round === 0 && estadualCalc && (estadualOn || estadualRetoma > 0)) || (estadualOn && copaFase?.name === SUPERCOPA_REI)) return undefined
+        const ate = estadualOn ? copaRound - (supercopaRei ? 1 : 0) + (copaPos >= copaFaseTotal ? 1 : 0) : estadualRetoma
+        const { rows } = classificacaoGruposAoVivo(estadualCalc.rounds, Math.max(0, ate))
+        return rows.some(r => r.j > 0) ? { titulo: nomeEstadual, linhas: rows.map(r => ({ name: r.time, pts: r.pts, you: r.you })) } : undefined
+      })()}
+      tabela={minha.map(t => ({ name: t.name, pts: t.pts, you: t.you }))} jornal={jornal} onDeal={name=>{setDealFocus(name);escolheAba('mercado')}} mercado={{ negocios, maisCaro }} onMercado={mercadoOn ? () => {setDealFocus(undefined);escolheAba('mercado')} : undefined} agenda={agenda} agendaVelha={novaCentral ? null : agendaVelha} botao={botao} onTab={escolheAba} salvar={state.co2 ? undefined : salvarNuvem /* 🌐 05/12: a carreira online salva sozinha — a faixa 'ainda não foi salva na nuvem' contradizia isso */}
       rankGlobal={null /* 26/10 (Diego: *"tire o rank global da central, deixe na aba do rank"*) */}
       copaChave={copaChaveCentral} copaArtilheiros={copaArtCentral} fotoLendas={fotoLendas}
-      semana={calOn && calFase === 'dias' ? calBarra?.proxCard : undefined} raioX={compProximo || compPalco || estreiaEstadual ? null : raioX} />
+      semana={calOn && calFase === 'dias' ? calBarra?.proxCard : undefined} raioX={compProximo&&myCopaTie?(()=>{const t=myCopaTie.a.teamId===youId?myCopaTie.b:myCopaTie.a;const f=formacaoAtual({formation:t.formation??'4-3-3'});return {nome:t.name,formacao:f.rotulo,estilo:ESTILO_ROTULO[f.estilo],historicoIndisponivel:true,top:t.xi.filter(c=>!c.fake).slice().sort((a,b)=>(b.lo+b.hi)-(a.lo+a.hi)).slice(0,3).map(c=>({nome:c.name,club:c.club,year:c.year,fame:c.fame})),cansaco:null}})():compProximo||compPalco||estreiaEstadual?null:raioX} />
   }
-  const abrirDestinoNoMapa=(target:DestinoClubeMapa)=>setClubeSub(target==='agencia'&&!agenciaOk?'escritorio':target==='loja'&&!lojaLib?'estrutura':target)
+  const abrirDestinoNoMapa=(target:DestinoClubeMapa)=>(state.co2&&target==='negocios')?undefined /* 🚫 28/11: carreira online sem SAF, nem o painel */:setClubeSub(target==='agencia'&&!agenciaOk?'escritorio':target==='loja'&&!lojaLib?'estrutura':target)
   const PainelResidencia=mapaComoClube?ResidenciaClube:PresidenciaClube
   const museuDisponivel=mapaComoClube && state.sport!=='basquete'
-  const temPainelClube = clubeSub==='negocios'&&mapaComoClube||clubeSub==='estrutura'&&mapaComoClube||clubeSub==='museu'&&museuDisponivel|| clubeSub==='arena'&&mapaComoClube||clubeSub==='veiculos'&&mapaComoClube|| clubeSub==='financas'||clubeSub==='patrocinio'||clubeSub==='loja'&&lojaLib||clubeSub==='agencia'&&agenciaOk||clubeSub==='escritorio'&&!agenciaOk||clubeSub==='presidencia'&&(presidentAvailable||privateCareer&&PRESIDENT_ROOM_RELEASED)
+  const temPainelClube = clubeSub==='negocios'&&mapaComoClube&&!state.co2||clubeSub==='estrutura'&&mapaComoClube||clubeSub==='museu'&&museuDisponivel|| clubeSub==='arena'&&mapaComoClube||clubeSub==='veiculos'&&mapaComoClube|| clubeSub==='financas'||clubeSub==='patrocinio'||clubeSub==='loja'&&lojaLib||clubeSub==='agencia'&&agenciaOk||clubeSub==='escritorio'&&!agenciaOk||clubeSub==='presidencia'&&(presidentAvailable||privateCareer&&PRESIDENT_ROOM_RELEASED)
   // Preserve the one map instance while the existing club screens open above it.
   // Existing purchases keep their rules; the optional museum has its own action.
   // Navigating never runs a match.
@@ -13595,6 +14389,13 @@ export function PyramidSeasonScreen() {
     context: { ...stadiumMatch, tituloDivisao: divFesta }, officialTeams: [myMatch.h, myMatch.a], minute: 93, period: 2, homeScore: myMatch.hg, awayScore: myMatch.ag, paused: true, finished: true,
     homeColor: myMatch.hId === youId ? myCol.solid : colors?.[myMatch.hId]?.solid ?? '#3A7CA5', awayColor: myMatch.aId === youId ? myCol.solid : colors?.[myMatch.aId]?.solid ?? '#C2452F' } : undefined
   const mapaDoClube = !presidentPending && stadiumMapAvailable ? <DiaDoEstadio clubId={youId} day={{division:me?.div??state.careerDivision??undefined,support:torcidaPct,rain:chuvaHoje,...lotacaoHoje}}><><PresidenciaEstadioCamera onReady={api=>{clubeMapaApi.current=api;setMapaProntoN(n=>n+1);if(import.meta.env.DEV){const w=window as unknown as {__mapaApi?:unknown;__mapaReady?:number};w.__mapaApi=api;w.__mapaReady=(w.__mapaReady??0)+1}}} onOpenClub={mapaComoClube?abrirDestinoNoMapa:undefined} homeClubId={youId} career={{key:`${state.seed}:${state.seasonNo??1}:${youId}`,state,mgrId:youId,cidade:{ultimoJogo:roundReady&&myMatch?{gf:myMatch.hId===youId?myMatch.hg:myMatch.ag,ga:myMatch.hId===youId?myMatch.ag:myMatch.hg}:null,cor:myCol.solid,cor2:myCol.light,...(calBarra?{dia:calBarra.hoje,...(calBarra.hora!==undefined?{hora:calBarra.hora}:{})}:{})},...(chegadaProx?{agenda:chegadaProx,arrivalTeams:(preJogoCidade??(chegadaGrande?preJogoAba:null))?.arrivalTeams,journeyPhase:'arrival' as const}:{}),replayMatch:(done||roundReady)&&myMatch?.m2&&stadiumMatch?{state:{context:{...stadiumMatch,home:myMatch.m2.casa.map((c,i)=>({id:String(i),name:c.name,pos:c.pos??'',fake:c.fake})),away:myMatch.m2.fora.map((c,i)=>({id:String(i),name:c.name,pos:c.pos??'',fake:c.fake}))},officialInput:myMatch.m2,officialTeams:[myMatch.h,myMatch.a],minute:0,homeScore:0,awayScore:0,paused:false,finished:false,homeColor:myMatch.hId===youId?myCol.solid:colors?.[myMatch.hId]?.solid??'#3A7CA5',awayColor:myMatch.aId===youId?myCol.solid:colors?.[myMatch.aId]?.solid??'#C2452F'},goals:myMatch.goals,minuteMs:Math.max(400,roundMs*.82)/93}:undefined,day:{division:me?.div??state.careerDivision??'V',support:torcidaPct,rain:chuvaHoje,...lotacaoHoje},...(festaTitulo?{festaTitulo}:{})}} stadium={state.stadiums?.[youId]} onRoof={closed=>dispatch({type:'PRESIDENCY_ROOF',mgrId:youId,closed})}/></></DiaDoEstadio> : undefined
+  const renderEventoPendente=()=>{
+    if(!eventoPendente)return null
+    const evMgr=state.managers.find(m=>m.id===eventoPendente.mgrId);if(!evMgr)return null
+    const ids=lineupAt(careerLineup,evMgr.id,round,evMgr.squad,evMgr.formation).map(c=>c.id)
+    const escalaOk=escalaIntegraPreparo(ids,evMgr.squad,evMgr.formation),resolvido=escalaSemLesionado(eventoPendente,ids,evMgr.squad,evMgr.formation),reservas=reservasDoEvento(eventoPendente,ids,evMgr.squad)
+    return <div data-evento-preparo style={{scrollMarginTop:90}}><p style={{...OSWALD,fontWeight:800,fontSize:12,background:INK,color:'#F4ECD6',padding:'7px 10px',borderRadius:10}}>{(eventoPendente.momento==='partida'?tr('Após a lesão · prepare o próximo jogo no Elenco','After the injury · prepare the next match in Squad'):tr('Antes da partida · resolva o desfalque no Elenco','Before kickoff · settle the absence in Squad'))} · {evMgr.teamName}</p>{!escalaOk?<><p role="alert">{tr('Complete a escalação com 11 jogadores nas posições da formação antes de confirmar. Use Formação e Comissão e base aqui no Elenco.','Complete the lineup with 11 players in the formation’s positions before confirming. Use Formation and Staff and academy here in Squad.')}</p>{tab!=='elenco'&&/* 🚪 01/12 (Tricolor do Arruda preso na Central): esta janela cobre a tela toda — sem este botão não havia saída pro Elenco */<button type="button" data-evento-ir-elenco onClick={()=>escolheAba('elenco')} style={{...OSWALD,display:'block',width:'100%',marginTop:10,padding:'11px 12px',border:`3px solid ${INK}`,borderRadius:12,background:GOLD,color:INK,boxShadow:`3px 3px 0 ${INK}`,fontWeight:900,fontSize:14,textTransform:'uppercase',cursor:'pointer'}}>{tr('🧩 Abrir o Elenco e completar a escalação','🧩 Open Squad and complete the lineup')}</button>}</>:!reservas.length&&eventoPendente.criaOptions&&!resolvido?<EventoSemReservaBanner ev={eventoPendente} onEscolher={nome=>dispatch({type:'EVENTO_DECIDE_CRIA',nome,xi:ids})} onCampo={eventoPendente.tipo==='noitada'?()=>dispatch({type:'EVENTO_DECIDE',escolha:'campo',xi:ids}):undefined}/>:<EventoBanner ev={eventoPendente} resolvido={resolvido} reservas={reservas} onDecide={(escolha,subId)=>dispatch({type:'EVENTO_DECIDE',escolha,subId,xi:ids})}/>}</div>
+  }
   const renderEstruturaDoClube=(insidePanel=false,business=false)=> (
           <>
             {/* 🤝 Patrocínio por aposta (05/08): a ESCOLHA acontece no banner de início
@@ -13602,7 +14403,7 @@ export function PyramidSeasonScreen() {
                 🏗️ ESTRUTURA (Agência 2.0, ordem aprovada pelo Diego): o DESENHO do
                 estádio continua a primeira coisa visível (sagrado) → patrocínio →
                 agência. Então aqui o patrocínio só aparece ANTES no jogo clássico. */}
-            <StadiumTab clubPage={mapaComoClube?(business?'business':insidePanel?'works':'map'):undefined} atalhos={mapaComoClube&&!insidePanel&&!business?(obra,pronto)=><AtalhosDoClube onSelect={abrirDestinoNoMapa} obra={obra} pronto={pronto} contratos={!masterAtivo(state.careerMaster?.[youId], state.seasonNo ?? 1)}/>:undefined} initialSection={insidePanel?'extras':undefined} museumImprovement={museuDisponivel?<MuseuMelhoria state={state} mgrId={youId} onOpen={()=>setClubeSub('museu')}/>:undefined} presidencyView={insidePanel?undefined:presidentPending?<EstadioCarregando/>:stadiumMapAvailable?<VagaDoMapa/>:undefined} cinematic={privateCareer} st={state.stadiums?.[youId]} coins={state.careerCoins?.[youId] ?? 0} medicoOn={!!state.agenciaOn} divClube={(state.careerPlacements?.[`m${youId}`] ?? state.careerDivision ?? 'V') as string}
+            <StadiumTab nomeReal={state.oficial && !estadioDoClube(state.oficial.clube).inventado ? estadioDoClube(state.oficial.clube).nome : undefined} clubPage={mapaComoClube?(business?'business':insidePanel?'works':'map'):undefined} atalhos={mapaComoClube&&!insidePanel&&!business?(obra,pronto)=><AtalhosDoClube compact={visualV2} museum={museuDisponivel} onSelect={abrirDestinoNoMapa} obra={obra} pronto={pronto} contratos={!masterAtivo(state.careerMaster?.[youId], state.seasonNo ?? 1)}/>:undefined} initialSection={insidePanel?'extras':undefined} museumImprovement={museuDisponivel?<MuseuMelhoria state={state} mgrId={youId} onOpen={()=>setClubeSub('museu')}/>:undefined} presidencyView={insidePanel?undefined:presidentPending?<EstadioCarregando/>:stadiumMapAvailable?<VagaDoMapa/>:undefined} cinematic={privateCareer} st={state.stadiums?.[youId]} coins={state.careerCoins?.[youId] ?? 0} medicoOn={!!state.agenciaOn} divClube={(state.careerPlacements?.[`m${youId}`] ?? state.careerDivision ?? 'V') as string}
               onInvest={sec => dispatch({ type: 'STADIUM_INVEST', mgrId: youId, sector: sec })}
               onBuild={e => dispatch({ type: 'STADIUM_BUILD', mgrId: youId, ext: e })}
               onInvestParking={stadiumMapAvailable&&PRESIDENCY_PARKING_STAGES_RELEASED?expectedStage=>dispatch({type:'STADIUM_PARKING_INVEST',mgrId:youId,expectedStage}):undefined}
@@ -13622,7 +14423,7 @@ export function PyramidSeasonScreen() {
                 for (const d of DIVS) { const i = tables[d].findIndex(t => t.name === fn); if (i >= 0) return { div: d, pos: i + 1 } }
                 return null
               })()}
-              onBuyFilial={team => dispatch({ type: 'BUY_FILIAL', team, mgrId: youId, pagante: saf2Pagante })}
+              onBuyFilial={state.co2 ? undefined /* 🔒 28/11: SAF fechada na carreira online (empréstimo mudaria o time da máquina só neste aparelho) */ : team => dispatch({ type: 'BUY_FILIAL', team, mgrId: youId, pagante: saf2Pagante })}
               onSellFilial={saf2Ui ? undefined : () => dispatch({ type: 'SELL_FILIAL', mgrId: youId })}
               filialSale={myFilial && !saf2Ui ? filialSaleValue(state, myFilial) : undefined}
               saf2={saf2Ui ? {
@@ -13821,16 +14622,114 @@ export function PyramidSeasonScreen() {
   const copaEsperaEscolha = tab === 'jogos' && copaSegura && escolha2d !== chaveCopa
   // 🧭 21/11: a escolha vale pra UM jogo — a chave é exata (antes a escolha da Copa da quarta liberava também a Liga do domingo)
   const aguardaCentral = tab === 'jogos' && fluxoCentral && ((calOn && calFase === 'dias' && escolha2d !== `${calSn}:${round}:${copaPendente ? 'c' : 'l'}`) || (copaSegura && escolha2d !== chaveCopa))
+  const cabecalhoCompeticao = () => {
+          const supercopaFase = copaFase?.name === 'Supercopa'
+          const playoffFase = copaFase?.name === PLAYOFF_B || ehPaginaEstadual(copaFase?.name) // 🇧🇷 playoff da B e 🏟️ estadual usam a esteira das copas, mas têm a cara da liga
+          const estadualFase = ehPaginaEstadual(copaFase?.name)
+          const libFase = copaPlaying && ehPaginaConmebol(copaFase?.name), sulaFase = copaPlaying && ehPaginaSula(copaFase?.name), interFase = copaPlaying && ehPaginaInter(copaFase?.name)
+          const bg = !copaPlaying || playoffFase || libFase ? INK : supercopaFase ? SUPERCOPA_HOLO : copaBrOk ? COPA_BR_HOLO : `linear-gradient(100deg,${COPA_LEG_GREEN},#0a1f13)`
+          const reiFase = copaFase?.name === SUPERCOPA_REI
+          const label = interFase ? '🌐 Copa Intercontinental' : sulaFase ? '🌎 Sul-Americana' : libFase ? '🏆 Libertadores' : reiFase ? '🏆 Supercopa Rei' : estadualFase ? (ehPaginaNordeste(copaFase?.name) ? `🌵 ${NOME_NORDESTE}` : `🏟️ ${nomeEstadual}`) : playoffFase ? '⚽ Brasileirão · Série B' : supercopaFase ? '🏆🔵 Supercopa Legends' : copaBrOk ? (state.oficial ? '🏆🇧🇷 Copa do Brasil' : '🏆🇧🇷 Copa do Brasil Legends') : '🏆 Copa Legends'
+          const sub = interFase ? tr(`Copa Intercontinental da FIFA ${2025 + (state.seasonNo ?? 1)} · formato real: Dérbi das Américas, Copa Challenger e final contra o campeão da Europa, tudo em jogo único`, `FIFA Intercontinental Cup ${2025 + (state.seasonNo ?? 1)} · real format: Derby of the Americas, Challenger Cup and the final against the European champion, all one-off`) : sulaFase ? tr(`Sul-Americana ${2025 + (state.seasonNo ?? 1)} · formato real: 1ª fase por país, 8 grupos de 4, playoff com os 3ºs da Libertadores, mata-mata em ida e volta e final única`, `Sudamericana ${2025 + (state.seasonNo ?? 1)} · real format: 1st round by country, 8 groups of 4, play-off vs Libertadores 3rd places, two-legged knockouts and a one-off final`) : libFase ? tr(`Libertadores ${2025 + (state.seasonNo ?? 1)} · formato real: 3 fases prévias, 8 grupos de 4, mata-mata em ida e volta e final única`, `Libertadores ${2025 + (state.seasonNo ?? 1)} · real format: 3 qualifying rounds, 8 groups of 4, two-legged knockouts and a one-off final`) : reiFase ? tr('Campeão brasileiro × campeão da Copa do Brasil · jogo único', 'Brazilian champion × Copa do Brasil winner · one-off') : estadualFase ? (ehPaginaNordeste(copaFase?.name) ? tr(`Copa do Nordeste ${2025 + (state.seasonNo ?? 1)} · formato real: 4 grupos de 5 cruzados, quartas em jogo único, semi e final em ida e volta`, `Copa do Nordeste ${2025 + (state.seasonNo ?? 1)} · real format: 4 crossed groups of 5, one-leg quarter-finals, two-leg semis and final`) : tr(`Estadual ${2025 + (state.seasonNo ?? 1)} · abre a temporada; depois vem a Série`, `State league ${2025 + (state.seasonNo ?? 1)} · opens the season; the Série comes next`)) : playoffFase ? tr('3º×6º e 4º×5º · empate no agregado: passa a melhor campanha · os 2 vencedores sobem', '3rd×6th and 4th×5th · level on aggregate: better league finish goes through · both winners go up') : supercopaFase ? tr('Campeão da Liga × Campeão da Copa do Brasil', 'League champion × Copa do Brasil champion') : copaBrOk ? (state.oficial ? tr('126 clubes · formato real: 1ª a 4ª fase em jogo único, depois ida e volta, final em jogo único', '126 clubs · real format: rounds 1–4 one-off, then two legs, one-off final') : tr('100 clubes · mata-mata puro, sem grupos', '100 clubs · pure knockout, no groups')) : tr('Os 4 melhores de cada série (A·B·C·D) no mata-mata', 'The top 4 of each division (A·B·C·D) in a knockout')
+          const artClass = !privateCareer ? '' : !copaPlaying || playoffFase ? ' ll25-career-league' : supercopaFase ? ' ll25-career-super' : copaBrOk ? ' ll25-career-copa-br' : ' ll25-career-copa'
+          // 🌎 CAMPANHA INTERNACIONAL NA TELA (Diego 02/10: *"nada a ver ficar aparecendo a Série
+          // A"*): o cabeçalho fixo vira o da Libertadores/Champions/Mundial, com a fase — igual
+          // ao da Copa do Brasil quando ela está rolando.
+          if (privateCareer && intlNoAr && (tab === 'jogos' || tab === 'tabelas' || tab === 'ranking')) {
+            const t = topoInternacional(intlCampaign, state.seasonNo)
+            return <CareerCompetitionStage compact={visualV2} kind={t.kind} title={t.titulo} phase={t.fase} detail={t.detalhe} status={t.status}>
+              <div className="ll29-summary"><span>{torcidaFace(torcidaPct)} {tr('Torcida', 'Fans')} <b>{torcidaPct}%</b><br/><small>{torcidaHist.map(h=>motivoTorcida(h.motivo)).join(' · ')}</small></span><progress max={100} value={torcidaPct}/><span>{me ? `${ordinal(me.pos)} · ${DIV_NAME[me.div]}` : ''}</span><CoinsBadge coins={state.careerCoins?.[youId] ?? 0}/></div>
+            </CareerCompetitionStage>
+          }
+          if (privateCareer && (tab === 'jogos' || tab === 'tabelas' || tab === 'ranking')) return <CareerCompetitionStage compact={visualV2}
+            varzea={me?.div === 'V'}
+            kind={interFase ? 'mundial' : libFase ? 'liberta' : !copaPlaying || playoffFase ? 'league' : supercopaFase ? 'super' : copaBrOk ? 'brasil' : 'copa'}
+            title={`${calBarra?.selo && tab === 'jogos' ? `${calBarra.selo.toUpperCase()} · ` : ''}${tr('TEMPORADA', 'SEASON')} ${state.seasonNo} · ${copaPlaying ? label : state.oficial ? 'BRASILEIRÃO' : 'LIGA LEGENDS'}`}
+            phase={copaPlaying ? copaFaseName : `${me ? DIV_NAME[me.div] : tr('Liga', 'League')} · ${done ? tr('Encerrada', 'Over') : faseOficialAgora ? `${faseOficialAgora.fase} · ${tr('jogo', 'match')} ${faseOficialAgora.n}/${faseOficialAgora.total}` : tr('Rodada ', 'Round ')+round+'/38'}`}
+            detail={copaPlaying ? `${copaFase?.ties.length ?? 0} ${(copaFase?.ties.length ?? 0) === 1 ? tr('confronto', 'tie') : tr('confrontos', 'ties')} · ${copaNLegs === 1 ? tr('jogo único', 'one-off') : tr('ida e volta', 'two legs')} · ${sub}` : ''}
+            status={copaPlaying ? copaPos >= copaFaseTotal ? (copaFase?.ties[0]?.liga ? tr('Rodada encerrada · confira os resultados e a tabela', 'Round over · check the results and the table') : tr('Fase encerrada · confira os resultados e os pênaltis', 'Round over · check the results and the penalties')) : tr('Bola rolando · acompanhe os confrontos', 'Ball rolling · follow the ties') : done ? tr('Confira a edição de encerramento', 'Check the closing edition') : round===0 ? tr('Tudo pronto para a primeira rodada', 'All set for the first round') : revealed >= round ? tr('Resultados revelados', 'Results revealed') : co2Pausado ? tr('⏸ Pausado pelo dono', '⏸ Paused by the owner') : tr('Bola rolando', 'Ball rolling')}>
+            <div className="ll29-summary"><span>{torcidaFace(torcidaPct)} {tr('Torcida', 'Fans')} <b>{torcidaPct}%</b><br/><small>{torcidaHist.map(h=>motivoTorcida(h.motivo)).join(' · ')}</small></span><progress max={100} value={torcidaPct}/><span>{me ? `${ordinal(me.pos)} · ${DIV_NAME[me.div]}` : ''}</span><CoinsBadge coins={state.careerCoins?.[youId] ?? 0}/></div>
+            {copaPlaying && !playoffFase && !libFase && <CareerCompetitionHelp kind={supercopaFase ? 'super' : copaBrOk ? 'brasil' : 'copa'}/>}
+          </CareerCompetitionStage>
+          return (
+        <div className={privateCareer ? `ll25-career-hero${artClass}` : undefined} style={{ ...box(bg), position: 'relative', overflow: 'hidden', color: '#fff', marginBottom: 8 }}>
+          {copaPlaying && <CopaLegSheen />}
+          {/* 🔒 COMPACTO (Diego 19/09, só na prévia da conta dele — `privateCareer`):
+              *"esse header me parece que está muito grande, poderia diminuir um cadinho"*.
+              Rodada e divisão na MESMA linha, torcida numa linha só com o histórico ao
+              lado. Nada some. Fora da prévia, o cabeçalho é o de sempre. */}
+          <div style={{ padding: privateCareer ? '9px 12px 6px' : '12px 14px 15px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8, position: 'relative', zIndex: 2 }}>
+            <div style={{ minWidth: 0 }}>
+              {/* 🏷️ (16/08) o campeonato de pontos corridos ganhou nome próprio
+                  no topo — "Liga Legends" — pra dar par com a Copa do Brasil
+                  Legends. A divisão desce pra linha de baixo (mesmo lugar onde
+                  a Copa mostra o formato da fase). */}
+              {/* 🔒 na prévia: uma linha só (sem quebrar em cima da rodada) e um respiro
+                  entre ela e a "Rodada N" — ele achou colada demais (19/09) */}
+              <div style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: privateCareer ? 1.1 : 1.5, textTransform: 'uppercase', color: GOLD, ...(privateCareer ? { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', marginBottom: 5 } : null) }}>{tr('Temporada', 'Season')} {state.seasonNo} · {copaPlaying ? label : state.oficial ? '⚽ Brasileirão' : '⚽ Liga Legends'}</div>
+              <div style={{ ...OSWALD, fontWeight: 800, fontSize: privateCareer ? 17 : 18, marginTop: 2, lineHeight: 1 }}>{copaPlaying ? copaFaseName : done ? tr('Encerrada', 'Over') : round === 0 ? tr('Começando…', 'Starting…') : faseOficialAgora ? <>{faseOficialAgora.fase} · {tr('jogo', 'match')} <b style={{ fontSize: privateCareer ? 20 : 21 }}>{faseOficialAgora.n}</b><span style={{ fontSize: 12, opacity: 0.5, fontWeight: 700 }}> / {faseOficialAgora.total}</span></> : <>{tr('Rodada', 'Round')} <b style={{ fontSize: privateCareer ? 20 : 21 }}>{round}</b><span style={{ fontSize: 12, opacity: 0.5, fontWeight: 700 }}> / 38</span></>}{privateCareer && !copaPlaying && me ? <span style={{ fontSize: 12, opacity: 0.75, fontWeight: 600 }}> · {DIV_NAME[me.div]}</span> : null}</div>
+              {!(privateCareer && !copaPlaying) && <div style={{ fontSize: 9, fontWeight: 700, color: 'rgba(255,255,255,.7)', marginTop: 4, lineHeight: 1.3 }}>{copaPlaying ? `${sub} · ${copaNLegs === 1 ? tr('jogo único', 'one-off') : tr('ida e volta', 'two legs')}` : me ? DIV_NAME[me.div] : ''}</div>}
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexShrink: 0 }}>
+              {!done && me && <span style={{ fontWeight: 800, fontSize: 12, ...OSWALD, border: '2px solid rgba(255,255,255,0.25)', borderRadius: 999, padding: '3px 9px', whiteSpace: 'nowrap' }}>{me.pos === 1 ? '🥇' : '🏅'} {ordinal(me.pos)}</span>}
+              <CoinsBadge coins={state.careerCoins?.[youId] ?? 0} />
+            </div>
+          </div>
+          {/* 🎪 TORCIDÔMETRO (Diego 11/08): status do TIME, não do jogador — fica
+              aqui no cabeçalho do clube, junto do escudo/nome/dinheiro. Sobe/desce
+              pela colocação final de cada temporada (nunca desconta o fixo do
+              estádio, só dá bônus por cima quando tá alto). */}
+          {privateCareer ? (
+            <div style={{ padding: '0 12px 10px', display: 'flex', alignItems: 'center', gap: 6, position: 'relative', zIndex: 2 }}>
+              <span style={{ fontSize: 15, lineHeight: 1 }}>{torcidaFace(torcidaPct)}</span>
+              <span style={{ fontSize: 8, fontWeight: 800, letterSpacing: .5, textTransform: 'uppercase', color: 'rgba(255,255,255,.55)' }}>{tr('Torcida', 'Fans')}</span>
+              <div style={{ flex: 1, minWidth: 40, height: 5, borderRadius: 4, background: 'rgba(255,255,255,.15)', overflow: 'hidden' }}><div style={{ height: '100%', width: `${torcidaPct}%`, background: torcidaCor(torcidaPct) }} /></div>
+              <span style={{ fontWeight: 900, fontSize: 12, ...OSWALD }}>{torcidaPct}%</span>
+              {torcidaHist.length > 0 && <span style={{ fontSize: 8, fontWeight: 700, color: 'rgba(255,255,255,.5)', whiteSpace: 'nowrap' }}>{torcidaHist.map(h => motivoTorcida(h.motivo).replace(/ lugar/g, '')).join(' · ')}</span>}
+            </div>
+          ) : (
+          <div style={{ padding: '0 14px 12px', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ fontSize: 20, lineHeight: 1 }}>{torcidaFace(torcidaPct)}</span>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: 8.5, fontWeight: 800, letterSpacing: .5, textTransform: 'uppercase', color: 'rgba(255,255,255,.5)' }}>{tr('Torcida', 'Fans')}</div>
+              <div style={{ height: 6, borderRadius: 4, background: 'rgba(255,255,255,.15)', overflow: 'hidden', marginTop: 2 }}><div style={{ height: '100%', width: `${torcidaPct}%`, background: torcidaCor(torcidaPct) }} /></div>
+            </div>
+            <span style={{ fontWeight: 900, fontSize: 13, ...OSWALD }}>{torcidaPct}%</span>
+          </div>
+          )}
+          {/* 🎪 histórico sutil: SÓ o motivo do humor da torcida (Diego 12/08: tirar o
+              ±número pra não parecer "lucro" — a renda agora vem da lotação, não daqui).
+              Ex.: "20º lugar · caiu de divisão". Texto bem discreto, é rodapé. */}
+          {!privateCareer && torcidaHist.length > 0 && (
+            <p style={{ padding: '0 14px 12px', margin: 0, marginTop: -8, fontSize: 8.5, fontWeight: 700, color: 'rgba(255,255,255,.5)' }}>
+              {torcidaHist.map(h => motivoTorcida(h.motivo)).join('  ·  ')}
+            </p>
+          )}
+          {/* progresso da temporada: trilho ESCURO visível de ponta a ponta (não
+              é mais um risquinho solto — lê como barra que está começando) */}
+          {!done && <div style={{ position: 'absolute', left: 0, bottom: 0, height: 6, width: '100%', background: '#2b2721' }}><div style={{ height: '100%', minWidth: 3, width: `${Math.min(100, Math.round(round / 38 * 100))}%`, background: `linear-gradient(90deg, ${GOLD}, #ffde5c)` }} /></div>}
+        </div>
+          )
+  }
   const areaVista = aguardaCentral ? 'tabela' : visualArea
   return (
     <CareerVisualProvider enabled={visualV2}>
+    <PublicaEstadioCtx.Provider value={!fluxoCentral||jogo3d||!!pend3d}>
     <RitmoCampoProvider enabled={presidentAvailable&&state.onlineMode!=='online'} speed={state.simSpeed??1} onSet={speed=>dispatch({type:'SET_SIM_SPEED',speed})}>
     <MapaGuardado mapa={mapaDoClube}>
-    <div className={`palco tela-cheia${privateCareer ? ` ll25-career ll29-career ll25-tab-${tab} ll25-clube-${clubeSub}` : ''}${visualV2 ? ` cv2-root cv2-career cv2-view-${tab}${areaVista === 'tabela' ? ' cv2-focus-table' : ''}` : ''}`} style={{ background: '#F4ECD6', color: INK }}>
+    <div className={`palco tela-cheia${privateCareer ? ` ll25-career ll29-career ll25-tab-${tab} ll25-clube-${clubeSub}` : ''}${visualV2 ? ` cv2-root cv2-career cv2-view-${tab}${areaVista === 'tabela' ? ' cv2-focus-table' : ''}${subAberto&&subPossivel&&tab==='jogos'?' cv2-substitution-open':''}` : ''}`} style={{ background: '#F4ECD6', color: INK }}>
+      {lesaoAguarda&&lesaoCarta&&lesaoPlayers?.some(c=>c.id===lesaoCarta.id)&&dadosSub&&<LesaoAoVivo key={`${lesaoJogo?.season}:${lesaoJogo?.round}`} card={lesaoCarta} minute={minutoJogo} used={dadosSub.feitas.length} players={lesaoPlayers} reservas={dadosSub.reservas.filter(c=>c.pos===lesaoCarta.pos)} onConfirm={(entra,keeper)=>{
+        if(!liveInput)return
+        if(partidaAoVivo.active)partidaAoVivo.send([{sai:lesaoCarta.id,...(entra?{entra}:{}),injury:true,...(keeper?{emergencyKeeper:keeper}:{})}])
+        else dispatch({type:'SET_AO_VIVO',mgrId:youId,round:curMatchIdx,initial:liveInput,aoVivo:[...aoVivoMeu,{t:Math.max(lesaoJogo!.minute*90/93,instanteDaTroca(round,minutoJogo)),sai:lesaoCarta.id,entra,injury:true,emergencyKeeper:keeper}]})
+        setSubAberto(false)
+      }}/>}
+      {onlinePartida.active&&Object.keys(onlinePartida.game?.clinica??{}).length>0&&!onlinePartida.clinica&&<p role="status">{tr('Partida pausada: outro clube está substituindo um jogador machucado.','Match paused: another club is replacing an injured player.')}</p>}
       {visualV2 && <CareerBrand club={state.managers[state.youIdx]?.teamName ?? ''} />}
       <PremioSemana />{/* 🏆 prêmio do top 3 do Ranking da Semana (17/10) */}
+      <PremioDivCarreira />{/* 🏆📊 moedas do top 4 do Ranking por divisões (11/12, testers) */}
       <DepositoPix />{/* 🏦 moedas compradas na Loja pra ESTA carreira caem sozinhas (15/10) */}
-      {barraOn && cabFora && !faixaCalAqui && (
+      {!visualV2 && barraOn && cabFora && !faixaCalAqui && (
         <FaixaCarr temporada={state.seasonNo ?? 1} div={me ? DIV_NAME[me.div] : ''} pos={!done && me ? me.pos : undefined}
           coins={Math.round(state.careerCoins?.[youId] ?? 0)} cor={myCol.solid}
           texto={done ? tr('Encerrada', 'Over') : round === 0 ? tr('Começando…', 'Starting…') : `${tr('Rodada', 'Round')} ${round}/38`} />
@@ -13899,6 +14798,7 @@ export function PyramidSeasonScreen() {
         {salaImprensaOpen && me && <SalaImprensa save={coletivaSave} clube={me.team} onClose={() => setSalaImprensaOpen(false)} rivais={rivaisDaCarreira} podeTrocar={round === 0}
           onTrocar={team => dispatch({ type: 'COLETIVA_ARQUIRRIVAL', mgrId: youId, team, temporada: sn })} />}
         <SocioBaraoBanner />
+        {visualV2 && tab !== 'jogos' && <CareerHeading hideBalance={mapaComoClube&&tab==='estadio'} chip={mapaComoClube&&tab==='estadio'&&!state.oficial} club={state.managers[state.youIdx]?.teamName ?? ''} season={state.seasonNo ?? 1} division={me ? DIV_NAME[me.div] : ''} balance={state.careerCoins?.[youId] ?? 0} title={tab === 'central' ? tr('Central da carreira', 'Career hub') : tab === 'mercado' ? tr('🛒 Mercado', '🛒 Market') : tab === 'elenco' ? tr('Elenco e escalação', 'Squad and lineup') : tab === 'ranking' ? tr('Rankings da carreira', 'Career rankings') : mapaComoClube?tr('Seu clube','Your club'):tr('Mapa do clube', 'Club map')} />}
         {calBarra?.barra}
         {/* 🖥️ `ll-cx-lado` / `ll-cx-aba` (01/10): só CAIXAS pro desktop — no celular são
             divs sem estilo nenhum (layout idêntico). No monitor viram as duas colunas:
@@ -13906,7 +14806,7 @@ export function PyramidSeasonScreen() {
         {/* 18/11: a dica "Seu primeiro jogo, sem complicação" saiu da Central nova — a lista "Antes da estreia" faz esse papel */}
         {!novaCentral && visualV2 && tab==='jogos' && !done && round<=1 && <CareerAuctionHint stage="partida"/>}
         {visualV2 && tab === 'jogos' && !done && round > 0 && !aguardaCentral && <nav className="cv2-match-tabs" aria-label={tr('Acompanhar a competição','Follow the competition')}><button type="button" aria-pressed={visualArea==='partida'} onClick={()=>setVisualArea('partida')}>{tr('Partida','Match')}</button><button type="button" aria-pressed={visualArea==='tabela'} onClick={()=>setVisualArea('tabela')}>{tr('Classificação e outros jogos','Standings and other matches')}</button></nav>}
-        {visualV2 && tab !== 'jogos' && <CareerHeading hideBalance={mapaComoClube&&tab==='estadio'} chip={mapaComoClube&&tab==='estadio'&&!state.oficial} club={state.managers[state.youIdx]?.teamName ?? ''} season={state.seasonNo ?? 1} division={me ? DIV_NAME[me.div] : ''} balance={state.careerCoins?.[youId] ?? 0} title={tab === 'central' ? tr('Central da carreira', 'Career hub') : tab === 'mercado' ? tr('🛒 Mercado', '🛒 Market') : tab === 'elenco' ? tr('Elenco e escalação', 'Squad and lineup') : tab === 'ranking' ? tr('Rankings da carreira', 'Career rankings') : mapaComoClube?tr('Seu clube','Your club'):tr('Mapa do clube', 'Club map')} />}
+        {visualV2&&tab==='jogos'&&areaVista==='tabela'&&<div className="cv2-table-stage">{cabecalhoCompeticao()}</div>}
         {mapaComoClube&&tab!=='jogos'&&done&&<PendenciaDaTemporada checking={!intlAuthReady&&!!intlPendente} international={!!intlPendente} world={!!mundoPendente} onGames={()=>escolheAba('jogos')}/>}
         {/* 🧭 19/11: quem veio da Central pro mapa (acontecimento ou jogo em 3D) volta com UM toque */}
         {tab === 'estadio' && cadeadoMapa && !hasManual && <div data-cadeado-mapa><ManualLockButton /></div>}
@@ -13917,7 +14817,7 @@ export function PyramidSeasonScreen() {
           const p3 = pend3d
           // 🧯 22/11: causo, lesão ou crise seguram a rodada? o toque NÃO gasta a escolha do 3D (antes o ▶ sumia e o jogo não começava):
           // leva pra aba Jogos, onde o aviso aparece pra resolver; depois é só escolher o 3D de novo na Central.
-          if (p3.tipo !== 'copa' && !p3.chave?.endsWith(':c') && (criseTrava || eventoPendente || maybeEvento())) { escolheAba('jogos'); return }
+          if (p3.tipo !== 'copa' && !p3.chave?.endsWith(':c') && (criseTrava || checarPreparo())) { if(criseTrava)escolheAba('jogos');return }
           setPend3d(null); setJogo3d(true)
           viu3d.current = true
           if (p3.tipo === 'estreia') { if (!maybeEvento()) dispatch({ type: 'PLAY_ROUND' }) } else if (p3.tipo === 'copa') setCopaOk(p3.chave); else { setJogoOk(p3.chave); if (!p3.chave.endsWith(':c')) avancarRodada(true) /* 🧭 21/11: a escolha do 3D vale pra ESTE jogo */ }
@@ -13935,95 +14835,7 @@ export function PyramidSeasonScreen() {
             é o único lugar sempre visível, então é aqui que precisa ficar claro
             em qual fase/competição a pessoa está (Diego 16/08: "não sabe aonde
             que ela entrou"). */}
-        {(() => {
-          const supercopaFase = copaFase?.name === 'Supercopa'
-          const playoffFase = copaFase?.name === PLAYOFF_B || ehPaginaEstadual(copaFase?.name) // 🇧🇷 playoff da B e 🏟️ estadual usam a esteira das copas, mas têm a cara da liga
-          const estadualFase = ehPaginaEstadual(copaFase?.name)
-          const libFase = copaPlaying && ehPaginaConmebol(copaFase?.name), sulaFase = copaPlaying && ehPaginaSula(copaFase?.name), interFase = copaPlaying && ehPaginaInter(copaFase?.name)
-          const bg = !copaPlaying || playoffFase || libFase ? INK : supercopaFase ? SUPERCOPA_HOLO : copaBrOk ? COPA_BR_HOLO : `linear-gradient(100deg,${COPA_LEG_GREEN},#0a1f13)`
-          const reiFase = copaFase?.name === SUPERCOPA_REI
-          const label = interFase ? '🌐 Copa Intercontinental' : sulaFase ? '🌎 Sul-Americana' : libFase ? '🏆 Libertadores' : reiFase ? '🏆 Supercopa Rei' : estadualFase ? `🏟️ ${nomeEstadual}` : playoffFase ? '⚽ Brasileirão · Série B' : supercopaFase ? '🏆🔵 Supercopa Legends' : copaBrOk ? (state.oficial ? '🏆🇧🇷 Copa do Brasil' : '🏆🇧🇷 Copa do Brasil Legends') : '🏆 Copa Legends'
-          const sub = interFase ? tr(`Copa Intercontinental da FIFA ${2025 + (state.seasonNo ?? 1)} · formato real: Dérbi das Américas, Copa Challenger e final contra o campeão da Europa, tudo em jogo único`, `FIFA Intercontinental Cup ${2025 + (state.seasonNo ?? 1)} · real format: Derby of the Americas, Challenger Cup and the final against the European champion, all one-off`) : sulaFase ? tr(`Sul-Americana ${2025 + (state.seasonNo ?? 1)} · formato real: 1ª fase por país, 8 grupos de 4, playoff com os 3ºs da Libertadores, mata-mata em ida e volta e final única`, `Sudamericana ${2025 + (state.seasonNo ?? 1)} · real format: 1st round by country, 8 groups of 4, play-off vs Libertadores 3rd places, two-legged knockouts and a one-off final`) : libFase ? tr(`Libertadores ${2025 + (state.seasonNo ?? 1)} · formato real: 3 fases prévias, 8 grupos de 4, mata-mata em ida e volta e final única`, `Libertadores ${2025 + (state.seasonNo ?? 1)} · real format: 3 qualifying rounds, 8 groups of 4, two-legged knockouts and a one-off final`) : reiFase ? tr('Campeão brasileiro × campeão da Copa do Brasil · jogo único', 'Brazilian champion × Copa do Brasil winner · one-off') : estadualFase ? tr(`Estadual ${2025 + (state.seasonNo ?? 1)} · abre a temporada; depois vem a Série`, `State league ${2025 + (state.seasonNo ?? 1)} · opens the season; the Série comes next`) : playoffFase ? tr('3º×6º e 4º×5º · empate no agregado: passa a melhor campanha · os 2 vencedores sobem', '3rd×6th and 4th×5th · level on aggregate: better league finish goes through · both winners go up') : supercopaFase ? tr('Campeão da Liga × Campeão da Copa do Brasil', 'League champion × Copa do Brasil champion') : copaBrOk ? (state.oficial ? tr('126 clubes · formato real: 1ª a 4ª fase em jogo único, depois ida e volta, final em jogo único', '126 clubs · real format: rounds 1–4 one-off, then two legs, one-off final') : tr('100 clubes · mata-mata puro, sem grupos', '100 clubs · pure knockout, no groups')) : tr('Os 4 melhores de cada série (A·B·C·D) no mata-mata', 'The top 4 of each division (A·B·C·D) in a knockout')
-          const artClass = !privateCareer ? '' : !copaPlaying || playoffFase ? ' ll25-career-league' : supercopaFase ? ' ll25-career-super' : copaBrOk ? ' ll25-career-copa-br' : ' ll25-career-copa'
-          // 🌎 CAMPANHA INTERNACIONAL NA TELA (Diego 02/10: *"nada a ver ficar aparecendo a Série
-          // A"*): o cabeçalho fixo vira o da Libertadores/Champions/Mundial, com a fase — igual
-          // ao da Copa do Brasil quando ela está rolando.
-          if (privateCareer && intlNoAr && (tab === 'jogos' || tab === 'tabelas' || tab === 'ranking')) {
-            const t = topoInternacional(intlCampaign, state.seasonNo)
-            return <CareerCompetitionStage kind={t.kind} title={t.titulo} phase={t.fase} detail={t.detalhe} status={t.status}>
-              <div className="ll29-summary"><span>{torcidaFace(torcidaPct)} {tr('Torcida', 'Fans')} <b>{torcidaPct}%</b><br/><small>{torcidaHist.map(h=>motivoTorcida(h.motivo)).join(' · ')}</small></span><progress max={100} value={torcidaPct}/><span>{me ? `${ordinal(me.pos)} · ${DIV_NAME[me.div]}` : ''}</span><CoinsBadge coins={state.careerCoins?.[youId] ?? 0}/></div>
-            </CareerCompetitionStage>
-          }
-          if (privateCareer && (tab === 'jogos' || tab === 'tabelas' || tab === 'ranking')) return <CareerCompetitionStage
-            varzea={me?.div === 'V'}
-            kind={interFase ? 'mundial' : libFase ? 'liberta' : !copaPlaying || playoffFase ? 'league' : supercopaFase ? 'super' : copaBrOk ? 'brasil' : 'copa'}
-            title={`${calBarra?.selo && tab === 'jogos' ? `${calBarra.selo.toUpperCase()} · ` : ''}${tr('TEMPORADA', 'SEASON')} ${state.seasonNo} · ${copaPlaying ? label : state.oficial ? 'BRASILEIRÃO' : 'LIGA LEGENDS'}`}
-            phase={copaPlaying ? copaFaseName : `${me ? DIV_NAME[me.div] : tr('Liga', 'League')} · ${done ? tr('Encerrada', 'Over') : faseOficialAgora ? `${faseOficialAgora.fase} · ${tr('jogo', 'match')} ${faseOficialAgora.n}/${faseOficialAgora.total}` : tr('Rodada ', 'Round ')+round+'/38'}`}
-            detail={copaPlaying ? `${copaFase?.ties.length ?? 0} ${(copaFase?.ties.length ?? 0) === 1 ? tr('confronto', 'tie') : tr('confrontos', 'ties')} · ${copaNLegs === 1 ? tr('jogo único', 'one-off') : tr('ida e volta', 'two legs')} · ${sub}` : ''}
-            status={copaPlaying ? copaPos >= copaFaseTotal ? (copaFase?.ties[0]?.liga ? tr('Rodada encerrada · confira os resultados e a tabela', 'Round over · check the results and the table') : tr('Fase encerrada · confira os resultados e os pênaltis', 'Round over · check the results and the penalties')) : tr('Bola rolando · acompanhe os confrontos', 'Ball rolling · follow the ties') : done ? tr('Confira a edição de encerramento', 'Check the closing edition') : round===0 ? tr('Tudo pronto para a primeira rodada', 'All set for the first round') : revealed >= round ? tr('Resultados revelados', 'Results revealed') : tr('Bola rolando', 'Ball rolling')}>
-            <div className="ll29-summary"><span>{torcidaFace(torcidaPct)} {tr('Torcida', 'Fans')} <b>{torcidaPct}%</b><br/><small>{torcidaHist.map(h=>motivoTorcida(h.motivo)).join(' · ')}</small></span><progress max={100} value={torcidaPct}/><span>{me ? `${ordinal(me.pos)} · ${DIV_NAME[me.div]}` : ''}</span><CoinsBadge coins={state.careerCoins?.[youId] ?? 0}/></div>
-            {copaPlaying && !playoffFase && !libFase && <CareerCompetitionHelp kind={supercopaFase ? 'super' : copaBrOk ? 'brasil' : 'copa'}/>}
-          </CareerCompetitionStage>
-          return (
-        <div className={privateCareer ? `ll25-career-hero${artClass}` : undefined} style={{ ...box(bg), position: 'relative', overflow: 'hidden', color: '#fff', marginBottom: 8 }}>
-          {copaPlaying && <CopaLegSheen />}
-          {/* 🔒 COMPACTO (Diego 19/09, só na prévia da conta dele — `privateCareer`):
-              *"esse header me parece que está muito grande, poderia diminuir um cadinho"*.
-              Rodada e divisão na MESMA linha, torcida numa linha só com o histórico ao
-              lado. Nada some. Fora da prévia, o cabeçalho é o de sempre. */}
-          <div style={{ padding: privateCareer ? '9px 12px 6px' : '12px 14px 15px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8, position: 'relative', zIndex: 2 }}>
-            <div style={{ minWidth: 0 }}>
-              {/* 🏷️ (16/08) o campeonato de pontos corridos ganhou nome próprio
-                  no topo — "Liga Legends" — pra dar par com a Copa do Brasil
-                  Legends. A divisão desce pra linha de baixo (mesmo lugar onde
-                  a Copa mostra o formato da fase). */}
-              {/* 🔒 na prévia: uma linha só (sem quebrar em cima da rodada) e um respiro
-                  entre ela e a "Rodada N" — ele achou colada demais (19/09) */}
-              <div style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: privateCareer ? 1.1 : 1.5, textTransform: 'uppercase', color: GOLD, ...(privateCareer ? { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', marginBottom: 5 } : null) }}>{tr('Temporada', 'Season')} {state.seasonNo} · {copaPlaying ? label : state.oficial ? '⚽ Brasileirão' : '⚽ Liga Legends'}</div>
-              <div style={{ ...OSWALD, fontWeight: 800, fontSize: privateCareer ? 17 : 18, marginTop: 2, lineHeight: 1 }}>{copaPlaying ? copaFaseName : done ? tr('Encerrada', 'Over') : round === 0 ? tr('Começando…', 'Starting…') : faseOficialAgora ? <>{faseOficialAgora.fase} · {tr('jogo', 'match')} <b style={{ fontSize: privateCareer ? 20 : 21 }}>{faseOficialAgora.n}</b><span style={{ fontSize: 12, opacity: 0.5, fontWeight: 700 }}> / {faseOficialAgora.total}</span></> : <>{tr('Rodada', 'Round')} <b style={{ fontSize: privateCareer ? 20 : 21 }}>{round}</b><span style={{ fontSize: 12, opacity: 0.5, fontWeight: 700 }}> / 38</span></>}{privateCareer && !copaPlaying && me ? <span style={{ fontSize: 12, opacity: 0.75, fontWeight: 600 }}> · {DIV_NAME[me.div]}</span> : null}</div>
-              {!(privateCareer && !copaPlaying) && <div style={{ fontSize: 9, fontWeight: 700, color: 'rgba(255,255,255,.7)', marginTop: 4, lineHeight: 1.3 }}>{copaPlaying ? `${sub} · ${copaNLegs === 1 ? tr('jogo único', 'one-off') : tr('ida e volta', 'two legs')}` : me ? DIV_NAME[me.div] : ''}</div>}
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexShrink: 0 }}>
-              {!done && me && <span style={{ fontWeight: 800, fontSize: 12, ...OSWALD, border: '2px solid rgba(255,255,255,0.25)', borderRadius: 999, padding: '3px 9px', whiteSpace: 'nowrap' }}>{me.pos === 1 ? '🥇' : '🏅'} {ordinal(me.pos)}</span>}
-              <CoinsBadge coins={state.careerCoins?.[youId] ?? 0} />
-            </div>
-          </div>
-          {/* 🎪 TORCIDÔMETRO (Diego 11/08): status do TIME, não do jogador — fica
-              aqui no cabeçalho do clube, junto do escudo/nome/dinheiro. Sobe/desce
-              pela colocação final de cada temporada (nunca desconta o fixo do
-              estádio, só dá bônus por cima quando tá alto). */}
-          {privateCareer ? (
-            <div style={{ padding: '0 12px 10px', display: 'flex', alignItems: 'center', gap: 6, position: 'relative', zIndex: 2 }}>
-              <span style={{ fontSize: 15, lineHeight: 1 }}>{torcidaFace(torcidaPct)}</span>
-              <span style={{ fontSize: 8, fontWeight: 800, letterSpacing: .5, textTransform: 'uppercase', color: 'rgba(255,255,255,.55)' }}>{tr('Torcida', 'Fans')}</span>
-              <div style={{ flex: 1, minWidth: 40, height: 5, borderRadius: 4, background: 'rgba(255,255,255,.15)', overflow: 'hidden' }}><div style={{ height: '100%', width: `${torcidaPct}%`, background: torcidaCor(torcidaPct) }} /></div>
-              <span style={{ fontWeight: 900, fontSize: 12, ...OSWALD }}>{torcidaPct}%</span>
-              {torcidaHist.length > 0 && <span style={{ fontSize: 8, fontWeight: 700, color: 'rgba(255,255,255,.5)', whiteSpace: 'nowrap' }}>{torcidaHist.map(h => motivoTorcida(h.motivo).replace(/ lugar/g, '')).join(' · ')}</span>}
-            </div>
-          ) : (
-          <div style={{ padding: '0 14px 12px', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontSize: 20, lineHeight: 1 }}>{torcidaFace(torcidaPct)}</span>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 8.5, fontWeight: 800, letterSpacing: .5, textTransform: 'uppercase', color: 'rgba(255,255,255,.5)' }}>{tr('Torcida', 'Fans')}</div>
-              <div style={{ height: 6, borderRadius: 4, background: 'rgba(255,255,255,.15)', overflow: 'hidden', marginTop: 2 }}><div style={{ height: '100%', width: `${torcidaPct}%`, background: torcidaCor(torcidaPct) }} /></div>
-            </div>
-            <span style={{ fontWeight: 900, fontSize: 13, ...OSWALD }}>{torcidaPct}%</span>
-          </div>
-          )}
-          {/* 🎪 histórico sutil: SÓ o motivo do humor da torcida (Diego 12/08: tirar o
-              ±número pra não parecer "lucro" — a renda agora vem da lotação, não daqui).
-              Ex.: "20º lugar · caiu de divisão". Texto bem discreto, é rodapé. */}
-          {!privateCareer && torcidaHist.length > 0 && (
-            <p style={{ padding: '0 14px 12px', margin: 0, marginTop: -8, fontSize: 8.5, fontWeight: 700, color: 'rgba(255,255,255,.5)' }}>
-              {torcidaHist.map(h => motivoTorcida(h.motivo)).join('  ·  ')}
-            </p>
-          )}
-          {/* progresso da temporada: trilho ESCURO visível de ponta a ponta (não
-              é mais um risquinho solto — lê como barra que está começando) */}
-          {!done && <div style={{ position: 'absolute', left: 0, bottom: 0, height: 6, width: '100%', background: '#2b2721' }}><div style={{ height: '100%', minWidth: 3, width: `${Math.min(100, Math.round(round / 38 * 100))}%`, background: `linear-gradient(90deg, ${GOLD}, #ffde5c)` }} /></div>}
-        </div>
-          )
-        })()}
+        {(!visualV2||areaVista!=='tabela')&&cabecalhoCompeticao()}
         {/* 🪜 sentinela invisível: quando ela sai da tela (a pessoa rolou pra baixo
             do cabeçalho preto), a faixa fina gruda no topo. Custa 1px. */}
         {barraOn && <div ref={cabRef} style={{ height: 1, marginTop: -1 }} aria-hidden />}
@@ -14154,7 +14966,10 @@ export function PyramidSeasonScreen() {
           squad={(state.managers[state.youIdx]?.squad ?? []) as WonCard[]} choices={intlChoices} priority={intlPriority} campaign={intlCampaign} history={intlHistory}
           onStart={campaign => dispatch({ type: 'START_INTERNATIONAL_CAMPAIGN', campaign })}
           onAdvance={() => dispatch({ type: 'ADVANCE_INTERNATIONAL_CAMPAIGN' })}
-          onFinish={entry => dispatch({ type: 'FINISH_INTERNATIONAL_CAMPAIGN', entry })} topoGrande={privateCareer && intlNoAr} />}
+          onFinish={entry => dispatch({ type: 'FINISH_INTERNATIONAL_CAMPAIGN', entry })} topoGrande={privateCareer && intlNoAr}
+          co2={intlCo2 ? { ...intlCo2, comanda: !!state.co2?.comanda, meuId: youId,
+            onEscolha: (e: Co2IntlEscolha) => dispatch({ type: 'CO2_INTL_ESCOLHA', escolha: e }),
+            onPular: intlDaAuto } : undefined} />}
         {/* 📰 PASSO 1: a NOTÍCIA. Primeiro o jornal, que é o que a cabeça quer saber. */}
         {copaFinished && me && (!roteiroOn || fimPasso === 1) && (
           <SeasonJornal privateVisual={privateCareer} me={me} tables={tables} copa={copaBase} oficial={state.oficial && desfecho ? { tipo: desfecho.tipo, para: desfecho.para, playoff: !!playoffB } : undefined} divTop={divTop} seasonNo={state.seasonNo} brasil={copaBrOk}
@@ -14173,8 +14988,8 @@ export function PyramidSeasonScreen() {
             artilheiros={top5Jornal.artilheiros}
             garcons={top5Jornal.garcons}
             artilheirosDoAno={artilheirosDoAno}
-            /* 🌍 Copa do Mundo Legends: mural é save PRÓPRIO (fora do estado), começa
-               na temporada 100 e repete de 10 em 10 — só aparece se ELA terminou nesta
+            /* 🌍 Copa do Mundo Legends: mural é save PRÓPRIO (fora do estado);
+               o calendário das carreiras é de quatro temporadas — só aparece se ELA terminou nesta
                temporada exata (pedido do Diego 05/08). */
             mundial={(() => {
               if (state.seed == null) return undefined
@@ -14232,7 +15047,8 @@ export function PyramidSeasonScreen() {
             <button type="button" aria-label={tr('Fechar', 'Close')} onClick={() => { fechaAviso(pm.chave); setPremiosFechados(v => [...v, pm.chave]) }} style={{ background: '#fff', border: `2.5px solid ${INK}`, borderRadius: 10, fontWeight: 900, padding: '4px 9px', cursor: 'pointer' }}>✕</button>
           </div>
         ))}
-        {!done && !copaPlaying && !(calOn && calFase === 'dias') && myMatch && me && <AbaixoDosGolsCtx.Provider value={jogoTabela && tab === 'jogos' ? (subAberto && subPossivel ? painelSub('embaixo') : <><ManualChipPlacar /><div style={{ background: '#F4ECD6', border: `3px solid ${INK}`, borderRadius: 14, padding: '2px 10px 10px', margin: '8px 0' }}>{subPossivel && campo2d && <BotaoSubstituir usadas={dadosSub?.feitas.length ?? 0} onClick={() => setSubAberto(true)} />}{taticaBotoes}</div></>) : null}><PlacarQueEncolhe pausado={pausaCentral || subAberto} stadiumMatch={copaPlaying?undefined:stadiumMatch} onMinuteChange={privateCareer ? reportMinute : undefined} m={myMatch} youName={me.team} col={myCol} colors={colors} roundKey={round} roundMs={roundMs} pauseAtHalf={halfMode} onReachHalf={() => setHalftimeOpen(true)} resumeHalf={halftimeDone} topo={topoMini} escondido={sagrado} onEncolheu={marcaEncolhido} /></AbaixoDosGolsCtx.Provider>}
+        {tab==='jogos'&&retomandoDecisoes&&<p data-live-replay-status role="status" style={{fontSize:13,padding:'8px 10px',borderRadius:10,background:'#F4ECD6',color:INK}}>{tr(`Retomando a partida salva. Você poderá mudar o time de novo aos ${Math.ceil(retomarDecisoesAte)}′.`,`Resuming your saved match. You can change the team again at ${Math.ceil(retomarDecisoesAte)}′.`)}</p>}
+        {!done && !copaPlaying && !(calOn && calFase === 'dias') && myMatch && me && <AbaixoDosGolsCtx.Provider value={(jogoTabela||onlinePartida.active) && tab === 'jogos' ? (subAberto && subPossivel ? painelSub('embaixo') : <><ManualChipPlacar /><div style={{ background: '#F4ECD6', border: `3px solid ${INK}`, borderRadius: 14, padding: '2px 10px 10px', margin: '8px 0' }}>{subPossivel ? <div className={visualV2?'cv2-match-actions':undefined}><BotaoSubstituir pausa={!onlinePartida.active||onlinePartida.paused} usadas={dadosSub?.feitas.length ?? 0} onClick={() => setSubAberto(true)} />{visualV2&&<button type="button" onClick={()=>setSubAberto(true)}>⚔️ {tr('Táticas','Tactics')}</button>}{!visualV2&&taticaBotoes}</div> : taticaBotoes}</div></>) : null}><PlacarQueEncolhe displayMinute={onlinePartida.active ? Math.floor(onlinePartida.minute) : undefined} pausado={onlinePartida.active ? onlinePartida.paused : pausaCentral || subAberto} stadiumMatch={copaPlaying?undefined:stadiumMatch} onMinuteChange={privateCareer ? reportMinute : undefined} m={myMatch} youName={me.team} col={myCol} colors={colors} roundKey={round} roundMs={roundMs} pauseAtHalf={halfMode} onReachHalf={() => setHalftimeOpen(true)} resumeHalf={halftimeDone} topo={topoMini} escondido={sagrado} onEncolheu={marcaEncolhido} /></AbaixoDosGolsCtx.Provider>}
         {/* 🚨 FILA DE AVISOS (Diego 14/08): quando bate mais de um aviso "que some
             quando resolve" na mesma hora (evento de jogador + crise financeira +
             contrato de TV, por exemplo), mostra UM POR VEZ com contador — em vez
@@ -14256,22 +15072,7 @@ export function PyramidSeasonScreen() {
           // escolha. Elenco/XI vêm do clube DO EVENTO (ev.mgrId): se o técnico
           // trocar de clube (multiclube) com o banner aberto, a decisão segue no
           // clube certo.
-          if (eventoPendente) fila.push({
-            key: 'evento', render: () => {
-              const evMgr = state.managers.find(m => m.id === eventoPendente.mgrId)
-              if (!evMgr) return null
-              const evXI = lineupAt(careerLineup, eventoPendente.mgrId, round, evMgr.squad, evMgr.formation)
-              const evXIids = new Set(evXI.map(c => c.id))
-              if (eventoPendente.criaOptions) {
-                return <EventoSemReservaBanner ev={eventoPendente}
-                  onEscolher={nome => dispatch({ type: 'EVENTO_DECIDE_CRIA', nome, xi: evXI.map(c => c.id) })}
-                  onCampo={eventoPendente.tipo === 'noitada' ? () => dispatch({ type: 'EVENTO_DECIDE', escolha: 'campo', xi: evXI.map(c => c.id) }) : undefined} />
-              }
-              return <EventoBanner ev={eventoPendente}
-                reservas={evMgr.squad.filter(c => c.pos === eventoPendente.pos && !evXIids.has(c.id))}
-                onDecide={(escolha, subId) => dispatch({ type: 'EVENTO_DECIDE', escolha, subId, xi: evXI.map(c => c.id) })} />
-            },
-          })
+          if(eventoPendente&&tab!=='elenco')fila.push({key:'evento',render:renderEventoPendente})
           // 🚨 CRISE FINANCEIRA: o melhor jogador do elenco avisa que vai embora
           // (caixa cruzou uma barreira nova de -500) — trava até o técnico
           // escolher quem entra no lugar, de graça.
@@ -14404,7 +15205,6 @@ export function PyramidSeasonScreen() {
         )}
         {/* 🔁 BANNER DO INTERVALO (carreira offline, toggle "só no intervalo"): pausa
             aos 45' e deixa mexer no 2º tempo. Enquanto aberto, a rodada não anda. */}
-        {subAberto && subPossivel && tab === 'estadio' && painelSub('janela') /* 🔁 23/11: no 3D o painel é a janela de baixo, por cima do mapa pausado */}
         {halftimeOpen && halfMode && mgrMe && myMatch && me && (() => {
           const iAmHome = myMatch.h === me.team
           const g1 = myMatch.goals.filter(g => g.min <= 45)
@@ -14474,11 +15274,12 @@ export function PyramidSeasonScreen() {
                     {/* 🏆 1 — MASTER: sem contrato = os 4 papéis; com contrato = a faixa
                         de leitura (que não é passo, é só informação). */}
                     <span data-passos-virada style={{ display: 'block', scrollMarginTop: 70 }} />
-                    <MasterBanner semCopa={!!state.oficial} cinematic={privateCareer} div={me.div} seasonNo={sn}
-                      contrato={state.careerMaster?.[youId]} passo={p('master')} seed={state.seed} mgrId={youId} intl={masterIntlAberto(sn, state.onlineMode === 'online')}
+                    {/* 📱 05/12: contrato já assinado é só INFORMAÇÃO — some quando o estadual começa, senão a faixa empurra o jogo pra baixo no celular */}
+                    {!(masterAtivo(state.careerMaster?.[youId], sn) && (estadualOn || estadualRetoma > 0 || copaPlaying)) && <MasterBanner semCopa={!!state.oficial} cinematic={privateCareer} div={me.div} seasonNo={sn}
+                      contrato={state.careerMaster?.[youId]} passo={p('master')} seed={state.seed} mgrId={youId} intl={masterIntlAberto(sn, state.onlineMode === 'online', !!state.oficial, intlT1 || !!state.co2)}
                       onPick={brandId => dispatch({ type: 'SET_MASTER', brandId, mgrId: youId })}
                       onRenovar={() => dispatch({ type: 'MASTER_RENOVAR', mgrId: youId })}
-                      onMercado={() => dispatch({ type: 'MASTER_MERCADO', mgrId: youId })} />
+                      onMercado={() => dispatch({ type: 'MASTER_MERCADO', mgrId: youId })} />}
                     {/* 👟 3 — FORNECEDOR, no mesmo escritório do Master. E SOME depois de
                         fechado: *"depois não fica info na home mais, ali é só pra tomar as
                         decisões"*. */}
@@ -14565,12 +15366,13 @@ export function PyramidSeasonScreen() {
         )}
         {/* COPA ao vivo: SEU jogo fica no MESMO lugar do placar da liga (em cima
             das abas) — suave, quase não muda o layout. Só quando você está na fase. */}
-        {copaPlaying && myCopaTie && !copaSegura && <MyCopaMatch pensOrcamento={state.onlineMode === 'online' && copaPenMs ? copaPenMs / 1000 : undefined} onPenaltiesComplete={concluiuPensCampo} pausado={pausaCentral||pausaFesta} onFieldMinute={copaCampo?reportMinuteCopaCampo:undefined} stadiumContext={presidentAvailable?{id:`${seasonSeed}:copa:${copaRound}:${copaFase?.name}`,stadiums:state.stadiums,calendar:{seasonKey:`${state.seed}:${state.seasonNo??1}`,previousMatchdays:38,phaseMatchdays:diasDasFasesCopaComplexo(copa?.rounds??[]),phaseIndex:copaRound}}:undefined} final={privateCareer && (copaFase?.name === 'Final' || copaFase?.name === 'Supercopa')} tie={myCopaTie} pos={copaPos} phase={copaRound} colors={colors} safName={safTeamName} myColor={myCol.solid} simSpeed={speedFactor} legMs={copaLegMs}
+        {copaPlaying && myCopaTie && !copaSegura && <MyCopaMatch pensOrcamento={state.onlineMode === 'online' && copaPenMs ? copaPenMs / 1000 : undefined} onPenaltiesComplete={concluiuPensCampo} pausado={onlineCopa.active?onlineCopa.paused:pausaCentral||pausaFesta||subAberto} onFieldMinute={!state.co2&&copaCampo?reportMinuteCopaCampo:undefined} stadiumContext={presidentAvailable&&!state.co2?{id:`${seasonSeed}:copa:${copaRound}:${copaFase?.name}`,stadiums:state.stadiums,calendar:{seasonKey:`${state.seed}:${state.seasonNo??1}`,previousMatchdays:38,phaseMatchdays:diasDasFasesCopaComplexo(copa?.rounds??[]),phaseIndex:copaRound}}:undefined} final={privateCareer && (copaFase?.name === 'Final' || copaFase?.name === 'Supercopa')} tie={myCopaTie} pos={copaPos} phase={copaRound} colors={colors} safName={safTeamName} myColor={myCol.solid} simSpeed={speedFactor} legMs={copaLegMs}
           footTint={copaFase?.name === 'Supercopa' ? { bg: '#E1EBFF', border: '#a8c2ff', holo: 0.5 } : copaBrOk ? { bg: '#DFF6E8', border: '#9adcb6', holo: 0.5 } : undefined} />}
         {/* 🏆 08/11 (Diego: *"a final deveria sempre aparecer no placar cinema ou no campo 2D… quando o usuário não tá participando"*):
             FINAL e SUPERCOPA de quem não está nelas — o mesmo placar grande/2D, neutro (sem "você"), no mesmo relógio da fase.
             Sem estádio/mapa e sem segurar o avanço (isso é só do SEU jogo). */}
-        {copaPlaying && !myCopaTie && copaFase && (copaFase.name === 'Final' || copaFase.name === 'Supercopa') && copaFase.ties.length === 1 && <MyCopaMatch neutro pausado={pausaCentral||pausaFesta} final={privateCareer} tie={copaFase.ties[0]} pos={copaPos} phase={copaRound} colors={colors} safName={safTeamName} myColor={myCol.solid} simSpeed={speedFactor} legMs={copaLegMs}
+        {copaPlaying&&myCopaTie&&subPossivel&&tab==='jogos'&&<div className="cv2-match-actions">{subAberto?painelSub('embaixo'):<><BotaoSubstituir pausa={!onlinePartida.active||onlinePartida.paused} usadas={dadosSub?.feitas.length??0} onClick={()=>setSubAberto(true)}/><button type="button" onClick={()=>setSubAberto(true)}>⚔️ {tr('Táticas','Tactics')}</button></>}</div>}
+        {copaPlaying && !myCopaTie && copaFase && (copaFase.name === 'Final' || copaFase.name === 'Supercopa') && copaFase.ties.length === 1 && <MyCopaMatch neutro pausado={pausaCentral||pausaFesta||subAberto} final={privateCareer} tie={copaFase.ties[0]} pos={copaPos} phase={copaRound} colors={colors} safName={safTeamName} myColor={myCol.solid} simSpeed={speedFactor} legMs={copaLegMs}
           footTint={copaFase.name === 'Supercopa' ? { bg: '#E1EBFF', border: '#a8c2ff', holo: 0.5 } : copaBrOk ? { bg: '#DFF6E8', border: '#9adcb6', holo: 0.5 } : undefined} />}
         {/* 🎮 mesmos controles da liga valem na COPA quando o manual está ligado:
             velocidade + Próxima fase / Pular / Modo auto. No AUTO a Copa segue
@@ -14690,15 +15492,15 @@ export function PyramidSeasonScreen() {
           const enFim = getLang() === 'en'
           // prêmio do artilheiro de cada divisão: soma no caixa do time + sobe o piso
           const sb = scorerRewards(divTop)
-          const cr = copaBrOk && copaBR ? copaBrasilRewardsAsCopaRewards(copaBR, supercopaTie) : copaRewards(copa ?? { rounds: [], champion: null, championDiv: null, vice: null, viceDiv: null, scorers: [] }) // Copa do Brasil (testers) ou Copa Legends (todo mundo)
+          const cr = copaBrOk && copaBR ? copaBrasilRewardsAsCopaRewards(copaBR, supercopaTie, !!state.oficial) : copaRewards(copa ?? { rounds: [], champion: null, championDiv: null, vice: null, viceDiv: null, scorers: [] }) // Copa do Brasil (testers) ou Copa Legends (todo mundo)
           const mrg = (a: Record<string | number, number>, b: Record<string | number, number>) => { const o = { ...a }; for (const k in b) o[k] = (o[k] ?? 0) + b[k]; return o }
-          const newPlacements = oficialEfetivo ? promocoesOficial(tables, oficialEfetivo, state.seed, clubesSemDivisao()) : computePromotions(tables)
+          const newPlacements = oficialEfetivo ? promocoesOficial(tables, oficialEfetivo, state.seed, clubesSemDivisao(), estaduaisDoAno, humanosSemDivisao) : computePromotions(tables)
           const torcDeltas = torcidaDeltas(tables, newPlacements)
           // 🎟️ OCUPAÇÃO por técnico (carreira nova): quão cheio o estádio ficou pela
           // colocação final → vira a renda (piso + construído × ocupação, no reducer).
           const stadiumOcc: Record<number, number> = {}
           const finalPos: Record<number, number> = {} // 🛍️ colocação crua, pra faixa da Loja
-          for (const d of DIVS) tables[d].forEach((t, i) => { if (t.human && t.teamId >= 0) { stadiumOcc[t.teamId] = stadiumOccupancy(i + 1, state.stadiums?.[t.teamId]); finalPos[t.teamId] = i + 1 } })
+          for (const d of DIVS) tables[d].forEach((t, i) => { if (t.human && t.teamId >= 0) { stadiumOcc[t.teamId] = stadiumOccupancy(state.oficial ? posicaoComparavel(i + 1, tables[d].length) : i + 1, state.stadiums?.[t.teamId]); finalPos[t.teamId] = i + 1 } })
           // carreira NOVA (agenciaOn) troca o bônus solto do torcidômetro pela renda de
           // ocupação; a antiga mantém o +15/+8 de sempre.
           const torcBonus = state.agenciaOn ? {} : torcidaBonusRewards(state.careerTorcida, torcDeltas, tables)
@@ -14710,7 +15512,7 @@ export function PyramidSeasonScreen() {
           const supercopaChampionKey = copaBrOk && supercopaTie ? teamKey(supercopaTie.win === 'a' ? supercopaTie.a : supercopaTie.b) : null
           // ⚽🅰️ os números da temporada VÃO JUNTO na virada: é o reducer que soma eles
           // no acumulado do jogador (`condicaoCarry`), e só ele enxerga o save.
-          const args = () => ({ golsCard: golsTemporada, assCard: assTemporada, jogosCard: jogosExtra, placements: newPlacements, rewards: mrg(mrg(mrg(seasonRewards(tables), sb.rewards), cr.rewards), torcBonus), clubRewards: mrg(mrg(mrg(state.oficial && oficialEfetivo ? clubRewardsOficial(tables, oficialEfetivo, newPlacements as Record<string, string>) : clubRewards(tables), sb.clubRewards), cr.clubRewards), botBancoOn ? premiosColocacaoBots(tables) : {}), botCarry: botCarryFim, champions: seasonChampions(tables), copaChampion: cr.championKey, supercopaChampion: supercopaChampionKey, torcidaDeltas: torcDeltas, torcidaHist: torcidaHistEntries(tables, newPlacements), stadiumOcc, finalPos, artilheiros: artilheirosDaTemporada(divTop, copaBrOk && copaBR ? null : copa, copaBrOk && copaBR ? copaBR : null, copaBrOk && copaBR ? supercopaTie : null, enFim), conquistas: conquistasDaTemporada(copaBrOk && copaBR ? null : copa, copaBrOk && copaBR ? copaBR : null, copaBrOk && copaBR ? supercopaTie : null) })
+          const args = () => ({ golsCard: golsTemporada, assCard: assTemporada, jogosCard: jogosExtra, placements: newPlacements, rewards: mrg(mrg(mrg(seasonRewards(tables), sb.rewards), cr.rewards), torcBonus), clubRewards: mrg(mrg(mrg(state.oficial && oficialEfetivo ? clubRewardsOficial(tables, oficialEfetivo, newPlacements as Record<string, string>) : clubRewards(tables), sb.clubRewards), cr.clubRewards), botBancoOn ? premiosColocacaoBots(tables) : {}), botCarry: state.oficial ? { ...botCarryFim, ...oficialEfetivo?.gasBots } : botCarryFim, champions: seasonChampions(tables), copaChampion: cr.championKey, supercopaChampion: supercopaChampionKey, torcidaDeltas: torcDeltas, torcidaHist: torcidaHistEntries(tables, newPlacements), stadiumOcc, finalPos, artilheiros: artilheirosDaTemporada(divTop, copaBrOk && copaBR ? null : copa, copaBrOk && copaBR ? copaBR : null, copaBrOk && copaBR ? supercopaTie : null, enFim), conquistas: conquistasDaTemporada(copaBrOk && copaBR ? null : copa, copaBrOk && copaBR ? copaBR : null, copaBrOk && copaBR ? supercopaTie : null) })
           const openLeilao = () => dispatch({ type: 'OPEN_RESERVE_LIST', ...args(), ...(jnOn ? { janelaNova: true } : {}) }) // 📋 21/11: na janela nova, as marcas "pôr à venda" do Mercado viram a lista do leilão (no reducer)
           // 🔒 "mesmo time" passa pela MESMA tela de contratos (reserveList) — só que
           // sem mercado/leilão depois: o jogador decide renovar/deixar ir de verdade,
@@ -14729,7 +15531,15 @@ export function PyramidSeasonScreen() {
             // ONLINE o convidado roteia AUTOMATICAMENTE pro host (mesmo cano do
             // lance de leilão), o host anota no caixa oficial e sincroniza pra sala.
             // Ninguém aperta nada: é conversa entre os celulares.
-            return <CopaMundoGate anchor={cmAncora} ciclo={cmCiclo} convite={!!state.oficial} seasonNo={state.seasonNo} seed={state.seed} top16={top16} myPos={top16.findIndex(r => r.you)} internationalCareer={intlEnabled} motor2={m2Desde != null} versaoM2={versaoComCriterios(recepcaoDesde !== undefined ? VERSAO_RECEPCAO_M2 : undefined, criteriosDaTemporada(state))}
+            // 🌍 27/11 carreira online: a Copa é UMA só pra turma (convites pela ordem do ranking, sem repetir seleção)
+            if (state.co2) return <Co2CopaMundo top={top16.map(v => ({ name: v.name, mgrId: v.mgrId ?? null }))} seasonNo={state.seasonNo ?? 1} seed={state.seed} motor2={m2Desde != null}
+              onPrize={(coins) => { for (const id of (meusNoTop.length ? meusNoTop : [principalId])) dispatch({ type: 'COPA_MUNDO_PRIZE', mgrId: id, coins }) }}
+              onCard={(c, key) => dispatch({ type: 'ADD_EMPRESARIO_CARD', mgrId: youId, key, card: { name: c.name, club: c.club, year: c.year, pos: c.pos as Sector, fame: c.fame, folk: c.folk, promessa: c.promessa } })}
+              agenciaOn={!!state.agenciaOn}
+              onArtilheiro={(nome, gols, meu) => { dispatch({ type: 'AGENCIA_COMISSAO_MUNDO', nome, gols, season: state.seasonNo ?? 1 }); if (meu) dispatch({ type: 'ARTILHEIRO_MUNDO_PREMIO', mgrId: principalId, nome, gols, season: state.seasonNo ?? 1 }) }}
+              onStats={linhas => dispatch({ type: 'COPA_MUNDO_STATS', season: state.seasonNo ?? 1, linhas })}
+              onMural={entries => dispatch({ type: 'COPA_MUNDO_MURAL_SYNC', entries })} />
+            return <CopaMundoGate muralGuardado={state.copaMundoMural} anchor={cmAncora} ciclo={cmCiclo} convite={!!state.oficial} seasonNo={state.seasonNo} seed={state.seed} top16={top16} myPos={top16.findIndex(r => r.you)} internationalCareer={intlEnabled} intlT1={intlT1} motor2={m2Desde != null} versaoM2={versaoComCriterios(recepcaoDesde !== undefined ? VERSAO_RECEPCAO_M2 : undefined, criteriosDaTemporada(state))}
               onPrize={(coins) => { for (const id of (meusNoTop.length ? meusNoTop : [principalId])) dispatch({ type: 'COPA_MUNDO_PRIZE', mgrId: id, coins }) }}
               onCard={(c, key) => dispatch({ type: 'ADD_EMPRESARIO_CARD', mgrId: youId, key, card: { name: c.name, club: c.club, year: c.year, pos: c.pos as Sector, fame: c.fame, folk: c.folk, promessa: c.promessa } })}
               agenciaOn={!!state.agenciaOn}
@@ -14931,7 +15741,7 @@ export function PyramidSeasonScreen() {
               {jnOn && confLeilao && state.managers[state.youIdx]
                 ? <ConfirmaLeilao mgr={state.managers[state.youIdx]} onIr={openLeilao} onMercado={mercadoOn ? () => { setConfLeilao(false); escolheAba('mercado') } : undefined} />
                 : <button data-leilao-fim onClick={jnOn ? () => setConfLeilao(true) : openLeilao} style={{ width: '100%', border: `3px solid ${INK}`, borderRadius: 14, padding: 13, fontWeight: 900, fontSize: 15, background: GOLD, color: INK, boxShadow: `4px 4px 0 0 ${INK}`, cursor: 'pointer', ...OSWALD, marginBottom: 9 }}>🔨 {leilaoLabel}</button>}
-              <button onClick={openMesmo} style={{ width: '100%', border: `3px solid ${INK}`, borderRadius: 14, padding: 13, fontWeight: 900, fontSize: 15, background: GREEN, color: '#fff', boxShadow: `4px 4px 0 0 ${INK}`, cursor: 'pointer', ...OSWALD }}>{tr('▶️ Mesmo time (sem leilão)', '▶️ Same team (no auction)')}</button>
+              {!state.co2 && <button onClick={openMesmo} style={{ width: '100%', border: `3px solid ${INK}`, borderRadius: 14, padding: 13, fontWeight: 900, fontSize: 15, background: GREEN, color: '#fff', boxShadow: `4px 4px 0 0 ${INK}`, cursor: 'pointer', ...OSWALD }}>{tr('▶️ Mesmo time (sem leilão)', '▶️ Same team (no auction)')}</button>}
               {(state.aVendaMercado ?? []).length > 0 && <p style={{ fontSize: 11, fontWeight: 700, color: '#7a4a00', margin: '6px 2px 0', lineHeight: 1.35, textAlign: 'center' }}>{tr(`⚠️ Você marcou ${(state.aVendaMercado ?? []).length} jogador(es) pra vender no Mercado. Sem leilão eles NÃO são vendidos nesta virada — pra vender, abra o Leilão.`, `⚠️ You marked ${(state.aVendaMercado ?? []).length} player(s) for sale in the Market. Without an auction they are NOT sold this turn — open the Auction to sell.`)}</p>}
               </>)}
             </div>
@@ -15005,12 +15815,12 @@ export function PyramidSeasonScreen() {
           ))}
         </div>
 
-        {tab === 'central' && centralOn ? <>{fluxoCentral && chegadaGrande && <>
+        {tab === 'central' && centralOn ? <>{fluxoCentral && chegadaGrande && !posJogoPendente && <>
           {/* 🧭 19/11: o acontecimento (ônibus chegando…) aparece SÓ na Central — dá pra ver ao vivo no mapa ou pular */}
           <ChegadaGrande titulo={chegadaGrande.titulo} confronto={chegadaGrande.confronto} clube={chegadaGrande.clube} onPular={() => setChegadaPulada(chegadaGrandeKey)}><VagaDoMapa /></ChegadaGrande>
           <button onClick={() => { setDaCentral(true); setClubeSub('estadio'); escolheAba('estadio'); setTimeout(() => (document.querySelector('[data-voltar-central]') ?? document.querySelector('[data-presidencia-complexo-carreira]'))?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400) }}
             style={{ width: '100%', margin: '0 0 12px', border: `3px solid ${INK}`, borderRadius: 12, padding: '10px', ...OSWALD, fontWeight: 900, fontSize: 15, textTransform: 'uppercase', background: '#F4ECD6', color: INK, boxShadow: `3px 3px 0 ${INK}`, cursor: 'pointer' }}>{tr('📍 Ver no mapa ao vivo', '📍 Watch it live on the map')}</button>
-        </>}{renderCentral()}</> : tab === 'mercado' && mercadoOn && me ? <MercadoAba mgr={state.managers[state.youIdx]} ordem={(me ? tables[me.div] ?? [] : []).map(t => t.name)} /> : tab === 'estadio' ? (
+        </>}{renderCentral()}{state.co2 && <Co2Tuiter tables={tables} matches={shown.matches} round={revealed} />}</> : tab === 'mercado' && mercadoOn && me ? <MercadoAba dealFocus={dealFocus} onClearDeal={()=>setDealFocus(undefined)} mgr={state.managers[state.youIdx]} ordem={(me ? tables[me.div] ?? [] : []).map(t => t.name)} /> : tab === 'estadio' ? (
           <>
             {/* sub-abas do Clube: 🏟️ Estádio | 💰 Finanças | 💼 Agência.
                 Agora tudo (Estádio · Finanças · Agência) vale online também,
@@ -15072,10 +15882,10 @@ export function PyramidSeasonScreen() {
                 </SubAbasGrudadas>
               )
             })()}
-            {mapaComoClube?<ClubeOrganizacao onSelect={abrirDestinoNoMapa} store={lojaLib&&hasExtra(state.stadiums?.[youId],'loja')} museum={museuDisponivel} home={presidentAvailable} balance={state.careerCoins?.[youId]??0} club={state.managers[state.youIdx]?.teamName??''}
+            {mapaComoClube?<ClubeOrganizacao semSaf={!!state.co2} onSelect={abrirDestinoNoMapa} store={lojaLib&&hasExtra(state.stadiums?.[youId],'loja')} museum={museuDisponivel} home={presidentAvailable} balance={state.careerCoins?.[youId]??0} club={state.managers[state.youIdx]?.teamName??''}
               oficial={state.oficial ? (myFilial ? { saf: tr(`Sua SAF: ${myFilial.team}`, `Your SAF: ${myFilial.team}`) } : { saf: tr('Comprar parte de outro clube · 1.500 🪙', 'Buy a stake in another club · 1,500 🪙'), safTrava: divOficialDe(state) !== 'A' || !saf2Pagante ? tr('Libera com o seu time na Série A, estádio completo e plano', 'Unlocks with your club in Série A, a complete stadium and a plan') : undefined }) : undefined} semCaixa={visualV2&&!state.oficial}>{renderEstruturaDoClube()}</ClubeOrganizacao>:!temPainelClube&&renderEstruturaDoClube()}
             <ClubeMapaPainel oficial={!!state.oficial} enabled={mapaComoClube} active={temPainelClube?clubeSub as DestinoClubeMapa:null} club={state.managers[state.youIdx]?.teamName??'Seu clube'} agency={agenciaOk} onSelect={abrirDestinoNoMapa} onClose={()=>setClubeSub('estadio')}>
-            {clubeSub==='negocios'&&mapaComoClube?renderEstruturaDoClube(true,true):clubeSub==='estrutura'&&mapaComoClube?renderEstruturaDoClube(true):clubeSub==='museu'&&museuDisponivel?<MuseuClube state={state} mgrId={youId} member={meuSocFesta} color={myCol.solid} onInvest={expectedStage=>dispatch({type:'MUSEU_INVEST',mgrId:youId,expectedStage})} onStore={()=>setClubeSub('estrutura')}/>:clubeSub==='arena'&&mapaComoClube?<ArenaConsulta/>:clubeSub==='veiculos'&&mapaComoClube?<GaragemCarreira soLoja wallet={carteiraDaCarreira(state,youId)} display={state.careerPresidency?.[youId]?.display} onBack={()=>setClubeSub('estadio')} onTrade={quote=>{if(!presidentWritesEnabled(state)||!negociarNaCarreira(state,youId,quote,true).ok)return false;dispatch({type:'PRESIDENCY_TRADE',mgrId:youId,quote,confirmed:true});return true}} onDisplay={display=>{if(!presidentWritesEnabled(state)||!exibirDuplaNaCarreira(state,youId,display).ok)return false;dispatch({type:'PRESIDENCY_DISPLAY',mgrId:youId,display});return true}}/>:clubeSub === 'presidencia' && presidentAvailable ? (
+            {clubeSub==='negocios'&&mapaComoClube&&!state.co2?renderEstruturaDoClube(true,true):clubeSub==='estrutura'&&mapaComoClube?renderEstruturaDoClube(true):clubeSub==='museu'&&museuDisponivel?<MuseuClube state={state} mgrId={youId} member={meuSocFesta} color={myCol.solid} onInvest={expectedStage=>dispatch({type:'MUSEU_INVEST',mgrId:youId,expectedStage})} onStore={()=>setClubeSub('estrutura')}/>:clubeSub==='arena'&&mapaComoClube?<ArenaConsulta/>:clubeSub==='veiculos'&&mapaComoClube?<GaragemCarreira soLoja wallet={carteiraDaCarreira(state,youId)} display={state.careerPresidency?.[youId]?.display} onBack={()=>setClubeSub('estadio')} onTrade={quote=>{if(!presidentWritesEnabled(state)||!negociarNaCarreira(state,youId,quote,true).ok)return false;dispatch({type:'PRESIDENCY_TRADE',mgrId:youId,quote,confirmed:true});return true}} onDisplay={display=>{if(!presidentWritesEnabled(state)||!exibirDuplaNaCarreira(state,youId,display).ok)return false;dispatch({type:'PRESIDENCY_DISPLAY',mgrId:youId,display});return true}}/>:clubeSub === 'presidencia' && presidentAvailable ? (
               <DiaDoEstadio clubId={youId} day={{division:me?.div??state.careerDivision??undefined,support:torcidaPct,rain:chuvaHoje,...lotacaoHoje}}><PainelResidencia onFurnitureHome={ids=>{if(!presidentWritesEnabled(state)||!organizarMoveisNaCasa(state,youId,ids).ok)return false;dispatch({type:'PRESIDENCY_FURNITURE_HOME',mgrId:youId,ids});return true}} onVadico={()=>{clubeMapaApi.current?.view('vadico');setClubeSub('veiculos')}} insideMap={mapaComoClube} onFinances={()=>setClubeSub('financas')} key={youId} state={state} mgrId={youId} member={meuSocFesta} tierColor={myCol.solid} onBack={()=>setClubeSub('estadio')} onStadium={()=>setClubeSub('estadio')} onRoof={closed=>dispatch({type:'PRESIDENCY_ROOF',mgrId:youId,closed})} onTrade={quote=>{
                 if(!presidentWritesEnabled(state)||!negociarNaCarreira(state,youId,quote,true).ok)return false
                 dispatch({type:'PRESIDENCY_TRADE',mgrId:youId,quote,confirmed:true});return true
@@ -15274,7 +16084,7 @@ export function PyramidSeasonScreen() {
             {(() => {
               const jog = rankSub === 'arti' || rankSub === 'garcons' || rankSub === 'ouro'
               const grupo = (k: string, ic: string, label: string, sub: string, on: boolean, ir: () => void) => (
-                <button key={k} onClick={ir} style={{ flex: 1, minWidth: 0, border: `3px solid ${INK}`, borderRadius: 13, padding: '7px 4px 6px', background: on ? GOLD : '#fff', color: INK, boxShadow: on ? `3px 3px 0 0 ${INK}` : `2px 2px 0 0 ${INK}`, cursor: 'pointer', textAlign: 'center', ...OSWALD }}>
+                <button className={visualV2?'cv2-rank-tab':undefined} aria-pressed={on} key={k} onClick={ir} style={{ flex: 1, minWidth: 0, border: `3px solid ${INK}`, borderRadius: 13, padding: '7px 4px 6px', background: on ? GOLD : '#fff', color: INK, boxShadow: on ? `3px 3px 0 0 ${INK}` : `2px 2px 0 0 ${INK}`, cursor: 'pointer', textAlign: 'center', ...OSWALD }}>
                   <span style={{ display: 'block', fontWeight: 900, fontSize: 13.5, textTransform: 'uppercase', lineHeight: 1.1 }}>{ic} {label}</span>
                   <span style={{ display: 'block', fontFamily: 'system-ui', fontWeight: 700, fontSize: 9, color: on ? '#5a4300' : '#7a7462', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sub}</span>
                 </button>
@@ -15289,13 +16099,14 @@ export function PyramidSeasonScreen() {
                   {jog && (
                     <div style={{ display: 'flex', gap: 6, marginTop: 7 }}>
                       {([['arti', '⚽', tr('Gols', 'Goals')], ['garcons', '🅰️', tr('Garçons', 'Assists')], ['ouro', '🥇', tr('Bola de Ouro', 'Golden Ball')]] as [typeof rankSub, string, string][]).map(([s2, ic, label]) => (
-                        <button key={s2} onClick={() => setRankSub(s2)} style={{ flex: 1, border: `2.5px solid ${INK}`, borderRadius: 11, padding: '7px 2px', fontWeight: 900, fontSize: 10.5, textTransform: 'uppercase', background: rankSub === s2 ? myCol.solid : '#fff', color: rankSub === s2 ? '#fff' : INK, boxShadow: `2px 2px 0 0 ${INK}`, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, ...OSWALD }}><span style={{ fontSize: 14 }}>{ic}</span>{label}</button>
+                        <button className={visualV2?'cv2-rank-tab':undefined} aria-pressed={rankSub===s2} key={s2} onClick={() => setRankSub(s2)} style={{ flex: 1, border: `2.5px solid ${INK}`, borderRadius: 11, padding: '7px 2px', fontWeight: 900, fontSize: 10.5, textTransform: 'uppercase', background: rankSub === s2 ? myCol.solid : '#fff', color: rankSub === s2 ? '#fff' : INK, boxShadow: `2px 2px 0 0 ${INK}`, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, ...OSWALD }}><span style={{ fontSize: 14 }}>{ic}</span>{label}</button>
                       ))}
                     </div>
                   )}
                 </div>
               )
             })()}
+            {visualV2&&!(privateCareer&&done&&copa)&&(rankSub==='arti'||rankSub==='garcons')&&<nav className="cv2-rank-scope" aria-label={tr('Séries do ranking','Ranking divisions')}><button type="button" aria-pressed={rankScope==='mine'} onClick={()=>setRankScope('mine')}>{tr('Sua série','Your division')}</button><button type="button" aria-pressed={rankScope==='all'} onClick={()=>setRankScope('all')}>{state.oficial?tr('Brasil todo','All Brazil'):tr('Todas as séries','All divisions')}</button></nav>}
             <div className="ll-rank-layout cv2-rank-layout"><div className="ll-rank-results">
             {rankSub === 'clubes' ? (
               <RankingTab tables={tables} honors={(state.careerHonors ?? {}) as Record<string, Honors>} copaHonors={state.careerCopaHonors ?? {}} supercopaHonors={state.careerSupercopaHonors ?? {}} coins={state.careerCoins ?? {}} clubCash={state.clubCash ?? {}} colors={colors} youId={youId} seasonNo={state.seasonNo} myDiv={myDiv} safTeam={safTeamName} seed={state.seed} brasil={copaBrOk} intlHistory={intlEnabled ? intlHistory : []} oficialCampeoes={state.oficial ? state.oficialCampeoes : undefined} oficialEstaduais={state.oficial ? state.oficialEstaduais : undefined} />
@@ -15303,7 +16114,7 @@ export function PyramidSeasonScreen() {
               <>
               {/* 🅰️ GARÇONS (24/08): quem DÁ o passe finalmente tem tabela. O
                  meião que ganha o campeonato sem fazer gol agora aparece. */}
-              <GarconsByDiv assists={privateCareer && done && copa ? copaAssistsShown : assistsAll} colors={colors} safTeam={safTeamName} safCol={safTeamName ? myCol : undefined}
+              <GarconsByDiv divisions={visualV2&&!(privateCareer&&done&&copa)&&rankScope==='mine'&&myDiv?[myDiv]:undefined} assists={privateCareer && done && copa ? copaAssistsShown : assistsAll} colors={colors} safTeam={safTeamName} safCol={safTeamName ? myCol : undefined}
                 title={privateCareer && done && copa ? tr('🅰️ GARÇONS · COPA', '🅰️ ASSISTS · CUP') : tr('🅰️ GARÇONS · TEMPORADA', '🅰️ ASSISTS · SEASON')} sub={privateCareer && done && copa ? tr('Assistências das fases já encerradas da Copa.', 'Assists from the Cup rounds already played.') : tr('Assistências da temporada atual — top 5 de cada série.', 'Assists this season — top 5 of each division.')}
                 foot={tr('Cerca de 3 em cada 4 gols saem de um passe; o resto é jogada individual, pênalti ou rebote.', 'About 3 in 4 goals come from a pass; the rest are solo plays, penalties or rebounds.')} />
                 {/* 🅰️ O GARÇOM DE TODOS OS TEMPOS MORA AQUI, e não na aba de gols.
@@ -15318,7 +16129,7 @@ export function PyramidSeasonScreen() {
               <BolaDeOuroBox donos={state.careerMelhorMundo} />
             ) : rankSub === 'global' ? (
               agenciaOk
-                ? <GlobalRankTab myTeamName={meMgr?.teamName ?? ''} seasonNo={state.seasonNo} careerId={state.seed} intlHistory={intlHistory} experimental={intlEnabled} />
+                ? <GlobalRankTab myTeamName={meMgr?.teamName ?? ''} seasonNo={state.seasonNo} careerId={state.seed} intlHistory={intlHistory} experimental={intlEnabled} modo={modoRankDe(state.oficial)} />
                 : <GlobalRankConvite />
             ) : (
               <>
@@ -15326,7 +16137,7 @@ export function PyramidSeasonScreen() {
                     lugar da artilharia das divisões; o "todos os tempos" fica embaixo. */}
                 {done && copa && copaScorersShown.length > 0
                   ? <ArtilhariaBox scorers={copaScorersShown} colors={colors} safTeam={safTeamName} safCol={safTeamName ? myCol : undefined} title={`${tr('🏆 ARTILHARIA', '🏆 TOP SCORERS')} · ${copaBrOk ? 'COPA DO BRASIL' : 'COPA LEGENDS'}`} sub={copaFinished ? tr('Gols do mata-mata da Copa — top 20.', 'Goals in the Cup knockout — top 20.') : tr(`Gols até ${copaRound === 0 ? 'agora' : copa.rounds[copaRound - 1].name} — atualiza a cada fase.`, `Goals up to ${copaRound === 0 ? 'now' : copa.rounds[copaRound - 1].name} — updates every round.`)} foot={tr(`🏅 O artilheiro da Copa rende +${copaBrOk ? 10 : 16} ao clube.`, `🏅 The Cup top scorer earns the club +${copaBrOk ? 10 : 16}.`)} />
-                  : <ArtilhariaByDiv scorers={scorersAll} colors={colors} safTeam={safTeamName} safCol={safTeamName ? myCol : undefined} title={tr('⚽ ARTILHARIA · TEMPORADA', '⚽ TOP SCORERS · SEASON')} sub={tr('Gols da temporada atual — top 5 de cada série.', 'Goals this season — top 5 of each division.')} foot={tr('🏅 O artilheiro de cada série rende ao clube: Várzea +6 · D +10 · C +15 · B +20 · A +30.', '🏅 Each division\'s top scorer earns the club money: Várzea +6 · D +10 · C +15 · B +20 · A +30.')} />}
+                  : <ArtilhariaByDiv divisions={visualV2&&rankScope==='mine'&&myDiv?[myDiv]:undefined} scorers={scorersAll} colors={colors} safTeam={safTeamName} safCol={safTeamName ? myCol : undefined} title={tr('⚽ ARTILHARIA · TEMPORADA', '⚽ TOP SCORERS · SEASON')} sub={visualV2&&rankScope==='mine'?tr('Gols da temporada atual — top 5 da sua série.','Goals this season — top 5 in your division.'):tr('Gols da temporada atual — top 5 de cada série.', 'Goals this season — top 5 of each division.')} foot={tr('🏅 O artilheiro de cada série rende ao clube: Várzea +6 · D +10 · C +15 · B +20 · A +30.', '🏅 Each division\'s top scorer earns the club money: Várzea +6 · D +10 · C +15 · B +20 · A +30.')} />}
                 {conmebolScorers.liberta.length > 0 && <ArtilhariaBox semDiv scorers={conmebolScorers.liberta} colors={colors} safTeam={safTeamName} safCol={safTeamName ? myCol : undefined} title={`${tr('🏆 ARTILHARIA', '🏆 TOP SCORERS')} · LIBERTADORES`} sub={tr('Gols da Libertadores até o último jogo apitado — top 20.', 'Libertadores goals up to the last match played — top 20.')} />}
                 {conmebolScorers.sula.length > 0 && <ArtilhariaBox semDiv scorers={conmebolScorers.sula} colors={colors} safTeam={safTeamName} safCol={safTeamName ? myCol : undefined} title={`${tr('🌎 ARTILHARIA', '🌎 TOP SCORERS')} · ${tr('SUL-AMERICANA', 'SUDAMERICANA')}`} sub={tr('Gols da Sul-Americana até o último jogo apitado — top 20.', 'Sudamericana goals up to the last match played — top 20.')} />}
                 <ArtilhariaBox scorers={allTimeScorers} colors={colors} safTeam={safTeamName} title={tr('🏆 ARTILHARIA · TODOS OS TEMPOS', '🏆 TOP SCORERS · ALL TIME')} sub={tr('Gols de liga e de copa somados de todas as temporadas — top 20. Cada CARTA conta a sua (o clube vai embaixo do nome).', 'League and cup goals added up across every season — top 20. Each CARD keeps its own tally (the club shows under the name).')} foot={allTimeScorers.length === 0 ? tr('Começa a contar a partir de agora.', 'Counting starts now.') : undefined} />
@@ -15336,6 +16147,8 @@ export function PyramidSeasonScreen() {
           </>
         ) : tab === 'elenco' ? (
           <>
+            {renderEventoPendente()}
+            {!eventoPendente&&evAtual?.momento==='preparacao'&&evAtual.round===round&&<button type="button" onClick={()=>escolheAba('central')} style={{...OSWALD,padding:10,marginBottom:12,border:`2px solid ${INK}`,borderRadius:10,background:GOLD,color:INK}}>{tr('✓ Preparação resolvida · voltar à Central','✓ Preparation settled · back to the hub')}</button>}
             <>
             {/* tática do SEU time — POR JOGO, vale do PRÓXIMO jogo em diante. Agora
                 fica AQUI no topo do elenco (era na aba Jogos). 25/10: na conta do Diego (Jogos + Tabela) ela entra no cartão
@@ -15394,7 +16207,8 @@ export function PyramidSeasonScreen() {
                 campeão). A troca de agora entra na fase SEGUINTE. Sem este aviso
                 o técnico trocava, via a troca no campinho, e não entendia por que
                 em campo continuava o outro. */}
-            {mgrMe && copaPlaying && faseAtualCopa && (
+            {/* 05/12: no estadual, com o jogo ainda esperando o apito (escolha na Central), a fase NÃO está decidida — o aviso assustava antes da estreia */}
+            {mgrMe && copaPlaying && faseAtualCopa && !(estadualOn && copaSegura) && (
               <div style={{ border: `2.5px solid ${INK}`, borderRadius: 12, padding: '9px 11px', marginBottom: 10, background: '#FFF3C4', fontWeight: 800, fontSize: 11, lineHeight: 1.45 }}>
                 🏆 {getLang() === 'en'
                   ? (proxFaseCopa
@@ -15406,7 +16220,7 @@ export function PyramidSeasonScreen() {
                 {' '}{tr('O que já apareceu na tela não muda mais: o campeão que sair é o campeão de verdade.', 'What already showed on screen no longer changes: the champion that comes out is the real champion.')}
               </div>
             )}
-            <SquadTab tatica={jogoTabela && !done ? taticaBotoes : undefined} ab={canSub && mgrMe ? { rotulo: (() => { const q = timeEmCampo(state, mgrMe, myXI.map(c => c.id)); return q ? `💾 ${tr('Time', 'Team')} ${q}` : `💾 ${tr('Time', 'Team')} A/B` })(), render: (aberto, fechar) => <EscalacaoAB mgr={mgrMe} xiIds={myXI.map(c => c.id)} slot={slotEscala} fora={suspenso ? new Set([suspenso.cardId]) : new Set<string>()} gas={condGas ?? undefined} aberto={aberto} fechar={fechar} /> } : undefined} mgr={state.managers[state.youIdx]} col={myCol} coins={state.careerCoins?.[youId] ?? 0} xiIds={myXIids} xi={myXI as WonCard[]} goals={golsTemporada} assists={assTemporada} onSwap={canSub ? onTapPlayer : undefined} selId={selId} seasonNo={state.seasonNo} contratosOn={!!state.contratosOn} onSetFormation={(f, v) => dispatch({ type: 'CHANGE_FORMATION', formation: f, mgrId: youId, slot: slotEscala, view: v })} olheiros={state.onlineMode !== 'online'} subMode={state.onlineMode !== 'online' ? (state.careerSubMode ?? 'dinamico') : undefined} onSetSubMode={state.onlineMode !== 'online' ? m => dispatch({ type: 'SET_SUBMODE', mode: m }) : undefined} criaDeEvento={state.criaDeEvento}
+            <SquadTab tatica={jogoTabela && !done ? taticaBotoes : undefined} ab={canSub && mgrMe ? { rotulo: (() => { const q = timeEmCampo(state, mgrMe, myXI.map(c => c.id)); return q ? `💾 ${tr('Time', 'Team')} ${q}` : `💾 ${tr('Time', 'Team')} A/B` })(), render: (aberto, fechar) => <EscalacaoAB mgr={mgrMe} xiIds={myXI.map(c => c.id)} slot={slotEscala} fora={suspenso ? new Set([suspenso.cardId]) : new Set<string>()} gas={condGas ?? undefined} aberto={aberto} fechar={fechar} /> } : undefined} mgr={state.managers[state.youIdx]} col={myCol} coins={state.careerCoins?.[youId] ?? 0} xiIds={myXIids} xi={myXI as WonCard[]} goals={golsTemporada} assists={assTemporada} onSwap={onTapPlayer /* 05/12: na T1 (sem banco) o toque não abria nem a ficha do jogador; trocar de lado entre titulares já era permitido */} selId={selId} seasonNo={state.seasonNo} contratosOn={!!state.contratosOn} onSetFormation={(f, v) => dispatch({ type: 'CHANGE_FORMATION', formation: f, mgrId: youId, slot: slotEscala, view: v })} olheiros={state.onlineMode !== 'online'} subMode={state.sport === 'basquete' && state.onlineMode !== 'online' ? (state.careerSubMode ?? 'dinamico') : undefined} onSetSubMode={state.sport === 'basquete' && state.onlineMode !== 'online' ? m => dispatch({ type: 'SET_SUBMODE', mode: m }) : undefined} criaDeEvento={state.criaDeEvento}
               estat={estatJogos ? { jogos: estatJogos, antes: condInicio ? { j: condInicio.j, gl: condInicio.gl, as: condInicio.as } : undefined } : undefined}
               condicao={condGas && condJogosTela ? { gas: condGas, jogos: condJogosTela, antes: condInicio ? { j: condInicio.j, gl: condInicio.gl, as: condInicio.as } : undefined, volta: id => modVolta(evAtual, state.seasonNo ?? 1, round, id), onRodizio: canSub && meuPreparador ? onRodizio : undefined, suspensoId: suspenso?.cardId, auto: condAuto && prepAutoOn, onAuto: prepAutoOn ? (on => dispatch({ type: 'SET_CONDICAO_AUTO', on })) : undefined, prep: meuPreparador, onDepto: () => setTab('elenco') } : undefined}
               criaBase={{ onSubir: (pos, nome, historia) => dispatch({ type: 'SUBIR_CRIA', mgrId: youId, pos, nome, historia }) }} />
@@ -15455,7 +16269,8 @@ export function PyramidSeasonScreen() {
               {!(roteiroOn && tab === 'jogos') && !estadualOn && <nav className="ll29-phases" aria-label="Etapas da Copa">{copa.rounds.map((r,i)=>ehPaginaConmebol(r.name) ? null : <span key={i} aria-current={copaPlaying && i===copaRound ? 'step' : undefined}>{i<copaRound || copaFinished ? '✓ ' : ''}{r.name}</span>)}</nav>}
               {tab==='jogos' && !jogoTabela && copaPlaying && copaFase && <CopaMatchList ties={otherCopaTies} pos={copaPos} colors={colors} safName={safTeamName} title={`${copaFaseName} · ${tr('OUTROS JOGOS', 'OTHER MATCHES')}`}/>}
               {libGruposOn && copa && <TabelaEstadualAoVivo pages={contPags} ate={contFeitas.length + (copaPos >= copaFaseTotal ? 1 : 0)} nome={contNome} grupos={libGrupos} />}
-              {estadualOn && estadualCalc && copaPlaying && !(copaFase?.name === SUPERCOPA_REI) && <TabelaEstadualAoVivo pages={estadualCalc.rounds} ate={copaRound - (supercopaRei ? 1 : 0) + (copaPos >= copaFaseTotal ? 1 : 0)} nome={nomeEstadual} />}
+              {neNaTela && nordesteCalc && <TabelaEstadualAoVivo pages={nordesteCalc.rounds} ate={copaRound - nordesteIni + (copaPos >= copaFaseTotal ? 1 : 0)} nome={NOME_NORDESTE} grupos={gruposNordesteTela} rodapeGrupos={tr('Só os jogos já apitados. Cada um joga contra os 5 do grupo parceiro (A×B, C×D). Verde = vai às quartas.', 'Only matches already played. Each team plays the 5 of the partner group (A×B, C×D). Green = into the quarter-finals.')} />}
+              {estadualOn && estadualCalc && copaPlaying && !neNaTela && !(copaFase?.name === SUPERCOPA_REI) && <TabelaEstadualAoVivo pages={estadualCalc.rounds} ate={copaRound - (supercopaRei ? 1 : 0) + (copaPos >= copaFaseTotal ? 1 : 0)} nome={nomeEstadual} />}
               {(tab==='tabelas' || jogoTabela) && <>
                 {copaPlaying && copaFase && <CopaMatchList ties={copaFase.ties} pos={copaPos} colors={colors} safName={safTeamName} title={`${copaFaseName} · ${tr('CONFRONTOS DA FASE', 'TIES OF THE ROUND')}`}/>}
                 {copa.rounds.slice(0,copaFinished ? nCopaRounds : copaRound).map((r,i)=><details className="ll29-history" key={i}><summary>{r.name.toUpperCase()} · {tr('RESULTADOS', 'RESULTS')}</summary><CopaMatchList ties={r.ties} pos={9999} colors={colors} safName={safTeamName} title={r.name}/></details>)}
@@ -15478,6 +16293,10 @@ export function PyramidSeasonScreen() {
                 <CopaMatchList ties={otherCopaTies} pos={copaPos} colors={colors} safName={safTeamName} title={`${contNome} · ${copaFaseName} · ${tr('OUTROS JOGOS', 'OTHER MATCHES')}`}/>
                 {[...contFeitas].reverse().filter(r => !r.ties[0]?.liga).map(r => <details className="ll29-history" key={r.name}><summary>{r.name.slice(LIBERTA_PREFIXO.length).toUpperCase()} · {tr('RESULTADOS', 'RESULTS')}</summary><CopaMatchList ties={r.ties} pos={9999} colors={colors} safName={safTeamName} title={r.name.slice(LIBERTA_PREFIXO.length)}/></details>)}
               </>
+              if (neNaTela && nordesteCalc && copaFase) return <>
+                <TabelaEstadualAoVivo pages={nordesteCalc.rounds} ate={copaRound - nordesteIni + (copaPos >= copaFaseTotal ? 1 : 0)} nome={NOME_NORDESTE} grupos={gruposNordesteTela} rodapeGrupos={tr('Só os jogos já apitados. Cada um joga contra os 5 do grupo parceiro (A×B, C×D). Verde = vai às quartas.', 'Only matches already played. Each team plays the 5 of the partner group (A×B, C×D). Green = into the quarter-finals.')} />
+                <CopaMatchList ties={otherCopaTies} pos={copaPos} colors={colors} safName={safTeamName} title={`${NOME_NORDESTE} · ${copaFaseName} · ${tr('OUTROS JOGOS', 'OTHER MATCHES')}`}/>
+              </>
               if (estadualOn && estadualCalc && copaPlaying && copaFase && copaFase.name !== SUPERCOPA_REI) return <>
                 <TabelaEstadualAoVivo pages={estadualCalc.rounds} ate={copaRound - (supercopaRei ? 1 : 0) + (copaPos >= copaFaseTotal ? 1 : 0)} nome={nomeEstadual} />
                 <CopaMatchList ties={otherCopaTies} pos={copaPos} colors={colors} safName={safTeamName} title={`${nomeEstadual} · ${copaFaseName} · ${tr('OUTROS JOGOS', 'OTHER MATCHES')}`}/>
@@ -15492,7 +16311,7 @@ export function PyramidSeasonScreen() {
                 {/* 🖥️ no computador a divisão vira botões (23/10); o select acima some lá e segue no celular */}
                 <div className="ll29-div-botoes" role="group" aria-label={tr('Divisão', 'Division')}>{ord.map(d=><button key={d} type="button" aria-pressed={!contOn && d===division} onClick={()=>{ setContView(null); setDivisionView(d) }}>{d===myDiv ? '⭐ ' : ''}{DIV_NAME[d]}</button>)}{(tab==='tabelas' || jogoTabela) && espectadorConmebol?.lib && <button type="button" aria-pressed={contOn==='lib'} onClick={()=>setContView('lib')}>🏆 Libertadores</button>}{(tab==='tabelas' || jogoTabela) && espectadorConmebol?.sula && <button type="button" aria-pressed={contOn==='sula'} onClick={()=>setContView('sula')}>🌎 Sul-Americana</button>}</div>
                 {contOn && espectadorConmebol && (() => { const c = contOn === 'lib' ? espectadorConmebol.lib! : espectadorConmebol.sula!; return <div id="cv2-standings"><ConmebolEspectador nome={contOn === 'lib' ? NOME_LIBERTADORES : NOME_SULA} pages={c.pages.filter(p => p.t < diaHojeCal).map(p => p.r)} grupos={c.grupos} prefixo={contOn === 'lib' ? LIBERTA_PREFIXO : SULA_PREFIXO} verdes={contOn === 'sula' ? 1 : 2} rodapeGrupos={contOn === 'sula' ? tr('Só os jogos já apitados. Verde = vai direto às oitavas; o 2º joga o playoff contra um 3º da Libertadores.', 'Only matches already played. Green = straight into the round of 16; 2nd plays the play-off against a Libertadores 3rd.') : undefined} comecaEm={c.comeca} colors={colors} safName={safTeamName} /></div> })()}
-                {!contOn && (tab==='tabelas' || jogoTabela) && <div id="cv2-standings" className="ll29-table">{oficialEfetivo && division !== 'A' ? <TabelaOficial div={division} tables={tables} fases={oficialEfetivo} /> : <DivTable div={division} teams={tables[division]} colors={colors} mine={division===myDiv} final={done} safTeam={safTeamName} safCol={safTeamName ? myCol : undefined}/>}</div>}
+                {!contOn && (tab==='tabelas' || jogoTabela) && <div id="cv2-standings" className="ll29-table">{oficialEfetivo && division !== 'A' ? <TabelaOficial div={division} tables={tables} fases={oficialEfetivo} /> : <DivTable div={division} teams={tables[division]} colors={colors} mine={division===myDiv} final={done} safTeam={safTeamName} safCol={safTeamName ? myCol : undefined} oficial={!!oficialEfetivo}/>}</div>}
                 <div id="cv2-other-games">{!contOn && tab==='jogos' && round > 0 && <CareerLeagueGames key={`${division}-${round}`} limite={3} verTodos={n => tr(`ver os ${n} jogos ›`, `see all ${n} matches ›`)} matches={matches[division] ?? []} hideId={division === myDiv ? youId : undefined} minute={minute} title={`${DIV_NAME[division]} · ${tr('OUTROS JOGOS', 'OTHER MATCHES')}`} />}</div>
               </>
             })()}
@@ -15548,31 +16367,50 @@ export function PyramidSeasonScreen() {
 
         {/* 💾 27/10 (Diego: *"pra salvar sua carreira crie uma conta, coloque na parte de baixo"*): o aviso saiu do topo e mora
             no FIM da página, junto do "Sair e salvar carreira" (no PC a grade põe ele na última linha, de ponta a ponta). */}
-        <AvisoContaCarreira />
-        {state.onlineMode === 'online' ? (
+        {/* O painel 3D fica fora do conteúdo oculto de Jogos; abrir deve mostrar as trocas sobre o mapa. */}
+        {subAberto && subPossivel && tab === 'estadio' && painelSub('janela')}
+        {/* 🧹 05/12: sem conta o botão "🔒 Salvar carreira" logo abaixo já diz "crie sua conta" — os dois avisos repetidos saem (eram 4 faixas iguais) */}
+        {!state.co2 && !(semConta && salvarTravado) && <AvisoContaCarreira />}
+        {visualV2 && salvarNuvem && !state.co2 && !(semConta && salvarTravado) && <div className="ll-cx-sair"><FaixaSalvar s={salvarNuvem} /></div>}
+        {state.co2 ? (
+          /* 🌐 01/12 (Diego: "o host não precisa salvar… é só sair"): a carreira online se salva sozinha a cada mudança; o "Sair e salvar"
+             da carreira solo era recusado aqui e prendia o dono na tela. Sair = confere os envios pendentes e volta pro menu (GO_LOBBY). */
+          <button onClick={() => dispatch({ type: 'GO_LOBBY' })} className="ll-cx-sair" data-co2-sair
+            style={{ width: '100%', marginTop: 16, border: `3px solid ${INK}`, borderRadius: 14, padding: '11px 13px', fontWeight: 900, fontSize: 14, background: '#fff', color: INK, boxShadow: `4px 4px 0 0 ${INK}`, cursor: 'pointer', ...OSWALD, textTransform: 'uppercase' }}>
+            {tr('🚪 Sair da carreira', '🚪 Exit career')}
+            <span style={{ display: 'block', fontSize: 9.5, fontWeight: 700, color: '#5a5647', marginTop: 2, textTransform: 'none' }}>{tr('Fica tudo salvo sozinho. Pra voltar: 🌐 Suas carreiras › ↩️ Voltar.', 'Everything saves by itself. To come back: 🌐 Your careers › ↩️ Back.')}</span>
+          </button>
+        ) : state.onlineMode === 'online' ? (
           <button onClick={() => dispatch({ type: 'GO_LOBBY_ONLINE' })} className="text-black/40 text-xs font-semibold underline" style={{ display: 'block', margin: '8px auto 0', background: 'none', border: 'none', cursor: 'pointer', ...OSWALD }}>sair do jogo</button>
         ) : (
           salvarTravado ? (<>
           {/* 🔒 04/11 (Diego): sem plano a carreira não salva — o botão de salvar vem com cadeado e abre os planos; sair não guarda nada */}
-          <button onClick={() => setPlanosSalvar(true)} className="ll-cx-sair"
+          <button onClick={() => semConta ? setContaSalvar(true) : setPlanosSalvar(true)} className="ll-cx-sair"
             style={{ width: '100%', marginTop: 16, border: `3px solid ${INK}`, borderRadius: 14, padding: '11px 13px', fontWeight: 900, fontSize: 14, background: GOLD, color: INK, boxShadow: `4px 4px 0 0 ${INK}`, cursor: 'pointer', ...OSWALD }}>
             {tr('🔒 Salvar carreira', '🔒 Save career')}
-            <span style={{ display: 'block', fontSize: 9.5, fontWeight: 700, color: '#3a3626', marginTop: 2 }}>{tr('Salvar é dos planos (a partir do Craque Salas). Assine e não perca nada.', 'Saving comes with the plans (from Craque Salas up). Subscribe and lose nothing.')}</span>
+            <span style={{ display: 'block', fontSize: 9.5, fontWeight: 700, color: '#3a3626', marginTop: 2 }}>{semConta
+              ? tr('Crie sua conta grátis pra salvar sua carreira.', 'Create your free account to save your career.')
+              : tr('Com conta grátis, salve neste aparelho. Com plano, salve também na nuvem.', 'With a free account, save on this device. A plan also enables cloud saving.')}</span>
           </button>
           <button onClick={() => dispatch({ type: 'GO_LOBBY' })} className="ll-cx-sair"
             style={{ width: '100%', marginTop: 10, border: `3px solid ${INK}`, borderRadius: 14, padding: '9px 13px', fontWeight: 900, fontSize: 13, background: '#fff', color: INK, boxShadow: `3px 3px 0 0 ${INK}`, cursor: 'pointer', ...OSWALD }}>
             {tr('🚪 Sair da carreira', '🚪 Exit career')}
-            <span style={{ display: 'block', fontSize: 9.5, fontWeight: 700, color: '#5a5647', marginTop: 2 }}>{tr('Sem plano, o que você jogou não fica salvo.', 'Without a plan, what you played is not saved.')}</span>
+            <span style={{ display: 'block', fontSize: 9.5, fontWeight: 700, color: '#5a5647', marginTop: 2 }}>{semConta ? tr('Sem conta, o que você jogou não fica salvo.', 'Without an account, what you played is not saved.') : tr('Sem plano, o que você jogou não fica salvo.', 'Without a plan, what you played is not saved.')}</span>
           </button>
           </>) : (
           <>
           <button
             onClick={sairESalvar}
+            disabled={sairSalvando === 'salvando'}
             className="ll-cx-sair"
-            style={{ width: '100%', marginTop: 16, border: `3px solid ${INK}`, borderRadius: 14, padding: '11px 13px', fontWeight: 900, fontSize: 14, background: GOLD, color: INK, boxShadow: `4px 4px 0 0 ${INK}`, cursor: 'pointer', ...OSWALD }}>
-            {tr('💾 Sair e salvar carreira', '💾 Exit and save career')}
-            <span style={{ display: 'block', fontSize: 9.5, fontWeight: 700, color: '#5a5647', marginTop: 2 }}>{soAparelhoPe
-              ? tr('☁️ Salvar na nuvem é dos planos (⭐ Craque ou 👑 Lenda).', '☁️ Saving to the cloud comes with the plans (⭐ Star or 👑 Legend).')
+            style={{ width: '100%', marginTop: 16, border: `3px solid ${INK}`, borderRadius: 14, padding: '11px 13px', fontWeight: 900, fontSize: 14, background: GOLD, color: INK, boxShadow: `4px 4px 0 0 ${INK}`, cursor: sairSalvando === 'salvando' ? 'wait' : 'pointer', opacity: sairSalvando === 'salvando' ? .75 : 1, ...OSWALD }}>
+            {sairSalvando === 'salvando' ? tr('⏳ Salvando… não feche o jogo', '⏳ Saving… do not close the game') : sairSalvando ? tr('🔁 Tentar salvar de novo', '🔁 Try saving again') : tr('💾 Sair e salvar carreira', '💾 Exit and save career')}
+            <span style={{ display: 'block', fontSize: 9.5, fontWeight: 700, color: sairSalvando && sairSalvando !== 'salvando' ? '#B23B2E' : '#5a5647', marginTop: 2 }}>{sairSalvando === 'conflito' ? tr('Há outro avanço desta carreira. Confira sua escolha e toque em Salvar novamente.', 'Another version of this career exists. Check your choice and tap Save again.')
+              : sairSalvando === 'falhou_local' ? tr('Não foi possível gravar no aparelho. Não feche o jogo; libere espaço e tente novamente.', 'Could not write to this device. Keep the game open; free up storage and try again.')
+              : sairSalvando === 'falhou'
+              ? tr('Não houve confirmação da nuvem. Você continua aqui; mantenha o jogo aberto e tente novamente.', 'No cloud confirmation was received. You are still here; keep the game open and try again.')
+              : soAparelhoPe
+              ? tr('Salva neste aparelho. Com plano, salva também na nuvem.', 'Saved on this device. A plan also enables cloud saving.')
               : tr('Fica guardada nos seus saves — é só voltar e continuar de onde parou.', 'It stays in your saves — just come back and pick up where you left off.')}</span>
           </button>
           <button onClick={() => setSairSem('pergunta')} className="ll-cx-sair"
@@ -15586,6 +16424,7 @@ export function PyramidSeasonScreen() {
         {/* ☁️ 19/10: sem plano, o "Sair e salvar" mostra os planos antes de sair (fechar a janela = sai pro menu, como sempre) */}
         {planosSair && <JanelaNuvemPlanos onClose={() => { setPlanosSair(false); dispatch({ type: 'GO_LOBBY' }) }} />}
         {planosSalvar && <JanelaNuvemPlanos travado onClose={() => setPlanosSalvar(false)} />}
+        {contaSalvar && <JanelaConta titulo={tr('💾 Salvar sua carreira', '💾 Save your career')} contexto={tr('Crie sua conta grátis pra salvar sua carreira.', 'Create your free account to save your career.')} comecarEmCriar onPronto={() => setContaSalvar(false)} onFechar={() => setContaSalvar(false)} />}
         {sairSem && (() => {
           const ult = ultimaSubidaNuvem(state.seed)
           const btn = (bg: string, cor: string, fs: number) => ({ width: '100%', marginTop: 12, border: `3px solid ${INK}`, borderRadius: 14, padding: '11px 13px', fontWeight: 900, fontSize: fs, background: bg, color: cor, boxShadow: `4px 4px 0 0 ${INK}`, cursor: 'pointer', ...OSWALD } as const)
@@ -15632,6 +16471,7 @@ export function PyramidSeasonScreen() {
     </div>
     </MapaGuardado>
     </RitmoCampoProvider>
+    </PublicaEstadioCtx.Provider>
     </CareerVisualProvider>
   )
 }
@@ -15747,7 +16587,7 @@ export function ReserveListScreen() {
   const mesa = contratosNaMesa(state, quinzeRL)
   const [classico, setClassico] = useState(false) // a janela de sempre (Sondar · Vender), aberta pelo link ou como rede de segurança
   const modoJN = useRef<'contratos' | 'direto' | null>(null)
-  if (jn && modoJN.current === null) modoJN.current = mesa.decidir + mesa.soltos > 0 ? 'contratos' : 'direto' // 22/11 (Diego: *"o que não tem contrato pra renovar nem deveria ter aparecido"*): "mesmo time" sem contrato na mesa também segue direto
+  if (jn && modoJN.current === null) modoJN.current = state.co2 || mesa.decidir + mesa.soltos > 0 ? 'contratos' : 'direto' // 🌐 07/12: na carreira online nunca 'direto' — o leilão é de todos e quem abre é o DONO; aqui só se fecha a temporada // 22/11 (Diego: *"o que não tem contrato pra renovar nem deveria ter aparecido"*): "mesmo time" sem contrato na mesa também segue direto
   const deOlhoPronto = useAplicaDeOlho(mgr, jn && !state.reserveListMesmo)
   const disparou = useRef(false)
   useEffect(() => {
@@ -15777,6 +16617,7 @@ export function ReserveListScreen() {
       </div>
     </div>
   )
+  if (state.co2 && state.co2.fechou === state.seasonNo) return <Co2ViradaEspera /> // 🔄 26/11: carreira online — já fechei, espero o dono abrir o leilão de todos
   const nListed = state.reserveListed?.[youId]?.length ?? 0
   const mostraPills = quinzeRL && state.onlineMode !== 'online' && !state.reserveListMesmo
   const nAliciados = (state.aliciarTecnicos?.length ?? 0) + (state.aliciarJogadores?.length ?? 0)
@@ -15816,11 +16657,11 @@ export function ReserveListScreen() {
           {!mesmo && (sondados.length > 0 || nListed > 0) && (
             <p style={{ fontSize: 11.5, fontWeight: 700, color: '#5a5647', margin: '0 0 10px', lineHeight: 1.45, overflow: 'hidden', textOverflow: 'ellipsis' }}>{sondados.length > 0 && <>🕵️ {tr('Sondado', 'Scouted')}: <b style={{ color: INK }}>{sondados.join(' · ')}</b>{nListed > 0 ? ' · ' : ''}</>}{nListed > 0 && <>📋 <b style={{ color: INK }}>{nListed}</b> {tr('à venda', 'for sale')}</>}</p>
           )}
-          <button data-contratos-ok disabled={!deOlhoPronto} onClick={() => dispatch({ type: mesmo ? 'CONFIRM_MESMO_TIME' : 'RESERVE_AUCTION_ONLINE' })}
+          {state.co2 ? (deOlhoPronto ? <Co2FecharTemporada /> : null) /* 🌐 07/12: carreira online — o MESMO botão de sempre (CO2_FECHA): o fechamento sobe pro dono, que abre o leilão de todos */ : <button data-contratos-ok disabled={!deOlhoPronto} onClick={() => dispatch({ type: mesmo ? 'CONFIRM_MESMO_TIME' : 'RESERVE_AUCTION_ONLINE' })}
             style={{ width: '100%', border: `3px solid ${INK}`, borderRadius: 14, padding: 14, fontWeight: 900, fontSize: 15.5, background: GREEN, color: '#fff', boxShadow: `4px 4px 0 0 ${INK}`, cursor: 'pointer', ...OSWALD }}>
             {mesmo ? tr('▶️ Continuar (mesmo time)', '▶️ Continue (same team)') : tr('✅ Contratos resolvidos — ir pro leilão', '✅ Contracts sorted — go to the auction')}
-          </button>
-          {mesa.decidir > 0 && <p style={{ fontSize: 10.5, fontWeight: 700, color: '#5a5647', margin: '7px 2px 0', lineHeight: 1.4, textAlign: 'center' }}>{tr('Quem ficar sem decisão renova sozinho por 5 anos. Quem você deixar ir vai pro leilão.', 'Anyone left undecided renews by himself for 5 years. Anyone you let go heads to the auction.')}</p>}
+          </button>}
+          {mesa.decidir > 0 && !state.co2 && <p style={{ fontSize: 10.5, fontWeight: 700, color: '#5a5647', margin: '7px 2px 0', lineHeight: 1.4, textAlign: 'center' }}>{tr('Quem ficar sem decisão renova sozinho por 5 anos.', 'Anyone left undecided renews by himself for 5 years.')} {state.reserveListMesmo ? tr('Quem você liberar sai sem venda.', 'Released players leave with no sale.') : tr('Quem você liberar vai pro leilão.', 'Released players go to the auction.')}</p>}
           {!mesmo && <button data-abre-classico onClick={() => setClassico(true)} style={{ display: 'block', margin: '14px auto 0', background: 'none', border: 'none', ...OSWALD, fontWeight: 800, fontSize: 12, textTransform: 'uppercase', textDecoration: 'underline', cursor: 'pointer', color: INK }}>{tr('🛒 abrir Sondar e Vender', '🛒 open Scout and Sell')}</button>}
         </div>
       </div></CareerVisualProvider>
@@ -15936,7 +16777,9 @@ export function ReserveListScreen() {
             mesma área da aba Elenco, agora aqui na hora certa — marcou, ele
             ABRE o próximo leilão (que é este). */}
         {mostraPills && abaLeilao === 'aliciar' && <AliciarSection mgr={mgr} onPular={() => { setAbaLeilao('vender'); window.scrollTo({ top: 0 }) }} />}
-        {state.isHost ? (
+        {state.co2 ? (
+          <Co2FecharTemporada />
+        ) : state.isHost ? (
           <button onClick={() => dispatch({ type: state.reserveListMesmo ? 'CONFIRM_MESMO_TIME' : 'RESERVE_AUCTION_ONLINE' })}
             style={{ width: '100%', border: `3px solid ${INK}`, borderRadius: 14, padding: 13, fontWeight: 900, fontSize: 15, background: GREEN, color: '#fff', boxShadow: `4px 4px 0 0 ${INK}`, cursor: 'pointer', ...OSWALD }}>
             {state.reserveListMesmo ? tr('▶️ Continuar (mesmo time)', '▶️ Continue (same team)') : `${tr('▶️ Começar o leilão', '▶️ Start the auction')}${state.onlineMode === 'online' ? ` (${remaining}s)` : ''}`}

@@ -14,7 +14,7 @@
 //  1. 🪶 PESO: o som de partida é ARQUIVO em `public/` (fora do bundle) e leve.
 //     Se alguém empurrar um loop de estádio de 1 MB, ou embutir áudio em base64
 //     no código, ela reprova — a regra de peso vale pro som igual vale pra arte.
-//  2. 🔇 NINGUÉM LEVA SUSTO: o som nasce MUDO e é opt-in no botão 🔊.
+//  2. 🔇 NINGUÉM LEVA SUSTO: o som respeita o mudo salvo; desde 19/11 começa ligado após o gesto do navegador.
 //  3. 📣 A REGRA DO APITO MORA NUM LUGAR SÓ (`useApitoDeLargada`). Apito solto
 //     numa tela = duas versões da regra, e uma delas envelhece errado.
 //  4. 🏟️ NENHUMA TELA DE PARTIDA FICA MUDA. A Copa do Mundo ficou de fora do som
@@ -148,7 +148,7 @@ console.log('\n4) 🥅 o gol convive com a partida (não vira bagunça)')
 
 console.log('\n5) 🔇 ninguém leva susto')
 {
-  ok(/let muted = true/.test(som), 'o som nasce MUDO — quem quiser liga no botão 🔊')
+  ok(/let muted = false/.test(som) && /localStorage.getItem\('esc-sound-muted'\) === '1'/.test(som), 'som ligado por padrão (19/11), preservando a escolha de mudo salva')
   ok(/getItem\('esc-sound-muted'\)/.test(som), 'e a escolha fica lembrada no aparelho')
   ok(/if \(!allowed \|\| muted\) return null/.test(som), 'mudo = o motor de áudio nem acorda')
 }

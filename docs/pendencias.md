@@ -1,3 +1,1050 @@
+## 🚫🐶 dSouza fora de todos os patrocínios (09/12) — PUBLICADO
+- Diego: "remova todos patrocínios do dsouza inclusive o galpão do mapa 3D também na carreira". Saíram: "apresentado por" da Libertadores, letreiro (código + `esc_anuncios_fixos` id 8 desligado), placa do campo, avião da home (`AVIAO_HOME = null`), oferta do Master (contrato correndo em save antigo vai até o fim), galpão/clique/porta do mapa compacto (`FORA_DO_MAPA` em mapa-compacto/environment.ts) e galpão/placa/caminhão/menu do mapa antigo (`DSOUZA_NO_MAPA = false`).
+- Ficou (não é patrocínio): o BATISMO dSouza FC (escudo, mascote, manto, gala) e o "Batismo em destaque" da Comunidade.
+
+## 🚪 Fim das copas igual ao da liga (09/12) — PUBLICADO PRA TODOS
+- Copa do Mundo, Libertadores, Champions, Mundial e regionais (visual novo `FootballCupView`): acabou + festa do campeão vista + pacote do campeão aberto → a tela fecha sozinha em 4 s e cai no fim padrão da sala; sem "Voltar à sala" (o link só reaparece se o pacote ficar pendente). `FimCopaCtx` + `useFimAutoCopa` (sport.ts). Liberar geral = `FIM_AUTO_COPA_GERAL = true`.
+- ⚠️ Conferir na sala própria da Copa do Mundo (ehMundoSala): ali o "fim padrão" é a sala de espera com a estante, não a votação.
+
+## 🐤 Tuiter Legends na Comunidade (08/12) — PUBLICADO só Diego + Futpoint
+- Aba Batismo da Comunidade (salas online) vira 🐤 Tuiter pra `TUITER_COMUNIDADE_TESTERS` (tuiter-legends.tsx; geral = `TUITER_COMUNIDADE_GERAL`). Mockup `scripts/mockups/tuiter-comunidade.png` aprovado.
+- Cor do tuíte = tier de quem postou (feed devolve `tier`); notícia do O Martelo em branco; torcida bot 0–3 por post (`ateTres`), grupos novos `tabela`/`doping`.
+- Notícias automáticas (`esc_tuiter_noticia`, cron `esc-tuiter-noticias` a cada 15 min, `esc_tuiter_noticias_tick`): rivalidade na ponta (1×/dia/div), briga pra subir e perigo de queda (sex–dom), campeão/lanterna/subiram/caíram no fechamento da semana, embalado (5+ títulos no dia, máx 3/dia), batismo novo. Doping/resenha SEM NOME pelo #admin (`esc_tuiter_resenha`); tirar os pontos do time segue à parte.
+- ⏳ Próximo: levar tudo pro Threads (grátis, até 250/dia) e Instagram stories (até ~50/dia, imagem do cartão com até 3 comentários). Precisa da conta @leilaolegends profissional ligada a página do Facebook + app na Meta (Diego). X custa ~US$0,015/post (sem plano grátis desde fev/2026).
+
+## 🔁🎽 Renovar assinatura com manto extra (08/12) — PUBLICADO
+- Vendria cancelou por engano ~37 assinaturas em 18/11 12:24 (Brasília); o plano some sozinho quando `valido_ate` passa (não existe carência de 5 dias no servidor).
+- Aviso "🎽 Assine hoje…" agora mostra os 2 mensais com botão (`aviso-conta.tsx`, mockup `scripts/mockups/aviso-renovar-manto-*.png`). `{PRAZO}` no texto = amanhã do dia em que a pessoa VÊ; a entrega do manto conta do `visto_em`.
+- Vigia de pagamentos (passo 4) manda sozinha: cortados pelo engano = no dia que vence; renovação que falhou (sem cancelar) = 5 dias vencido. Quem cancelou por conta própria não recebe. Manto 2 liberado pra quem já tinha o 1º.
+- ⏳ Nome (Diego 08/12): NÃO mexer agora. Proposta pendente de OK: quem perde plano e tem nome de quem paga vira iniciais após 5 dias (Neymar FC seneorlucas: 10 dias, até 17/12); reserva de quem perdeu plano é limpa pra prioridade voltar se assinar de novo; banner diz "Minha conta → Nome do seu time".
+- Lote 50 (42 cartas das copas/carreira no online) publicado; stories `scripts/posts/stories-2026-12-08-lote50.png`.
+
+## 🧑‍💼 Presidente 3D pelo Tripo (08/12) — 🟢 NO AR PRA TODOS no editor (Diego: "pode publicar p mim e todos já")
+
+**Noite de 08/12:** publicado pra todos (`PRESIDENTE_3D_GERAL = true` em `presidente-3d-catalogo.ts`; `false` volta só pro Diego). Pele
+corrigida (rosto e mãos pegam o tom). No PC a prévia fica presa na tela. Foto do presidente na Loja aumentou (96px → até 170px).
+Combinação sem 3D mostra o desenho 2D; nenhuma opção foi tirada. Tela de campeão agora tem o nome + boneco de quem ganhou.
+
+
+**Estado em 08/12 (noite):** boneco 3D girando no editor do presidente (`presidente-formulario.tsx`, trava `useSoDiego`), com o
+desenho 2D embaixo como reserva. 33 roupas + 51 cabeças em `public/presidente-3d/` (~21 MB, só baixa quem abre o editor). O resto do
+jogo segue com a imagem. Diego reclamou dos defeitos (*"Olha qt coisa ruim"*: furos na barba, dentes no queixo, vão na nuca) — corrigido
+na bancada (`scripts/presidente-3d/bancada/processa2.*`): tapa ilha pequena apagada dentro da barba, cabeça com os dois lados, pescoço do
+corpo sobe atrás e encolhe 7%, e o corpo some na frente acima do corte (shader, com `corte`/`bhx` gravados em cada roupa). Conferência das
+58: `scripts/mockups/presidente-3d/conferencia-a*.jpg`. **7 FORA por defeito próprio** (catálogo cai no 2D): 02-puyol__05, 03-pirlo__03,
+03-pirlo__05, 04-ronaldinho__06, 04-ronaldinho__07, 06-neymar__07 e careca__sem (nuca acinzentada — é o boneco grátis!). Refazer.
+Prints do editor: `editor-celular.png`/`editor-pc.png`. Reverter = apagar a linha `tres&&…` do formulário (ou `so3D=false`).
+
+
+**Estado em 08/12 (tarde):** Diego mandou as 140 fotos de cabelo+barba (`scripts/mockups/presidente-3d/refs-pose-a/cabecas/`). 59 cabeças geradas no Tripo (careca+clássica e cabelos 01 a 09 até dani-alves__06) e fotografadas em `painel-cabecas-1..4.jpg`. **Parou porque os créditos do Tripo dele acabaram** (`insufficient_balance`); faltam 82 da fila (lista em TRIPO-TAREFAS.md). Defeito visto: em 01-marcelo__01 e 01-marcelo__02 o Tripo desenhou OLHOS no rosto (refazer). Nada no jogo.
+Diego conectou o Tripo (MCP `Tripo3d_MCP`, créditos da conta Studio dele; a chave de API tem saldo 0) e mandou gerar tudo. Fotos de referência
+em pose de braços abertos feitas por ele no ChatGPT (`scripts/mockups/presidente-3d/refs-pose-a/`, prompts em `PROMPTS-CHATGPT.txt`).
+Gerados: corpo base (aprovado, *"gostei dessa assim mesmo"*, rosto liso) + rig Mixamo · 32 roupas · 20 cabelos · 7 barbas · brinco. Lista e
+task_ids em `TRIPO-TAREFAS.md`; GLBs brutos (~50 MB) ficam FORA do git — `baixa-glbs.py` baixa de novo da listagem do Tripo.
+Painéis: `painel-*.jpg`. Montagem roupa + cabelo + barba funciona na bancada `scripts/presidente-3d/bancada-monta.html`
+(cabeça vem do boneco do cabelo, roupa perde só a pele acima do queixo, barba é recorte por cor) — prova em `combinacoes-v1.jpg`.
+Falta: refazer barba clássica (pontas tipo chifre vieram da foto) · brinco à mão (2 bolinhas) · tom de pele (pintar texels de pele) ·
+assar as peças em arquivos pequenos · editor girando com o dedo (mostrar vídeo ANTES de pôr no jogo) · "asas" (Diego: *"faça depois"*).
+**Barba (o que incomodava o Diego, 08/12):** recortar os fios por cor (pontinhos/serrilhado), trocar só o queixo (faixa de tom, costeleta cortada),
+pintar a barba na textura (manchado) e `tripo_segment_model` (a barba vem junto da cabeça, não vira peça) NÃO serviram. O que ficou bom (`combinacoes-v4-barbas.jpg`):
+com barba, a CABEÇA INTEIRA vem do boneco da barba; o cabelo entra como casca por cima (o que está longe da careca), e o couro cabeludo de baixo
+encolhe 20% pra não furar o cabelo. Sem barba, a cabeça é a da própria roupa. Falta olhar todas as combinações e uns restos pequenos (mancha de tom na têmpora, nuca do Pirlo).
+🔁 **Mesmo dia, depois: Diego reprovou a montagem de barba** (*"tá muito ruim… até agora só a roupa mesmo que ficou perfeito"*) e escolheu
+refazer com **cabelo + barba juntos na mesma foto** (*"prefiro fazer todas"*): 20 cabelos × 7 barbas = 140 fotos no ChatGPT → 140 cabeças no Tripo.
+Texto e pacote: `PROMPT-CABECA-COMPLETA.txt`. Nome dos arquivos `<cabelo>__<barba>`. Daí a única emenda é no pescoço. NÃO voltar a colar barba de um boneco em outro.
+📸 **Regra do Diego (08/12): 3D só na hora de ESCOLHER o personagem; nos outros lugares do jogo aparece só a IMAGEM.** (*"na hora de escolher personagem
+fica 3D… mas no jogo, nos locais que aparece, mostra a imagem só"*.) Ao salvar, o editor tira a foto do boneco 3D (frente, recorte de busto e corpo inteiro)
+e é essa foto que vai pra sala, chat, perfil, O MARTELO etc. Ninguém baixa GLB fora do editor.
+Atalhos reprovados (*"ficou horrível"*): pintar terno no corpo base e gerar cabelo solto a partir do recorte 2D. Não repetir.
+
+## 📅 Ranking por divisões: +1 ponto por dia jogado (08/12) — NO AR
+Pedido do Diego: quem termina pelo menos 1 partida no dia (liga/copa que acabou) ganha +1 PT, no máximo 1 por dia (vira à meia-noite de Brasília), desde 07/12. Soma em PTS, não em T. Contas ligadas seguem `esc_titulo_vale`. Mora em `esc_div_pontos` (migration `20261208150000_div_ponto_dia_jogado.sql`). Reverter = recriar a função só com os títulos. Fica de fora: ranking da semana de técnicos e de clãs (só títulos) — perguntar se ele quiser lá também.
+
+## 🌐🏘️ Carreira online ganha 3 coisas da solo (07/12) — branch, NÃO publicado
+*"tudo que fizemos pro modo carreira deve ser feito tb pro carreira online"*. Um commit por item (revertível):
+- **Cenas/diário do bairro**: o diário é do aparelho (só o MEU clube, sem dinheiro/placar); espelho do leilão não grava; a foto do dono sai sem o diário. Trava: `scripts/testa-cenas-bairro-save.mts`.
+- **Janela nova do fim de temporada**: Leilão com confirmação, vender/sondar no Mercado, tela grande de Contratos. Na online a tela de Contratos termina no **Fechar minha temporada** (CO2_FECHA) — nunca abre leilão sozinha; a lista/sondado sobem no fechamento pro dono. Trava: `npm run janela-nova` (bloco 5).
+- **Pós-jogo da liga na Central**: resumo da classificação + agenda depois de cada rodada, sem calendário; só leitura (nunca segura nem joga rodada). "Avançar" leva pra Jogos (PRONTO/rodada da turma). O aviso "🕵️ A janela vai abrir" da Central segue fora na online (o texto fala em "leilão direto").
+- Falta: OK visual do Diego nas capturas e ordem de publicar.
+
+## 🔒 Avisos de cadeado dos planos (07/12) — no branch, aguardando publicar
+
+Números de 30 dias (`apoio_intents`): limite de sala do dia = 1.806 pessoas (~7 vezes cada), 38 assinaram (2%); Manual trancado da carreira = 711 pessoas, 16 assinaram. Diego: *"pode fazer o que sugeriu já"* e *"não precisa plano coração nesse momento"*.
+- [x] Sala do dia: o aviso aparece ANTES de montar a sala (ao abrir "Criar sala"), não só no fim. Banco: `esc_sala_dia_status()` (só leitura, mesma régua do gatilho `esc_sala_por_dia`; migration `20261207200000`, aplicada). Erro = não avisa. Link "ver as opções de sala mesmo assim". Medição: `🏟️ sala do dia já usada (aviso antes de montar)`.
+- [x] Manual trancado (carreira): 👑 Lenda em cima, dourado, com 3 linhas do que traz e "Assinar por R$ 15,90/mês"; o avulso de 24 h desceu, menor ("Só hoje"). Bancada `scripts/teste-cadeados/`.
+- [ ] Daqui a 2 semanas: comparar as assinaturas vindas desses dois avisos com os números acima.
+
+## 🌐📋 Carreira online com a gestão da carreira (07/12) — branch, NÃO publicado
+
+Diego: *"tudo que fizemos pro modo carreira deve ser feito tb pro carreira online… faça tudo"*.
+- [x] `gestaoAtiva` vale na carreira online (`carreiraOnlineFutebol`), mas só com o CARIMBO do dono: `preparaGestaoCo2` no `CO2_ABRE_VIRADA`, valendo da PRÓXIMA temporada (prospectivo; carreira existente nunca liga no meio). Convidado nunca carimba; o carimbo e a marca do mercado chegam pela foto da virada (`DO_LEILAO`).
+- [x] Mercado dos bots (1×/temporada), renovação paga dos clubes de fundo, contrato registrado, mínimo por posição, categoria por série e "Minha série" passam a valer. Mercado e renovações rodam SÓ no dono (virada); `SEED_CPU_SQUADS` no convidado não roda mercado.
+- [x] O dono registra os contratos dos bots já na virada do carimbo (base = temporada que liga), pra todo aparelho receber o MESMO contrato.
+- [x] Trava: `GESTAO=1 node scripts/carreira-online/testa-fluxo.mjs` (3 aparelhos: mesmos elencos/contratos/caixa dos bots, mesmas tabelas) + o fluxo normal confere o carimbo T3.
+- [ ] FORA de propósito: o plano físico/tático por clube (`vinculaPlanosOficiais`: técnico com faixa, gás dos bots, copas no gás de todos) — ele lê tática/escalação/gás do próprio save pra todos os clubes de gente e daria placar diferente em cada aparelho. Na online o desgaste do SEU clube (com as copas) segue pelos `mods` da gaveta.
+- [ ] Carreira online NOVA também só liga na T3 (carimbo na 1ª virada). Se o Diego quiser desde a T1/T2, precisa carimbar na largada (`START` do dono) e conferir a foto inicial.
+- [ ] Aparelho com versão velha não roda gestão nenhuma (se for o DONO, ninguém liga; se for convidado, recebe os bots do dono igual). Novidade em `novidades.ts` só quando publicar.
+
+## 👑 05/12 — David Villa (Barcelona 2010) vira Lenda
+- Baralho Europa, ATA, over 86–92, abaixo dos demais atacantes Lenda dos baralhos BR/Europa/Mundo. O ano de cadastro 2010 mantém a identidade da carta em saves e coleções; o currículo do story cobre a temporada 2010/11 e a seleção espanhola.
+- Avatar da prévia, recortado em WebP transparente. Vissel Kobe 2019 segue na ficha original. Story destaca o recorde de 59 gols em 98 jogos pela Espanha, Euro 2008, Copa de 2010 e Champions de 2011.
+
+## 🎮 Painel MANUAL/AUTO pra todo dono de sala (07/12) — no branch, aguardando publicar
+
+Diego: *"todo mundo que cria sala deveria ter aquele visual… sem botão de pular; só quando clicar em modo manual ou stream"* e, sobre o plano, *"vai dizer no plano que é botão manual da carreira"*.
+- [x] Toda sala online (liga, Copa dos 8, Liberta, Champions) mostra ao DONO o painel MANUAL/AUTO + troca Campo 2D/placar. Sala comum começa no AUTO, sem Próxima/Pular; apertou MANUAL, aparecem (`useSalaManualLivre`, screens.tsx).
+- [x] Sala criada no Manual ou Stream continua igual (começa no manual). Kings, carreira online e Pokémon ficam de fora (ritmo próprio).
+- [x] Criar sala: a opção 🎮 Manual não pede mais plano (`manualSalaOk`, lobby.tsx).
+- [x] Textos dos planos: "Modo Manual da carreira" (Loja, vitrine e regras). O Manual PAGO é o da carreira e da Partida Rápida offline.
+- [x] Copa do Mundo, Eurocopa, Copa América, regionais e Liga + Liberta/Champions/Super Mundial convocadas: o painel MANUAL/AUTO do dono já existia; agora Próxima/Pular só aparecem no MANUAL ou em sala Stream (`SoNoManual`, screens.tsx). Diego: *"todas competições devem ser parecidas"*.
+- [ ] Não testado em sala de verdade com duas contas.
+
+## 💰 Lenda mensal R$ 15,90 + Loja de planos nova (07/12)
+
+Diego: *"quero 15,90 já… não quero mais 16,90"*. Quem já assina mantém o valor.
+- [x] Banco: `esc_vendria_aplica` reconhece 1590/1789/795/994 como Lenda (migration `20261207030000_lenda_mensal_1590.sql`, aplicada).
+- [x] Função `vendria-checkout` v4 publicada: cobra 1590; a tela velha (`lenda-1690`) passa e paga 15,90.
+- [x] Jogo: `MENSAIS.craque_completo = 15.9`, oferta `lenda-1590`, textos e testes.
+- [x] Loja, aba Planos (aprovada: *"Perfeito"*): planos no topo, botão "Assinar por R$ X/mês", selo Recomendado no Lenda, 💙 Plano Coração logo abaixo dos mensais (`PlanoCoracaoNosPlanos`); história do Luca e meta descem pro fim.
+- [ ] Revisar os avisos de cadeado (Manual, criar sala, nuvem): é por onde a maioria chega nos planos. Cliques em assinar caíram de ~100 pessoas/semana (02/11) pra ~24 (30/11); quem clica fecha na mesma proporção (~1 em 3).
+- [ ] Não foi feito um pagamento de teste de verdade a 15,90.
+
+## 🌴🟦 Vice City com Futsal (07/12)
+
+Diego: *"tem modo GTA pra futsal?… pode fazer também então"*. Só Diego + Futpoint, como o resto do futsal.
+- [x] Criar sala Vice City mostra "Tamanho do time: Campo · 11 / Futsal · 5" (antes a opção sumia).
+- [x] As cartas de golpe rodam iguais com 3 posições (a trava inteira do Vice City passa em futsal: `npm run vice-futsal`).
+- [x] BUSTED no futsal troca os **2** melhores (no campo são 5 de 11; 5 de 5 seria o time inteiro). Régua `vicePenaN` (store.tsx).
+- [ ] Não testado em sala de verdade com duas contas.
+
+## ⚽🟦 Futsal: quadra azul em todo campinho (07/12)
+
+Print do Diego da sala do Futpoint: a convocação de clubes ainda mostrava gramado verde, e ele pediu a quadra nas abas de elenco de todos.
+- [x] `convocacao-clubes.tsx`: quadra azul, sem a linha do meio, selo DEF e título FUTSAL.
+- [x] `Campinho` (screens.tsx) vira `CampinhoFutsal` sozinho quando o time joga com 5: vale pro seu time, pros rivais na aba Elenco e pro pregão. Sem banco.
+- [x] Convocação (seleções e clubes) no futsal ganhou os 6 botões de formação (2-2 · 1-2-1 · 3-1 · 1-3 · 2-1-1 · 1-1-2); trocar não zera a convocação. Antes o seletor ficava escondido e na copa não havia onde trocar.
+- [ ] Na copa de SELEÇÕES a formação do futsal muda só o desenho na quadra (lá a força é a soma dos 5, como já era no 11). Na liga/copas com o seu time a formação pesa (`FUTSAL_PESO`).
+- [ ] Trocar a formação NO MEIO da copa convocada (depois de fechar a convocação) ainda não existe no futsal.
+- [ ] Não conferido em sala de verdade (só build + `npm run futsal`).
+
+## 🚫 Chat das salas sem link e sem divulgação de outro jogo (06/12)
+
+Pedido do Diego: gente divulgando o concorrente "100pracada" no chat das partidas — *"também não pode enviar link"*.
+- [x] Filtro único em `src/escalacao/chat-filtro.ts`, usado no chat da partida (`sendChat`), no da sala de espera (`sendLobbyChat`) e na leitura do espectador.
+- [x] Barra na SAÍDA (quem escreveu vê só "🚫 Não enviado…", nada vai pro canal) e na CHEGADA (mensagem de aparelho com versão antiga é descartada).
+- [x] Barra: qualquer link (http, www, site.com, "site ponto com", discord.gg…) e os nomes 100pracada / cem pra cada / thefenomeno, mesmo com espaço ou símbolo no meio. Os endereços do próprio jogo passam. "Fenômeno" sozinho passa (é o Ronaldo).
+- [x] Trava `npm run chat-filtro`.
+- [ ] Nome novo de concorrente = pôr em `CONCORRENTES` no mesmo arquivo.
+- [ ] Não cobre NOME DE TIME (alguém pode batizar o time com o nome do outro jogo) nem quem está em versão antiga falando com versão antiga.
+
+## 🔎 05/12 (manhã) — 3ª leva da auditoria · NO BRANCH, NÃO PUBLICADO
+- Conferências com prints: Oficial/tradicional 11 de 11 e carreira online 5 de 5 passaram (leva 1, 2 e os consertos da online).
+- Brasil Oficial (Diego: *"clube real começa com estádio pronto"*): carreira NOVA nasce com os setores 100% (melhorias de fora seguem obra;
+  carreira em andamento não muda) · Série A com Libertadores/Sul-Americana/Rebaixamento (1–5 · 6–11 · 17–20, aproximação: as vagas reais
+  dependem da Copa do Brasil) · Central mostra a tabela do estadual · nome real do estádio na aba Clube · estadual sem afirmar mando
+  (o confronto não guarda mandante) · 1ª rodada do Brasileirão com a mesma data na aba Jogos e na Central · Monte fala "vagas abertas".
+- Carreira online: "Dia marcado" agora aparece DENTRO da carreira (dia encerrado, pausa e antes da 1ª rodada) — na sala de espera ele
+  ficava 1 s na tela · "Entrar por código" aceita também o código da carreira (`co2Codigo`) · fila de salvamento com no máximo 1 envio a
+  cada 5 s pelo relógio (o reteste viu ~2 gravações/s por quase 3 min numa pausa; `confirma()` de quem sai continua descarregando na hora).
+- ⏳ FALTA: escudo do Guarany-SE (sem arte) · semifinal do estadual diz "ida e volta" e o teste viu jogo único (conferir) · "estádio 33%
+  pronto" com setores 100% (a conta inclui melhorias) · convidado da online não escolhe nome do clube · selo DONO sobre o nome no celular ·
+  abas da online repetem cabeçalho/Master/controle · painel antigo na tela de criar · O Martelo fica em "pré-temporada" no estadual.
+- 🧹 Carreiras de teste no banco: "Auditoria Claude" e "Reteste Claude" (além das antigas E2E Turma e teste-claude).
+
+## 🔎 05/12 — Auditoria das carreiras (tradicional, Brasil Oficial e online) · TUDO NO BRANCH, NÃO PUBLICADO
+Diego pediu analisar erros e visual feio e mandou consertar tudo. Feito no branch `claude/denis-save-file-x1osct` (4 commits de 05/12):
+- Tradicional/Oficial: faixa do Master assinado some no estadual (escondia o jogo no celular) · carimbo ASSINADO fora do valor · Monte no PC
+  (título, contraste, 2 colunas) · rodapé sem conta com 2 botões · botão da decisão pendente uma vez só na Central · toque no jogador abre
+  a ficha na T1 · cada rodada do estadual com o seu dia · aviso "fase já decidida" só depois do apito · estados nos grupos da Série D ·
+  textos (plural de gols, "viram", "monte · pagou N", formação só com técnico, Sondar no Mercado, gás no Oficial, título da cerimônia).
+- Carreira online: convidado não tem mais botão de começar antes do dono (ficava preso no 0×0 e ganhava moeda) · quem entra pela lista
+  relê a sala inteira (via as regras de sala rápida) · "Dia encerrado" ≠ "Pausado" na Central · sem a faixa "não salva na nuvem" ·
+  textos "host/sala" → "dono/carreira" · atalho "↩️ Voltar".
+- Conferido na tela (10 de 12 passaram) só a 1ª leva; 2ª leva e a carreira online compilam mas faltam prints.
+- ⏳ ESPERANDO O DIEGO: estádio do Oficial nasce "várzea nível 0" até pro Flamengo (mexe na economia) · escudo do Guarany-SE (falta arte) ·
+  legenda G4/Z4 da Série A do Oficial e resultado do estadual na Central (tela nova → mockup antes).
+- ⏳ A INVESTIGAR (carreira online): "Dia marcado" não aparece pro dono antes de começar · código muda quando a carreira começa ·
+  convidado não escolhe o nome do clube · selo DONO em cima do nome no celular · toda aba repete cabeçalho/Master/controle do dono ·
+  painel antigo "Testes e ferramentas" na tela de criar.
+- ❓ Não confirmado: lineup trocado no meio do estadual pode refazer rodadas já jogadas (o mundo é refeito do elenco de agora); pênaltis
+  do estadual lentos (pode ser a bancada).
+
+## 🌐 04/12 — Carreira online: o reteste achou 2 coisas
+- ⚔️ Retrospecto do clássico divergia entre os dois (A: 0·0·2, B: 1·1·0) porque usava o placar da coletiva, que é de cada aparelho.
+  Conserto NO BRANCH (não publicado): conta só os jogos da temporada (iguais em todo aparelho).
+- ✅ CONSERTADO NO BRANCH (04/12): a trava comparava a internacional com a temporada NOVA (na janela de contratos o seasonNo já subiu);
+  agora `CO2_FECHA`/`Co2FecharTemporada` olham `seasonNo − 1`, e o botão "Mesmo time" some na carreira online (não existe lá).
+  Conferido com o save real travado (E2E Turma): CO2_FECHA passa. Detalhe original:
+- 🌎 **FIM DA T1 TRAVADO (anterior a 03/12, desde 27/11)**: na carreira E2E Turma (792F3B) os dois apertaram "⏭️ Pular as competições",
+  o passo aparece ✅ INTERNACIONAL, mas `careerInternationalHistory` não ganha a linha da temporada → "Mesmo time" não faz nada (botão
+  mudo) e o Leilão diz "Falta a temporada internacional". Suspeita: `begin(null, [])` em `career-international-view.tsx` sai cedo
+  quando `p.co2.amigos` ainda é falso e a campanha "pular" nunca nasce/termina. Régua do bloqueio: `CO2_FECHA` (store) e
+  `Co2FecharTemporada` (co2-telas). Nenhuma carreira real afetada em 04/12 (só as 2 de teste existiam). Investigar antes de alguém
+  chegar no fim da T1.
+
+## 🌐 03/12 — Carreira online: controle do dono + 3 novidades — ✅ PUBLICADO 03/12 ~23h BRT (commit ec6cdb86, deploy verde; Diego: "Publique as coisas da carreira online")
+- 👑 Faixa de situação igual pra todos (rolando/⏸ pausado pelo dono/já já) + Controle do dono enxuto; ⏸ pausa só na Dinâmica.
+- ⚔️ Clássico da turma: rival de GENTE na agenda da Central fica roxo/vermelho + cartão de destaque com o retrospecto da coletiva.
+- 📰 Enquanto você esteve fora: alcançou 2+ rodadas de uma vez (`CO2_ALCANCA_RODADAS`) → `co2.ausencia` → jornal na Central (`co2-fora.tsx`), some no "Entendi".
+- 🗓️ Dia marcado: banco JÁ APLICADO (`docs/sql/co2-dia-marcado-20261203.sql`, só tabelas/funções novas); tela em `co2-agenda.tsx`
+  (sala de espera da carreira, "Suas carreiras" e home). Testado com as 2 contas: convidado não marca, dono marca, "vou", home lê, sem conta não lê.
+
+## 🌐 03/12 — Carreira online: teste com 2 contas — consertos ✅ PUBLICADOS junto (ec6cdb86; as contas de teste NÃO foram pro ar)
+- 🛟 **Master/caixa do convidado sumia no F5**: ao reconectar o aparelho pede o estado e o dono responde com a carreira INTEIRA dele;
+  quem acabou de recarregar aceitava como a própria (com o caixa/contratos velhos do seu clube) e gravava por cima. Agora a foto de
+  temporada do dono só é aceita por quem pediu a foto de largada sem ter clube guardado (`co2QueroFotoInicial`); o resto volta pelo save.
+- ⚠️ Aviso "A conexão falhou… pendentes" preso: lance recusado pelo banco acendia pra sempre, e as filas dividiam um interruptor só.
+  Agora cada fila marca a própria pendência (`co2AvisoSave(falhou, origem)`).
+- Sala de espera de carreira já começada sai das Salas abertas; aba 🏢 SAF some do Elenco na carreira online; resumo da tela de criar
+  (Baralho/Leilão/Ritmo mostravam a linha errada) e o texto "temporada avulsa" embaixo do cartão Carreira online.
+- Falta: rodar o teste de novo com as 2 contas; voltar à carreira depois do F5 pela home; convidado dar nome ao clube; travas
+  `aguardaPreparo`/virada sem saída; visual do PC (mockup antes); ⚠️ reverter o commit das contas de teste em `CO2_TESTERS` antes de publicar.
+
+## 👑 03/12 — Completo vira Lenda: publicação autorizada
+- Só Craque Completo → Lenda, tier ouro e benefícios do Lenda; Craque Salas intacto. Novos R$16,90/mês; contratos existentes e permanentes preservados. Sai apenas a nova venda do Lenda vitalício.
+- Banco aplicado com comparação transacional de direitos, contratos e ACLs; checkout mantém IDs históricos e impede segunda assinatura ativa. Personalizações privadas continuam privadas.
+- Escopo, testes e reversão: `docs/auditorias/lenda-mensal-20261203.md`. Conferir o deploy antes de declarar ao vivo.
+
+## 02/12 — 📡 Relógio das copas para de martelar o servidor — ✅ PUBLICADO (commit 3455c6da, deploy verde 02/12 ~21h BRT)
+- Vigia 00:52 BRT: 2 convidados da Sala do Pio (Ozzy King, Goza Y Dorme FC) com ~10 mil pedidos/h cada (relógio regional 1.850/h,
+  relógio da Copa 1.670/h, game_rooms 4.400/h, room_players 2.600/h). Os 5 relógios (Champions, Liberta, Super Mundial, regionais e
+  Copa do Mundo/Euro/América) liam a cada 2 s SEM PARAR, mesmo com a aba escondida e com a copa já ACABADA.
+- Conserto (só aparelho): não lê com aba escondida (lê na hora ao voltar) e não lê mais depois do último passo parado. Comandos do
+  dono (250 ms) intactos. Falta: os GET de game_rooms/room_players a ~1 s do convidado (outra causa, ainda a investigar).
+
+## 🎨 04/12 — Personalização do clube: só com plano, na CONTA, e a sala toda vê — pronto, falta OK pra publicar
+- O que o Codex publicou de manhã (33c065b8) abria pra QUALQUER conta e guardava só no navegador: só o dono via, e perdia ao trocar de
+  aparelho. Diego escolheu a opção A. Agora:
+  · servidor (`supabase/migrations/20261204200000_clube_identidade_conta.sql`, APLICADO): tabela `esc_clube_identidade` (1 por conta),
+    `esc_identidade_minha` · `esc_identidade_salvar` (recusa sem plano, 4 KB) · `esc_identidades_sala(p_room)` (pela CONTA de quem
+    está sentado e com plano em dia — plano acabou, volta o padrão);
+  · jogo: `clube-identidade-private.ts` lê/grava na conta (cópia no navegador só pra abrir rápido); `identidadeDoMeuClube` serve o meu
+    E os clubes da sala (`registraIdentidadesDaSala`, no store junto dos mimos; dupla = dono, senão parceiro); `Escudo` se redesenha
+    quando chega. Loja: monta à vontade, Aplicar sem plano mostra os planos. Prévia antiga do Diego sobe pra conta dele.
+  · Testado no banco (plano grava · grátis recusado · sala devolve), `testa-clube-identidade.mjs` reescrito pra regra nova, ônibus ok.
+- Quem personalizou hoje SEM plano (só no navegador) perde a prévia — o editor deixa montar de novo, aplicar só com plano.
+- Depois de publicar: vídeo (reels explicativo) + stories da novidade (pedido do Diego).
+
+## ⚔️ 04/12 — Clã em página inteira + presidente em pé no perfil — PUBLICADO ("Ok pode fazer e publica")
+- Mockup `scripts/mockups/perfil-tela-cheia/cla-v2.png`. `ClaVer` (cla-ver.tsx + cla-ver.css) virou página inteira com "← Voltar":
+  cabeçalho, 🏅 pódio da semana (`PodioCla`, top 3 em pé, toque abre o perfil), Sala de Troféus de sempre e membros; no PC 3 colunas.
+- Perfil (amigos.tsx, já era tela cheia): o busto redondo virou o presidente EM PÉ (`PresidenteEmPe`/`PresidenteEmPeDaConta` em
+  presidente-avatar.tsx; corte de corpo inteiro do mesmo rig). Quem não montou aparece com o BÁSICO (`PRESIDENTE_BASICO`, careca +
+  camiseta branca), sem aviso. No próprio perfil sem boneco: "🎨 Montar meu presidente" → pede a Loja pra home (`pedeLoja`/
+  `LojaPorPedido`, porque o perfil é raiz solta sem o jogo em volta); sem home aberta, dica de onde montar.
+- Diego: *"eu gosto desses troféus aqui no usuário"* → os troféus do perfil ficaram os de sempre.
+
+## ✏️ 04/12 — Líder troca o nome do clã — PUBLICADO junto
+- Diego: *"pra quem criou sim, ele pode editar"*. Botão "✏️ nome" ao lado de 📝 descrição / 🎨 emblema (só o líder; clã com escudo
+  de batismo não troca, porque o nome é o do clube). Mesmas travas de criar (3–20 letras, sem FC/EC, sem palavrão, nome livre) + 1 troca
+  a cada 7 dias (`esc_clas.nome_trocado_em`). RPC `esc_cla_renomear` (`supabase/migrations/20261204010000_cla_renomear.sql`); o cache
+  do ranking de clãs vence na hora pra mostrar o nome novo. Testado no banco (em uso · curto · ok · espera de 7 dias).
+
+## 👑 03/12 — Ice Nugets dourado (só ele) — FEITO no banco
+- Diego: *"pro Ice Nuggets coloque dourado e como se fosse Craque Completo"*. A conta "Ice Nugets" (Craque de pagamento único, prata)
+  virou ouro em `user_colors` (Manual e salas continuam). Os outros 72 compradores do Craque único ficaram PRATA (ele mandou, depois
+  desfez: *"deixe o deles prata msm"*). Cópia: `esc_backup_craque_unico_20261203`. SQL: `docs/sql/ice-nugets-ouro-20261203.sql`.
+- As 26 contas "Ice Nuggets" grátis NÃO jogam juntas (1 temporada com duas delas na mesma sala, em 552). É gente copiando o nome.
+
+## 🅰️ 03/12 — Meia volta a ser o garçom no motor novo (caso do Fabulous) — PUBLICAR com o OK do Diego ("sim pode")
+- Fabulous: *"os meio-campo não fazem gol e muito menos dão assistência"* (tradicional e Brasil Oficial). Medido com o time dele (3-5-2,
+  Di Stéfano + Gullit): assistências ATA 54% · MEI 32% · LAT 14%. Causa: a enfiada entre os dois atacantes era recebida a 20–35 m do gol,
+  fora da janela do ajuste de 13/11 (22 m).
+- Ajuste em `motor2/decide.ts`: janela do passe decisivo 22 → 36 m (`KEY_JANELA`), passe do meia 2,5 → 3,5 (`KEY_MEIA`), escora do atacante
+  pro meia 0,06 → 0,12 (`ESCORA_MEIA`). 1.000 jogos: assist. MEI 45–46% → 53%; gols por jogo iguais (4-4-2 1,36 × 1,36 · 4-3-3 1,33 × 1,29).
+  Time do Fabulous: MEI 32% → 40%. Só jogos daqui pra frente (o que foi jogado está no save). `npm run campo2d` ok; a falha do
+  `npm run artilharia` (medalha 🥇 do ranking) já existia antes. Medidor: `scripts/mede-gols-assist-motor2.mts` (aceita formação e ajustes).
+- Reverter: voltar os 3 números em `decide.ts`.
+
+## ⚔️ 03/12 — Clãs da semana sumiram ("Nenhum clã ainda") — CONSERTADO no banco
+- Print do Diego. O ranking dos clãs passou do tempo do servidor (>8 s: recalculava a semana inteira pra cada um dos 18 clãs), a lista
+  guardada parou às 10h08 e o celular recebia vazio. `esc_cla_ranking` agora calcula a semana uma vez só: 0,75 s, mesmos dados
+  (`docs/sql/cla-ranking-rapido-20261203.sql`, APLICADO). Sem deploy. Fica de olho: `esc_cla_bloco` (painel do meu clã) ainda chama
+  `esc_clas_semana` 2-3 vezes (~1-2 s), dentro do limite.
+
+## 🚪 03/12 — Carreira online: quem não pode entrar é barrado NA ENTRADA — PUBLICADO ("Sim publica")
+- Prints do Diego (sala "teste"): o Gol do bh7 (sem plano, já em outra carreira online) entrou na sala de espera e só no "começar"
+  veio o alerta "Ficaram de fora"; aí a carreira abriu com o dono sozinho ("chame pelo menos 1 amigo" — parecia uma 2ª sala de espera).
+- Agora: `esc_carr_pode_entrar(p_sala)` (APLICADO, `docs/sql/carreira-online-pode-entrar-20261203.sql`, a mesma regra do `esc_carr_da_sala`)
+  é perguntada no `enterRoom`; barrado vê a janela "🌐 Uma carreira online por vez" com a(s) carreira(s) dele e o botão 🚪 Sair / 🗑️ Excluir
+  (dono) — saiu, entra na hora — + "⭐ com plano, várias". E se no começar ninguém além do dono entrou, a carreira NÃO abre (fica na espera com aviso).
+- 🔁 Mesmo dia, Diego: *"Pq tá C msm erro deixando entrar"* — o Gol do bh7 entrou de novo (sala 33F2KK, 15:30 UTC, depois do deploy).
+  O banco respondia "não pode" certo; o furo é que a pergunta era SÓ do aparelho, e aparelho com a versão antiga aberta (publicar não
+  recarrega) entra direto. Agora a trava é do BANCO: gatilho `esc_carr_entrada_trava` em `room_players` (APLICADO,
+  `docs/sql/carreira-online-entrada-banco-20261203.sql`) recusa a vaga com `CO2_OUTRA_CARREIRA|nomes`, e o `enterRoom` abre a mesma janela.
+  Testado no banco: Gol do bh7 barrado na 33F2KK; sala rápida comum continua entrando. Reverter: `drop trigger esc_carr_entrada_trava_trg on room_players`.
+
+## 02/12 — 🚌 Final: ônibus 3D com 8 s e o dono segura o apito até acabar (ou PULAR)
+Diego: *"não tá deixando terminar o tempo da animação do vídeo do ônibus na final pra iniciar o próximo jogo"* → *"pode deixar com 8, porém
+mantenha o botão de pular pro host… só pode ir pro jogo quando acabar ou ele pular"*. Feito: `FINAL_DUR = 8` (final-3d.ts); a abertura antes
+da FINAL vira 8 s (`ABERTURA_FINAL_MS`, `respiroAntes(..., final)` em copa-passos.ts); enquanto a cena está na tela o aparelho do DONO segura o
+"next" (`finalSegura`/`soltaFinal`, cenas-sala.tsx — solta no fim do vídeo, se o 3D falhar, no PULAR do dono ou no teto de 25 s). Vale nas
+salas: Liberta/Champions/Super Mundial convocadas, regionais, Copa do Mundo/Euro/América (`dueClockCommand`) e Copa dos 8/Relâmpago/Liberta da
+liga (screens.tsx). Nada muda no banco nem no canal. ⚠️ `npm run relogio` já falhava antes (1 problema) — não é desta mudança, conferir.
+## 🌴 03/12 — Vice City mais imersivo: cada carta vira CENA — PUBLICADO PRA TODOS ("Publique pra todos já")
+- Diego: *"cartas ganhando vida… de um usuário pro outro"*. Proposta aceita: cena de 2–3 s que sai do escudo de quem usou e vai no rival,
+  na tela de todos, NO LUGAR da faixa de texto (régua do "mesmo teatro não aparece duas vezes"), sem parar o pregão e sem mensagem extra
+  no canal (cada aparelho monta a cena a partir do feed que já chega). Nada de nome/logo de GTA.
+- Diego gostou do jeito (cena andando entre os escudos da lista, *"gostei aparecendo ali igual vc fez"*) e lembrou que Vice City vai até 20. Versão com 20: `scripts/mockups/vice-cenas-20.webm`.
+- 🔁 Correção do Diego: *"msm q tenha 20 na sala… pode mostrar no topo só 4"*. O topo mostra SÓ 4: o seu sempre + os 3 envolvidos nos golpes; quem entra num golpe e não está ali vira e ocupa a vaga do mais antigo, antes da cena. Mockup `scripts/mockups/vice-cenas-top4.webm` (a versão de 20 escudos foi descartada).
+- ✅ FEITO (*"faça p mim e futpoint apenas"*): `vice-cenas.tsx` (`ViceCenaTopo`) — sem golpe a tela é a de sempre; NA HORA do golpe aparece o
+  topo com 4 escudos (o seu + os envolvidos; quem chega vira e ocupa a vaga do mais antigo) e a cena das 24 cartas + colete/fuga devolvendo
+  + o bote do jacaré; a frase do feed vira a legenda. O feed ganhou `g`/`de`/`para`/`volta` (opcionais, aparelho velho ignora). Aviões,
+  paraquedas, bote do jacaré e BUSTED seguem com as cenas grandes de antes. Gate `VICE_CENAS_TESTERS`/`VICE_CENAS_GERAL` (sport.ts).
+  Bancada: `node scripts/video-vice-cenas.mjs` (precisa ligar `VICE_CENAS_GERAL` só na bancada). Desligar = tirar o e-mail da lista.
+- 🆕 03/12 (Diego: *"faça tb esconderijo e coloque 30s. Parceria faça mas coloque Lucia meu amor C coração"*): 🏚️ **Esconderijo** (30 s ninguém
+  te mira; a carta de quem tenta não é gasta) e ❤️ **Lucia, meu amor** (amarra você e o rival; o próximo golpe que um levar, o outro leva junto,
+  com estrela pros dois; um par por vez). `teste: true` no catálogo: só saem no sorteio quando a sala roda no aparelho do Diego/Futpoint
+  (`viceCartasTeste`). ⚠️ "Lucia" é nome de personagem do GTA 6 — exceção pedida por ele à regra "nada com nome do GTA". Trava no `npm run vice-city`.
+- 🟢 03/12 (*"quero tudo isso mais tudo q falamos… publique pra todos já"*): `VICE_CENAS_GERAL = true`, as cartas novas saem pra todos,
+  🤿 **Mergulho** (−2 estrelas, peso 4) e o **CERCO de 10 s**: chegou em 5 estrelas → "🚨 a polícia está chegando" pra sala toda (`v.cercado`);
+  ele foge com 🎨 Funilaria (zera) ou 🤿 Mergulho (−2); não fugiu → BUSTED no tique (`viceCercoTick`). Depois do BUSTED, Funilaria/Mergulho
+  ficam apagadas (estrela não conta mais). `paAssinatura` passou a olhar o feed/busted/cerco do Vice City.
+- 📍 03/12 (Diego: *"tirar aqueles botões GOL LAT ZAG MEI ATA em cima p encaixar as cartas de golpe… desktop tem espaço pros dois"*): no
+  celular a fileira de posições sai da barra de cima e no lugar entra a `ViceCenaVaga` (faixa fina "os golpes aparecem aqui"; no golpe,
+  os escudos entram ali, sem mudar a altura). A frase fica no quadro VICE CITY de baixo. No computador a fileira continua e a vaga vem junto.
+- Mockup (Blitz, Roubo de carro, Assalto, Cadeia, Fuga de helicóptero): `scripts/mockups/vice-cenas-mockup.webm` + `vice-cenas-quadros.png`
+  (página `scripts/mockups/vice-cenas-mockup.html`). Depois do OK: as outras 19 cartas no mesmo padrão, em `ViceOverlays` (vice-city-ui.tsx).
+
+## 👑🍷 02/12 — Batismo FUNDADOR Femininos FC (matheusferrettia) — PUBLICADO ("Pode" do Diego)
+- Fundador dado À MÃO pelo Diego (sem Pix). Conta existe (criada 21/10). Fundador nº108 · sócio nº104.
+- Várzea, no lugar do bot Society do Zé (`OLD_NAME` + `VARZEA_TEAMS`).
+- Arte do dono (fundo verde chroma tirado; mascote e camisa se encostavam — separados): escudo 256×360 28 KB · mascote
+  "O Pensador" (nome dado por mim, CONFIRMAR) 275×440 39 KB · camisa na Loja (`femininos-camisa-v1.webp`).
+  Manto `#140F0B`/`#F8B703` medidos na camisa. Coração: NÃO SEI (ficou vazio — perguntar).
+- Banco FEITO: `esc_socios` (104, `escudo_time` = Femininos FC) · `esc_fundadores` (108) · `esc_nomes_batismo` (Femininos; o gatilho
+  fez FC/EC) · `user_colors` ouro manual.
+- Post: `scripts/posts/batismo-femininos-fc.png` (dono "Matheus" tirado do e-mail — confirmar).
+- 👑 **Gala única "A Ceia do Rei"** (`gala-femininos.tsx`, 8,8 s): velas e a mesa posta, o Pensador com a auréola, balões 🤔, a coroa cai
+  ("PENSOU… GANHOU!"), listras preto e dourado, escudo, "O REI CHEGOU". Vídeo `scripts/posts/gala-femininos.webm`.
+- ⏳ FALTA: **📣 canto** (precisa do áudio do Diego; ligar em `AMBIENTE_CARREIRA_POR_EMAIL` e `playMp3Gala` na gala).
+
+## 👤 02/12 — "Meu perfil" na home (FEITO no branch, esperando "publica")
+- Diego: perfil e presidente escondidos ("na home tá escrito amigos"). Mockup aprovado → *"Ok pode fazer. P todo mundo"*.
+- `perfil-home.tsx` (`PerfilNaHome`): cartão no lugar do "Amigos" (futebol, basquete e F1): boneco na cor do plano, nome, selo
+  (Fundador nº / Lenda / Craque — nenhum selo diz grátis), 🏆 títulos · 📊 # carreira · 🔨 # online, "Ver meu perfil →"
+  (o MESMO `PerfilPublico`, via `abrePerfilSolto`) e 4 atalhos: Presidente (Loja › Seu clube) · Mantos e mascote (Loja,
+  âncora `loja-mantos`) · Álbum · Amigos e clã. Sem conta: silhueta + "Entrar ou criar conta". Sem presidente: boneco básico
+  (careca, camiseta branca) e o atalho vira "MONTE SEU PRESIDENTE" em dourado. Uma leitura de `esc_perfil_publico2` ao abrir.
+- Reverter: tirar a prop `profile` do `HomeV03` nas duas homes (screens.tsx) — volta o cartão Amigos de antes.
+
+## 02/12 — 🐍✅ Tricolor do Arruda: DUAS CAMISAS PUBLICADAS (Diego: *"Publica"*)
+- Igual à arte do dono: 1ª botão com argolas de cima a baixo (preto·branco·vermelho·branco…), 2ª branca com uma faixa preta e uma
+  vermelha; camisas da Loja deitadas (1ª desde o ombro, 2ª de peito branco). Preto NUNCA encosta no vermelho. Nada vertical pra ele.
+- Código: `deitadas` no marcador 2D, `listrasDeitadas`/`LISTRAS_DEITADAS` (camisas-2d.ts), `LISTRAS_H_CLUBES` (3D), `meuClubeDeitado`
+  (Loja), `MANTO_ANGLE.cobra_arruda = 0`. Banco: `esc_kits_conta` tem2 = true, k2 = #F5F2EF/#110D0E/#B91515 (ligado junto da publicação).
+
+## 02/12 (madrugada) — 🐍 Arruda: 2ª camisa TIRADA e listras deitadas NÃO publicadas (Diego: *"o preto não pode encostar no vermelho… eu mando como ele quer"*)
+- `esc_kits_conta` do souzact12: tem2 = false, k2 = null (volta ao "Ainda não tem"). O commit 513e28a7 (listras deitadas 2D/3D/manto)
+  ficou SÓ no branch — o desenho dele punha o vermelho colado no preto. Esperando a arte do Diego; regra: sempre branco entre preto e vermelho.
+
+## 02/12 — 🐍 Tricolor do Arruda FC (Geovany, souzact12) ganhou a 2ª camisa (pedido do Diego, com a arte dele)
+- Banco: `esc_kits_conta` tem2 = true, k2 = branco #F5F2EF · listra preta #110D0E · filete vermelho #B91515 (cores já medidas do
+  batismo). A 1ª segue a do batismo (preto/branco + vermelho de MANTO_TRI). Vale em sala, carreira e partida rápida, pelo mesmo
+  caminho da Loja (`esc_meus_kits`/`esc_mantos_sala2`). ✅ Listras DEITADAS (Diego: *"faça da forma q está q ele mandou"*): campinho 2D (`listrasDeitadas`, camisas-2d.ts → `deitadas` no marcador), 3D (`LISTRAS_H_CLUBES`, uniformes.mjs → `listras_h`) e manto da tela dele (`MANTO_ANGLE.cobra_arruda = 0`). Print `scripts/mockups/arruda-pecas-deitadas.png`.
+
+
+## 02/12 — 🌐 Suas carreiras: cartão igual ao das ligas + Excluir/Sair + Voltar direto — PUBLICADO (Diego: "Sim")
+↩️ Voltar numa carreira já começada leva o DONO direto pra carreira (mesmo caminho do "Voltar pra carreira", `voltarDireto` no Co2Espera); convidado já entrava sozinho; a página de espera só aparece quando não começou ou quando a carreira está parada esperando o dono.
+Print dele: lista com todas as carreiras online de teste, nome apagado (texto preto no fundo escuro) e sem excluir. Feito: o cartão usa as
+MESMAS peças do cartão das ligas (`ll-hub-league`, nome legível no visual escuro), ↩️ Voltar / ▶️ Entrar e, no ⋮, 🗑️ Excluir (dono, some pra
+todo mundo da carreira) ou 🚪 Sair (convidado), sempre com confirmação. Banco: `esc_carr_excluir` (só o dono; `docs/sql/carreira-online-excluir-20261202.sql`,
+APLICADO). Bancada `scripts/teste-co2-carreiras` (?hub=1).
+
+## 02/12 — 🏆 Festa 3D do campeão DESLIGADA; o 3D fica só nos ônibus da final
+Diego (live do Futpoint, Liga + Copa Rio-SP): "não apareceu a animação de campeão… saiu tudo" → expliquei que a cena 3D tinha tomado o lugar
+das animações de tela cheia e que, sem plano B, quando o 3D não abre (celular fraco/live) não sobra nada → *"coloque então só a animação da
+final… o banner que mandei é mt mais leve"*. Feito: `FESTA_3D_CAMPEAO = false` (owner-online-visual.tsx) — volta o vídeo de campeão em tela
+cheia (imagem + efeito). Ônibus 3D da final seguem como estão. Pendente (se ele quiser o 3D do campeão de volta): plano B (se o 3D não
+aparecer em ~2 s, toca o vídeo de tela cheia) e o relógio da festa só começar quando o 3D aparecer.
+
+## 02/12 — 🧹 Partida Rápida herdava o Brasil Oficial (Currículo: lance ia pra sobra) — consertado no branch
+Vídeo do Diego (pregão aberto + Currículo): o Praia Clube liderava com 11, o martelo batia e o pacote ia pra sobra; nenhum pacote era vendido.
+Causa: quem tinha jogado o Brasil Oficial ficava com a marca `oficial` no estado, e o `START` do rápido não limpava. Aí a régua do Oficial
+(`contratacaoOficialPermitida`: só clube brasileiro da série) recusava todo arremate — no Currículo todos, no Clubes os de fora, no
+envelope de jogador as cartas de clube estrangeiro. Conserto: `START` (sem carreira) e `START_NBA` zeram `ZERA_NA_CARREIRA_NOVA`
+(a mesma lista que a carreira nova já usa). Trava no fim do `npm run pregao-aberto`. Sala online não era afetada (a régua só vale offline).
+
+## 01/12 — 🏆 Festa do campeão × pacote da carta (todas as competições) — PUBLICADO 02/12 (Diego: "Sim"), junto com o conserto da outra sessão (o pacote espera as duas festas)
+## 02/12 — 🚪 Sala online não puxa mais pra carreira online (Diego: *"pq eu q tenho q decidir aonde entro"*)
+- O lobby reabre sozinho a última sala de ESPERA da pessoa; a sala de espera da carreira online (mode `carreira2`) com
+  `co2Iniciada` levava direto pro leilão da carreira. Agora, ao abrir as salas, ela é esquecida (`clearSavedRoom`) e a carreira
+  se abre por "Suas carreiras". Salas rápidas/ligas: nada muda. Fechadas no banco as salas de espera J7779Q/HVS4E2 (só dele; as 10
+  carreiras ficaram). Reverter = reverter o commit.
+
+## 01/12 — 🏆 Festa do campeão × pacote da carta (todas as competições) — no branch, aguardando ordem de publicar
+Diego: *"N vi a de campeão… o pacote da carta de campeão está atrapalhando… analise… em todas as competições"* + *"analisar desktop também"* → *"faça sim"*.
+- ✅ O pacote do campeão (`CardCollectPrompt`) espera a festa terminar (vídeo, fila de vídeos e festa antiga), com 0,7 s de folga e teto de 25 s. A carta continua gravada na hora; só a janela espera (`useFestaTocando`, campeao-cinema.tsx).
+- ✅ A festa antiga (troféu + artilheiro, quem NÃO está no visual novo) não toca mais escondida atrás do vídeo: espera o vídeo acabar e, se o vídeo foi do MESMO título (tema + clube), não repete.
+- ✅ Escudo do vídeo de campeão do tamanho aprovado (antes, quando a tela mandava escudo de 150/160 px, ele saía gigante por cima do título).
+- ✅ Til e acento do título voltaram ("É CAMPEÃO!", "CAMPEÃO DA AMÉRICA").
+- Conferido na bancada `scripts/teste-festa-desktop` (390 · 1280 · 1920; `?v=fila` testa a ordem). ⚠️ Outra sessão também mexe na festa do campeão hoje — conferir conflito no merge.
+## 01/12 — 🟢 CENAS 3D DA SALA PRA TODOS (final + campeão) + cores por competição
+- Diego: *"publique já pra todo mundo… da chegada da final e também do campeão… a temática das cores… Champions tem uma cor,
+  Libertadores outra… em relação aos painéis"*. `CENAS_SALA_GERAL = true` (sport.ts); desligar = `false` (volta só Diego+Futpoint).
+- Festa: telão e painéis laterais do palco vestem a competição (fundo/moldura/faixa com o nome); clube no escudo, nome e fita.
+  Prints: liberta/champions/mundo/riosp conferidos na bancada (`qa-cena-sala.html?modo=festa&comp=…`).
+- Novidade na home (01/12). Junto vão: trava da carreira online, canto com dono fora, fila festa→pacote, final sem tela preta.
+
+## 01/12 — 🚌 Final 3D sem tela preta (Diego: sala do Futpoint ficou preta ~5 s; *"pode fazer os 3"*)
+- Fica DENTRO do placar/campo 2D (mais leve que tela nova: desenha área menor).
+- 1) Fundo do quadro = a arte da final de sempre (`c.bg` + estádio): aparece na hora; o 3D entra por cima quando pronto.
+- 2) Aquecimento: com as cenas ligadas, ~6 s depois do login (ocioso) o jogo baixa festa-3d/final-3d e monta a final escondida
+  320×200, desenha e descarta (`aqueceCenas`, cenas-sala.tsx) — código e shaders já prontos na final de verdade.
+- 3) `FINAL_DUR` 7 → 5 s (do tamanho da contagem). Só Diego + Futpoint. Reverter = reverter o commit.
+
+## 01/12 — 🎁⏳ Pacote do campeão espera a festa (Diego: *"não vi a de campeão… o pacote está atrapalhando"* → *"Faz"*)
+- Causa: no fim (liga e toda copa online) o pacote do campeão (tela cheia, z 100030) abria JUNTO com a festa; a festa 3D roda
+  dentro do placar (z 60) e ficava escondida atrás dele.
+- Agora (só com as cenas da sala ligadas = Diego + Futpoint): `useEsperaFestaCampeao` (campeao-cinema.tsx) segura o popup do
+  pacote 2,5 s e enquanto houver campeão cinema na fila/tocando; acabou ou Pular → o pacote abre. A carta já está garantida na conta
+  antes (nada muda no prêmio). Basquete fora. Reverter = reverter o commit.
+
+## 01/12 — 📣🤖 Canto do clube continua com o dono fora da sala (Diego: *"ele estando ou não vai ter"*)
+- Sala online: o canto da casa (mascote → `CANTO_POR_MASCOTE`) agora fica guardado por sala em `mimos.ts` (`mascoteDoCantoDaSala`,
+  só cresce, zera ao trocar/sair da sala). Dono saiu e o time virou bot → quem joga contra ele em casa segue ouvindo o canto.
+- Limite: quem ENTRA/recarrega depois que o dono já saiu não tem o dado (o servidor só devolve quem está sentado) → torcida padrão.
+  Fechar isso pede mudar `esc_mimos_sala` no banco (trava a API 1–3 min) — só se o Diego pedir.
+- Neymarzetti/Futpoint seguem só com canto na gala (não estão na lista de canto de jogo). Reverter = reverter o commit.
+
+## 01/12 — 🔐 Carreira online: sair e entrar na mesma aba não trava mais (Diego: *"Sim"*)
+- Diego ficou preso em "Conferindo conexão e acesso deste aparelho…" ao reabrir a carreira na MESMA aba (18h10). A trava da aba
+  anterior ainda não tinha soltado, a aba ganhava token novo e o banco via "outro aparelho" por 3 min.
+- Conserto só no aparelho: `tokenDoAparelhoCo2` tenta o MESMO token por ~0,8 s antes de criar outro; enquanto a vaga é de outro,
+  confere a cada 10 s e assume sozinha quando a reserva velha vence (`esperaVaga`, co2.ts); aviso agora diz que libera em até 3 min.
+  Sem banco/saves. Reverter = reverter o commit.
+
+## 01/12 — 🧑‍💼 PRESIDENTE 3D (aos poucos) + abertura descartada
+- Diego: *"Não quero mais entrada… deixa só a final e o campeão… comece a renderizar aos poucos… barba, cabelo, bigode, avatar, cor de pele"*.
+- Abertura da liga: DESCARTADA (fica a bancada `scripts/cena-onibus/abertura.ts`, desligada no jogo).
+- Presidente 3D: um corpo base com esqueleto Mixamo (anda/comemora como os jogadores) + peças 3D trocáveis (33 roupas · 20 cabelos · 7 barbas/
+  bigodes · brinco · 3 tons de pele), cada peça tirada da arte 2D que já existe. Ordem: corpo + pele → terno/gala dourada/camiseta branca →
+  cabelos mais usados (kaká 2007, messi 2023, cristiano 2014, beckham) → barbas → o resto. Mostrar print de cada leva antes de seguir.
+  Quando estiver pronto, a festa do campeão troca o desenho pelo 3D.
+- Caminho confirmado (01/12): o Diego gera no TRIPO (Image to 3D, já sai com esqueleto de 78 ossos e animação — ex. o
+  `soccer_player_3d_model.glb` que ele mandou, estilo realista, clipe "swagger"). Referências pro presidente em
+  `scripts/mockups/presidente-3d/ref-*.png` (terno, gala dourada, camiseta branca — careca e sem barba). Esperando os GLBs.
+
+## 01/12 — Carreira online: largada, personagem e leilão
+
+- Corrigida a ponte da sala relatada: o início gravava os participantes mas não montava Co2Espera no ramo waiting. Dono/convidado agora alcançam a carreira; falhas liberam o botão e mostram erro.
+- Diego autorizou preparação de 30 s, com personagem individual da conta e confirmação. O relógio segue a Liga Draft: host pode antecipar após aviso; após zero segue sem aviso extra. Só o dono avança; quem não confirmar usa seu personagem atual ou o básico gratuito e mantém o clube.
+- Função SQL aditiva com autenticação, participação e autorização do aparelho. Congela identidades por UID e grava foto inicial + mundo numa transação; repetir o início não duplica leilão. Sem alterações manuais nos saves/salas reais.
+- Motor real testado com rede bloqueada: dois humanos na Várzea, 100 moedas por clube, elenco novo, perspectivas e personagens individuais, sem troca de coroa. Testes SQL isolados, interface em Chromium com respostas simuladas e build passaram. Banco aditivo instalado; código segue na publicação pela main.
+- Relatório e reversão: docs/auditorias/carreira-online-largada-20261201.md.
+
+## 01/12 — 🎬 CENAS 3D NAS SALAS ONLINE (final + campeão) — publicado SÓ Diego + Futpoint
+- Diego: *"Faça só pra minha conta e do Futpoint por enquanto"* · *"pode publicar para mim e pro Futpoint"*. Flag `CENAS_SALA_GERAL = false`
+  (`sport.ts`, testers diego + gfpicolo13). Desligar tudo = tirar os 2 e-mails da lista.
+- **🚌 Final (qualquer copa online, mesmo pra quem não está nela)**: o `TunelFinal` com `onibus` vira os dois ônibus caracterizados chegando
+  (cores, escudo, frase diferente em cada) DENTRO do cartão do túnel (sem tela cheia). Ligado em Liberta, Champions, Super Mundial,
+  regionais (estadual/Nordeste/Rio×SP/Sul×Minas), Copa do Mundo/Euro/América (online) e as copas rápidas (Copa dos 8, Relâmpago…).
+- **🏆 Campeão (liga e toda copa)**: `CampeaoCinemaDe` manda a festa 3D pro quadro do placar/campo 2D que estiver na tela
+  (`data-cena-host` no `LiveScoreCard` e no `Campo2D`); sem quadro à vista, tela cheia. Tema por competição (troféu, céu, efeitos),
+  cores/escudo do campeão, mascote (se tiver), presidente que a pessoa montou (`usePresidenteDe`, só plano), lendas do elenco
+  (corpo 3D + cartinha), imprensa com tripé/flash, fogos nas cores do clube. Som = o de sempre (`playCampeao`: canto de quem tem, pra
+  ele; os outros ouvem o grito de campeão).
+- Montado AO VIVO no aparelho (three.js, carrega sob demanda: `cenas-sala/final-3d.ts` e `festa-3d.ts`); celular estreito = versão leve.
+  Erro = some e fica a arte de sempre. Nenhuma mensagem nova na rede da sala. Bancada: `qa-cena-sala.html` (`scripts/cena-onibus/`).
+- ⏸️ **Abertura da liga** (1º dos 4 momentos): desligada (`ABERTURA_LIGA_LIGADA = false` em screens.tsx) até o Diego decidir o que seria
+  a "chegada". Sugestão minha em aberto: desfile dos escudos de todos os técnicos entrando no campo.
+- ✅ (mesmo dia, Diego: *"Faça"*) Sem placar/campo na tela (fim da temporada): a festa abre num QUADRO do tamanho do placar no meio
+  da tela, não em tela cheia. Canto: com as cenas ligadas a SALA TODA ouve o canto do clube campeão (`playCampeao(…, cantoDoCampeao)`,
+  achado pela mascote do batismo `cantoDaMascote` ou pela gala padrão).
+- ⏳ Presidente de quem NÃO tem plano (97 contas têm boneco salvo): a RPC `esc_presidentes_publicos2` só devolve de quem paga. Precisa de
+  uma função nova no banco (`esc_presidentes_festa`, sem o filtro do plano) — criar função trava a API 1–3 min; esperando o Diego dizer quando.
+
+## 01/12 — Courtois Lenda e regra das próximas inclusões
+
+- Diego pediu transformar Courtois em Lenda abaixo dos outros goleiros, avatar e story. Carta única Real Madrid 2022: fame 5, over 86–93, abaixo das menores faixas anteriores (Higuita/Vozinha 87–94). Mantidos clube/ano e identidade dos saves existentes.
+- Nova regra permanente, a partir deste pedido: cada nova Lenda solicitada entra abaixo das demais da sua posição. Registrada em `docs/curadoria-lendas.md`; não recalibrar cartas anteriores por conta própria.
+- Avatar individual com cabelo castanho curto penteado de lado, cabeça alongada, barba leve no contorno, uniforme verde e sem feições. WebP 600×400 com alfa real e limite de 60 KB.
+- Story com carta grande, Real Madrid 2022, GOL Lenda 86–93: Troféu Yashin 2022, Champions/LaLiga 2022 e melhor da final da Champions. Fontes oficiais: https://www.realmadrid.com/en-US/news/football/first-team/special-features/courtois-yashin-trophy-winner-2022 e https://www.uefa.com/uefachampionsleague/news/0275-15415a46222f-56deb06b7df5-1000/.
+
+## 01/12 — Marcel Desailly Lenda, Milan 1994
+
+- Diego pediu promoção a Lenda, avatar individual no padrão do jogo e story com currículo. Carta existente Chelsea 2000 substituída no catálogo principal por Milan 1994, zagueiro Lenda 89–95, abaixo de Nesta 90–96 e alinhado com Puyol/Thiago Silva. Sem duplicar jogador.
+- Avatar sem feições, pele escura, cabelo preto curto de topo reto e uniforme rubro-negro de gola preta. Story com carta grande no padrão aprovado, duas Champions (1993/1994), campeão italiano de 1994 e gol na final Milan 4–0 Barcelona.
+- Fontes: arquivo oficial Milan 1993/94 (https://www.acmilan.com/en/roster-archive/men-first-team-archive/acmilan-1993-roster) e final UEFA (https://www.uefa.com/uefachampionsleague/match/51078--milan-vs-barcelona/).
+
+## 01/12 — Kevin Keegan: auge no Hamburgo 1979
+
+- Diego autorizou transferir a carta principal para Hamburg 1979 e trocar camisa e currículo do story. Mantidos atacante Lenda e over 89–95.
+- Avatar com a mesma identidade individual, camisa branca e gola redonda vermelha. Retrato Liverpool 1977 preservado para cartas históricas já existentes; novos sorteios usam Hamburg 1979.
+- Story mantém carta grande e padrão creme/preto/amarelo: duas Bolas de Ouro (1978/1979), campeão alemão de 1979 e 17 gols/16 assistências na Bundesliga 1978/79. Fonte: revista oficial HSVlive, edição Kevin Keegan, páginas 24 e 47 (https://www.hsv.de/fileadmin/user_upload/Bilder_HSV.de/Allgemein/HSVlive/HSVlive_6_Keegan_online.pdf).
+
+## 01/12 — Kevin Keegan Lenda do Liverpool com avatar
+
+- Usuário pediu promover a carta existente e publicar com retrato individual no padrão do jogo. Liverpool 1977, atacante Lenda, over 89–95, abaixo do Dalglish 92–97.
+- Arte sem feições com cabelo castanho volumoso, costeletas e camisa vermelha de gola branca. Arquivo WebP 600×400, alfa real, 30.264 bytes, ligado por nome/clube/ano.
+- Ambiente voltou após falha de inicialização. Original recuperado da conversa e convertido ao formato leve de produção. Publicação solicitada expressamente pelo usuário.
+
+## 01/12 — 🖥️ VISUAL ANTERIOR NO PC (live do História dos Gigantes) — publicado
+- Liga: abas espalhadas, tática 2×2, "Próxima rodada" logo abaixo do jogo (`football-classic-presentation.css`, só ≥761px e só sem `fp-match-pilot`).
+- Tabela "Só a liga" com copa depois (Liberta/Champions/Super Mundial/Copa do Mundo da sala): "🏆 Todos vão pra copa" + sorteio ou ordem da tabela (`avisoTodosNaCopa`, `useCopasDaSala` agora lê `sorteioClubes`).
+- Leilão de pacotes no PC: lateral "Seus pacotes" com o nome de cada pacote comprado.
+- Copas da sala (Liberta, Champions, Super Mundial, regionais), visual anterior no PC: outros jogos do mata-mata na lateral (`copa-lado.css`), abas Partida · Copa e jogos · Estatísticas · Elenco · Rivalidades (`copa-abas-antiga.tsx`), seu jogo rolando fica fixo em cima em qualquer aba. Celular igual (só o "Ida: …" ficou legível).
+- Ficou de fora: Copa do Mundo de seleções (CopaDaSala) e o visual novo. Bancada: `scripts/teste-copas-piloto/?kind=liberta&vivo=1`.
+
+## 30/11 — Van Dijk como Lenda com avatar aprovado e publicação autorizada
+
+- Usuário aprovou o avatar e pediu o menor over entre os zagueiros Lenda. Carta única Liverpool 2019 promovida a fame 5 com 86–92, abaixo do Marquinhos 87–93 e dos demais zagueiros Lenda.
+- Retrato individual com cabelo preso, cavanhaque e uniforme vermelho, no padrão sem feições. WebP 600×400 com alfa real e 23.466 bytes. Associado por nome/clube/ano em legend-avatars.json.
+- Checks de 209 identidades de futebol, 51 NBA e carta única passaram. Build de produção passou na preparação da arte. Publicação autorizada explicitamente pelo usuário.
+
+## 30/11 — 📜 LEILÃO DE CONQUISTAS VIRA "CURRÍCULO" E É LIBERADO PRA TODOS
+- Diego: *"Libera p todos currículo já e publique"*. Nome na tela 📜 Currículo (EN 📜 Track Record) no lobby, na Partida Rápida e no resumo
+  da sala; no código continua `conquistas`/`pacConquistas`. `CONQUISTAS_GERAL = true` (sport.ts) — `false` volta a ser só Diego + Futpoint.
+  Nomes recusados no caminho: Panelinha/Resenha (não combinam com Bola de Ouro), Biografia, Façanhas, Dossiê.
+- Selo 📜 CURRÍCULO na lista de salas abertas: `ls_clubes = 'conquistas'` (migration 20261130020000, aplicada) + leitura no lobby. Stories: `scripts/mockup-story-curriculo.mjs` (png + mp4). Nome confirmado pelo Diego: *"deixa currículo msm"*.
+
+## 29/11 — 🏆 RANKING POR MODO: REPASSE DAS FOTOS DO OFICIAL (agendado de 26/11)
+- Conferido 3 dias depois da publicação: fotos no ranking = 119.886 'tradicional' · 310 'oficial'. O `update` do topo de
+  `supabase/migrations/20261126120100_ranking_por_modo_filtro.sql` acharia **0** fotos do Brasil Oficial ainda marcadas como tradicional
+  → não precisou rodar (nada mudou no banco). Assunto encerrado.
+
+## 29/11 — ⏪ LIGA DRAFT DO IMPÉRIO (63FAE7): ESCALANDO, A TELA VOLTAVA PRO DRAFT/CAMPEÃO DA TEMPORADA PASSADA
+- Caixa-preta confirmou a suspeita de 27/11: o DONO estava com DUAS abas/aparelhos abertos (`aba_nova_ignorada` às 00h15) e a aba velha
+  seguia mandando a tela da temporada anterior. A trava de 27/11 só recusava a volta pra tela de FIM; a aba velha mandava a tela do DRAFT
+  (prêmios/campeão) e passava — nenhum `estado_velho_recusado` foi anotado na sala.
+- Conserto (store.tsx, `recebeEstado`): o convidado também recusa tela de draft/temporada de uma temporada MENOR que a dele. Rede: se por 20 s
+  só chega o estado "velho" (a aba nova fechou ou fui eu que fiquei pra trás), aceita e anota `estado_velho_aceito_20s` — ninguém fica preso.
+- ⚠️ Teste antigo `scripts/testa-liga-draft.mts` JÁ falhava antes desta mudança (espera 'auction') — conferir à parte.
+- ⏳ Ideia (não feita): avisar a aba velha do dono "o jogo está aberto em outro lugar" sem tirar a coroa de ninguém.
+
+## 29/11 — 🐛 SEGURAR O + DO LANCE "DAVA ERRO" (relato de jogadores pro Diego)
+- Causa: o `HoldButton` (screens.tsx) repetia num relógio; quando o + travava no meio do aperto (teto do caixa/vagas) o botão virava `disabled`
+  e botão desligado não recebe o "soltou" — o relógio seguia pra sempre (moedinha tocando; o − não baixava porque o + subia de novo).
+- Conserto: dedo preso ao botão (pointer capture), soltar ouvido na janela toda, desligou/saiu da tela/perdeu foco = para; aceleração suave
+  (de 380 ms até no máximo ~14 por segundo, antes chegava a 26/s e "pulava" número). Vale pro envelope, envelope único e Liga Draft.
+- Trava: `node scripts/teste-hold/testa.mjs` (o código velho reprova em "travado no teto, o + para de contar").
+## 01/12 — 🃏 26 bons jogadores sobem pra ⭐ craque (Diego: *"Sobe todos e publique"*), lista em `docs/sugestoes-subir-categoria-20261201.md`.
+## 01/12 — 🃏 Ricardo Rocha (São Paulo 91) bom → ⭐ craque 79–86 (pedido do Diego).
+## 29/11 — 🃏 CARTAS: PAULO NUNES CRAQUE · RAMIRES (CRUZEIRO) PROMESSA · DIOUF BOM JOGADOR
+- Pedido do Diego. Paulo Nunes (Grêmio 96) bom → ⭐ craque 79–86 (logo abaixo do Jardel 83–89, a dupla do Grêmio).
+  Ramires (Cruzeiro 08, 21 anos, foi pro Benfica e virou estrela no Chelsea) bom → 💎 promessa 75–83. El Hadji Diouf
+  (Liverpool 03) profissional → bom jogador 66–76, continua folclórico. Saves atualizam sozinhos (`sincronizaNiveis`).
+- [x] Varredura de categoria (29/11, Diego: *"Sim faz todos e publique todos"*): as 17 abaixo viraram ⭐ craque (78–87).
+  Ganso (Santos 10), Edílson (Corinthians 98), Ricardinho (Corinthians 00),
+  Luizão (Corinthians 00), Marinho (Santos 20), Diego Tardelli (Atlético-MG 14), César Sampaio (Palmeiras 94), Zetti (SP 93),
+  Nunes (Flamengo 81) → craque; Ramires (Chelsea 13) → craque; e no Europa Schillaci (Juventus 90), Aílton (Werder 04),
+  Lehmann (Arsenal 06), Hakan Şükür (Galatasaray 00), Sonny Anderson (Lyon 00), Pauleta (PSG 06), Petit (Arsenal 98) → craque.
+
+## 29/11 — 🧭 CENTRAL PÓS-JOGO: AVANÇAR EM CIMA + MAPA LIVRE NO PLACAR/2D
+- Diego (print): o "Avançar para o próximo jogo" ficava embaixo da tabela e da agenda. Agora fica EM CIMA do resumo e, apertado, a tela sobe suave pro cartão do próximo jogo (`central.tsx`, `data-post-match-continue`). Foto: `scripts/mockups/central-pos-jogo-avancar-topo-390.png`.
+- Diego: *"qd eu apertar em ver jogo no placar ou 2d e dps apertar em clube deve mostrar o mapa C seus botões… e não mostrar dentro do campo"*. O jogo só vai pro estádio do mapa (`PublicarPartidaEstadio`) quando ele escolheu 🏟️ Campo 3D: `PublicaEstadioCtx` = `!fluxoCentral || jogo3d || pend3d` (pyramidseason.tsx). Placar/2D: resultado, relógio e motor iguais; só o mapa não entra no campo.
+- Bancada `scripts/teste-central-pos-jogo/verifica.mjs` (usa `/usr/bin/chromium`; aqui rodei com `/opt/pw-browsers/chromium`): 4/5 PASS; o caso do intervalo travou antes do botão (halfMode não armou na bancada) — conferir à parte.
+
+## 29/11 — 🎁 BANNER DO SORTEIO DO FUNDADOR NA HOME
+- `banner-sorteio.tsx` (arte do Neymarzetti), na faixa de avisos da home, acima do banner do streamer. Leva pro reel do sorteio; "amanhã/hoje é o último dia" pelo horário de Brasília; some sozinho depois de 29/11, no ✕ (pra sempre, `fechaAviso`) e pra quem já é Fundador. Desligar: `BANNER_SORTEIO_LIGADO = false`. Foto: `scripts/foto-banner-sorteio.mjs`.
+- Pode apagar o arquivo/import depois do sorteio (não faz nada após 29/11).
+- 🔕 Diego: *"C esse novo banner então remova o banner de streamer"* → `BANNER_INDICACAO_LIGADO = false` (banner-indicacao.tsx). Pra voltar depois do sorteio, é só pôr `true`.
+
+## 28/11 — 🎲 SORTEIO AO VIVO DOS CLUBES NAS SALAS CONVOCADAS (Diego: *"um sorteio com suspense… de um a um… o host inicia"* → *"pode fazer… os bots não aparecem no sorteio, só os usuários"*)
+- Mockup aprovado: `scripts/mockups/sorteio-convocacao/sorteio-ao-vivo.png`. Bancada: `scripts/teste-sorteio/` (`node scripts/teste-sorteio/fotos.mjs`, 390 e 1280).
+- Criar sala (Liga + Libertadores · Champions · Super Mundial · copas regionais): bloco "🎲 Como cada um pega o clube" → 🏆 Pela tabela (padrão, igual antes) ou 🎲 Sorteio ao vivo. Marca `sorteioClubes` no game_state; selo "🎲 Clubes por sorteio ao vivo" nas regras da sala de espera.
+- Fim da liga: palco com 2 urnas; só o DONO vê "🎲 Iniciar o sorteio". Ele sorteia UMA vez (técnicos de gente × os N clubes mais fortes) e grava em `esc_copa_salas.times` com fase `'sorteio'` e carimbo `desde` — todo aparelho mostra igual. Por técnico (6,5 s): nome → bolinha do clube com pista 1 (país/confederação/lado) → pista 2 (⭐ craque do clube) → escudo vira. Lista "quem já saiu" ao lado.
+- 🤖 Bot nunca aparece: fica com o melhor clube que sobrou na ficha, como sempre. Quem chegou depois do sorteio leva o melhor livre.
+- Fim do sorteio → o dono carimba `room_players.copa` de cada um → banner → convocação → torneio (igual antes). Sem SQL novo (fase é texto livre).
+- 🐛 28/11 (noite, sala Q5J6XS "Sorteio na Champions" do Futpoint): a marca `sorteioClubes` era APAGADA no 1º save do dono (o save regrava o game_state e só guarda as chaves da lista `salaFixaRef` no store.tsx) → a Champions caiu na escolha pela tabela. Conserto: `sorteioClubes` entrou na lista. Quem cria marca nova de sala no game_state TEM que pôr nessa lista.
+- Trava: `npm run sorteio-clubes`. Desligar: não marcar a opção (padrão continua "pela tabela").
+- 🌍 28/11 (*"Todos convocando sim"*): Copa do Mundo, Eurocopa e Copa América também têm o sorteio (`CopaDaLigaGate`). Pistas em `sorteio-selecoes.ts`, só fato: continente (Copa América separa América do Sul × Concacaf) ou, na Euro, títulos de Euro (Rep. Tcheca/Rússia/Eslováquia caem pro continente, herança discutível) + ⭐ craque. A bandeira vira no lugar do escudo. 🟢 Publicado pra todos em 28/11 (*"Publique já"*).
+- 🟢 Publicado pra todos em 28/11 (*"Pode sim já"*). Padrão continua 🏆 Pelo ranking da liga (*"deixa padrão… pelo ranking"*). No Super Mundial só aparece pra Diego + Futpoint (a competição segue trancada).
+## 28/11 (noite) — 🔒 SUPER MUNDIAL VOLTA A SER SÓ DIEGO + FUTPOINT + ERRO NA SALA A5ZF8B
+- Diego: *"N é pra liberar supermundial nas competições online pra NG.. Só eu e futpoint"*. Desfeito o 8bbf5980: `SUPER_MUNDIAL_GERAL = false`, selos voltam a 'teste', linha da novidade saiu.
+- ⚠️ CORREÇÃO: a sala A5ZF8B NÃO era Super Mundial — era **Liga + Libertadores da sala** (`regionalNaLiga = 'liberta'`; Vasco/Racing/América de Cali não estão em `MUNDIAL_CLUBES`). O teste do motor do Mundial abaixo não serve pra ela; reproduzir em `LibertaSalaGate`/convocação. Nenhum arquivo da Libertadores/convocação mudou desde 27/11.
+- 🐞 PENDENTE: sala A5ZF8B (História dos Gigantes, Leilão de Clubes + Liga + Libertadores) mostrou "A Copa do Mundo não abriu" (CercaDaCopa) na CONVOCAÇÃO (~19:40 UTC). Motor (`simulaMundialSala`) e a tela do torneio com os 32 times reais rodam sem erro na bancada; falta reproduzir a convocação (`MundialSalaGate`/`ConvocacaoScreen` com `poolDoClube`). Efeito: 5 de 8 não fecharam os 11 e ganharam o XI de castigo (Dedele: Zico/Arrascaeta → Alex Muralha/Negueba). Conferir também quem foi removido da sala.
+
+## 28/11 — 🗺️ CARREIRA ONLINE: O MAPA DO CLUBE LIGADO, SEM O JOGO 3D
+Diego: *"Deixa sem o jogo 3d mas o mapa deve funcionar obviamente… cada um cuidando das suas estruturas… igual tem na carreira individual"*.
+- Saiu o `!state.co2` de `presidentAvailable`, `mapaComoClube` (pyramidseason.tsx) e `presidentWritesEnabled` (presidente-acesso.ts): mapa, estrutura, negócios, museu, presidência e garagem iguais à solo.
+- Jogo 3D trancado na carreira online: `contextoLigaNoEstadio`, `stadiumContext` da copa e `pend3d` devolvem nada com `state.co2` (o calendário/fluxo da Central já ficavam fora).
+- Cada aparelho só mexe no PRÓPRIO clube (`podeAlterarPresidencia` = você); estádio/presidência vivem na gaveta PRIVADA (`privadoCo2` = estado inteiro). A simulação não lê `stadiums` → resultados iguais em todos os aparelhos.
+- 🏛️ Museu liberado na carreira online (tirado o `state.co2` de `museu-clube.ts`/`museu-clube-ui.tsx`): sem ele o cartão aparecia e o botão ficava MUDO. Sem receita; `careerMuseums` fica no save privado e a virada guarda (não está em `DO_LEILAO`).
+- 🔒 SAF FECHADA na carreira online (tela com o porquê + `BUY_FILIAL`/`LOAN_TO_FILIAL`/`LOAN_FROM_FILIAL` recusam com `s.co2`). Motivo: o empréstimo põe o jogador no `cpuSquads` do bot SÓ neste aparelho → a simulação dos jogos daquele bot muda → tabelas diferentes entre aparelhos. Isso já existia (pela aba antiga) e o mapa deixaria à vista. Pra abrir: a SAF/empréstimos tem que ir na gaveta pública e todo aparelho aplicar no bot. ✅ Diego (28/11): *"SAF eu não quero por enquanto"* — fica fechada, não reabrir sem ele pedir. 🔁 Mesmo dia: *"nem aparece a informação da SAF pro carreira online… são modos diferentes"* → saiu o aviso; o cartão Negócios some (`ClubeOrganizacao semSaf`) e o painel não abre (`abrirDestinoNoMapa`).
+- (Já existia, sem relação: `npm run saf2` reprova no preço da venda da SAF na A — 2000 × 2500 esperado — no main também.)
+- Pendente: foto real do mapa numa carreira online (a bancada não monta a carreira online inteira com o 3D) — conferir no teste com o Futpoint.
+- Reverter: recolocar os três `!state.co2`.
+
+## 27/11 — Futebol: trocas sem seletor antigo e reposição clínica
+
+- 🟡 **28/11 · Carreira online: espera na SALA NORMAL + senha + entrar consertado** (Diego: *"deve criar a sala normal, igual liga draft, igual sala rápido… tem que entrar com senha"*). Banco (APLICADO): `esc_carr_entrar`/`esc_carr_sair` usavam `temporada >= 1` como "começou" (a sala nasce 1) → convidado sem plano levava erro; agora `esc_carr_comecou` (mundo.ordem). Senha: `esc_carr_criar2`/`esc_carr_entrar2` + tabela fechada `esc_carr_senha`. `esc_carr_da_sala` (dono põe quem está na sala como clube). Cliente (no branch, esperando o "publica"): Criar carreira cria também uma sala `game_rooms` (`mode: 'carreira2'`, `co2Sala`, senha = a da carreira) e abre a sala de espera de sempre; o botão vira 🌐 Começar a carreira (≥2 na sala) → `esc_carr_da_sala` → `co2Iniciada` na sala → todos vão pra carreira (Co2Espera com `autoIniciar` no dono). SQL em `docs/sql/carreira-online-entrar-senha-20261128.sql` e `carreira-online-sala-espera-20261128.sql`. Bancada `node scripts/foto-sala-espera.mjs --carreira`. Falta: teste real com 2 contas até abrir o leilão.
+- ✅ **28/11 · Carreira online: criar → começar não ia** (prints do Diego, carreiras E92F4A/FA2973). Causa: a coluna `esc_carr_sala.temporada` nasce **1** no banco e a tela só oferecia "Começar" com temporada **0** → toda carreira nova caía em "Continuar carreira" e dava "Não achei o seu clube" (nenhuma carreira online tinha começado de verdade). Agora a estreia é decidida por `mundo.ordem` (`co2JaComecou`, conferido no banco na hora de apertar; na dúvida não oferece começar). E o bloco 8 "Suas carreiras e convites" saiu do passo a passo de CRIAR (continuar/entrar fica em Testes e ferramentas, abrindo a sala como página). Bancada `scripts/foto-co2-criar.mjs` agora usa temporada 1 como o banco. Com 1 técnico só aparece "Chame pelo menos 1 amigo" (regra: mínimo 2).
+- ✅ **28/11 · Partida Rápida (offline) com o MESMO visual das salas online** (live do Dennoso: *"deixe igual o visual das salas online"*). `footballMatchPilotScope` aceita `onlineMode==='cpu'` sem sala e sem Dinastia → abas no topo, Placar/Campo 2D em "SEU JOGO" (sem plano: o cadeado Manual + 2D fica ali), Quem Decide, plano completo, Os Seus Onze. Textos de "sala" ajustados fora da sala. Bancada: `node scripts/foto-rapida.mjs`. Desligar: tirar `rapidaOffline` da política. **E o Campo 2D ficou GRÁTIS na Partida Rápida pra todos, até sem conta** (Diego: *"Sim"*), `rapida2DGratis`; o Manual segue pago.
+- ✅ **28/11 · Sala SÓ de Copa do Mundo (convocando) ganhou o visual novo das partidas + plano completo de tática** (antes: 3 botões, visual antigo). Diego: *"Sim publique e faça"*. `CopaDaSala salaPropria` (lobby) abre um `OwnerOnlineProvider` só dentro da transmissão com `copaSala` (escopo em `football-match-pilot-policy.ts`); a sala de espera não muda. A Copa depois da liga já tinha. Regionais só existem depois da liga (já no visual novo). Kings segue com 3 botões de propósito. Bancada: `node scripts/foto-copa-sala.mjs` (antes × depois).
+- ✅ **28/11 · Salas online: tática "não dava pra mudar"** (live do História dos Gigantes). Não era trava: a tática salva e vale do PRÓXIMO jogo; o botão cinza "Enviar ordens" (ordem ao vivo, só no teste da conta do Diego) parecia travado. Fora do teste o botão some e aparece a faixa verde "✅ Salvo! Vale a partir do próximo jogo." (`football-tactics-panel.tsx` + 1 linha em `football-match-pilot.css`). Diego: *"Sim"*.
+- ✅ **28/11 · Sala de espera online no computador: chat encaixado na coluna da direita** (print do Diego, sala do História do Futebol: o chat abria flutuando POR CIMA das Regras combinadas). Agora fica embaixo das regras (mesmo encaixe do chat no jogo); celular igual. Bancada nova: `node scripts/foto-sala-espera.mjs` (lobby real com servidor de mentira, várias larguras). ✅ Bancada passada nas telas do jogo online (`node scripts/foto-sala-jogo.mjs --telas auction,season,champions`): leilão OK; a faixa RODADA · posição do topo ficava presa numa coluna de 900px no meio (e na Champions o selo saía torto em cima da linha miúda) — agora alinha com as abas/tabela, de ponta a ponta. Só CSS (`owner-online-visual.css`, 3 linhas no fim).
+- **27/11 · Carreira online: publicação autorizada (PR503).** Confirmação/repetição de saves, um aparelho por conta/carreira, leilão autenticado com envelopes privados, três trocas/táticas na liga e copas de clubes, relógio comum, lesão com reserva ou dez em campo, aviso para próximo XI e retorno após temporadas. Dinâmica/Livre, coroa e acesso privado preservados. Banco aditivo instalado, sem mexer em saves reais. Verificar deploy antes de declarar publicação. Convocações internacionais mantêm fluxo próprio. [Provas, limites e reversão](auditorias/carreira-online-sincronia-20261127.md).
+
+
+Diego retirou a escolha Dinâmico/Só no intervalo: a aba Elenco define titulares futuros e as três substituições em partida valem só naquele jogo. Futebol ignora a preferência antiga; dados de halftime já gravados e basquete permanecem compatíveis. A reposição por lesão já escolhida passa ao próximo XI pelo prazo médico, sem uma segunda decisão; troca comum continua temporária e XI já organizado é respeitado. Caminhos de início/retorno do 3D e copas de quarta passaram nos testes, sem confirmar as travas suspeitas. Escopo, evidências e limite do teste S25: `docs/auditorias/fluxo-estadio-trocas-20261127.md`.
+
+## 27/11 — Carreira viva: cinco itens aprovados
+
+Estreia contextual dispensável, variações factuais de personalidade e protagonistas, memória do clássico, PNG de momentos com o modelo atual do elenco e projeção das obras antes de comprar. Compartilhado entre Brasil Oficial e tradicional. Desafio semanal (4) e modos novos excluídos. Sem alterar notas, economia, sorteios ou motor. Diego aprovou as prévias e autorizou a publicação em 27/11. Escopo e provas: `docs/auditorias/carreira-viva-20261127.md`.
+
+## 26/11 — Champions convocando: apresentação e encerramento
+
+Correção da disputa dos controles entre a liga e a copa aberta: táticas, navegação e transmissão ficam dentro do modal. Chat da Champions único, com restauração da lateral ao fechar. Tabela completa marca 1–8 oitavas, 9–24 playoff, 25–36 eliminação e legenda. Cinema do campeão deixa de ser cortado pelo timer da festa antiga; preserva a competição/tabela após terminar ou pular. Sem alteração do motor ou banco. Provas e regressões: `docs/auditorias/champions-layout-20261126.md`.
+
+## 26/11 — Estádio do Santa Cruz
+
+Nome corrigido de Arena de Pernambuco para **Arruda**, a pedido de Diego, no catálogo compartilhado por agenda e estádio do Brasil Oficial. Consulta `estadioDoClube("Santa Cruz")` conferida; sem alteração de saves.
+
+## 27/11 — ⏪ LIGA DRAFT: CONVIDADO "PISCAVA" PRA TELA DO CAMPEÃO JÁ PASSADO (vídeo do Anesp, Duarte FC campeão T4)
+- ✅ **27/11 · Carreira online: criar no padrão de "Criar sala"** (blocos O modo [🪜 Tradicional; 🇧🇷 Brasil Oficial e 🌍 Global EM BREVE] · A carreira · 🃏 O baralho [Brasil+Europa+Mundo ou Só Brasil, vale pra carreira inteira, `league` no START_CAREER_SOLO] · cartão em O jogo → blocos A carreira/O leilão/O ritmo/As regras → Criar carreira; sala de espera vira página com 📜 Regras em cima; config do dono guardada no aparelho até começar, chave única `esc-co2-cfg`). Foto: `node scripts/foto-co2-criar.mjs`. Só Diego/Futpoint.
+- ✅ **27/11 · Carreira online: 🐤 TUITER na Central** (o cartão 🌐 A TURMA NA CARREIRA saiu da tela no mesmo dia: *"é muita informação"*; código guardado em `Co2Turma`) (só Diego/Futpoint, mockups de 26/11). Cartão por amigo (divisão, posição, último jogo, jogando/fora há X, etiquetas: líder/subindo/zona de queda/Libertadores/Copa/artilheiro) + "O que rolou". TUITER: posts de 80 letras sem link/palavrão (banco `esc_carr_tuite*`, SQL `docs/sql/carreira-online-tuiter-20261127.sql`), @ responder, reações 🔁 ❤️ 🤡, abas Para você/Só a turma/Meus; O Martelo e bots postam sozinhos pelo mundo da carreira (só a rodada revelada). Leitura a cada 60 s só com a Central aberta. Foto: `node scripts/foto-co2-turma.mjs`. Falta: clássico (agenda), galeria, prêmios da turma.
+- ✅ **27/11 · Carreira online: uma carreira só sem plano + sair de vez** — criar só com plano (banco); sem plano, entrar de graça só antes de começar e em UMA carreira; tentou outra → aviso "uma carreira por vez" com botão "Sair da X e entrar". Membro (não dono) tem "❌ Deixar esta carreira de vez". Quem sai: os outros veem a linha 🚪 (✕ não volta) e, na virada, o clube vira da máquina com o mesmo nome, elenco e caixa. Explicação "ℹ️ Como funciona entrar" no painel. Trava `node scripts/carreira-online/testa-fluxo.mjs`. ⚠️ Falta o teste real com 2 contas (conta 2 é grátis: serve pra regra de uma carreira).
+- Sintoma: escalando a temporada nova, a tela voltava sozinha pro fim da temporada anterior (campeão, artilheiros) e depois voltava.
+- Suspeita (não confirmada — sala não achada no banco): 2º aparelho/aba do DONO parado no fim da T4 seguia mandando estado velho; o
+  convidado aceitava qualquer estado do dono (`recebeEstado` → SYNC_STATE sem conferir se é mais velho).
+- Trava (Diego: *"se eles avançaram não deveria ter voltado"*): o convidado recusa estado que volta pra tela de FIM de temporada já
+  passada, ou do draft de volta pro fim. Começo de partida nova passa sempre. Cada recusa vai pra caixa-preta (`esc_travas`,
+  extra.quando = 'estado_velho_recusado') — conferir lá pra confirmar a suspeita e achar a sala.
+- 🎬 Junto: no futebol a faixa fixa "CAMPEÃO DEFINIDO" embaixo do vídeo do campeão saiu (Diego: *"pode tirar se já tiver o vídeo"*).
+
+## 27/11 — 🔨 PREGÃO ABERTO: CARA NOVA PRA TODOS NA MESA DE UMA CARTA (Diego: *"já bote p todos qd for uma carta apenas.. pra dois ainda não"*)
+- Mesa de UMA carta (até 10 clubes, Vice City, ou sala grande com "uma carta") = `PregaoAbertoNovo` + layout compacto do PC pra TODOS.
+- Mesa de DUAS cartas (11+ clubes) segue no pregão de hoje pra todos; a cara nova das duas mesas continua só na conta do Diego
+  (`usePregaoNovo`). 🟢 E a escolha "uma ou duas cartas" ao criar sala grande (11+) foi liberada pra TODOS no mesmo dia (*"Sim"*) — salas online e Partida Rápida.
+
+## 27/11 — 📋 LIGA DRAFT: BARALHO TODOS POR PADRÃO + AVISO DO BARALHO NO DRAFT (Diego: *"deixe sempre marcado padrão c todos"*)
+- Conferido: o draft já obedecia o baralho escolhido (Brasil = 773 cartas só do Brasil · Europa = 1.353 só da Europa · Todos = 2.631).
+- Agora a Liga Draft nasce com 🌎 Todos marcado; na criação, o aviso diz o que vale ("🇧🇷 Brasil: no leilão E no draft só cartas do Brasil"
+  e o mesmo pra Europa/Todos; com 🧱 Clubes o baralho é sempre Todos). Na tela "Como é o draft" a liga de Brasil/Europa mostra o aviso em verde.
+- Diego confirmou ficar só com Brasil · Europa · Todos (sem "só Mundo": 505 cartas não fecham uma liga de 20 com jogador único).
+
+## 26/11 — 🎽 CORES ERRADAS DOS CLUBES DE VERDADE NO CAMPO 2D (print do Diego, Libertadores da sala: Flamengo verde × Palmeiras vermelho)
+- Causa: as copas convocadas (Libertadores, Super Mundial, Champions e regionais da sala) mandavam o verde/vermelho FIXO de casa × fora pro
+  `LiveScoreCard`. Conserto (no branch, esperando o OK pra publicar): `cores-clubes-reais.ts` → `corDoClubeReal` (selos do Leilão de Clubes →
+  tabela nova dos 61 que faltavam, pela camisa titular → escudo genérico). Vale no Campo 2D das 4 copas convocadas, no rival-clube-de-verdade do
+  Só Super Mundial (antes azul de bot) e na carreira internacional (antes cor chutada pelo nome). Placar normal das copas convocadas continua
+  verde × vermelho (igual à Copa do Mundo). Camisa parecida: o 2D já troca o visitante. Trava `npm run cores-clubes`.
+
+## 26/11 — 🌍 SUPER MUNDIAL + LIGA + CHAMPIONS nas salas — 🔒 SÓ DIEGO E FUTPOINT (`SUPER_MUNDIAL_GERAL`, sport.ts)
+Decisão dele: *"Eu quero os dois… as duas formas… e tb liga mais Champions… 2 de cada… publicar é só na minha e no do Footpoint"*.
+- ✅ **🌍 Liga + Super Mundial (convocando)** — FEITO no branch (falta OK visual + publicar): acabou a liga, cada um escolhe um dos 32
+  clubes do Mundial de 2025 e convoca 11 das cartas dele. 8 grupos em turno único (regra das confederações), chave das oitavas
+  de 2025, tudo em jogo único. Motor `mundial-sala.ts`, tela `mundial-sala-online.tsx` (adaptada da Liberta da sala), palco
+  `football-cup-mundial.tsx`, marca da sala `regionalNaLiga: 'mundial'`, relógio `esc_regional_clock` (6+1 passos, sem SQL).
+  Título na sala = `supermundial` (taça do Mundial). Trava `npm run mundial-sala`. Bancada `scripts/teste-mundial-sala/`, prints em
+  `scripts/mockups/super-mundial/`.
+- ✅ **Cartas só do modo** (`cartas-mundial-clubes.ts`, ~240): 13 clubes sem carta + Al-Hilal/Inter Miami sem zagueiro. Fora do
+  leilão e do pacote do campeão. Detalhe e fontes: `docs/super-mundial-cartas.md`. Escudo neutro nos clubes sem arte.
+- ✅ **🌍 Só Super Mundial (com o seu time)** — FEITO no branch: copaMode `supermundial`, sem liga; os times de GENTE da sala (até 32,
+  os rivais-bot do leilão ficam de fora) + os clubes reais de 2025 completando, cada um com as PRÓPRIAS cartas (`elencoConvidado` →
+  `xiDaMaquinaClube`; força do XI real levada pra régua 58–80 dos bots). Reusa a máquina da Libertadores com o seu time (tela
+  'liberta' com `rodadas: 3` + `superMundial`) e o mata-mata da Copa em jogo único. Pregão aberto não vale (igual à Só Champions).
+  Trava `npm run super-mundial` (4 e 20 pessoas, do leilão ao campeão).
+  🔁 26/11 (Diego: *"dar uma analisada na força dos bots… parecido conforme a regra da Copa do Mundo"*): o clube real joga com os 11
+  MELHORES dele, na mesma conta de força do time de gente (`forcaClubeReal`); quem nunca foi campeão do mundo de clubes perde 1 em cada
+  carta (igual às seleções pequenas da máquina na Copa); e a força vai pra régua da sala (Real 80 · grandes 76–79 · Auckland 58),
+  porque sem régua o XI de verdade (Real 95) atropelava qualquer time de leilão (74–80). Campeões do mundo: `CAMPEOES_DO_MUNDO_CLUBES`.
+- ✅ **🏆 Troféu de verdade + perfil (26/11)**: CompId `supermundial` com o DISCO de ouro do troféu de 2025 (FIFA + Tiffany: mapa-múndi
+  gravado e planetas — fontes FIFA/ESPN), paleta própria, túnel, festa do campeão e taça do perfil (`trofeus-perfil.tsx`). Perfil →
+  "Títulos no online" ganhou a taça do Super Mundial: `esc_tacas_online` conta `comp='supermundial'` (Só) + `cup_titles 'supermundial'`
+  (Liga +) — migration `20261126160000_tacas_online_super_mundial.sql`, APLICADA. Prints em `scripts/mockups/super-mundial/`.
+  ⚠️ Achado à parte: `npm run relampago` (manchete em inglês no teste) e `testa-libertadores.mts` (classificação do Brasil Oficial)
+  já falhavam ANTES, também na main — não é deste trabalho.
+- ✅ **⭐ Liga + Champions (convocando)** — 🟢 LIBERADO PRA TODOS em 26/11 com selo NOVO (`CHAMPIONS_SALA_GERAL = true`, sport.ts; `false` volta a ser só Diego/Futpoint). Usa as opções de sempre da liga: 10 ou 20 times, e com 20, 38 ou 19 rodadas: acabou a liga, cada um escolhe um dos 36
+  clubes da Champions 2025–26 na ordem da tabela e convoca 11 das cartas dele. Fase de liga numa tabela só (8 jogos, 4 em casa e 4 fora,
+  calendário da Só Champions), 1º–8º direto, 9º–24º playoff (9×24…16×17, sem sorteio), ida e volta até a semi com a volta na casa do
+  melhor, final única. Motor `champions-sala.ts`, tela `champions-sala-online.tsx` (adaptada da Liberta da sala), palco
+  `football-cup-champions.tsx`, marca `regionalNaLiga: 'champions'`, opção `liga_champsala` (lobby, prateleira Convocando, selo teste),
+  relógio `esc_regional_clock` com 16+1 passos (o teto do banco, sem SQL). Título = `cup_titles 'champions'` (taça da Champions);
+  `esc_tacas_online` soma as duas formas — migration `20261126180000_tacas_online_champions_convocando.sql` (APLICADA 26/11).
+  Cartas só do modo: `cartas-champions-clubes.ts` (182, baralho Europa, sem pessoa repetida; xarás Éderson/Pêpê/Jorginho).
+  ⚠️ Não entra a regra "mesmo país não se enfrenta na fase de liga". Trava `npm run champions-sala`. Prints `scripts/mockups/champions-sala/`.
+- Trocar o modo de uma liga que está com o Super Mundial: bloqueado com aviso (igual à Liberta da sala; o servidor não conhece).
+## 25/11 — melhorias nas duas carreiras
+
+Diego pediu levar as melhorias do Brasil Oficial para a tradicional. Conferidos os componentes compartilhados de Central, Mercado, Finanças, técnico, formações/trocas, memória, cenas, lesões e save. A tradicional passa a usar o painel organizado do Clube com mapa grande e ações claras. Corrigida sobreposição dos botões de saída sobre as áreas do Mercado no desktop, nos dois modos. Bancadas agora iniciam a tradicional pelo leilão nativo, com testes de save, cenas e lesões. Sem nova economia/OVR, migração de modo ou mudança em online/basquete/F1. Capturas apresentadas; Diego confirmou “ok” à publicação conjunta em produção, encerrando a fase de prévia local após o bloqueio anterior. Evidências e limites: [paridade](auditorias/paridade-carreiras-20261125.md).
+
+
+
+
+
+
+## 26/11 — 🌐 Carreira Online (tradicional): análise da logística feita, esperando 5 decisões do Diego
+- ✅ **(26/11 noite) VIRADA da temporada no branch** (só conta do Diego, não publicado): cada um fecha o próprio clube
+  (contas + contratos no aparelho dele) → o dono abre o leilão de todos (quem não fechou fica fora, contrato vencido renova
+  sozinho) → no fim cada aparelho junta elencos/bots do dono com o próprio clube (estádio, Agência, caixa não se perdem).
+  Quem faltou alcança pela foto da virada. Plano/estado: `docs/carreira-online-virada-plano.md`.
+- ⏳ **SQL `docs/sql/carreira-online-virada-20261126.sql` NÃO APLICADO** (tabela da foto da virada). Aplicar fora do pico.
+- 🐛 consertado no mesmo dia: os aparelhos dos amigos não liam o modo (Dinâmica/Livre) nem a escalação congelada da copa.
+- ✅ (26/11) quem volta depois de rodadas fora ALCANÇA sozinho (`CO2_ALCANCA_RODADAS`: joga as rodadas que perdeu com as gavetas do
+  banco, mesmo placar que a turma viu) · ⚡ Dinâmica: relógio de 60 s na virada (aviso; o dono abre, confirma se ainda tem tempo).
+- ⚠️ caso raro aberto: quem perdeu a VIRADA inteira alcança as rodadas da temporada velha com as gavetas da nova (prêmios do fim
+  dele podem sair um pouco diferentes; elenco/divisão vêm da foto e ficam certos).
+- ✅ (26/11) 🤖 dono escolhe 0–5 bots no leilão na largada (`mundo.bots`; teste roda com 0 e com 5) · bot que perdeu jogador pra
+  clube de gente repõe com a carta REAL livre de over mais perto de quem saiu, com aviso nas notícias.
+- ✅ (27/11, Diego: *"Sim"*) com 0 bots NINGUÉM de máquina dá lance (envelope, Tocaia, Monte, nem o dono do sondado) — `semBotsCo2`.
+  Teste: 5 bots = 57 compras de máquina na virada · 0 bots = 0. O bot que perde jogador repõe com sobra real de over parecido.
+- ✅ (27/11) notícia de todo jogador que um clube de gente tirou de bot ("🔨 X levou Y do Z por N") · 🎬 ⚡ Dinâmica: anúncio de cinema
+  (opção C) na ESTREIA de cada temporada, 60 s de aviso, só o dono segue (confirma antes do tempo). Foto `scripts/mockups/co2-anuncio-estreia.png`.
+- ✅ (27/11) anúncio da estreia fecha no ✕ e vira faixa fininha (cada um livre nas abas) · ⚙️ dono escolhe os TEMPOS (pausas e rodada da Livre: 30 s–3 min) na largada e muda depois (`Co2TemposDono`, só fora do jogo rolando).
+- ✅ (27/11) 🕵️ SONDAR DE AMIGO (regra do Diego de 26/11): no Sondar aparecem os clubes dos amigos (🤝), só os RESERVAS (titular =
+  última escalação salva; `titularesDoClube`/`reservaDeAmigoCo2`, mesma conta na tela e no motor). Gasta a sondagem de jogador · vai
+  pro leilão de todos com mínimo = valor · dono não dá lance · dinheiro pro dono · ninguém pagou = volta pro dono com o mesmo contrato ·
+  quem sondou e deu lance IGUALA o maior lance dos outros automaticamente (se tiver caixa e vaga). Teste cobre os 2 caminhos
+  (`LANCE_SONDA=1` = ele leva; sem = volta pro dono). ⚠️ "igualar" é automático (deu lance = quer igualar); se o Diego quiser
+  a pergunta na hora, é uma tela a mais.
+- ✅ (27/11) auditoria das competições no co2 (tabela em `docs/carreira-online-virada-plano.md`): copa só com escalação+regra do dono, mundo refaz com elenco de amigo. ⏳ DECIDIR com o Diego: Copa do Mundo e Liberta/Champions/Mundial hoje são de cada aparelho (2 amigos podem ser campeões juntos).
+- ✅ (27/11) 🌍 COPA DO MUNDO ÚNICA na carreira online (regra principal do Diego: tudo é único): ranking de clubes igual em todo aparelho
+  (caixa do amigo pela gaveta, títulos da Copa pelo que o dono carimba em `mundo.copaHist`, internacionais fora até serem únicos) ·
+  convites pela ordem do ranking, da posição pra baixo, seleção escolhida sai da lista dos outros (`co2-copa-mundo.ts`) · dono pode
+  PULAR quem sumiu · as 32 seleções e os jogos (motor novo pra toda seleção de gente) saem iguais — trava `testa-copa-mundo.mjs`.
+  Foto `scripts/mockups/co2-copa-mundo-vez.png`. ⏳ Liberta/Champions/Mundial únicos = próximo (enquanto isso a campanha individual
+  fica DESLIGADA no co2 e a virada da T40+ não espera por ela).
+- ✅ (27/11) 🌐 CARREIRA ONLINE — os 4 que faltavam (Diego: *"faça tudo"*):
+  · 🙋 ENTRAR DEPOIS DE COMEÇAR: só com plano (`esc_pago_uid`) → vira PEDIDO; o dono vê "🙋 Pedidos pra entrar" (temporada e espera da virada),
+    só ACEITA ou RECUSA (🔁 Diego 27/11: *"ele entra sempre com o clube dele… no lugar desse bot… na 4ª divisão… só pega os jogadores, valor,
+    tudo"*); na VIRADA a pessoa entra com o NOME/ESCUDO dela no lugar de um bot da máquina da Série D (`vagasDeNovos`: D, depois V, C, B, A) e fica
+    com o elenco, o valor e o CAIXA do bot (`CO2_ABRE_VIRADA` com `novos`), fora daquele leilão; o dono grava o lugar no `mundo.ordem` e o banco cria o clube com `esc_carr_pedido_entra`). O
+    aparelho dela carrega a carreira pela foto da virada (`CO2_NOVO`, sem o extrato/internacional do dono). Antes de começar continua de graça.
+    Fechou também a brecha: entre uma noite e outra a sala ficava em 'espera' e deixava ENTRAR NO MEIO da carreira.
+    ⚠️ A caixa da carreira online ainda só aparece pra quem está em `CO2_TESTERS` (Diego, conta 2, Futpoint) — gente de fora não acha onde pedir.
+  · 👑 VICE FORA DO SERVIDOR: `esc_carr_continuar` só aceita o dono e `esc_carr_vice` não faz mais nada (`docs/sql/carreira-online-sem-vice-20261127.sql`).
+  · ✍️ DIA DOS CONTRATOS: é a janela de contratos da virada (cada um decide no próprio aparelho; quem não decide renova sozinho, linha miúda
+    já existia). Novo: quem faltou ganha o recado discreto ao voltar ("enquanto você estava fora, renovamos…", fecha no ✕ e não volta).
+  · 🚨 CRISE DOS −500: já roda na carreira online (cada aparelho é "solo" do próprio clube); trava nova no `testa-fluxo`.
+  ⏳ Falta: teste real com as contas do Diego e do Futpoint; resumo da Central/TUITER/clássico/galeria/prêmios (TUITER aguarda OK visual).
+- ✅ (27/11) 🔒 PUBLICADO SÓ PRA DIEGO + FUTPOINT (*"faça tudo mas só p minha conta e do Futpoint"*): Libertadores desde a T1 na tradicional atrás de `INTL_T1_TESTERS` (os outros seguem na 40; a novidade da home saiu, volta quando for pra todos); carreira online com o Futpoint em `CO2_TESTERS` e no banco (`esc_carr_pode_criar`). Banco: aplicada a foto da virada (`esc_carr_virada` + `esc_carr_virada_salva/le`, `docs/sql/carreira-online-virada-20261126.sql`). Pra todos: `INTL_T1_GERAL`/`CO2_GERAL = true` + o e-mail fora de `esc_carr_pode_criar`.
+- ✅ (27/11) ⏱️ RELÓGIO DOS CONVITES na ⚡ Dinâmica (Diego: *"se ele não escolher o sistema dá o pior time dos listados… e escala os piores caso não escale no tempo, 90 s"*): 60 s pra escolher, 90 s pra convocar (o clube/seleção aceito fica RESERVADO na hora e já sai da lista dos outros). Esgotou: o dono carimba no mundo (`intlAuto`/`copaAuto`) o pior clube livre da Libertadores (ou o reservado) / a pior seleção livre, e os PIORES 11 saem dele igual em todo aparelho. Na 🧭 Livre sem relógio; o "Pular" do dono faz o mesmo. Vale pra Libertadores/Champions e Copa do Mundo. Trava: os dois testes de `scripts/carreira-online/`.
+- ✅ (27/11) ✉️ CONVITES DO ONLINE VIRARAM MURAL (Diego: *"todos esses times te querem… por qual você vai brigar pelo título?"*): na sua vez aparecem TODOS os clubes livres (Libertadores; Champions se aberta) do mais forte pro mais fraco, sem número de força na tela (Diego: *"não mostre média de over"* — a força só ordena); tocar abre a carta do convite. Ordem: quem ficou mais alto escolhe primeiro, o escolhido some da lista dos de baixo. Copa do Mundo igual (todas as seleções livres, com bandeira). Só na carreira online; a tradicional segue com os 2 convites do bloco. Mockups `scripts/mockups/co2-intl-mural*.png` e `co2-copa-mundo-convites.png` — ⏳ esperando OK visual.
+- ✅ (27/11) 🔓 Libertadores/Champions/Mundial DESDE A T1 também na carreira TRADICIONAL (Diego: *"inclusive na tradicional também… de início já"*). `intlDesdeDe`: tradicional e online = 1, Brasil Oficial = 40 (não pedido). Metas internacionais do Master acompanham; o bloco "TEMPORADA 40" da Copa saiu; títulos de antes da T40 contam no ranking global. Save parado no fim de temporada (antes do leilão) abaixo da 40 vai pedir a temporada internacional antes de seguir.
+- ✅ (27/11) 🌎🌍🌐 LIBERTADORES/CHAMPIONS/MUNDIAL ÚNICOS na carreira online, DESDE A T1 (Diego: *"que temporada 40 o quê… desde o início já, tem que liberar"*).
+  Fila de convites pela prioridade da regra de sempre (campeão da A → campeão da Copa → 2º–8º); cada um recebe os 2 convites do bloco dele e aceita UM;
+  o clube aceito sai da lista dos de baixo; o dono pula quem sumiu; quando todos decidiram, a MESMA campanha nasce em todo aparelho (amigos nos clubes
+  deles, motor novo em todo jogo de gente). Champions continua abrindo só depois de ganhar a Libertadores. Fechar a temporada exige a internacional
+  encerrada no aparelho (o prêmio vai no caixa do fechamento). Ranking: títulos carimbados pelo dono contam a partir da temporada seguinte, e o
+  desempate do ranking no co2 virou a ordem das tabelas (o caixa muda no fim da temporada em momentos diferentes e mexeria na Copa do Mundo).
+  A virada agora sobe a gaveta com Copa/Libertadores/caixa juntos (antes o fechamento apagava a escolha da Copa — amigo mais lento podia montar outra Copa).
+  ⏳ Falta: teste real com 2 contas; quem faltou a virada inteira não joga a internacional daquela temporada.
+- ⚠️ (27/11) o teste da Copa do fim falhou 1 vez em ~20 rodadas (Copa diferente entre aparelhos, semente aleatória). Não reproduziu em 18 seguidas; o teste agora imprime a semente quando falhar — investigar antes de liberar.
+- ⏳ falta: anúncio C também nas copas (hoje a copa do fim roda em cada aparelho), dia dos contratos, teste com 2 contas.
+- Tudo em `docs/carreira-online-logistica.md` (onde está, os 4 buracos, proposta espelhada na Liga Draft, decisões, ordem de trabalho).
+- Testes da v2 verdes depois da publicação do Codex (`npm run carreira-online` e `npm run carreira-online-fluxo`).
+
+## 26/11 — 📊 Painel do Criador voltou a abrir (Diego: "Sim")
+- O histórico (700 mil partidas + 690 mil visitas) passou de 8 s e o banco cortava o painel inteiro, até o "quem está on".
+- Agora o `pg_cron` 'esc-admin-hist' roda `esc_admin_hist_calc(30,200)` a cada 5 min (~7,5 s, fora do limite da API) e o
+  `esc_admin_dashboard` só LÊ a cópia (até 15 min); o ao vivo segue na hora. Migration `20261126040000_admin_painel_cache_cron.sql`.
+- Se o histórico crescer muito mais: resumir game_plays por dia numa tabela própria (a conta deixa de varrer tudo).
+- Reverter: `select cron.unschedule('esc-admin-hist')` + função antiga do dashboard (no histórico do git/banco).
+
+## 26/11 — 🏛️ Sala de Troféus do Clã (mockup aprovado, "Sim") — PUBLICADO ("Pode sim")
+- Na janela do clã (`cla-ver.tsx`, `SalaTrofeusCla`), entre os cartões e a lista de membros: taças do online somadas dos membros ATUAIS
+  (Liga · Copa dos 8 · Libertadores · Champions · Relâmpago · Copa do Mundo · Regionais, desde 01/09 como no perfil) + total + 🥇🥈🥉 das
+  semanas do clã no pódio. O cartão "títulos do clã" virou "títulos da semana" (era só a semana mesmo).
+- Banco: função só-leitura `esc_cla_tacas(p_cla)` (JÁ APLICADA; migration `20261126030000_esc_cla_tacas.sql`), ~0,2 s por abertura.
+- Bancada: `scripts/teste-cla/print.mjs`; print `scripts/mockups/cla-sala-trofeus-real-390.png`. Reverter: `git revert` (a função pode ficar).
+
+## 26/11 — Batismo Lavras FC (lavrasfc.pro) — EXCEÇÃO do Diego: mesma arte do Eight8 FC (PUBLICADO)
+- Pedido: *"add esse time como batismo e deixe ele ter tb a msm arte q o time lavras fc tem… vai ser exceção"*. Escudo, Pantera, manto e camisa
+  são os MESMOS do Eight8 FC (hugopereirabrito). Várzea, no assento do bot Canelada Real (`OLD_NAME`). Batismo sem nº de fundador.
+- Banco: `esc_socios` nº 102 (escudo_time Lavras FC, mascote lavras_pantera), `esc_nomes_batismo` "Lavras" (+FC/EC pelo gatilho), `user_colors` ouro/manual.
+- Pendente: time do coração e nome do dono pro post (`scripts/mockups/batismo-lavras-fc-20261126.png` saiu com "—").
+
+## 26/11 — Leilão de Conquistas: +6 temas pedidos pelo Diego (PUBLICADO com OK dele)
+- 🌵 Jogou no Nordeste (clube da carta) · ❄️ Jogou na Rússia ou Ucrânia (Rússia sozinha tem só 11 cartas, não fecha pacote) · 🔁 Jogou nos dois rivais
+  (lista pública + quem o baralho mostra nos dois clubes de um clássico) · 🛂 Trocou de seleção (trocou ou nasceu num país e jogou por outro) ·
+  🟥 Rei do cartão vermelho (recordistas conhecidos; só ZAG/MEI fecham pacote) · 🌙 Fugiu do CT pra balada (só história pública; MEI/ATA).
+- "Jogou na Ásia" já existia. Trava `npm run conquistas` verde. Reverter: `git revert` do commit.
+
+## 25/11 — cenas de jogador e lesão ao vivo (publicação autorizada)
+
+Autorizado implementar futevôlei/balada e demais acontecimentos, junto da lesão durante a partida. Cenas usam arte nativa e fontes confirmadas, com identidade por carta, menos repetições e composição de recuperação corrigida. Liga M2 compartilha o risco de desgaste entre preparação/segundo tempo: pausa, retirada real, máximo três trocas, opção sem reserva e goleiro de emergência. Próxima escalação/base resolvida no Elenco após o apito. Publicação expressamente autorizada: “entao publique”. Testes, limites, capturas e vídeos: [auditoria](auditorias/cenas-jogadores-lesao-partida-20261125.md).
+
+## 25/11 — Lesões: preparação e decisão no Elenco, revisão local
+
+- Corrigida a checagem tardia depois da abertura 3D; placar/2D/3D verificam desfalques na preparação. Aviso no Elenco, sem duplicar, com troca real ou escolha explícita da base.
+- Lesionado não recebe mais liberação em campo se o reserva fica inválido. XI manual é respeitado; decisões de noitada e seleções dos banners não são sobrescritas indevidamente.
+- Probabilidades e desgaste preservados; amostra de 100 mil sorteios confirma aproximadamente 5% no limite e 10% esgotado, sem multiplicação por atleta.
+- Lesão durante a partida com time reduzido **ainda não ativada**: depende de retirada real e persistência no motor, não só um banner. Desenho e limites no [relatório](auditorias/preparo-lesoes-20261125.md).
+- Capturas reais de celular/desktop em `/workspace/shared/preparo-lesoes-20261125/`. Sem commit/publicação desta revisão visual.
+
+## 25/11 — Momentos do bairro: prévia local, aguardando revisão visual
+
+- Pedido do Diego: fazer para ver como fica. Branch `feat/cenas-bairro-preview-20261125`, **sem publicar ou commitar esta revisão visual**.
+- Sem filme obrigatório de boteco após resultado comum. Cenas relevantes e espaçadas, histórico por carreira no save e balanços anuais reais da loja.
+- Quatro avatares existentes em primeiro plano, ação de sete segundos, replay, Pular/Ver no mapa, redução de movimento e saída legível quando o modelo falha. Um só mapa guardado; sem avanço de partida, calendário ou dinheiro.
+- Capturas e vídeos reais: `/workspace/shared/cenas-bairro-preview-20261125/`. Escopo, critérios e limites: [cenas-bairro-preview-20261125.md](auditorias/cenas-bairro-preview-20261125.md).
+
+## 25/11 — Evolução da carreira: publicação autorizada
+
+- Pedido: todos os itens da proposta **menos 4 e 8**. Guia, próximo passo, previsão de gastos, controles das copas M2, formação ao vivo, repertório do técnico, origem das transferências, memória do clube e cenas reais da cidade.
+- Preservados OVR, categorias, economia, modo histórico e salas online. Sem recomendações de contratação nem resumo analítico automático após jogo.
+- Testes de 3 substituições/intervalo/replay/placar/2D/3D, telas em 390/1440 px e 25 temporadas com retomada. Save de teste final: 1,38 MB bruto; memória adicional limitada e testada em 1.800 jogos.
+- Relatório e limites: [carreira-evolucao-20261125.md](auditorias/carreira-evolucao-20261125.md). Capturas reais em `/workspace/shared/carreira-evolucao-20261125/`.
+- Diego autorizou a publicação após receber as telas reais: “Publique então”. Entrega via `main` e workflow de GitHub Pages, preservando a opção de reversão por commit.
+
+
+## 25/11 — Partida Rápida: táticas novas + botão de avançar maior (PUBLICADO com OK do Diego)
+- Pedido: *"começar a temporada tá mt pouco visível… serve p qlqr local"* e *"na partida rápida não tá mostrando as táticas novas (pressão alta…)"*.
+- Botão "Começar a temporada / Próxima rodada" (`.ov3-next`, owner-online-visual.css): maior, borda 3px, sombra dura, ocupa a linha. Vale em toda tela com esse controle.
+- Partida Rápida OFFLINE ganhou o plano novo (postura · caminho do ataque · marcação · ritmo): `footballPlanQuick` em football-live-tactics.ts; nunca carreira. Ordem AO VIVO continua só online (teste).
+- Prints: `scripts/mockups/rapida-taticas-botao-{1280,390}.png`; bancada `scripts/teste-taticas-rapida/`.
+- Reverter: `git revert` do commit.
+
+## 25/11 — 🏅 LEILÃO DE CONQUISTAS: FEITO, só pra Diego + Futpoint (`CONQUISTAS_GERAL = false` em sport.ts)
+- 4ª variante do Leilão de Clubes (Partida Rápida + salas Rápido/Liga da Turma, envelope · Tocaia · pregão aberto). Motor e
+  temas em `conquistas.ts`; trava `npm run conquistas` (tamanho, pessoa nunca repete, mesma semente = mesmos pacotes, 2–20 pessoas).
+- 13 temas, todos com fato: Bola de Ouro e Campeão do Mundo (listas por pessoa/país) · Champions e Libertadores (clube CAMPEÃO no
+  ano da carta) · Brasileiro na Europa · Gringo no Brasil · Revelado que estourou (`promessa`) · Voltou da Europa · Ásia · Kings
+  League · Folclóricos (`folk`) · Arábia · EUA. "Voltou acima do peso" e outros subjetivos ficaram FORA (sem fonte, gente real).
+- 👑 Exceção pedida pelo Diego (25/11): as cartas da KINGS podem cair no tema "Jogou na Kings League" (a regra de 10/11 era "só
+  no leilão da Kings"). Sorteadas como as outras — não é sempre o Kelvin.
+- No martelo o pacote ABRE pra sala toda (envelope e pregão aberto); sem lance vai pro Monte fechado. Prints da bancada:
+  `scripts/mockups/conquistas-bancada-pregao.png` · `conquistas-bancada-martelo.png`.
+- 25/11 (2ª leva, Diego: "Sim"): +18 temas → 31 no total. Do baralho: Parente do craque · Rodou o mundo · Hermanos · Garra uruguaia ·
+  Portugueses · Africanos · Jogou na Inglaterra/Espanha/Itália/Alemanha · Anos 70/80/90/2000. Com lista: Campeão Brasileiro (CBF,
+  1971+, clube+ano) · Ouro olímpico (BRA 2016/2020, ARG 2004/2008, NGA 1996, CMR 2000) · Artilheiro de Copa do Mundo (FIFA).
+  FORA, e por quê: **Xarás** (o jogo não sabe provar que dois "Danilo" são pessoas diferentes) e **Jogou nos dois rivais** (entre as
+  pessoas conferidas em `MESMO_JOGADOR` ninguém tem carta nos dois lados de um clássico). ⚠️ `MESMO_JOGADOR` junta gente diferente
+  em "Danilo" e "Júlio César" — fora de Rodou/Voltou (`PESSOA_DUVIDOSA`); vale corrigir a lista no `paises.ts` um dia.
+- 25/11 (3ª leva, ideia dele): 📺 Virou comentarista · 🥊 Saiu no braço em campo (só caso público: Cantona 1995, cabeçada 2006,
+  Keane × Haaland, Pepe × Casquero, mordidas do Suárez, Gattuso × Jordan…) · 🗳️ Virou político (Weah, Romário, Bebeto, Jardel,
+  Danrlei, Pelé ministro, Zico secretário) · 🥅 Goleiro artilheiro (Ceni, Chilavert, Higuita, Jorge Campos) → 35 temas. 🚫 Xarás:
+  Diego disse que NÃO quer (25/11) — não repropor.
+- 25/11 (4ª leva, *"virou técnico é bom… jogou por amor em 1 clube só"*): 🧑‍🏫 Virou técnico · ❤️ Jogou por amor a um clube só
+  (carreira profissional inteira num clube; Ceni FORA por ter passado pelo Sinop) → 37 temas. Ideias levadas e ainda não pedidas:
+  gol de mão famoso, pênalti que doeu, expulso em final de Copa, virou ator, saída polêmica, brasileiro por outra seleção, duas
+  seleções, jogou depois dos 40, brilhou guri, transferência recorde.
+- 25/11 (5ª leva, Diego: *"sua pesquisa tem que ser mais ampla… vai variar posições"*): todas as listas feitas à mão ampliadas e
+  cruzadas com o baralho — Virou técnico 14 → 140+ cartas (Gallardo, Pochettino, Crespo, Gago, Palermo, Klinsmann, Cruyff, Koeman,
+  Zagallo, Renato Gaúcho, Diniz…) · Comentarista ~25 → 65 · Saiu no braço 11 → 18 · Político 7 → 12 · Goleiro artilheiro 4 → 8 ·
+  Um clube só 13 → 16 · Campeão do Mundo +35 · Ouro olímpico +17 (Uruguai 24/28, Hungria 52, URSS 56, Polônia 72, Espanha 92,
+  México 2012). Regra pra próxima leva: pesquisar AMPLO desde o começo, cobrindo as 5 posições.
+- 25/11 (6ª leva, *"analise todas categorias e veja se pode ampliar mais"*): "Parente do craque" virou 👨‍👦 FAMÍLIA DE BOLEIRO (os dois
+  lados: Maldini ×3, Simeone, Thuram, Zidane, Cruyff, Charlton, Laudrup, De Boer, Neville, Schmeichel, Kluivert, Hagi, Chiesa, Milito,
+  Touré, Boateng, Sócrates/Raí, Ronaldinho/Assis, Pelé/Edinho, Mazinho/Thiago/Rafinha…) · Um clube só + Nílton Santos, Zito, Pepe
+  (Santos), Facchetti, Sandro Mazzola · Comentarista + Ruggeri, Zabaleta, Tim Howard · Briga + Chilavert × Asprilla (1997) · temas
+  novos do baralho: Jogou na França/Portugal/Holanda, Velha guarda (até 1969), Anos 2010, Anos 2020 → 43 temas.
+- 🔁 25/11 REVEZAMENTO (Diego: *"deve revezar sempre… bola de ouro goleiro aparece uma vez, não toda hora… ou até mesmo jogadores"*):
+  memória das últimas 8 partidas no aparelho de quem monta o baralho (`esc-conquistas-recentes-v1`, mesmo jeito do Clubes): tema que
+  saiu há pouco NAQUELA posição cede a vez (até pra outro grupo) e jogador que saiu há pouco vai pro fim da fila. Medido em 10 leilões
+  seguidos de 8 pessoas: 0% das cartas repetem do leilão anterior; Bola de Ouro no gol em 3 de 10 (era quase sempre). Trava no
+  `npm run conquistas`. Ainda SÓ no aparelho (o Clubes também manda pro servidor) — se ele reclamar entre donos diferentes, levar pro banco.
+- Falta: liberar geral (quando ele mandar) + linha em `novidades.ts`; Copa América e Rebaixado (pesquisar a lista oficial).
+
+## 25/11 — 🏅 LEILÃO DE CONQUISTAS (decisões do mockup)
+- Novo TIPO de leilão ao lado de 🃏 Jogador e 🧱 Clubes (combina com Envelope/Tocaia/Pregão aberto). Mockups:
+  `scripts/mockups/leilao-conquistas.png` (v1) e `leilao-conquistas-v2.png` (v2, o que vale).
+- Decidido com o Diego (25/11):
+  · pacote = TEMA de conquista/resenha (Bola de Ouro, Libertadores, Jogou nos dois rivais, Rebaixado, Foi pra Arábia…),
+    temas de lenda, misturados, intermediários e cômicos — **sem cor e sem categoria no pregão** (*"é surpresa"*);
+  · os nomes são SORTEADOS a cada leilão dentro da lista do tema (nunca vêm todos);
+  · UM pacote por posição, do tamanho das vagas da formação + 1 (4-3-3 MEI = 4; 4-4-2 MEI = 5), igual ao Clubes;
+  · **no martelo as cartas aparecem pra TODOS**, como no envelope de jogador (*"eu gosto pq já mostra quais jogadores"*);
+  · depois, a convocação de SEMPRE (a do Clubes) e o que sobrar vira sobra dos times de fundo;
+  · **tudo nas telas que já existem** (pregão, revelação, convocação, campinho).
+- Falta: montar as listas REAIS de cada tema (com fonte, nada inventado) e medir quantos pacotes cada uma fecha por posição;
+  só depois programar. Tema pequeno só aparece onde fechar.
+
+## 25/11 — BAHIA VOLTA PRA COPA DO NORDESTE (goleiro novo) ✅
+- O Bahia estava FORA da Copa do Nordeste das salas online desde 22/11: a carta do Marcelo Lomba Bahia 2012 saiu (mesma pessoa
+  do Lomba Inter no baralho BR) e o clube ficou sem goleiro — sem 11, o jogo tira o clube da copa. Diego: *"absurdo não ter"*.
+- Entrou **Ronaldo (Bahia) 1988**, goleiro titular do campeão brasileiro (fonte: escalação das finais na pt.wikipedia), no
+  baralho REGIONAL (só existe nas copas regionais). Nome com o clube porque "Ronaldo" puxaria a bio do Fenômeno.
+- Conferido: todos os 48 clubes das regionais e os 36 da Libertadores das salas fecham um time. Travas `regional`, `paises`,
+  `baralho-oficial` verdes. ⚠️ Lição: carta que SAI do baralho tem que conferir se o clube continua fechando 11 nas copas
+  (`clubeFechaTime`). Reverter = apagar a linha em `cartas-regionais.ts`.
+
+## 24/11 — CARREIRA: CORREÇÕES E VISUAL COMPACTO PUBLICADOS
+
+- Publicação autorizada e concluída para todos: produto `7a5896f6a568d2dadd1764eb857122bc97b20014`, [GitHub Pages com compilação e publicação bem-sucedidas](https://github.com/diegocfonseca-blip/7a0-game-studio/actions/runs/45504366435), confirmado às23:01 UTC. Cabeçalho/escudos compactos no celular, botão/trocas no placar e2D, painel3D visível e controles até o apito da última rodada.
+- Corrigidos o relógio esperando o campo invisível, quadros equivalentes causando atualização repetida, ciclo das vagas/cansaço e erros de aparência/identidade dos reservas3D. Três trocas, quarta bloqueada, seleção/cancelamento, tática, pausa/retomada, estado salvo, início e apito conferidos. Reservas verificados nos22 atores reais do3D após retomar cada troca.
+- UI390/1440,12 jogos,266 verificações de relógio,1075 quadros/253 posses da trilha, TypeScript/build e entrada compilada passaram. Preservados1006/1005 arquivos antigos; sem recarga automática. Nenhuma conta/save real ou banco alterado. Conta do relato ainda desconhecida; não se afirmou diagnóstico específico daquele save.
+- [Causas, evidências, escopo e retorno](auditorias/carreira-travas-mobile-20261124.md).
+
+## 24/11 — PUBLICAÇÃO DA CARREIRA AUTORIZADA APÓS REGRESSÃO
+
+- Diego aprovou a prévia mobile e autorizou publicar após conferir início, pausa, retomada, substituições e fim. Máximo de três trocas, quarta bloqueada no painel/reducer, táticas sem consumir troca e estado salvo preservado.
+- Além do placar esperando um lance invisível, corrigidos controles da última rodada, quadro equivalente gerando notificações repetidas, painel3D escondido, preparação assíncrona da aparência e identidades de reservas na trilha3D. Corrigido ciclo de registros causado por recalcular vagas com desgaste atual; nenhuma limpeza de save real.
+- Placar/2D em390, última rodada em1440 e3D com WebGL chegaram ao apito sem exceções.1075 quadros/253 posses da trilha conferidos,12 jogos e266 verificações de relógio passaram. Compilação final e abertura compilada em390/1440 passaram; publicação aguardando envio/confirmação do GitHub Pages.
+- [Evidências, escopo, limites e retorno](auditorias/carreira-travas-mobile-20261124.md).
+
+## 24/11 — PLACAR RÁPIDO DESTRAVADO E SUBSTITUIÇÕES RESTAURADAS
+
+- Diego esclareceu que o relato era Brasil Oficial/placar rápido, com paradas de mais de1min. Reproduzida uma causa no caminho legado: minuto1 aguardando lance/reinício do estádio invisível, com `pausado=false`. O placar só espera o movimento físico quando há vista do estádio ativa; no mesmo ensaio de17s passou de1′ para40′ e chegou ao apito na regressão. Conta do relato ainda desconhecida, portanto não se afirmou diagnóstico do save específico.
+- Suspensas animações2D/3D escondidas no placar, preservando publicação do estado, motor/agenda e retomada do campo. Restaurado botão Substituir no placar rápido com o painel existente de elenco/táticas; regras de elegibilidade e partidas antigas preservadas.
+- UI390/1440, troca/tática/retomada,2D→placar→2D com troca aplicada, reativação da fonte pelo observador3D, legado até apito,12 jogos e266 verificações de relógio, TypeScript/build completo passaram. Sem mudança em conta/save/banco, sem publicação. Cabeçalho/escudos compactos ficam apenas na prévia visual para revisão do dono.
+- [Causas, evidências, limites e retorno](auditorias/carreira-travas-mobile-20261124.md).
+
+## 24/11 — RELATO DE TRAVA NA CARREIRA E PRÉVIA COMPACTA MOBILE
+
+- Diego enviou foto do Flamengo/T6/SérieB/R10 e pediu investigar travas e avaliar cabeçalhos/escudos grandes. Conta do relato ainda não informada. **A trava específica ainda não foi reproduzida e não está declarada corrigida.**
+- Bancada real verificou relógio, pausa/retomada na Central, velocidade, apito e escolhas para o próximo confronto em390/1440. Início da rodada seguinte também passou após confirmar a substituição por lesão pela tela. Proposta CSS apenas local libera cerca de110px no celular, conservando informações e sem alterar desktop. Sem mudança no aplicativo, save, banco ou publicação; visual aguarda revisão do dono.
+- [Evidências, reprodução e limites](auditorias/carreira-travas-mobile-20261124.md).
+
+## 24/11 — TÉCNICOS E FORMAÇÕES PUBLICADOS PARA TODOS
+
+- Publicação autorizada por Diego e concluída no commit de produto `1c34e9776a04d95125aca70e8c60d3a03347dbd9`. [GitHub Pages: compilação e publicação concluídas com sucesso](https://github.com/diegocfonseca-blip/7a0-game-studio/actions/runs/45487765725). Catálogo225,120 técnicos acrescentados nos três lotes e repertórios2/3/4/5/6 por categoria; fichas/contratos existentes preservados.
+- Versão compilada da raiz abriu em390/1440, HTTP200 e nenhuma exceção de página. Catálogo, oito largadas, mercado tradicional,3-5-2 e compilação completa passaram. Nenhuma conta ou save real foi modificado e não houve migração.
+- Rotina do deploy preservou1005 arquivos antigos da raiz e1004 do link compatível; sem recarga automática. O domínio público continua bloqueado na rede do ambiente, portanto não se declarou teste ao vivo em conta real. Pesquisa de vínculos de todos os clubes ainda está aberta. [Fichas, fontes e limites](tecnicos-lotes-2-3-20261124.md).
+
+## 24/11 — PUBLICAÇÃO DOS TÉCNICOS AUTORIZADA
+
+- Diego autorizou publicar os três lotes e o aumento de formações:225 técnicos, categorias/repertórios prontos,2/3/4/5/6 opções e formação da casa, com fichas/contratos antigos preservados. Inclui o ajuste de herança da formação também para CPUs na largada do Brasil Oficial.
+- Base remota conferida em `a41bdb29`, sem alterações concorrentes. Testes de catálogo, oito largadas, mercado tradicional,3-5-2 e compilação completa passaram. Conferir também a entrada compilada da raiz antes de enviar à main e aguardar sucesso do GitHub Pages.
+- Sem migração, alteração de contas ou saves reais; publicação mantém os arquivos das versões anteriores e não força recarga. Pesquisa dos vínculos de todos os clubes ainda não foi concluída. [Escopo e fontes](tecnicos-lotes-2-3-20261124.md).
+
+## 24/11 — TÉCNICOS: LOTES2/3 E FICHAS COMPLETAS NA LARGADA
+
+- Diego mandou seguir os lotes e reforçou categoria e formações prontas para cada técnico. Mais80 pessoas reais em dois lotes de40; catálogo225, sem duplicação. Todos os120 acrescentados têm repertório explícito, na mesma régua2/3/4/5/6; oito treinadores ganharam esquemas específicos documentados em fontes.
+- Fichas dos145 anteriores preservadas por comparação integral. Fontes para101clubes do modo; isso ainda não conclui todos os clubes. Categorias novas são curadoria do jogo, passagens não significam emprego atual.
+- Controle de largada encontrou um bot com esquema fora do repertório; a formação da casa agora é guardada também para CPUs, sem mudar oXI inicial ou resultados passados. Oito largadas, regressões de mercado/3-5-2 e compilação completa TypeScript/Vite passaram. Sem publicação e sem conta/save/banco reais alterados. [Lista, esquemas e fontes](tecnicos-lotes-2-3-20261124.md).
+
+## 24/11 — TÉCNICOS: +1 FORMAÇÃO E PRIMEIRO LOTE COM VÍNCULOS REAIS
+
+- Diego autorizou aumentar para 2/3/4/5/6 formações por categoria e começar a pesquisar/acrescentar técnicos reais, associados aos clubes e sem repetir pessoas. Incluídos 40 nomes: catálogo agora com 145; notas e categorias dos 105 anteriores preservadas. Vínculos têm fonte e distinguem histórico, passagem e atual; estilo não comprovado fica neutro.
+- Brasil Oficial novo recebe comissão inicial com prioridade aos vínculos reais, inclusive o clube humano; contrato e valor de referência, sem cobrar contratação automática. Saves existentes não perdem seus técnicos. Acesso/queda no Oficial não demite nem duplica treinador; tradicional conserva a reciclagem por categoria.
+- Testes do lote, mercado tradicional, 3-5-2 e compilação completa TypeScript/Vite passaram. Sem publicação, sem conta/save/banco reais alterados. Primeiro lote: pesquisa de todos os clubes ainda não concluída. [Fontes, categorias, limites e retorno](tecnicos-brasil-20261124.md).
+
+## 24/11 — SALVAMENTO SEGURO PUBLICADO PARA TODOS
+
+- Publicação autorizada por Diego e concluída no GitHub Pages: commit de produto `cb81895716f78ddde72d205635de04e32d7d98b6`, [execução concluída com sucesso](https://github.com/diegocfonseca-blip/7a0-game-studio/actions/runs/45460317049). Migração do banco aplicada às18:23 UTC, privilégios/RLS, RPC sem conta e carência conferidos. Não há recarga automática; arquivos antigos preservados.
+- 49 verificações do salvamento e build completo passaram. A checagem da entrada compilada encontrou uma dependência circular; corrigida antes da publicação final. A execução intermediária foi cancelada durante a geração. Abertura da versão corrigida conferida em390/1440, sem exceções.
+- Acesso direto ao domínio e à API via rede do ambiente foi bloqueado pelo proxy; não se declarou teste ao vivo nem acesso à conta real. Confirmação de publicação via GitHub Pages, banco via conector e execução do cliente compilado localmente. [Detalhes](salvamento-seguro-20261124.md).
+
+## 24/11 — REGRAS DE SALVAMENTO UNIFICADAS NOS DOIS MODOS DE CARREIRA
+
+- Diego corrigiu o planejamento: “Tudo do Brasil Oficial deve ser igual pro carreira tradicional também”, no contexto de salvamento. Ambos exigem conta; grátis salva no aparelho sem teste de cinco dias, plano salva também na nuvem. Teste antigo vencido não bloqueia salvamento local. Sem mudança de regras esportivas, jogadores ou economia.
+- Igualadas a inatividade de cinco dias e os avisos, com carência na primeira abertura do novo fluxo para não excluir saves antigos de surpresa. Exclusão automática confere o plano novamente; pagantes protegidos também no servidor.
+- Retirado o teste de salvamento do fluxo atual e corrigidos textos PT/EN. Upload grátis também é recusado no caminho legado do banco. Migração v2 aplicada e conferida em produção; Diego autorizou a publicação completa: “Pode publicar então já”. Banco e cliente publicados; confirmação na entrada acima.
+
+## 24/11 — SALVAMENTO DA CARREIRA: FLUXO V2 TESTADO, PUBLICAÇÃO AUTORIZADA
+
+- Diego autorizou o planejamento e reforçou cadastro obrigatório para salvar. Regras de salvamento unificadas com Brasil Oficial por ordem posterior; sem mudança de preço, jogadores ou economia.
+- Implementados revisão/UID/pedido idempotente no servidor, manifesto por metadados, IndexedDB comprimido em Worker, recuperação automática separada do save manual, conflitos entre aparelhos/abas e histórico. Migração v2 validada em PostgreSQL isolado; 49 verificações no navegador e build completo passaram. Aplicada no projeto real em 24/11 às 18:23 UTC, com privilégios/RLS e carência conferidos.
+- **Já aplicado no banco:** bloqueio da chamada pública à limpeza obsoleta de um dia; privilégios conferidos, nenhum save apagado ou modificado. Avisos reais aprovados e publicação coordenada de banco/cliente autorizada por Diego.
+- [Regras, arquitetura, testes, limitações e procedimento de retorno](salvamento-seguro-20261124.md). Código na branch `feat/salvamento-seguro-20261124`; não fazer retorno apenas do cliente após migrar contas.
+
+## 24/11 — CORREÇÃO URGENTE: CENTRAL SEM BOTÕES APÓS A PARTIDA
+
+- Diego relatou que um usuário do Grêmio joga e, ao voltar à Central, não encontra Placar / Campo2D / Campo3D. Reproduzido na T2/R4: Copa do Brasil e preliminar continental na mesma semana, ambas sem o clube; a fila processava a primeira e parava na segunda porque o efeito não observava `copaRound`.
+- Corrigida a dependência do efeito. Processa as páginas sem participação e continua parando quando há jogo do usuário. Não alterou arte, regras, planos, saves, motor, resultados ou início manual. Testes390/1440, conta gratuita/paga, volta à Central, ações Placar/2D e fase própria de copa passaram; build completo passou.
+- Conta informada existe, sem save na nuvem disponível para ler; não se inferiu perda local nem se alterou a conta. [Causa, reprodução, limites e reversão](central-botoes-20261124.md). Correção isolada de travamento público; publicar sem forçar recarga. A auditoria dos saves continua separada, sem implementação/publicação nesta entrega.
+
+## 24/11 — MERCADO E CENAS DA CENTRAL: VISUAL APROVADO, PUBLICAÇÃO AUTORIZADA
+
+- Diego aprovou as capturas reais em celular/desktop e pediu “Publique então”. Mercado separado em Sondar / Vender / Contratos / Negócios; oito clubes por página, escudos existentes, resumo de jogadores com restrição e motivos ao abrir. Preservadas as ações e as regras de sondagem/venda/contratos.
+- Central com planos próximos da ação no mapa real; balada legível à noite, grupos pequenos de figurantes existentes no boteco/balada e carreata confirmada. Títulos/acessos têm prioridade, resultados revelados variam a resenha e há Próximo momento / Pular momentos. Um canvas, Ver no mapa preserva a cena; redimensionamento e qualidade não devolvem a câmera distante. Explorar manualmente libera o acompanhamento.
+- Sem mudança de overalls, economia, resultados, calendário, host ou saves. Testes de UI390/1440, cenas WebGL reais, fatos/prioridades, janela/venda/XI e catálogo original passaram; build completo conferido antes do commit. Publicar sem forçar recarga dos jogadores e acompanhar conclusão do deploy.
+- [Escopo, testes e reversão](mercado-cenas-central-20261124.md). Reversível por commit, sem migração; teste físico no S25 não foi realizado.
+
+## 24/11 — DECISÃO FINAL: CARREIRA HISTÓRICA COM NOTAS ORIGINAIS
+
+- Diego decidiu manter as melhorias aprovadas do planejamento e o futebol histórico como está. **Descartados** o rebaixamento das notas de largada, o ajuste oculto removido na transferência e a proposta de limitação coletiva por estrutura. Não implementar nenhuma dessas alternativas por inferência.
+- Retiradas todas as integrações desses experimentos da criação, catálogo, mercado, motores físico/estatístico e copas. Julinho continua81–92, desde o início, para usuário e bots. Sem regra de anos mínimos para promoção ou garantia de título.
+- Permanecem economia/contratos/salários desdeT4, proteção de XI e posições, categorias por divisão, transferências pagas, mercado nacional/olheiro, finanças dos bots e escalações/condição física consistentes nas copas. Não alterou a qualificação incompletaD/estaduais nem acrescentou jogadores ou os levou às salas online.
+- Pesquisa de hierarquia externa permanece como levantamento arquivado, sem impor força ao futebol histórico. Reavaliar quando Diego criar a modalidade com jogadores atuais. Bancadas locais v1/v2 são limpas ao recarregar; saves públicos nunca receberam esses campos.
+- Publicação autorizada em24/11 por Diego: “Publique então tudo já”. Integrar com a main atual e acompanhar o deploy; manter todos os overalls originais, sem ajuste oculto. [Escopo final, validações e limites](auditorias/carreira-historica-mantida-20261124.md). As entradas seguintes são histórico de propostas superadas quando conflitarem com esta decisão.
+
+## 24/11 — HIERARQUIA REAL DEFINE A LARGADA DA CARREIRA
+
+- Esclarecimento de Diego e autorização “Ok siga então”: a hierarquia esportiva brasileira deve vir ANTES das cartas, sem retirar os históricos. Implementada lista única dos228clubes, baseada na divisão, RNC2026, campanhas2025A/B e estrutura documentada, sem ler overalls. Lista do jogo, não cópia da ordem oficial doRNC; lacunas de dados explícitas.
+- Novas carreiras recebem calibração única das notas efetivas e sobras do mercado. Flamengo1/alvo84,5; Palmeiras2/84,2; Portuguesa64/58,4; Gama133/55,5. Julinho fica, com faixa de carreira62,8–73,8 e original81–92 registrada. Promoção/F5/temporada/transferência não recalibram a carta. Coleção, catálogo canônico, salas online e saves antigos preservados.
+- Preço/salário/renovação seguem força efetiva com pequeno prêmio de raridade; salários continuam desdeT4. Sondagem humana das novas carreiras vê o mesmo universo nacional dos bots. Copa do Brasil não duplica diferença por divisão na nova coorte. Não mudou qualificaçãoD/estaduais, categorias ou motor para fabricar prazos de subida.
+- Testes de228clubes, transferências/71jogos doPaulista, mercado em quatro mundos, economia, central/elenco e abertura390/1440 passaram; build e whitespace conferidos. Simulações revelaram erro do próprio gestor de rodízio, corrigido antes da evidência final; não afirmar balanceamento encerrado nem confundir maior demora com justiça.
+- [Implementação, fontes, resultados, limites e reversão](auditorias/hierarquia-inicial-carreira-20261124.md). CSV completo em `/workspace/shared/hierarquia-inicial-20261124/hierarquia-inicial.csv`. **Implementação local, sem commit ou publicação.** A entrada anterior descreve o estágio anterior, superado quanto à hierarquia e às notas iniciais.
+
+## IMPLEMENTAÇÃO ANTERIOR — TRANSFERÊNCIAS, BANCO NAS COPAS E RANKING POR ELENCO
+
+- Diego disse “Ok corrija então”. Implementadas transferências pagas de reservas entre bots nacionais, com proteção de XI/cobertura, orçamento e um negócio entre clubes por comprador/janela. Mesma disponibilidade na sondagem humana, mantendo olheiro/categoria/limite; alvo marcado protegido. Sem venda automática humana, novo jogador ou alteração de notas.
+- Copas: rodízio existente para bots, desgaste no caminho estatístico, recuperação do banco na mesma régua humana, registro de XI/gás anterior e reabertura estável.71jogos do Paulista reabertos com mesmo resultado completo. Contexto físico acompanha rodada/temporada na interface.
+- Novo pedido esclarecido: **um ranking único do primeiro ao último clube, misturando A/B/C/D**, como as moedas. Função de ranking por elenco e diagnóstico com228clubes (inclui72sem série) prontos; inicial desta semente Flamengo1/Palmeiras2, Portuguesa17. Isso é diagnóstico da força atual, não curadoria de uma hierarquia real independente do sorteio, ainda não imposta. Não chamar caixa de força nem aplicar bônus pela posição do ranking.
+- Seis trajetórias/59temporadas: estreiaA com transferências T9/T11/T9; controle sem elas T8/T12/T4, todas caíram na primeira A. Não chamar balanceamento encerrado nem usar isso como mínimo obrigatório de temporadas. A vantagem histórica inicial persiste e está explícita no ranking.
+- Testes de transferências, mercado em quatro mundos, revisão econômica, força/copas e navegador390/1440 passaram; build/whitespace conferidos. [Implementação, evidências, limites e reversão](auditorias/carreira-transferencias-ranking-20261124.md). Sem publicação nesta etapa.
+
+## COMPARAÇÃO COM CARREIRA ANTIGA E ALTERNATIVAS — SEM PUBLICAÇÃO
+
+- Diego pediu recomendação própria e comparação com a carreira dos clubes de batismo. O antigo distribui jogadores por faixas de força; o oficial usa acervos históricos dos clubes, com desigualdade inicial relevante. Aproveitar o princípio de adversários progressivamente fortes, sem copiar bônus ocultos nem retirar Julinho.
+- Correção de método: as simulações anteriores avaliavam ofertas com notas/categorias ainda ocultas no pregão. Não descrevê-las como gestão comum. Novo ator de informação pública deu estreiaA T8/T7/T9 nas três sementes, todas com queda na primeira A; ainda é uma política automatizada, não previsão de usuário.
+- Testadas separadamente: categorias como teto inclusivo aceleraram para T4/T6/T5; alinhamento estatístico de notas v2 deu T6/T5/sem acesso até T12. Não aprovar nenhuma como solução automática. A v1 de notas foi invalidada por dividir indevidamente as duas faixas internas de Bom jogador.
+- Nove trajetórias novas completas, 70 temporadas e 11372 XIs anuais completos; teste de observação passou. Produto inalterado nesta comparação, salários continuam desdeT4, classificação/inscrição daD permanece como Diego pediu. Recomendação: curadoria comum de notas/composição dos adversários, mercado efetivo entre clubes e validação de profundidade/calendário, sem mínimo de temporadas.
+- [Recomendação, alternativas, resultados e limites](auditorias/carreira-alternativas-classica-20261124.md). Balanceamento não encerrado e nenhuma publicação autorizada por esta análise.
+
+## DIREÇÃO MAIS RECENTE DO DIEGO — FOCO NO BALANCEAMENTO
+
+- Diego pediu deixar a parte incompleta de classificação/inscrições como está. Não implementar agora a revisão de qualificação da Série D/estaduais como resposta à facilidade de subir.
+- Ele continua esperando uma recomendação concreta sobre a dificuldade da carreira com gestão normal (compras e vendas). Não encerrar o assunto dizendo que5–6temporadas é possível na vida real ou repetindo o controle sem compras. A escala relativa de força e a pouca necessidade de reconstruir o XI são o foco; mudanças de mercado já feitas não resolvem isso sozinhas.
+
+## 🔎 REABERTA — DIFICULDADE DE CONSTRUIR ELENCO E SUBIR
+
+- Diego rejeitou tratar a subida da Portuguesa em5–6temporadas como satisfatória. Esclareceu: foco é humano comum comprando/vendendo; controle sem compras é auxiliar. Não voltar a responder apenas com número de temporadas ou dizer que o balanceamento foi aprovado.
+- Revisão dos três testes COM gestão:10dos11titulares do XI-base de estreiaA eram iniciais, força inicial76,64 e força na temporada de estreia75,77–77,05. Havia caixa215/338/444antes daA. O mercado mudou, mas a exigência de reconstrução permaneceu pequena.
+- Na largada, a Portuguesa supera18–19dos20XIs daB e5–6daA; não é somente Julinho. Não adulterar históricos ou inventar bônus por divisão para atrasar o acesso. Rever força/composição de todos os elencos e possibilidades reais de evolução, com a mesma régua.
+- Pendência concreta de regulamento: `promocoesOficial` mantém automaticamente os não promovidos daD e completa vagas por sorteio. CBF2026garante os32que chegam à3ªfase, com outras rotas pelos critérios de inscrição. Necessário concluir estaduais/qualificação; não expulsar automaticamente os outros64sem avaliar vaga por outra rota. Isso sozinho não resolve todas as trajetórias daPortuguesa.
+- Sem novo balanceamento/nota/inscrição aplicado ou publicado nesta revisão. Gestão universal anterior preservada, mas insuficiente para concluir a dificuldade. [Diagnóstico atualizado, fontes e critérios](auditorias/carreira-reconstrucao-dificuldade-20261124.md).
+
+## ⚖️ 23/11 — GESTÃO UNIVERSAL DOS BOTS IMPLEMENTADA E TESTADA LOCALMENTE
+
+- Diego aprovou aplicar os ajustes para qualquer clube, com progressão por elenco/orçamento, preservando históricos. `mercado-bots-oficial.ts` atendeA/B/C/D na janela anual, prioriza ganho noXI antes do banco, paga contratações e reserva folha/comissão/renovação. Categorias pela divisão do comprador, sem cópia/jogador fake, caixa extra, overalls por acesso ou regra contra Portuguesa/Gama.
+- `oficialMercadoBotsSeason` evita repetir gastos; humano/dormentes preservados, salas online/basquete/genérica fora. Reversão pela flag `MERCADO_BOTS_OFICIAL_GLOBAL`, prospectiva: não desfaz transferências já feitas. Nenhuma nota/cartinha/catalogação alterada para aumentar dificuldade.
+- Validação:15carreiras/163temporadas;26.552XIs conferidos sem incompletos. Gama sem compras:0/3estreiasA até fimT12; com gestão:0/3 e melhor divisãoD/B/C. Portuguesa T6/T5/T5estreandoA; ABC0/3atéT12, todos chegaramB. ControleGama com rotina anterior também0/3A; não inventar que havia título fácil comprovado. Qualidade pesa em80partidas físicas controladas; acesso não dá força nem vaga continental automática.
+- Testes de mercado, regressão da revisão, TypeScript/Vite e diff passaram. Nenhuma publicação autorizada/feita para esta revisão. [Implementação, controles e limites](auditorias/carreira-gestao-universal-20261123.md). A revisão ampla anterior ainda tem pendências; não declarar todo o balanceamento ou todos os estaduais concluídos.
+
+## 🔎 23/11 — ACESSO DA PORTUGUESA: FOCO NA SÉRIE B
+
+- Aprofundamento solicitado por Diego: dez trajetórias/70temporadas reproduzidas exatamente,23temporadas naB antes do primeiro acesso. Quatro subiram na primeira tentativa daB; seis precisaram de2–4temporadas. Em8/10estreias a Portuguesa já tinha um dos dois melhoresXIs daquelaB; todas entre os cinco melhores. Sete playoffs disputados antes daA, só um acesso por essa via. Não foi encontrado acesso indevido nesses casos.
+- Controles em380jogos das estreiasB:629pontos físicos contra628,27esperados pela projeção leve. Nenhum modificador de condição humano nessas entradas; não afirmar que apenas adicionar desgaste resolve. Preservar limites da bancada anual.
+- Experiência local de mercado/banco em todas as divisões, sem alterar produto, foi inconclusiva como solução: estreiasA T4→T4,T4→T7,T7→T4. A rotina atual de banco é limitada à divisão humana; outras movimentações de mercado existem. Melhoria compara com pior reserva, não só necessidade doXI. Não confundir esses limites com uma correção já comprovada.
+- Históricos/overalls/sorteio/carênciaT4 preservados; sem conta real, nuvem ou publicação. [Diagnóstico, dados e recomendações](auditorias/carreira-foco-serie-b-20261123.md). Ajustes de balanceamento ainda não aplicados; pacote técnico anterior continua separado.
+
+## ⚖️ 23/11 — REPETIÇÃO D→A CONCLUÍDA; HISTÓRICOS PRESERVADOS
+
+- Diego confirmou que o pacote técnico anterior segue aprovado. Rejeitou bloquear Julinho/históricos na largada para liberar depois. A proposta extra de salário desdeT1 não foi aceita: manter T4. Não reabrir essas decisões ou retirar históricos.
+- Nova repetição local:30carreiras/296temporadas, com gestão automática de compras, vendas, banco, comissão e renovação. Portuguesa2/10estreando naA já naT4 e10/10com acesso até fimT12; ABC2/10 e Brasiliense2/10com acesso na janela, nenhum com três acessos seguidos. Cinco Portuguesas e os quatro comparadores que subiram caíram na estreia.
+- Julinho presente nas10Portuguesas; sourcehash uniforme, nenhumXI incompleto nos técnicos acompanhados, nenhuma cobrança salarial duplicada. Sem alterar produto/contas/nuvem ou publicar nesta repetição. Limites da bancada anual, dados e trajetórias: [relatório de repetição](auditorias/carreira-repeticao-20261123.md).
+- Não confundir os14/20acessos àC do diagnóstico anterior com trajetórias completas àA. Não declarar equilíbrio aprovado; a diferença entre clubes e a adaptação àA continuam em avaliação. Pacote técnico anterior segue separado dessas hipóteses de balanceamento.
+
+## 🇧🇷 23/11 — REVISÃO DA CARREIRA OFICIAL EM VALIDAÇÃO LOCAL
+
+- Diego confirmou: acrescentar atleta real somente se faltar alguém para fechar XI por posição; uma pessoa por região; novos nomes só carreira/cartinhas de campeão, fora das salas. Única inclusão até aqui: Marcos Felipe (Bahia 2023), pois faltava goleiro. Todos os clubes brasileiros cadastrados fecham XI no teste de catálogo.
+- Referência econômica e contratos para iniciais/recebidos, proteção das saídas, donos materializados, limites por divisão, calendário real de descanso, dívidas/renovações de bots, táticas em copas M2 e leitura de campanha real implementados localmente. Retomada da janela não pode esconder vencidos ou renovar grátis.
+- Duas trajetórias de 15 temporadas, 30 checkpoints e nenhum XI incompleto nos técnicos; regressões nativas de catálogo/estaduais/Master/economia/copas passaram. Ainda há pendências da revisão ampla: dez estaduais, minutos físicos e mais amostras. Não anunciar conclusão total ou publicação. [Escopo, validação e pendências](auditorias/carreira-revisao-20261123.md).
+
+## ⚔️ 23/11 — PRÓXIMO CONFRONTO PERMANENTE NAS ABAS DO VISUAL NOVO
+
+
+- 🚫 **24/11 — LIGA: REMOVIDO PELO DONO VOLTAVA.** A remoção não ficava anotada; na janela até o save do dono (≤ 3 s) a trava de entrada
+  ainda via o crachá e deixava voltar. Agora o banco guarda `esc_liga_removidos` (APLICADO, `docs/sql/liga-removidos-20261124.sql`): o
+  `kickPlayer` na liga chama `esc_liga_remove` antes de apagar a vaga; o gatilho barra com `LIGA_REMOVIDO` e o lobby mostra o aviso.
+  Volta só com pedido NOVO aceito pelo dono. Reverter: tirar o bloco `LIGA_REMOVIDO` da função `esc_liga_comecada_so_plano`.
+
+## 🏆 24/11 — Campeão "cinema" (cada competição com a sua cena) — feito, esperando "pode publicar"
+- `src/escalacao/campeao-cinema.tsx` + `.css`: tela cheia ~9,6 s (toque/Pular), escudo martelado (`playHammer`), papel picado em canvas nas cores do clube (`mantoDoClube` do batismo; senão a cor da competição), lendas do elenco (`legendAvatar`) e mascote; sem nenhum dos dois = "É CAMPEÃO!" balançando. Fila: liga e copa na mesma tela tocam uma depois da outra. Zero servidor.
+- Ligado em: `OwnerChampionBanner` (conta do Diego) e `CampeaoCinemaDe` nas telas de todo mundo (CampeaoCopaCard, fim de liga em `EscEnd`, Copa do Mundo/Euro/América, Liberta da sala, copas regionais). Basquete fica de fora.
+- ⏳ **Artes próprias faltando**: Euro, Copa América, regionais, Relâmpago e Kings usam arte do jogo com filtro + efeito (fumaça/raio/neon). Artes novas já geradas no Canva do Diego (Euro, Copa América, Estadual, Relâmpago) — falta baixar (download bloqueado nesta sessão) e gerar a do Kings (créditos do Canva acabaram). Trocar em `TEMAS` quando chegarem (arquivo `img/campeao-<comp>-v1.webp`, ~30 KB).
+- ⏳ **Carreira ainda não tem** (as telas de título da carreira são outras).
+- Bancada: `scripts/teste-formacoes/cinema.html?tema=…&sem=1`.
+
+## 🃏 23/11 — "Quem é esse jogador?" na tela de espera (no branch, esperando "pode publicar")
+- Joguinho na espera da convocação (Leilão de Clubes, Copa do Mundo/Euro/América, copas regionais): carta tampada de Lenda/Craque/Promessa, pistas (posição, clube·ano, país), 3 nomes, 🔥 sequência. Não vale moeda, não grava nada, some quando a espera acaba. Código: `src/escalacao/quem-e-jogador.tsx`. Mockups/prints: `scripts/mockups/espera-quem-e-a-lenda-*.png`, `quem-e-jogador-print-*.png`.
+- Pendente: mockup do CAMPEÃO NOVO (`scripts/mockups/campeao-novo-*.png`) esperando OK; chat do leilão ficou como era (Diego: "deixe o chat do jeito que tava").
+- Pedido direto do Diego: manter o cartão marrom e os números da rivalidade em todas as abas, no celular e no desktop. O destino comum da transmissão permanece visível; a aba Rivalidades conserva os detalhes sem repetir o cartão.
+- Liga, grupos continentais e copas independentes reaproveitam os componentes e históricos existentes; nenhum novo pedido, canal ou alteração de partida. Visual anterior preservado. [Implementação e evidências](rivalidade-todas-abas-20261123.md).
+- 731 verificações das ligas, 38 da copa pública e 271 de regressão das copas passaram, sem exceções JavaScript. Integrada main `f4f2f15e` preservando detalhes extras só em Rivalidades; build e 83 checagens focadas de cinema/2D mais 38 da copa pública passaram novamente após integrar. Acompanhar publicação no GitHub Actions após o envio.
+
+## 🎨 23/11 — VISUAL ANTERIOR COM PLANOS NOVOS; PROMESSA SÓ NA CONTA PRINCIPAL
+- Pedido aprovado pelo Diego: rodada com placa creme/lilás para todos; abas superiores roxas quando selecionadas também no visual anterior; brilho Promessa só na conta principal verificada, sem estender a Futpoint ou à secundária.
+- Plano clássico preserva escuro/creme e controles minimalistas, acrescentando as quatro opções já disponíveis no visual novo. Mesmo controlador e escolhas persistentes nos dois; botão individual de alternância também dentro das copas. Sem novas permissões, mensagens, alteração de motor, relógios ou dados da sala.
+- 180 verificações específicas, 139 de liberação pública e 651 de interface passaram, sem exceções JavaScript; build TypeScript/Vite e `git diff --check` também passaram. Aplicação pedida para todos, brilho só na principal; acompanhar publicação no GitHub Actions. Capturas e detalhes: [visuais clássico e Promessa](visuais-classico-promessa-20261123.md).
+
+## ⏩ 23/11 — CORREÇÃO DA TROCA DE VELOCIDADE ONLINE (PUBLICAÇÃO AUTORIZADA)
+- Reproduzidos o reinício desnecessário do canvas 2D a cada troca e o retrocesso dos outros placares ao desacelerar. O desenho agora preserva cenário/loop; principal, outros jogos, revelação e avanço usam o mesmo relógio local por rodada/perna, recalculando o restante.
+- Liga, Libertadores, Champions e copa local. Calendário de chances do cinema estável e folga extra de pênaltis em tempo real. Mantidos controles exclusivos do host, tempos entre fases, resultados, identidade e coroa. Sem novos campos, canais, consultas ou RPCs; carreira, basquete, Kings e relógios explícitos de copas independentes preservados.
+- Passaram 266 verificações do relógio, 62 específicas no navegador e 651 de interface, sem exceções JavaScript; build TypeScript/Vite, pausa/retomada do campo e `git diff --check` também passaram. Bancada com rede simulada; teste físico no S25 e duas sessões reais continuam pendentes.
+- Correção isolada `0b3fc162`, integrada com a main `83a22056` preservando as correções recentes de convocação e chat; build e 62 testes específicos repetidos com sucesso após a integração. Publicação para todos autorizada em 23/11; conferir conclusão no GitHub Actions. [Detalhes, evidências e limites](ritmo-online-20261123.md).
+
+## 🌐 23/11 — VISUAL DAS LIGAS E COPAS ONLINE LIBERADO PARA TODOS
+- Autorização nova do Diego substitui a lista Diego/Futpoint. Mesmo visual nas competições de futebol online compatíveis; Draft permanece separado, carreira/basquete/co2/pokeLiga fora e Kings conserva posturas nativas. Outras prévias privadas continuam fechadas.
+- Aprovado no mockup: plano em 2×2 no desktop, retrospecto visível em Partida contra outra pessoa, chat no fim da lateral; copas com grupo/chave, retrospecto, artilharia e assistências antes do chat. Faixa dos outros jogos rolável. Sem mudar fontes, tempos entre fases, pênaltis, premiações ou identidade.
+- Plano salvo liberado aos participantes por UID/assento, persistindo nos jogos seguintes. Nas copas independentes, escrita autenticada aberta aos inscritos da edição; o recálculo local experimental das ligas continua com suas restrições anteriores. Nenhum canal novo de Realtime. Opção já selecionada não gera salvamento redundante.
+- Migração `copas_planos_publicos_20261123` aplicada; testes transacionais e chamada authenticated de participante fora da antiga lista passaram, sem novos avisos do advisor. Reversão testada sem apagar histórico ou reiniciar relógios. [Escopo, validação e procedimento de reversão](futebol-online-publico-20261123.md).
+
 ## 🔒 23/11 — COPAS ONLINE NO PILOTO DO DIEGO E FUTPOINT
 - Abas separadas e transmissão permanente nas copas de seleções, regionais, Libertadores e mata-matas compatíveis das salas. Confrontos/classificados e o tempo de leitura usam os componentes existentes, no lugar do jogo em qualquer aba. Pênaltis junto do placar/2D, antes do resumo/telão/controles. Cerimônias e identificadores das premiações preservados.
 - Planos persistentes nas fases, com confirmação e corte do servidor para as copas independentes; só liberam novos planos quando todos anunciam versão compatível. Liga/quick cup conservam as restrições anteriores de recálculo ao vivo. Sem canal Realtime novo, sem mudar identidade/host ou reescrever eventos já exibidos.
@@ -70,6 +1117,15 @@
 
 
 
+
+### 📜💸 23/11 — dica de rolagem na convocação + Mão Furada zerando a cada leilão (no branch, esperando "pode publicar")
+- Convocação (Copa da sala/carreira e convite internacional): `ListaRolavel` (lista-rolavel.tsx/.css) = barra de rolagem preta sempre visível +
+  faixa "▼ role pra ver mais" embaixo enquanto tem jogador escondido (e "▲" em cima). Diego: *"muitos usuários não sabem que dá pra rolar"*.
+  Não visto em sala de verdade ainda.
+- "Mão furada +807" (sala do K9 FC): o caderninho `state.resenha.furada` nunca zerava e somava todos os leilões da sala; a frase falava só do pior
+  arremate (83). Agora zera no arranque de cada leilão (`startAuctionPhase`).
+- Chat novo da sala (`private-room-chat.tsx`) ganhou a linha WhatsApp/Discord que só os chats antigos tinham.
+
 ### 🎮🔒 23/11 — botão pequeno "Manual 🔒" logo depois do placar (no branch, esperando "pode publicar")
 - Análise de 7 dias (`apoio_intents`): 170 pessoas abriram a trava do Manual, 1 gerou Pix, 0 pagou; 441 bateram no limite da sala do dia
   (2.419 vezes), 4 compraram as 3 salas extras. Propus botão embaixo do placar + preços menores; Diego: *"gostei só de pôr um botão pequeno…
@@ -84,6 +1140,52 @@
   leitura própria). Escolha de seleção/convocação continuam em 2 s. Vale pra Copa do Mundo/Euro/América, regionais e Libertadores da sala.
 - Travas `copa`, `copa-congelada`, `copa-maquina`, `copa-tatica`, `copamundo` e `libertadores` JÁ falhavam antes (erro ao carregar no node); `canal`,
   `liberta-sala` e `regional` passam.
+
+### ⏱️ 23/11 — Minha Liga Draft: 60 s desde a vez, chat e confirmação do pular (no branch, esperando "pode publicar")
+- A vez chega na tela das 2 escolhas (Pegar do draft · Sondar) com **60 s correndo** (`DRAFT_ESCOLHA_MINHA_MS`); apertar uma delas **continua o mesmo relógio**.
+- **O relógio é AVISO**: o fim dos 60 s não tira a vez de ninguém (`DRAFT_TICK` não pula mais); quem pula é o ⏭ do dono. Zerado = "Tempo esgotado · o dono da sala decide".
+- ⏭ Pular a vez: **antes** do tempo acabar abre "Tem certeza que quer pular o X antes de acabar o tempo dele?" Sim/Não; **depois**, pula direto.
+- 💬 Chat: fica o PADRÃO, embaixo (botão 💬 no canto). Eu tinha posto um botão amarelo em cima e o Diego mandou tirar: *"o chat da sala deve ficar embaixo mesmo, igual padrão visual que sempre foi"*. Na bancada o 💬 de baixo aparece no draft (celular e PC).
+- Trava `npm run minha-liga-draft` atualizada. ⚠️ `npm run liga-draft` já falhava ANTES ("ninguém repetido na liga", 220) — não é desta mudança, falta investigar.
+- Prints: `scripts/mockups/draft-vez-60s-celular.png` / `-pc.png` (bancada `scripts/teste-draft-vez/`).
+
+### 🚫 23/11 — Nome com "pedófilo/pedofelo/pedofilia" barrado
+- Conta "Titio Pedofelo" → **Titio P** (pedido do Diego). Outras 6 contas com a palavra ("Pedofilos FC", "Pedofilo22"…) → "Técnico". Feito direto no banco.
+- Trava na tela: `nome-ofensivo.ts` ganhou `pedof[ie]l` (não pega "Torpedo FC" nem "TRIPÉDOFLU FC").
+- ⏳ Trava no BANCO: `supabase/migrations/20261123190000_nome_ofensivo_pedofilo.sql` ainda NÃO aplicada (troca de função = 1–3 min de lentidão); aplicar num horário calmo junto com a `esc_titulos_sem_carta_v3`.
+
+### 🤝🏆 01/12 — Nome da dupla na animação de campeão (Diego: "pode fazer tanto qd é liga ou copa") — PUBLICADO
+- `CampeaoCinema` ganhou a linha "🤝 Fulano & Ciclano" embaixo do clube. `duplaDoCampeao` (owner-online-visual.tsx) acha a dupla pelo `uid` (copas convocadas: Copa do Mundo/Euro/América, Liberta/Champions/Super Mundial, regionais) ou pelo nome do time (liga e copas com o time do leilão). Time solo = nada muda.
+- Print: `scripts/mockups/campeao-dupla.png` (`node scripts/print-campeao-dupla.mjs`). Ainda não visto numa dupla campeã de verdade.
+
+### 🤝 01/12 — Duplas: "Só Champions" sai da lista com Duplas (Diego: "Pode!!")
+- A ⭐ Só Champions (tabela de 36, sem liga) não foi feita pra dupla: com Duplas ligado ela some, igual Só Super Mundial e Relâmpago. A ⭐ Liga + Champions (convocar) continua com dupla (sala 42TU5A rodou até o fim).
+- Ligar Duplas com Só Champions/Só Super Mundial/Relâmpago já escolhido volta a competição pra 🏆 Liga + Copa (antes ficava escolhida escondida e a sala nascia numa mistura nunca testada).
+- Sorteio do Nordeste do História dos Gigantes (YQUY8G): a sala foi criada SEM a marca `sorteioClubes`; a sala seguinte dele (KP6KB7, dupla) gravou certo. Não é bug.
+- Ideia em aberto: na copa convocada a dupla tem UM só escolhendo/convocando (o dono do assento); dá pra dividir a convocação por posição igual à liga — só se o Diego quiser.
+
+### 🐷💚 30/11 — Batismo FUNDADOR Vila Yolanda FC (vf291204) — PUBLICADO 30/11 (canto incluído)
+- **Fundador nº107 + sócio nº103**, coração Palmeiras. Mascote **Gobato** (`vilayolanda_gobato`, o porco verde bombado de punho erguido, pé na bola), manto verde #025221 + branco #F2F2F1 (medidos na camisa). Várzea, no assento do bot **Boleiros da Brisa** (`OLD_NAME`).
+- Escudo 234×360/28 KB · mascote 275×440/41 KB · camisa na Loja (`public/mantos-salao/vilayolanda-camisa-v1.webp`) e no post (`scripts/kits/`). Nomes: Vila Yolanda / Palmeiras Vila Yolanda (+ FC/EC pelo gatilho).
+- Gala única `gala-vilayolanda.tsx` ("o porco tá solto": sinalizadores verdes, Gobato saltando do gramado, OINC!, listras verde/branco, escudo, AVANTI PALESTRA). Vídeo: `node scripts/video-gala-vilayolanda.mjs`. Som provisório `torcida-estadio-v1.mp3`.
+- ✅ Canto (30/11): "Mancha Verde", 55s→1:10 do áudio do Diego, em `public/sfx/torcida-vilayolanda-v1.mp3` (mono 32k 56k), ligado na carreira em casa, na sala (visitante ouve) e na gala.
+- Post: `scripts/posts/batismo-vila-yolanda.png` (sem nome do dono em "batizado por" — falta saber).
+
+### 🎸👑 23/11 — Batismo FUNDADOR Sport Clube Betasso (caiomooca2013) — PUBLICADO 23/11
+- Pagou Lenda (10/11, 59,90) → Batismo (18/11, 25) → Fundador (23/11, 29,90). **Fundador nº106 + sócio nº101**, coração Corinthians / Juventus-SP.
+- Mascote "Apenas um Beto" (`betasso_beto`, o próprio Beto com a lata e o violão), manto grená #890329 + branco #F7F4F4 (medidos na camisa). Várzea, no assento do bot **Falta Técnica FC**.
+- Ele pediu o canto "poropopó"; o Diego mandou usar o do Corinthians (`torcida-gavioes-v1.mp3`).
+- Gala única `gala-betasso.tsx` ("o show do Beto": luau, chuva de 🎵🎶🎼🎤🎸 em bolinhas brancas (o GLUP! saiu a pedido do Diego), TÁÁÁN!, listras grená/branco, escudo, "APENAS UM BETO"). Vídeo: `node scripts/video-gala-betasso.mjs`.
+- Banco feito em 23/11: `esc_socios` nº101, `esc_fundadores` nº106, `esc_nomes_batismo` (Betasso / Sport Clube Betasso + FC/EC pelo gatilho). `user_colors` já era ouro + manual.
+- Post: `scripts/posts/batismo-sport-clube-betasso.png` (`mockup-batismo.mjs` ganhou `--masculino` pro mascote "Apenas um Beto").
+
+### 🐸👑 23/11 — Batismo FUNDADOR Pirituba SF (pedrosilveira0810) — PUBLICADO 23/11 (mascote trocado pela pose de sapo)
+- Plano Fundador (99,90) → **fundador nº105** + **sócio nº100**, coração Corinthians, mascote Pererecão (`pirituba_pererecao`), manto azul #0199F6 + rosa #FC22BC (medidos na camisa).
+- Várzea, no assento do bot **Doze Contra Onze** (`OLD_NAME`). Escudo 309×360/29 KB · mascote 256×440/40 KB · camisa na Loja (`public/mantos-salao/pirituba-camisa-v1.webp`).
+- **Canto**: o do Corinthians (`torcida-gavioes-v1.mp3`, o mesmo do Cuiudos/Gaviões) — carreira em casa, sala e gala.
+- **Gala única** `gala-pirituba.tsx` ("o pulo do Pererecão": 3 pulos de vitória-régia, cai na bola, faixas diagonais azul/rosa, escudo, grito da arte do dono). Vídeo: `scripts/posts/gala-pirituba.mp4` (`node scripts/video-gala-pirituba.mjs`).
+- Banco feito em 23/11: `esc_socios` nº100, `esc_fundadores` nº105, `esc_nomes_batismo` (Pirituba / Pirituba SF / Pirituba Sex Football + FC/EC pelo gatilho). `user_colors` já estava ouro + manual.
+- Post: `scripts/posts/batismo-pirituba-sf.png`. Publicado na main em 23/11 com ordem do Diego.
 
 ### ⚫⚓ 22/11 (noite) — Batismo Tunaldo FC (faertes9) — código no branch, BANCO JÁ FEITO, esperando "pode publicar"
 - Plano Batismo (79,90, sem nº de fundador), coração Corinthians, mascote O Craque Tunaldo (`tunaldo_craque`), manto preto #0F0F0F + cinza #706F6F
@@ -198,9 +1300,9 @@
 0. ✅ (publicado em 22/11) **Minha regressão de 22/11**: a ida pra Central depois da coletiva pegava QUALQUER um que estivesse na aba Clube
    (ex.: cuidando do estádio depois de um jogo visto no 2D, ou na apresentação das lendas da rodada 0). Agora só quem liberou o jogo pelo ▶ do 3D e
    não saiu do mapa (`viu3d`, pyramidseason.tsx).
-1. 🔴 **▶ do 3D "some" quando um causo/lesão/crise segura a rodada**: o toque gasta a escolha (`setJogoOk` + `setPend3d(null)`) antes de saber se o jogo
+1. ✅ (conferido 27/11: consertado em d75513d6, na main) **▶ do 3D "some" quando um causo/lesão/crise segura a rodada**: o toque gasta a escolha (`setJogoOk` + `setPend3d(null)`) antes de saber se o jogo
    começou; o causo aparece num painel escondido no mapa; voltar e escolher 3D de novo não mostra mais o ▶. Saída hoje: escolher 2D.
-2. 🔴 **Trocar pra "só no intervalo" ENTRE dois jogos trava a semana**: `halfMode` passa a valer pro jogo já apitado → dias param na Central, a rodada some
+2. ✅ (conferido 27/11: no futebol o modo "só no intervalo" foi aposentado em 8fdf5b9b — hoje só existe no basquete) **Trocar pra "só no intervalo" ENTRE dois jogos trava a semana**: `halfMode` passa a valer pro jogo já apitado → dias param na Central, a rodada some
    da tabela de novo e, sem Manual, o "▶ Começar o jogo" não responde. Saída hoje: voltar pra "dinâmico" (nada avisa).
 3. 🟠 **Copa de quarta escolhida no 3D abre na aba Jogos** (efeito antigo `if (copaPlaying && !copaSegura) setTab('jogos')`).
 4. 🟠 **Jogo com pênalti decisivo tira do 3D já no apito inicial** (efeito antigo `if (penMode && !penaltyDone) setTab('jogos')`; o novo já leva na hora certa).
@@ -2214,6 +3316,88 @@ ganha 2… Relâmpago também vale 1 ponto"* e *"com 10, se tiver 2 usuários en
   a 1ª sala com o Prime no registro). Ficam fora só os 39 de 09/11 em diante. Total dele: 45. A marca `solo_nao_vale` vale SÓ pro grupo oliveira30.
 - ⚠️ O furo segue aberto pra QUALQUER outra pessoa (sala que termina com 1 só conta título). Diego recusou a regra geral por enquanto.
 
+## 🔨 PREGÃO ABERTO DE CARA NOVA (26/11, vídeos aprovados: *"Ok pode fazer"* + *"pode fazer já o novo jeito p móveis e desktop"*) — 🔒 SÓ NA CONTA DO DIEGO (26/11, *"Faz só na minha conta, pra eu ver"*)
+- Trava `PREGAO_NOVO_GERAL = false` + `usePregaoNovo()` (sport.ts). Sem ela, todo mundo vê o pregão de hoje (`PregaoAbertoAntigo`, cópia fiel) —
+  inclusive o martelo só pra quem levou. A escolha de uma/duas cartas também só aparece pra ele. **Ao liberar geral**: `PREGAO_NOVO_GERAL = true` e
+  pôr de volta a linha da novidade (texto pronto: "🔨 Pregão aberto de cara nova… (Pregão aberto)", PT+EN, no commit 3c41624b de novidades.ts).
+- Vídeos do mockup: `scripts/mockups/video-pregao-pc/` (`video.html` uma carta · `duplo.html` duas · `cel.html` / `cel.html#duplo` celular; `render2.mjs` grava com os sons do jogo).
+- 🃏 **Uma ou duas cartas**: criar sala com pregão aberto em sala de 20 → "🃏🃏 Duas juntas" (padrão, como era) ou "🃏 Uma por vez" (`paUma` na sala →
+  `paUmaCarta` no estado; `abrePregaoAberto` não abre a 2ª mesa). Nunca vaza pra outra partida (`MARCAS_DE_MODO`); revanche repete. A partida rápida
+  tem a mesma escolha, mas ela só vai até 10 clubes (então nunca aparece hoje). Trava em `npm run pregao-aberto`.
+- 🎭 **Uma carta na mesa**: a carta vendida vira no MEIO da tela (palco, `PalcoPregao`) nos mesmos 2s da virada, com quem levou, preço, 2º lance e
+  "QUASE!". **Duas cartas**: vira no lugar com carimbo "🔨 VENDIDO · time · preço" (a outra segue). Pacote de clube e Vice City como eram.
+- 🔨 **Últimas marteladas** + ⚽ **quem ainda precisa da posição**: no computador na lateral (no lugar do "Meu envelope"), no celular tira que arrasta.
+- 📐 **Tudo na tela**: celular com carta à esquerda do lance e botões logo embaixo; computador sem o cabeçalho grande, carta 280px.
+- ⌨️ **Teclado no computador**: 1·2·5·0 (uma carta) · 1·2·3 esquerda e 8·9·0 direita (duas).
+- 🔊 **Martelo pra sala toda** em toda carta arrematada (antes só de quem levou, desde 19/11 — contrariava a regra de 21/11) + 🔔 sininho quando vira LENDA.
+- Reverter: `git revert` do commit (é um commit só); nada no banco.
+
+## 🏆 RANKING GLOBAL SEPARADO POR MODO (26/11, Diego: *"Tem q separar. Msm e C a msm regra do tradicional"*) — ✅ PUBLICADO 26/11 (*"Sim"*)
+- Banco PARTE 1 ✅ aplicada (`20261126120000_ranking_por_modo.sql`): coluna `modo` na `esc_pyramid_rank_snap` (padrão 'tradicional'),
+  115 fotos / 20 carreiras do Oficial já marcadas, e as funções `esc_pyramid_rank_modo` · `_career_rank_modo` · `_my_rank_modo`. Sem efeito
+  pra ninguém ainda.
+- Jogo (branch): toda foto grava o `modo`; dentro de carreira do Brasil Oficial a aba Rank → Global mostra só o Oficial, com a MESMA regra
+  (sua carreira de agora no lugar da melhor + a linha fininha da melhor). Linha nova embaixo do título: "🇧🇷 Só carreiras do Brasil Oficial"
+  / "🛠️ Só carreiras da Tradicional".
+- ✅ PARTE 2 aplicada junto com a publicação (26/11): conferido — Tradicional 5.402 técnicos, Oficial 17. Era: aplicar a PARTE 2 (`20261126120100_ranking_por_modo_filtro.sql`) — remarca as fotos do Oficial gravadas pelo jogo antigo e
+  faz as funções de sempre (v1, v2, perfil) lerem só a Tradicional. O "📊 Ranking da carreira" do perfil passa a ser só da Tradicional.
+- ⚠️ Carreira do Oficial de quem só salva no aparelho e ainda está no jogo antigo pode gravar foto como 'tradicional' por até 3 dias depois
+  da publicação: rodar o `update` da parte 2 de novo depois desse prazo (lembrete agendado pra 29/11).
+- Reverter: `update esc_pyramid_rank_snap set modo = 'tradicional'` volta pro ranking único.
+
+## 🧭 3 CARREIRAS: POR QUE ALGUÉM JOGARIA A TRADICIONAL? — análise (26/11, esperando resposta do Diego)
+- Números (saves na NUVEM, últimos 8 dias; o aparelho não aparece): carreiras novas até a T3 = Tradicional 84 × Brasil Oficial 16,
+  mesmo com o Oficial aberto pra todos desde 18/11. Acima da T20: 55 × 1; acima da T100: 32 × 0. Em 14 dias: 357 contas × 17.
+- O que só a Tradicional tem: clube CRIADO pela pessoa (nome, presidente), começa do zero na Várzea, leilão de estreia com lendas de
+  todas as épocas no mesmo time, rivais = clubes de BATISMO da comunidade (é a vitrine do produto Batismo), carreira longa (T100+).
+- Proposta: dar a cada modo uma frase-identidade na escolha (Tradicional = "seu clube dos sonhos, do zero, com lendas de todas as
+  épocas" · Brasil Oficial = "assuma um clube real do Brasil" · Global = "clubes reais do mundo todo") e NÃO levar pros oficiais o que
+  é a alma da tradicional (clube próprio, estreia com lendas misturadas, rivais de batismo). Nada feito; mockup só se ele topar.
+
+## 📨 PROPOSTA DE CLUBE NO BRASIL OFICIAL — IDEIA (25/11, Diego ainda em dúvida; NÃO fazer sem ele mandar)
+- Ideia dele: ao SUBIR de divisão, chega convite pra ASSUMIR outro clube (largando o seu pra sempre) ou seguir com o seu.
+  D→C: piores da B ou melhores da C · C→B: piores da A ou melhores da B · aleatório pelo momento.
+- Proposta minha: passo no roteiro do fim de temporada só quando houver convite; assume o clube COMO ESTÁ (elenco, caixa, divisão,
+  mapa); o antigo vira bot; vão junto presidente, cartinhas, Agência e currículo. Elenco incompleto não é problema: o Oficial já
+  completa todo clube com jogador real (`reparaMinimoOficial`).
+- 🤔 Dúvida aberta: o ESTÁDIO (só o clube do usuário tem estádio construído; `stadiums` por mgrId). Opções: clube novo chega com
+  estádio pronto no tamanho da série dele, ou começa do zero. Mockup só depois que ele decidir.
+
+## 🎩🐇 DADDY & ALICE (10/12) — ex-Dérick FC, Fundador nº33 (mickael.mearepresentacoes) — publicado
+- Diego: *"Daddy & Alice apenas… no escudo, vídeo e etc mantenha… tá aprovado, pode publicar"*. Nome do time = "Daddy & Alice" (o escudo e a gala
+  dizem "in Borderland"). Escudo/mascote Alice/manto roxo #750B73 e preto #1C0A19 (medidos), camisa da Loja, gala única "o jogo das cartas"
+  (`gala-daddyalice.tsx`), reels do batismo. Banco: esc_socios nº105 (origem batismo, valido_ate 2099), esc_nomes_batismo (3 formas), display_name.
+- Fica como o Futpoint: clube próprio SEM assento na pirâmide (tipo 'socio' em batismos.ts, fundador 33). Se o Diego quiser vaga, escolher um bot.
+- Sem canto próprio na gala (precisa do áudio do Diego).
+
+## 🕵️ JANUZAJ FC (10/12) — analisado, NÃO ligar (Diego: "não, porque a Kami também ganha")
+- Januzaj (rafael.fernandes…) × Kami FC (kamillibm2017, criada 24/11): mesma internet (mesmo IP), Kami só jogou com ele (49 temp., 37 × 11).
+  Na semana de 07/12: 10 temporadas na sala dos dois = 13 títulos de 82 pts; ele seguiria 1º da Série A mesmo sem eles. Diego decidiu não ligar
+  porque a Kami também vence. Só voltar se a Kami parar de ganhar ou o volume crescer muito.
+
+## 🕵️ BARBEIRO FC (10/12) — LIGADO com o Nog FC só desde 07/12 (sala dos dois), por ordem do Diego · ponto do dia jogado continua valendo (vale pra toda conta ligada)
+- Barbeiro FC (victor_santos7, iPhone): 237 temporadas em 30 dias, 160 ligas; quase tudo em sala de 2 (161 temp., 73% de vitória) e 3; em sala
+  de 4+ jogou 3 e não ganhou nenhuma.
+- **Nog FC** (contaotv7, criada 26/11): 106 temporadas e TODAS só com o Barbeiro, 94 × 8; nunca jogou com mais ninguém. Internet diferente (Android).
+- **Cabuloso FC** (thiagooliveiraruassant168, criada 02/12): mesma internet do Barbeiro (mesmo IP), 6 temporadas só com ele, 5 × 0.
+- **Cruzeiro** (victors250706, criada 03/12): e-mail com o mesmo nome (victor s.), 2 temporadas só com ele, 2 × 0.
+- Tony FC e Gabriel FC (mesma casa entre si) parecem gente de verdade: ganham também e jogam com outros. Lincoln FC ganha mais que ele.
+
+## 🕵️ VIGIA DE CONTA DUPLA — 09/12 (nada forte novo; não avisado)
+- Médios (só anotado): Tropa do Conflito × Guilherme — as duas contas criadas 09/12, logins a 3 min, 8 temporadas só as duas (13h28–15h39), 5×0;
+  parecem dois amigos começando juntos. Os Mela Cueca (criada 09/12) × Xerecudos FC — 11 temporadas de manhã, 5×0 pro Xerecudos, que também joga
+  sala cheia (10 no mês). Só voltam se os títulos crescerem. Os de 08/12 (Naverdathis × Terror, Nolrek × Kumiudo) iguais.
+
+## 🕵️ VIGIA DE CONTA DUPLA — 08/12 (LIGADAS com OK do Diego, grupo laranjal, não retroativo)
+- NOVO (forte): **Atletico Laranjal** (joao.eduardo.lucas…) × **Jeka Ofc** (joaomatheus…, criada 08/11) — 35 temporadas só os dois em 7 dias,
+  31 ligas × 0. A Jeka Ofc só jogou isso no mês (35 temp., zero sala cheia, de 04/12 a 07/12). O Laranjal é ativo de verdade (84 salas cheias).
+- Médios (só anotado): Naverdathis fc × Terror das Gurias (7 temp., 5×0, Terror nunca em sala cheia, contas de escola) · Nolrek FC × Kumiudo/
+  Solteiros FC (6 temp., 4×0, as duas criadas 03/12, perdedor só jogou aquele dia) · resto com perdedor jogando sala cheia (parece amigo).
+
+## 🕵️ VIGIA DE CONTA DUPLA — 25/11 (nada novo; não avisado)
+- Só as 4 já conhecidas, sem piorar: Duarte FC × Lenda Fc07 (6 temp., 4×0) · Fuxfux22 × Muralha FC (5×0) · Éden FC × Fluminense (5×0) ·
+  bernardomatana × mixoliveira (5×0, perdedor 2 salas cheias). As fortes seguem esperando o OK do Diego pra ligar.
+
 ## 🕵️ VIGIA DE CONTA DUPLA — 22/11 (avisado ao Diego, esperando OK pra ligar)
 - NOVO (forte): **Duarte FC** (Fundador nº102) × **Lenda Fc07** (tucad65, conta criada HOJE 22/11) — 6 temporadas só os dois, entre 17:17 e
   17:22 UTC (5 minutos), 4 ligas × 0; a Lenda Fc07 nunca jogou com mais ninguém. O Duarte é ativo de verdade (219 salas cheias em 30 dias).
@@ -2318,6 +3502,8 @@ Pedido aprovado: *"coisas bem tradicionais do Brasil, espalhadas pelo mapa, muda
 ## 🛡️📧 Escudo de batismo só pelo e-mail (02/11) — ✅ PUBLICADO
 - Diego: *"não deveria seguir pelo nome… somente pelo e-mail da conta do usuário"* (caso Mengão Malvadao do João Victor aparecendo com o escudo do batismo do Átila na lista do clã). Banco: `esc_nomes_sem_escudo()` lista os nomes EXATOS (minúsculo, com acento) de contas que usam nome de batismo sem ser donas (pelo e-mail em `esc_nomes_batismo`), tirando o nome exato que o próprio dono usa. Aparelho: `mimos.ts` (`nomeSemEscudo`) + `escudos.tsx` (`logoPronta` não dá a arte fixa pra esses nomes; nome de ASSENTO dos bots segue com escudo). Carrega no início (`main.tsx`) e no lobby. Limite: cópia letra por letra igual ao nome do dono continua indistinguível pelo nome (no jogo ela já sai com "🎭FAKE" grudado, que também tira o escudo). Etapa 3 completa (escudo por conta em todo lugar) continua pendente.
 
+## ⭐ 24/11 — Craque Salas por 30 DIAS, dado pelo Diego (conta criada em 05/11)
+- Linha em `esc_assinatura_mensal` (craque_salas, até 23/12/2026 — 30 dias, ordem dele; sem `vendria_sub`). `esc_direitos_de`: pago, prata, salas_pagas (sem Manual).
 ## ⭐ 09/11 — ibemanu5@gmail.com: Craque Salas por 12 meses, dado pelo Diego
 - Linha em `esc_assinatura_mensal` (craque_salas, até 09/11/2027, sem `vendria_sub`). Conta de 02/11 conferida. `esc_direitos_de`: pago, prata, salas_pagas (sem Manual — é do Craque Completo).
 ## ⭐ 02/11 — brunomontoya011@gmail.com: Craque Salas por 12 meses, dado pelo Diego
@@ -14784,7 +15970,7 @@ só em jogo MUITO importante. Ele disse ter mandado 3 artes de referência (prin
 - Banco FEITO: esc_socios, esc_fundadores (103), esc_nomes_batismo (Obelisko / FC / EC); user_colors ouro já estava (o Pix ligou).
 - Canto: `sfx/torcida-obelisko-v1.mp3` = 14 s da abertura instrumental que o Diego mandou (mono 56k, −20,6 dB), ligado na carreira (sound.ts). ⚠️ Música com dono (avisado ao Diego, 18/11).
 - Gala única "A Invocação" (`gala-obelisko.tsx`, vídeo `scripts/posts/gala-obelisko.webm`, toca o canto): 3 cartas viram tributo, obelisco racha, O Atormentador se ergue, ficha nível 10 · DIVINO · ATK/DEF 4000, soco trinca a tela, escudo. Só fatos da carta (3 tributos, 4000/4000, Divino, nível 10). Post: `scripts/posts/batismo-obelisko.png`.
-- Também pago em 18/11: caiomooca2013 (Sport Clube Betasso) subiu pra Batismo (R$ 25) — falta a arte dele.
+- ~~Também pago em 18/11: caiomooca2013 (Sport Clube Betasso) subiu pra Batismo (R$ 25) — falta a arte dele.~~ Feito em 23/11 (virou Fundador nº106).
 
 ## 🌴🐊 19/11 — TOCAIA VICE (ideia pra pegar o hype do GTA 6) — só MOCKUP, nada de código
 Mockup: `scripts/mockups/tocaia-vice.png` (o 1º, `semana-neon.png`, foi superado). Regras que o Diego fechou:
@@ -15192,3 +16378,376 @@ Medido com `scripts/mapa3d/perfil-jogo.mjs` (bancada), `perfil-carreira.mjs` (ca
   pausa no minuto (24' ficou parado), painel com tática (Ataque marcada), Voltar ao jogo segue e o jogo fecha normal, 0 erros. Troca de
   JOGADOR na tela não testada (time da T1 só tem os 11 — o painel avisa "sem reserva"); coberta pela trava `npm run sub-ao-vivo`.
   3D (janela por cima do mapa) não testado na tela. Ainda no branch, esperando o OK do Diego pra publicar.
+
+## ⚔️ 23/11 — Aba Rivalidade: termômetro, placa de freguês e livro do clássico (mockups `rivalidade-zoeira.png` e `termometro-jogo.png`, aprovados)
+- Freguês = **10 vitórias de vantagem** (Diego corrigiu: primeiro eu tinha posto 5; `FREGUES_VANTAGEM` em retrospecto.ts). Entre 7 e 9:
+  "faltam N pra pendurar a placa" / "cuidado, mais N e você vira freguês". A frase da rádio também passou a usar a régua (2–9 = na frente/atrás).
+- Termômetro = % de vitórias (empate fora) — na aba e numa faixa fininha embaixo do placar/campo, SÓ no jogo contra amigo (`FaixaClassico`).
+- Livro (maior goleada, artilheiro do confronto, último jogo, sequência): banco ganhou `ultimo`/`maior`/`artilheiros` em `esc_retrospecto`
+  e a `esc_retrospecto_soma` aceita `ea`/`eb` (autores) — APLICADO 23/11 (`docs/sql/retrospecto-livro-20261123.sql`). Enche daqui pra frente;
+  copa ainda grava sem autores. Espectador não vê o livro (a função dele não devolve as colunas novas).
+- 🚫 23/11: Carrasco, Foto do vexame e Coletiva do clássico (mockup `scripts/mockups/rivalidade-mais3.png`) — Diego: *"não faça esses três"*. Não repropor.
+- ✅ 23/11: Rivalidade (termômetro, placa de freguês 10+, livro, faixa do clássico) publicada (*"publica agora"*).
+- 🔁 23/11 (madrugada, print dele na Liga): *"quero somente na aba de rivalidade"*. Termômetro, placa e livro saíram da aba Partida/Jogos e de salas sem aba Rivalidades (prop `classico` de `PrateleiraRivalidades`, só nas abas Rivalidades do visual novo e da Copa). A faixa fina embaixo do placar/campo SAIU. O resto (próximo encontro, "você contra os amigos") ficou como estava.
+
+## 🚁🦇 23/11 — Gala nova do Neymarzetti (vídeo `scripts/mockups/gala-neymarzetti-v2.mp4`, *"pode publicar"*)
+- ✅ `gala-neymarzetti.tsx` no lugar da `gala-helicoptero.tsx` (que fica guardada). Voltar = trocar a linha `Neymarzetti` do `GALA_UNICA` em `entrada-gala.tsx`.
+- ⏳ Som: ainda sem (perguntei hélice ou canto — falta resposta). `npm run gala` já falhava antes desta mudança (`window.__set is not a function`).
+
+## 🚗📱 23/11 — Carro no meio do campo + Próximos jogos no celular (prints do Diego)
+- ✅ Carro com motorista no centro do campo (mapa e jogo 3D): era o carro dos clientes da concessionária VELHA (`city-dealership-customers`),
+  que nasce na origem (= centro do campo) e só anda no `update`; com o bairro compacto o update nunca roda e o grupo nascia visível. Agora nasce
+  escondido (`presidencia-cidade-comercio.ts`). Conferido na bancada `qa-mapa-foco.html`: nada visível no centro, na semana e no jogo.
+- ✅ Central no celular: "🗓️ Próximos jogos" logo embaixo da escolha 2D/3D/Placar, em cima do Raio-X (`agendaCard` + `ll-c-agenda-cel`). Computador sem mudança.
+
+## 💾 24/11 — Salvar carreira grande no celular (caso do Milan de Recife FC, T121 perdida) — PUBLICADO (*"pode e publique"*)
+- Prova nos registros: 2 carreiras = 7 MB (não cabia no aparelho, só na memória) · "Sair e salvar" baixava o save inteiro pra juntar,
+  sem esperar já abria a home (que baixava os mesmos 7 MB) · 6 s depois a página reiniciou (visita nova às 23:14:46) e o envio morreu.
+- ✅ `esc_salva_carreira_slot` (docs/sql/salva-carreira-slot-20261124.sql, APLICADA): o aparelho manda só a carreira jogada e o servidor
+  encaixa por seed, nunca voltando no tempo. Usada por `savePyramidCloud(..., soAtiva=true)` (botões Salvar e Sair e salvar); troca de
+  carreira/arquivo seguem o caminho antigo (junta tudo). 3 tentativas; erro de envio agora é conferido ('falhou').
+- ✅ "Sair e salvar" ESPERA ("⏳ Salvando… não feche o jogo"); falhou = fica na carreira com aviso e "🔁 Tentar salvar de novo". Faixa da Central ganhou o estado 'falhou'.
+- ✅ Home com aparelho cheio não baixa mais o save inteiro a cada poucos segundos (`juntadoNaMemoria`).
+- ⏳ Ainda pesado: o save de carreira longa tem 3–4 MB. Enxugar o save (histórico antigo) é trabalho futuro.
+
+## 👤 24/11 — Sem conta, NENHUMA carreira salva (Diego aprovou a recomendação) — PUBLICADO ("Sim")
+- `salvarBloqueado(oficial)`: o Brasil Oficial sem conta também deixa de salvar (antes salvava no aparelho). Carreira normal sem conta já não salvava.
+- Quem já tinha save sem conta: continua abrindo; na próxima vez que for salvar, o 🔒 Salvar abre a conta grátis ALI MESMO (`JanelaConta`,
+  sem sair da carreira) com "Crie sua conta grátis pra salvar sua carreira". Criou a conta → o botão vira o Salvar normal.
+- Faixa da Central (visual antigo) ganhou o estado 'sem_conta'. A bancada local não simula "sem conta" (fica como "ainda não sabe"), então não deu print.
+
+## ⚽ 24/11 — Placar rápido da carreira: bolinha parada + capa da Central desalinhada (prints do Diego) — PUBLICADO (botões na ordem Placar · Campo 2D · Campo 3D, pedido dele)
+- Causa da bola parada: com o motor novo (`apresentarMotorOficial`) as chances sorteadas e o voo do gol saíam de cena e nada entrava no lugar.
+  Agora `chancesDoRelato` (chances.ts) tira do relato oficial as defesas (encaixa/rebote) e a trave, e o gol do relato solta a bola pra rede
+  (`golPalco`). Conferido na bancada: defendeu e gol animando.
+- Capa da Central (calendario-ui `.ll-calp .vs`): escudos centralizados em cima do nome nas duas pontas (prints 390 e 1280 em scripts/mockups/central-capa-*.png).
+
+## 24/11 — ⚔️ Táticas novas na Liga Draft (✅ aprovado e publicado em 24/11: *"Sim"*)
+- Pedido dele: *"essas táticas agora também tivessem disponíveis lá no modo draft… na área do elenco, onde faz a substituição… poderia também ter a parte das táticas"*.
+- Feito: a Liga Draft (`minhaLigaDraft`) entrou em `footballPlanRoom` (postura · caminho do ataque · marcação/pressão alta · ritmo, salvo pelo dono, vale do próximo jogo). A ordem AO VIVO (teste) continua fora (`footballTestRoom`).
+- Onde aparece: tela do jogo (o mesmo painel escuro das salas, via `OwnerTactics`) e aba Elenco, embaixo da formação (`TaticasLigaDraft` em `minha-escalacao.tsx`). Sem o visual escuro, vira caixa creme.
+- Prints: `scripts/mockups/taticas-liga-draft-*.png` · bancada `node scripts/teste-taticas-draft/print.mjs`.
+- Ao publicar: linha em `novidades.ts` (PT+EN). Reverter = voltar a linha de `footballPlanRoom` (o plano salvo some sozinho; jogo já jogado não muda).
+
+## 25/11 — Carreira compacta para todos, mapa móvel maior
+- Diego aprovou as oito telas e publicação geral, pedindo mapa maior e retirada de “Patrocinadores” sobreposto.
+- Implementação, regras preservadas, testes e reversão: [visual-carreira-publico-20261125.md](visual-carreira-publico-20261125.md).
+- Publicado para todos: `266fa995`, GitHub Pages [45522737957](https://github.com/diegocfonseca-blip/7a0-game-studio/actions/runs/45522737957), build e deploy concluídos com sucesso.
+
+## 25/11 — 📜 Liga Draft: a lista de escolha parava nos 250 (✅ publicado em 25/11, "Pode")
+- Reclamação do Anesp (via Diego): *"chega uma hora que não desce mais"* + Diego: *"falta uma barrinha pra deixar claro que dá pra descer"*.
+- Causa: `LIMITE_LISTA = 250` em `liga-draft-tela.tsx` (2.631 jogadores no baralho; o resto só pela busca).
+- Feito: a lista vem de 250 em 250 sozinha conforme rola (IntersectionObserver + botão "⬇ Ver mais"), dentro de uma caixa com barra
+  de rolagem dourada sempre à vista (`liga-draft-lista.css`) e a linha "📜 N jogadores na lista · role a lista ⬇". Print:
+  `scripts/mockups/draft-lista-rolagem.png` · bancada `node scripts/teste-draft/print-lista.mjs`.
+
+## 25/11 — Fórmula 1: Partida Rápida somente para Diego
+- Pedido: implementar a referência anterior, dois pilotos e um carro histórico por escuderia; três compras, pneus, ritmo, boxes e corrida 2D.
+- Decisão, fontes, isolamento e testes: [formula1-rapida-privada-20261125.md](formula1-rapida-privada-20261125.md).
+- Acesso privado pela identidade principal verificada; não liberar para Futpoint, secundária ou público.
+- Publicado somente para a conta principal: `6edf7ecd`, [GitHub Pages 45531787439](https://github.com/diegocfonseca-blip/7a0-game-studio/actions/runs/45531787439), build e deploy com sucesso.
+
+## 25/11 — 🃏 Quiz "Quem é esse jogador?": sequência guardada + 🏆 recorde (✅ publicado 25/11, "Pode")
+- Diego: *"se errar volta p estaca zero… mostra o recorde pessoal"* e *"N deveria zerar… se fez 5 pts, outro dia que voltar continua com os 5"*.
+- Feito em `quem-e-jogador.tsx`: a sequência fica guardada no aparelho (`esc-quiz-seguidos`) e só zera ao ERRAR; o 🏆 recorde
+  (`esc-quiz-recorde`) é a maior sequência; ao bater aparece "🎉 NOVO RECORDE!". 2 chaves fixas (não é por sala, não precisa limpeza).
+- Ranking de todo mundo ficou de fora (custaria servidor) — só se ele pedir.
+- Prints: `scripts/mockups/quiz-recorde*.png` · bancada `node scripts/teste-formacoes/print-quiz-recorde.mjs <pasta>`.
+- 🃏 25/11 (✅ publicado, "Pode"): ao responder, a carta aparece com a CARA DE CARTA do jogo (`CollectibleCard big`, a da revelação
+  do leilão), girando, embaixo das opções. Diego: *"a carta quero c cara de carta igual as do jogo qd é revelado"*. Print `scripts/mockups/quiz-carta-revelada.png`.
+
+## 25/11 — 🔁 Batismo renomeado: Lavras FC → Eight8 FC (hugopereirabrito) — feito e publicado
+- Pedido do Diego: *"troque o nome do time dele por Eight8 FC e libere esse nome Lavras FC pra ser criado por qualquer outra pessoa"*.
+- Banco: `auth.users` display_name = Eight8 FC · `esc_socios.escudo_time` = Eight8 FC · `esc_nomes_batismo`: entrou Eight8 (+FC/EC pelo
+  gatilho) e SAÍRAM as 6 formas de Lavras/Lavrasfc. Conferido: `esc_nome_livre('Lavras FC')` = livre; `Eight8 FC` = reservado (batismo).
+- Código: escudo/mascote (`LOGOS_PRONTAS`/`CARIMBO_GOL`) agora nas formas do Eight8; as do Lavras SAÍRAM (quem criar Lavras FC não herda a arte).
+  Pirâmide: assento da Várzea vira Eight8 FC; `OLD_NAME` 'Eight8 FC' ← 'Galáticos do Bairro' (Lavras FC NÃO entra na corrente de propósito).
+  Saves que já tinham o bot "Lavras FC" seguem com esse nome velho na tabela (só cosmético).
+- ⏳ PENDENTE: a arte do escudo ainda tem escrito "LAVRAS FC E-SPORTS" — pedir arte nova ao dono se ele quiser.
+
+## 🚫🙋 26/11 — Liga: removido volta só por convite, com plano, num time NOVO (publicado)
+Diego: *"quem foi removido não pode estar dentro da liga… se quiser pedir convite, pode, como qualquer outra pessoa… só com plano…
+e entra como algo novo, nada de voltar pro time que era o dele"*. O que já existia (24/11): a remoção fica anotada e a pessoa não entra
+sozinha. Faltava: (1) o removido ao tentar entrar vê "você foi removido" e pode PEDIR CONVITE (sem plano: aviso + Ver os planos);
+(2) o banco não deixava mais pedir (ficava preso num "aceito" antigo) e liberava sem plano por "já foi membro" — agora removido só pede
+com plano; (3) a vaga antiga fica anotada (`esc_liga_removidos.indice`) e o dono não consegue pôr ele de volta no time antigo (a lista
+esconde, o banco recusa com 'antigo', e a virada não usa esse time nem como reserva). SQL: `docs/sql/liga-removido-convite-20261126.sql`
+(APLICADO em 26/11; publicado no mesmo dia). Trava `npm run liga-volta` verde.
+
+## 🌐 26/11 — Carreira online: 1º pedaço da ⚡ Dinâmica (só na conta do Diego, no branch)
+- Feito: o dono escolhe **⚡ Dinâmica** ou **🧭 Livre** ao começar (grava em `mundo.modo`); **vice saiu da tela** (só o dono continua;
+  a função do banco `esc_carr_continuar` ainda aceita vice — tirar junto da próxima leva de SQL); na Dinâmica as rodadas seguem
+  direto (o dono começa a próxima 3 s depois do apito, sem PRONTO; Pausar segura pra todo mundo). Travas `carreira-online` e
+  `carreira-online-fluxo` verdes.
+- Falta: anúncio C (pausa de 60 s) quando começa competição nova + dia dos contratos — dependem das copas e da VIRADA, que ainda
+  travam na carreira online (próximo passo: a virada). Depois: alcance de quem faltou, entrada só com plano, crise de -500 no online.
+
+## 🧭 27/11 — Fim de jogo leva pra Central (print do Diego: Santa Cruz parado na aba Jogos com "Seguir pra Central")
+- Pedido: *"qd acaba qlqr jogo seja 2d 3d ou placar vai p central já"*. O retorno automático existia desde 26/11 (fe13d102), mas a vez de
+  levar podia ser gasta sem levar, e ele esperava a coletiva. Agora só conta o apito de verdade (`calApitado`) e não espera a coletiva
+  (a Central abre ela no "Seguir"). Quem está em OUTRA aba (Elenco, Mercado…) no apito continua não sendo puxado (regra de 26/10).
+- Bancada `scripts/teste-central-pos-jogo/verifica.mjs`: os 5 casos de jogo normal passam (placar/2D/3D, Oficial e tradicional). O caso
+  "intervalo" da bancada está velho: o modo "só no intervalo" saiu do futebol em 8fdf5b9b. Pra rodar aqui, trocar o executablePath pra /opt/pw-browsers/chromium.
+- ⚠️ Não reproduzi o print na bancada (o código velho também passa nela). Se voltar: perguntar se ele estava em outra aba no apito, se tinha coletiva,
+  e se o jogo estava aberto desde antes de 26/11 (publicar não recarrega ninguém).
+
+## 🎥 28/11 — Modo Stream: lances escondidos só pro DONO da sala
+- Diego: *"deixar isso só pro streamer q criou"*. Antes o cadeado 🔒 nos valores valia pra todo mundo da sala Stream; agora só no
+  aparelho de quem criou (`streamEsconde = streamMode && isHost`, Envelope e EnvelopeUnico em screens.tsx). Os outros veem os próprios
+  lances normal. Pacing/abertura do stream (dono dá o start) não mudou. Reverter = trocar `streamEsconde` de volta por `state.streamMode`.
+
+## 🌍 28/11 — Troféu do Super Mundial no formato REAL (aprovado: *"Ficou sim tá ótimo"*)
+- Pelas 2 fotos do Diego: aro largo, disco com rosácea, anel inclinado (passa atrás e na frente) e cúpula preta com aro dourado. Sem logo/letra.
+- Trocado em `competicoes-visual.tsx` (abertura/festa/túnel) e `trofeus-perfil.tsx` (taça do perfil); `trofeu-grande.png`, story e reels
+  regerados. Mockup `scripts/mockups/super-mundial/trofeu-novo-mockup.png`. ✅ Publicado 28/11 (+ "CLUB WORLD CUP" no alto do aro).
+- 🟢 28/11: **Super Mundial LIBERADO PRA TODOS** (*"Sim"*): `SUPER_MUNDIAL_GERAL = true`, selo NOVO nas duas opções e linha em novidades.
+  Publicado junto com o troféu novo. Desligar = voltar `SUPER_MUNDIAL_GERAL = false` (só some a opção de criar; sala em andamento termina).
+
+- 🔒 28/11 (mesmo dia, ~19h): **Super Mundial VOLTOU a ser só Diego + Futpoint** (*"não é pra aparecer p todo mundo… ainda é só p mim e Futpoint"*). `SUPER_MUNDIAL_GERAL = false` e a linha de novidade saiu. O troféu novo fica. Story/vídeo: não postar até ele liberar.
+
+## 29/11 — Brasil Oficial: "anulado (setor cheio)" com vaga sobrando (Tricolor do Arruda)
+- Causa: carta NOVA de categoria proibida pra série (K9 lenda fora da Série A) vazava no mercado da T3+ (sorteio reserva ignorava `categoriaOficialOk`); todo mundo dava lance e o motor anulava, com a tela dizendo "setor cheio".
+- Feito (branch): Diego esclareceu 29/11: lenda de clube que joga a MESMA série do comprador pode ser sondada e comprada (time que caiu da A pra D com a lenda); carta nova e clube de outra série seguem a régua — `contratacaoOficialPermitida(..., clubeDono)`, trava `scripts/testa-lance-serie-oficial.mts`. Antes: fallback do mercado respeita a série · régua única `lancePermitido` (motor, bots, monte, tela) · carta que um clube da série soltou volta a poder ser comprada em qualquer categoria (regra 18/11) · tela trava o lance com "🔒 fora da sua série" + motivo · revelação diz "anulado (fora da série)". Aguardando ordem de publicar.
+- 🌵 Copa do Nordeste no Brasil Oficial: PEDIDA (29/11). Formato real 2026 (pt.wikipedia): 20 clubes (campeão+vice dos 9 estaduais + 1 extra pras 2 melhores federações, BA e CE), 4 grupos de 5, cruzado A×B e C×D em turno único, 2 primeiros → quartas jogo único (1A×2C, 1D×2B, 1B×2D, 1C×2A), semis e final ida/volta, 24/03–06/06; campeão → 3ª fase da Copa do Brasil seguinte; clube em Libertadores/Sul-Americana não joga. ✅ FEITA no branch (29/11, Diego: *"Faça já… só pra quem disputa, igual estadual"*): `nordeste-oficial.ts` (motor puro, trava `scripts/testa-nordeste-oficial.mts` + bloco no `npm run brasil-oficial`), páginas da esteira com prefixo do estadual logo DEPOIS do estadual (`computeNordesteCarreira`, `ehPaginaNordeste`), tabela de grupos com o rodapé próprio, prêmio na hora (⚠️ número meu: participou 3 · quartas 5 · semi 8 · vice 12 · campeão 20) e campeão gravado em `oficialEstaduais[].nordeste` → 3ª fase da Copa do Brasil seguinte. Bancada `scripts/teste-nordeste/` (América-RN jogou do grupo à final). ⚠️ INCERTO: sorteio dos grupos de 2027+ e a vaga extra de BA/CE (3º do estadual). Datas: na pré-temporada, igual estadual (o real é 25/03–06/06).
+
+## 01/12 — Preso na "Notícia do vestiário" (Tricolor do Arruda, Brasil Oficial T11)
+- Causa: a janela escura do desfalque cobre a tela toda; quando a escalação está incompleta ela só mostrava o texto "Complete a escalação…" e nenhum botão — sem saída pro Elenco.
+- Conserto: botão "🧩 Abrir o Elenco e completar a escalação" dentro da janela (só fora da aba Elenco). Aguardando ordem do Diego pra publicar.
+- Não deu pra abrir o save dele: a carreira atual está só no aparelho (nuvem parada em 19/11).
+
+## 01/12 — Série D do Brasil Oficial renovada pelos estaduais (feito no branch, aguardando ordem de publicar)
+- Regra real da CBF: rebaixados da C + 26 da 3ª fase que não subiram + 64 das federações (SP 4 · RJ/MG/RS/PR/CE/GO/SC/BA 3 · demais 2) pela classificação final do estadual, sem A/B/C, com repasse ao seguinte + ranking até 96.
+- Quem sai da D vira 'E' em `careerPlacements` (fora da pirâmide; a ficha do elenco fica guardada pra quando voltar). Vale na PRÓXIMA virada; desligar = `SERIE_D_PELOS_ESTADUAIS = false`.
+- Réguas do jogo: copas estaduais → seguinte da classificação; estados sem estadual → clubes do estado pela campanha; ranking CBF → campanha na D; os 20 com técnico nunca saem.
+- Copa do Nordeste: o jogo já estava certo em PE/PB/AL/MA. Pendente decidir com o Diego: SE real = só o campeão (jogo dá 2); BA/CE 3ª vaga real = ranking (jogo usa o 3º do estadual).
+- Pesquisa/fontes: `docs/brasil-oficial/vagas-estaduais.md`. Travas: `npm run serie-d-oficial`.
+- ⚠️ `npm run brasil-oficial` já falhava antes (bots "compraram preparador e não pagaram", número varia a cada rodada) — não é desta entrega, investigar.
+
+## 01/12 — Ano sem divisão no Brasil Oficial (feito no branch, aguardando OK das capturas + ordem de publicar)
+- Diego ("Sim" + mockup aprovado): o SEU clube pode sair da Série D como no real. Sem divisão = `careerPlacements.m0 = 'E'`; o time mora no canto 'V' (sem campeonato no Oficial) pra o estadual e as copas acharem o elenco de verdade.
+- Central própria (`central-sem-divisao.tsx`): aviso, 2D/3D/Placar dos jogos do estadual, "⏩ Avançar até a virada" (SIM_MANY), corrida pela Série D, "Vaga garantida"/"Vaga em aberto", Série D de fora. Virada/leilão de sempre.
+- Régua do jogo: clube de estado SEM estadual no modo (28 da D) ou fora da lista do próprio estadual (7) nunca sai — senão ficaria preso pra sempre. Rivais com técnico também nunca saem.
+- Testado na bancada `scripts/teste-ano-sem-divisao/` (volta pra D com vaga; fica fora sem vaga; estadual roda com o elenco real) e `FORA=1 / CLUBE=Galvez npx tsx scripts/testa-serie-d-virada.mts`.
+- Pendente: Copa do Brasil do clube sem divisão no meio do ano não foi testada na tela (o estadual só dá a vaga pro ano seguinte, então só aparece no 2º ano fora).
+
+## 01/12 (tarde) — Carreira online presa em "Preparando o leilão inicial" (sala Diego + Futpoint)
+- Causa: `esc_carr_inicio_personagem('iniciar')` gravava o save do dono em `esc_carr_privado` sem avisar o aparelho à trava `carr_privado_aparelho` → `carreira_aberta_em_outro_aparelho` (HTTP 400) e o leilão nunca abria.
+- Conserto APLICADO no banco: `perform set_config('co2.aparelho',p_token::text,true)` antes dos inserts (mesmo padrão de `esc_carr_privado_guarda`). Arquivo: `docs/sql/carreira-online-inicio-personagem-20261201.sql`. Sem mudança de tela; carreira online segue só Diego + Futpoint.
+
+## 01/12 (noite) — Carreira online: auditoria do começo (pedido do Diego) — feito no branch
+- 🔴 "💾 Sair e salvar carreira" na carreira online era recusado (o salvamento solo exclui `co2`) e prendia o dono → vira "🚪 Sair da carreira" (GO_LOBBY já confere os envios da carreira online antes de sair); faixa de salvar e aviso de conta somem no co2.
+- 🔴 Leilão de abertura: convidado sumido terminava com **0 jogadores** (`scripts/carreira-online/simula-amigo-sumido.mjs`). Agora `co2CompletaXI`: na vez estourada do monte e na entrada da cerimônia, quem não fechou o 11 recebe as PIORES sobras, de graça (sem piso, nunca fake). + botão do dono "⏭️ Encerrar o monte" (`CO2_ENCERRA_MONTE`, com confirmação).
+- 🎨 Tela do presidente antes do leilão no padrão (mockup `scripts/mockups/co2-personagem/`): relógio grande, presidente da conta pronto (Usar este / Mudar visual), "Quem vai pro leilão" com o busto e a cor do plano de cada um, dono "🔨 Abrir o leilão". Teste da tela atualizado (`scripts/carreira-online/testa-inicio-personagem-ui.mjs`).
+- 🌐 Cartão "🌐 Suas carreiras" com ▶ Continuar logo depois de "🏆 Suas ligas" (`Co2SuasCarreiras`).
+- ❓ Aguardando o Diego: começar na Várzea (regra 26/11) ou Série D · modo Livre andar sem o dono.
+
+- 🚫 **03/12 · 🐤 TUITER LEGENDS — DESLIGADO PRA TODOS (Diego testou e mandou tirar: *"tire da minha conta também, não gostei"*). Tabelas no servidor e código ficam guardados (`TUITER_TESTERS` vazio); não religar sem ele pedir. Era: Código `tuiter-legends.tsx` (📱 celular do presidente, montado em `index.tsx`), `TUITER_LEGENDS_GERAL=false`. Sem aba de rivais: rival ganha 🔥 SEU RIVAL no nome. Automáticos: título de sala, lanterna (O Martelo), plano/escudo/tema/camisa/peça comprados, clã novo, pódio da semana (técnicos e clãs). Torcida bot em `tuiter-torcida.ts` (03/12, escolha dele): 💛 fã · 😈 hater · 📰 setorista · 🗣️ corneteiro · 🧓 saudosista · 🔥 torcida do rival (só no post do SEU rival, provocando o seu time), frases com dado real ({art}/{gols}/{vice}/{campeao}/{clube}), ~20+ por tipo de post, PT/EN. Falta: torcida (número) no perfil. (ideia do Diego, mockup `scripts/mockups/tuiter-legends.png`, aguardando OK).** Rede geral pra todos (não só a
+  carreira online): o clube "posta sozinho" o que acontece (título, vice, eliminação, goleada, clássico, compra cara no leilão), comentários
+  automáticos de torcedores-bot (FÃ/HATER, sempre marcados BOT), 🏟️ Torcida (número do jogo, sobe com títulos/vitórias/clássicos/lendas) + 👥 Amigos (os de hoje, com pedido; decidido 03/12: SEM seguidores), abas Todos ·
+  Amigos · Rivalidades, botão 📸 Story. ✍️ Post MANUAL também (03/12, *"Qm tem conta"*): qualquer conta escreve (~120 letras, sem link/palavrão, @ outro clube, 1 a cada 5 min, Diego tira pelo #admin); bots comentam nele também. Motivo: usuários estão criando Instagram dos clubes (ex. Sowest City). Base: o TUITER da carreira
+  online (`co2-turma.tsx`, `esc_carr_tuite*`). Atenção ao custo do banco: leitura só com a aba aberta, nada de mensagem periódica no canal.
+
+- 🛠️ **03/12 · 🌍 Copa do Mundo da sala: queda agora fica registrada (no branch, esperando 'publica').** Sala YKDVF6 (Kgzn7 FC, dono): "A Copa do Mundo não abriu" ~13h39 na convocação, só no aparelho dele; a Copa terminou normal (campeão Brasil/Picanhafc08). Não reproduziu na bancada com os dados reais. A `CercaDaCopa` (screens.tsx) grava em `esc_quedas` com tela `copa-sala`. Consulta: `select * from esc_quedas where tela='copa-sala' order by criado_em desc`.
+
+- 🛠️ **03/12 · Carreira online (teste do Diego com "Gol do bh7"): 2 consertos no branch, esperando 'publica'.** (1) Convidado não seguia o dono quando a carreira começava: ficava na sala de espera, depois de 3 min a vigia do convidado dizia "O host saiu da sala" e APAGAVA a sala de espera. Agora a vigia vê `co2Iniciada` e leva o convidado pra carreira; sala `carreira2` nunca é apagada por ela (lobby.tsx). (2) Preso em "Conferindo conexão e acesso deste aparelho…": a abertura parou antes de pedir a vaga (nenhuma chamada `esc_carr_aparelho` nos logs) e o Tentar novamente não fazia nada. Agora reabre do zero, sozinho após 8 s (até 3x) e no botão (co2-telas.tsx). Causa raiz exata da parada ainda não achada.
+- ⏳ **03/12 · Carreira online no PC: telas pequenas/estranhas** (prints do Diego: "Antes do leilão: seu presidente" e o Envelope cego estreitos no meio da tela). Ele acha que deve seguir o visual da carreira tradicional offline. Fazer mockup e mostrar antes.
+
+## 🎨 04/12 (noite) — Clã: emblema montado + nome pro clã de batismo
+- Luiz Duarte não achava o ✏️ nome: clã com escudo de batismo escondia o botão. Agora todo líder troca nome (servidor já aceita).
+- Diego: *"ou ele usa o escudo de batismo ou troca por outro… o escudo de batismo ele nunca perderá"* + mais cores/emojis. Líder de qualquer clã
+  escolhe: escudo do clube (guardado em `esc_clas.emblema_fixo`, volta quando quiser) · 8 prontos · MONTA o seu (`k:cor1-cor2-formato-desenho-emoji`:
+  18 cores do escudo do clube, 4 formatos, 4 desenhos, 48 símbolos próprios do clã). Banco já no ar (`20261204233000_cla_emblema_montado.sql`);
+  a tela (`EditorEmblema` em cla.tsx) está no branch esperando o OK do Diego (print `scripts/mockups/cla-emblema/editor.png`).
+  Reverter: tela = reverter o commit; banco aceita os dois formatos sem quebrar ninguém.
+
+## 🌍 05/12 — Só Super Mundial alinhado com a Só Champions (análise pedida pelo Diego)
+- Sem liga = sem "campeão da liga" fantasma: `FINISH_SEASON` (store) e o `RankResultWriter` (screens) agora pulam o Só Super Mundial, igual à Só
+  Champions/Relâmpago (antes o 1º de uma tabela zerada, normalmente o dono, ganhava título de liga no ranking).
+- Jornal O MARTELO: usa a edição do mata-mata (`montaEdicaoRelampago` com `soSuperMundial`), manchete/faixa "Super Mundial".
+- Tela final: "CAMPEÃO DO SUPER MUNDIAL 🌍" com a taça certa; quadro "Fim do Super Mundial · caiu na fase de grupos".
+- Partida Rápida: a tela 'liberta' do Só Super Mundial agora é guardada (fechar o app não perde o torneio).
+- Sala: o botão 38×19 rodadas some no Só Super Mundial (não tem liga). Liga + Super Mundial (convocando) conferida: igual à Champions convocada.
+- Trava: `npm run super-mundial` (+ FINISH_SEASON e jornal). ⚠️ `npm run relampago` já tinha 4 falhas antes (manchete lida em EN no teste) — não é deste conserto.
+
+## 🤝 05/12 — Dupla: "não lacrou" (salas 4W4348 e C9D8C6 da História dos Gigantes) — FEITO e publicado
+- Causa: o vigia do host dava a pessoa como "saiu" depois de 25s sem presença (minimizar pro zap bastava) e o parceiro assumia tudo
+  SEM VOLTA. Quem retornava nunca mais lacrava e a tela mostrava "🔒 Quem decide é <o próprio nome>" sem botão. C9D8C6: 15 duplas assim.
+- Conserto: 60s fora (não 25) · se muita gente some junta (>30% dos membros das duplas, mín. 3) é a presença piscando e ninguém perde nada ·
+  quem volta e fica 10s recupera a parte dele (`DUPLA_VOLTA`, divisão 3 e 3 volta) · texto usa quem manda de verdade (`soloUid`).
+  Trava: `npm run duplas`. Reverter = reverter o commit.
+
+## 📺 06/12 — Campo 2D: pacote visual (Diego: "Pode publicar") — FEITO
+- Banco coberto num vão próprio da arquibancada (sem torcida atrás), reservas nas cores do time · técnico maior na área técnica ·
+  presidente como peça de BOTÃO com o busto (quem tem presidente não ganha o bonequinho do técnico) · torcida lateral em 2 fileiras
+  de gente maior (em pé) · fotógrafos de colete azul com lente clara · "FIM DE JOGO" no campo com o vencedor/torcida/bandeirão
+  comemorando · cabeceiras pulando e bandeirão balançando no gol · aro dourado no artilheiro (~9 s) · bandeirão de cima = o de baixo.
+- Só desenho (placar/motor/relógio/som intactos). Mockups em `scripts/mockups/campo2d-melhorias/`. Reverter = reverter os commits do pacote.
+- Pendente: levar pro campo do MAPA onde ele ainda usar o 2D · `scripts/testa-campo2d-torcida.mts` já quebrava no trecho do bandeirão (JSX/CSS no node).
+
+## ⚽🟦 06/12 — FUTSAL (5 por time) — 1ª entrega, só Diego + Futpoint (`FUTSAL_GERAL = false`, sport.ts)
+- Mockup aprovado: `scripts/mockups/futsal/futsal.png` (*"ok, pode fazer"* · *"primeiro faça pra mim e pro Futpoint só"*).
+- Como entra: formações `'fs-2-2'` … `'fs-1-1-2'` (types.ts), todas com as MESMAS vagas (GOL 1 · ZAG 2 · ATA 2). A formação liga tudo, igual a
+  Kings: `ancoraFutsal` (store) junta o baralho (Defesa = ZAG+LAT, Ataque = ATA+MEI), o leilão tem 3 levas, o Campo 2D vira quadra azul
+  (`tamanhoDoTime` = 5, `FUTSAL_VAGAS`), o campinho do elenco é o `futsal-campinho.tsx` com os botões de formação (`SET_FUTSAL_FORMACAO`).
+- A formação no futsal muda só o DESENHO na quadra (quem fica onde); a força do time não muda. "Fora de posição rende menos" NÃO foi feito.
+- Criar sala: campo "Tamanho do time: ⚽ Campo · 11 / 🟦 Futsal · 5" (rápido e Liga da Turma). Selo 🟦 FUTSAL nas salas abertas.
+- Trava: `npm run futsal` (liga, Copa dos 8, Relâmpago, Só Champions, Só Super Mundial, Liga+Liberta, Liga+Champions; futebol de 11 intacto).
+- ⏳ FALTA (2ª entrega): competições CONVOCADAS (Copa do Mundo, Euro, Copa América, regionais, Liga + Super Mundial convocando) e leilão de
+  Clubes/Seleções/Décadas/Currículo com 5 — a tela de convocação usa as formações de 11 (`FORMACOES_JOGO`). Hoje a sala de futsal tira essas opções.
+- ⏳ FALTA: Partida Rápida offline com futsal (o motor aceita, falta o botão) · Liga Draft/Bafo/duplas não testados com futsal · decidir com o
+  Diego onde fica o botão na criação de sala · teste com 2 pessoas numa sala de verdade (só rodou por script e no jogo offline carregado).
+- Reverter: `FUTSAL_GERAL`/testers em sport.ts (some a opção); o resto só roda em sala criada com futsal.
+## 06/12 — 3-5-2 com duas formas na carreira (Fabulous EC)
+- ✅ Reclamação do Fabulous EC: o 3-5-2 dele era com laterais (alas). Decisão do Diego: o técnico que tem 3-5-2 escolhe a forma — embaixo dos botões de formação aparece "3-5-2 de que jeito?" com **Com 2 laterais (alas)** (5-3-2 + view '3-5-2') e **Com 5 meias** ('3-5-2z'). Ninguém é trocado sozinho; trocar remonta o XI pelo CHANGE_FORMATION de sempre. Só a carreira offline (15 formações).
+
+## 06/12 — Sondar/contratar da sua série pra baixo (Tricolor do Arruda)
+- ✅ Regra do Diego (vale pras duas carreiras com gestão — tradicional e Brasil Oficial): jogador e técnico que estão num clube seguem a SÉRIE DO CLUBE — da sua série pra baixo pode (qualquer categoria), de série acima = "🙅 não quer vir". Carta SEM clube (sobra, carta nova) continua com a régua de categoria da série. `clubeAoAlcance` (store) é a régua única: pregão (`lancePermitido`, inclusive a carta 'tec:'), Sondar (`ALICIAR_MARCAR` jogador e técnico), lista do Sondar (só clubes ao alcance) e Mercado (mostra todos, trava com "não quer vir").
+- 🐛 Corrigido junto: a carta de técnico no pregão tinha categoria de mentira (fame 1) e, da Série C pra cima no Brasil Oficial, TODO técnico aparecia "não quer vir". E o sondado de time de fundo agora leva `origemClube` pro lote (antes caía na régua da categoria no pregão).
+- ⚠️ `testa-tecnicos-mercado` tem 3 falhas que já existiam antes desta mudança (conferido com git stash).
+
+## ⚽🟦 06/12 (noite) — FUTSAL, 2ª entrega (Diego: *"Faça oras"*) — ainda só Diego + Futpoint
+- **Convocadas com 5**: chave única `futsal-modo.ts` (ligada pelo motor na largada/retomada e pela sala de espera, pelo `formation` da sala).
+  Com ela, toda convocação é 1 · 2 · 2 em QUALQUER formação guardada (`vagasComFutsal`), os laterais entram na Defesa e os meias no Ataque
+  (`poolComFutsal`, em `countryPool` e `poolDoClube`) e "time completo" = `tamTime()` (5). Vale pra Copa do Mundo, Euro, Copa América,
+  regionais, Liga + Liberta/Champions/Super Mundial convocando. A tela de convocação mostra só GOL · DEF · ATA na quadra azul.
+- **Campo 2D nas copas**: 5 contra 5 vira quadra azul mesmo quando a copa manda a formação de campo.
+- **Leilão de Clubes/Seleções/Décadas/Currículo com 5**: pacotes de Goleiro/Defesa/Ataque; a convocação dos pacotes fecha 5.
+- **A formação agora PESA** (`FUTSAL_PESO`, store): 3-1 defende mais, 1-3 ataca mais; a soma é igual em todas. E no futsal a Defesa/Ataque
+  fazem o papel de lateral/meia na conta do jogo (antes as vagas vazias valiam 40 pra todos e o jogo saía travado).
+  "Fora de posição rende menos" continua NÃO feito (as vagas são sempre 2 + 2).
+- Trava: `npm run futsal` (agora também Clubes, convocada pela parte pura dos clubes, pesos das formações).
+- ⏳ NÃO testado em sala de verdade: convocadas com 2 pessoas, duplas, Liga Draft, Bafo. As copas com relógio do banco não foram tocadas
+  (o banco não confere formação nem quantidade). Partida Rápida offline com futsal segue sem botão.
+- 🧪 07/12 (Diego: *"então testa"*): a trava `npm run futsal` agora roda as convocadas DO COMEÇO AO FIM (Libertadores, Champions, Super Mundial
+  e regional, 40 sementes cada: 5 por time, campeão, nenhum gol de quem não está em campo) e as DUPLAS no futsal (quem manda lacra, o parceiro
+  é barrado, 3 levas, 5 por time). Na bancada do navegador: Copa do Mundo de seleções (30 copas inteiras, 32 países, todas com campeão) e a
+  tela do torneio do Super Mundial com times de 5. Liga Draft e Bafo NÃO oferecem futsal (a opção não aparece nesses modos).
+  ⏳ Continua sem teste: sala online de verdade com 2 contas (não dá pra logar daqui) — é o teste do Diego com o Futpoint.
+- ✅ 06/12 (mesmo dia): carreira online também com as duas formas do 3-5-2, e Liga Draft/Bafo (salas) no desenho sutil aprovado: o botão 3-5-2 acende nas duas formas e embaixo aparece a linha "jeito: com 5 meias · com 2 laterais (alas)" (`Escolha352 sutil`, MLD_FORMACAO de sempre). Liga da Turma/sala rápida não têm troca de formação nessa tela (intervalo segue como era).
+- 🎬 07/12: reels e story do Futsal em `scripts/posts/reels-futsal/` (`node scripts/posts/reels-futsal/grava.mjs` regrava: o campinho é o
+  componente de verdade rodando; grava em câmera lenta e acelera pra sair em ~30 quadros/s). Vídeo SEM áudio. ⛔ Só postar quando o
+  Futsal for liberado pra todos (hoje só Diego + Futpoint).
+- 🩹 07/12 (1º teste do Diego, Liga + Super Mundial no futsal): (1) lenda na DEFESA do futsal aparecia sem rosto na convocação (o selo "DEF"
+  não estava na lista de posições do `JogadorNoCampo`); (2) textos da espera ainda diziam "11" ("entra com os 11 piores", "com 11 no papel")
+  — agora leem `tamTime()` ou falam "o time"; (3) o quiz "Quem é esse jogador?" passou a aparecer também na espera da Liga + Libertadores,
+  Champions e Super Mundial (antes só Copa do Mundo/Euro/Copa América e regionais), com 5 ou 11.
+- 🧭 07/12 (Diego: *"tá estranho defesa… jogando no ataque"* → *"Pode"*): no futsal, defensor nunca é o mais adiantado e atacante nunca é o
+  último homem (no 1-3 o 2º defensor ia de centroavante; no 3-1 o atacante ia de zagueiro central). Mexe só em `FUTSAL_VAGAS` (quadra) e
+  `FUTSAL_DESENHO` (campinho); a trava `npm run futsal` confere as 6 formações nos dois.
+
+## 📈 06/12 — Pixel da Meta (Leilão Legends | Site, ID 1465110659121387)
+- FEITO no branch (falta publicar com ordem do Diego): código base no `<head>` do `index.html`, só liga em leilaolegends.com
+  (localhost/prévias/bidlegendsarena.com não mandam nada). Eventos em `src/escalacao/pixel.ts`, sem dado pessoal:
+  CreateRoom (sala criada, rápida/liga/carreira online) · JoinRoom (entrou numa sala) · ShareRoom (convidar/copiar código) ·
+  StartAuction / FinishAuction (troca de tela pra leilão e pro fim; partida rápida e salas, carreira fora) · CompleteRegistration (cadastro).
+- O jogo não troca de endereço por tela (não é SPA com rotas), então só 1 PageView por abertura.
+- As 4 páginas estáticas (Como jogar/Sobre/Privacidade/Termos) ficaram SEM pixel, como foram aprovadas ("sem analytics").
+- Privacidade ganhou o parágrafo "Medição de anúncios da Meta" (data da página: 6/12).
+- Depois de publicar: Diego confere no Gerenciador de Eventos (PageView, CreateRoom/JoinRoom, StartAuction, FinishAuction).
+- Reverter: tirar o bloco do pixel do `index.html` (os eventos viram nada sozinhos).
+
+## 🧾 06/12 — Auditoria AdSense: correções do site (Diego: "Pode fazer tudo… mínimo de 13 anos")
+- FEITO no branch (publicar só com OK dele dos prints):
+  - Páginas públicas novas (gerador `scripts/build-site-info.mjs`, mesmo visual aprovado): **/guias/** (guia dos modos), **/ajuda/**
+    (perguntas frequentes), **/comunidade/** (regras, denúncia, punições), **/contato/**, **/creditos/** (artes, 3D, fontes). Sitemap
+    sai sozinho com todas.
+  - "Sem dinheiro real / sem apostas / sem saque" em Como jogar, Sobre, Guia, Ajuda, Termos e na home (estática e rodapé do React).
+  - "Escolha suas apostas" → "Escolha seus alvos" (home-v03).
+  - Idade mínima **12 anos** (12–17 com responsável) em Termos, Privacidade, Ajuda e no cadastro (linha embaixo de "Criar conta").
+  - "Não é oficial" na home, Como jogar, Créditos e no Salão dos Batismos.
+  - 🍪 Aviso de cookies no `index.html` (fora do React): Aceitar / Só o necessário, uma vez por aparelho (`ll_cookies`).
+    "Só o necessário" = AdSense não personalizado + pixel da Meta com `consent revoke`. Sem escolha = segue ligado (opt-out).
+- NÃO FEITO / a decidir: escudos de batismo parecidos com clubes reais (São Luiz FC ~ SPFC, Grêmio FBPA, Internacional de Madrid…)
+  podem pesar na revisão por marca. Menu "Comunidade"/"Loja" no topo funciona (Loja abre a loja), não mexi.
+- Depois de publicar: AdSense → "Confirmo que corrigi" → pedir revisão. Não liga anúncio no jogo.
+- 06/12 (2ª rodada, pedido do Diego): menu de cima "Comunidade" → /comunidade/ e "Loja do clube" → página pública /loja/ (no jogo o toque
+  continua abrindo a loja; /#loja abre a loja sozinha). Loja/Pix sem WhatsApp pessoal: tudo vai pra contato@leilaolegends.com
+  (`EMAIL_CONTATO`). "Maiores de 12" também em Como jogar e Sobre. Ficou com WhatsApp: o pedido de escudo de CLÃ (cla.tsx), fora da loja.
+
+## 🇧🇷 07/12 — Brasil Oficial: convite internacional e títulos (caso Tricolor do Arruda / Santa Cruz)
+- FEITO no branch: `intlDesdeDe` devolve Infinity no Oficial → a campanha de técnico convidado (Liberta/Champions/Mundial da
+  tradicional) NUNCA abre no Brasil Oficial (tela e motor; `motivoRecusaInternacional` também recusa). Campanha pela metade some, sem prêmio.
+- Copa do Nordeste (5 pts, = estadual) e Supercopa Rei (15, = Supercopa) contam no Ranking Geral do save, no Top 32 da Copa do Mundo e
+  na Sala de Troféus da Presidência (que ganhou também o Estadual). O campeão da Supercopa Rei passa a ser gravado em
+  `oficialEstaduais[].supercopaRei` (antes nem era guardado: títulos antigos dela não voltam). Nordeste antigo volta a contar.
+- NÃO FEITO (opcional, precisa SQL num horário calmo): ranking GLOBAL não conta Estadual, Sul-Americana, Nordeste nem Supercopa Rei do Oficial.
+- Testes que já falhavam antes (conferido com stash): brasil-oficial, libertadores, testa-carreira-internacional.
+
+## 🏆📊 07/12 — Ranking por divisões (SÓ conta do Diego, em teste)
+- Série A–D + Várzea (20 cada) + Fila; sobe 4 / cai 4 toda segunda 0h; Fila: os 4 que mais pontuarem entram na Várzea (precisa de ponto).
+- Ordem: PTS → T (títulos) → quem chegou primeiro. Largada semeada com as 4 semanas antes de 07/12 (`esc_div_semeia`).
+- Prêmio top 4 por divisão: sem plano / ⭐ Craque (dobro) / 👑 Lenda+ (Craque + 1 surpresa). Tabela em `ranking-divisoes.tsx` (`PREMIO`).
+- ⏳ FALTA: entregar os prêmios (hoje `esc_div_premios_ligado()` = false: a virada só anota em `esc_div_hist`); tela do prêmio na segunda (mockup `ranking-divisoes-premio-tela.png`); liberar geral (`DIVISOES_GERAL`); decidir se o ranking antigo/prêmios atuais saem quando liberar.
+
+## 🧭 09/12 — Criar sala passo a passo (feito, só Diego + Futpoint, ainda NÃO publicado)
+- Pedido do Diego depois de uma live: quem é novo não entendia a criação de sala. Mockup aprovado: `scripts/mockups/criar-sala-passos.png` (versão com o Convocando em faixa vermelha — ele preferiu essa à sutil).
+- Uma decisão por tela: Jogo → Leilão → Time → (Rivais, na liga) → Campeonato → Partida → Sala, com barra de passos, ← Voltar / Próximo → e o CRIAR SALA só no último passo (com o resumo).
+- Passo 1: Sala Rápida grande com "recomendado"; os outros modos numa lista com a Liga Draft na frente; nada vem marcado de cara. Tocar na Sala Rápida já avança; os outros modos ficam pra ler a explicação.
+- Campeonato: Convocando primeiro (faixa "🔥 O mais escolhido") e ⭐ Liga + Champions já marcada. Sorteio ao vivo já marcado nas convocadas (09/12, vale pra todos quando publicar).
+- Os blocos são os MESMOS de antes (só aparecem um por vez): nenhuma regra/opção nova. Trava `CRIAR_PASSOS_GERAL` (sport.ts): false = só testers; true = todos. Código: `CriarPassos` em `online-create-layout.tsx`.
+- Falta: o Diego testar e mandar publicar/liberar pra todos.
+
+## 🚚 09/12 — publicação travada no GitHub Pages
+- Das 12h40 às 13h56 (Brasília) toda publicação ficou presa: o Pages aceitava a versão e nunca terminava de processar (5 tentativas do mesmo commit 5e51449d, cada uma com 10 min de espera). O site seguiu no ar com a versão das 11h40.
+- Cada nova tentativa do MESMO commit reusa o mesmo número de entrega no Pages; um commit novo força uma entrega nova. Se travar de novo: fazer um commit pequeno (como este) em vez de só "re-rodar".
+
+## 🚫 10/12 — Racismo no chat (Mussolini FC)
+- Conta que falou "macaco/pretão" BANIDA (auth.users.banned_until 2999). Só ela (ordem do Diego).
+- Nomes de estupro/molestar/nazismo viraram INICIAIS (+ aviso na conta); zoeira de amigo com gay/viado FICA; 7 nomes da dúvida ficaram (lista na migration 20261210040000).
+- Chat: `limpaOfensa` (chat-filtro.ts) troca preconceito/abuso por *** na sala de espera, na partida e no fantasma. Palavrão passa. Trava `npm run chat-filtro`.
+- ⏳ Publicar na main quando o Diego mandar.
+## 🐤 09/12 (noite) — Tuiter menos repetitivo (Diego: "tá muito em campeão, campeão… quero algo que faça sentido, não seja cansativo")
+- Aplicado direto no banco (só funções, sem publicar site): `esc_tuiter_feed` mostra no máximo **3 campeões** a cada 12 h (os das salas com MAIS gente) e **1 mico**; `esc_tuiter_noticias_tick` gera no máximo **1 "embalado" por dia** (era 3).
+- Antes: até 10 campeões + 5 micos + 3 embalados/dia, sempre no topo. Disputas da tabela (rivalidade, G4, queda, novo líder) seguem iguais.
+- Reverter: trocar de volta `limit 3)`→`limit 10)` e `limit 1)` do mico → `limit 5)` no feed; `1 - (select count(*)` → `3 - (...` no tick.
+
+## 📰 O Martelo — edição de segunda na aba da Comunidade (10/12, só Diego + Futpoint)
+Diego (mockup `scripts/mockups/martelo-diario.png`): *"Faça td p mim e futpoint apenas… qd tiver campeão fale os campeões… todos q subiram
+e todos q caíram… a capa só disso… junte a sua divisão c/ sua semana"*. A aba 🐤 Tuiter (mesma trava `useTuiterComunidade`) vira **📰 O Martelo**
+com 4 páginas: Capa (campeões A–Várzea + todos que subiram + todos que caíram) · Sua divisão (sua semana + tabela em creme) · Colunas (4
+personagens comentando só os dados da edição) · Tuiter (o feed de antes). Botão 📲 Story gera a imagem em pé da Capa/Sua divisão.
+- Código: `src/escalacao/martelo-semana.tsx`; ligado em `vitrine-salas.tsx` (`TuiterNaAba`) e o nome da aba em `online-lobby-layout.tsx`.
+- Banco (APLICADO 10/12): `esc_martelo_edicao()` — `docs/sql/martelo-edicao-20261210.sql`. Lê `esc_div_hist`; antes da 1ª virada (14/12)
+  devolve PRÉVIA do `esc_div_cache`, escrita na tela ("se a semana fechasse agora").
+- 🔁 10/12 01h43, 1º teste dele: *"Sua divisão não tem necessidade de ter a tabela e essa sub aba… a capa queria com cara de notícias…
+  faltou falar da Fila… e as cores estão apagadas"*. Ficaram 3 páginas (Capa · Colunas · Tuiter), a capa virou o PAPEL do O Martelo de fim de
+  sala (manchete, campeões de A–Várzea + da Fila, "Da Série B pra Série A"… "Da Fila pra Várzea"… "Da Várzea de volta pra Fila"). Cor apagada
+  = a Comunidade zera o fundo do 1º `<div>` da aba (`.ll-hub-community-panel>div`); o jornal agora mora dentro de um `<div>` sem estilo.
+- Prints: `node scripts/foto-martelo.mjs` → `scripts/mockups/martelo-real-*.png` (renderiza dentro da classe da aba, pra pegar esse tipo de erro).
+- ✅ Publicado em 10/12 de madrugada (Diego: "Sim"), só pras 2 contas.
+- Reverter: em `vitrine-salas.tsx`, `TuiterNaAba` volta a renderizar `TuiterComunidade` (e o rótulo volta pra "🐤 Tuiter").
+
+## 🕵️ Vigia de contas duplas — 10/12
+- FORTE: Daddy & Alice (Fundador nº33) × Lendariofc (conta criada 09/12) — 28 temporadas só os dois, 27 ligas pro Daddy & Alice, 0 pro
+  Lendariofc, tudo em ~1h30 na noite de 09/12 (23h42→01h11 UTC). Lendariofc nunca jogou com mais ninguém. MESMA internet (mesmo IP), e-mails nada parecidos. Diego decidiu NÃO ligar (10/12). Não repropor; só volta se piorar MUITO.
+- Médios (só anotado): Cruzeiro EC × Galo fc (7 temp., 6×0, Cruzeiro nunca em sala cheia) · Valde FC × Águias Dourada Pb (5, 5×0, Valde
+  criada 05/12 e nunca em sala cheia). Os Mela Cueca × Xerecudos e Naverdathis × Terror das Gurias já anotados em 09/12.
+
+## 📸 11/12 — Carreira online travada com a meta do Instagram
+- Criar sala (passo a passo): 🌐 Carreira online aparece pra TODOS, embaixo do Bafo, travada ("LANÇA COM 5K NO INSTA"), com botão
+  grande de seguir e "lá a gente conta primeiro todos os lançamentos". Quem testa (CO2_TESTERS) segue com o cartão de verdade.
+- Batendo 5 mil: ligar `CO2_GERAL = true` (sport.ts) — só com o OK do Diego.
+## 🦅💚 11/12 — Batismo Sporting Alagoas (SCA)
+- Dono: marcelinho77augusto77 (Batismo 79,90 Pix de 10/12, sem nº de fundador). Várzea, no assento do bot Campo de Terra SC.
+- Código pronto no branch (escudo, mascote "Águia do SCA", manto #013311/#10B810, camisa do salão, data.ts, checa-batismos). Banco FEITO: esc_socios nº 106 + nome reservado (3 formas) + user_colors ouro.
+- ✅ Diego confirmou nome "Sporting Alagoas" e mascote "Águia do SCA" e mandou publicar (11/12).
+## 🏆📣 11/12 — A segunda do Ranking por divisões (feito, SÓ conta do Diego; banco ainda NÃO aplicado)
+## 🏆📣 11/12 — A segunda do Ranking por divisões (PRA TODOS, Diego mandou; publicar + aplicar o banco de manhã cedo)
+- Diego: *"Ok pode fazer tudo isso"* (mockup `scripts/mockups/ranking-divisoes-segunda-v2.png`) + taças no perfil (*"tem q ter diferenciação… q é da série A das divisões"*; o selo fica "🏆 SÉRIE A", o "Ranking" vai só no perfil).
+- 🎁 Top 4 de cada série: cartas (A: lenda/craque/craque/surpresa · B: craque + 3 surpresas · C/D/Várzea: 1 surpresa; com plano o dobro, Lenda+ +1 surpresa — as casas que eram moeda viraram surpresa) + 🪙 moedas pra carreira (`DIV_MOEDAS` em `div-moedas.ts`: A 40/30/20/15 … Várzea 10/8/6/5; os 4 que saem da Fila 5; com plano o dobro). Caem na 1ª carreira que abrir (`PremioDivCarreira`).
+- 📣 Tela da segunda (`DivSegundaHome`, home): prêmio (com "⬆️ subiu" dentro) ou aviso de caiu/voltou pra Fila, com zoeira; ✕ não volta. 🏷️ Selo do campeão de cada série por 1 semana (chat + tabela do ranking; `SeloDivDaConta`). 😂 Aba Amigos: Zoar/Parabéns/Respeito com frase pronta, 1 por amigo por semana; quem recebe vê na home. 🏆 Perfil: "Ranking Online · divisões" com as taças.
+- Banco: `supabase/migrations/20261211060000_div_segunda.sql` (testado numa transação desfeita). O gatilho em `esc_div_semanas` entrega na virada; só paga `esc_div_testers()` enquanto `esc_div_premios_ligado()` = false. ⏳ APLICAR antes da segunda 14/12 0h, num horário calmo (DDL trava a API 1–3 min).
+- Trava da tela: `DIV_SEGUNDA_GERAL` (sport.ts). Liberar geral = true + `esc_div_premios_ligado()` → true. Fotos: `scripts/mockups/div-segunda-real.png` (`node scripts/foto-div-segunda.mjs` com EMAIL_TESTER).
+- Falta (não feito): selo na lista de jogadores da sala de espera (só chat e ranking por enquanto).
+
+## 🔨 11/12 — Leilão Fantasy (ideia, só mockup)
+- Diego (Cartola parou): modo novo chamado **"Leilão Fantasy"**. Mockup `scripts/mockups/leilao-fantasy.png` (pontos/preços PROVISÓRIOS).
+- Combinado até aqui: leilão às cegas só na largada (100 🪙); rodada todo dia às 21h (time joga sozinho); pontos por jogador (gol, assistência, sem sofrer gol, vitória/empate, capitão ×2); mercado entre rodadas: vende na hora, compra com **lance às cegas** até 20h50, jogador **único na liga** (igual Liga Draft); entrou depois do fechamento = abre na **revelação**; perdeu a disputa → dinheiro volta + **Plano B**; sem nenhum → entra o livre mais barato da posição (jogador real), ninguém joga com buraco. Liga de até 20, 7 rodadas, campeão leva pacote e ponto no ranking.
+- 📺 Tela 7 "Ao vivo" (21h): todos os jogos juntos (~10 min), tabela parcial mexendo, feed dos lances só dos jogadores da liga, seu time acendendo; quem chega depois vê resumo + assistir de novo. Sem tráfego novo: rodada sorteada 1× e cada aparelho reproduz no mesmo relógio (igual ao relógio da Copa).
+- ⏳ Falta o OK dele no mockup e fechar a régua de pontos/preços antes de codar.
+- 🛠️ 11/12 (madrugada) CONSTRUÍDO no branch, só Diego + Futpoint (`FANTASY_GERAL = false`, banco `esc_fantasy_pode()`):
+  baralho `docs/fantasy/elenco-*.md` (618 cartas, 20 clubes, pesquisa com fonte; transfermarkt bloqueado em parte — conferir na janela de janeiro)
+  → `node scripts/gera-fantasy.mjs` gera `src/escalacao/fantasy/baralho.ts` + `docs/sql/fantasy-cartas.sql`. Motor puro `fantasy/motor.ts`
+  (trava `npx tsx scripts/testa-fantasy.mts`: 2,45 gols/jogo), telas `fantasy/fantasy-tela.tsx` (cartão no lobby online), banco
+  `supabase/migrations/20261211080000_leilao_fantasy.sql`, função `supabase/functions/fantasy-rodada` (calcula a rodada 1×/dia quando alguém abre depois das 20h50).
+  ⏳ Aplicar banco + carregar cartas + publicar a função junto com a publicação das 6h40; depois testar uma liga de verdade.
