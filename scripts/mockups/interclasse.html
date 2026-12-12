@@ -1,0 +1,133 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700;800;900&family=Inter:wght@500;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0C0C0C;--creme:#F4ECD6;--gold:#FFC400;--green:#1B7A3D;--red:#C2452F;--roxo:#7C3AED;--cimento:#B9B4AA;--cim2:#A9A399;--azul:#2F6FD6}
+*{box-sizing:border-box}body{margin:0;background:#1d1b17;font-family:Inter,sans-serif;color:var(--ink);padding:26px}
+h1{font-family:Oswald;color:var(--gold);margin:0 0 4px;font-size:30px;text-transform:uppercase}.sub{color:#e9dfc6;font-weight:600;margin:0 0 18px}
+.row{display:flex;gap:22px;align-items:flex-start}
+.fone{width:390px;flex:none;background:#151412;border-radius:30px;padding:12px}
+.tela{background:var(--creme);border-radius:20px;padding:14px;height:820px;position:relative;overflow:hidden}
+.lbl{font-family:Oswald;color:#fff;text-align:center;margin:8px 0 0;font-size:14px}
+.cab{background:var(--ink);color:var(--creme);border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.cab b{font-family:Oswald;color:var(--gold);font-size:18px;text-transform:uppercase;flex:1}.cab span{font-size:12px;font-weight:800}
+.box{background:#fff;border:3px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:12px;margin-bottom:12px}
+.tit{font-family:Oswald;font-weight:800;text-transform:uppercase;font-size:16px;margin:0 0 8px}
+.carta{width:210px;margin:4px auto 10px;border:4px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);overflow:hidden;background:linear-gradient(160deg,#d9f0ff,#9cc9f5)}
+.carta .topo{display:flex;justify-content:space-between;padding:8px 10px 0;font-family:Oswald;font-weight:900}
+.carta .foto{height:140px;margin:6px 12px;border-radius:12px;border:3px solid var(--ink);background:repeating-linear-gradient(0deg,#fff 0 22px,#cfe3ff 22px 23px);display:grid;place-items:center;font-size:66px;position:relative}
+.carta .foto:after{content:'';position:absolute;left:22px;top:0;bottom:0;border-left:2px solid #f39}
+.carta .nome{background:var(--ink);color:var(--gold);font-family:Oswald;font-weight:900;font-size:19px;text-align:center;padding:5px;text-transform:uppercase}
+.carta .info{text-align:center;font-family:Caveat;font-size:20px;padding:4px;background:#fff}
+.pos{font-family:Oswald;font-size:12px;border:2.5px solid var(--ink);border-radius:7px;padding:1px 7px;background:#fff}
+.lance{display:flex;gap:8px;align-items:center;justify-content:center;margin:6px 0}
+.b{border:3px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);font-family:Oswald;font-weight:800;padding:8px 12px;background:#fff;text-align:center}
+.b.go{background:var(--roxo);color:#fff;font-size:18px;width:100%}
+.lin{display:flex;gap:8px;align-items:center;font-weight:800;font-size:13.5px;padding:7px 0;border-top:1px solid #0001}.lin:first-of-type{border-top:none}
+.av{width:38px;height:38px;border-radius:10px;border:2.5px solid var(--ink);display:grid;place-items:center;font-size:20px;background:#d9f0ff}
+.ex{font-size:11.5px;font-weight:700;color:#5a5240;margin:6px 0 0}
+.caderno{font-family:Caveat;font-size:22px;color:#1a3f8f}
+.turma{display:inline-grid;place-items:center;width:46px;height:46px;border:3px solid var(--ink);border-radius:10px;font-family:Oswald;font-weight:900;font-size:16px;background:#fff;box-shadow:2px 2px 0 var(--ink)}
+.quadra{position:relative;height:300px;border:3px solid var(--ink);border-radius:12px;overflow:hidden;background:repeating-linear-gradient(90deg,var(--cimento) 0 30px,var(--cim2) 30px 31px)}
+.quadra .lim{position:absolute;inset:14px;border:3px solid #f5d000}
+.quadra .meio{position:absolute;left:50%;top:14px;bottom:14px;border-left:3px solid #f5d000}
+.quadra .circ{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px;border:3px solid #f5d000;border-radius:50%}
+.quadra .gol{position:absolute;top:110px;width:12px;height:80px;background:#fff;border:2px solid var(--ink)}
+.mochila{position:absolute;font-size:24px}
+.pl{position:absolute;width:32px;height:32px;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;font-family:Oswald;font-weight:900;font-size:11px;box-shadow:2px 2px 0 var(--ink)}
+.bola{position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid var(--ink)}
+.placar{display:flex;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;border-radius:14px;padding:8px 12px;margin-bottom:8px;font-family:Oswald}
+.placar .p{font-size:30px;color:var(--gold);font-weight:900}
+.sinal{display:flex;align-items:center;gap:8px;background:#fff8dc;border:3px solid var(--ink);border-radius:12px;padding:6px 10px;font-weight:800;font-size:13px;margin-bottom:8px}
+.sinal .bar{flex:1;height:10px;border:2px solid var(--ink);border-radius:6px;background:linear-gradient(90deg,var(--red) 0 78%,#fff 78%)}
+.narra{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:9px 11px;font-weight:800;font-size:13.5px;box-shadow:3px 3px 0 var(--ink);margin-top:10px}
+.chave{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:center}
+.jg{border:2.5px solid var(--ink);border-radius:9px;background:#fff;font-family:Oswald;font-weight:800;font-size:12.5px;padding:4px 7px;margin:5px 0}
+.jg .w{color:var(--green)}
+.taca{text-align:center;font-size:56px;line-height:1}
+.junina{height:26px;background:repeating-linear-gradient(90deg,#e8503a 0 18px,#FFC400 18px 36px,#1B7A3D 36px 54px,#2F6FD6 54px 72px);clip-path:polygon(0 0,100% 0,100% 40%,97% 100%,94% 40%,91% 100%,88% 40%,85% 100%,82% 40%,79% 100%,76% 40%,73% 100%,70% 40%,67% 100%,64% 40%,61% 100%,58% 40%,55% 100%,52% 40%,49% 100%,46% 40%,43% 100%,40% 40%,37% 100%,34% 40%,31% 100%,28% 40%,25% 100%,22% 40%,19% 100%,16% 40%,13% 100%,10% 40%,7% 100%,4% 40%,1% 100%,0 40%);margin:-14px -14px 10px}
+</style></head><body>
+<h1>🏫⚽ Leilão Interclasse · mockup</h1>
+<p class="sub">Leilão de sempre + futsal de 5 numa quadra de cimento. Times = turmas. Cartas = personagens inventados que toda escola tem (nada de aluno real). Regras da escola por cima. Final na festa junina.</p>
+<div class="row">
+
+<!-- 1 sala/turmas -->
+<div><div class="fone"><div class="tela">
+  <div class="cab"><b>🏫 Interclasse · sala de espera</b><span>K7Q2PX</span></div>
+  <div class="box"><p class="tit">🎒 Escolha sua turma</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <span class="turma" style="background:var(--gold)">1ºA</span><span class="turma">1ºB</span><span class="turma">2ºA</span><span class="turma">2ºB</span><span class="turma" style="background:#eee;color:#999">3ºA</span><span class="turma">3ºB</span><span class="turma">8ºC</span><span class="turma">9ºA</span>
+    </div>
+    <p class="ex">Cinza = já tem dono. A escola pode trocar os nomes (ex.: "Terceirão", "Turma do Fundão").</p></div>
+  <div class="box"><p class="tit">👥 Técnicos (4/8)</p>
+    <div class="lin"><span class="turma" style="width:34px;height:34px;font-size:12px;background:var(--gold)">1ºA</span><span style="flex:1">Palmeiros</span><span style="font-family:Oswald;font-size:10px;background:var(--ink);color:var(--gold);border-radius:6px;padding:1px 6px">DONO</span></div>
+    <div class="lin"><span class="turma" style="width:34px;height:34px;font-size:12px">3ºA</span><span style="flex:1">Futpoint FC</span></div>
+    <div class="lin"><span class="turma" style="width:34px;height:34px;font-size:12px">2ºB</span><span style="flex:1">Bagres do Jv</span></div>
+    <div class="lin"><span class="turma" style="width:34px;height:34px;font-size:12px">9ºA</span><span style="flex:1">Lele</span></div></div>
+  <div class="box" style="background:#F3ECFF"><p class="tit" style="color:var(--roxo)">📜 Regras da escola</p>
+    <p class="ex" style="margin:0;line-height:1.6">🔔 Acaba quando toca o sinal · 🎒 às vezes a mochila é a trave · 👨‍🏫 o juiz é o professor · 🌧️ choveu, quadra coberta · 🏆 final na festa junina</p></div>
+</div></div><p class="lbl">1 · SALA: CADA UM PEGA UMA TURMA</p></div>
+
+<!-- 2 leilão -->
+<div><div class="fone"><div class="tela">
+  <div class="cab"><b>🔨 Leilão · ataque</b><span>⏱ 0:21</span></div>
+  <div class="carta"><div class="topo"><span>⚽ 88</span><span>LENDA DA ESCOLA</span></div><div class="foto">🧔</div><div class="nome">O Repetente de 19 anos</div><div class="info">"tá no 3º ano desde 2021"</div></div>
+  <div class="box" style="padding:10px">
+    <div class="lin"><span>💪</span><span style="flex:1">Força</span><b>★★★★★</b></div>
+    <div class="lin"><span>🏃</span><span style="flex:1">Fôlego</span><b>★★<span style="opacity:.2">★★★</span></b></div>
+    <div class="lin"><span>😤</span><span style="flex:1">Reclamação do outro time</span><b>★★★★★</b></div>
+  </div>
+  <div class="lance"><span class="b">−1</span><b style="font-family:Oswald;font-size:30px">✉️ 18 🪙</b><span class="b">+1</span><span class="b">+5</span></div>
+  <div class="b go">✉️ MANDAR LANCE</div>
+  <p class="ex" style="text-align:center">Leilão às cegas de sempre: goleiro, defesa e ataque (futsal de 5).</p>
+</div></div><p class="lbl">2 · LEILÃO DOS PERSONAGENS</p></div>
+
+<!-- 3 seu time -->
+<div><div class="fone"><div class="tela">
+  <div class="cab"><b>🎒 1º A · seu time</b><span>sobrou 9 🪙</span></div>
+  <div class="box">
+    <div class="lin"><span class="av">🧤</span><span style="flex:1">O Goleiro Grandão<br><small style="color:#5a5240">pega tudo · sai correndo no sinal</small></span><span class="pos">GOL</span></div>
+    <div class="lin"><span class="av">🏃</span><span style="flex:1">O Filho do Professor de Ed. Física<br><small style="color:#5a5240">titular, ninguém sabe por quê</small></span><span class="pos">DEF</span></div>
+    <div class="lin"><span class="av">👓</span><span style="flex:1">O Nerd que Surpreende<br><small style="color:#5a5240">fraco… mas às vezes é "dia de ápice"</small></span><span class="pos">DEF</span></div>
+    <div class="lin"><span class="av">🩴</span><span style="flex:1">O Craque de Chinelo<br><small style="color:#5a5240">drible ★★★★★ · chute de chinelo voa</small></span><span class="pos">ATA</span></div>
+    <div class="lin"><span class="av">🧔</span><span style="flex:1">O Repetente de 19 anos<br><small style="color:#5a5240">força ★★★★★ · fôlego ★★</small></span><span class="pos">ATA</span></div>
+  </div>
+  <div class="box"><p class="tit">📝 Escalação no caderno</p>
+    <p class="caderno" style="margin:0;line-height:1.2">2-2 · "Repetente fica na frente, Nerd não chuta de longe!!"</p></div>
+</div></div><p class="lbl">3 · SEU TIME (FUTSAL DE 5)</p></div>
+
+<!-- 4 partida -->
+<div><div class="fone"><div class="tela">
+  <div class="placar"><span>1º A</span><span class="p">3 × 2</span><span>3º A</span></div>
+  <div class="sinal">🔔 Sinal do recreio<div class="bar"></div><span>faltam 4 min</span></div>
+  <div class="quadra"><div class="lim"></div><div class="meio"></div><div class="circ"></div>
+    <div class="gol" style="left:8px"></div><span class="mochila" style="right:6px;top:96px">🎒</span><span class="mochila" style="right:6px;top:178px">🎒</span>
+    <div class="pl" style="left:30px;top:134px;background:var(--gold)">GOL</div>
+    <div class="pl" style="left:110px;top:80px;background:var(--gold)">FIL</div>
+    <div class="pl" style="left:120px;top:200px;background:var(--gold)">NRD</div>
+    <div class="pl" style="left:230px;top:120px;background:var(--gold)">CHI</div>
+    <div class="pl" style="left:270px;top:170px;background:var(--gold)">REP</div>
+    <div class="pl" style="right:40px;top:134px;background:#fff">GOL</div>
+    <div class="pl" style="left:200px;top:60px;background:#fff">3A</div>
+    <div class="bola" style="left:300px;top:150px"></div>
+  </div>
+  <div class="narra">🩴 <b>GOL DO CRAQUE DE CHINELO!</b> O chinelo voou junto com a bola e entrou também. O professor validou!</div>
+  <div class="narra" style="font-size:12.5px;background:#fff8dc">🎒 "Passou por cima da mochila, NÃO VALEU!" — gritou o 3º A. Valeu sim.</div>
+</div></div><p class="lbl">4 · JOGO NA QUADRA DE CIMENTO</p></div>
+
+<!-- 5 final junina -->
+<div><div class="fone"><div class="tela">
+  <div class="junina"></div>
+  <div class="cab"><b>🏆 Interclasse · chave</b><span>festa junina 🌽</span></div>
+  <div class="box"><div class="chave">
+    <div><div class="jg"><span class="w">1º A 3</span> · 3º A 2</div><div class="jg">2º B 1 · <span class="w">9º A 4</span></div></div>
+    <div style="text-align:center;font-family:Oswald;font-weight:900">FINAL<div class="jg"><span class="w">1º A</span> × 9º A</div></div>
+    <div class="taca">🏆</div>
+  </div><p class="ex">Final no dia da festa junina, com quadrilha no intervalo.</p></div>
+  <div class="box" style="text-align:center"><p class="tit">🎉 Campeão do Interclasse</p>
+    <div style="font-family:Oswald;font-size:40px;font-weight:900">1º A</div>
+    <p class="ex">🏆 Troféu de plástico dourado · 🌽 pipoca por conta da turma · foto na parede da secretaria</p></div>
+  <div class="box" style="background:#F3ECFF"><p class="tit" style="color:var(--roxo)">🏫 Escola de verdade?</p>
+    <p class="ex" style="margin:0">A escola cria a sala com os nomes das turmas dela, e os alunos jogam entre si (cartas sempre de personagens, nunca alunos reais).</p></div>
+</div></div><p class="lbl">5 · CHAVE E FINAL NA FESTA JUNINA</p></div>
+</div>
+</body></html>
