@@ -13,7 +13,7 @@ Liberta/Champions/Super Mundial convocadas, sorteio de seleções, batismos, car
 - [x] Campeão "cinema" (tela cheia) no basquete: arte da arena, "Campeão da NBA" / "Campeão da NBA Cup", lendas da carta e nome de quem ganhou; a faixa fixa "CAMPEÃO DEFINIDO" saiu — 12/12 (prints `scripts/mockups/basquete-campeao-cinema-*.png`)
 - [x] Pregão aberto de cara nova: o basquete entra no mesmo (siglas PG/SG/SF/PF/C, "Quinteto", quadra do seu time) — 12/12; Vice City segue no dele
 - [ ] Sala de espera / salas abertas (selos, chat no PC)
-- [ ] Rivalidades (aba da sala) com basquete
+- [x] Rivalidades (aba da sala): no basquete o livro diz "Maior vitória" e "Cestinha do confronto · N pts" — 12/12
 ## Carreira EUA Oficial
 - [ ] Central pós-jogo (classificação + agenda, Avançar em cima) e ordem Placar · 2D
 - [ ] Apresentação de reforços na Central
@@ -22,3 +22,8 @@ Liberta/Champions/Super Mundial convocadas, sorteio de seleções, batismos, car
 - [ ] Janela nova do fim (Leilão com confirmação, Mercado, tela grande de Contratos) — o basquete já tem ✍️ Contratos próprio
 ## Modos que faltam
 - [ ] Vice City · NBA Cup nas salas · Mata-mata Relâmpago · Bafo · Currículo (temas de basquete)
+
+### ❓ Decisão pendente do Diego (12/12)
+A carreira do basquete roda os 82 jogos em sequência (~4 s por jogo, sem parar). O futebol para a cada jogo e volta pra Central
+(resumo + agenda + escolha Placar/2D/3D). Pós-jogo na Central, coletiva e escolha por jogo dependem dessa parada — perguntado a ele
+se o basquete deve parar a cada jogo como o futebol ou seguir em sequência.

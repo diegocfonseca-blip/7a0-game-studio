@@ -4,6 +4,7 @@
 // que está valendo (coluna `ultimos`, docs/sql/retrospecto-sequencia.sql) e o placar DESTA temporada (`state.rivalries`).
 // Só mostra: não mexe em jogo, prêmio nem ranking. Dupla fica de fora (o "você" seria ambíguo — mesma regra do retrospecto).
 import { useT } from './lang'
+import { getSport } from './sport'
 import { sequenciaAtual, FREGUES_VANTAGEM, type Retro } from './retrospecto'
 const OSWALD = { fontFamily: 'Oswald, sans-serif' } as const
 const INK = '#0C0C0C', GOLD = '#FFC400'
@@ -127,12 +128,13 @@ export function PlacaFregues({ r, outroTime }: { r?: Retro; outroTime: string })
 
 export function LivroClassico({ r, meuTime, outroTime }: { r?: Retro; meuTime: string; outroTime: string }) {
   const t = useT()
+  const bb = getSport() === 'basquete' // 🏀 12/12: no basquete o livro fala de vitória, cestinha e pontos
   const linhas: [string, string, string?][] = []
-  if (r?.maior) linhas.push([t('Maior goleada', 'Biggest win'), r.maior.eu >= r.maior.ele ? `${meuTime} ${r.maior.eu} × ${r.maior.ele}` : `${outroTime} ${r.maior.ele} × ${r.maior.eu}`])
+  if (r?.maior) linhas.push([bb ? t('Maior vitória', 'Biggest win') : t('Maior goleada', 'Biggest win'), r.maior.eu >= r.maior.ele ? `${meuTime} ${r.maior.eu} × ${r.maior.ele}` : `${outroTime} ${r.maior.ele} × ${r.maior.eu}`])
   const top = (o?: Record<string, number>) => Object.entries(o ?? {}).sort((a, b) => b[1] - a[1])[0]
   const am = top(r?.artMeus), ad = top(r?.artDele)
   const art = am && (!ad || am[1] >= ad[1]) ? { n: am[0], g: am[1], meu: true } : ad ? { n: ad[0], g: ad[1], meu: false } : null
-  if (art) linhas.push([t('Artilheiro do confronto', 'Derby top scorer'), `${art.n} · ${art.g} ${art.g === 1 ? t('gol', 'goal') : t('gols', 'goals')}`, art.meu ? '#1B7A3D' : '#C2452F'])
+  if (art) linhas.push([bb ? t('Cestinha do confronto', 'Rivalry top scorer') : t('Artilheiro do confronto', 'Derby top scorer'), `${art.n} · ${art.g} ${bb ? 'pts' : art.g === 1 ? t('gol', 'goal') : t('gols', 'goals')}`, art.meu ? '#1B7A3D' : '#C2452F'])
   if (r?.ultimo) linhas.push([t('Último jogo', 'Last game'), r.ultimo.eu >= r.ultimo.ele ? `${meuTime} ${r.ultimo.eu} × ${r.ultimo.ele}` : `${outroTime} ${r.ultimo.ele} × ${r.ultimo.eu}`])
   const seq = sequenciaAtual(r)
   if (seq) linhas.push([t('Sequência', 'Streak'), seq.tipo === 'V' ? t(`${seq.n} V seguidas`, `${seq.n} W in a row`) : seq.tipo === 'D' ? t(`${seq.n} D seguidas`, `${seq.n} L in a row`) : t(`${seq.n} empates seguidos`, `${seq.n} draws in a row`), seq.tipo === 'V' ? '#1B7A3D' : seq.tipo === 'D' ? '#C2452F' : '#7C3AED'])
