@@ -16782,3 +16782,8 @@ personagens comentando só os dados da edição) · Tuiter (o feed de antes). Bo
 - Chave salva pelo Diego nos Network secrets do ambiente (host `v3.football.api-sports.io`, header `x-apisports-key`). Conta Free: 100 consultas/dia e SÓ temporadas 2022–2024 ("Free plans do not have access to this season"). Brasileirão = liga id 71; 2026 tem events/lineups/statistics_players = true.
 - Testado 11/12: fixture real 2024 (Grêmio 0x3 Corinthians) devolve por jogador: minutos, nota, chutes total/no gol, gols, assistências, defesas, gols sofridos, passes, desarmes, interceptações, dribles, faltas sofridas/cometidas, cartões, pênaltis, impedimento.
 - Próximo: (1) trocar o motor simulado pelos dados reais (calendário real, mercado fecha antes do 1º jogo da rodada, ao vivo consultando "jogos ao vivo" da liga); testar repassando rodadas reais de 2024 no plano grátis; (2) pra 2026/2027 ao vivo = plano Pro US$ 19/mês (7.500/dia) — Diego decide quando assinar.
+
+## 🔥 12/12 — Desafios do dia (ideia do Diego, só mockups, nada construído)
+- Um desafio por dia, troca à meia-noite, sala começada termina. Lista dele: **Rua · Futevôlei · Futebol na prisão · Areia · Society de 7**; FDS = os 2 mais votados (sugestão minha, falta OK).
+- Mockups: `scripts/mockups/futevolei.png`, `desafios-rua-areia.png`, `desafios-prisao-society.png` (+ `interclasse.png`, fora da lista dele).
+- Base: Rua/Areia/Prisão = futsal de 5 com chão e regras por cima; Society = formação de 7 nova; Futevôlei = motor novo (rede, sets, Manual de golpe). Prisão = SÓ personagens inventados (nunca jogador real de uniforme laranja). Selos do campeão por desafio.

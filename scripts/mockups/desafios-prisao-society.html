@@ -1,0 +1,132 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700;800;900&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0C0C0C;--creme:#F4ECD6;--gold:#FFC400;--green:#1B7A3D;--red:#C2452F;--roxo:#7C3AED;--lar:#F07A1A;--conc:#9a968f;--conc2:#8d8982;--sint:#2fa84f;--sint2:#279445}
+*{box-sizing:border-box}body{margin:0;background:#1d1b17;font-family:Inter,sans-serif;color:var(--ink);padding:26px}
+h1{font-family:Oswald;color:var(--gold);margin:0 0 4px;font-size:30px;text-transform:uppercase}.sub{color:#e9dfc6;font-weight:600;margin:0 0 18px}
+.row{display:flex;gap:22px;align-items:flex-start}
+.fone{width:390px;flex:none;background:#151412;border-radius:30px;padding:12px}
+.tela{background:var(--creme);border-radius:20px;padding:14px;height:820px;position:relative;overflow:hidden}
+.lbl{font-family:Oswald;color:#fff;text-align:center;margin:8px 0 0;font-size:14px}
+.cab{background:var(--ink);color:var(--creme);border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.cab b{font-family:Oswald;color:var(--gold);font-size:18px;text-transform:uppercase;flex:1}.cab span{font-size:12px;font-weight:800}
+.box{background:#fff;border:3px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:12px;margin-bottom:12px}
+.tit{font-family:Oswald;font-weight:800;text-transform:uppercase;font-size:16px;margin:0 0 8px}
+.ex{font-size:11.5px;font-weight:700;color:#5a5240;margin:6px 0 0}
+.b{border:3px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);font-family:Oswald;font-weight:800;padding:9px 12px;background:#fff;text-align:center}
+.b.go{background:var(--gold);font-size:18px}
+.dsf{display:flex;gap:10px;align-items:center;border:3px solid var(--ink);border-radius:14px;padding:8px 10px;margin-bottom:8px;background:#fff;box-shadow:3px 3px 0 var(--ink)}
+.dsf .d{font-family:Oswald;font-weight:900;width:38px;text-align:center}
+.dsf .e{font-size:28px}.dsf b{font-family:Oswald;font-size:16px;text-transform:uppercase;display:block}.dsf small{font-size:11px;font-weight:700;color:#5a5240}
+.dsf.hoje{background:var(--gold)}
+.regra{display:flex;gap:8px;font-size:12.5px;font-weight:700;padding:6px 0;border-top:1px solid #0001}.regra:first-of-type{border-top:none}.regra span:first-child{width:22px;text-align:center}
+.placar{display:flex;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;border-radius:14px;padding:8px 12px;margin-bottom:8px;font-family:Oswald}
+.placar .p{font-size:30px;color:var(--gold);font-weight:900}
+.campo{position:relative;height:330px;border:3px solid var(--ink);border-radius:12px;overflow:hidden}
+.patio{background:repeating-linear-gradient(0deg,var(--conc) 0 40px,var(--conc2) 40px 41px),var(--conc)}
+.patio .muro{position:absolute;left:0;right:0;top:0;height:40px;background:repeating-linear-gradient(90deg,#6b6660 0 30px,#5c5752 30px 32px);border-bottom:3px solid var(--ink)}
+.patio .arame{position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,#222 0 2px,transparent 2px 8px)}
+.patio .lim{position:absolute;left:14px;right:14px;top:54px;bottom:14px;border:3px solid #fff}
+.patio .meio{position:absolute;left:50%;top:54px;bottom:14px;border-left:3px solid #fff}
+.luz{position:absolute;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(255,250,200,.75),rgba(255,250,200,0) 70%)}
+.gol{position:absolute;top:160px;width:12px;height:70px;background:#fff;border:2px solid var(--ink)}
+.pl{position:absolute;width:32px;height:32px;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;font-family:Oswald;font-weight:900;font-size:10px;box-shadow:2px 2px 0 var(--ink)}
+.bola{position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid var(--ink)}
+.aviso{position:absolute;left:10px;right:10px;background:var(--red);color:#fff;border:3px solid var(--ink);border-radius:12px;font-family:Oswald;font-weight:900;font-size:16px;text-align:center;padding:6px;box-shadow:3px 3px 0 var(--ink)}
+.narra{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:9px 11px;font-weight:800;font-size:13.5px;box-shadow:3px 3px 0 var(--ink);margin-top:10px}
+.lin{display:flex;gap:8px;align-items:center;font-weight:800;font-size:13px;padding:6px 0;border-top:1px solid #0001}.lin:first-of-type{border-top:none}
+.av{width:36px;height:36px;border-radius:10px;border:2.5px solid var(--ink);display:grid;place-items:center;font-size:19px;background:var(--lar)}
+.pos{font-family:Oswald;font-size:11px;border:2.5px solid var(--ink);border-radius:7px;padding:1px 6px;background:#fff}
+.sint{background:repeating-linear-gradient(90deg,var(--sint) 0 34px,var(--sint2) 34px 68px)}
+.sint .lim{position:absolute;inset:12px;border:3px solid #fff}.sint .meio{position:absolute;left:50%;top:12px;bottom:12px;border-left:3px solid #fff}
+.sint .circ{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border:3px solid #fff;border-radius:50%}
+.sint .alam{position:absolute;inset:0;border:6px solid #111;border-radius:8px;box-shadow:inset 0 0 0 2px #444}
+.forms{display:flex;gap:6px;flex-wrap:wrap}.forms .b{font-size:13px;padding:5px 10px}.forms .on{background:var(--gold)}
+.mini{position:relative;height:250px;border:3px solid var(--ink);border-radius:12px;overflow:hidden;margin-top:8px}
+.ficha{position:absolute;text-align:center;width:62px}
+.ficha i{display:block;margin:0 auto;width:34px;height:34px;border-radius:9px;border:2.5px solid var(--ink);background:#fff;font-style:normal;font-size:18px;line-height:30px;box-shadow:2px 2px 0 var(--ink)}
+.ficha span{display:block;font-family:Oswald;font-size:10px;font-weight:800;color:#fff;background:var(--ink);border-radius:5px;margin-top:2px;padding:0 2px}
+</style></head><body>
+<h1>🔥 Desafios do dia · Prisão e Society · mockup</h1>
+<p class="sub">Rua, Areia e Futevôlei já têm mockup. Aqui: a semana com os 5, o Futebol na Prisão (personagens inventados, nunca jogador real de uniforme laranja) e o Society de 7 (cartas de sempre).</p>
+<div class="row">
+
+<!-- 1 semana -->
+<div><div class="fone"><div class="tela">
+  <div class="cab"><b>📅 Desafios da semana</b><span>troca à meia-noite</span></div>
+  <div class="dsf"><span class="d">SEG</span><span class="e">🛣️</span><div><b>Futebol de rua</b><small>futsal de 5 · chinelo é trave · carro vindo</small></div></div>
+  <div class="dsf hoje"><span class="d">TER</span><span class="e">🟩</span><div><b>Society de 7 · HOJE</b><small>grama sintética · quem perde paga o churrasco</small></div></div>
+  <div class="dsf"><span class="d">QUA</span><span class="e">⛓️</span><div><b>Futebol na prisão</b><small>pátio · banho de sol · alarme de fuga</small></div></div>
+  <div class="dsf"><span class="d">QUI</span><span class="e">🏖️</span><div><b>Futebol de areia</b><small>descalço · onda leva a bola</small></div></div>
+  <div class="dsf"><span class="d">SEX</span><span class="e">🏐</span><div><b>Futevôlei</b><small>duplas · sets até 18 · shark</small></div></div>
+  <div class="dsf" style="background:#F3ECFF"><span class="d">FDS</span><span class="e">🗳️</span><div><b>Os 2 mais votados</b><small>a galera vota na sexta qual volta no sábado e no domingo</small></div></div>
+  <p class="ex">Selo do campeão de cada um: 👑 Rei da Rua · 🟩 Dono do Society · ⛓️ Xerife do Pátio · 🏖️ Rei da Areia · 🦈 Rei do Shark</p>
+</div></div><p class="lbl">1 · A SEMANA DOS DESAFIOS</p></div>
+
+<!-- 2 prisão regras + elenco -->
+<div><div class="fone"><div class="tela">
+  <div class="cab" style="background:#3a2a1a"><b style="color:var(--lar)">⛓️ Futebol na prisão</b><span>QUA</span></div>
+  <div class="box" style="background:#FFF1E3"><p class="tit" style="color:var(--lar)">📜 Regras do pátio</p>
+    <div class="regra"><span>⏱️</span><span>O jogo dura o <b>banho de sol</b>: o guarda apita e todo mundo volta pra cela</span></div>
+    <div class="regra"><span>🚨</span><span>Bola por cima do muro = <b>"tentativa de fuga!"</b>, alarme, holofote e jogo parado</span></div>
+    <div class="regra"><span>🟥</span><span>Expulso vai pra <b>solitária</b>: fica fora até o fim do dia</span></div>
+    <div class="regra"><span>👮</span><span>O juiz é o <b>guarda</b>, e ele tem time preferido</span></div>
+    <div class="regra"><span>🏚️</span><span>Times = <b>pavilhões</b> (Pavilhão A, B, C…)</span></div>
+  </div>
+  <div class="box"><p class="tit">🧡 Seu pavilhão (personagens)</p>
+    <div class="lin"><span class="av">🧱</span><span style="flex:1">O Grandão da Cela 3<br><small style="color:#5a5240">ninguém passa · ninguém discute</small></span><span class="pos">GOL</span></div>
+    <div class="lin"><span class="av">📚</span><span style="flex:1">O Advogado<br><small style="color:#5a5240">reclama de tudo com o guarda</small></span><span class="pos">DEF</span></div>
+    <div class="lin"><span class="av">🏃</span><span style="flex:1">O Fugitivo<br><small style="color:#5a5240">velocidade ★★★★★ (de tanto treinar)</small></span><span class="pos">ATA</span></div>
+    <div class="lin"><span class="av">🍳</span><span style="flex:1">O Cozinheiro<br><small style="color:#5a5240">todo mundo gosta dele, ninguém dá carrinho</small></span><span class="pos">ATA</span></div>
+  </div>
+</div></div><p class="lbl">2 · PRISÃO: REGRAS E PERSONAGENS</p></div>
+
+<!-- 3 prisão jogo -->
+<div><div class="fone"><div class="tela">
+  <div class="placar" style="background:#3a2a1a"><span>Pavilhão A</span><span class="p">2 × 1</span><span>Pavilhão C</span></div>
+  <div class="campo patio"><div class="muro"></div><div class="arame"></div><div class="lim"></div><div class="meio"></div>
+    <div class="gol" style="left:6px"></div><div class="gol" style="right:6px"></div>
+    <div class="luz" style="left:150px;top:-30px"></div>
+    <div class="pl" style="left:30px;top:180px;background:var(--lar)">GDÃ</div><div class="pl" style="left:120px;top:110px;background:var(--lar)">ADV</div><div class="pl" style="left:190px;top:230px;background:var(--lar)">FUG</div>
+    <div class="pl" style="right:30px;top:180px;background:repeating-linear-gradient(0deg,#fff 0 5px,#111 5px 10px)">GOL</div><div class="pl" style="right:120px;top:140px;background:repeating-linear-gradient(0deg,#fff 0 5px,#111 5px 10px)">C</div>
+    <div class="bola" style="left:200px;top:22px"></div>
+    <span style="position:absolute;right:60px;top:52px;font-size:28px">👮</span>
+    <div class="aviso" style="top:120px">🚨 TENTATIVA DE FUGA! (era só a bola)</div>
+  </div>
+  <div class="narra">🚨 <b>ALARME!</b> O Fugitivo isolou por cima do muro. Holofote ligado, todo mundo de mão pra cima… era só a bola. Lateral.</div>
+  <div class="narra" style="font-size:12.5px;background:#FFF1E3">👮 "Faltam 5 minutos de banho de sol!" — o guarda já tá com o apito na boca.</div>
+</div></div><p class="lbl">3 · PRISÃO: JOGO NO PÁTIO</p></div>
+
+<!-- 4 society formação -->
+<div><div class="fone"><div class="tela">
+  <div class="cab" style="background:#0f3d22"><b>🟩 Society de 7 · seu time</b><span>TER</span></div>
+  <div class="box"><p class="tit">📐 Formação (7 com o goleiro)</p>
+    <div class="forms"><span class="b on">2-3-1</span><span class="b">3-2-1</span><span class="b">2-2-2</span><span class="b">3-1-2</span></div>
+    <div class="mini sint"><div class="lim"></div><div class="meio" style="left:auto;right:auto;top:50%;bottom:auto;width:100%;border-left:none;border-top:3px solid #fff"></div>
+      <div class="ficha" style="left:150px;top:14px"><i>⭐</i><span>Romário</span></div>
+      <div class="ficha" style="left:40px;top:80px"><i>⭐</i><span>Zico</span></div><div class="ficha" style="left:150px;top:92px"><i>⭐</i><span>Falcão</span></div><div class="ficha" style="left:260px;top:80px"><i>⭐</i><span>Rivelino</span></div>
+      <div class="ficha" style="left:85px;top:150px"><i>⭐</i><span>Aldair</span></div><div class="ficha" style="left:215px;top:150px"><i>⭐</i><span>Mauro G.</span></div>
+      <div class="ficha" style="left:150px;top:198px"><i>🧤</i><span>Taffarel</span></div>
+    </div>
+    <p class="ex">Leilão de sempre com as cartas de sempre: 1 goleiro, 2 de defesa, 3 de meio, 1 na frente (muda com a formação).</p></div>
+</div></div><p class="lbl">4 · SOCIETY: ELENCO DE 7</p></div>
+
+<!-- 5 society jogo -->
+<div><div class="fone"><div class="tela">
+  <div class="placar" style="background:#0f3d22"><span>Time da Firma</span><span class="p">4 × 3</span><span>Os Coroas</span></div>
+  <div class="campo sint"><div class="alam"></div><div class="lim"></div><div class="meio"></div><div class="circ"></div>
+    <div class="gol" style="left:8px;top:130px"></div><div class="gol" style="right:8px;top:130px"></div>
+    <div class="pl" style="left:28px;top:150px;background:var(--gold)">TAF</div><div class="pl" style="left:100px;top:80px;background:var(--gold)">ALD</div><div class="pl" style="left:150px;top:200px;background:var(--gold)">FAL</div><div class="pl" style="left:230px;top:120px;background:var(--gold)">ROM</div>
+    <div class="pl" style="right:28px;top:150px;background:#fff">GOL</div><div class="pl" style="right:90px;top:200px;background:#fff">ZÉ</div>
+    <div class="bola" style="left:270px;top:150px"></div>
+    <span style="position:absolute;left:150px;top:18px;font-size:22px">💡</span><span style="position:absolute;right:40px;top:18px;font-size:22px">💡</span>
+  </div>
+  <div class="box" style="margin-top:10px;background:#E8F6EC"><p class="tit" style="color:var(--green)">📜 Regras do society</p>
+    <div class="regra"><span>⏱️</span><span>Hora alugada: <b>2 tempos de 25</b>, o dono do campo avisa "acabou a hora!"</span></div>
+    <div class="regra"><span>🍖</span><span><b>Quem perde paga o churrasco</b> (vira zoeira no chat)</span></div>
+    <div class="regra"><span>🔄</span><span>Substituição <b>à vontade</b>: quem cansa sai e volta</span></div>
+    <div class="regra"><span>🧱</span><span>Bola no alambrado <b>volta em jogo</b> (sem lateral)</span></div>
+  </div>
+</div></div><p class="lbl">5 · SOCIETY: JOGO NA GRAMA SINTÉTICA</p></div>
+</div>
+</body></html>
