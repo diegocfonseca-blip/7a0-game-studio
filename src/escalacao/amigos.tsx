@@ -123,6 +123,10 @@ export function PerfilPublico({ uid, onClose, onAbrirOutro }: { uid: string; onC
           {perk.holo > 0 && <ApoioSheen holo={perk.holo} dur={3} />}
           <div className="social-profile-boneco" style={{ position: 'relative', zIndex: 2, flex: 'none', alignSelf: 'flex-end' }}>
             <PresidenteEmPeDaConta uid={p.uid} altura={260} />
+            {/* ✏️ 12/12 (Diego: "um botão sutil próximo do personagem… só no seu"): leva pra Loja › Seu clube (presidente, escudo, manto…). Futebol e basquete. */}
+            {p.sou_eu && bonecoDele && <button type="button" aria-label={tr('Editar meu personagem', 'Edit my character')}
+              title={tr('Editar meu personagem', 'Edit my character')} style={{ position: 'absolute', left: 2, bottom: 8, width: 22, height: 22, minHeight: 0, minWidth: 0, boxSizing: 'border-box', display: 'grid', placeItems: 'center', fontSize: 11, lineHeight: 1, background: '#F4ECD6', color: INK, border: `1.5px solid ${INK}`, borderRadius: 999, padding: 0, cursor: 'pointer', opacity: .75 }}
+              onClick={() => { if (pedeLoja('loja-presidente')) onClose(); else window.alert(tr('Edite o seu presidente na 🛒 Loja do Clube, na tela inicial (cartão 👤 Meu perfil).', 'Edit your president in the 🛒 Club Shop, on the home screen (👤 My profile card).')) }}>✏️</button>}
           </div>
           <div style={{ position: 'relative', zIndex: 2, minWidth: 0, alignSelf: 'flex-start', paddingBottom: 12 }}>
             <div style={{ ...OSW, fontSize: 22, lineHeight: 1, color: INK }}>{p.nome}</div>

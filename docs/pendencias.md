@@ -16759,3 +16759,8 @@ personagens comentando só os dados da edição) · Tuiter (o feed de antes). Bo
   (trava `npx tsx scripts/testa-fantasy.mts`: 2,45 gols/jogo), telas `fantasy/fantasy-tela.tsx` (cartão no lobby online), banco
   `supabase/migrations/20261211080000_leilao_fantasy.sql`, função `supabase/functions/fantasy-rodada` (calcula a rodada 1×/dia quando alguém abre depois das 20h50).
   ⏳ Aplicar banco + carregar cartas + publicar a função junto com a publicação das 6h40; depois testar uma liga de verdade.
+
+## ✏️ Perfil: lapisinho pra editar o personagem (12/12) — no branch, aguardando publicar
+Diego: *"um botão sutil próximo do personagem… só no seu… cai naquela tela onde aparece editar personagem, editar escudos"* → *"MT mais sutil… bem pequeno"*.
+- [x] No 👤 Perfil (futebol e basquete), só no SEU e só se você já tem boneco: círculo de 22px com ✏️ no pé do personagem → Loja › Seu clube (presidente + escudo/manto/ônibus/bandeirão). Print `scripts/mockups/perfil-botao-editar.png`.
+- [ ] Publicar quando ele mandar.

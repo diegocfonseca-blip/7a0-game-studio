@@ -5,8 +5,8 @@ let state = reducer(structuredClone(INITIAL), {type:'START',teamName:'Visitante 
 state = reducer(state,{type:'START_STREAM_AUCTION'} as never)
 assert(usaPregaoVisualPublico(state), 'uma carta pública sem depender da conta')
 assert(usaPregaoVisualPublico({...state,pa:{...state.pa!,duplo:true}}), 'duas cartas públicas')
-assert(!usaPregaoVisualPublico({...state,sport:'basquete'}))
-assert(!usaPregaoVisualPublico(state,true))
+assert(usaPregaoVisualPublico({...state,sport:'basquete'})) // 🏀 12/12: o basquete usa o mesmo pregão de cara nova
+assert(usaPregaoVisualPublico(state,true)) // 🏀 12/12: o parâmetro do basquete não exclui mais
 assert(!usaPregaoVisualPublico({...state,pa:undefined}))
 assert(usaPregaoVisualPublico({...state,leilaoClubes:true}), 'pacotes também usam a apresentação pública')
 const pack=reducer(structuredClone(INITIAL),{type:'START',teamName:'Visitante FC',formation:'4-3-3',rivals:7,career:false,league:'todos',copaMode:'liga_copa',intro:false,pregaoAberto:true,clubes:true} as never)

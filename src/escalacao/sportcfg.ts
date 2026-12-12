@@ -67,6 +67,8 @@ export const SCORE_WORD: Record<Sport, { goal: { pt: string; en: string }; score
 
 // helpers curtos (o esporte é resolvido por quem chama; futebol é o padrão)
 export function posLabel(sport: Sport, s: Sector): PosLabel { return POS_LABELS[sport][s] }
+/** 🏀 12/12: a sigla da posição na tela (GOL→PG… no basquete; futebol igual). Recebe o setor do motor. */
+export function tagDaPosicao(sport: Sport, p: string): string { return sport === 'basquete' && p in POS_LABELS.basquete ? POS_LABELS.basquete[p as Sector].tag : p }
 export function sectorTitle(sport: Sport, s: Sector, lang: 'pt' | 'en'): string { return POS_LABELS[sport][s].plural[lang] }
 
 // sanity: garante que todo setor tem rótulo nos dois esportes (pega erro de digitação em build)

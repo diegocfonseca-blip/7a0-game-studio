@@ -9,9 +9,9 @@ Liberta/Champions/Super Mundial convocadas, sorteio de seleções, batismos, car
 ## Partida Rápida e salas
 - [x] Visual novo das partidas (abas, Placar cinema/Quadra 2D, Mude o plano com táticas de basquete, O seu quinteto, Quem decide) — 12/12
 - [ ] Criar sala passo a passo — conferido 12/12: funciona com tamanho/formato da NBA ✔ (texto "Carreira em breve" ainda fala da Street League)
-- [ ] Painel MANUAL/AUTO pra todo dono de sala (07/12)
+- [x] Painel MANUAL/AUTO pra todo dono de sala (07/12) — já valia pro basquete (sem exclusão no código)
 - [x] Campeão "cinema" (tela cheia) no basquete: arte da arena, "Campeão da NBA" / "Campeão da NBA Cup", lendas da carta e nome de quem ganhou; a faixa fixa "CAMPEÃO DEFINIDO" saiu — 12/12 (prints `scripts/mockups/basquete-campeao-cinema-*.png`)
-- [ ] Pregão aberto de cara nova (27/11–28/11)
+- [x] Pregão aberto de cara nova: o basquete entra no mesmo (siglas PG/SG/SF/PF/C, "Quinteto", quadra do seu time) — 12/12; Vice City segue no dele
 - [ ] Sala de espera / salas abertas (selos, chat no PC)
 - [ ] Rivalidades (aba da sala) com basquete
 ## Carreira EUA Oficial
