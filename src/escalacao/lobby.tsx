@@ -5303,7 +5303,17 @@ export function EscLobby() {
                   perguntaria a senha DUAS VEZES — a mesma bronca que o Diego já deu
                   quando o nome da liga aparecia em dois lugares. No lugar, uma linha
                   dizendo a regra, pra ninguém achar que o jogo esqueceu a opção. */}
-              {roomMode === 'liga'
+              {roomMode === 'liga' && criarPassos && onlineHub && criar2
+                ? /* 🧭 12/12 (amigo do Diego não conseguia criar Liga Draft): no passo a passo o quadro da liga fica no passo 1 e aqui
+                     só dizia "a senha fica lá em cima" — quem passou direto chegava no fim sem senha e a criação parava. Agora a MESMA
+                     senha (ligaPw) se escreve aqui, no passo da sala. */
+                  <div className="rounded-xl border-2 border-black px-3 py-2.5" style={{ background: 'rgba(0,0,0,.28)' }}>
+                    <p className="font-black text-[12.5px] text-white" style={OSWALD}>{tr('🔒 Senha da liga', '🔒 League password')} <span style={{ color: '#E8503A' }}>{tr('(obrigatória)', '(required)')}</span></p>
+                    <input value={ligaPw} maxLength={24} onChange={e => setLigaPw(e.target.value)} placeholder={tr('Escolha uma senha', 'Choose a password')}
+                      className="w-full mt-1.5 border-[2.5px] border-black rounded-lg px-2.5 py-2 font-black text-black text-sm bg-white" style={OSWALD} />
+                    <p className="text-white/50 text-[10.5px] font-bold mt-1">{tr('Liga é sempre com senha: passe o código e a senha pra sua turma.', 'A league always has a password: give your crew the code and the password.')}</p>
+                  </div>
+                : roomMode === 'liga'
                 ? <div className="rounded-xl border-2 border-black px-3 py-2.5" style={{ background: 'rgba(0,0,0,.28)' }}>
                     <p className="font-black text-[12.5px] text-white" style={OSWALD}>{tr('🏆 A senha da liga fica lá em cima', '🏆 The league password is up there')}</p>
                     <p className="text-white/50 text-[10.5px] font-bold mt-0.5">{tr('No quadro da liga, junto com o dia e a hora. Liga é sempre com senha.', 'In the league box, next to the day and time. A league always has a password.')}</p>
